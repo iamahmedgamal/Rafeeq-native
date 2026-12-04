@@ -82,3 +82,29 @@ Not started: vault crypto/Keystore, vault restore journal, goals, budget panel l
 2. Vault encryption on Android should use Keystore-backed AES-GCM instead of the WebCrypto PBKDF2 path.
    The backup *validation* rules (lock shape, document shape, limits) are portable and worth porting;
    the key handling is device-only and needs a decision before the vault screen is built.
+
+## Vault strings already captured verbatim (for the list/add/backup screens)
+
+Categories (Vault.jsx:17-23): بطاقة الرقم القومي (وجه وظهر) · جواز السفر · رخصة القيادة · رخصة السيارة ·
+شهادة الميلاد · كارنيه التأمين الصحي / النقابة · أوراق أخرى
+
+Lock/unlock: «أهلاً بيك في الخزنة المحلية» · «الخزنة مقفولة» · «مستنداتك محفوظة ومشفّرة بخصوصية تامة.» ·
+«جاري التحقق…» · «فتح الخزنة» · «نسيت الرقم السري؟» · «اختر رقم سري من 6 أرقام على الأقل» ·
+«الرقم السري غير صحيح» · «محاولات خاطئة كتير. استنى N ثانية وجرّب تاني.» · «تعذر تفعيل القفل» ·
+«بصمة الجهاز غير مفعلة في إعدادات الهاتف» · «البصمة محتاجة إعادة تفعيل. افتح بالرقم السري.» ·
+«فشل التحقق بالبصمة، استخدم الرقم السري» · «بنراجع حالة استعادة الخزنة…»
+
+List/add: «الخزنة المحلية» · «محفوظة بخصوصية تامة · …» · «إضافة مستند» · «مستند جديد» / «تعديل المستند» ·
+«اسم المستند» / «اسم المستند (إجباري)» · «تاريخ الانتهاء للتذكير (اختياري):» ·
+«رفع صور المستند (صورة أو أكثر)» / «إضافة صورة أخرى (تم اختيار N)» · «صوّر صفحة» ·
+«حفظ في الخزنة» / «جاري الحفظ...» / «إلغاء» · «{cat} · N صورة» + « · ينتهي {dd/mm/yyyy}» ·
+«حذف المستند من الجهاز؟» · «عرض» · «مشاركة صورة» · «مشاركة PDF» · «تحميل PDF» ·
+«قفل الآن» · «تفعيل البصمة» · «إلغاء القفل» · «اختار كمستند نشط»
+
+Save-path errors: «عيّن رقم سري للخزنة عشان الصور تتحفظ مشفّرة» · «أضف صورة واحدة على الأقل» ·
+«اكتب اسم المستند (إجباري عند اختيار أوراق أخرى)» · «اختار لحد 24 صفحة صور، كل صورة أقل من 12 ميجابايت» ·
+«الصور المختارة ما اتقرتش.» · «تعذر الحفظ على الجهاز.» · «حجم المستند أو مساحة الخزنة تجاوزوا الحد.»
+
+Still to capture with an exact grep before writing: the empty-vault sentence, the export-backup button label,
+the restore card sentences («النسخة: {name}. …», «لو النسخة مشفرة…», «التحقق والاستيراد…»), and the
+expiring-documents banner line. Do not paraphrase any of them.
