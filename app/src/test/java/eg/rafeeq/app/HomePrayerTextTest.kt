@@ -1,5 +1,5 @@
 package eg.rafeeq.app
-import eg.rafeeq.app.prayer.HomePrayerText
+import eg.rafeeq.app.ui.home.HomePrayerText
 import org.junit.Assert.assertEquals
 import org.junit.Test
 class HomePrayerTextTest {

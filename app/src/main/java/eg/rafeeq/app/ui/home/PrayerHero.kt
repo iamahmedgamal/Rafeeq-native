@@ -22,14 +22,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
-import eg.rafeeq.app.prayer.DatedPrayerState
-import eg.rafeeq.app.prayer.PrayerState
+import eg.rafeeq.app.worship.WorshipHelpers
+import eg.rafeeq.app.worship.WorshipDateFormat
+import eg.rafeeq.app.worship.PrayerCalendar
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 /** HomeHub.jsx:201-226 "النهارده" card, prayer row. bg nile, rounded 20, px 16 / py 12. */
 @Composable
-fun PrayerHero(state: DatedPrayerState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}) {
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(20.dp)
@@ -51,12 +52,12 @@ fun PrayerHero(state: DatedPrayerState?, place: String?, fastingTitle: String? =
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
                 if (narrow) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-                    Text(PrayerState.remainingAr(next.minsLeft), fontSize = 11.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                    Text(WorshipDateFormat.remainingAr(next.minsLeft ?: 0), fontSize = 11.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
                 } else Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-                    Text(PrayerState.remainingAr(next.minsLeft), fontSize = 12.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                    Text(WorshipDateFormat.remainingAr(next.minsLeft ?: 0), fontSize = 12.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
                 }
-                Text(PrayerState.formatPrayerTime(next.time), fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                Text(PrayerCalendar.formatPrayerTime(next.time), fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
             }
             val pr = state.progress
             if (pr != null) {

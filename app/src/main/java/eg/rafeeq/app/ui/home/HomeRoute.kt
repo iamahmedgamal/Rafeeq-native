@@ -2,7 +2,8 @@ package eg.rafeeq.app.ui.home
 
 import androidx.compose.runtime.*
 import eg.rafeeq.app.core.AppServices
-import eg.rafeeq.app.expenses.ExpensesStore
+import eg.rafeeq.app.expenses.ExpensesLog
+import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.storage.HomeOrderStore
 
 /** Home with its state read from AppServices.store (same legacy keys). Prayer, weather, exchange and live config have no live source yet, so those parts show their empty state. */
@@ -21,7 +22,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             trip = TodayData.nextTrip(services.store.get("rfq_trips")),
         )
     }
-    val expenses = ExpensesStore.homeMain(services.store.get(ExpensesStore.KEY), services.store.get(ExpensesStore.SETTINGS_KEY), now)
+    val expenses = ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expMain"]
     HomeScreen(
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
         expensesThisMonth = expenses ?: "0.00 ج.م", expensesIsPlaceholder = false,
