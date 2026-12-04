@@ -1,0 +1,225 @@
+package eg.rafeeq.app.worship
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.YearMonth
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+
+/**
+ * Port of src/utils/worshipHelpers.js: qibla bearing, the fasting reminder,
+ * next-prayer and interval progress, the month log grid and the dated state the
+ * prayer card renders. Field-for-field with the legacy return shapes.
+ */
+object WorshipHelpers {
+    private val KAABA = 21.4225 to 39.8262
+    private val DIRS = listOf("شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب")
+
+    data class Qibla(val degrees: Int, val dirLabel: String)
+
+    fun calcQiblaAngle(lat: Double, lng: Double): Qibla {
+        val rad = Math.PI / 180.0
+        val deg = 180.0 / Math.PI
+        val dLng = rad * (KAABA.second - lng)
+        val phi1 = rad * lat
+        val phi2 = rad * KAABA.first
+        val y = Math.sin(dLng) * Math.cos(phi2)
+        val x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLng)
+        val bearing = ((Math.atan2(y, x) * deg + 360.0) % 360.0).roundToInt()
+        val dirLabel = DIRS[(bearing / 45.0).roundToInt() % 8]
+        return Qibla(bearing, dirLabel)
+    }
+
+    data class FastingReminder(val kind: String, val title: String, val detail: String)
+
+    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null): FastingReminder? {
+        val parts = (hijriDateStr.ifBlank { "" }).split("-").map { it.toIntOrNull() ?: 0 }
+        val hDay = parts.getOrElse(0) { 0 }
+        val hMonth = parts.getOrElse(1) { 0 }
+        // 0 = Sunday, matching Date.getDay()/getUTCDay() in the legacy code.
+        val wd = if (zone != null) {
+            LocalDate.parse(PrayerCalendar.localDateKey(now, zone)).dayOfWeek.value % 7
+        } else {
+            ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).dayOfWeek.value % 7
+        }
+
+        if (hMonth == 9) return FastingReminder("ramadan", "شهر رمضان المبارك", "نسأل الله أن يتقبل صيامكم وقيامكم.")
+        if (hMonth == 12 && hDay == 9) return FastingReminder("arafah", "صيام يوم عرفة", "يكفّر السنة الماضية والباقية بإذن الله.")
+        if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay == 1)) return null
+        if (hMonth == 1 && hDay == 10) return FastingReminder("ashura", "صيام يوم عاشوراء", "يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه.")
+        if (hMonth == 1 && hDay == 9) return FastingReminder("ashura", "تاسوعاء (وغداً عاشوراء)", "فرصة لصيام يومي تاسوعاء وعاشوراء.")
+        if (hDay == 13 || hDay == 14 || hDay == 15) {
+            return FastingReminder("white", "الأيام البيض (${hDay} هجرياً)", "من صيام ثلاثة أيام من كل شهر، كصيام الدهر.")
+        }
+        if (hDay == 12) return FastingReminder("white", "غداً بداية الأيام البيض (13 هجرياً)", "ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري.")
+        if (wd == 1 || wd == 4) {
+            return FastingReminder("sunnah", if (wd == 1) "صيام الاثنين" else "صيام الخميس", "تُعرض الأعمال يومي الاثنين والخميس.")
+        }
+        if (wd == 0 || wd == 3) {
+            return FastingReminder("sunnah", if (wd == 0) "غداً الاثنين" else "غداً الخميس", "سُنة مستحبة — انوِ الصيام قبل الفجر.")
+        }
+        return null
+    }
+
+    data class NextPrayer(val key: String, val label: String, val time: String, val minsLeft: Int)
+
+    private fun parseMins(hhmm: String?): Int? {
+        val match = Regex("(\\d{1,2}):(\\d{2})").find(hhmm ?: "") ?: return null
+        val hours = match.groupValues[1].toInt()
+        val minutes = match.groupValues[2].toInt()
+        return if (hours < 24 && minutes < 60) hours * 60 + minutes else null
+    }
+
+    fun getNextPrayer(
+        timings: Map<String, String>?,
+        now: Instant,
+        tomorrowTimings: Map<String, String>? = timings
+    ): NextPrayer? {
+        if (timings == null) return null
+        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
+        val cur = local.hour * 60 + local.minute
+        for ((key, label) in PrayerCalendar.PRAYER_LIST) {
+            val at = parseMins(timings[key])
+            val raw = timings[key]
+            if (at != null && raw != null && at > cur) return NextPrayer(key, label, raw, at - cur)
+        }
+        val fajr = parseMins(tomorrowTimings?.get("Fajr"))
+        val rawFajr = tomorrowTimings?.get("Fajr")
+        if (fajr != null && rawFajr != null) {
+            return NextPrayer("Fajr", "الفجر", rawFajr, (24 * 60 - cur) + fajr)
+        }
+        return null
+    }
+
+    fun formatDateKey(now: Instant): String =
+        LocalDate.ofInstant(now, ZoneId.systemDefault()).toString()
+
+    data class MonthCell(val day: Int, val key: String, val done: Int, val total: Int = 5)
+    data class MonthCalendar(val startWeekday: Int, val cells: List<MonthCell>)
+
+    /** [month] is 0-based, like Date.getMonth(). */
+    fun getMonthPrayerCalendar(log: Map<String, Map<String, Boolean>>, year: Int, month: Int): MonthCalendar {
+        val first = LocalDate.of(year, month + 1, 1)
+        val daysInMonth = YearMonth.of(year, month + 1).lengthOfMonth()
+        val cells = (1..daysInMonth).map { d ->
+            val key = "$year-${(month + 1).toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
+            val dayObj = log[key] ?: emptyMap()
+            val done = PrayerCalendar.PRAYER_LIST.count { (k, _) -> dayObj[k] == true }
+            MonthCell(d, key, done, 5)
+        }
+        return MonthCalendar(first.dayOfWeek.value % 7, cells)
+    }
+
+    data class IntervalProgress(
+        val prevLabel: String,
+        val nextLabel: String,
+        val nextKey: String,
+        val nextTime: String?,
+        val minsLeft: Int,
+        val pct: Int,
+        val urgencyColor: String
+    )
+
+    fun urgencyColor(pct: Int?): String = when {
+        pct == null -> "#10B981"
+        pct >= 85 -> "#DC2626"
+        pct >= 65 -> "#EA580C"
+        pct >= 40 -> "#F59E0B"
+        else -> "#10B981"
+    }
+
+    fun getPrayerIntervalProgress(
+        timings: Map<String, String>?,
+        now: Instant,
+        tomorrowTimings: Map<String, String>? = timings
+    ): IntervalProgress? {
+        if (timings == null) return null
+        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
+        val cur = local.hour * 60 + local.minute
+        val mins = PrayerCalendar.PRAYER_LIST.mapNotNull { (k, label) ->
+            parseMins(timings[k])?.let { Triple(k, label, it) }
+        }
+        if (mins.isEmpty()) return null
+        val nextIdx = mins.indexOfFirst { it.third > cur }
+        val prev: Triple<String, String, Int>
+        val next: Triple<String, String, Int>
+        val elapsed: Int
+        val total: Int
+        if (nextIdx == -1) {
+            prev = mins.last()
+            val fajr = parseMins(tomorrowTimings?.get("Fajr")) ?: return null
+            next = Triple("Fajr", "الفجر", fajr)
+            elapsed = cur - prev.third
+            total = (1440 - prev.third) + next.third
+        } else if (nextIdx == 0) {
+            prev = mins.last()
+            next = mins.first()
+            elapsed = (1440 - prev.third) + cur
+            total = (1440 - prev.third) + next.third
+        } else {
+            prev = mins[nextIdx - 1]
+            next = mins[nextIdx]
+            elapsed = cur - prev.third
+            total = next.third - prev.third
+        }
+        val pct = if (total > 0) maxOf(0, minOf(100, (elapsed.toDouble() / total * 100).roundToInt())) else 0
+        val minsLeft = maxOf(0, total - elapsed)
+        val nextTime = if (nextIdx == -1) tomorrowTimings?.get("Fajr") else timings[next.first]
+        return IntervalProgress(prev.second, next.second, next.first, nextTime, minsLeft, pct, urgencyColor(pct))
+    }
+
+    data class DatedPrayer(
+        val key: String,
+        val label: String,
+        val dateKey: String,
+        val time: String,
+        val at: Instant,
+        val minsLeft: Int? = null
+    )
+
+    data class Progress(val nextLabel: String, val minsLeft: Int, val pct: Int, val urgencyColor: String)
+    data class DatedState(
+        val todayKey: String,
+        val timezone: String,
+        val today: PrayerDay?,
+        val next: DatedPrayer?,
+        val progress: Progress?
+    )
+
+    fun getDatedPrayerState(snapshot: PrayerDay?, calendar: List<PrayerDay>?, now: Instant): DatedState {
+        val days = LinkedHashMap<String, PrayerDay>()
+        val timezone = snapshot?.timezone?.takeIf { it.isNotBlank() }
+            ?: calendar?.firstOrNull { !it.timezone.isNullOrBlank() }?.timezone
+            ?: "Africa/Cairo"
+        val todayKey = PrayerCalendar.localDateKey(now, PrayerCalendar.zoneOf(timezone))
+        val date = LocalDate.parse(todayKey)
+        val nearbyKeys = listOf(-1L, 0L, 1L).map { LocalDate.ofInstant(date.atStartOfDay(ZoneId.of("UTC")).toInstant().plusSeconds(it * 86400), ZoneId.of("UTC")).toString() }
+        if (calendar != null) {
+            for (day in calendar) {
+                if (day.timings.isNotEmpty() && day.dateKey in nearbyKeys) days[day.dateKey] = day
+            }
+        }
+        if (snapshot != null && snapshot.timings.isNotEmpty() && snapshot.dateKey in nearbyKeys) {
+            days[snapshot.dateKey] = snapshot
+        }
+        val prayers = days.values.flatMap { day ->
+            PrayerCalendar.PRAYER_LIST.mapNotNull { (key, label) ->
+                val time = day.timings[key]
+                val at = PrayerCalendar.prayerInstant(day.dateKey, time, PrayerCalendar.zoneOf(day.timezone ?: timezone))
+                if (time == null || at == null) null else DatedPrayer(key, label, day.dateKey, time, at)
+            }
+        }.sortedBy { it.at }
+        val upcoming = prayers.firstOrNull { it.at.isAfter(now) }
+        val previous = prayers.lastOrNull { !it.at.isAfter(now) }
+        val next = upcoming?.let {
+            it.copy(minsLeft = ceil((it.at.toEpochMilli() - now.toEpochMilli()).toDouble() / 60000.0).toInt())
+        }
+        val pct = if (next != null && previous != null) {
+            (100.0 * (now.toEpochMilli() - previous.at.toEpochMilli()) / (next.at.toEpochMilli() - previous.at.toEpochMilli())).roundToInt()
+        } else null
+        val progress = if (next == null || pct == null) null else Progress(next.label, next.minsLeft ?: 0, pct, urgencyColor(pct))
+        return DatedState(todayKey, timezone, days[todayKey], next, progress)
+    }
+}
