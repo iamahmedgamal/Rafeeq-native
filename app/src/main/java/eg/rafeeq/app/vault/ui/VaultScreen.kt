@@ -1,9 +1,13 @@
 package eg.rafeeq.app.vault.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -16,20 +20,52 @@ import eg.rafeeq.app.vault.MemoryVaultDocuments
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
 import eg.rafeeq.app.vault.VaultLock
+import eg.rafeeq.app.worship.WorshipDateFormat
+import eg.rafeeq.app.expenses.Json
+import javax.crypto.SecretKey
+
+/** The seven document kinds the web app offers (Vault.jsx:17-23). */
+val VAULT_CATS = listOf(
+    "بطاقة الرقم القومي (وجه وظهر)",
+    "جواز السفر",
+    "رخصة القيادة",
+    "رخصة السيارة",
+    "شهادة الميلاد",
+    "كارنيه التأمين الصحي / النقابة",
+    "أوراق أخرى"
+)
+
+/** Photo capture. The live implementation opens the camera or the gallery and returns data URLs. */
+interface VaultImagePicker {
+    suspend fun pick(): List<String>
+}
+
+object NoVaultImagePicker : VaultImagePicker {
+    override suspend fun pick(): List<String> = emptyList()
+}
 
 /**
  * Lane E: الخزنة المحلية. Lock setup and unlock, on top of the parity-tested crypto.
  * The document list, the scan/add flow and backup import come next; this screen never claims them.
  */
 @Composable
-fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVaultDocuments()) {
+fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVaultDocuments(), picker: VaultImagePicker = NoVaultImagePicker) {
     val lock = remember { VaultLock(services.store) }
     val p = LocalRafeeq.current
     var meta by remember { mutableStateOf(lock.meta()) }
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var unlocked by remember { mutableStateOf(false) }
+    var key by remember { mutableStateOf<SecretKey?>(null) }
     var rows by remember { mutableStateOf(docs.list()) }
+    var adding by remember { mutableStateOf(false) }
+    var editId by remember { mutableStateOf("") }
+    var cat by remember { mutableStateOf(VAULT_CATS.first()) }
+    var title by remember { mutableStateOf("") }
+    var expiry by remember { mutableStateOf("") }
+    var images by remember { mutableStateOf(listOf<String>()) }
+    var confirmDelete by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
 
@@ -63,6 +99,7 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
                                 lock.saveMeta(created.second)
                                 lock.saveAttempts(0, 0)
                                 meta = created.second
+                                key = created.first
                                 unlocked = true
                                 pin = ""
                                 error = ""
@@ -93,12 +130,13 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
                         if (wait > 0) {
                             error = "محاولات خاطئة كتير. استنى ${Math.ceil(wait / 1000.0).toInt()} ثانية وجرّب تاني."
                         } else {
-                            val key = VaultCrypto.openVault(pin, current)
-                            if (key == null) {
+                            val opened = VaultCrypto.openVault(pin, current)
+                            if (opened == null) {
                                 lock.saveAttempts(lock.attempts().fails + 1, nowMs())
                                 error = "الرقم السري غير صحيح"
                             } else {
                                 lock.saveAttempts(0, 0)
+                                key = opened
                                 unlocked = true
                                 pin = ""
                                 error = ""
@@ -110,31 +148,135 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
             }
         } else {
             RfCard {
-                SectionTitle("مستنداتك")
-                if (rows.isEmpty()) {
-                    EmptyState("لسه مفيش مستندات", "إضافة المستندات والتصوير جاي في الشاشة الجاية.")
-                } else {
-                    for (row in rows) {
-                        Text(
-                            (row["title"] as? String)?.ifBlank { null } ?: (row["cat"] as? String).orEmpty(),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = p.ink
-                        )
-                        Spacer(Modifier.height(6.dp))
-                    }
+                SectionTitle("الخزنة المحلية")
+                MutedText("${rows.size} مستند على الجهاز")
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RfButton(if (adding) "إلغاء" else "إضافة مستند", onClick = {
+                        adding = !adding
+                        if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
+                        error = ""
+                    })
+                    RfButton("قفل الآن", onClick = {
+                        unlocked = false
+                        key = null
+                        adding = false
+                        pin = ""
+                        error = ""
+                    })
                 }
             }
+
+            if (adding) {
+                Spacer(Modifier.height(10.dp))
+                RfCard {
+                    SectionTitle(if (editId.isEmpty()) "مستند جديد" else "تعديل المستند")
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(VAULT_CATS) { c -> RfChip(c, selected = cat == c, onClick = { cat = c }) }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it; error = "" },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text(if (cat == "أوراق أخرى") "اسم المستند (إجباري)" else "اسم المستند", fontSize = 13.sp) }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    MutedText("تاريخ الانتهاء للتذكير (اختياري):")
+                    OutlinedTextField(
+                        value = expiry,
+                        onValueChange = { expiry = WorshipDateFormat.maskDmy(it) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("يوم/شهر/سنة", fontSize = 13.sp) }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    RfButton(
+                        if (images.isEmpty()) "رفع صور المستند (صورة أو أكثر)" else "إضافة صورة أخرى (تم اختيار ${images.size})",
+                        onClick = {
+                            scope.launch {
+                                val picked = try { picker.pick() } catch (e: Exception) { emptyList() }
+                                if (picked.isEmpty()) error = "الصور المختارة ما اتقرتش." else {
+                                    images = images + picked
+                                    error = ""
+                                }
+                            }
+                        }
+                    )
+                    if (error.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    RfButton("حفظ في الخزنة", onClick = {
+                        val name = title.trim()
+                        if (images.isEmpty()) {
+                            error = "أضف صورة واحدة على الأقل"
+                        } else if (cat == "أوراق أخرى" && name.isEmpty()) {
+                            error = "اكتب اسم المستند (إجباري عند اختيار أوراق أخرى)"
+                        } else {
+                            try {
+                                val active = key
+                                if (active == null) {
+                                    error = "عيّن رقم سري للخزنة عشان الصور تتحفظ مشفّرة"
+                                } else {
+                                    val plain = linkedMapOf<String, Any?>(
+                                        "id" to if (editId.isEmpty()) "doc_" + nowMs().toString(36) else editId,
+                                        "createdAt" to nowMs(),
+                                        "cat" to cat,
+                                        "title" to name,
+                                        "expiry" to WorshipDateFormat.dmyToIso(expiry).ifBlank { null },
+                                        "images" to images
+                                    )
+                                    docs.put(VaultCrypto.sealDoc(active, plain))
+                                    rows = docs.list()
+                                    adding = false
+                                    editId = ""
+                                    title = ""
+                                    expiry = ""
+                                    images = emptyList()
+                                    error = ""
+                                }
+                            } catch (e: Exception) {
+                                error = "تعذر الحفظ على الجهاز."
+                            }
+                        }
+                    })
+                }
+            }
+
             Spacer(Modifier.height(10.dp))
             RfCard {
-                SectionTitle("القفل")
-                MutedText("القفل بيحمي مستنداتك برقم سري. البصمة بتحتاج ربط من إعدادات الجهاز.")
-                Spacer(Modifier.height(8.dp))
-                RfButton("اقفل الخزنة", onClick = {
-                    unlocked = false
-                    pin = ""
-                    error = ""
-                })
+                SectionTitle("مستنداتك")
+                if (rows.isEmpty()) {
+                    MutedText("الخزنة فاضية")
+                } else {
+                    for (row in rows) {
+                        val docTitle = (row["title"] as? String)?.ifBlank { null } ?: (row["cat"] as? String).orEmpty()
+                        val docCat = (row["cat"] as? String).orEmpty()
+                        val count = Json.asArray(row["images"])?.size ?: 0
+                        val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
+                        Text(docTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                        MutedText("$docCat · $count صورة" + if (!expiryText.isNullOrBlank()) " · ينتهي $expiryText" else "")
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MutedText("عرض")
+                            val asking = confirmDelete == (row["id"] as? String)
+                            MutedText(if (asking) "حذف المستند من الجهاز؟" else "حذف", Modifier.clickable {
+                                val id = row["id"] as? String
+                                if (id != null) {
+                                    if (confirmDelete == id) {
+                                        docs.delete(id)
+                                        rows = docs.list()
+                                        confirmDelete = ""
+                                    } else confirmDelete = id
+                                }
+                            })
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
             }
         }
     }
