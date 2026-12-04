@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
@@ -59,7 +60,8 @@ fun VaultScreen(
     picker: VaultImagePicker = NoVaultImagePicker,
     /** Render seams: start directly in the unlocked vault, and with the add form open. */
     startUnlocked: Boolean = false,
-    startAdding: Boolean = false
+    startAdding: Boolean = false,
+    startCategoryOpen: Boolean = false
 ) {
     val lock = remember { VaultLock(services.store) }
     val p = LocalRafeeq.current
@@ -72,7 +74,7 @@ fun VaultScreen(
     var adding by remember { mutableStateOf(startAdding) }
     var editId by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf(VAULT_CATS.first()) }
-    var catOpen by remember { mutableStateOf(false) }
+    var catOpen by remember { mutableStateOf(startCategoryOpen) }
     var title by remember { mutableStateOf("") }
     var expiry by remember { mutableStateOf("") }
     var images by remember { mutableStateOf(listOf<String>()) }
@@ -268,11 +270,20 @@ fun VaultScreen(
             }
 
             Spacer(Modifier.height(10.dp))
-            RfCard {
-                SectionTitle("مستنداتك")
-                if (rows.isEmpty()) {
-                    MutedText("الخزنة فاضية")
-                } else {
+            if (rows.isEmpty()) {
+                // Vault.jsx:665 - one centred card, with no «مستنداتك» title above it.
+                RfCard {
+                    Text(
+                        "الخزنة فاضية. اضغط \"إضافة مستند\" لحفظ بطاقتك أو أوراقك على جهازك بأمان.",
+                        fontSize = 12.sp,
+                        color = onInk(),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                    )
+                }
+            } else {
+                RfCard {
+                    SectionTitle("مستنداتك")
                     for (row in rows) {
                         val docTitle = (row["title"] as? String)?.ifBlank { null } ?: (row["cat"] as? String).orEmpty()
                         val docCat = (row["cat"] as? String).orEmpty()
