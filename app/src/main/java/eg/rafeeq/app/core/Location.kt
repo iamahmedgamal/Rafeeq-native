@@ -17,11 +17,14 @@ data class GeoFix(val lat: Double, val lng: Double, val accuracyM: Float? = null
 interface LocationProvider {
     val permitted: Boolean
     suspend fun current(): GeoFix?
+    /** Ask the user for location permission (system dialog). Call only when the user turns on GPS prayer mode. Returns whether it is now granted. */
+    suspend fun requestPermission(): Boolean = permitted
 }
 
 /** Default: no location. Tests use FixedLocation. */
 object NoLocation : LocationProvider {
     override val permitted = false
+    override suspend fun requestPermission() = false
     override suspend fun current(): GeoFix? = null
 }
 
@@ -33,7 +36,8 @@ class FixedLocation(private val fix: GeoFix?, override val permitted: Boolean = 
  * Platform implementation on android.location only (no Play services, no keys). It needs the location permission in the manifest,
  * which is NOT added here: see the report. Without the permission `permitted` is false and current() returns null.
  */
-class AndroidLocationProvider(private val context: Context) : LocationProvider {
+class AndroidLocationProvider(private val context: Context, private val askUser: (suspend () -> Boolean)? = null) : LocationProvider {
+    override suspend fun requestPermission(): Boolean = granted || (askUser?.invoke() ?: false)
     private val granted get() =
         context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
         context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
