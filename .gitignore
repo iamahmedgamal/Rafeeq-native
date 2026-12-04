@@ -3,11 +3,6 @@ build/
 app/build/
 local.properties
 *.apk
-build/
-.gradle/
-app/build/
-local.properties
-*.apk
 
 # never commit these
 google-services.json
