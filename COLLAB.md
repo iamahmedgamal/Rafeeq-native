@@ -54,3 +54,12 @@ Honest count: **1 of about 60 screens is closed.**
 Closed: **Inbox** (the notifications tab). It passed all of the gates above: the checklist against `App.jsx` 909-927, a string diff of zero, the time-ago helper proven on 13 node cases plus a store round-trip, and light, dark and 320dp renders.
 
 In progress, not closed: everything else. Home, profile, the Pro subscription card, the rewards centre, the expenses screen with its budget panel, goals, vault, community and transit have code and renders but have not passed every gate. Nothing device-side is verified: alarms, notifications, PDF share, sound preview, billing and sign-in all need a real device.
+
+## Dot
+
+Dot is an outside assistant (ChatGPT custom assistant) with read-only GitHub access to this repo, building screens separately. To avoid duplicate work:
+
+- **Dot takes lane G**: paper services - the government service pages, fees and checklists, official sources, the bill calculator, and service detail with a local document checklist. None of it is written natively yet; `ServicesLane.kt` is an empty stub.
+- **Dot stays off lane C (transit and metro).** It is already written and merged: `TransitScreen` plus `MetroTab` with the metro map and route summary, trains, buses, prices and nearby places, with light, dark and 320dp renders. A second metro route picker would collide with it.
+- **Dot stays off lane H** (account, Pro, billing, rewards, settings) and off Home, the tab shell and onboarding, which the integration owner holds.
+- **Patch only, against `main`.** Same gates as everyone else in "How to submit" above: compiles, `:app:testDebugUnitTest` passes, node-vs-Kotlin parity fixtures for logic, 3x light and dark renders plus 320dp, string diff zero, no secrets. Nothing is pushed by Dot; the integration owner merges.
