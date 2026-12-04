@@ -47,7 +47,7 @@ class ProParityTest {
     @Test fun playBuildDropsHealthCopy() {
         val p = ProPolicy()
         assertEquals(listOf("documents", "ai", "edit", "report", "cards", "look"), ProCopy.comparisonRows(p, false).map { it.id })
-        assertEquals(5, ProCopy.benefits(40, false).size)
+        assertEquals(6, ProCopy.benefits(40, false).size)
         assertTrue(ProCopy.limitMessage("child", p, false).contains("مع الاشتراك"))
         assertTrue(ProCopy.shouldShowPayment(false)); assertFalse(ProCopy.shouldShowPayment(true)); assertTrue(ProCopy.shouldShowPayment(true, true))
     }
