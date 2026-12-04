@@ -1,6 +1,9 @@
 package eg.rafeeq.app.vault.ui
 
 import androidx.compose.foundation.clickable
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -9,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,9 +102,18 @@ fun VaultScreen(
     var backupPin by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
+    var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(null) }
     val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
+
+    // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
+    val shownDocs = remember(rows, key) {
+        val active = key
+        if (active == null) rows else rows.map { row ->
+            if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }.getOrDefault(row) else row
+        }
+    }
 
     ScreenScaffold("الخزنة", nav) {
         if (!unlocked) {
@@ -181,7 +195,7 @@ fun VaultScreen(
         } else {
             RfCard {
                 SectionTitle("الخزنة المحلية")
-                MutedText("${rows.size} مستند على الجهاز")
+                MutedText("${shownDocs.size} مستند على الجهاز")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButton(if (adding) "إلغاء" else "إضافة مستند", onClick = {
@@ -380,8 +394,45 @@ fun VaultScreen(
                 }
             }
 
+            val open = viewDoc
+            if (open != null) {
+                Spacer(Modifier.height(10.dp))
+                RfCard {
+                    // The legacy viewer panel (Vault.jsx, aria-label «عرض المستند»).
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        SectionTitle("عرض المستند")
+                        RfButton("إغلاق", onClick = { viewDoc = null })
+                    }
+                    Text(
+                        (open["title"] as? String)?.ifBlank { null } ?: (open["cat"] as? String).orEmpty(),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = onInk()
+                    )
+                    MutedText((open["cat"] as? String).orEmpty())
+                    val openExpiry = (open["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
+                    if (!openExpiry.isNullOrBlank()) MutedText("تاريخ الانتهاء: $openExpiry")
+                    Spacer(Modifier.height(8.dp))
+                    val pages = Json.asArray(open["images"]).orEmpty().mapNotNull { it as? String }
+                    for (page in pages) {
+                        val bitmap = dataUrlBitmap(page)
+                        if (bitmap != null) {
+                            Image(
+                                bitmap = bitmap,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            )
+                        } else {
+                            MutedText("تعذر عرض الصفحة")
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    RfButton("طباعة / حفظ كـ PDF", onClick = { })
+                }
+            }
+
             Spacer(Modifier.height(10.dp))
-            if (rows.isEmpty()) {
+            if (shownDocs.isEmpty()) {
                 // Vault.jsx:665 - one centred card, with no «مستنداتك» title above it.
                 RfCard {
                     Text(
@@ -395,7 +446,7 @@ fun VaultScreen(
             } else {
                 RfCard {
                     SectionTitle("مستنداتك")
-                    for (row in rows) {
+                    for (row in shownDocs) {
                         val docTitle = (row["title"] as? String)?.ifBlank { null } ?: (row["cat"] as? String).orEmpty()
                         val docCat = (row["cat"] as? String).orEmpty()
                         val count = Json.asArray(row["images"])?.size ?: 0
@@ -404,7 +455,13 @@ fun VaultScreen(
                         MutedText("$docCat · $count صورة" + if (!expiryText.isNullOrBlank()) " · ينتهي $expiryText" else "")
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MutedText("عرض")
+                            Text(
+                                "عرض",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = onAccent(),
+                                modifier = Modifier.clickable { viewDoc = row }
+                            )
                             val asking = confirmDelete == (row["id"] as? String)
                             MutedText(if (asking) "حذف المستند من الجهاز؟" else "حذف", Modifier.clickable {
                                 val id = row["id"] as? String
@@ -437,4 +494,16 @@ private fun onInk(): androidx.compose.ui.graphics.Color {
 private fun onAccent(): androidx.compose.ui.graphics.Color {
     val p = LocalRafeeq.current
     return if (LocalIsDark.current) p.brandLight else p.brand
+}
+
+/** A stored page is a data:image/...;base64,... string. Decoding here keeps the viewer free of an image library. */
+private fun dataUrlBitmap(dataUrl: String): ImageBitmap? {
+    val comma = dataUrl.indexOf(',')
+    if (comma < 0) return null
+    return try {
+        val bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+    } catch (e: Exception) {
+        null
+    }
 }
