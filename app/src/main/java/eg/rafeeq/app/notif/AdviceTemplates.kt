@@ -1,7 +1,7 @@
 package eg.rafeeq.app.notif
 
 /** A scheduled advice template: which advice category it belongs to and the weekday it fires (0 or 7-9 = every day, as in the legacy data). */
-data class AdviceTemplate(val id: String, val cat: String, val weekday: Int)
+data class AdviceTemplate(val id: String, val cat: String, val weekday: Int, val hour: Int = 8, val minute: Int = 0, val enabled: Boolean = true)
 
 /** Port of utils/notificationPrefs.js pickAdviceTemplates: keep a template only when it stays inside the daily cap on every day it fires. */
 object AdviceTemplates {
