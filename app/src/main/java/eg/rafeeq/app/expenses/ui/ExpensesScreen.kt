@@ -325,6 +325,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
         }
 
         Spacer(Modifier.height(10.dp))
+        BudgetPanel(services, rows)
+
+        Spacer(Modifier.height(10.dp))
         MutedText("المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت.")
     }
 }

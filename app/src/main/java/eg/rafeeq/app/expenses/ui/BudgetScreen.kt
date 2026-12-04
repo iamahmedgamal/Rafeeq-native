@@ -1,0 +1,251 @@
+package eg.rafeeq.app.expenses.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.expenses.BudgetTotals
+import eg.rafeeq.app.expenses.ExpensesLog
+import eg.rafeeq.app.expenses.Json
+import eg.rafeeq.app.lanes.KvExpenses
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/** Legacy storage keys, all from BudgetPanel.jsx. */
+private const val LIMIT_KEY = "rfq_monthly_budget_limit"
+private const val NET_KEY = "rfq_net_bill"
+private const val MOB_KEY = "rfq_mob_bill"
+private const val HISTORY_KEY = "rfq_household_budget_history"
+private const val BILLS_LAST_KEY = "rfq_bill_calc_last"
+private const val TRIPS_KEY = "rfq_transit_expense_log"
+private const val TRIPS_FALLBACK_KEY = "rfq_trip_logs"
+
+/** ar-EG long month names with Latin digits, as toLocaleDateString('ar-EG-u-nu-latn') gives. */
+private val AR_MONTHS = listOf(
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+)
+
+/**
+ * الميزانية الشهرية والحركات, under مصروفاتك (src/components/BudgetPanel.jsx).
+ * This pass covers the limit, recorded spending, the remaining line, the progress bar and the
+ * transaction list. Voice entry, custom categories and the household bills block are still to come.
+ */
+@Composable
+fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>) {
+    val kv = remember { KvExpenses(services.store) }
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val now = services.clock()
+    val month = BudgetTotals.budgetPeriod(now)
+    var limitText by remember { mutableStateOf(kv.get(LIMIT_KEY)?.trim('"') ?: "") }
+    val limit = limitText.toDoubleOrNull()
+
+    val trips = Json.asArray(
+        runCatching { Json.parse(kv.get(TRIPS_KEY) ?: kv.get(TRIPS_FALLBACK_KEY) ?: "[]") }.getOrNull()
+    ) ?: emptyList()
+    val budget = BudgetTotals.monthBudget(entries.map { it.toJson() }, trips.mapNotNull { Json.asObject(it) }, month)
+    val smartTotal = budget.spending - budget.transit
+    val spent = budget.spending
+    val remaining = limit?.let { it - spent }
+    val pct = limit?.takeIf { it > 0 }?.let { ((spent / it) * 100).toInt().coerceIn(0, 100) }
+
+    RfCard {
+        SectionTitle("الميزانية الشهرية والحركات")
+        MutedText("الحركات بتتحفظ على الجهاز ده.")
+        Spacer(Modifier.height(8.dp))
+        MutedText("هدف الميزانية")
+        OutlinedTextField(
+            value = limitText,
+            onValueChange = { raw ->
+                limitText = raw.filter { ch -> ch.isDigit() || ch == '.' }.take(12)
+                kv.set(LIMIT_KEY, limitText)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text("0", fontSize = 16.sp) }
+        )
+        Spacer(Modifier.height(6.dp))
+        MutedText("الشهر: $month")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "المصروف الفعلي · ${ExpensesLog.fmtMoney(spent)} ج.م",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = onInk()
+        )
+        if (remaining != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (remaining >= 0) "متبقي من الميزانية: ${ExpensesLog.fmtMoney(remaining)} ج.م" else "تجاوزت الميزانية",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (remaining >= 0) onAccent() else p.brass
+            )
+        }
+        if (budget.income > 0) {
+            Spacer(Modifier.height(4.dp))
+            MutedText("الدخل المسجل · ${ExpensesLog.fmtMoney(budget.income)} ج.م")
+        }
+        if (pct != null) {
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+                    .background(if (dark) p.nightLine else p.line)
+            ) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 80) p.brass else p.brand))
+            }
+            if (pct >= 80) {
+                Spacer(Modifier.height(4.dp))
+                MutedText("المصروف المسجل وصل ${pct}% من هدف الميزانية")
+            }
+        }
+    }
+
+
+    // Household monthly budget (BudgetPanel.jsx:161-198). The bills screen publishes its last totals.
+    val lastBills = Json.asObject(
+        runCatching { Json.parse(kv.get(BILLS_LAST_KEY) ?: "{}") }.getOrNull()
+    ) ?: emptyMap()
+    val elec = (lastBills["elec"] as? Number)?.toDouble() ?: 0.0
+    val water = (lastBills["water"] as? Number)?.toDouble() ?: 0.0
+    val gas = (lastBills["gas"] as? Number)?.toDouble() ?: 0.0
+    var netText by remember { mutableStateOf((kv.get(NET_KEY) ?: "").trim('"')) }
+    var mobText by remember { mutableStateOf((kv.get(MOB_KEY) ?: "").trim('"')) }
+    var history by remember {
+        mutableStateOf(
+            Json.asArray(runCatching { Json.parse(kv.get(HISTORY_KEY) ?: "[]") }.getOrNull()) ?: emptyList()
+        )
+    }
+    val net = BudgetTotals.parseAmount(netText).let { if (it.isNaN() || it <= 0) 0.0 else it }
+    val mob = BudgetTotals.parseAmount(mobText).let { if (it.isNaN() || it <= 0) 0.0 else it }
+    val utilities = elec + water + gas
+    val estimate = Math.round(utilities + net + mob + budget.transit + smartTotal)
+    val cairoDate = now.atZone(BudgetTotals.CAIRO)
+    val monthLabel = "${AR_MONTHS[cairoDate.monthValue - 1]} ${cairoDate.year}"
+
+    Spacer(Modifier.height(10.dp))
+    RfCard {
+        SectionTitle("ميزانية البيت والفواتير الشهرية الموحدة")
+        Text("تقدير الشهر مع الفواتير: $estimate ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                MutedText("كهرباء + مياه + غاز")
+                Text("${Math.round(utilities)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onInk())
+            }
+            Column(Modifier.weight(1f)) {
+                MutedText("مصاريف المشاوير المسجلة")
+                Text("${ExpensesLog.fmtMoney(budget.transit)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onAccent())
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                MutedText("إنترنت (ج.م، اختياري)")
+                OutlinedTextField(
+                    value = netText,
+                    onValueChange = { raw ->
+                        netText = raw.take(12)
+                        val parsed = BudgetTotals.parseAmount(raw)
+                        kv.set(NET_KEY, if (!parsed.isNaN() && parsed > 0) parsed.toString() else "0")
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("0", fontSize = 14.sp) }
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                MutedText("موبايل (ج.م، اختياري)")
+                OutlinedTextField(
+                    value = mobText,
+                    onValueChange = { raw ->
+                        mobText = raw.take(12)
+                        val parsed = BudgetTotals.parseAmount(raw)
+                        kv.set(MOB_KEY, if (!parsed.isNaN() && parsed > 0) parsed.toString() else "0")
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("0", fontSize = 14.sp) }
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        MutedText("المصاريف اليومية المسجلة · ${ExpensesLog.fmtMoney(smartTotal)} ج.م")
+        Spacer(Modifier.height(8.dp))
+        RfButton(
+            text = "+ حفظ إجمالي هذا الشهر في السجل",
+            onClick = {
+                val row = linkedMapOf<String, Any?>(
+                    "id" to "m_${now.toEpochMilli()}",
+                    "month" to monthLabel,
+                    "total" to estimate,
+                    "elec" to elec,
+                    "water" to water,
+                    "gas" to gas,
+                    "transit" to budget.transit,
+                    "smartExpenses" to smartTotal
+                )
+                val next = listOf(row) + history.take(5)
+                history = next
+                kv.set(HISTORY_KEY, Json.write(next))
+            }
+        )
+        for (item in history.mapNotNull { Json.asObject(it) }) {
+            Spacer(Modifier.height(4.dp))
+            val total = (item["total"] as? Number)?.toDouble() ?: 0.0
+            MutedText("${item["month"] as? String ?: ""} · ${Math.round(total)} ج.م")
+        }
+    }
+
+    if (budget.rows.isNotEmpty()) {
+        Spacer(Modifier.height(10.dp))
+        RfCard {
+            SectionTitle("الحركات")
+            for (row in budget.rows.take(8)) {
+                val amount = (row["amount"] as? Number)?.toDouble() ?: 0.0
+                val kind = row["kind"] as? String
+                val label = (row["note"] as? String)?.ifBlank { null }
+                    ?: (row["categoryLabel"] as? String)
+                    ?: ExpensesLog.catOf(row["category"] as? String).label
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(label, fontSize = 13.sp, color = onInk(), modifier = Modifier.weight(1f))
+                    Text(
+                        (if (kind == "income") "+" else "−") + ExpensesLog.fmtMoney(amount) + " ج.م",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = onInk()
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("حذف الحركة", fontSize = 12.sp, color = onAccent(), modifier = Modifier.clickable { })
+                }
+            }
+        }
+    }
+}
+
+/** Text colour that reads on both themes. */
+@Composable
+private fun onInk(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.paper else p.ink
+}
+
+@Composable
+private fun onAccent(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.brandLight else p.brand
+}

@@ -1,0 +1,260 @@
+package eg.rafeeq.app.goals.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.goals.GoalsStore
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.worship.WorshipDateFormat
+
+/**
+ * أهدافك وإنجازاتك, ported from src/components/Goals.jsx (2.10.53).
+ * Copy is legacy verbatim; the logic lives in GoalsStore and is parity-tested.
+ */
+@Composable
+fun GoalsScreen(services: AppServices, nav: Nav) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val store = services.store
+    var items by remember { mutableStateOf(GoalsStore.read(store.get(GoalsStore.KEY))) }
+    var title by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf(GoalsStore.CATEGORIES.first()) }
+    var dueText by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf("all") }
+
+    fun save(next: List<GoalsStore.Goal>) {
+        items = next
+        store.set(GoalsStore.KEY, GoalsStore.write(next))
+    }
+
+    val stats = GoalsStore.stats(items)
+    val visible = GoalsStore.visible(items, filter)
+    val ink = if (dark) p.paper else p.ink
+    val soft = if (dark) Color.White.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
+
+    ScreenScaffold("أهدافك", nav) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+
+        // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.nile).padding(20.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(19.dp), tint = p.mint)
+                Spacer(Modifier.width(6.dp))
+                Text("رحلتك خطوة بخطوة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("أهدافك وإنجازاتك", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "حوّل اللي في بالك لخطوات صغيرة تقدر تتابعها وتحتفل بإنجازها.",
+                fontSize = 12.sp, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.75f)
+            )
+            if (items.isNotEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text("${stats.done}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(" / ${items.size}", fontSize = 15.sp, color = Color.White.copy(alpha = 0.6f))
+                        }
+                        Text("هدف تم إنجازه", fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("${stats.progress}%", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("نسبة التقدم", fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Box(
+                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                        .background(Color.White.copy(alpha = 0.15f))
+                ) {
+                    Box(
+                        Modifier.fillMaxHeight().fillMaxWidth(stats.progress / 100f).background(p.mint)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(GoalsStore.activeLine(stats.active), fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
+            } else {
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    "لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق.",
+                    fontSize = 12.sp, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.8f)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // Add form (Goals.jsx:54-62).
+        RfCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brand)
+                Spacer(Modifier.width(6.dp))
+                Text("ضيف هدف جديد", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = title,
+                onValueChange = { if (it.length <= 100) title = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("مثلاً: أخلص ورق تجديد الرخصة", fontSize = 13.sp) }
+            )
+            Spacer(Modifier.height(8.dp))
+            for (row in GoalsStore.CATEGORIES.chunked(3)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (cat in row) {
+                        RfChip(cat, selected = category == cat, onClick = { category = cat })
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            OutlinedTextField(
+                value = dueText,
+                onValueChange = { dueText = WorshipDateFormat.maskDmy(it) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("الموعد المستهدف", fontSize = 13.sp) }
+            )
+            Spacer(Modifier.height(10.dp))
+            RfButton(
+                text = "إضافة الهدف",
+                enabled = title.isNotBlank(),
+                onClick = {
+                    save(GoalsStore.add(items, title, category, WorshipDateFormat.dmyToIso(dueText), services.clock().toEpochMilli()))
+                    title = ""
+                    dueText = ""
+                }
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // List + filters (Goals.jsx:64-71).
+        RfCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("قائمة أهدافك", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RfChip("الكل", filter == "all") { filter = "all" }
+                    RfChip("لسه", filter == "active") { filter = "active" }
+                    RfChip("اتعملت", filter == "done") { filter = "done" }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            if (visible.isEmpty()) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brand)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده" else "لسه مفيش أهداف",
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    MutedText("ابدأ بهدف صغير، وكل خطوة هتفرق.")
+                }
+            } else {
+                for (goal in visible) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
+                            null,
+                            Modifier.size(21.dp).clickable {
+                                save(GoalsStore.toggle(items, goal.id, services.clock().toEpochMilli()))
+                            },
+                            tint = p.brand
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                goal.title,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (goal.done) soft else ink,
+                                textDecoration = if (goal.done) TextDecoration.LineThrough else null
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            MutedText(
+                                goal.category + if (goal.due.isNotBlank()) " · الموعد ${WorshipDateFormat.isoToDmy(goal.due)}" else ""
+                            )
+                        }
+                        Icon(
+                            painterResource(R.drawable.lucide_trash_2),
+                            "حذف الهدف",
+                            Modifier.size(15.dp).clickable { save(GoalsStore.remove(items, goal.id)) },
+                            tint = soft
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // Milestones (Goals.jsx:73-77).
+        RfCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = p.brass)
+                Spacer(Modifier.width(6.dp))
+                Text("إنجازاتك", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+            }
+            Spacer(Modifier.height(10.dp))
+            for (row in GoalsStore.MILESTONES.chunked(2)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (m in row) {
+                        val unlocked = stats.done >= m.count
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (unlocked) p.brass.copy(alpha = 0.1f)
+                                    else if (dark) p.night2 else p.paper
+                                )
+                                .padding(12.dp)
+                        ) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Icon(
+                                    painterResource(R.drawable.lucide_award), null, Modifier.size(18.dp),
+                                    tint = if (unlocked) p.brass else soft
+                                )
+                                Text("${minOf(stats.done, m.count)}/${m.count}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text(m.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
+                            Spacer(Modifier.height(2.dp))
+                            Text(m.detail, fontSize = 12.sp, lineHeight = 20.sp, color = soft)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            MutedText("البيانات دي محفوظة على جهازك فقط، ومش بتظهر في لوحة الإدارة.")
+        }
+    }
+}
+}
