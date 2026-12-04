@@ -31,5 +31,12 @@ class ProfileShotTest {
     @Test fun sources() = panel("sources", "مصادر المعلومات") { SourcesSheetBody({}, {}) }
     @Test fun official() = panel("official", "المصادر الرسمية") { OfficialSheetBody({}, {}, SITE_ORIGIN) }
     @Test fun privacy() = panel("privacy", "سياسة الخصوصية وحذف البيانات") { PrivacySheetBody({}, {}, SITE_ORIGIN) }
+    private val nprefs = NotifPrefs(mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"), "voice", "cairo_abdulbasit", "tone2", true, true, true, true, false, QuietHours(true, "23:00", "06:30"),
+        mapOf("smartAdhkar" to "sound", "smartFasting" to "silent", "smartServices" to "off", "smartFamily" to "off", "smartGeneral" to "silent"))
+    private val npolicy = AdvicePolicy(true, 3, true, QuietHours(), mapOf("smartAdhkar" to "silent", "smartFasting" to "silent", "smartServices" to "off", "smartFamily" to "off", "smartGeneral" to "off"), "")
+    private fun notif(name: String, shift: Int = 0, prefs: NotifPrefs = nprefs, msg: String = "") = both(name, shift) { eg.rafeeq.app.profile.PfSheetPanel("تنبيهات الصلاة والنغمات", {}, scrollable = false) { NotifSheetBody(prefs, npolicy, null, msg, false, false, {}) } }
+    @Test fun notifTop() = notif("notif_top")
+    @Test fun notifMid() = notif("notif_mid", 700)
+    @Test fun notifBottom() = notif("notif_bottom", 1400, msg = NotifCopy.PREPARING)
     @Test fun confirm() = both("confirm") { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { eg.rafeeq.app.ui.kit.ConfirmPanel("حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.", {}, {}, confirmText = "تأكيد طلب الحذف", danger = true) } }
 }

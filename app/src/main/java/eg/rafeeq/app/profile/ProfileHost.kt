@@ -12,6 +12,9 @@ fun ProfileHost(
     appTheme: String, onAppTheme: (String) -> Unit, isPro: Boolean = false, grantedThemes: Set<String> = emptySet(),
     prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
     actions: ProfileActions = NoProfileActions, message: String = "", onDeleteConfirmed: () -> Unit = {}, startSheet: String? = null,
+    notifPrefs: NotifPrefs? = null, notifPolicy: AdvicePolicy? = null, remoteAudio: org.json.JSONObject? = null,
+    onNotifChange: (NotifPrefs) -> Unit = {}, notifActions: NotifActions = NoNotifActions,
+    notifMessage: String = "", notifPreviewPlaying: Boolean = false, notifTestBusy: Boolean = false,
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
 ) {
     var sheet by remember { mutableStateOf(startSheet) }
@@ -20,6 +23,9 @@ fun ProfileHost(
     val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
     ProfileScreen(user, themeMode, onThemeMode, hapticLevel, onHaptic, themeName, prayersOn, silentAdhan, versionName, buildNo,
         unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true })
+    if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة والنغمات", { sheet = null }) {
+        NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions)
+    }
     PfSheet(sheet == "themes", "ثيمات الألوان", { sheet = null }) { ThemesSheetBody(appTheme, isPro, grantedThemes, themeMsg, { themeMsg = ""; onAppTheme(it) }, { themeMsg = "هذه السمة متاحة للمشتركين فقط." }) }
     PfSheet(sheet == "sources", "مصادر المعلومات", { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl) }
     PfSheet(sheet == "official", "المصادر الرسمية", { sheet = null }) { OfficialSheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
