@@ -4,12 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -185,15 +184,24 @@ fun VaultScreen(
                 Spacer(Modifier.height(10.dp))
                 RfCard {
                     SectionTitle(if (editId.isEmpty()) "مستند جديد" else "تعديل المستند")
-                    // The legacy category control is a select (Vault.jsx:617), so this is a dropdown, not chips.
-                    Box {
-                        RfButton(cat, onClick = { catOpen = true })
-                        DropdownMenu(expanded = catOpen, onDismissRequest = { catOpen = false }) {
-                            for (c in VAULT_CATS) {
-                                DropdownMenuItem(text = { Text(c, fontSize = 13.sp) }, onClick = {
+                    // The legacy category control is a select (Vault.jsx:617). Rendered inline rather than as a
+                    // popup: Paparazzi captures the popup as an empty rectangle, so the options are in the layout.
+                    RfButton(cat, onClick = { catOpen = !catOpen })
+                    if (catOpen) {
+                        for (c in VAULT_CATS) {
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
                                     cat = c
                                     catOpen = false
-                                })
+                                }.padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    if (c == cat) "✓ $c" else c,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (c == cat) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (c == cat) onAccent() else onInk()
+                                )
                             }
                         }
                     }

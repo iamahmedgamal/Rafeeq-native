@@ -28,6 +28,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.worship.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -82,6 +83,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     var gpsFix by remember { mutableStateOf<eg.rafeeq.app.core.GeoFix?>(null) }
     val autoMode = WorshipCache.cityPreference(KvWorship(services.store)).isEmpty()
     LaunchedEffect(autoMode) { if (autoMode && services.location.permitted) gpsFix = services.location.current() }
+    val scope = rememberCoroutineScope()
     val times: PrayerTimesSource = source ?: remember(services.http, gpsFix) {
         val f = gpsFix
         if (f != null) HttpPrayerTimesSource(services.http, true, f.lat, f.lng) else HttpPrayerTimesSource(services.http)
@@ -152,9 +154,14 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                     if (key.isEmpty()) {
                         kv.set(WorshipCache.CITY_MODE_KEY, "auto")
                         kv.set(WorshipCache.CITY_KEY, "Cairo")
+                        // Ask for location only now, when the person actually turns GPS mode on.
+                        scope.launch {
+                            if (services.location.requestPermission()) gpsFix = services.location.current()
+                        }
                     } else {
                         kv.set(WorshipCache.CITY_MODE_KEY, "manual")
                         kv.set(WorshipCache.CITY_KEY, key)
+                        gpsFix = null
                     }
                 })
             }
