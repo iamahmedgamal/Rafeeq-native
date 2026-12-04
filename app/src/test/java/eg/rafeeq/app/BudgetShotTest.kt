@@ -30,8 +30,13 @@ class BudgetShotTest {
             ExpensesLog.Expense("e3", 1200.0, "home", "فاتورة الكهرباء", "2026-12-03", 1764748800L),
             ExpensesLog.Expense("e4", 260.0, "health", "دوا برد", "2026-12-04", 1764835200L),
             ExpensesLog.Expense("e5", 90.0, "kids", "كشكول", "2026-12-04", 1764838800L),
+            ExpensesLog.Expense("e6", 350.0, "custom_1", "هدية عيد ميلاد", "2026-12-03", 1764749000L),
         ), kv)
         kv.set("rfq_monthly_budget_limit", "2000")
+        kv.set(eg.rafeeq.app.expenses.CustomCategories.KEY, eg.rafeeq.app.expenses.CustomCategories.write(listOf(
+            eg.rafeeq.app.expenses.CustomCategories.Item("custom_1", "هدايا"),
+            eg.rafeeq.app.expenses.CustomCategories.Item("custom_2", "صيانة"),
+        )))
         return AppServices(store = kv, clock = { day })
     }
     private fun both(name: String, c: @Composable () -> Unit) {
@@ -50,7 +55,7 @@ class BudgetShotTest {
             ExpensesLog.Expense("e4", 260.0, "health", "دوا برد", "2026-12-04", 1764835200L),
             ExpensesLog.Expense("e5", 90.0, "kids", "كشكول", "2026-12-04", 1764838800L),
         )
-        paparazzi.snapshot("bg_panel") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows) } } } }
-        paparazzi.snapshot("bg_panel_dark") { RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows) } } } }
+        paparazzi.snapshot("bg_panel") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onDelete = {}) } } } }
+        paparazzi.snapshot("bg_panel_dark") { RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onDelete = {}) } } } }
     }
 }

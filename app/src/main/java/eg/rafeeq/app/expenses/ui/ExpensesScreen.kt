@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.expenses.CustomCategories
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.nav.Nav
@@ -66,6 +67,10 @@ private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modif
     }
 }
 
+/** Built-in label, or the stored label when the id is a custom category. */
+private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =
+    CustomCategories.labelOf(id, custom) ?: ExpensesLog.catOf(id).label
+
 @Composable
 private fun CatIcon(id: String, size: Int = 16) {
     val res = CAT_ICONS[ExpensesLog.catOf(id).icon] ?: R.drawable.lucide_package
@@ -82,6 +87,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
     val todayKey = ExpensesLog.cairoDateKey(now)
 
     var rows by remember { mutableStateOf(ExpensesLog.loadExpenses(kv, now)) }
+    var customCats by remember { mutableStateOf(CustomCategories.read(kv.get(CustomCategories.KEY))) }
+    var newCatText by remember { mutableStateOf("") }
     var startDay by remember { mutableStateOf(ExpensesLog.loadStartDay(kv)) }
     var amount by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("food") }
@@ -112,7 +119,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
     fun startEdit(r: ExpensesLog.Expense) {
         editingId = r.id; saved = ""
         amount = ExpensesLog.jsNum(r.amount)
-        category = ExpensesLog.catOf(r.category).id
+        category = if (CustomCategories.labelOf(r.category, customCats) != null) r.category else ExpensesLog.catOf(r.category).id
         note = r.note
         dateIso = r.date
         dateText = WorshipDateFormat.isoToDmy(r.date)
@@ -222,6 +229,38 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 }
                 Spacer(Modifier.height(6.dp))
             }
+            if (customCats.isNotEmpty()) {
+                for (catRow in customCats.chunked(3)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (c in catRow) {
+                            CatChip(c.label, category == c.id, { category = c.id }, Modifier.weight(1f))
+                        }
+                        repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+            }
+            MutedText("إضافة تصنيف مخصص")
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(
+                    value = newCatText,
+                    onValueChange = { if (it.length <= 30) newCatText = it },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    placeholder = { Text("اسم التصنيف الجديد", fontSize = 13.sp) }
+                )
+                RfButton(text = "أضف", onClick = {
+                    val result = CustomCategories.add(customCats, newCatText, ExpensesLog.EXPENSE_CATS.map { it.label })
+                    if (result.ok) {
+                        customCats = result.items
+                        kv.set(CustomCategories.KEY, CustomCategories.write(result.items))
+                        result.id?.let { category = it }
+                        newCatText = ""
+                    }
+                })
+            }
+            Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = note,
@@ -258,7 +297,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CatIcon(c.id, 14)
                             Spacer(Modifier.width(4.dp))
-                            Text(cat.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onInk())
+                            Text(catLabel(c.id, customCats), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onInk())
                         }
                         Text("${ExpensesLog.fmtMoney(c.total)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
                     }
@@ -294,8 +333,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                         CatIcon(r.category, 17)
                         Spacer(Modifier.width(6.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(r.note.ifBlank { cat.label }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = onInk())
-                            if (r.note.isNotBlank()) MutedText(cat.label)
+                            Text(r.note.ifBlank { catLabel(r.category, customCats) }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = onInk())
+                            if (r.note.isNotBlank()) MutedText(catLabel(r.category, customCats))
                         }
                         Text("${ExpensesLog.fmtMoney(r.amount)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
                         Spacer(Modifier.width(6.dp))
@@ -325,7 +364,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
         }
 
         Spacer(Modifier.height(10.dp))
-        BudgetPanel(services, rows)
+        BudgetPanel(services, rows) { id -> persist(rows.filter { it.id != id }) }
 
         Spacer(Modifier.height(10.dp))
         MutedText("المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت.")

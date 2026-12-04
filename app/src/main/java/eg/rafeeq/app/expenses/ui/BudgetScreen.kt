@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -14,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.BudgetTotals
+import eg.rafeeq.app.expenses.CustomCategories
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.lanes.KvExpenses
@@ -26,6 +29,7 @@ private const val LIMIT_KEY = "rfq_monthly_budget_limit"
 private const val NET_KEY = "rfq_net_bill"
 private const val MOB_KEY = "rfq_mob_bill"
 private const val HISTORY_KEY = "rfq_household_budget_history"
+private const val ALERT_KEY = "rfq_budget_alert"
 private const val BILLS_LAST_KEY = "rfq_bill_calc_last"
 private const val TRIPS_KEY = "rfq_transit_expense_log"
 private const val TRIPS_FALLBACK_KEY = "rfq_trip_logs"
@@ -42,13 +46,16 @@ private val AR_MONTHS = listOf(
  * transaction list. Voice entry, custom categories and the household bills block are still to come.
  */
 @Composable
-fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>) {
+fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDelete: (String) -> Unit) {
     val kv = remember { KvExpenses(services.store) }
+    val customCats = remember { CustomCategories.read(kv.get(CustomCategories.KEY)) }
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val now = services.clock()
     val month = BudgetTotals.budgetPeriod(now)
     var limitText by remember { mutableStateOf(kv.get(LIMIT_KEY)?.trim('"') ?: "") }
+    var alertOn by remember { mutableStateOf(kv.get(ALERT_KEY) == "1") }
+    var visibleEntries by remember { mutableStateOf(8) }
     val limit = limitText.toDoubleOrNull()
 
     val trips = Json.asArray(
@@ -60,6 +67,8 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>) {
     val remaining = limit?.let { it - spent }
     val pct = limit?.takeIf { it > 0 }?.let { ((spent / it) * 100).toInt().coerceIn(0, 100) }
 
+    // One Column owns the whole panel: the cards must never depend on the caller being a Column.
+    Column(Modifier.fillMaxWidth()) {
     RfCard {
         SectionTitle("الميزانية الشهرية والحركات")
         MutedText("الحركات بتتحفظ على الجهاز ده.")
@@ -87,7 +96,8 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>) {
         if (remaining != null) {
             Spacer(Modifier.height(4.dp))
             Text(
-                if (remaining >= 0) "متبقي من الميزانية: ${ExpensesLog.fmtMoney(remaining)} ج.م" else "تجاوزت الميزانية",
+                if (remaining >= 0) "متبقي من الميزانية: ${ExpensesLog.fmtMoney(remaining)} ج.م"
+                else "تجاوزت الميزانية بـ ${ExpensesLog.fmtMoney(Math.abs(remaining))} ج.م",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = if (remaining >= 0) onAccent() else p.brass
@@ -97,17 +107,35 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>) {
             Spacer(Modifier.height(4.dp))
             MutedText("الدخل المسجل · ${ExpensesLog.fmtMoney(budget.income)} ج.م")
         }
+        Row(
+            Modifier.fillMaxWidth().clickable {
+                alertOn = !alertOn
+                kv.set(ALERT_KEY, if (alertOn) "1" else "0")
+            },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(checked = alertOn, onCheckedChange = { next ->
+                alertOn = next
+                kv.set(ALERT_KEY, if (next) "1" else "0")
+            })
+            MutedText("ورّيني تنبيه الميزانية هنا")
+        }
         if (pct != null) {
             Spacer(Modifier.height(8.dp))
             Box(
                 Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
                     .background(if (dark) p.nightLine else p.line)
             ) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 80) p.brass else p.brand))
+                Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 75) p.brass else p.brand))
             }
-            if (pct >= 80) {
+            if (alertOn && pct >= 80) {
                 Spacer(Modifier.height(4.dp))
-                MutedText("المصروف المسجل وصل ${pct}% من هدف الميزانية")
+                Text(
+                    "المصروف المسجل وصل لـ80٪ أو أكتر من الميزانية.",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = p.brass
+                )
             }
         }
     }
@@ -212,12 +240,14 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>) {
         Spacer(Modifier.height(10.dp))
         RfCard {
             SectionTitle("الحركات")
-            for (row in budget.rows.take(8)) {
+            for (row in budget.rows.take(visibleEntries)) {
                 val amount = (row["amount"] as? Number)?.toDouble() ?: 0.0
                 val kind = row["kind"] as? String
                 val label = (row["note"] as? String)?.ifBlank { null }
                     ?: (row["categoryLabel"] as? String)
-                    ?: ExpensesLog.catOf(row["category"] as? String).label
+                    ?: (row["category"] as? String)?.let { id ->
+                        CustomCategories.labelOf(id, customCats) ?: ExpensesLog.catOf(id).label
+                    } ?: ""
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -230,10 +260,23 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>) {
                         color = onInk()
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("حذف الحركة", fontSize = 12.sp, color = onAccent(), modifier = Modifier.clickable { })
+                    Text(
+                        "حذف الحركة",
+                        fontSize = 12.sp,
+                        color = onAccent(),
+                        modifier = Modifier.clickable { (row["id"] as? String)?.let(onDelete) }
+                    )
                 }
             }
+            if (budget.rows.size > visibleEntries) {
+                Spacer(Modifier.height(6.dp))
+                RfButton(
+                    text = "اعرض حركات أقدم (${budget.rows.size - visibleEntries})",
+                    onClick = { visibleEntries += 20 }
+                )
+            }
         }
+    }
     }
 }
 
