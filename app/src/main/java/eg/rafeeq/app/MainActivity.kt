@@ -18,6 +18,10 @@ class MainActivity : ComponentActivity() {
       CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
     }
     val services = AppServices(store = PrefsStore(applicationContext), location = location) // OfflineHttp and SignedOut until live wiring is added
-    setContent { RafeeqTheme { AppHost(services) } }
+    setContent {
+      val st = services.settings
+      val unlocked = { _: String -> services.flags.pro } // Pro/reward grants are not wired yet: locked colour themes fall back to classic
+      RafeeqTheme(theme = st.effectiveTheme(unlocked), forceDark = st.mode == "dark", amoled = st.mode == "amoled", followSystem = st.mode == "system") { AppHost(services) }
+    }
   }
 }

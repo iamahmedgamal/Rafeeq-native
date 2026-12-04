@@ -24,9 +24,11 @@ val Alexandria = FontFamily(
 
 /** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */
 @Composable
-fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, content: @Composable () -> Unit) {
-    val dark = forceDark || (theme == "auto" && isSystemInDarkTheme())
-    val p = RafeeqThemes.all[if (theme == "auto") "classic" else theme] ?: RafeeqThemes.all.getValue("classic")
+fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Boolean = false, followSystem: Boolean = false, content: @Composable () -> Unit) {
+    val dark = forceDark || amoled || ((theme == "auto" || followSystem) && isSystemInDarkTheme())
+    val base0 = RafeeqThemes.all[if (theme == "auto") "classic" else theme] ?: RafeeqThemes.all.getValue("classic")
+    // html.amoled: --c-night 0 0 0, --c-night-2 10 10 10, --c-night-line 38 38 38
+    val p = if (amoled) base0.copy(night = androidx.compose.ui.graphics.Color.Black, night2 = androidx.compose.ui.graphics.Color(0xFF0A0A0A), nightLine = androidx.compose.ui.graphics.Color(0xFF262626)) else base0
     val scheme = if (dark) darkColorScheme(
         primary = p.brandLight, onPrimary = p.night, background = p.night, onBackground = p.paper,
         surface = p.night2, onSurface = p.paper, outline = p.nightLine, secondary = p.brass

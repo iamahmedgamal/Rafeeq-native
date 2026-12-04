@@ -73,15 +73,15 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
 
 /** The sheet panel itself (rendered directly in screenshot tests). */
 @Composable
-fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifier, scrollable: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp).let { if (scrollable) it.verticalScroll(androidx.compose.foundation.rememberScrollState()) else it }) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFE2E8F0)))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = pfInk())
                 Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                    Text("✕", fontSize = 15.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF64748B))
+                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), "إغلاق", Modifier.size(17.dp), tint = if (dark) Color(0xFFCBD5E1) else Color(0xFF64748B))
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -95,7 +95,7 @@ fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composa
     if (!open) return
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose), contentAlignment = Alignment.BottomCenter) {
-            PfSheetPanel(title, onClose, Modifier.heightIn(max = 640.dp).clickable(enabled = false) {}, content)
+            PfSheetPanel(title, onClose, Modifier.heightIn(max = 640.dp).clickable(enabled = false) {}, content = content)
         }
     }
 }

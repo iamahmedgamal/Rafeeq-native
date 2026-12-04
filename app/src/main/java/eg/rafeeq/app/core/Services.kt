@@ -35,4 +35,6 @@ class AppServices(
     val flags: Flags = Flags(),
     val clock: () -> Instant = { Instant.now() },
     val location: LocationProvider = NoLocation,
-)
+) {
+    val settings = AppSettings(store)
+}

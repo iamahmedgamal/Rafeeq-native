@@ -26,4 +26,10 @@ class ProfileShotTest {
     @Test fun signedInBottom() = both("in_bottom", 760) { ProfileScreen(u, "dark", {}, "medium", {}, "كلاسيك", 5, false, "2.10.53", "1", unreadSupport = 2, onOpenSupport = {}, message = "تم نسخ كود الدعوة ✓", socials = listOf("فيسبوك" to "x"), scrollable = false) }
     @Test fun signedOutBottom() = both("out_bottom", 760) { ProfileScreen(null, "light", {}, "off", {}, "كلاسيك", 0, true, "2.10.53", "1", scrollable = false) }
     @Test fun signedOut() = both("out") { ProfileScreen(null, "light", {}, "off", {}, "كلاسيك", 0, true, "2.10.53", "1", scrollable = false) }
+    private fun panel(name: String, title: String, c: @Composable () -> Unit) = both(name) { eg.rafeeq.app.profile.PfSheetPanel(title, {}, scrollable = false) { c() } }
+    @Test fun themes() = panel("themes", "ثيمات الألوان") { ThemesSheetBody("emerald_calm", false, emptySet(), "هذه السمة متاحة للمشتركين فقط.", {}, {}) }
+    @Test fun sources() = panel("sources", "مصادر المعلومات") { SourcesSheetBody({}, {}) }
+    @Test fun official() = panel("official", "المصادر الرسمية") { OfficialSheetBody({}, {}, SITE_ORIGIN) }
+    @Test fun privacy() = panel("privacy", "سياسة الخصوصية وحذف البيانات") { PrivacySheetBody({}, {}, SITE_ORIGIN) }
+    @Test fun confirm() = both("confirm") { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { eg.rafeeq.app.ui.kit.ConfirmPanel("حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.", {}, {}, confirmText = "تأكيد طلب الحذف", danger = true) } }
 }

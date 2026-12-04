@@ -1,0 +1,29 @@
+package eg.rafeeq.app.profile
+
+import androidx.compose.runtime.*
+import eg.rafeeq.app.ui.kit.ConfirmModal
+
+const val SITE_ORIGIN = "https://rafeeq-eg.pages.dev"
+
+/** Owns which sheet is open and the delete-account confirm, around [ProfileScreen]. Sheets not built yet show nothing and are listed in the report. */
+@Composable
+fun ProfileHost(
+    user: ProfileUser?, themeMode: String, onThemeMode: (String) -> Unit, hapticLevel: String, onHaptic: (String) -> Unit,
+    appTheme: String, onAppTheme: (String) -> Unit, isPro: Boolean = false, grantedThemes: Set<String> = emptySet(),
+    prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
+    actions: ProfileActions = NoProfileActions, message: String = "", onDeleteConfirmed: () -> Unit = {}, startSheet: String? = null,
+    unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
+) {
+    var sheet by remember { mutableStateOf(startSheet) }
+    var delOpen by remember { mutableStateOf(false) }
+    var themeMsg by remember { mutableStateOf("") }
+    val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
+    ProfileScreen(user, themeMode, onThemeMode, hapticLevel, onHaptic, themeName, prayersOn, silentAdhan, versionName, buildNo,
+        unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true })
+    PfSheet(sheet == "themes", "ثيمات الألوان", { sheet = null }) { ThemesSheetBody(appTheme, isPro, grantedThemes, themeMsg, { themeMsg = ""; onAppTheme(it) }, { themeMsg = "هذه السمة متاحة للمشتركين فقط." }) }
+    PfSheet(sheet == "sources", "مصادر المعلومات", { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl) }
+    PfSheet(sheet == "official", "المصادر الرسمية", { sheet = null }) { OfficialSheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
+    PfSheet(sheet == "privacy", "سياسة الخصوصية وحذف البيانات", { sheet = null }) { PrivacySheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
+    ConfirmModal(delOpen, "حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.",
+        { delOpen = false; onDeleteConfirmed() }, { delOpen = false }, confirmText = "تأكيد طلب الحذف", danger = true)
+}
