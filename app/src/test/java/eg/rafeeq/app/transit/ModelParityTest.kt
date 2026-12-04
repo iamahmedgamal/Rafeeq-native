@@ -1,0 +1,58 @@
+package eg.rafeeq.app.transit
+import java.io.File
+@Suppress("UNCHECKED_CAST")
+fun cleanFx(v: Any?): Any? = when (v) {
+    is Map<*, *> -> v.entries.filter { it.value != "__undef" }.associate { it.key as String to cleanFx(it.value) }
+    is List<*> -> v.map { cleanFx(it) }
+    else -> v
+}
+@Suppress("UNCHECKED_CAST")
+fun runModelParity(): Int {
+    val data = MiniJson.parse(File("src/main/res/raw/transit_data.json").readText()) as JMap
+    val extra = MiniJson.parse(File("src/main/res/raw/transit_extra.json").readText()) as JMap
+    val fx = cleanFx(MiniJson.parse(res("fx_model.json"))) as JMap
+    val st = MiniJson.parse(res("fx_stores.json")) as JMap
+    var fails = 0; var n = 0
+    fun chk(ok: Boolean, m: () -> String) { n++; if (!ok) { fails++; if (fails < 25) println("FAIL " + m()) } }
+    val trains = TransitModel.cleanTrains(data["TRAINS"] as List<JMap>)
+    val enr = EnrSample(extra["ENR_SAMPLE_FARES"] as List<List<Any?>>, extra["ENR_TIME_CONFLICTS_1124"] as JMap, extra["ENR_CONFLICT_DATES"] as JMap)
+    for ((i, c) in (fx["enrFor"] as List<JMap>).withIndex()) {
+        val t = trains[i]; val g = enr.sampleFor(t, trains); val e = c["r"] as List<JMap>?
+        chk((g == null) == (e == null) && (g == null || (g.size == e!!.size && g.indices.all { k -> g[k].to == e[k]["to"] && g[k].dep == e[k]["dep"] && g[k].type == e[k]["type"] && g[k].classes == e[k]["classes"] && g[k].depKnown == e[k]["depKnown"] && g[k].depDiffers == e[k]["depDiffers"] }))) { "enrFor ${c["no"]}" }
+        chk(enr.note(t) == c["note"]) { "enrNote ${c["no"]} '${enr.note(t)}' vs '${c["note"]}'" }
+        chk(enr.recordFlag(t) == c["flag"]) { "enrFlag ${c["no"]}" }
+    }
+    for (c in fx["enrFmt"] as List<List<Any?>>) chk(enr.formatClasses(c[0] as List<List<Any?>>) == c[1]) { "enrFmt $c" }
+    val rail = TransitModel.railStations(trains)
+    chk(rail == fx["rail"]) { "rail order: ${rail.take(6)} vs ${(fx["rail"] as List<*>).take(6)}" }
+    for (c in fx["trainFilter"] as List<JMap>) { val a = c["a"] as List<String>
+        val g = TransitModel.filterTrains(trains, a[0], a[1], a[2], a[3], a[4]); val e = c["r"] as List<JMap>
+        chk(g.size == e.size && g.indices.all { k -> g[k].first == (e[k]["i"] as Double).toInt() && g[k].second.dep == e[k]["dep"] && g[k].second.arr == e[k]["arr"] && g[k].second.scheduled == e[k]["sched"] }) { "trainFilter $a got ${g.size} exp ${e.size}" } }
+    val buses = data["PUBLIC_BUSES"] as List<JMap>
+    for (c in fx["busFilter"] as List<List<Any?>>) chk(TransitModel.filterBuses(buses, c[0] as String) == (c[1] as List<Double>).map { it.toInt() }) { "busFilter '${c[0]}' ${TransitModel.filterBuses(buses, c[0] as String).size} vs ${(c[1] as List<*>).size}" }
+    val ic = data["INTERCITY_BUSES"] as List<JMap>; val o = TransitModel.intercityOptions(ic); val eo = fx["icOpts"] as JMap
+    chk(o.companies == eo["comps"] && o.froms == eo["froms"] && o.tos == eo["tos"]) { "icOpts" }
+    for (c in fx["icFilter"] as List<JMap>) { val a = c["a"] as List<String>; chk(TransitModel.filterIntercity(ic, a[0], a[1], a[2], a[3]) == (c["r"] as List<Double>).map { it.toInt() }) { "icFilter $a" } }
+    val mg = fx["merge"] as JMap
+    val merged = BusCatalog.merge(mg["base"] as List<JMap>, mg["remote"] as List<JMap?>, (mg["now"] as Double).toLong())
+    val em = mg["r"] as List<JMap>
+    chk(merged.size == em.size) { "merge size ${merged.size} vs ${em.size}" }
+    for (i in 0 until minOf(merged.size, em.size)) chk(merged[i] == em[i]) { "merge row $i ${merged[i]["no"]} \n  got ${merged[i]}\n  exp ${em[i]}" }
+    // stores
+    run {
+        val route = { f: String, t: String, c: Int -> MetroRoute(f, t, c, 0, 10, emptyList(), emptyList()) }
+        var s = emptyList<JMap>(); val sv = st["saved"] as List<List<JMap>>
+        for (i in 0 until 3) { s = TransitModel.saveTrip(s, route("a$i", "b", 5 + i)); chk(s == sv[i]) { "saved $i" } }
+        s = TransitModel.saveTrip(s, route("a1", "b", 1)); chk(s == sv[3]) { "saved dup" }
+        var r = emptyList<JMap>(); val rv = st["recent"] as List<List<JMap>>
+        listOf("x" to "y", "x" to "y", "p" to "q", "x" to "y", "m" to "n", "o" to "z").forEachIndexed { i, (a, b) -> r = TransitModel.recordRecent(r, a, b); chk(r == rv[i]) { "recent $i" } }
+        var l = emptyList<JMap>(); val lens = st["logLens"] as List<Double>
+        for (i in 0 until 45) { l = TransitModel.logTrip(l, "مترو: $i", if (i % 3 == 0) "x" else i.toDouble(), 1000L + i, "2026-12-04T10:00:00.000Z"); chk(l.size == lens[i].toInt()) { "logLen $i" } }
+        chk(l == st["logs"]) { "logs content" }
+        for (p in st["senior"] as List<List<Double>>) chk(TransitModel.seniorFare(p[0].toInt()) == p[1].toInt()) { "senior $p" }
+        for (p in st["tier"] as List<List<Any?>>) chk(TransitModel.ticketTierName((p[0] as Double).toInt()) == p[1]) { "tier $p" }
+    }
+    println("model parity: $n checks, $fails failures"); return fails
+}
+private fun res(n: String): String = object {}.javaClass.getResource("/$n")!!.readText()
+class ModelParityTest { @org.junit.Test fun matchesLegacyJs() { org.junit.Assert.assertEquals(0, runModelParity()) } }
