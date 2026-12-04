@@ -13,6 +13,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +44,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     var category by remember { mutableStateOf(GoalsStore.CATEGORIES.first()) }
     var dueText by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("all") }
+    val titleFocus = remember { FocusRequester() }
 
     fun save(next: List<GoalsStore.Goal>) {
         items = next
@@ -120,7 +123,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             OutlinedTextField(
                 value = title,
                 onValueChange = { if (it.length <= 100) title = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(titleFocus),
                 singleLine = true,
                 placeholder = { Text("مثلاً: أخلص ورق تجديد الرخصة", fontSize = 13.sp) }
             )
@@ -175,6 +178,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     )
                     Spacer(Modifier.height(4.dp))
                     MutedText("ابدأ بهدف صغير، وكل خطوة هتفرق.")
+                    if (items.isEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        RfButton(
+                            text = "اكتب أول هدف",
+                            onClick = { runCatching { titleFocus.requestFocus() } }
+                        )
+                    }
                 }
             } else {
                 for (goal in visible) {

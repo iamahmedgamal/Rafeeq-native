@@ -27,6 +27,18 @@ object SignedOut : AuthState { override val user: AuthUser? = null; override sus
 /** Plan flags read by gates (Pro, play build). Billing is behind this; default is free. */
 data class Flags(val playBuild: Boolean = false, val pro: Boolean = false) { val healthFeatures get() = !playBuild }
 
+/** Voice entry, for the screens that let the user speak an expense or a search. Nothing is recorded without a tap. */
+interface VoiceInput {
+    fun available(): Boolean
+    suspend fun listen(): String?
+}
+
+/** No microphone in the build yet: [available] is false so every voice button hides itself. */
+object NoVoiceInput : VoiceInput {
+    override fun available(): Boolean = false
+    override suspend fun listen(): String? = null
+}
+
 /** Everything a screen may depend on. No DI framework: one object passed down, replaced wholesale in tests. */
 class AppServices(
     val store: KeyValueStore = MemoryStore(),
@@ -35,6 +47,7 @@ class AppServices(
     val flags: Flags = Flags(),
     val clock: () -> Instant = { Instant.now() },
     val location: LocationProvider = NoLocation,
+    val voice: VoiceInput = NoVoiceInput,
 ) {
     val settings = AppSettings(store)
 }
