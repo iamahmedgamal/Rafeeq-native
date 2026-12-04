@@ -26,7 +26,11 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 private const val SAVED_KEY = "rfq_metro_saved"
 private const val RECENT_KEY = "rfq_metro_recent"
 
-@Composable fun MetroTab(repo: TransitRepo, store: KeyValueStore, includeLine4: Boolean) {
+@Composable fun MetroTab(repo: TransitRepo, store: KeyValueStore, line4Enabled: Boolean = false) {
+    var includeLine4 by remember { mutableStateOf(line4Enabled) }
+    var panel by remember { mutableStateOf<String?>(null) }
+    var paxReg by remember { mutableStateOf(1) }; var paxSen by remember { mutableStateOf(0) }; var paxDis by remember { mutableStateOf(0) }
+    var options by remember { mutableStateOf(false) }
     var from by remember { mutableStateOf("") }; var to by remember { mutableStateOf("") }
     var picker by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(TransitModel.loadList(store.get(SAVED_KEY))) }
@@ -40,7 +44,48 @@ private const val RECENT_KEY = "rfq_metro_recent"
             StationButton("محطة النزول", to) { picker = "to" }
             SmallButton("تبديل", { val t = from; from = to; to = t })
         }
-        if (route != null) RouteSummary(route, repo, onSave = { saved = TransitModel.saveTrip(saved, route); store.set(SAVED_KEY, MiniJson.write(saved)) }, uri = { uri.openUri(it) })
+        if (route != null) RouteSummary(route, repo, onExpense = { logExpense(store, "مترو: $from ← $to", route.fare.toDouble()) }, onSave = { saved = TransitModel.saveTrip(saved, route); store.set(SAVED_KEY, MiniJson.write(saved)) }, uri = { uri.openUri(it) })
+        if (route == null) Muted(if (from.isNotEmpty() && to.isNotEmpty() && from == to) "محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين." else "اختار من أنهي محطة هتركب وفين هتنزل، وهنحسبلك المسار والأجرة وعدد المحطات.")
+        RfCard {
+            SmallButton(if (options) "خيارات إضافية ▲" else "خيارات إضافية ▼", { options = !options })
+            if (options) Row(Modifier.fillMaxWidth().clickable { includeLine4 = !includeLine4 }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.Checkbox(includeLine4, { includeLine4 = it }); Body("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)")
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("calc" to "احسب تكلفة مشوارك", "subs" to "باقات المترو", "timeline" to "مسار الخطوط").forEach { (k, l) -> RfChip(l, panel == k) { panel = if (panel == k) null else k } }
+        }
+        if (panel == "calc" && route != null) RfCard {
+            Bold("حاسبة تكلفة التذاكر ($from ← $to)", 12)
+            listOf(Triple("الجمهور", route.fare, 0), Triple("كبار السن (60–70 سنة)", TransitModel.seniorFare(route.fare), 1), Triple("أصحاب الهمم", 5, 2)).forEach { (lbl, unit, i) ->
+                val v = when (i) { 0 -> paxReg; 1 -> paxSen; else -> paxDis }
+                fun set(n: Int) { when (i) { 0 -> paxReg = n; 1 -> paxSen = n; else -> paxDis = n } }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Bold("$lbl ($unit ج)", 12); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }); Bold("$v", 14); SmallButton("+", { set(v + 1) }, filled = true) } }
+            }
+            val total = TransitModel.calcTotal(route.fare, paxReg, paxSen, paxDis)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Bold("الإجمالي: $total جنيه", 12); SmallButton("+ سجل في مصاريف مشاويري", { logExpense(store, "مترو: $from ← $to", total.toDouble()) }, filled = true) }
+        }
+        if (panel == "subs") RfCard {
+            Bold("اشتراكات المترو وقطار العاصمة الرسمية (شهري / ربع سنوي / سنوي)", 12)
+            SmallButton("دليل الاشتراكات PDF ↗", { uri.openUri("https://files2.mobilitycairo.com/s3fs-public/documents/V2024.05.14%20V1_%20Subscription%20Guide%20.pdf") })
+            repo.subscriptions.forEach { g -> Inner {
+                Bold(T.strOr(g["group"]), 12)
+                @Suppress("UNCHECKED_CAST") (g["items"] as List<JMap>).forEach { it2 ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Body(T.strOr(it2["label"]), 12, modifier = Modifier.weight(1f)); Bold(T.strOr(it2["price"]), 12) }
+                    if (T.truthy(it2["note"])) Muted(T.strOr(it2["note"]))
+                }
+            } }
+        }
+        if (panel == "timeline") {
+            var tl by remember { mutableStateOf("line1") }
+            RfCard {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to "الخط الأول", "line2" to "الخط الثاني", "line3" to "الخط الثالث").forEach { (k, l) -> RfChip(l, tl == k) { tl = k } } }
+                repo.metroStations.filter { (it["lines"] as List<*>).contains(tl) }.forEach { s ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold("● ${T.strOr(s["name"])}", 12); if ((s["lines"] as List<*>).size > 1) SoftPill("محطة تبادلية") } }
+            }
+        }
         if (saved.isNotEmpty()) RfCard {
             Bold("مشاويرك المحفوظة:", 12)
             saved.forEach { t -> Inner(onClick = { from = T.strOr(t["from"]); to = T.strOr(t["to"]) }) {
@@ -80,7 +125,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
     }
 }
 
-@Composable private fun RouteSummary(route: MetroRoute, repo: TransitRepo, onSave: () -> Unit, uri: (String) -> Unit) {
+@Composable private fun RouteSummary(route: MetroRoute, repo: TransitRepo, onExpense: () -> Unit, onSave: () -> Unit, uri: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val legs = MetroPresentation.legs(route.steps)
     val hasInter = legs.any { it.stations.size > 2 }; val planned = legs.any { it.line == "line4" }
@@ -93,7 +138,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         SoftPill(TransitModel.ticketTierName(route.count))
         Muted("التكلفة حسب التعريفة المسجلة بالتطبيق، راجع التعريفة المعلنة بالمحطة. المدة تقريبية ولا تشمل الانتظار. العدد يشمل محطتي الركوب والنزول.")
         if (planned) Amber("مسار تخطيطي يشمل الخط الرابع قيد التنفيذ، مش رحلة تشغيل حالية على الخط الرابع.")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SmallButton("حفظ المشوار", onSave) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SmallButton("حفظ المشوار", onSave); SmallButton("+ سجل التكلفة", onExpense) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Bold("خطوات الرحلة", 14)
             if (hasInter) SmallButton(if (expanded) "طي المحطات" else "كل المحطات", { expanded = !expanded })

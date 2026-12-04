@@ -16,7 +16,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
 private fun httpsOk(u: String) = u.startsWith("https://")
 
 /** Legacy sub='intercity' (superjet sample and share card are NOT ported yet). */
-@Composable fun IntercityTab(repo: TransitRepo) {
+@Composable fun IntercityTab(repo: TransitRepo, todayCairoIso: String = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()) {
     val all = repo.intercity
     val opts = remember(all) { TransitModel.intercityOptions(all) }
     var company by remember { mutableStateOf("الكل") }; var from by remember { mutableStateOf("الكل") }; var to by remember { mutableStateOf("الكل") }; var q by remember { mutableStateOf("") }
@@ -31,6 +31,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             SelectField(opts.companies, company, { company = it }, { if (it == "الكل") "الشركة: الكل" else it })
             SearchField(q, { q = it }, "ابحث باسم مدينة أو شركة...")
         }
+        SuperJetSampleCard(repo, todayCairoIso)
         idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(it.s("company"), 14); SoftPill(it.s("badge")) }
                 Body(it.s("route"), 12, bold = true)
@@ -40,6 +41,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l) }
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
                 if (T.truthy(it["unconfirmed"])) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من الشركة قبل التحرك.")
+                @Suppress("UNCHECKED_CAST") superJetNoteText((repo.extra["SUPERJET_APP_NOTES"] as JMap)[it.s("id")] as? JMap, (repo.extra["SUPERJET_SAMPLE_24"] as JMap)["meta"] as JMap)?.let { t -> Inner { Muted(t) } }
                 if (httpsOk(it.s("url"))) SmallButton("موقع الشركة المذكور", { uri.openUri(it.s("url")) }) }
         }
     }
@@ -67,13 +69,16 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     }
 }
 
-/** Legacy sub='community' microbus hub guide only (CommunityTransit, TransferTips, NileBusCard NOT ported yet). */
+/** Legacy sub=community: TransferTips, NileBus, hub guide (CommunityTransit Firestore NOT ported). */
 @Composable fun HubsTab(repo: TransitRepo) {
     val cities = listOf("الكل", "القاهرة", "الجيزة", "القليوبية", "الإسكندرية", "القاهرة الجديدة", "الشرقية", "الغربية", "الدقهلية")
     var city by remember { mutableStateOf("الكل") }; var q by remember { mutableStateOf("") }
     val hubs = remember(repo) { repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } }
     val f = hubs.filter { Hubs.matchesCity(it, city) && Hubs.matchesSearch(it, q) }
     val uri = LocalUriHandler.current
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    TransferTips(repo)
+    NileBusCard(repo)
     RfCard {
         Bold("دليل المواقف الكبرى والميكروباصات (${f.size} سجل)", 14)
         Muted("سجلات مرجعية قد تتكرر فيها أسماء المواقف، ومش ضمان لتشغيل الخطوط حاليًا. راجع المكان والخط قبل التحرك.")
@@ -91,11 +96,5 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             if (T.truthy(h["note"])) Muted(h.s("note"))
         } }
     }
-}
-
-/** Legacy sub='brt': station list with filter only (calculator NOT ported yet). */
-@Composable fun BrtTab(repo: TransitRepo) {
-    var q by remember { mutableStateOf("") }
-    val st = TransitModel.filterBrt(repo.data.brtStations, q)
-    RfCard { Bold(repo.brt["name"]?.toString() ?: "", 14); SearchField(q, { q = it }, "ابحث عن محطة..."); st.forEachIndexed { i, s -> Body("${i + 1}. $s", 12) } }
+    }
 }

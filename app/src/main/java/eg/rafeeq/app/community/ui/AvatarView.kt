@@ -117,7 +117,7 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val gap = if (offset) 2.dp else 0.dp
     Box(Modifier.padding(gap).size(dim).border(BorderStroke(w, c), CircleShape).clip(CircleShape).background(Color(av.bg)).semantics { contentDescription = av.label }) {
         Canvas(Modifier.size(dim)) {
-            val k = kotlin.math.min(size.width, size.height) / 40f
+            val k = minOf(this.size.width, this.size.height) / 40f
             withTransform({ scale(k, k, Offset.Zero) }) { drawGlyph(av.shape, Color(av.fg), Color(av.accent)) }
         }
     }

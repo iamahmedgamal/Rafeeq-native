@@ -10,6 +10,11 @@ import eg.rafeeq.app.transit.JMap
 interface CommunityRepository {
     data class FeedPage(val posts: List<JMap>, val hasMore: Boolean, val errorCode: String? = null)
     suspend fun loadFeed(afterPostId: String?): FeedPage
+    /** Legacy action create_post. Returns null on success or an Arabic error message. */
+    suspend fun createPost(room: String, tag: String, title: String, body: String, asOfficial: Boolean): String? = "المجتمع غير متاح بدون اتصال بالخادم."
+    suspend fun toggleLike(postId: String): String? = "المجتمع غير متاح بدون اتصال بالخادم."
+    suspend fun toggleBookmark(postId: String): String? = "المجتمع غير متاح بدون اتصال بالخادم."
+    suspend fun addComment(postId: String, parentCommentId: String?, body: String): String? = "المجتمع غير متاح بدون اتصال بالخادم."
 }
 
 /** Honest placeholder until a real backend is wired by the app shell: no posts, no error. */

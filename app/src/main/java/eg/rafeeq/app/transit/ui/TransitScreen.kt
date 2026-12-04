@@ -24,11 +24,12 @@ private val SUBS = listOf("metro" to "المترو", "community" to "الموا�
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> RfChip(l, sub == k) { sub = k } } }
             when (sub) {
-                "metro" -> MetroTab(repo, services.store, includeLine4 = false)
+                "metro" -> MetroTab(repo, services.store)
                 "trains" -> TrainsTab(repo)
                 "buses" -> BusesTab(repo)
                 "community" -> HubsTab(repo)
-                "brt" -> BrtTab(repo)
+                "brt" -> BrtTab(repo, services.store)
+                "lrt", "monorail" -> key(sub) { LrtTab(repo, services.store, if (sub == "lrt") "lrt" else "monorail_east") }
                 "intercity" -> IntercityTab(repo)
                 else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
             }

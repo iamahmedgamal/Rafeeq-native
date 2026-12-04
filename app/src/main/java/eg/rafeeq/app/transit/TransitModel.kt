@@ -7,7 +7,7 @@ import kotlin.math.floor
 import kotlin.math.max
 
 /** Pure state logic for the transit screens (ports of the filters and stores inside legacy Transit.jsx and enrSample.js). */
-private object T {
+internal object T {
     private fun isWs(c: Char) = c.isWhitespace() || c == '\u00a0' || c == '\ufeff' || c == '\u2028' || c == '\u2029' || c == '\u202f' || c == '\u205f' || c == '\u3000' || c == '\u1680' || c in '\u2000'..'\u200a'
     fun trim(s: String): String { var a = 0; var b = s.length; while (a < b && isWs(s[a])) a++; while (b > a && isWs(s[b - 1])) b--; return s.substring(a, b) }
     fun truthy(v: Any?) = !(v == null || v == false || v == "" || v == 0.0 || (v is Double && v.isNaN()))

@@ -23,6 +23,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
     val stationOpts = listOf("الكل") + repo.railStations
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        EnrDatedSamples(repo)
         Amber("الدليل السابق ومحطاته، غير مراجع بالكامل")
         Amber("الدليل التالي فيه أرقام ومواعيد قديمة أو متعارضة. الاحتفاظ بالصفوف مش تأكيد لها. العينات المؤرخة فوق مرتبطة باتجاه وتاريخ ودرجة، ومش إذن بتعميمها على يوم تاني.")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(periods) { (k, l) -> RfChip(l, period == k) { period = k } } }
