@@ -1,0 +1,42 @@
+package eg.rafeeq.app.pro
+
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+/** A subscriptions/{uid} document with every time already converted to epoch ms (Firestore Timestamp.toMillis or Date.parse). null = missing or unparsable (NaN in JS). */
+data class SubscriptionDoc(
+    val tier: String? = null, val status: String? = null,
+    val expiresAtMs: Long? = null, val graceUntilMs: Long? = null, val graceForExpiryMs: Long? = null,
+    val startsAt: String? = null, val packageName: String? = null, val lastCode: String? = null,
+    /** True when the document has an expiresAt field at all (the JS tests it for truthiness before parsing). */
+    val hasExpiresAt: Boolean = expiresAtMs != null,
+)
+
+data class SubscriptionStatus(
+    val isPro: Boolean, val tier: String, val daysRemaining: Int, val isExpiringSoon: Boolean,
+    val startsAt: String?, val expiresAt: String?, val packageName: String,
+    val inRenewalGrace: Boolean = false, val lastCode: String = "",
+)
+
+/** Port of utils/proLogic.js computeSubscriptionStatus. */
+object ProLogic {
+    private val ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
+    private fun iso(ms: Long) = ISO.format(Instant.ofEpochMilli(ms))
+
+    fun computeSubscriptionStatus(sub: SubscriptionDoc?, nowMs: Long): SubscriptionStatus {
+        if (sub == null || sub.tier != "pro" || sub.status != "active" || !sub.hasExpiresAt) {
+            return SubscriptionStatus(false, "free", 0, false, null, null, "الباقة المجانية")
+        }
+        val paidEnd = sub.expiresAtMs
+        val graceEnd = sub.graceUntilMs
+        val granted = paidEnd != null && graceEnd != null && sub.graceForExpiryMs == paidEnd && graceEnd > paidEnd && graceEnd <= paidEnd + 72 * 3_600_000L
+        val expMs = if (granted) graceEnd else paidEnd
+        if (expMs == null || expMs <= nowMs) {
+            return SubscriptionStatus(false, "expired", 0, false, sub.startsAt?.takeIf { it.isNotEmpty() }, expMs?.let(::iso), sub.packageName?.takeIf { it.isNotEmpty() } ?: "Pro")
+        }
+        val days = maxOf(1L, Math.ceil((expMs - nowMs) / 86_400_000.0).toLong()).toInt()
+        val pkg = (if (sub.packageName == "Admin Grant") "رفيق برو" else sub.packageName)?.takeIf { it.isNotEmpty() } ?: "رفيق برو"
+        return SubscriptionStatus(true, "pro", days, days <= 7, sub.startsAt?.takeIf { it.isNotEmpty() }, iso(expMs), pkg, granted && nowMs >= paidEnd!!, sub.lastCode ?: "")
+    }
+}
