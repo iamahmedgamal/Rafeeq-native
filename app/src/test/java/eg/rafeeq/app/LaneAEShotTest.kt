@@ -17,4 +17,6 @@ class LaneAEShotTest {
     @Test fun listen() = both("listen") { eg.rafeeq.app.worship.ui.ListenScreen(AppServices()) }
     @Test fun expenses() = both("expenses") { eg.rafeeq.app.expenses.ui.ExpensesScreen(AppServices(), NavState()) }
     @Test fun vault() = both("vault") { eg.rafeeq.app.vault.ui.VaultScreen(AppServices(), NavState()) }
+    @Test fun vaultList() = both("vault_list") { eg.rafeeq.app.vault.ui.VaultScreen(AppServices(), NavState(), startUnlocked = true) }
+    @Test fun vaultAdd() = both("vault_add") { eg.rafeeq.app.vault.ui.VaultScreen(AppServices(), NavState(), startUnlocked = true, startAdding = true) }
 }

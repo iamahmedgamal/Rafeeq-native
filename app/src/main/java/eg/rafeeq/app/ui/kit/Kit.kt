@@ -55,12 +55,14 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
 @Composable fun ScreenScaffold(title: String, nav: Nav, content: @Composable ColumnScope.() -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (nav.canGoBack) IconButton(onClick = { nav.back() }) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
             Text(title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    }
     }
 }
 
