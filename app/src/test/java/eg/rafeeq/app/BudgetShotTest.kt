@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.Modifier
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.ExpensesLog
@@ -55,7 +58,16 @@ class BudgetShotTest {
             ExpensesLog.Expense("e4", 260.0, "health", "دوا برد", "2026-12-04", 1764835200L),
             ExpensesLog.Expense("e5", 90.0, "kids", "كشكول", "2026-12-04", 1764838800L),
         )
-        paparazzi.snapshot("bg_panel") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onDelete = {}) } } } }
-        paparazzi.snapshot("bg_panel_dark") { RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onDelete = {}) } } } }
+        paparazzi.snapshot("bg_panel") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onDelete = {}, onAdd = {}) } } } }
+        paparazzi.snapshot("bg_panel_dark") { RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onDelete = {}, onAdd = {}) } } } }
+        val low: @Composable () -> Unit = {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().clipToBounds()) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.wrapContentHeight(androidx.compose.ui.Alignment.Top, unbounded = true).offset(y = (-560).dp)
+                ) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onDelete = {}, onAdd = {}) } }
+            }
+        }
+        paparazzi.snapshot("bg_panel_low") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { low() } } }
+        paparazzi.snapshot("bg_panel_low_dark") { RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { low() } } }
     }
 }

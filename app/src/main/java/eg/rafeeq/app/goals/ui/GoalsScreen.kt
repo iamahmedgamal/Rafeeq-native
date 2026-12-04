@@ -2,8 +2,6 @@ package eg.rafeeq.app.goals.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -56,8 +54,8 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) Color.White.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
-    ScreenScaffold("أهدافك", nav, scroll = false) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    ScreenScaffold("أهدافك", nav) {
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
 
         // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).
         Column(

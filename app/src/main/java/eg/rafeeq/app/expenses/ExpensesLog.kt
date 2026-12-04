@@ -48,6 +48,12 @@ object ExpensesLog {
 
     fun catOf(id: String?): Category = EXPENSE_CATS.firstOrNull { it.id == id } ?: EXPENSE_CATS.last()
 
+    /** Legacy billCalc category id → stored category id. Same table the migration uses. */
+    fun storeCategoryFor(legacyId: String?): String {
+        val id = legacyId ?: return "other"
+        return LEGACY_CATS[id] ?: if (id in CAT_IDS) id else "other"
+    }
+
     data class Expense(
         val id: String,
         val amount: Double,

@@ -8,6 +8,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,6 +20,7 @@ import eg.rafeeq.app.expenses.BudgetTotals
 import eg.rafeeq.app.expenses.CustomCategories
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.expenses.Json
+import eg.rafeeq.app.expenses.SmartExpense
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
@@ -46,7 +48,12 @@ private val AR_MONTHS = listOf(
  * transaction list. Voice entry, custom categories and the household bills block are still to come.
  */
 @Composable
-fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDelete: (String) -> Unit) {
+fun BudgetPanel(
+    services: AppServices,
+    entries: List<ExpensesLog.Expense>,
+    onAdd: (ExpensesLog.Expense) -> Unit,
+    onDelete: (String) -> Unit
+) {
     val kv = remember { KvExpenses(services.store) }
     val customCats = remember { CustomCategories.read(kv.get(CustomCategories.KEY)) }
     val p = LocalRafeeq.current
@@ -56,6 +63,33 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDel
     var limitText by remember { mutableStateOf(kv.get(LIMIT_KEY)?.trim('"') ?: "") }
     var alertOn by remember { mutableStateOf(kv.get(ALERT_KEY) == "1") }
     var visibleEntries by remember { mutableStateOf(8) }
+    var smartText by remember { mutableStateOf("") }
+    var voiceBusy by remember { mutableStateOf(false) }
+    var voiceMsg by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    /** BudgetPanel.jsx:37-52 — parse the typed or dictated sentence into an expense. */
+    fun addSmart(raw: String) {
+        val parsed = SmartExpense.parse(raw)
+        if (parsed == null) {
+            voiceMsg = "اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)"
+            return
+        }
+        val createdAt = services.clock().toEpochMilli()
+        onAdd(
+            ExpensesLog.Expense(
+                id = "exp_$createdAt",
+                amount = parsed.amount,
+                category = ExpensesLog.storeCategoryFor(parsed.category),
+                note = parsed.note,
+                date = ExpensesLog.cairoDateKey(services.clock()),
+                createdAt = createdAt,
+                categoryLabel = parsed.categoryLabel
+            )
+        )
+        smartText = ""
+        voiceMsg = "تم تسجيل ${ExpensesLog.fmtMoney(parsed.amount)} ج.م في (${parsed.categoryLabel}) ✓"
+    }
     val limit = limitText.toDoubleOrNull()
 
     val trips = Json.asArray(
@@ -69,6 +103,49 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDel
 
     // One Column owns the whole panel: the cards must never depend on the caller being a Column.
     Column(Modifier.fillMaxWidth()) {
+
+    // Smart entry: typed or dictated sentence, parsed by SmartExpense (BudgetPanel.jsx:104-120).
+    RfCard {
+        MutedText("اكتب أو انطق المصروف وهيتسجل لوحده")
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            value = smartText,
+            onValueChange = { smartText = it.take(200) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text("مثال: 150 جنيه بنزين، أو الصق رسالة خصم البنك / إنستا باي...", fontSize = 13.sp) }
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (services.voice.available()) {
+                RfButton(
+                    text = if (voiceBusy) "جاري الاستماع..." else "بالصوت",
+                    onClick = {
+                        if (!voiceBusy) {
+                            scope.launch {
+                                voiceBusy = true
+                                voiceMsg = "اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)..."
+                                val heard = runCatching { services.voice.listen() }.getOrNull()
+                                voiceBusy = false
+                                if (heard.isNullOrBlank()) {
+                                    voiceMsg = "تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ."
+                                } else {
+                                    smartText = heard
+                                    addSmart(heard)
+                                }
+                            }
+                        }
+                    }
+                )
+            }
+            RfButton(text = "+ تسجيل", onClick = { addSmart(smartText) })
+        }
+        if (voiceMsg.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Text(voiceMsg, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+        }
+    }
+    Spacer(Modifier.height(10.dp))
     RfCard {
         SectionTitle("الميزانية الشهرية والحركات")
         MutedText("الحركات بتتحفظ على الجهاز ده.")
@@ -100,7 +177,7 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDel
                 else "تجاوزت الميزانية بـ ${ExpensesLog.fmtMoney(Math.abs(remaining))} ج.م",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (remaining >= 0) onAccent() else p.brass
+                color = if (remaining >= 0) onAccent() else p.danger
             )
         }
         if (budget.income > 0) {
@@ -126,7 +203,15 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDel
                 Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
                     .background(if (dark) p.nightLine else p.line)
             ) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 75) p.brass else p.brand))
+                Box(
+                    Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(
+                        when {
+                            pct >= 90 -> p.danger
+                            pct >= 75 -> p.warning
+                            else -> p.brand
+                        }
+                    )
+                )
             }
             if (alertOn && pct >= 80) {
                 Spacer(Modifier.height(4.dp))
@@ -134,7 +219,7 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDel
                     "المصروف المسجل وصل لـ80٪ أو أكتر من الميزانية.",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = p.brass
+                    color = p.warning
                 )
             }
         }
@@ -263,7 +348,7 @@ fun BudgetPanel(services: AppServices, entries: List<ExpensesLog.Expense>, onDel
                     Text(
                         "حذف الحركة",
                         fontSize = 12.sp,
-                        color = onAccent(),
+                        color = p.dangerSoft,
                         modifier = Modifier.clickable { (row["id"] as? String)?.let(onDelete) }
                     )
                 }
