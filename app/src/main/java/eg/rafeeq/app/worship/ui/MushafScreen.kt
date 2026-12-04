@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.worship.*
 
@@ -75,7 +76,7 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
         SectionTitle("استكمال القراءة والتدبر")
         val r = resume
         if (r != null) {
-            Text("${r.surahName} · صفحة ${r.page}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.ink)
+            Text("${r.surahName} · صفحة ${r.page}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
         } else {
             MutedText("لسه ما بدأتش القراءة")
         }
@@ -177,16 +178,30 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
         if (matches.isEmpty()) {
             EmptyState("مفيش سورة بالاسم ده")
         } else {
-            for (s in matches.take(12)) {
+            for (s in matches) {
                 val page = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
                 Row(
                     Modifier.fillMaxWidth().clickable { openPage(page) }.padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("${s.number}. ${s.name} (${s.ayahs} · ص $page)", fontSize = 13.sp, color = p.ink)
+                    Text("${s.number}. ${s.name} (${s.ayahs} · ص $page)", fontSize = 13.sp, color = onInk())
                     MutedText("فتح")
                 }
             }
         }
     }
+}
+
+/** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */
+@androidx.compose.runtime.Composable
+private fun onInk(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.paper else p.ink
+}
+
+/** Accent that keeps contrast in the dark theme. */
+@androidx.compose.runtime.Composable
+private fun onAccent(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.brandLight else p.brand
 }

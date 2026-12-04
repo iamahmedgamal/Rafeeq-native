@@ -59,7 +59,7 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             "tasbih" -> TasbihScreen(services)
             "quran" -> MushafScreen(services)
             "listen" -> ListenScreen(services)
-            else -> Text("", color = p.ink)
+            else -> Text("", color = onInk())
         }
     }
 }
@@ -122,7 +122,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         val progress = state.progress
         if (next != null && progress != null) {
             val urgent = progress.minsLeft <= 15
-            Text("الصلاة الجاية: ${next.label}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = p.ink)
+            Text("الصلاة الجاية: ${next.label}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = onInk())
             MutedText(WorshipDateFormat.remainingAr(progress.minsLeft))
             Spacer(Modifier.height(8.dp))
             Box(
@@ -139,7 +139,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         Spacer(Modifier.height(10.dp))
 
         // 1.2 city picker
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
             items(listOf("" to "حسب موقعي") + PrayerCities.CITIES) { (key, _) ->
                 RfChip(PrayerCities.label(key), selected = cityKey == key, onClick = {
                     cityKey = key
@@ -190,8 +190,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(label, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = p.ink)
-                Text(PrayerCalendar.formatPrayerTime(time), fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) p.brand else p.ink)
+                Text(label, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = onInk())
+                Text(PrayerCalendar.formatPrayerTime(time), fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) onAccent() else onInk())
             }
         }
     }
@@ -202,7 +202,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     val fasting = WorshipHelpers.getFastingReminder(snapshot?.hijri ?: "", now, PrayerCalendar.EGYPT)
     if (fasting != null) {
         RfCard {
-            Text(fasting.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.ink)
+            Text(fasting.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
             MutedText(fasting.detail)
         }
         Spacer(Modifier.height(10.dp))
@@ -211,7 +211,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     // 1.16 khatma planner
     SectionTitle("خطة الختمة")
     RfCard {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
             items(Khatma.PLANS) { days -> RfChip("$days يوم", selected = khatmaPlan == days, onClick = { khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days) }) }
         }
         Spacer(Modifier.height(6.dp))
@@ -237,9 +237,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     // 1.17 prayer log
     SectionTitle("سجل الفروض")
     RfCard {
-        Text("$doneCount / 5 فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.ink)
+        Text("$doneCount / 5 فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
         Spacer(Modifier.height(6.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
             items(PrayerCalendar.PRAYER_LIST) { (key, label) ->
                 val on = todayLog[key] == true
                 RfChip(if (on) "✓ $label" else label, selected = on, onClick = {
@@ -277,8 +277,8 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                     }
                     val textColor = when {
                         cell.done >= 5 -> Color.White
-                        cell.done > 0 -> p.ink
-                        else -> p.ink
+                        cell.done > 0 -> onInk()
+                        else -> onInk()
                     }
                     Box(
                         Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color),
@@ -323,14 +323,14 @@ fun AdhkarScreen(services: AppServices) {
         placeholder = { Text("ابحث في الأذكار أو الاستخارة أو السفر...", fontSize = 13.sp) }
     )
     Spacer(Modifier.height(8.dp))
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
         items(WorshipData.ADHKAR_CATS) { c -> RfChip(c, selected = cat == c, onClick = { cat = c }) }
     }
     Spacer(Modifier.height(8.dp))
 
     if (completed) {
         RfCard {
-            Text("تقبّل الله! أتممت جميع «$cat» اليوم", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.brand)
+            Text("تقبّل الله! أتممت جميع «$cat» اليوم", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onAccent())
             MutedText("تقبل الله منا ومنكم صالح الأعمال")
         }
         Spacer(Modifier.height(8.dp))
@@ -347,7 +347,7 @@ fun AdhkarScreen(services: AppServices) {
         RfCard {
             MutedText("${d.cat} · ${d.ref}")
             Spacer(Modifier.height(6.dp))
-            Text(d.text, fontSize = 15.sp, color = p.ink)
+            Text(d.text, fontSize = 15.sp, color = onInk())
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 MutedText("$done من ${d.count}")
@@ -385,7 +385,7 @@ fun TasbihScreen(services: AppServices) {
     var count by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_COUNT_KEY)?.toIntOrNull() ?: 0) }
 
     RfCard {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
             items(listOf(33, 100, 1000)) { t ->
                 RfChip("$t", selected = target == t, onClick = {
                     target = t
@@ -405,12 +405,12 @@ fun TasbihScreen(services: AppServices) {
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("$count", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                Text("$count", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = onAccent())
                 MutedText("اضغط للتسبيح")
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text("الهدف الحالي: $target تسبيحة", fontSize = 14.sp, color = p.ink)
+        Text("الهدف الحالي: $target تسبيحة", fontSize = 14.sp, color = onInk())
         Spacer(Modifier.height(8.dp))
         RfButton("تصفير", onClick = {
             count = 0
@@ -426,4 +426,18 @@ private fun PrayerDay.toJsonString(): String {
     val timingsJson = PrayerCalendar.PRAYER_KEYS.mapNotNull { k -> timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
     val tz = timezone?.let { "\"timezone\":\"$it\"," } ?: ""
     return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"}"
+}
+
+/** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */
+@androidx.compose.runtime.Composable
+private fun onInk(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.paper else p.ink
+}
+
+/** Accent that keeps contrast in the dark theme. */
+@androidx.compose.runtime.Composable
+private fun onAccent(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.brandLight else p.brand
 }
