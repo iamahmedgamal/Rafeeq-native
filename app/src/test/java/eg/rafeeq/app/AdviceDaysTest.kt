@@ -8,7 +8,14 @@ import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** One assertion per default template on the real weekday it fires (Ahmed, 2026-12-05). */
+/**
+ * One assertion per default template on the real weekday it fires.
+ *
+ * The fasting reminders are meant for the evening BEFORE the fast (Ahmed, 2026-12-05, after the legacy texts were
+ * read): fasting_mon says "تذكير بصيام غدٍ الاثنين" and fasting_thu says "تذكير بصيام غدٍ الخميس", so the Monday
+ * template fires on Sunday evening and the Thursday one on Wednesday evening. That is the legacy behaviour and it
+ * is kept exactly. The Friday templates fire on Friday itself.
+ */
 class AdviceDaysTest {
     private val cairo = ZoneId.of("Africa/Cairo")
     // Friday 2026-12-04 09:00 Cairo.
@@ -16,24 +23,33 @@ class AdviceDaysTest {
 
     private fun tpl(id: String, weekday: Int, hour: Int, minute: Int) = AdviceTemplate(id, "smartAdhkar", weekday, hour, minute)
 
-    @Test fun fastingMonday() {
+    @Test fun legacyNumbersAreTheOnesTheAppShipped() {
+        assertEquals(1, AdviceDays.legacyWeekday("fasting_mon"))
+        assertEquals(4, AdviceDays.legacyWeekday("fasting_thu"))
+        assertEquals(6, AdviceDays.legacyWeekday("friday_kahf"))
+        assertEquals(6, AdviceDays.legacyWeekday("friday_salawat"))
+        assertEquals(0, AdviceDays.legacyWeekday("adhkar_morning"))
+    }
+
+    @Test fun mondayFastReminderFiresSundayEveningForTomorrowsFast() {
         val t = tpl("fasting_mon", 1, 20, 30)
-        assertEquals(1, AdviceDays.isoDay(t))
+        assertEquals(7, AdviceDays.isoDay(t))
         val n = AdviceDays.nextFire(t, now)
-        assertEquals(DayOfWeek.MONDAY, n.dayOfWeek)
-        assertEquals(2026, n.year); assertEquals(12, n.monthValue); assertEquals(7, n.dayOfMonth)
+        assertEquals(DayOfWeek.SUNDAY, n.dayOfWeek)
+        assertEquals(2026, n.year); assertEquals(12, n.monthValue); assertEquals(6, n.dayOfMonth)
         assertEquals(20, n.hour); assertEquals(30, n.minute)
     }
 
-    @Test fun fastingThursday() {
+    @Test fun thursdayFastReminderFiresWednesdayEveningForTomorrowsFast() {
         val t = tpl("fasting_thu", 4, 20, 30)
-        assertEquals(4, AdviceDays.isoDay(t))
+        assertEquals(3, AdviceDays.isoDay(t))
         val n = AdviceDays.nextFire(t, now)
-        assertEquals(DayOfWeek.THURSDAY, n.dayOfWeek)
-        assertEquals(10, n.dayOfMonth)
+        assertEquals(DayOfWeek.WEDNESDAY, n.dayOfWeek)
+        assertEquals(9, n.dayOfMonth)
+        assertEquals(20, n.hour); assertEquals(30, n.minute)
     }
 
-    @Test fun fridayTemplates() {
+    @Test fun fridayTemplatesFireOnFriday() {
         for (id in listOf("friday_kahf", "friday_salawat")) {
             val t = tpl(id, 6, 9, 30)
             assertEquals("$id day", 5, AdviceDays.isoDay(t))
@@ -56,12 +72,17 @@ class AdviceDaysTest {
         val t = tpl("adhkar_morning", 0, 0, 0)
         val n = AdviceDays.nextFire(t, now)
         assertEquals(8, n.hour)
-        val late = ZonedDateTime.of(2026, 12, 4, 9, 0, 0, 0, cairo)
-        assertEquals(5, AdviceDays.nextFire(tpl("adhkar_evening", 0, 7, 0), late).dayOfMonth)
+        assertEquals(5, AdviceDays.nextFire(tpl("adhkar_evening", 0, 7, 0), now).dayOfMonth)
     }
 
-    @Test fun unknownTemplateKeepsItsOwnDay() {
-        assertEquals(3, AdviceDays.isoDay(tpl("custom_x", 3, 10, 0)))
-        assertEquals(DayOfWeek.WEDNESDAY, AdviceDays.nextFire(tpl("custom_x", 3, 10, 0), now).dayOfWeek)
+    @Test fun unknownTemplateKeepsItsLegacyDay() {
+        // 3 in the legacy numbering is Tuesday.
+        assertEquals(2, AdviceDays.isoDay(tpl("custom_x", 3, 10, 0)))
+        assertEquals(DayOfWeek.TUESDAY, AdviceDays.nextFire(tpl("custom_x", 3, 10, 0), now).dayOfWeek)
+    }
+
+    @Test fun repeatAfterFireAlreadyCarriesAnIsoDay() {
+        assertEquals(3, AdviceDays.isoDay(tpl("", 3, 20, 30)))
+        assertEquals(DayOfWeek.WEDNESDAY, AdviceDays.nextFire(tpl("", 3, 20, 30), now).dayOfWeek)
     }
 }

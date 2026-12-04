@@ -35,11 +35,12 @@ class AdviceSchedulerTest {
         assertTrue(p.all { it.silent })
     }
 
-    @Test fun fastingLandsOnItsRealWeekday() {
+    /** The fasting reminders are meant for the evening BEFORE the fast ("تذكير بصيام غدٍ الاثنين" / "غدٍ الخميس"). */
+    @Test fun fastingRemindersLandTheEveningBefore() {
         val p = AdviceScheduler.plan(SmartTemplates.DEFAULT, prefs(mapOf("smartFasting" to "sound")), policy, now)
         val byId = p.associateBy { it.templateId }
-        assertEquals(DayOfWeek.MONDAY, ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(byId.getValue("fasting_mon").atMillis), now.zone).dayOfWeek)
-        assertEquals(DayOfWeek.THURSDAY, ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(byId.getValue("fasting_thu").atMillis), now.zone).dayOfWeek)
+        assertEquals(DayOfWeek.SUNDAY, ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(byId.getValue("fasting_mon").atMillis), now.zone).dayOfWeek)
+        assertEquals(DayOfWeek.WEDNESDAY, ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(byId.getValue("fasting_thu").atMillis), now.zone).dayOfWeek)
         assertEquals(false, byId.getValue("fasting_mon").silent)
     }
 

@@ -45,6 +45,7 @@ class ProfileShotTest {
             accountTools = {
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = false, loading = false, upsellEnabled = true, onClick = {})
                 eg.rafeeq.app.pro.ui.SubscriptionCard(status = null, loading = false, viaFamily = false)
+                eg.rafeeq.app.pro.ui.RewardsCenter(authorized = false)
             }, scrollable = false)
     }
     private fun both0(c: @Composable () -> Unit) = c
