@@ -346,10 +346,16 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                         Spacer(Modifier.width(6.dp))
                         val asking = confirmId == r.id
                         if (asking) {
-                            MutedText("احذف؟", Modifier.clickable {
-                                confirmId = ""
-                                persist(rows.filter { it.id != r.id })
-                            })
+                            // Legacy swaps the aria-label to "اضغط تاني للحذف" and shows no extra text.
+                            Icon(
+                                painterResource(R.drawable.lucide_trash_2),
+                                contentDescription = "اضغط تاني للحذف",
+                                modifier = Modifier.size(16.dp).clickable {
+                                    confirmId = ""
+                                    persist(rows.filter { it.id != r.id })
+                                },
+                                tint = p.dangerSoft
+                            )
                         } else {
                             Icon(
                                 painterResource(R.drawable.lucide_trash_2),

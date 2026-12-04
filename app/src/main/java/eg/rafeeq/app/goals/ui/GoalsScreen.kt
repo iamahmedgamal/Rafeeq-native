@@ -192,7 +192,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     ) {
                         Icon(
                             painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
-                            null,
+                            contentDescription = if (goal.done) "إلغاء الإنجاز" else "تحديد كمنجز",
                             Modifier.size(21.dp).clickable {
                                 save(GoalsStore.toggle(items, goal.id, services.clock().toEpochMilli()))
                             },

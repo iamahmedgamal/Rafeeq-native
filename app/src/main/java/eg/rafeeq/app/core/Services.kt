@@ -25,7 +25,7 @@ interface AuthState { val user: AuthUser?; suspend fun idToken(): String? }
 object SignedOut : AuthState { override val user: AuthUser? = null; override suspend fun idToken(): String? = null }
 
 /** Plan flags read by gates (Pro, play build). Billing is behind this; default is free. */
-data class Flags(val playBuild: Boolean = false, val pro: Boolean = false) { val healthFeatures get() = !playBuild }
+data class Flags(val playBuild: Boolean = false, val pro: Boolean = false, val proNaming: Boolean = false) { val healthFeatures get() = !playBuild }
 
 /** Voice entry, for the screens that let the user speak an expense or a search. Nothing is recorded without a tap. */
 interface VoiceInput {
@@ -48,6 +48,8 @@ class AppServices(
     val clock: () -> Instant = { Instant.now() },
     val location: LocationProvider = NoLocation,
     val voice: VoiceInput = NoVoiceInput,
+    val entitlements: Entitlements = NoEntitlements,
+    val exportIo: FileExportIo = NoFileExportIo,
 ) {
     val settings = AppSettings(store)
 }

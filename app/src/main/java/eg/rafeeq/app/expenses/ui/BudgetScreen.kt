@@ -5,16 +5,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.BudgetTotals
 import eg.rafeeq.app.expenses.CustomCategories
@@ -201,6 +206,7 @@ fun BudgetPanel(
             Spacer(Modifier.height(8.dp))
             Box(
                 Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+                    .semantics { contentDescription = "المصروف من الميزانية" }
                     .background(if (dark) p.nightLine else p.line)
             ) {
                 Box(
@@ -251,6 +257,10 @@ fun BudgetPanel(
     RfCard {
         SectionTitle("ميزانية البيت والفواتير الشهرية الموحدة")
         Text("تقدير الشهر مع الفواتير: $estimate ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+        if (utilities == 0.0) {
+            Spacer(Modifier.height(4.dp))
+            MutedText("لسه مسجلتش فواتير الشهر ده. سجّل قراءة العداد عشان البطاقة تطلع بأرقامك.")
+        }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
@@ -263,8 +273,9 @@ fun BudgetPanel(
             }
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f)) {
+        // Stacked on purpose: at 320dp two money fields side by side leave each one too narrow to read.
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.fillMaxWidth()) {
                 MutedText("إنترنت (ج.م، اختياري)")
                 OutlinedTextField(
                     value = netText,
@@ -278,7 +289,7 @@ fun BudgetPanel(
                     placeholder = { Text("0", fontSize = 14.sp) }
                 )
             }
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxWidth()) {
                 MutedText("موبايل (ج.م، اختياري)")
                 OutlinedTextField(
                     value = mobText,
@@ -345,11 +356,11 @@ fun BudgetPanel(
                         color = onInk()
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(
-                        "حذف الحركة",
-                        fontSize = 12.sp,
-                        color = p.dangerSoft,
-                        modifier = Modifier.clickable { (row["id"] as? String)?.let(onDelete) }
+                    Icon(
+                        painterResource(R.drawable.lucide_x),
+                        contentDescription = "حذف الحركة",
+                        modifier = Modifier.size(15.dp).clickable { (row["id"] as? String)?.let(onDelete) },
+                        tint = p.dangerSoft
                     )
                 }
             }
