@@ -3,6 +3,8 @@ package eg.rafeeq.app.ui.kit
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -54,14 +56,22 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 @Composable fun ErrorState(message: String, onRetry: (() -> Unit)? = null, retryLabel: String = "حاول تاني") { Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(message, fontSize = 13.sp, textAlign = TextAlign.Center); if (onRetry != null) RfButton(retryLabel, onRetry) } }
 
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
-@Composable fun ScreenScaffold(title: String, nav: Nav, content: @Composable ColumnScope.() -> Unit) {
+/**
+ * The screen frame: a back arrow and the title, then the lane's content. The content column scrolls here, once, so
+ * lanes do not wrap their own Column in verticalScroll. A screen that owns its scrolling (a LazyColumn, or a
+ * full-bleed map) passes scroll = false.
+ */
+@Composable fun ScreenScaffold(title: String, nav: Nav, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (nav.canGoBack) IconButton(onClick = { nav.back() }) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
             Text(title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
         }
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+        Column(
+            Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp), content = content
+        )
     }
     }
 }

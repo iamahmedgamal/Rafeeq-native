@@ -56,7 +56,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) Color.White.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
-    ScreenScaffold("أهدافك", nav) {
+    ScreenScaffold("أهدافك", nav, scroll = false) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
 
         // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).

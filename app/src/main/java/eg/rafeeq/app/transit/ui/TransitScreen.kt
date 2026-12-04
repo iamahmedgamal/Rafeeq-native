@@ -20,7 +20,7 @@ private val SUBS = listOf("metro" to "المترو", "community" to "الموا�
     val ctx = LocalContext.current
     val repo = remember { TransitRepo.load(ctx) }
     var sub by remember { mutableStateOf(initialSub?.takeIf { s -> SUBS.any { it.first == s } } ?: "metro") }
-    ScreenScaffold("المواصلات", nav) {
+    ScreenScaffold("المواصلات", nav, scroll = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> RfChip(l, sub == k) { sub = k } } }
             when (sub) {

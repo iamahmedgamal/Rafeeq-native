@@ -3,7 +3,16 @@ package eg.rafeeq.app.ui.theme
 // GENERATED from index.css by gen_theme.mjs. Do not edit by hand.
 import androidx.compose.ui.graphics.Color
 
-data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color)
+data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color) {
+    /**
+     * Danger and warning tokens, straight from the legacy Tailwind classes, which carry no dark variant:
+     * rose-600 for the over-budget line and the bar at 90%+ (BudgetPanel.jsx:131,137), rose-500 for delete
+     * glyphs (BudgetPanel.jsx:150), amber-500 for the bar between 75% and 89%.
+     */
+    val danger: Color get() = Color(0xFFE11D48)
+    val dangerSoft: Color get() = Color(0xFFF43F5E)
+    val warning: Color get() = Color(0xFFF59E0B)
+}
 
 object RafeeqThemes {
   val all: Map<String, RafeeqPalette> = mapOf(
