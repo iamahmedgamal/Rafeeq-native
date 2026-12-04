@@ -34,4 +34,5 @@ class AppServices(
     val auth: AuthState = SignedOut,
     val flags: Flags = Flags(),
     val clock: () -> Instant = { Instant.now() },
+    val location: LocationProvider = NoLocation,
 )
