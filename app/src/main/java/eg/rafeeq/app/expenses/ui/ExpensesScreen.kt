@@ -1,6 +1,7 @@
 package eg.rafeeq.app.expenses.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.text.style.TextAlign
@@ -49,13 +50,14 @@ private val CAT_ICONS = mapOf(
 private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val background = if (selected) onAccent() else if (dark) p.night else p.paper
+    val background = if (selected) onAccent() else if (dark) p.night2 else p.paper
     val foreground = if (selected) (if (dark) p.night else Color.White) else onInk()
     Box(
         modifier
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(background)
+            .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
