@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +29,7 @@ import eg.rafeeq.app.vault.MemoryVaultDocuments
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
 import eg.rafeeq.app.vault.VaultLock
+import eg.rafeeq.app.vault.VaultPdf
 import eg.rafeeq.app.vault.VaultRestore
 import eg.rafeeq.app.worship.WorshipDateFormat
 import eg.rafeeq.app.expenses.Json
@@ -60,6 +62,15 @@ interface VaultBackupIo {
     suspend fun pick(): Pair<String, String>?
 }
 
+/** Saving or sharing the built PDF. The live implementation owns the share sheet and the file picker. */
+interface VaultPdfIo {
+    suspend fun share(fileName: String, base64Pdf: String): Boolean
+}
+
+object NoVaultPdfIo : VaultPdfIo {
+    override suspend fun share(fileName: String, base64Pdf: String): Boolean = false
+}
+
 object NoVaultBackupIo : VaultBackupIo {
     override suspend fun export(fileName: String, json: String): Boolean = false
     override suspend fun pick(): Pair<String, String>? = null
@@ -76,6 +87,7 @@ fun VaultScreen(
     docs: VaultDocuments = MemoryVaultDocuments(),
     picker: VaultImagePicker = NoVaultImagePicker,
     backupIo: VaultBackupIo = NoVaultBackupIo,
+    pdfIo: VaultPdfIo = NoVaultPdfIo,
     /** Render seams: start directly in the unlocked vault, and with the add form open. */
     startUnlocked: Boolean = false,
     startAdding: Boolean = false,
@@ -104,7 +116,7 @@ fun VaultScreen(
     var backupPin by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
-    var viewDoc by remember { mutableStateOf(startViewDoc) }
+    var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
     val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
@@ -429,7 +441,15 @@ fun VaultScreen(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton("طباعة / حفظ كـ PDF", onClick = { })
+                    RfButton("طباعة / حفظ كـ PDF", onClick = {
+                        scope.launch {
+                            val bitmaps = pages.mapNotNull { dataUrlBitmap(it)?.asAndroidBitmap() }
+                            val base64 = VaultPdf.base64Pdf(bitmaps)
+                            val name = VaultPdf.fileName(open["title"] as? String, services.clock().toString().take(10))
+                            // No invented success wording: the share sheet is the feedback. Only the legacy error line is shown.
+                            notice = if (base64 != null && pdfIo.share(name, base64)) "" else "تعذر تصدير PDF"
+                        }
+                    })
                 }
             }
 

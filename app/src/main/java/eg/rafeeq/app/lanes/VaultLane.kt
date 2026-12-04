@@ -12,7 +12,7 @@ object VaultLane : LaneEntry {
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val docs = androidx.compose.runtime.remember { eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(ctx.filesDir, "vault_docs.json")) }
-        VaultScreen(services, nav, docs, backupIo = eg.rafeeq.app.vault.rememberVaultBackupIo())
+        VaultScreen(services, nav, docs, backupIo = eg.rafeeq.app.vault.rememberVaultBackupIo(), pdfIo = eg.rafeeq.app.vault.rememberVaultPdfIo())
     }
     override fun hidesAskFab(route: String?) = true // legacy hides the Ask button here
 }
