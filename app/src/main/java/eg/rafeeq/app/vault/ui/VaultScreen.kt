@@ -79,7 +79,9 @@ fun VaultScreen(
     /** Render seams: start directly in the unlocked vault, and with the add form open. */
     startUnlocked: Boolean = false,
     startAdding: Boolean = false,
-    startCategoryOpen: Boolean = false
+    startCategoryOpen: Boolean = false,
+    /** Render seam for the document viewer: the row it opens on. */
+    startViewDoc: Map<String, Any?>? = null
 ) {
     val lock = remember { VaultLock(services.store) }
     val p = LocalRafeeq.current
@@ -102,7 +104,7 @@ fun VaultScreen(
     var backupPin by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
-    var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(null) }
+    var viewDoc by remember { mutableStateOf(startViewDoc) }
     val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
