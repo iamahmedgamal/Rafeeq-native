@@ -11,4 +11,8 @@ class LaneShotTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 2300))
     @Test fun transit() { paparazzi.snapshot("transit") { RafeeqTheme { eg.rafeeq.app.transit.ui.TransitScreen(NavState(), AppServices()) } } }
     @Test fun communityFeed() { paparazzi.snapshot("community") { RafeeqTheme { eg.rafeeq.app.community.ui.CommunityFeedScreen(NavState(), AppServices(), eg.rafeeq.app.community.NoBackendCommunityRepository) } } }
+    @Test fun communityFake() { paparazzi.snapshot("community_fake") { RafeeqTheme { eg.rafeeq.app.community.ui.CommunityFeedScreen(NavState(), AppServices(), eg.rafeeq.app.community.FakeCommunityRepository()) } } }
+    @Test fun communityFakeDark() { paparazzi.snapshot("community_fake_dark") { RafeeqTheme(theme = "classic", forceDark = true) { eg.rafeeq.app.community.ui.CommunityFeedScreen(NavState(), AppServices(), eg.rafeeq.app.community.FakeCommunityRepository()) } } }
+    @Test fun transitTrains() { paparazzi.snapshot("transit_trains") { RafeeqTheme { eg.rafeeq.app.transit.ui.TransitScreen(NavState(), AppServices(), "trains") } } }
+    @Test fun transitTrainsDark() { paparazzi.snapshot("transit_trains_dark") { RafeeqTheme(theme = "classic", forceDark = true) { eg.rafeeq.app.transit.ui.TransitScreen(NavState(), AppServices(), "trains") } } }
 }
