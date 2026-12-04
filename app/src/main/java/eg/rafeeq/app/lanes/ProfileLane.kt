@@ -24,11 +24,25 @@ object ProfileLane : LaneEntry {
         val reschedule: (android.content.Context, AppServices, NotifPrefs) -> Unit = { c, svc, p ->
             val days = eg.rafeeq.app.worship.ui.WorshipCache.calendar(svc.store).ifEmpty { listOfNotNull(eg.rafeeq.app.worship.ui.WorshipCache.snapshot(svc.store)) }
             if (days.isNotEmpty()) eg.rafeeq.app.notif.PrayerScheduler.schedule(c, eg.rafeeq.app.notif.PrayerScheduler.plan(days, p, svc.clock().toEpochMilli()), p)
+            eg.rafeeq.app.notif.AdviceScheduler.schedule(c, eg.rafeeq.app.notif.AdviceScheduler.plan(eg.rafeeq.app.notif.SmartTemplates.DEFAULT, p, NotifPrefsStore.advicePolicy(svc.store), java.time.ZonedDateTime.now()), p)
         }
         var previewPlaying by remember { mutableStateOf(false) }
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val sounds = remember { eg.rafeeq.app.notif.SoundPreviews(ctx) }
         val notifActions = remember { eg.rafeeq.app.notif.AndroidNotifActions(ctx, { prefs }, sounds, { previewPlaying = it }, { notifMsg = it }) }
+        // Android 13+ needs the runtime notification permission before the test notification can post.
+        val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) notifActions.testNotification()
+        }
+        val gatedActions = remember(notifActions) {
+            object : NotifActions by notifActions {
+                override fun testNotification() {
+                    val needs = android.os.Build.VERSION.SDK_INT >= 33 &&
+                        ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (needs) askNotif.launch("android.permission.POST_NOTIFICATIONS") else notifActions.testNotification()
+                }
+            }
+        }
         var editBusy by remember { mutableStateOf(false) }
         var editMsg by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
@@ -52,7 +66,7 @@ object ProfileLane : LaneEntry {
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
-            notifActions = notifActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,
+            notifActions = gatedActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,
         )
     }
 }

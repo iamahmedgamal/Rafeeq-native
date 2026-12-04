@@ -19,8 +19,11 @@ class NotifReceiver : BroadcastReceiver() {
             val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
             val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
             if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
-            nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title)
-                .setContentText("حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.").setAutoCancel(true).build())
+            val body = intent.getStringExtra("body") ?: "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة."
+            nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body).setAutoCancel(true).build())
+            if (intent.getBooleanExtra("repeatAdvice", false)) {
+                AdviceScheduler.rescheduleAfterFire(ctx, id, title, body, intent.getIntExtra("isoDay", 0), intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), channel)
+            }
         } catch (e: Exception) { }
     }
 }
