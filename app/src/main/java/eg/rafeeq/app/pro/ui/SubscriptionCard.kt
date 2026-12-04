@@ -1,0 +1,197 @@
+package eg.rafeeq.app.pro.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.pro.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import kotlinx.coroutines.launch
+
+/**
+ * Port of components/SubscriptionCard.jsx for the Play build only (IS_PLAY_BUILD, HEALTH_FEATURES off): the legacy hides every manual
+ * InstaPay/PayPal piece there, so none is built. Not ported: the payment-requests list and reply form (manual flow only).
+ * `rf-grad-btn` is approximated with a brand to brandLight gradient (the css rule is not in the repo files I have): PLACEHOLDER.
+ * Firestore subscription state comes in through [status]; the live Play Billing and promo API come through the seams.
+ */
+@Composable
+fun SubscriptionCard(
+    status: SubscriptionStatus?, loading: Boolean, viaFamily: Boolean,
+    modifier: Modifier = Modifier, policy: ProPolicy = ProPolicy(), startExpanded: Boolean = false, renewalGraceExpiresMs: Long? = null,
+    onAndroid: Boolean = true, billing: PlayBilling = NoPlayBilling, promo: PromoRedeemer = NoPromoRedeemer,
+    onOpenPlayStore: () -> Unit = {}, initialMsg: Pair<String, String> = "" to "", initialPlayMsg: String = "", initialPlans: List<PlayPlan> = emptyList(),
+) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    val scope = rememberCoroutineScope()
+    var expanded by remember { mutableStateOf(startExpanded) }
+    var code by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf(initialMsg) }
+    var playBusy by remember { mutableStateOf(false) }
+    var playMsg by remember { mutableStateOf(initialPlayMsg) }
+    var plans by remember { mutableStateOf(initialPlans) }
+    val isPro = status?.isPro == true
+    val grace = status?.inRenewalGrace == true
+    val showPayment = !loading && ProCopy.shouldShowPayment(isPro, grace)
+    LaunchedEffect(expanded, showPayment, onAndroid) {
+        if (expanded && showPayment && onAndroid) plans = try { billing.loadPlans() } catch (e: Exception) { emptyList() }
+    }
+    val ink = if (dark) Color.White else p.nile
+    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val slate = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
+    val paper = if (dark) p.night else p.paper
+    val lineC = if (dark) p.nightLine else Color(0xFFE2E8F0).copy(alpha = 0.7f)
+    val shape = RoundedCornerShape(24.dp)
+    val grad = Brush.horizontalGradient(listOf(p.brand, p.brandLight))
+    Surface(modifier.fillMaxWidth(), shape = shape, color = if (dark) p.night2 else Color.White, border = BorderStroke(1.dp, lineC), shadowElevation = 1.dp) {
+        Column {
+            Row(Modifier.fillMaxWidth().clickable2 { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(32.dp).clip(CircleShape).background(if (isPro) Color(0xFFF4B942).copy(alpha = 0.18f) else p.brand.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.lucide_crown), null, Modifier.size(15.dp), tint = if (isPro) (if (dark) p.brass else Color(0xFFB45309)) else p.brand)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        when {
+                            loading -> Text("جاري التحقق من الباقة...", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = muted)
+                            isPro -> Text(buildString { append(status!!.packageName.ifEmpty { "رفيق برو" }); append(" ✓ ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(status.expiresAt)); append("\u2069") }, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                            else -> Text(if (status?.tier == "expired") "انتهت باقة برو" else "الباقة الأساسية", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                        }
+                    }
+                }
+                Surface(shape = RoundedCornerShape(50), color = paper) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (!loading) Text(if (isPro) "التفاصيل" else "الباقات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
+                        Icon(painterResource(if (expanded) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down), null, Modifier.size(13.dp), tint = if (dark) p.mint else p.nile)
+                    }
+                }
+            }
+            if (expanded) {
+                HorizontalDivider(color = lineC)
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = paper) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                            Text("مزايا رفيق برو:", fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
+                            ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate) }
+                            if (viaFamily) Text("• مفعّل لك تلقائياً عبر اشتراك الأسرة المشتركة.", Modifier.padding(top = 4.dp), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                        }
+                    }
+                    Column(Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth()) { Text("", Modifier.weight(1.4f)); Text("Free", Modifier.weight(1f).padding(8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink); Text("Pro", Modifier.weight(1f).padding(8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand) }
+                        ProCopy.comparisonRows(policy, false).forEach { r ->
+                            HorizontalDivider(color = lineC)
+                            Row(Modifier.fillMaxWidth()) {
+                                Text(r.label, Modifier.weight(1.4f).padding(8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                                Text(r.free, Modifier.weight(1f).padding(8.dp), fontSize = 12.sp, color = ink)
+                                Text(r.pro, Modifier.weight(1f).padding(8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                            }
+                        }
+                    }
+                    Text(ProCopy.dataNote(policy, false), fontSize = 12.sp, color = ink)
+                    if (grace) Surface(shape = RoundedCornerShape(8.dp), color = paper) { Text("مهلة التجديد المؤقتة بتنتهي \u2066${eg.rafeeq.app.assistant.DmyTime.format(renewalGraceExpiresMs)}\u2069", Modifier.fillMaxWidth().padding(8.dp), fontSize = 12.sp, color = ink) }
+                    if (showPayment) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("اشترك في رفيق برو عبر جوجل بلاي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                                if (onAndroid) {
+                                    if (plans.isEmpty()) Text("جاري تحميل الباقات من جوجل بلاي...", fontSize = 12.sp, color = muted)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        plans.forEach { plan ->
+                                            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(grad).clickable2(!playBusy) {
+                                                scope.launch {
+                                                    playBusy = true; playMsg = ""
+                                                    playMsg = try { SubscriptionLogic.playBoughtMessage(billing.buy(plan)) } catch (e: Exception) { e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.PLAY_BUY_FAILED }
+                                                    playBusy = false
+                                                }
+                                            }.padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                                Text("${SubscriptionLogic.planLabel(plan.id)} · ${plan.priceString}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                            }
+                                        }
+                                    }
+                                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) p.night2 else Color.White).clickable2(!playBusy) {
+                                        scope.launch {
+                                            playBusy = true; playMsg = ""
+                                            playMsg = try { billing.restore()?.let { SubscriptionLogic.playRestoredMessage(it) } ?: SubscriptionLogic.PLAY_RESTORE_NONE } catch (e: Exception) { e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.PLAY_RESTORE_FAILED }
+                                            playBusy = false
+                                        }
+                                    }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text("استرجاع اشتراكي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = slate) }
+                                    Text("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play.", fontSize = 12.sp, lineHeight = 20.sp, color = muted)
+                                } else {
+                                    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = Color.White)
+                                        Text("الاشتراك من تطبيق رفيق على جوجل بلاي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    }
+                                }
+                                if (playMsg.isNotEmpty()) Text(playMsg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+                            }
+                        }
+                    }
+                    if (isPro) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                status!!.startsAt?.takeIf { it.isNotEmpty() }?.let { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ البداية", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(it), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) } }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ الانتهاء", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(status.expiresAt), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("المدة المتبقية", fontSize = 12.sp, color = muted)
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text("${status.daysRemaining} يوم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand) }
+                                }
+                                if (status.isExpiringSoon) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(12.dp), color = p.brass.copy(alpha = 0.15f)) {
+                                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = if (dark) p.brass else Color(0xFFB45309))
+                                        Text("اشتراكك قرب ينتهي خلال ${status.daysRemaining} أيام.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFFB45309))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (showPayment) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تفعيل كود برومو", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFE2E8F0) else p.nile)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(paper).padding(start = 36.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
+                                if (code.isEmpty()) Text("مثال: RAFEEQ-PRO-30", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = muted, modifier = Modifier.fillMaxWidth(), style = TextStyle(textDirection = TextDirection.Ltr), textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+                                BasicTextField(code, { code = it.uppercase() }, Modifier.fillMaxWidth(), singleLine = true,
+                                    textStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, textDirection = TextDirection.Ltr))
+                                Icon(painterResource(R.drawable.lucide_ticket), null, Modifier.align(Alignment.CenterStart).offset(x = 24.dp).size(15.dp), tint = Color(0xFF94A3B8))
+                            }
+                            val can = SubscriptionLogic.canRedeem(code, busy)
+                            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(grad).clickable2(can) {
+                                scope.launch {
+                                    busy = true; msg = "" to ""
+                                    try { val r = promo.redeem(code); code = ""; msg = "ok" to SubscriptionLogic.redeemedMessage(r) }
+                                    catch (e: Exception) { msg = "err" to (e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.REDEEM_FAILED) }
+                                    busy = false
+                                }
+                            }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                                Text(if (busy) "جاري التفعيل..." else "تفعيل", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = if (can || busy) 1f else 0.5f))
+                            }
+                        }
+                        if (msg.second.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (msg.first == "ok") Icon(painterResource(R.drawable.lucide_check_circle_2), null, Modifier.size(14.dp), tint = p.brand)
+                            Text(msg.second, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (msg.first == "ok") p.brand else (if (dark) Color(0xFFFF9A85) else Color(0xFFD77E6D)))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.clickable2(enabled: Boolean = true, onClick: () -> Unit): Modifier = this.clickable(enabled = enabled, onClick = onClick)
