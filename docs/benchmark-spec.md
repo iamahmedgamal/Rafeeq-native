@@ -84,3 +84,17 @@ Rows come from the backend directory endpoint with, per school: id, name, type, 
 ## Deliverable
 
 Both sides submit the same way: patches or a pull request against `main` at the commit named in the handoff. The faster side wins on the first submission that passes every gate above; a submission that fails a gate does not count as faster, it counts as unfinished.
+
+## Canonical wording for two states the legacy had no copy for
+
+Neither the spec table nor the legacy screen carried copy for these two states, so the wording below is canonical for both sides. Copy it byte for byte from here, or from `SchoolsCopy.kt` in the lane F package, which is the same bytes.
+
+**State 5, source loaded but the directory came back empty** (`SchoolsCopy.SOURCE_READY`):
+
+> اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مدرسة أو مصروفاتها.
+
+**State 12, offline with no cache to fall back on** (`SchoolsCopy.SOURCE_FAILED`), with the legacy sync-incomplete line as its hint (`SchoolsCopy.SOURCE_FAILED_HINT`):
+
+> مدارس egyptschools.info ما اتحمّلتش.
+
+> تحديث دليل المدارس ما اكتملش. المعروض من الدليل الأساسي وآخر بيانات اتحملت، وممكن ما يشملش أحدث التعديلات. ده مش تأكيد إن مفيش مدارس أو تعديلات.
