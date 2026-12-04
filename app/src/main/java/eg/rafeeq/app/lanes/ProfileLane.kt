@@ -79,6 +79,7 @@ object ProfileLane : LaneEntry {
                         }
                     },
                 )
+                eg.rafeeq.app.pro.ui.RewardsCenter(authorized = user != null)
             },
             notifActions = gatedActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,
         )
