@@ -28,6 +28,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             ?.let { WirdResume(it.page, it.surahName, it.audio?.ayah, it.audio?.page) }
     }
     var askOpen by remember { mutableStateOf(false) }
+    var tourStep by remember { mutableStateOf(-1) }
     HomeScreen(
         wird = wird,
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
@@ -35,8 +36,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         now = java.util.Date.from(now),
         proBadge = if (services.flags.pro) "عضو مميز" else null,
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
-        onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true },
+        onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true }, onTour = { tourStep = 0 },
     )
+    if (tourStep >= 0) eg.rafeeq.app.tutorial.TourDialog(tourStep, { tourStep = it }, { eg.rafeeq.app.tutorial.TourData.markDone(services.store); tourStep = -1 })
     if (askOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { askOpen = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
             services = services, backend = eg.rafeeq.app.assistant.ui.OfflineAi,
