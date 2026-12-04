@@ -35,7 +35,10 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     } else {
         val entry = Routes.entries[cur.tab]
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) { if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav) }
+            Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
+                else if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav)
+            }
             eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store)
         }
     }
