@@ -10,7 +10,9 @@ import eg.rafeeq.app.vault.ui.VaultScreen
 object VaultLane : LaneEntry {
     override val tabId = "vault"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        VaultScreen(services, nav)
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val docs = androidx.compose.runtime.remember { eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(ctx.filesDir, "vault_docs.json")) }
+        VaultScreen(services, nav, docs)
     }
     override fun hidesAskFab(route: String?) = true // legacy hides the Ask button here
 }
