@@ -1,0 +1,39 @@
+package eg.rafeeq.app.transit.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.transit.TransitRepo
+import eg.rafeeq.app.ui.kit.*
+
+private val SUBS = listOf("metro" to "المترو", "community" to "المواقف", "buses" to "النقل العام", "brt" to "الترددي BRT", "lrt" to "قطار العاصمة", "monorail" to "المونوريل", "trains" to "القطارات", "intercity" to "سوبر جيت")
+
+@Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null) {
+    val ctx = LocalContext.current
+    val repo = remember { TransitRepo.load(ctx) }
+    var sub by remember { mutableStateOf(initialSub?.takeIf { s -> SUBS.any { it.first == s } } ?: "metro") }
+    ScreenScaffold("المواصلات", nav) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> RfChip(l, sub == k) { sub = k } } }
+            when (sub) {
+                "metro" -> MetroTab(repo, services.store)
+                "trains" -> TrainsTab(repo)
+                "buses" -> BusesTab(repo)
+                "community" -> HubsTab(repo)
+                "brt" -> BrtTab(repo, services.store)
+                "lrt", "monorail" -> key(sub) { LrtTab(repo, services.store, if (sub == "lrt") "lrt" else "monorail_east") }
+                "intercity" -> IntercityTab(repo)
+                else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
+            }
+            MutedText("مصادر البيانات: الهيئة القومية للأنفاق وسكك حديد مصر. الأسعار والمواعيد قد تتغير، راجع الجهة الرسمية.")
+        }
+    }
+}

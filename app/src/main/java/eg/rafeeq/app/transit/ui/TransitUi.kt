@@ -1,0 +1,78 @@
+package eg.rafeeq.app.transit.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
+@Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
+@Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF64748B)
+@Composable internal fun amberText(): Color = if (LocalIsDark.current) Color(0xFFFDE68A) else Color(0xFF92400E)
+@Composable internal fun paperBg(): Color = if (LocalIsDark.current) LocalRafeeq.current.night else LocalRafeeq.current.paper
+@Composable internal fun lineColor(): Color = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
+
+@Composable internal fun Bold(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier) = Text(text, modifier, fontSize = size.sp, fontWeight = FontWeight.ExtraBold, color = color)
+@Composable internal fun Body(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, bold: Boolean = false) = Text(text, modifier, fontSize = size.sp, color = color, lineHeight = (size + 7).sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
+@Composable internal fun Muted(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = mutedColor(), lineHeight = 19.sp)
+@Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = amberText(), lineHeight = 20.sp)
+
+@Composable internal fun Icon16(id: Int, tint: Color = LocalRafeeq.current.brand, size: Int = 16) = Icon(painterResource(id), null, Modifier.size(size.dp), tint = tint)
+
+/** Rounded inner block (bg-paper, 16dp radius). */
+@Composable internal fun Inner(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg()).let { if (onClick != null) it.clickable(onClick = onClick) else it }
+    Column(m.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+}
+
+@Composable internal fun BrandPill(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 5.dp), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+}
+@Composable internal fun SoftPill(text: String, modifier: Modifier = Modifier) {
+    val p = LocalRafeeq.current
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 3.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+}
+@Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
+    val p = LocalRafeeq.current
+    Text(text, modifier.clip(RoundedCornerShape(12.dp)).background(if (filled) p.brand else p.brand.copy(alpha = 0.10f)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (filled) Color.White else p.brand)
+}
+
+@Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
+    OutlinedTextField(value, onChange, modifier.fillMaxWidth(), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) }, shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor()))
+}
+
+/** Dropdown replacing the legacy <select>. `prefix` is the legacy option prefix ("من: "), `allLabel` shows for the first "الكل" entry. */
+@Composable internal fun SelectField(options: List<String>, selected: String, onSelect: (String) -> Unit, label: (String) -> String, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable { open = true }.padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label(selected), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1)
+            Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = 12.sp) }, onClick = { onSelect(o); open = false }) }
+        }
+    }
+}
+
+@Composable internal fun Dot(color: Color, size: Int = 10) { Box(Modifier.size(size.dp).clip(CircleShape).background(color)) }
+internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(0xFF2563EB); "line2" -> Color(0xFFDC2626); "line3" -> Color(0xFF168B78); "line4" -> Color(0xFFB45309); else -> Color(0xFF94A3B8) }
+@Composable internal fun Border(content: @Composable () -> Unit) = Surface(color = Color.Transparent, border = BorderStroke(1.dp, lineColor()), shape = RoundedCornerShape(16.dp)) { content() }
