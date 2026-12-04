@@ -57,8 +57,8 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             "prayers" -> PrayersScreen(services)
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> EmptyState("المصحف", "قيد البناء")
-            "listen" -> EmptyState("الاستماع", "قيد البناء")
+            "quran" -> MushafScreen(services)
+            "listen" -> ListenScreen(services)
             else -> Text("", color = p.ink)
         }
     }
@@ -76,18 +76,20 @@ object NoPrayerTimesSource : PrayerTimesSource {
 // ---------------------------------------------------------------- 1. المواقيت
 
 @Composable
-fun PrayersScreen(services: AppServices, source: PrayerTimesSource = NoPrayerTimesSource) {
+fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     val kv = remember { KvWorship(services.store) }
+    val store = services.store
+    val times: PrayerTimesSource = source ?: remember(services.http) { HttpPrayerTimesSource(services.http) }
     val p = LocalRafeeq.current
     var tick by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var cityKey by remember { mutableStateOf(WorshipCache.cityPreference(kv)) }
-    var snapshot by remember { mutableStateOf(WorshipCache.snapshot(kv)) }
-    var calendar by remember { mutableStateOf(WorshipCache.calendar(kv)) }
-    var log by remember { mutableStateOf(WorshipCache.prayerLog(kv)) }
-    var khatmaDays by remember { mutableStateOf(WorshipCache.khatmaDays(kv)) }
-    var khatmaPlan by remember { mutableStateOf(WorshipCache.khatmaPlan(kv)) }
+    var snapshot by remember { mutableStateOf(WorshipCache.snapshot(store)) }
+    var calendar by remember { mutableStateOf(WorshipCache.calendar(store)) }
+    var log by remember { mutableStateOf(WorshipCache.prayerLog(store)) }
+    var khatmaDays by remember { mutableStateOf(WorshipCache.khatmaDays(store)) }
+    var khatmaPlan by remember { mutableStateOf(WorshipCache.khatmaPlan(store)) }
 
     LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
     val now: Instant = remember(tick) { services.clock() }
@@ -97,7 +99,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource = NoPrayerTim
         failed = false
         val today = LocalDate.ofInstant(now, PrayerCalendar.EGYPT)
         val days = try {
-            source.month(cityKey.ifBlank { null }, today.year, today.monthValue - 1)
+            times.month(cityKey.ifBlank { null }, today.year, today.monthValue - 1)
         } catch (e: Exception) { null }
         refreshing = false
         if (days.isNullOrEmpty()) {
@@ -210,7 +212,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource = NoPrayerTim
     SectionTitle("خطة الختمة")
     RfCard {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(Khatma.PLANS) { days -> RfChip("$days يوم", selected = khatmaPlan == days, onClick = { khatmaPlan = days; WorshipCache.saveKhatmaPlan(kv, days) }) }
+            items(Khatma.PLANS) { days -> RfChip("$days يوم", selected = khatmaPlan == days, onClick = { khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days) }) }
         }
         Spacer(Modifier.height(6.dp))
         MutedText("${Khatma.pagesPerDay(khatmaPlan)} صفحة يومياً (حوالي ${Khatma.pagesPerSalah(khatmaPlan)} صفحات بعد كل صلاة)")
@@ -223,7 +225,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource = NoPrayerTim
             if (marked) "✓ خلّصت ورد النهاردة" else "علّم إني خلّصت ورد النهاردة",
             onClick = {
                 khatmaDays = if (marked) khatmaDays - todayKey else Khatma.trim(khatmaDays + todayKey)
-                WorshipCache.saveKhatmaDays(kv, khatmaDays)
+                WorshipCache.saveKhatmaDays(store, khatmaDays)
             }
         )
         val streak = Khatma.streak(khatmaDays, LocalDate.parse(todayKey))
@@ -244,7 +246,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource = NoPrayerTim
                     val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
                     day[key] = !on
                     log = log + (state.todayKey to day)
-                    WorshipCache.savePrayerLog(kv, log)
+                    WorshipCache.savePrayerLog(store, log)
                 })
             }
         }
@@ -296,13 +298,14 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
 @Composable
 fun AdhkarScreen(services: AppServices) {
     val kv = remember { KvWorship(services.store) }
+    val store = services.store
     val p = LocalRafeeq.current
     var query by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf(WorshipData.ADHKAR_CATS.first()) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
     val todayKey = remember(tick) { PrayerCalendar.localDateKey(services.clock(), PrayerCalendar.EGYPT) }
-    var counts by remember { mutableStateOf(WorshipCache.dhikrCounts(kv, todayKey)) }
+    var counts by remember { mutableStateOf(WorshipCache.dhikrCounts(store, todayKey)) }
 
     val filtered = remember(query, cat) {
         WorshipData.ADHKAR.filter { d ->
@@ -353,7 +356,7 @@ fun AdhkarScreen(services: AppServices) {
                     enabled = remaining > 0,
                     onClick = {
                         counts = counts + (d.id to (done + 1))
-                        WorshipCache.saveDhikrCounts(kv, todayKey, counts)
+                        WorshipCache.saveDhikrCounts(store, todayKey, counts)
                     }
                 )
             }
@@ -361,7 +364,7 @@ fun AdhkarScreen(services: AppServices) {
                 Spacer(Modifier.height(4.dp))
                 MutedText("إعادة", Modifier.clickable {
                     counts = counts + (d.id to 0)
-                    WorshipCache.saveDhikrCounts(kv, todayKey, counts)
+                    WorshipCache.saveDhikrCounts(store, todayKey, counts)
                 })
             }
         }
@@ -375,6 +378,7 @@ fun AdhkarScreen(services: AppServices) {
 @Composable
 fun TasbihScreen(services: AppServices) {
     val kv = remember { KvWorship(services.store) }
+    val store = services.store
     val p = LocalRafeeq.current
     val haptic = LocalHapticFeedback.current
     var target by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_TARGET_KEY)?.toIntOrNull() ?: 33) }

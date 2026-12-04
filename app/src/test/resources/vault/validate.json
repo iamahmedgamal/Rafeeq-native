@@ -1,0 +1,419 @@
+{
+ "policy": {
+  "freeDocuments": 1,
+  "proDocuments": 40,
+  "documentMiB": 6,
+  "vaultMiB": 150
+ },
+ "cases": [
+  {
+   "name": "plain single doc, free plan",
+   "backup": {
+    "v": 2,
+    "meta": null,
+    "docs": [
+     {
+      "id": "doc_1",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": false,
+   "fileBytes": 1000,
+   "expect": {
+    "ok": true,
+    "ids": [
+     "doc_1"
+    ],
+    "hasKey": false
+   }
+  },
+  {
+   "name": "two docs on free plan",
+   "backup": {
+    "v": 2,
+    "docs": [
+     {
+      "id": "a",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     },
+     {
+      "id": "b",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": false,
+   "fileBytes": 1000,
+   "expect": {
+    "ok": false,
+    "error": "ملف النسخة غير صالح أو خارج حدود الباقة."
+   }
+  },
+  {
+   "name": "two docs on pro plan",
+   "backup": {
+    "v": 2,
+    "docs": [
+     {
+      "id": "a",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     },
+     {
+      "id": "b",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": true,
+   "fileBytes": 1000,
+   "expect": {
+    "ok": true,
+    "ids": [
+     "a",
+     "b"
+    ],
+    "hasKey": false
+   }
+  },
+  {
+   "name": "file over the plan size",
+   "backup": {
+    "v": 2,
+    "docs": [
+     {
+      "id": "doc_1",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": false,
+   "fileBytes": 158334976,
+   "expect": {
+    "ok": false,
+    "error": "ملف النسخة غير صالح أو خارج حدود الباقة."
+   }
+  },
+  {
+   "name": "unknown version",
+   "backup": {
+    "v": 3,
+    "docs": [
+     {
+      "id": "doc_1",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": false,
+   "fileBytes": 1000,
+   "expect": {
+    "ok": false,
+    "error": "ملف النسخة غير صالح أو خارج حدود الباقة."
+   }
+  },
+  {
+   "name": "missing docs array",
+   "backup": {
+    "v": 2
+   },
+   "pin": "",
+   "isPro": false,
+   "fileBytes": 1000,
+   "expect": {
+    "ok": false,
+    "error": "ملف النسخة غير صالح أو خارج حدود الباقة."
+   }
+  },
+  {
+   "name": "locked backup, right pin",
+   "backup": {
+    "v": 2,
+    "meta": {
+     "v": 2,
+     "salt": "ph1iMCulSEr6QZEOu2yrCw==",
+     "iterations": 1000,
+     "verifier": {
+      "iv": "l/dWBlUNHBcB8Cek",
+      "ct": "XRQHaUf2fib7KjqUyCrI2VAJPbAA1kSJvLYca2GqenBM"
+     }
+    },
+    "docs": [
+     {
+      "id": "doc_2",
+      "createdAt": 1765000000000,
+      "enc": {
+       "iv": "xiPS6Jt9WQOJBKSF",
+       "ct": "pxbGLkwmOf3IbcwDA3wLevWCsddQvXUMSZJRBlGehAWBDnNBzHwwjCCVUNICe1xfP415WgZ8lWhDJ+JCoJJ7ZSyhJQc6SIln24GdEBgcaeCxXd2g0ssajzDZcpL+rRhzOQrgXUt9NnV2eqUBoUeh2JBNSymy"
+      }
+     }
+    ]
+   },
+   "pin": "482913",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": true,
+    "ids": [
+     "doc_2"
+    ],
+    "hasKey": true
+   }
+  },
+  {
+   "name": "locked backup, wrong pin",
+   "backup": {
+    "v": 2,
+    "meta": {
+     "v": 2,
+     "salt": "ph1iMCulSEr6QZEOu2yrCw==",
+     "iterations": 1000,
+     "verifier": {
+      "iv": "l/dWBlUNHBcB8Cek",
+      "ct": "XRQHaUf2fib7KjqUyCrI2VAJPbAA1kSJvLYca2GqenBM"
+     }
+    },
+    "docs": [
+     {
+      "id": "doc_2",
+      "createdAt": 1765000000000,
+      "enc": {
+       "iv": "xiPS6Jt9WQOJBKSF",
+       "ct": "pxbGLkwmOf3IbcwDA3wLevWCsddQvXUMSZJRBlGehAWBDnNBzHwwjCCVUNICe1xfP415WgZ8lWhDJ+JCoJJ7ZSyhJQc6SIln24GdEBgcaeCxXd2g0ssajzDZcpL+rRhzOQrgXUt9NnV2eqUBoUeh2JBNSymy"
+      }
+     }
+    ]
+   },
+   "pin": "000000",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": false,
+    "error": "الرقم السري الأصلي للنسخة غير صحيح أو النسخة تالفة."
+   }
+  },
+  {
+   "name": "sealed doc without a lock",
+   "backup": {
+    "v": 2,
+    "docs": [
+     {
+      "id": "doc_2",
+      "createdAt": 1765000000000,
+      "enc": {
+       "iv": "xiPS6Jt9WQOJBKSF",
+       "ct": "pxbGLkwmOf3IbcwDA3wLevWCsddQvXUMSZJRBlGehAWBDnNBzHwwjCCVUNICe1xfP415WgZ8lWhDJ+JCoJJ7ZSyhJQc6SIln24GdEBgcaeCxXd2g0ssajzDZcpL+rRhzOQrgXUt9NnV2eqUBoUeh2JBNSymy"
+      }
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": false,
+    "error": "مستند مشفر بدون قفل صالح."
+   }
+  },
+  {
+   "name": "duplicate ids",
+   "backup": {
+    "v": 2,
+    "docs": [
+     {
+      "id": "dup",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     },
+     {
+      "id": "dup",
+      "createdAt": 1765000000000,
+      "cat": "هوية",
+      "title": "بطاقة",
+      "expiry": "2030-05-01",
+      "images": [
+       "data:image/png;base64,AAAA"
+      ]
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": false,
+    "error": "مستند مكرر أو غير صالح في النسخة."
+   }
+  },
+  {
+   "name": "doc with a bad image field",
+   "backup": {
+    "v": 2,
+    "docs": [
+     {
+      "id": "x",
+      "createdAt": 1,
+      "front": "not-an-image"
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": false,
+    "error": "محتوى المستند غير صالح."
+   }
+  },
+  {
+   "name": "doc without createdAt",
+   "backup": {
+    "v": 2,
+    "docs": [
+     {
+      "id": "y",
+      "cat": "هوية"
+     }
+    ]
+   },
+   "pin": "",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": false,
+    "error": "مستند مكرر أو غير صالح في النسخة."
+   }
+  },
+  {
+   "name": "lock with a broken salt",
+   "backup": {
+    "v": 2,
+    "meta": {
+     "v": 2,
+     "salt": "short",
+     "iterations": 1000,
+     "verifier": {
+      "iv": "l/dWBlUNHBcB8Cek",
+      "ct": "XRQHaUf2fib7KjqUyCrI2VAJPbAA1kSJvLYca2GqenBM"
+     }
+    },
+    "docs": [
+     {
+      "id": "doc_2",
+      "createdAt": 1765000000000,
+      "enc": {
+       "iv": "xiPS6Jt9WQOJBKSF",
+       "ct": "pxbGLkwmOf3IbcwDA3wLevWCsddQvXUMSZJRBlGehAWBDnNBzHwwjCCVUNICe1xfP415WgZ8lWhDJ+JCoJJ7ZSyhJQc6SIln24GdEBgcaeCxXd2g0ssajzDZcpL+rRhzOQrgXUt9NnV2eqUBoUeh2JBNSymy"
+      }
+     }
+    ]
+   },
+   "pin": "482913",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": false,
+    "error": "بيانات قفل النسخة غير صالحة."
+   }
+  },
+  {
+   "name": "lock with an out-of-range iteration count",
+   "backup": {
+    "v": 2,
+    "meta": {
+     "v": 2,
+     "salt": "ph1iMCulSEr6QZEOu2yrCw==",
+     "iterations": 10,
+     "verifier": {
+      "iv": "l/dWBlUNHBcB8Cek",
+      "ct": "XRQHaUf2fib7KjqUyCrI2VAJPbAA1kSJvLYca2GqenBM"
+     }
+    },
+    "docs": [
+     {
+      "id": "doc_2",
+      "createdAt": 1765000000000,
+      "enc": {
+       "iv": "xiPS6Jt9WQOJBKSF",
+       "ct": "pxbGLkwmOf3IbcwDA3wLevWCsddQvXUMSZJRBlGehAWBDnNBzHwwjCCVUNICe1xfP415WgZ8lWhDJ+JCoJJ7ZSyhJQc6SIln24GdEBgcaeCxXd2g0ssajzDZcpL+rRhzOQrgXUt9NnV2eqUBoUeh2JBNSymy"
+      }
+     }
+    ]
+   },
+   "pin": "482913",
+   "isPro": true,
+   "fileBytes": 2000,
+   "expect": {
+    "ok": false,
+    "error": "بيانات قفل النسخة غير صالحة."
+   }
+  },
+  {
+   "name": "empty backup",
+   "backup": {
+    "v": 2,
+    "docs": []
+   },
+   "pin": "",
+   "isPro": false,
+   "fileBytes": 100,
+   "expect": {
+    "ok": true,
+    "ids": [],
+    "hasKey": false
+   }
+  }
+ ]
+}

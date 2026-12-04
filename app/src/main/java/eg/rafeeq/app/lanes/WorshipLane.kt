@@ -21,7 +21,7 @@ object WorshipLane : LaneEntry {
  * Bridges the shared store to the worship logic. The legacy keys are the same strings the
  * old WebView wrote, so an imported store resumes where the old app left off.
  */
-class KvWorship(private val kv: KeyValueStore) : WorshipStore {
+class KvWorship(private val kv: KeyValueStore) : WorshipStore, KeyValueStore {
     override fun get(key: String): String? = kv.get(key)
     override fun set(key: String, value: String) { kv.set(key, value) }
     override fun remove(key: String) { kv.remove(key) }

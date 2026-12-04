@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -13,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.lanes.KvExpenses
@@ -27,6 +30,24 @@ import eg.rafeeq.app.worship.WorshipDateFormat
 
 private const val SHOW_STEP = 25
 private val DAYS = (1..28).toList()
+
+/** The legacy category icons are lucide components; the foundation ships them as drawables. */
+private val CAT_ICONS = mapOf(
+    "Utensils" to R.drawable.lucide_utensils,
+    "Bus" to R.drawable.lucide_bus,
+    "ShoppingBag" to R.drawable.lucide_shopping_bag,
+    "Home" to R.drawable.lucide_house,
+    "Pill" to R.drawable.lucide_pill,
+    "Baby" to R.drawable.lucide_baby,
+    "PartyPopper" to R.drawable.lucide_party_popper,
+    "Package" to R.drawable.lucide_package
+)
+
+@Composable
+private fun CatIcon(id: String, size: Int = 16) {
+    val res = CAT_ICONS[ExpensesLog.catOf(id).icon] ?: R.drawable.lucide_package
+    Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(size.dp))
+}
 
 /** Lane E: مصروفاتك. Fast manual logging, local only, separate from the bills calculator (src/components/Expenses.jsx). */
 @Composable
@@ -111,7 +132,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 MutedText("صرفت الشهر ده")
-                MutedText("إعدادات بداية الشهر", Modifier.clickable { settings = !settings })
+                Row(Modifier.clickable { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.lucide_settings_2), contentDescription = "إعدادات بداية الشهر", modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    MutedText("إعدادات بداية الشهر")
+                }
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(ExpensesLog.fmtMoney(sum.spent), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = p.brand)
@@ -203,7 +228,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 for (c in sum.cats) {
                     val cat = ExpensesLog.catOf(c.id)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(cat.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CatIcon(c.id, 14)
+                            Spacer(Modifier.width(4.dp))
+                            Text(cat.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                        }
                         Text("${ExpensesLog.fmtMoney(c.total)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.ink)
                     }
                     Spacer(Modifier.height(4.dp))
@@ -235,21 +264,33 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        CatIcon(r.category, 17)
+                        Spacer(Modifier.width(6.dp))
                         Column(Modifier.weight(1f)) {
                             Text(r.note.ifBlank { cat.label }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
                             if (r.note.isNotBlank()) MutedText(cat.label)
                         }
                         Text("${ExpensesLog.fmtMoney(r.amount)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = p.ink)
                         Spacer(Modifier.width(6.dp))
-                        MutedText("عدّل", Modifier.clickable { startEdit(r) })
+                        Icon(
+                            painterResource(R.drawable.lucide_pencil),
+                            contentDescription = "عدّل المصروف",
+                            modifier = Modifier.size(16.dp).clickable { startEdit(r) }
+                        )
                         Spacer(Modifier.width(6.dp))
                         val asking = confirmId == r.id
-                        MutedText(if (asking) "احذف؟" else "حذف", Modifier.clickable {
-                            if (confirmId == r.id) {
+                        if (asking) {
+                            MutedText("احذف؟", Modifier.clickable {
                                 confirmId = ""
                                 persist(rows.filter { it.id != r.id })
-                            } else confirmId = r.id
-                        })
+                            })
+                        } else {
+                            Icon(
+                                painterResource(R.drawable.lucide_trash_2),
+                                contentDescription = "حذف المصروف",
+                                modifier = Modifier.size(16.dp).clickable { confirmId = r.id }
+                            )
+                        }
                     }
                 }
                 if (sum.rows.size > shown) RfButton("عرض أكتر", onClick = { shown += SHOW_STEP })

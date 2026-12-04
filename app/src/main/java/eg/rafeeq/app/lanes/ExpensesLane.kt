@@ -17,7 +17,7 @@ object ExpensesLane : LaneEntry {
 }
 
 /** Bridges the shared store to the expenses logic (legacy keys: rfq_expenses_v1, rfq_expenses_settings_v1). */
-class KvExpenses(private val kv: KeyValueStore) : ExpensesKeyValue {
+class KvExpenses(private val kv: KeyValueStore) : ExpensesKeyValue, KeyValueStore {
     override fun get(key: String): String? = kv.get(key)
     override fun set(key: String, value: String) { kv.set(key, value) }
     override fun remove(key: String) { kv.remove(key) }
