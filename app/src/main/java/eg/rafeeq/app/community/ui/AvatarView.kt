@@ -1,0 +1,124 @@
+package eg.rafeeq.app.community.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.community.AvatarGlyphs
+import eg.rafeeq.app.community.CommunityProfile
+import eg.rafeeq.app.community.GlyphPrim
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+private fun parseColor(s: String?, fg: Color, accent: Color): Color? = when {
+    s == null || s == "none" -> null
+    s == "@fg" -> fg; s == "@accent" -> accent
+    s.startsWith("#") && s.length == 4 -> Color(s.substring(1).map { "$it$it" }.joinToString("").toLong(16) or 0xFF000000)
+    s.startsWith("#") -> Color(s.substring(1).toLong(16) or 0xFF000000)
+    s == "white" -> Color.White
+    else -> null
+}
+
+private fun polygonPath(points: String): Path = Path().apply {
+    val n = points.trim().split(Regex("[\\s,]+")).map { it.toFloat() }
+    moveTo(n[0], n[1]); var i = 2; while (i + 1 < n.size) { lineTo(n[i], n[i + 1]); i += 2 }; close()
+}
+
+private fun primPath(p: GlyphPrim): Path {
+    val a = p.a; fun f(k: String, d: Float = 0f) = a[k]?.toFloat() ?: d
+    return when (p.tag) {
+        "circle" -> Path().apply { addOval(Rect(Offset(f("cx") - f("r"), f("cy") - f("r")), Size(2 * f("r"), 2 * f("r")))) }
+        "ellipse" -> Path().apply { addOval(Rect(Offset(f("cx") - f("rx"), f("cy") - f("ry")), Size(2 * f("rx"), 2 * f("ry")))) }
+        "rect" -> Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(f("x"), f("y"), f("x") + f("width"), f("y") + f("height"), f("rx"), f("rx"))) }
+        "polygon" -> polygonPath(a.getValue("points"))
+        else -> PathParser().parsePathString(a.getValue("d")).toPath()
+    }
+}
+
+private val ROTATE = Regex("rotate\\(\\s*([-\\d.]+)[ ,]+([-\\d.]+)[ ,]+([-\\d.]+)\\s*\\)")
+
+private fun DrawScope.drawPrim(p: GlyphPrim, fg: Color, accent: Color) {
+    val a = p.a; fun f(k: String, d: Float = 0f) = a[k]?.toFloat() ?: d
+    val path = primPath(p)
+    val op = f("opacity", 1f)
+    val fillC = if (a.containsKey("fill")) parseColor(a["fill"], fg, accent) else if (a.containsKey("stroke")) null else Color.Black
+    val draw: DrawScope.() -> Unit = {
+        fillC?.let { drawPath(path, it.copy(alpha = it.alpha * f("fillOpacity", 1f) * op)) }
+        parseColor(a["stroke"], fg, accent)?.let { c ->
+            drawPath(path, c.copy(alpha = c.alpha * f("strokeOpacity", 1f) * op), style = Stroke(f("strokeWidth", 1f), cap = if (a["strokeLinecap"] == "round") StrokeCap.Round else StrokeCap.Butt, join = if (a["strokeLinejoin"] == "round") StrokeJoin.Round else StrokeJoin.Miter))
+        }
+    }
+    val rot = a["transform"]?.let { ROTATE.find(it) }
+    if (rot != null) withTransform({ rotate(rot.groupValues[1].toFloat(), Offset(rot.groupValues[2].toFloat(), rot.groupValues[3].toFloat())) }) { draw() } else draw()
+}
+
+/** Draws one glyph in the legacy 40x40 viewBox (still frame). */
+internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
+    val key = if (AvatarGlyphs.has(shape)) shape else "__default"
+    val clips = AvatarGlyphs.CLIPS[key]
+    AvatarGlyphs.SHAPES.getValue(key).forEach { p ->
+        val ci = p.a["clip"]?.toInt()
+        if (ci != null && clips != null) {
+            val cp = Path().apply { clips[ci].forEach { addPath(primPath(it)) } }
+            clipPath(cp) { drawPrim(p, fg, accent) }
+        } else drawPrim(p, fg, accent)
+    }
+}
+
+/** Frame ring from legacy FRAMES[].ring. Returns width and color; offset = achievement frame gap. */
+@Composable private fun ringFor(frameId: String?, vip: Boolean, isPro: Boolean): Triple<Dp, Color, Boolean> {
+    val p = LocalRafeeq.current
+    if (vip) return Triple(2.dp, Color(0xFFE879F9), false)
+    val id = if (!frameId.isNullOrEmpty() && frameId != "default") frameId else if (isPro) "gold" else "default"
+    return when (id) {
+        "emerald" -> Triple(2.dp, p.brand, false)
+        "achievement" -> Triple(2.dp, Color(0xFF0D9488), true)
+        "gold" -> Triple(2.dp, p.brass, false)
+        "flame" -> Triple(2.dp, Color(0xFFF59E0B), false)
+        "vip_royal" -> Triple(2.dp, Color(0xFF8B5CF6), false)
+        else -> Triple(1.dp, if (LocalIsDark.current) p.nightLine else Color(0xFFE2E8F0), false)
+    }
+}
+
+/** Port of AvatarSvg.jsx in the still state (AnimatedGlyphs.jsx rendered without its CSS motion/rest transforms). Studio images, motion classes and the official logo image are NOT ported yet. */
+@Composable fun AvatarView(avatarId: String?, frameId: String? = "default", isOfficial: Boolean = false, isPro: Boolean = false, size: String = "md") {
+    val dim = when (size) { "sm" -> 36.dp; "lg" -> 56.dp; else -> 44.dp }
+    val p = LocalRafeeq.current
+    if (isOfficial || avatarId == "rafeeq_official" || avatarId == "official" || avatarId == "rafeeq_logo") {
+        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) { Text("R", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+        return
+    }
+    val av = CommunityProfile.getAvatarById(avatarId)
+    val (w, c, offset) = ringFor(frameId, av.vipOnly, isPro)
+    val gap = if (offset) 2.dp else 0.dp
+    Box(Modifier.padding(gap).size(dim).border(BorderStroke(w, c), CircleShape).clip(CircleShape).background(Color(av.bg)).semantics { contentDescription = av.label }) {
+        Canvas(Modifier.size(dim)) {
+            val k = kotlin.math.min(size.width, size.height) / 40f
+            withTransform({ scale(k, k, Offset.Zero) }) { drawGlyph(av.shape, Color(av.fg), Color(av.accent)) }
+        }
+    }
+}
