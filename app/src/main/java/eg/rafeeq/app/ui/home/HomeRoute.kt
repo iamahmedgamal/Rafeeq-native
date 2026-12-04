@@ -27,6 +27,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         eg.rafeeq.app.worship.WirdResumeReader.readWirdResume(eg.rafeeq.app.lanes.KvWorship(services.store), now)
             ?.let { WirdResume(it.page, it.surahName, it.audio?.ayah, it.audio?.page) }
     }
+    var askOpen by remember { mutableStateOf(false) }
     HomeScreen(
         wird = wird,
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
@@ -34,6 +35,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         now = java.util.Date.from(now),
         proBadge = if (services.flags.pro) "عضو مميز" else null,
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
-        onOpen = onOpen, onTab = onTab,
+        onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true },
     )
+    if (askOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { askOpen = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
+            services = services, backend = eg.rafeeq.app.assistant.ui.OfflineAi,
+            data = eg.rafeeq.app.assistant.AssistantData(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()),
+            health = health, onClose = { askOpen = false },
+        )
+    }
 }
