@@ -1,0 +1,29 @@
+package eg.rafeeq.app
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
+import eg.rafeeq.app.profile.*
+import eg.rafeeq.app.ui.theme.RafeeqTheme
+import org.junit.Rule
+import org.junit.Test
+
+/** Sample people and numbers live in this test only. */
+class ProfileShotTest {
+    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 2300))
+    private fun both(name: String, shift: Int = 0, c: @Composable () -> Unit) {
+        val c0 = c
+        val c: @Composable () -> Unit = { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().clipToBounds()) { androidx.compose.foundation.layout.Box(Modifier.wrapContentHeight(androidx.compose.ui.Alignment.Top, unbounded = true).offset(y = (-shift).dp)) { c0() } } }
+        paparazzi.snapshot("pf_$name") { RafeeqTheme { androidx.compose.material3.Surface(Modifier.fillMaxSize()) { c() } } }
+        paparazzi.snapshot("pf_${name}_dark") { RafeeqTheme(theme = "classic", forceDark = true) { androidx.compose.material3.Surface(Modifier.fillMaxSize()) { c() } } }
+    }
+    private val u = ProfileUser("sample.user@example.com", "uid-sample", "Sample User", "اسم تجريبي", "sample_user", "av_1", "default", 90, 3, "", emptyList())
+    @Test fun signedIn() = both("in") { ProfileScreen(u, "dark", {}, "medium", {}, "كلاسيك", 5, false, "2.10.53", "1", unreadSupport = 2, onOpenSupport = {}, message = "تم نسخ كود الدعوة ✓", socials = listOf("فيسبوك" to "x"), scrollable = false) }
+    @Test fun signedInBottom() = both("in_bottom", 760) { ProfileScreen(u, "dark", {}, "medium", {}, "كلاسيك", 5, false, "2.10.53", "1", unreadSupport = 2, onOpenSupport = {}, message = "تم نسخ كود الدعوة ✓", socials = listOf("فيسبوك" to "x"), scrollable = false) }
+    @Test fun signedOutBottom() = both("out_bottom", 760) { ProfileScreen(null, "light", {}, "off", {}, "كلاسيك", 0, true, "2.10.53", "1", scrollable = false) }
+    @Test fun signedOut() = both("out") { ProfileScreen(null, "light", {}, "off", {}, "كلاسيك", 0, true, "2.10.53", "1", scrollable = false) }
+}

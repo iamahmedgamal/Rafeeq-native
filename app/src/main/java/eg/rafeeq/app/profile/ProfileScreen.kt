@@ -1,0 +1,223 @@
+package eg.rafeeq.app.profile
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.community.ui.AvatarView
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/** Seams the Profile page talks to. The live Firebase auth, share sheet and clipboard come later; defaults do nothing. */
+interface ProfileActions {
+    fun signInWithGoogle() {}
+    fun signOut() {}
+    fun copy(text: String) {}
+    fun share(text: String, url: String) {}
+    fun openUrl(url: String) {}
+}
+object NoProfileActions : ProfileActions
+
+val HAPTIC_LEVELS = listOf("off" to "إيقاف", "light" to "خفيف", "medium" to "متوسط", "heavy" to "قوي")
+
+/**
+ * Port of function Profile (App.jsx 405-765), main page only so far. Built for the Play build (IS_PLAY_BUILD, HEALTH_FEATURES off,
+ * showPush on): no update-check row, no support-by-payment block. Sheets (edit, notif, themes, sources, official, privacy, widgets)
+ * and NotificationHealth are NOT built yet; their rows call [onOpenSheet].
+ */
+@Composable
+fun ProfileScreen(
+    user: ProfileUser?, themeMode: String, onThemeMode: (String) -> Unit, hapticLevel: String, onHaptic: (String) -> Unit,
+    themeName: String, prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
+    unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenSheet: (String) -> Unit = {},
+    actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = "https://rafeeq.app/", socials: List<Pair<String, String>> = emptyList(),
+    referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
+    gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {},
+    modifier: Modifier = Modifier, scrollable: Boolean = true,
+) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        // pf-account
+        Box(Modifier.padding(bottom = 20.dp)) {
+            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, onEdit = { onOpenSheet("edit") })
+            else SignedOutCard(actions, gBusy, signInError, message)
+        }
+        // pf-notif
+        PfGroup(null) {
+            PfRow(R.drawable.lucide_bell, "تنبيهات الصلاة والنغمات", { onOpenSheet("notif") }, hint = "$prayersOn من 5 صلوات · ${if (silentAdhan) "صامت" else "صوتي"}")
+            PfRow(R.drawable.lucide_shield_check, "أذونات التطبيق", onOpenPermissions, hint = "الموقع والإشعارات والبطارية", last = true)
+        }
+        PfGroup("المظهر والاهتزاز") {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("الوضع", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                PfSegment(themeMode, onThemeMode, listOf(Triple("light", "فاتح", R.drawable.lucide_sun), Triple("dark", "غامق", R.drawable.lucide_moon), Triple("amoled", "أسود", R.drawable.lucide_moon), Triple("system", "تلقائي", R.drawable.lucide_smartphone)))
+                Text("اهتزاز اللمس", Modifier.padding(top = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                PfSegment(hapticLevel, onHaptic, HAPTIC_LEVELS.map { Triple(it.first, it.second, null) })
+            }
+            HorizontalDivider(color = pfLine())
+            PfRow(R.drawable.lucide_palette, "ثيمات الألوان", { onOpenSheet("themes") }, hint = themeName, last = true)
+        }
+        PfGroup("المساعدة") {
+            if (onOpenSupport != null) PfRow(R.drawable.lucide_message_square, "تواصل معانا والرسائل", onOpenSupport, hint = "سؤال، مشكلة، أو اقتراح", badge = unreadSupport)
+            PfRow(R.drawable.lucide_book_open, "مصادر المعلومات", { onOpenSheet("sources") }, hint = "مصادر الأسعار وطريقة التحقق")
+            PfRow(R.drawable.lucide_landmark, "المصادر الرسمية", { onOpenSheet("official") }, hint = "روابط المواقع الحكومية الرسمية")
+            PfRow(R.drawable.lucide_shield_check, "سياسة الخصوصية", { onOpenSheet("privacy") }, hint = "خصوصية بياناتك وحذف الحساب", last = true)
+        }
+        // SocialLinks box
+        Surface(Modifier.fillMaxWidth().padding(bottom = 20.dp), shape = RoundedCornerShape(16.dp), color = if (dark) p.night2 else p.paper) { SocialLinksSection(actions) }
+        if (accountTools != null) Column(Modifier.padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { accountTools() }
+        if (socials.isNotEmpty()) Column(Modifier.padding(bottom = 20.dp)) {
+            Text("تابع رفيق", Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, color = pfMuted())
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
+                Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    socials.forEach { (l, u) -> Text(l, Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) p.night else p.paper).clickable { actions.openUrl(u) }.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFE2E8F0) else p.nile) }
+                }
+            }
+        }
+        if (user != null) PfGroup("الحساب") {
+            PfRow(R.drawable.lucide_log_out, "تسجيل خروج", { actions.signOut() }, showChevron = false)
+            PfRow(R.drawable.lucide_trash_2, "حذف حسابي وبياناتي", onDeleteAccount, hint = "نهائي ومش بيرجع", danger = true, showChevron = false, last = true)
+        }
+        Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = 8.dp), fontSize = 12.sp, textAlign = TextAlign.Center, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569), style = TextStyle(textDirection = TextDirection.Ltr))
+    }
+}
+
+@Composable
+private fun SocialLinksSection(actions: ProfileActions) {
+    // SocialLinks.jsx: heading "تابعنا", four tiles (Facebook, Instagram, Threads, X).
+    val dark = LocalIsDark.current; val p = LocalRafeeq.current
+    val items = listOf(Triple("Facebook", "https://www.facebook.com/app.rafeeq", R.drawable.lucide_facebook), Triple("Instagram", "https://www.instagram.com/app.rafeeq/", R.drawable.lucide_instagram),
+        Triple("Threads", "https://www.threads.com/@app.rafeeq", R.drawable.lucide_at_sign), Triple("X", "https://x.com/app_rafeeq", R.drawable.lucide_x))
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("تابعنا", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
+        items.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (n, u, ic) ->
+                    val tint = if (dark) p.mint else p.nile
+                    Surface(Modifier.weight(1f).heightIn(min = 52.dp).clickable { actions.openUrl(u) }, shape = RoundedCornerShape(12.dp), color = if (dark) p.night else Color.White, border = BorderStroke(1.dp, pfLine())) {
+                        Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+                            if (n == "X") Text("𝕏", fontSize = 20.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = tint) else Icon(painterResource(ic), null, Modifier.size(20.dp), tint = tint)
+                            Text(n, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = tint)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String, message: String) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
+        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.padding(bottom = 12.dp).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
+            Text("سجّل دخولك", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = pfInk())
+            Text("التطبيق شغال من غير حساب. لو سجّلت بجوجل هتوصلك ردودنا ورسائلك على أي جهاز، وتاخد كود دعوة ونقط.", Modifier.padding(top = 4.dp, bottom = 16.dp).widthIn(max = 320.dp), fontSize = 12.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = pfMuted())
+            Surface(Modifier.fillMaxWidth().clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(16.dp), color = if (dark) p.night else Color.White, border = BorderStroke(1.dp, if (dark) p.nightLine else Color(0xFFCBD5E1))) {
+                Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    GoogleG(); Spacer(Modifier.width(12.dp))
+                    Text(if (busy) "جاري الدخول..." else "المتابعة بجوجل", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = pfInk())
+                }
+            }
+            if (error.isNotEmpty()) Text(error, Modifier.padding(top = 8.dp), fontSize = 12.sp, color = Color(0xFFDC2626))
+            if (message.isNotEmpty()) Text(message, Modifier.padding(top = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+        }
+    }
+}
+
+@Composable
+private fun GoogleG() {
+    // The four-colour G of the legacy inline svg, drawn as a coloured "G" until the exact path is ported. PLACEHOLDER.
+    Text("G", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4285F4), fontFamily = FontFamily.SansSerif)
+}
+
+@Composable
+private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, onEdit: () -> Unit) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    val tier = ProfileLogic.tier(points)
+    val code = u.referralCode.ifEmpty { ProfileLogic.referralCodeForUid(u.uid) }
+    val line = pfLine()
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = pfCard(), border = BorderStroke(1.dp, line)) {
+        Column {
+            Box(Modifier.fillMaxWidth().background(p.nile)) {
+                Box(Modifier.matchParentSize().background(Brush.radialGradient(listOf(Color(0xFF5FD3B6).copy(alpha = 0.14f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, 0f), radius = 600f)))
+                Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Box(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.15f)).padding(4.dp)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
+                    Column(Modifier.weight(1f)) {
+                        Text(ProfileLogic.headerName(u), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text(u.email, fontSize = 12.sp, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                    }
+                    Text("تعديل", Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onEdit).padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                StatCell(Modifier.weight(1f), "نقطة") { Text("${u.points}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                VerticalDivider(color = line)
+                StatCell(Modifier.weight(1f), "المستوى") { TierChip(tier.id, tier.label) }
+                VerticalDivider(color = line)
+                StatCell(Modifier.weight(1f), "دعوة") { Text("${u.referralsCount}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+            }
+            HorizontalDivider(color = line)
+            if (code.isNotEmpty()) Column(Modifier.padding(16.dp)) {
+                Surface(shape = RoundedCornerShape(16.dp), color = if (dark) p.brand.copy(alpha = 0.10f) else p.mintWash.copy(alpha = 0.5f), border = BorderStroke(1.dp, p.brand.copy(alpha = 0.4f))) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(painterResource(R.drawable.lucide_gift), null, Modifier.size(20.dp), tint = p.brand)
+                        Column(Modifier.weight(1f)) {
+                            Text("كود الدعوة بتاعك", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                            Text(ProfileLogic.inviteHint(invitee, inviter), fontSize = 12.sp, lineHeight = 20.sp, color = pfMuted())
+                        }
+                        Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night2 else Color.White).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(code, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = p.brand, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
+                            Icon(painterResource(R.drawable.lucide_copy), "نسخ كود الدعوة", Modifier.size(13.dp), tint = p.brand)
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { actions.share(ProfileLogic.shareBase(shareMessage, code), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.lucide_share_2), null, Modifier.size(15.dp), tint = Color.White); Spacer(Modifier.width(8.dp))
+                    Text("شارك رفيق مع صحابك", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
+            if (message.isNotEmpty()) { HorizontalDivider(color = line); Text(message, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand) }
+        }
+    }
+}
+
+@Composable private fun StatCell(modifier: Modifier, label: String, top: @Composable () -> Unit) {
+    Column(modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { top(); Text(label, Modifier.padding(top = if (label == "المستوى") 4.dp else 0.dp), fontSize = 12.sp, color = Color(0xFF64748B)) }
+}
+
+@Composable private fun TierChip(id: String, label: String) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    // tailwind bg/text pairs from communityProfile.js TIERS. `emerald` is assumed to be the stock tailwind emerald (#10B981): the repo has no config. PLACEHOLDER.
+    val (bg, fg) = when (id) {
+        "active" -> Color(0xFF10B981).copy(alpha = 0.15f) to (if (dark) p.mint else p.brand)
+        "guide" -> (if (dark) Color(0x66581C87) else Color(0xFFF3E8FF)) to (if (dark) Color(0xFFE9D5FF) else Color(0xFF6B21A8))
+        "expert" -> (if (dark) Color(0x66784212) else Color(0xFFFEF3C7)) to (if (dark) Color(0xFFFDE68A) else Color(0xFF78350F))
+        "ambassador" -> (if (dark) p.brass else p.nile) to (if (dark) p.nile else p.brass)
+        else -> (if (dark) Color(0xFF334155) else Color(0xFFF1F5F9)) to (if (dark) Color(0xFFE2E8F0) else Color(0xFF334155))
+    }
+    Text(label, Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, softWrap = false)
+}
