@@ -185,7 +185,7 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("${s.number}. ${s.name} (${s.ayahs} · ص $page)", fontSize = 13.sp, color = onInk())
-                    MutedText("فتح")
+                    Text("فتح", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onAccent())
                 }
             }
         }
