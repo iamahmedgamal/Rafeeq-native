@@ -23,6 +23,7 @@ import eg.rafeeq.app.vault.MemoryVaultDocuments
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
 import eg.rafeeq.app.vault.VaultLock
+import eg.rafeeq.app.vault.VaultRestore
 import eg.rafeeq.app.worship.WorshipDateFormat
 import eg.rafeeq.app.expenses.Json
 import javax.crypto.SecretKey
@@ -47,6 +48,18 @@ object NoVaultImagePicker : VaultImagePicker {
     override suspend fun pick(): List<String> = emptyList()
 }
 
+/** Saving and picking the backup file. The live implementation owns the document picker and the share sheet. */
+interface VaultBackupIo {
+    suspend fun export(fileName: String, json: String): Boolean
+    /** Returns (fileName, json) or null when the person cancels. */
+    suspend fun pick(): Pair<String, String>?
+}
+
+object NoVaultBackupIo : VaultBackupIo {
+    override suspend fun export(fileName: String, json: String): Boolean = false
+    override suspend fun pick(): Pair<String, String>? = null
+}
+
 /**
  * Lane E: الخزنة المحلية. Lock setup and unlock, on top of the parity-tested crypto.
  * The document list, the scan/add flow and backup import come next; this screen never claims them.
@@ -57,6 +70,7 @@ fun VaultScreen(
     nav: Nav,
     docs: VaultDocuments = MemoryVaultDocuments(),
     picker: VaultImagePicker = NoVaultImagePicker,
+    backupIo: VaultBackupIo = NoVaultBackupIo,
     /** Render seams: start directly in the unlocked vault, and with the add form open. */
     startUnlocked: Boolean = false,
     startAdding: Boolean = false,
@@ -78,6 +92,11 @@ fun VaultScreen(
     var expiry by remember { mutableStateOf("") }
     var images by remember { mutableStateOf(listOf<String>()) }
     var confirmDelete by remember { mutableStateOf("") }
+    var backupName by remember { mutableStateOf("") }
+    var backupJson by remember { mutableStateOf("") }
+    var backupPin by remember { mutableStateOf("") }
+    var importing by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
@@ -274,6 +293,90 @@ fun VaultScreen(
                             }
                         }
                     })
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            RfCard {
+                SectionTitle("النسخة الاحتياطية")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Vault.jsx:595 - the label follows whether a lock exists.
+                    RfButton(if (meta != null) "نسخة احتياطية مشفّرة" else "نسخة احتياطية محلية", onClick = {
+                        scope.launch {
+                            val payload = Json.write(
+                                linkedMapOf<String, Any?>(
+                                    "v" to 2,
+                                    "exportedAt" to services.clock().toString(),
+                                    "meta" to meta?.toMap(),
+                                    "docs" to rows
+                                )
+                            )
+                            val name = "rafeeq-vault-backup-" + services.clock().toString().take(10) + ".json"
+                            notice = if (backupIo.export(name, payload)) "تم تجهيز النسخة" else "تعذر تجهيز النسخة"
+                        }
+                    })
+                    RfButton("استيراد نسخة", onClick = {
+                        scope.launch {
+                            val picked = try { backupIo.pick() } catch (e: Exception) { null }
+                            if (picked != null) {
+                                backupName = picked.first
+                                backupJson = picked.second
+                                notice = ""
+                            }
+                        }
+                    })
+                }
+                if (backupName.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    MutedText("النسخة: $backupName. الاستيراد لخزنة فارغة فقط. اقفل صفحات رفيق القديمة المفتوحة قبل الاستيراد. الملف هيتراجع بالكامل قبل حفظ أي مستند، ومش بيتبعت لأي سيرفر.")
+                    Spacer(Modifier.height(6.dp))
+                    MutedText("لو النسخة مشفرة، اكتب رقمها السري الأصلي هنا على جهازك. النسخة غير المشفرة لا تحتاج رقمًا، ولو خزنتك مقفولة بالفعل هتحتفظ بقفلها الحالي. النسخة المشفرة بتستخدم قفل النسخة الأصلي.")
+                    Spacer(Modifier.height(6.dp))
+                    MutedText("الرقم السري الأصلي للنسخة المشفرة")
+                    OutlinedTextField(
+                        value = backupPin,
+                        onValueChange = { backupPin = it.filter { ch -> ch.isDigit() }.take(12) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("الرقم السري", fontSize = 13.sp) }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RfButton(if (importing) "جاري التحقق والاستيراد…" else "تحقق واستورد النسخة", enabled = !importing, onClick = {
+                            importing = true
+                            val result = VaultRestore.validateVaultBackup(
+                                Json.parse(backupJson),
+                                isPro = services.flags.pro,
+                                fileBytes = backupJson.toByteArray(Charsets.UTF_8).size.toLong(),
+                                pin = backupPin
+                            )
+                            if (!result.ok) {
+                                notice = result.error ?: "تعذر استيراد النسخة."
+                            } else if (rows.isNotEmpty()) {
+                                notice = "الاستيراد لخزنة فارغة فقط."
+                            } else {
+                                for (doc in result.docs) docs.put(doc)
+                                result.meta?.let { lock.saveMeta(it) }
+                                rows = docs.list()
+                                meta = lock.meta()
+                                backupName = ""
+                                backupJson = ""
+                                backupPin = ""
+                                notice = "تم استيراد كل مستندات النسخة على الجهاز."
+                            }
+                            importing = false
+                        })
+                        RfButton("إلغاء الاستيراد", onClick = {
+                            backupName = ""
+                            backupJson = ""
+                            backupPin = ""
+                            notice = ""
+                        })
+                    }
+                }
+                if (notice.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(notice, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
                 }
             }
 
