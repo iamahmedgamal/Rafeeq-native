@@ -12,8 +12,8 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
-import eg.rafeeq.app.worship.Khatma
 import eg.rafeeq.app.worship.WorshipData
 
 /** Playback. The live implementation owns the audio session and the media notification; until it exists nothing plays. */
@@ -58,6 +58,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         player.play(surahUrl(reciter, clamped), name)
     }
 
+    Spacer(Modifier.height(4.dp))
     RfCard {
         SectionTitle("تلاوة")
         MutedText("القارئ")
@@ -71,7 +72,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         }
         Spacer(Modifier.height(8.dp))
         val name = WorshipData.SURAHS.getOrNull(surah - 1)?.name ?: ""
-        Text("$surah. $name", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.ink)
+        Text("$surah. $name", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RfButton("السابقة", onClick = { playSurah(surah - 1) })
@@ -82,7 +83,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         }
         if (error.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
-            Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+            Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
         }
     }
 
@@ -115,9 +116,21 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         }
         if (radioError.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
-            Text(radioError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+            Text(radioError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
         }
     }
-    Spacer(Modifier.height(8.dp))
-    MutedText("التلاوة من EveryAyah و mp3quran · المصحف ${Khatma.TOTAL_PAGES} صفحة")
+}
+
+/** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */
+@androidx.compose.runtime.Composable
+private fun onInk(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.paper else p.ink
+}
+
+/** Accent that keeps contrast in the dark theme. */
+@androidx.compose.runtime.Composable
+private fun onAccent(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.brandLight else p.brand
 }

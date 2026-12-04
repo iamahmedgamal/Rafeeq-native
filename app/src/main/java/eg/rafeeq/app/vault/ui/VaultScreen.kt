@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.vault.MemoryVaultDocuments
 import eg.rafeeq.app.vault.VaultCrypto
@@ -49,16 +50,24 @@ object NoVaultImagePicker : VaultImagePicker {
  * The document list, the scan/add flow and backup import come next; this screen never claims them.
  */
 @Composable
-fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVaultDocuments(), picker: VaultImagePicker = NoVaultImagePicker) {
+fun VaultScreen(
+    services: AppServices,
+    nav: Nav,
+    docs: VaultDocuments = MemoryVaultDocuments(),
+    picker: VaultImagePicker = NoVaultImagePicker,
+    /** Render seams: start directly in the unlocked vault, and with the add form open. */
+    startUnlocked: Boolean = false,
+    startAdding: Boolean = false
+) {
     val lock = remember { VaultLock(services.store) }
     val p = LocalRafeeq.current
     var meta by remember { mutableStateOf(lock.meta()) }
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-    var unlocked by remember { mutableStateOf(false) }
+    var unlocked by remember { mutableStateOf(startUnlocked) }
     var key by remember { mutableStateOf<SecretKey?>(null) }
     var rows by remember { mutableStateOf(docs.list()) }
-    var adding by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(startAdding) }
     var editId by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf(VAULT_CATS.first()) }
     var title by remember { mutableStateOf("") }
@@ -87,7 +96,7 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton("فعّل القفل", onClick = {
@@ -122,7 +131,7 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton("فتح", onClick = {
@@ -206,7 +215,7 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton("حفظ في الخزنة", onClick = {
@@ -257,7 +266,7 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
                         val docCat = (row["cat"] as? String).orEmpty()
                         val count = Json.asArray(row["images"])?.size ?: 0
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
-                        Text(docTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                        Text(docTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = onInk())
                         MutedText("$docCat · $count صورة" + if (!expiryText.isNullOrBlank()) " · ينتهي $expiryText" else "")
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -280,4 +289,18 @@ fun VaultScreen(services: AppServices, nav: Nav, docs: VaultDocuments = MemoryVa
             }
         }
     }
+}
+
+/** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */
+@androidx.compose.runtime.Composable
+private fun onInk(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.paper else p.ink
+}
+
+/** Accent that keeps contrast in the dark theme. */
+@androidx.compose.runtime.Composable
+private fun onAccent(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.brandLight else p.brand
 }

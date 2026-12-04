@@ -139,7 +139,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 }
             }
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(ExpensesLog.fmtMoney(sum.spent), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = p.brand)
+                Text(ExpensesLog.fmtMoney(sum.spent), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = onAccent())
                 Spacer(Modifier.width(6.dp))
                 MutedText("ج.م")
             }
@@ -151,7 +151,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             if (settings) {
                 Spacer(Modifier.height(8.dp))
                 MutedText("الشهر عندي بيبدأ يوم")
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
                     items(DAYS) { d ->
                         RfChip("$d", selected = startDay == d, onClick = {
                             startDay = d
@@ -190,7 +190,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 placeholder = { Text("05/03/2026", fontSize = 14.sp) }
             )
             Spacer(Modifier.height(8.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
                 items(ExpensesLog.EXPENSE_CATS) { c ->
                     RfChip(c.label, selected = category == c.id, onClick = { category = c.id })
                 }
@@ -231,9 +231,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CatIcon(c.id, 14)
                             Spacer(Modifier.width(4.dp))
-                            Text(cat.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                            Text(cat.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onInk())
                         }
-                        Text("${ExpensesLog.fmtMoney(c.total)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.ink)
+                        Text("${ExpensesLog.fmtMoney(c.total)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
                     }
                     Spacer(Modifier.height(4.dp))
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
@@ -267,10 +267,10 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                         CatIcon(r.category, 17)
                         Spacer(Modifier.width(6.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(r.note.ifBlank { cat.label }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                            Text(r.note.ifBlank { cat.label }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = onInk())
                             if (r.note.isNotBlank()) MutedText(cat.label)
                         }
-                        Text("${ExpensesLog.fmtMoney(r.amount)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = p.ink)
+                        Text("${ExpensesLog.fmtMoney(r.amount)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
                         Spacer(Modifier.width(6.dp))
                         Icon(
                             painterResource(R.drawable.lucide_pencil),
@@ -306,3 +306,17 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
 private fun periodEndMinusOne(end: String): String = try {
     java.time.LocalDate.parse(end).minusDays(1).toString()
 } catch (e: Exception) { end }
+
+/** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */
+@androidx.compose.runtime.Composable
+private fun onInk(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.paper else p.ink
+}
+
+/** Accent that keeps contrast in the dark theme. */
+@androidx.compose.runtime.Composable
+private fun onAccent(): androidx.compose.ui.graphics.Color {
+    val p = LocalRafeeq.current
+    return if (LocalIsDark.current) p.brandLight else p.brand
+}
