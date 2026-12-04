@@ -38,5 +38,7 @@ class ProfileShotTest {
     @Test fun notifTop() = notif("notif_top")
     @Test fun notifMid() = notif("notif_mid", 700)
     @Test fun notifBottom() = notif("notif_bottom", 1400, msg = NotifCopy.PREPARING)
+    @Test fun editTop() = both("edit_top") { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "unspecified", ""), false, false, "") {} } }
+    @Test fun editPro() = both("edit_pro", 500) { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "male", "#0D9488"), true, false, "تعذر الحفظ") {} } }
     @Test fun confirm() = both("confirm") { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { eg.rafeeq.app.ui.kit.ConfirmPanel("حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.", {}, {}, confirmText = "تأكيد طلب الحذف", danger = true) } }
 }

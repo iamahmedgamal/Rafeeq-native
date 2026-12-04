@@ -15,6 +15,7 @@ fun ProfileHost(
     notifPrefs: NotifPrefs? = null, notifPolicy: AdvicePolicy? = null, remoteAudio: org.json.JSONObject? = null,
     onNotifChange: (NotifPrefs) -> Unit = {}, notifActions: NotifActions = NoNotifActions,
     notifMessage: String = "", notifPreviewPlaying: Boolean = false, notifTestBusy: Boolean = false,
+    editInitial: ProfileDraft? = null, editBusy: Boolean = false, editMessage: String = "", onSaveProfile: (ProfileDraft) -> Unit = {},
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
 ) {
     var sheet by remember { mutableStateOf(startSheet) }
@@ -26,6 +27,7 @@ fun ProfileHost(
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة والنغمات", { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions)
     }
+    if (editInitial != null) PfSheet(sheet == "edit", "تعديل البروفايل", { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile) }
     PfSheet(sheet == "themes", "ثيمات الألوان", { sheet = null }) { ThemesSheetBody(appTheme, isPro, grantedThemes, themeMsg, { themeMsg = ""; onAppTheme(it) }, { themeMsg = "هذه السمة متاحة للمشتركين فقط." }) }
     PfSheet(sheet == "sources", "مصادر المعلومات", { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl) }
     PfSheet(sheet == "official", "المصادر الرسمية", { sheet = null }) { OfficialSheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }

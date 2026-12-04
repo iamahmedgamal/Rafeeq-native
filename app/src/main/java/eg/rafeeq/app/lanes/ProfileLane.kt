@@ -5,6 +5,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.profile.*
+import kotlinx.coroutines.launch
 
 /**
  * Lane H. Profile page with its sheets, over the real settings and the real saved notification choices.
@@ -19,12 +20,28 @@ object ProfileLane : LaneEntry {
         val remote = remember(prefs) { NotifPrefsStore.remoteAudioConfig(services.store) }
         val au = services.auth.user
         val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
+        var editBusy by remember { mutableStateOf(false) }
+        var editMsg by remember { mutableStateOf("") }
+        val scope = rememberCoroutineScope()
         ProfileHost(
             user = user, themeMode = s.mode, onThemeMode = s::chooseMode, hapticLevel = s.haptic, onHaptic = s::chooseHaptic,
             appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = services.flags.pro,
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
             versionName = "3.0.0-native-dev", buildNo = "1",
             notifPrefs = prefs, notifPolicy = policy, remoteAudio = remote,
+            editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, "unspecified", it.nameColor) },
+            editBusy = editBusy, editMessage = editMsg,
+            onSaveProfile = { d ->
+                if (user != null && !editBusy) scope.launch {
+                    editBusy = true; editMsg = ""
+                    val tok = services.auth.idToken()
+                    val body = org.json.JSONObject().put("action", "update_profile").put("displayName", d.displayName).put("username", d.username)
+                        .put("avatarId", d.avatarId).put("frameId", d.frameId).put("backgroundId", "").put("gender", d.gender).put("nameColor", d.nameColor)
+                    val r = services.http.postJson("/api/community", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
+                    editMsg = if (r?.optBoolean("ok") == true) "تم حفظ ملفك وتحديث منشوراتك بنجاح." else (r?.optString("error")?.ifEmpty { null } ?: "تعذر الحفظ")
+                    editBusy = false
+                }
+            },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it) },
         )
     }
