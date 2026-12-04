@@ -1,0 +1,37 @@
+package eg.rafeeq.app.core
+
+import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.storage.MemoryStore
+import org.json.JSONObject
+import java.time.Instant
+
+/** HTTP seam. The live implementation (OkHttp, backend base URL, Firebase ID token header) is added with the sign-in work. Tests and previews use FakeHttp. */
+interface Http { suspend fun getJson(path: String, headers: Map<String, String> = emptyMap()): JSONObject?; suspend fun postJson(path: String, body: JSONObject, headers: Map<String, String> = emptyMap()): JSONObject? }
+
+class FakeHttp(private val routes: Map<String, JSONObject?> = emptyMap()) : Http {
+    val calls = mutableListOf<String>()
+    override suspend fun getJson(path: String, headers: Map<String, String>): JSONObject? { calls += "GET $path"; return routes[path] }
+    override suspend fun postJson(path: String, body: JSONObject, headers: Map<String, String>): JSONObject? { calls += "POST $path"; return routes[path] }
+}
+/** No network at all: every call returns null (the screens show their offline/empty state). Default until live wiring exists. */
+object OfflineHttp : Http {
+    override suspend fun getJson(path: String, headers: Map<String, String>): JSONObject? = null
+    override suspend fun postJson(path: String, body: JSONObject, headers: Map<String, String>): JSONObject? = null
+}
+
+data class AuthUser(val uid: String, val name: String?, val email: String?, val photoUrl: String?)
+/** Signed out by default. The Firebase-backed implementation needs google-services.json and is not built. */
+interface AuthState { val user: AuthUser?; suspend fun idToken(): String? }
+object SignedOut : AuthState { override val user: AuthUser? = null; override suspend fun idToken(): String? = null }
+
+/** Plan flags read by gates (Pro, play build). Billing is behind this; default is free. */
+data class Flags(val playBuild: Boolean = false, val pro: Boolean = false) { val healthFeatures get() = !playBuild }
+
+/** Everything a screen may depend on. No DI framework: one object passed down, replaced wholesale in tests. */
+class AppServices(
+    val store: KeyValueStore = MemoryStore(),
+    val http: Http = OfflineHttp,
+    val auth: AuthState = SignedOut,
+    val flags: Flags = Flags(),
+    val clock: () -> Instant = { Instant.now() },
+)

@@ -1,0 +1,114 @@
+package eg.rafeeq.app.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.prayer.DatedPrayerState
+import eg.rafeeq.app.prayer.PrayerState
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/** HomeHub.jsx:201-226 "النهارده" card, prayer row. bg nile, rounded 20, px 16 / py 12. */
+@Composable
+fun PrayerHero(state: DatedPrayerState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val shape = RoundedCornerShape(20.dp)
+    val brass = p.brass
+    val next = state?.next
+    if (!showPrayer && !rows.any) return
+    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.nile)) {
+      if (showPrayer) Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text((if (next != null) "الصلاة الجاية" else "مواقيت الصلاة") + (if (!place.isNullOrBlank()) " · $place" else ""), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = .75f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (fastingTitle != null) Text(fastingTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brass, modifier = Modifier.clip(RoundedCornerShape(50)).background(brass.copy(alpha = .2f)).padding(horizontal = 8.dp, vertical = 2.dp))
+                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = Color.White.copy(alpha = .6f), modifier = Modifier.size(14.dp))
+            }
+        }
+        if (next != null) {
+            val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360 // min-[360px] breakpoint
+            val nameSp = if (narrow) 19.sp else 21.sp
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+                if (narrow) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                    Text(PrayerState.remainingAr(next.minsLeft), fontSize = 11.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                } else Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                    Text(PrayerState.remainingAr(next.minsLeft), fontSize = 12.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                }
+                Text(PrayerState.formatPrayerTime(next.time), fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            }
+            val pr = state.progress
+            if (pr != null) {
+                val frac = (pr.pct.coerceIn(0, 100)) / 100f
+                Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
+                    .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(brass))
+                }
+            }
+        } else Text("اضغط لعرض مواقيت الصلاة", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 4.dp))
+      }
+      if (rows.any) Column(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = .15f))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .10f)))
+        val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
+            rows.vaccine?.let { add(Triple("family", R.drawable.lucide_syringe, brass to ((if (it.monthsLeft <= 1) "تطعيم قرّب ميعاده" else "التطعيم القادم (بعد ${it.monthsLeft} شهور)") to it.member))) }
+            rows.med?.let { add(Triple("family", R.drawable.lucide_pill, p.mint to ("ميعاد دوا" to "${it.name} (${it.dose})"))) }
+            rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, brass to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+        }
+        items.forEachIndexed { i, (target, icon, rest) ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .10f)))
+            Row(Modifier.fillMaxWidth().clickable { onRow(target) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(painterResource(icon), null, tint = rest.first, modifier = Modifier.size(14.dp))
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    append(rest.second.first)
+                    rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, color = Color.White.copy(alpha = .7f))); append("· $extra"); pop() }
+                }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = Color.White.copy(alpha = .5f), modifier = Modifier.size(13.dp))
+            }
+        }
+      }
+    }
+}
+
+data class NextVaccine(val member: String, val monthsLeft: Int)
+data class NextMed(val name: String, val dose: String)
+data class NextTrip(val name: String?)
+data class TodayRows(val vaccine: NextVaccine? = null, val med: NextMed? = null, val trip: NextTrip? = null) {
+    val any get() = vaccine != null || med != null || trip != null
+}
+
+/** HomeHub.jsx:264-268 «كمّل وردك» row. Label is wirdResumeLabel (+ audio ayah when same page). */
+@Composable
+fun WirdResumeCard(page: Int, surahName: String?, audioAyah: Int? = null, onClick: () -> Unit = {}) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val shape = RoundedCornerShape(16.dp)
+    val label = (if (!surahName.isNullOrBlank()) "صفحة $page · سورة $surahName" else "صفحة $page") + (if (audioAyah != null) " · آخر تلاوة آية $audioAyah" else "")
+    Row(Modifier.fillMaxWidth().clip(shape).background(if (dark) p.night2 else Color.White).border(androidx.compose.foundation.BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.weight(1f)) {
+            Text("كمّل وردك", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+            Text(label, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
+    }
+}

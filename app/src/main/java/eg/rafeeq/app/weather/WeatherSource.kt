@@ -1,0 +1,50 @@
+package eg.rafeeq.app.weather
+
+import org.json.JSONObject
+import java.util.Locale
+
+/** Port of freeApis.js fetchLocalWeather, without the network and storage: a fetcher and a cache are passed in. */
+data class WeatherPayload(val temp: Int, val label: String, val city: String, val coordTag: String, val isGps: Boolean, val ts: Long = 0L, val fromCache: Boolean = false, val stale: Boolean = false)
+
+interface WeatherHttp { suspend fun get(url: String): JSONObject? } // null = non-OK or failure
+interface WeatherCache { fun read(): WeatherPayload?; fun write(p: WeatherPayload) }
+interface CityResolver { suspend fun resolve(lat: Double, lng: Double): String } // Nominatim reverse in the live build
+
+object Weather {
+    const val TTL_MS = 2 * 60 * 60 * 1000L
+    fun wmoToArabic(code: Int) = when {
+        code == 0 -> "سماء صافية"
+        code <= 3 -> "غائم جزئياً"
+        code <= 48 -> "شبورة / ضباب"
+        code <= 67 -> "أمطار خفيفة"
+        code <= 77 -> "أمطار متوسطة"
+        code <= 82 -> "زخات مطر"
+        else -> "تقلبات جوية"
+    }
+    private fun fixed2(d: Double) = String.format(Locale.ROOT, "%.2f", d)
+    fun coordTag(lat: Double, lng: Double) = "${fixed2(lat)},${fixed2(lng)}"
+    fun url(lat: Double, lng: Double) = "https://api.open-meteo.com/v1/forecast?latitude=${n(lat)}&longitude=${n(lng)}&current=temperature_2m,weather_code&timezone=auto"
+    private fun n(d: Double) = if (d == Math.floor(d)) d.toLong().toString() else d.toString()
+
+    suspend fun fetchLocal(lat0: Double?, lng0: Double?, coordsCity: String?, nowMs: Long, http: WeatherHttp, cache: WeatherCache, resolver: CityResolver): WeatherPayload? {
+        val hasCoords = lat0 != null && lng0 != null && lat0.isFinite() && lng0.isFinite()
+        val lat = if (hasCoords) lat0!! else 30.0444
+        val lng = if (hasCoords) lng0!! else 31.2357
+        val tag = coordTag(lat, lng)
+        val cached = cache.read()
+        val same = cached != null && cached.coordTag == tag && cached.isGps == hasCoords
+        if (cached != null && nowMs - cached.ts < TTL_MS && same) return cached.copy(fromCache = true)
+        return try {
+            val json = http.get(url(lat, lng)) ?: throw IllegalStateException("weather_http")
+            val cur = json.optJSONObject("current")
+            val temp = Math.floor((if (cur != null && cur.has("temperature_2m") && !cur.isNull("temperature_2m")) cur.getDouble("temperature_2m") else 0.0) + 0.5).toInt()
+            val code = cur?.optDouble("weather_code", 0.0)?.takeIf { !it.isNaN() }?.toInt() ?: 0
+            var city = if (hasCoords) (coordsCity?.takeIf { it.isNotEmpty() } ?: if (cached?.coordTag == tag) cached.city else "") else "القاهرة"
+            if (hasCoords && city.isEmpty()) city = resolver.resolve(lat, lng)
+            if (city.isEmpty()) city = if (hasCoords) "موقعك الحالي" else "القاهرة"
+            WeatherPayload(temp, wmoToArabic(code), city, tag, hasCoords, nowMs).also { cache.write(it) }
+        } catch (e: Exception) {
+            if (same) cached!!.copy(fromCache = true, stale = true) else null
+        }
+    }
+}

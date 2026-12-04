@@ -1,0 +1,84 @@
+package eg.rafeeq.app.ui.home
+
+import eg.rafeeq.app.R
+import eg.rafeeq.app.config.LiveConfig
+import eg.rafeeq.app.config.applyLiveCards
+
+/** HomeHub.jsx:76-83, 283-286 ported as pure functions. Arabic only (the app is Arabic-first). */
+object HomeModel {
+    private class Base(val id: String, val t: String, val d: String, val icon: Int)
+
+    /** App.jsx HOME_CARDS, in source order (t/d are the App.jsx fallbacks). */
+    private fun homeCardsBase(health: Boolean) = listOf(
+        Base("community", "اسأل مجرب", "غرف نقاش ونقاط وبادجات", R.drawable.lucide_users),
+        Base("expenses", "مصروفاتك", "سجّل مصروفك في ثواني", R.drawable.lucide_wallet),
+        Base("cards", "بطاقة اليوم", "بطاقة جديدة كل يوم، احفظها وابعتها", R.drawable.lucide_share_2),
+        Base("products", "بدّل منتجك", "ابحث بالاسم أو الباركود", R.drawable.lucide_shopping_bag),
+        Base("services", "خلّص ورقك", "الأوراق والرسوم وأقرب مكتب", R.drawable.lucide_landmark),
+        Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
+        Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
+    ) + (if (health) listOf(Base("family", "بيتك وولادك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_baby)) else emptyList()) + listOf(
+        Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
+        Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
+        Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
+        Base("emergency", "النجدة", "أرقام ساخنة", R.drawable.lucide_siren),
+        Base("abroad", "سفر وفلوس", "عملات ودهب وتأشيرات وسفارات", R.drawable.lucide_globe),
+    )
+
+    /** i18nData.js ar card_<id>_t / _d, the strings the user actually sees. */
+    private fun i18n(health: Boolean): Map<String, String> = mapOf(
+        "card_services_t" to "خلّص ورقك", "card_services_d" to "الأوراق والرسوم وأقرب مكتب",
+        "card_transit_t" to "أروح إزاي؟", "card_transit_d" to "مترو، ترددي، وقطارات",
+        "card_family_t" to "بيتك وولادك", "card_family_d" to (if (health) "تطعيمات، أدوية، ونمو" else "بيتك وأسرتك"),
+        "card_worship_t" to "صلاتك ومصحفك", "card_worship_d" to "مصحف أوفلاين، مواقيت، وأذكار",
+        "card_community_t" to "اسأل مجرب", "card_community_d" to "تجارب الناس ونصائح حقيقية",
+        "card_products_t" to "بدّل منتجك", "card_products_d" to "ابحث بالاسم أو الباركود وراجع المصادر المتاحة",
+        "card_cards_t" to "بطاقة اليوم", "card_cards_d" to "بطاقة جديدة كل يوم، احفظها وابعتها",
+        "card_expenses_t" to "مصروفاتك", "card_expenses_d" to "سجّل مصروفك في ثواني",
+        "card_bills_t" to "فواتيرك بكام؟", "card_bills_d" to "حاسبة الكهرباء والمياه والغاز",
+        "card_vault_t" to "الخزنة", "card_vault_d" to "مستنداتك بأمان على جهازك",
+        "card_schools_t" to "مدارس ولادك", "card_schools_d" to "بوابات ومواقع المدارس",
+        "card_abroad_t" to "سفر وفلوس", "card_abroad_d" to "عملات ودهب وتأشيرات وسفارات",
+        "card_emergency_t" to "النجدة", "card_emergency_d" to "أرقام ساخنة سريعة",
+    )
+
+    private val DEFAULT_BASE = listOf("community", "expenses", "cards", "products", "services", "transit", "worship", "family", "bills", "vault", "schools", "goals", "emergency", "abroad")
+    private val DEFAULT_GROUP = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "cards", "products", "schools", "goals", "emergency", "abroad")
+
+    data class Group(val title: String, val cards: List<HomeCard>)
+
+    /**
+     * @param remoteLabels remoteCfg.labels (id -> title override, trimmed; blank ignored)
+     * @param disabledTabs ids hidden by the app config
+     * @param userOrder rfq_home_order from storage, or null
+     */
+    fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null): List<Group> {
+        val base = homeCardsBase(health)
+        val tx = i18n(health)
+        fun title(b: Base, liveTitle: String?): String {
+            val c = when (b.id) {
+                "cards", "products" -> b.t
+                else -> remoteLabels[b.id]?.trim()?.takeIf { it.isNotEmpty() } ?: tx["card_${b.id}_t"]?.takeIf { it.isNotEmpty() } ?: b.t
+            }
+            return liveTitle?.takeIf { it.isNotEmpty() } ?: c
+        }
+        fun desc(b: Base, liveDesc: String?): String {
+            val c = when (b.id) {
+                "cards", "products" -> b.d
+                else -> tx["card_${b.id}_d"]?.takeIf { it.isNotEmpty() } ?: b.d
+            }
+            return liveDesc?.takeIf { it.isNotEmpty() } ?: c
+        }
+        fun card(b: Base, lt: String?, ld: String?) = HomeCard(b.id, title(b, lt), desc(b, ld), b.icon)
+        val byId = base.associateBy { it.id }
+        val hasLive = !live?.cards.isNullOrEmpty()
+        val liveItems: List<HomeCard> by lazy { applyLiveCards(base, { it.id }, live, false).map { card(it.card, it.liveTitle, it.liveDescription) } }
+        val baseItems = (if (hasLive) liveItems else DEFAULT_BASE.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }).filter { it.id !in disabledTabs }
+        val grp: Pair<String, List<HomeCard>> = when {
+            userOrder != null -> "ترتيبي" to (userOrder.mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
+            hasLive -> "أقسام رفيق" to liveItems
+            else -> "" to DEFAULT_GROUP.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }
+        }
+        return listOf(Group(grp.first, grp.second.filter { it.id !in disabledTabs }))
+    }
+}

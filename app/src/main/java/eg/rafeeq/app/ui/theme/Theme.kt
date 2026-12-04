@@ -1,0 +1,48 @@
+package eg.rafeeq.app.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.layout.Box
+import eg.rafeeq.app.R
+
+val LocalRafeeq = staticCompositionLocalOf { RafeeqThemes.all.getValue("classic") }
+val LocalIsDark = staticCompositionLocalOf { false }
+
+val Alexandria = FontFamily(
+    Font(R.font.alexandria_ar_400, FontWeight.Normal),
+    Font(R.font.alexandria_ar_500, FontWeight.Medium),
+    Font(R.font.alexandria_ar_600, FontWeight.SemiBold),
+    Font(R.font.alexandria_ar_700, FontWeight.Bold),
+)
+
+/** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */
+@Composable
+fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, content: @Composable () -> Unit) {
+    val dark = forceDark || (theme == "auto" && isSystemInDarkTheme())
+    val p = RafeeqThemes.all[if (theme == "auto") "classic" else theme] ?: RafeeqThemes.all.getValue("classic")
+    val scheme = if (dark) darkColorScheme(
+        primary = p.brandLight, onPrimary = p.night, background = p.night, onBackground = p.paper,
+        surface = p.night2, onSurface = p.paper, outline = p.nightLine, secondary = p.brass
+    ) else lightColorScheme(
+        primary = p.brand, onPrimary = p.paper, background = p.paper, onBackground = p.ink,
+        surface = androidx.compose.ui.graphics.Color.White, onSurface = p.ink, outline = p.line, secondary = p.brass
+    )
+    val base = Typography()
+    fun TextStyle.f() = copy(fontFamily = Alexandria)
+    val typo = Typography(
+        headlineMedium = base.headlineMedium.f(), titleLarge = base.titleLarge.f(), titleMedium = base.titleMedium.f(),
+        bodyLarge = base.bodyLarge.f(), bodyMedium = base.bodyMedium.f(),
+        bodySmall = base.bodySmall.f().copy(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp)),
+        labelLarge = base.labelLarge.f(), labelSmall = base.labelSmall.f().copy(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp))
+    )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(LocalRafeeq provides p, LocalIsDark provides dark) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
+    }
+}

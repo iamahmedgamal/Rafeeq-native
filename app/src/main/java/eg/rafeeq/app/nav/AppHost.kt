@@ -1,0 +1,40 @@
+package eg.rafeeq.app.nav
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.activity.compose.BackHandler
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.ui.home.RafeeqTabBar
+import eg.rafeeq.app.ui.home.HomeScreen
+import eg.rafeeq.app.ui.home.homeCards
+import eg.rafeeq.app.ui.home.legacyTabs
+import eg.rafeeq.app.ui.kit.StubScreen
+
+/** One back stack of (tab, route). Opening a bottom-bar tab resets the stack to that tab. Home cards open lane entries by card id. */
+class NavState : Nav {
+    data class Dest(val tab: String, val route: String?)
+    val stack = mutableStateListOf(Dest("home", null))
+    val current get() = stack.last()
+    override fun open(tab: String, route: String?) { if (tab in TABS) { stack.clear(); stack.add(Dest("home", null)); if (tab != "home") stack.add(Dest(tab, route)) } else stack.add(Dest(tab, route)) }
+    override fun push(route: String) { stack.add(Dest(current.tab, route)) }
+    override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    override val canGoBack get() = stack.size > 1
+    companion object { val TABS = setOf("home", "services", "transit", "worship", "family", "profile") }
+}
+
+@Composable
+fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
+    val cur = nav.current
+    BackHandler(enabled = nav.canGoBack) { nav.back() }
+    if (cur.tab == "home") {
+        HomeScreen(cards = homeCards(services.flags.healthFeatures), healthFeatures = services.flags.healthFeatures, onOpen = { nav.open(it) })
+    } else {
+        val entry = Routes.entries[cur.tab]
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
+            Box(Modifier.padding(pad)) { if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav) }
+        }
+    }
+}

@@ -1,0 +1,78 @@
+package eg.rafeeq.app.fx
+
+import org.json.JSONObject
+
+/** Port of genehFx.js validGenehSnapshot, exchangeRates.js exchangeCacheState/normalizeExchangeResponse, freeApis.js loadExchangeRates. ISO-8601 timestamps only (what the backend sends). */
+object ExchangeRates {
+    val CODES = listOf("USD", "EUR", "SAR", "AED", "GBP", "KWD")
+    private const val MAX_AGE = 96 * 60 * 60 * 1000L
+    const val CACHE_TTL = 60 * 60 * 1000L
+    private const val FUTURE = 5 * 60 * 1000L
+    private val BANKS = setOf("misr", "nbe", "cib")
+
+    private fun parse(v: Any?): Long? = (v as? String)?.let { try { java.time.Instant.parse(it).toEpochMilli() } catch (e: Exception) { null } }
+    private fun positive(v: Any?) = v is Number && v.toDouble().let { it.isFinite() && it > 0 }
+    private fun validTime(v: Any?, now: Long): Boolean { val t = parse(v) ?: return false; return t > 0 && t <= now + FUTURE && now - t <= MAX_AGE }
+
+    fun validGeneh(v: JSONObject?, now: Long): Boolean {
+        if (v == null || v.opt("source") != "geneh.app" || v.opt("sourceUrl") != "https://geneh.app" || v.opt("rateType") != "cbe-sell" || v.opt("base") != "EGP" || v.opt("precision") != "full" || (v.opt("providerDelayMs") as? Number)?.toDouble() != 3600000.0) return false
+        if (!validTime(v.opt("updatedAt"), now) || !validTime(v.opt("fetchedAt"), now)) return false
+        val rates = v.optJSONObject("rates"); val eff = v.optJSONObject("effectiveAt")
+        if (!CODES.all { positive(rates?.opt(it)) && validTime(eff?.opt(it), now) }) return false
+        val br = v.opt("bankRates")
+        if (br != null && br != JSONObject.NULL && br != false && br != 0 && br != "") {
+            val b = br as? JSONObject
+            if (b == null) return false
+            if (!CODES.all { c ->
+                val a = b.optJSONArray(c) ?: return@all false
+                a.length() <= 3 && (0 until a.length()).all { i ->
+                    val bank = a.optJSONObject(i)
+                    bank != null && bank.opt("bank") in BANKS && positive(bank.opt("buy")) && positive(bank.opt("sell")) && bank.getDouble("buy") <= bank.getDouble("sell") && validTime(bank.opt("updatedAt"), now)
+                }
+            }) return false
+        }
+        val min = CODES.minOf { parse(eff!!.opt(it))!! }; val max = CODES.maxOf { parse(eff!!.opt(it))!! }
+        return min == parse(v.opt("updatedAt")) && parse(v.opt("fetchedAt"))!! >= max - FUTURE
+    }
+
+    data class CacheState(val snapshot: JSONObject, val fresh: Boolean)
+
+    /** `ts` is the cache write time, stored next to the snapshot like the JS cache. */
+    fun cacheState(v: JSONObject?, now: Long): CacheState? {
+        if (v == null || v.opt("source") != "geneh.app" || !validGeneh(v, now)) return null
+        val ts = (v.opt("ts") as? Number)?.toDouble() ?: return null
+        if (!ts.isFinite() || ts > now + FUTURE || ts <= 0) return null
+        val next = parse(v.opt("nextUpdateAt"))
+        val fresh = v.opt("stale") != true && now - ts < CACHE_TTL && (next == null || now < next)
+        return CacheState(v, fresh)
+    }
+
+    fun normalizeResponse(json: JSONObject?, now: Long): JSONObject? {
+        val s = json?.optJSONObject("snapshot") ?: return null
+        if (s.opt("source") != "geneh.app" || !validGeneh(s, now)) return null
+        return JSONObject(s.toString()).put("stale", json.opt("stale") == true).also { if (json.has("retryAtMs")) it.put("retryAtMs", json.get("retryAtMs")) }
+    }
+}
+
+data class FxResult(val snapshot: JSONObject, val fromCache: Boolean, val stale: Boolean) {
+    /** What the home strip reads. */
+    val usd: Double? get() = snapshot.optJSONObject("rates")?.optDouble("USD")?.takeIf { it > 0 }
+}
+interface FxCache { fun read(): JSONObject?; fun write(snapshotWithTs: JSONObject) }
+/** Token comes from Firebase Auth in the live build (not wired: no google-services.json). Null = signed out / failure. */
+interface FxBackend { suspend fun token(): String?; suspend fun get(token: String): JSONObject? }
+
+object FxLoader {
+    suspend fun load(now: Long, cache: FxCache, backend: FxBackend): FxResult? {
+        val cached = ExchangeRates.cacheState(cache.read(), now)
+        if (cached?.fresh == true) return FxResult(cached.snapshot, true, false)
+        return try {
+            val token = backend.token() ?: throw IllegalStateException("no token")
+            val payload = ExchangeRates.normalizeResponse(backend.get(token), now) ?: throw IllegalStateException("fx_invalid_or_old_source")
+            cache.write(JSONObject(payload.toString()).put("ts", now))
+            FxResult(payload, false, payload.opt("stale") == true)
+        } catch (e: Exception) {
+            cached?.let { FxResult(it.snapshot, true, true) }
+        }
+    }
+}
