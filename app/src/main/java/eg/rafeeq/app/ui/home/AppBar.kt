@@ -30,7 +30,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 /** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, optional pro badge, bell in a 40dp round button. */
 @Composable
-fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}) {
+fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val iconTint = if (dark) Color(0xFFE4ECEA) else p.nile
@@ -41,6 +41,11 @@ fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolea
                 Text("رفيق", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
                 if (proBadge != null) Text(proBadge, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) p.brass else Color(0xFF8A6A2B))
             }
+        }
+        // App.jsx header: the support icon only appears while there are unread support messages.
+        if (unreadSupport > 0) Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم" }, contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.lucide_message_square), null, tint = iconTint, modifier = Modifier.size(18.dp))
+            Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(8.dp).clip(CircleShape).background(Color(0xFFF43F5E)))
         }
         if (showInbox) Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = "الإشعارات والأخبار" }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_bell), null, tint = iconTint, modifier = Modifier.size(19.dp))

@@ -32,6 +32,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
         expensesThisMonth = expenses ?: "0.00 ج.م", expensesIsPlaceholder = false,
         now = java.util.Date.from(now),
+        proBadge = if (services.flags.pro) "عضو مميز" else null,
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
         onOpen = onOpen, onTab = onTab,
     )

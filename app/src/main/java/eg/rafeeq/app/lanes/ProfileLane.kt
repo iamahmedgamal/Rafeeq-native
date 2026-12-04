@@ -20,6 +20,11 @@ object ProfileLane : LaneEntry {
         val remote = remember(prefs) { NotifPrefsStore.remoteAudioConfig(services.store) }
         val au = services.auth.user
         val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
+        var notifMsg by remember { mutableStateOf("") }
+        var previewPlaying by remember { mutableStateOf(false) }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val sounds = remember { eg.rafeeq.app.notif.SoundPreviews(ctx) }
+        val notifActions = remember { eg.rafeeq.app.notif.AndroidNotifActions(ctx, { prefs }, sounds, { previewPlaying = it }, { notifMsg = it }) }
         var editBusy by remember { mutableStateOf(false) }
         var editMsg by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
@@ -43,6 +48,7 @@ object ProfileLane : LaneEntry {
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it) },
+            notifActions = notifActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,
         )
     }
 }
