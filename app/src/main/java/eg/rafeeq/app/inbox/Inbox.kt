@@ -107,7 +107,8 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
             if (msgs.isNotEmpty()) {
                 msgs.forEachIndexed { i, m ->
                     if (i > 0) HorizontalDivider(color = if (dark) p.nightLine else Color(0xFFE2E8F0))
-                    Row(Modifier.fillMaxWidth().let { if (m.actionable) it.clickable { onOpenMsg(m) } else it }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth().let { if (m.actionable) it.clickable { onOpenMsg(m) } else it }
+                        .padding(horizontal = if (m.actionable) 8.dp else 4.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
                             Text(m.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                             Text(m.body, Modifier.padding(top = 2.dp), fontSize = 12.sp, lineHeight = 20.sp, color = bodyColor)
@@ -124,7 +125,8 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                         Icon(painterResource(R.drawable.lucide_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
                     }
                     Text("مفيش رسائل أو إشعارات دلوقتي.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
-                    Text("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك.", fontSize = 12.sp, lineHeight = 20.sp, color = sub, modifier = Modifier.widthIn(max = 300.dp))
+                    // max-w-[36ch] at 12sp: 36 * ~0.55em ≈ 19.8em ≈ 238dp.
+                    Text("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك.", fontSize = 12.sp, lineHeight = 20.sp, color = sub, modifier = Modifier.widthIn(max = 238.dp))
                 }
             }
         }

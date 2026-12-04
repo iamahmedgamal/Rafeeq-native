@@ -40,5 +40,19 @@ class ProfileShotTest {
     @Test fun notifBottom() = notif("notif_bottom", 1400, msg = NotifCopy.PREPARING)
     @Test fun editTop() = both("edit_top") { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "unspecified", ""), false, false, "") {} } }
     @Test fun editPro() = both("edit_pro", 500) { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "male", "#0D9488"), true, false, "تعذر الحفظ") {} } }
+    private fun proScreen() = both0 {
+        ProfileScreen(u, "dark", {}, "medium", {}, "كلاسيك", 5, false, "3.0.0-native-dev", "1", unreadSupport = 0,
+            accountTools = {
+                eg.rafeeq.app.pro.ui.ProBanner(isPro = false, loading = false, upsellEnabled = true, onClick = {})
+                eg.rafeeq.app.pro.ui.SubscriptionCard(status = null, loading = false, viaFamily = false)
+            }, scrollable = false)
+    }
+    private fun both0(c: @Composable () -> Unit) = c
+    @Test fun proTools() = both("pro_tools", 0) { proScreen()() }
+    @Test fun proToolsLow() = both("pro_tools_low", 900) { proScreen()() }
+    @Test fun proToolsLow2() = both("pro_tools_low2", 1400) { proScreen()() }
+    @Test fun proCardOpen() = both("pro_card_open") { Box(Modifier.fillMaxSize().padding(16.dp)) {
+        eg.rafeeq.app.pro.ui.SubscriptionCard(status = null, loading = false, viaFamily = false, startExpanded = true, onOpenPlayStore = {})
+    } }
     @Test fun confirm() = both("confirm") { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { eg.rafeeq.app.ui.kit.ConfirmPanel("حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.", {}, {}, confirmText = "تأكيد طلب الحذف", danger = true) } }
 }

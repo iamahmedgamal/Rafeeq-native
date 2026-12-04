@@ -43,6 +43,7 @@ object ProfileLane : LaneEntry {
                 }
             }
         }
+        var proOpen by remember { mutableStateOf(false) }
         var editBusy by remember { mutableStateOf(false) }
         var editMsg by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
@@ -66,6 +67,19 @@ object ProfileLane : LaneEntry {
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
+            onSubscribe = { proOpen = true },
+            accountTools = {
+                eg.rafeeq.app.pro.ui.ProBanner(isPro = services.flags.pro, loading = false, upsellEnabled = true, onClick = { proOpen = true })
+                eg.rafeeq.app.pro.ui.SubscriptionCard(
+                    status = null, loading = false, viaFamily = false, startExpanded = proOpen,
+                    onOpenPlayStore = {
+                        val market = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=eg.rafeeq.app")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try { ctx.startActivity(market) } catch (e: Exception) {
+                            try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=eg.rafeeq.app")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) { }
+                        }
+                    },
+                )
+            },
             notifActions = gatedActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,
         )
     }

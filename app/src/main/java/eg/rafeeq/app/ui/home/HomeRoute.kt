@@ -37,7 +37,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         proBadge = if (services.flags.pro) "عضو مميز" else null,
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
-        onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") },
+        onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") }, onSupport = { onOpen("community") },
     )
     if (tourStep >= 0) eg.rafeeq.app.tutorial.TourDialog(tourStep, { tourStep = it }, { eg.rafeeq.app.tutorial.TourData.markDone(services.store); tourStep = -1 })
     if (askOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { askOpen = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {

@@ -69,5 +69,6 @@ class InboxTest {
             InboxMsg("3", "تحديث رفيق", "نسخة جديدة متاحة بالمزايا والإصلاحات.", now - 200000),
         )
         paparazzi.snapshot("inbox_rows") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { InboxBody(msgs, now, zone = cairo) } } } }
+        paparazzi.snapshot("inbox_rows_dark") { RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { androidx.compose.foundation.layout.Box(Modifier.padding(16.dp)) { InboxBody(msgs, now, zone = cairo) } } } }
     }
 }

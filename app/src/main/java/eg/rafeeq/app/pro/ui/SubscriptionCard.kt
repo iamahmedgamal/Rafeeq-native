@@ -43,6 +43,8 @@ fun SubscriptionCard(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(startExpanded) }
+    // The Pro banner above sets this seam after the card exists, so follow a later true (never force it shut).
+    LaunchedEffect(startExpanded) { if (startExpanded) expanded = true }
     var code by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf(initialMsg) }
