@@ -25,7 +25,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val expenses = ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expMain"]
     val wird = remember(now.epochSecond / 60) {
         eg.rafeeq.app.worship.WirdResumeReader.readWirdResume(eg.rafeeq.app.lanes.KvWorship(services.store), now)
-            ?.let { WirdResume(it.page, it.surahName, it.audio?.ayah) }
+            ?.let { WirdResume(it.page, it.surahName, it.audio?.ayah, it.audio?.page) }
     }
     HomeScreen(
         wird = wird,

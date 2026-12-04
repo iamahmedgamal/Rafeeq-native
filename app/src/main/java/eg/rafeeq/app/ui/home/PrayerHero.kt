@@ -98,13 +98,21 @@ data class TodayRows(val vaccine: NextVaccine? = null, val med: NextMed? = null,
     val any get() = vaccine != null || med != null || trip != null
 }
 
+/** utils/wirdResume.js wirdResumeLabel: cleanText(surahName, 40), and the audio ayah only when the resume audio is on this page. */
+fun wirdResumeLabel(page: Int, surahName: String?, audioAyah: Int? = null, audioPage: Int? = null): String {
+    if (page <= 0) return ""
+    val surah = (surahName ?: "").replace(Regex("\\s+"), " ").trim().take(40)
+    return (if (surah.isNotEmpty()) "صفحة $page · سورة $surah" else "صفحة $page") +
+        (if (audioAyah != null && audioPage == page) " · آخر تلاوة آية $audioAyah" else "")
+}
+
 /** HomeHub.jsx:264-268 «كمّل وردك» row. Label is wirdResumeLabel (+ audio ayah when same page). */
 @Composable
-fun WirdResumeCard(page: Int, surahName: String?, audioAyah: Int? = null, onClick: () -> Unit = {}) {
+fun WirdResumeCard(page: Int, surahName: String?, audioAyah: Int? = null, audioPage: Int? = null, onClick: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(16.dp)
-    val label = (if (!surahName.isNullOrBlank()) "صفحة $page · سورة $surahName" else "صفحة $page") + (if (audioAyah != null) " · آخر تلاوة آية $audioAyah" else "")
+    val label = wirdResumeLabel(page, surahName, audioAyah, audioPage)
     Row(Modifier.fillMaxWidth().clip(shape).background(if (dark) p.night2 else Color.White).border(androidx.compose.foundation.BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
             Text("كمّل وردك", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)

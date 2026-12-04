@@ -87,7 +87,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     Text("اسأل سؤالك دلوقتي", color = p.nile, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
-            if (wird != null && !edit) WirdResumeCard(wird.page, wird.surahName, wird.audioAyah)
+            if (wird != null && !edit) WirdResumeCard(wird.page, wird.surahName, wird.audioAyah, wird.audioPage)
             if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it.isNotEmpty() && it !in disabledTabs }, onOpen)
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -136,7 +136,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f).clickable { onOpen("expenses") }) {
                         Text(ex.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = nileText)
-                        Text("الشهر ده: $expensesThisMonth" + if (expensesIsPlaceholder) "  [بيانات تجريبية]" else "", fontSize = 12.sp, color = sub, modifier = Modifier.padding(top = 2.dp))
+                        Text("الشهر ده: $expensesThisMonth", fontSize = 12.sp, color = sub, modifier = Modifier.padding(top = 2.dp))
                     }
                     Row(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary.let { if (dark) p.brand else p.brand }).clickable { onOpen("expenses:add") }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.lucide_plus), null, tint = Color.White, modifier = Modifier.size(15.dp))
@@ -173,7 +173,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     }
 }
 
-data class WirdResume(val page: Int, val surahName: String?, val audioAyah: Int? = null)
+data class WirdResume(val page: Int, val surahName: String?, val audioAyah: Int? = null, val audioPage: Int? = null)
 
 /** HomeHub.jsx:270-272. Shown whenever the live banner has text (showOnSite is for the website). With a usable target the text is a 44dp button. */
 @Composable
