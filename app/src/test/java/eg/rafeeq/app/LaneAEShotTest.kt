@@ -19,4 +19,5 @@ class LaneAEShotTest {
     @Test fun vault() = both("vault") { eg.rafeeq.app.vault.ui.VaultScreen(AppServices(), NavState()) }
     @Test fun vaultList() = both("vault_list") { eg.rafeeq.app.vault.ui.VaultScreen(AppServices(), NavState(), startUnlocked = true) }
     @Test fun vaultAdd() = both("vault_add") { eg.rafeeq.app.vault.ui.VaultScreen(AppServices(), NavState(), startUnlocked = true, startAdding = true) }
+    @Test fun vaultCat() = both("vault_cat") { eg.rafeeq.app.vault.ui.VaultScreen(AppServices(), NavState(), startUnlocked = true, startAdding = true, startCategoryOpen = true) }
 }
