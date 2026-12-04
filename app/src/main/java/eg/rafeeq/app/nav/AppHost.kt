@@ -30,7 +30,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     val cur = nav.current
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     if (cur.tab == "home") {
-        HomeScreen(cards = homeCards(services.flags.healthFeatures), healthFeatures = services.flags.healthFeatures, onOpen = { nav.open(it) })
+        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { nav.open(it) }, onTab = { nav.open(it) })
     } else {
         val entry = Routes.entries[cur.tab]
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
