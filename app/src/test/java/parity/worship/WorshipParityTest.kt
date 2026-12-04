@@ -1,0 +1,35 @@
+package parity.worship
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * The gate for lane A logic: the legacy JS result for every case (app/src/test/resources/worship/js.json,
+ * generated from the legacy repo by native/parity/worship/gen-fixtures.mjs) must equal what the Kotlin
+ * port computes now. A behaviour change without a matching legacy change fails here.
+ */
+class WorshipParityTest {
+    private fun legacy(): JSONObject =
+        JSONObject(javaClass.getResourceAsStream("/worship/js.json")!!.bufferedReader().readText())
+
+    @Test
+    fun everyLegacyCaseIsCompared() {
+        val legacy = legacy()
+        val actual = buildResults()
+        assertEquals("case count drifted from the legacy fixture", legacy.length(), actual.size)
+    }
+
+    @Test
+    fun kotlinPortMatchesLegacyJs() {
+        val legacy = legacy()
+        val actual = buildResults()
+        val mismatches = ArrayList<String>()
+        for (key in legacy.keys()) {
+            val expected = legacy.optString(key)
+            val got = actual[key] ?: "<missing>"
+            if (got != expected) mismatches += "$key\n  legacy: $expected\n  kotlin: $got"
+        }
+        assertEquals(mismatches.joinToString("\n"), 0, mismatches.size)
+    }
+}

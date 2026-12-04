@@ -6,13 +6,13 @@ import eg.rafeeq.app.expenses.ExpensesKeyValue
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.storage.KeyValueStore
-import eg.rafeeq.app.ui.kit.StubScreen
+import eg.rafeeq.app.expenses.ui.ExpensesScreen
 
 /** Lane E (expenses). Owned by that lane only. Keep the object name and tabId. */
 object ExpensesLane : LaneEntry {
     override val tabId = "expenses"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        StubScreen(tabId, nav) // STUB: screens land next; the money logic below is done and parity-tested
+        ExpensesScreen(services, nav)
     }
 }
 

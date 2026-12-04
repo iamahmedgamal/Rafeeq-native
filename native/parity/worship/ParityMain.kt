@@ -80,8 +80,10 @@ private fun seedMap(json: String?): Map<String, String> {
 private fun audioSig(a: AudioResume?): String =
     if (a == null) "none" else "${a.page},${a.ayah},${a.surah},${a.surahName},${a.mode},${a.reciter}"
 
-fun main(args: Array<String>) {
-    val outDir = File(if (args.isNotEmpty()) args[0] else "native/parity/worship/out")
+/** Every case, computed by the Kotlin port. Reused by the CLI below and by WorshipParityTest. */
+fun buildResults(): Map<String, String> {
+    results.clear()
+    counters.clear()
 
     WorshipCases.localDateKey.forEach { c ->
         emit("localDateKey", PrayerCalendar.localDateKey(Instant.ofEpochMilli(c[0].toLong()), ZoneId.of(c[1])))
@@ -185,7 +187,13 @@ fun main(args: Array<String>) {
         emit("markWirdRead", "$ok|${store.get(WirdResumeReader.READ_KEY) ?: ""}")
     }
 
+    return results
+}
+
+fun main(args: Array<String>) {
+    val outDir = File(if (args.isNotEmpty()) args[0] else "native/parity/worship/out")
     outDir.mkdirs()
+    val results = buildResults()
     File(outDir, "kt.json").writeText(jsonOf(results))
     println("kotlin: ${results.size} cases -> ${File(outDir, "kt.json").path}")
 }

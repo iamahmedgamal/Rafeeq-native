@@ -5,14 +5,14 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.storage.KeyValueStore
-import eg.rafeeq.app.ui.kit.StubScreen
 import eg.rafeeq.app.worship.WorshipStore
+import eg.rafeeq.app.worship.ui.WorshipScreen
 
 /** Lane A. Owned by that lane only. Replace the body of Content; keep the object name and tabId. */
 object WorshipLane : LaneEntry {
     override val tabId = "worship"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        StubScreen(tabId, nav) // STUB: screens land next; the worship logic below is done and parity-tested
+        WorshipScreen(services, nav)
     }
     override fun hidesAskFab(route: String?) = true // legacy hides the Ask button here
 }

@@ -1,0 +1,425 @@
+package eg.rafeeq.app.worship.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.lanes.KvWorship
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.worship.*
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** The five sub-tabs, in the legacy order (Worship.jsx:1116-1117). */
+private val TABS = listOf(
+    "prayers" to "المواقيت",
+    "quran" to "المصحف",
+    "adhkar" to "الأذكار",
+    "listen" to "الاستماع",
+    "tasbih" to "المسبحة"
+)
+
+/** Lane A root: the sub-tab strip and the screen for the selected tab. */
+@Composable
+fun WorshipScreen(services: AppServices, nav: Nav) {
+    var tab by remember { mutableStateOf("prayers") }
+    val p = LocalRafeeq.current
+    ScreenScaffold("العبادات", nav) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+            items(TABS) { (id, label) ->
+                RfChip(label, selected = tab == id, onClick = { tab = id })
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        when (tab) {
+            "prayers" -> PrayersScreen(services)
+            "adhkar" -> AdhkarScreen(services)
+            "tasbih" -> TasbihScreen(services)
+            "quran" -> EmptyState("المصحف", "قيد البناء")
+            "listen" -> EmptyState("الاستماع", "قيد البناء")
+            else -> Text("", color = p.ink)
+        }
+    }
+}
+
+/** Where prayer times come from. The live implementation fetches AlAdhan timingsByCity; until it is wired the screens read the cache. */
+interface PrayerTimesSource {
+    suspend fun month(city: String?, year: Int, month: Int): List<PrayerDay>?
+}
+
+object NoPrayerTimesSource : PrayerTimesSource {
+    override suspend fun month(city: String?, year: Int, month: Int): List<PrayerDay>? = null
+}
+
+// ---------------------------------------------------------------- 1. المواقيت
+
+@Composable
+fun PrayersScreen(services: AppServices, source: PrayerTimesSource = NoPrayerTimesSource) {
+    val kv = remember { KvWorship(services.store) }
+    val p = LocalRafeeq.current
+    var tick by remember { mutableStateOf(0) }
+    var refreshing by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var cityKey by remember { mutableStateOf(WorshipCache.cityPreference(kv)) }
+    var snapshot by remember { mutableStateOf(WorshipCache.snapshot(kv)) }
+    var calendar by remember { mutableStateOf(WorshipCache.calendar(kv)) }
+    var log by remember { mutableStateOf(WorshipCache.prayerLog(kv)) }
+    var khatmaDays by remember { mutableStateOf(WorshipCache.khatmaDays(kv)) }
+    var khatmaPlan by remember { mutableStateOf(WorshipCache.khatmaPlan(kv)) }
+
+    LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
+    val now: Instant = remember(tick) { services.clock() }
+
+    suspend fun refresh() {
+        refreshing = true
+        failed = false
+        val today = LocalDate.ofInstant(now, PrayerCalendar.EGYPT)
+        val days = try {
+            source.month(cityKey.ifBlank { null }, today.year, today.monthValue - 1)
+        } catch (e: Exception) { null }
+        refreshing = false
+        if (days.isNullOrEmpty()) {
+            if (snapshot == null && calendar.isEmpty()) failed = true
+        } else {
+            calendar = days
+            snapshot = days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull()
+            snapshot?.let { kv.set(WorshipCache.SNAPSHOT_KEY, it.toJsonString()) }
+        }
+    }
+    LaunchedEffect(Unit) { if (snapshot == null && calendar.isEmpty()) refresh() }
+
+    val state = WorshipHelpers.getDatedPrayerState(snapshot, calendar, now)
+    val todayLog = log[state.todayKey] ?: emptyMap()
+    val doneCount = PrayerCalendar.PRAYER_KEYS.count { todayLog[it] == true }
+
+    RfCard {
+        // 1.1 next prayer + countdown + progress
+        val next = state.next
+        val progress = state.progress
+        if (next != null && progress != null) {
+            val urgent = progress.minsLeft <= 15
+            Text("الصلاة الجاية: ${next.label}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = p.ink)
+            MutedText(WorshipDateFormat.remainingAr(progress.minsLeft))
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (LocalIsDark.current) p.nightLine else p.line)
+            ) {
+                Box(
+                    Modifier.fillMaxHeight().fillMaxWidth((progress.pct.coerceIn(0, 100)) / 100f)
+                        .background(if (urgent) p.brass else p.brand)
+                )
+            }
+        } else {
+            MutedText("المواقيت لسه ما وصلتش.")
+        }
+        Spacer(Modifier.height(10.dp))
+
+        // 1.2 city picker
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(listOf("" to "حسب موقعي") + PrayerCities.CITIES) { (key, _) ->
+                RfChip(PrayerCities.label(key), selected = cityKey == key, onClick = {
+                    cityKey = key
+                    if (key.isEmpty()) {
+                        kv.set(WorshipCache.CITY_MODE_KEY, "auto")
+                        kv.set(WorshipCache.CITY_KEY, "Cairo")
+                    } else {
+                        kv.set(WorshipCache.CITY_MODE_KEY, "manual")
+                        kv.set(WorshipCache.CITY_KEY, key)
+                    }
+                })
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        // 1.3 governorate + timezone
+        val tz = state.timezone
+        MutedText("${PrayerCities.label(cityKey.ifBlank { null })} · ${if (tz == "Africa/Cairo") "توقيت مصر" else tz}")
+        // 1.4 method line
+        val methodLabel = if (cityKey.isBlank()) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة"
+        MutedText("المواقيت حسب طريقة $methodLabel")
+    }
+
+    Spacer(Modifier.height(10.dp))
+
+    // 1.9 / 1.10 refresh line
+    if (refreshing) {
+        LoadingState("جاري تحديث المواقيت...")
+    } else if (failed) {
+        ErrorState("المواقيت ما اتحدثتش.", onRetry = { refreshing = false; failed = false }, retryLabel = "جرّب تاني")
+    }
+
+    // 1.11 hijri + date
+    if (snapshot != null) {
+        val hijri = WorshipDateFormat.hijriApiToWords(snapshot!!.hijri)
+        val readable = WorshipDateFormat.dmy(snapshot!!.date)
+        val line = listOfNotNull(hijri.takeIf { it.isNotBlank() }, readable).joinToString(" · ")
+        if (line.isNotBlank()) MutedText(line)
+        Spacer(Modifier.height(8.dp))
+    }
+
+    // 1.12 five prayer tiles
+    RfCard {
+        for ((key, label) in PrayerCalendar.PRAYER_LIST) {
+            val time = state.today?.timings?.get(key)
+            val isNext = state.next?.key == key
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(label, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = p.ink)
+                Text(PrayerCalendar.formatPrayerTime(time), fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) p.brand else p.ink)
+            }
+        }
+    }
+
+    Spacer(Modifier.height(10.dp))
+
+    // 1.15 fasting reminder
+    val fasting = WorshipHelpers.getFastingReminder(snapshot?.hijri ?: "", now, PrayerCalendar.EGYPT)
+    if (fasting != null) {
+        RfCard {
+            Text(fasting.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.ink)
+            MutedText(fasting.detail)
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+
+    // 1.16 khatma planner
+    SectionTitle("خطة الختمة")
+    RfCard {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(Khatma.PLANS) { days -> RfChip("$days يوم", selected = khatmaPlan == days, onClick = { khatmaPlan = days; WorshipCache.saveKhatmaPlan(kv, days) }) }
+        }
+        Spacer(Modifier.height(6.dp))
+        MutedText("${Khatma.pagesPerDay(khatmaPlan)} صفحة يومياً (حوالي ${Khatma.pagesPerSalah(khatmaPlan)} صفحات بعد كل صلاة)")
+        val page = WirdResumeReader.readWirdResume(kv, now)?.page ?: 1
+        MutedText("صفحة $page من ${Khatma.TOTAL_PAGES} (${Khatma.progressPercent(page)}%)")
+        Spacer(Modifier.height(6.dp))
+        val todayKey = state.todayKey
+        val marked = todayKey in khatmaDays
+        RfButton(
+            if (marked) "✓ خلّصت ورد النهاردة" else "علّم إني خلّصت ورد النهاردة",
+            onClick = {
+                khatmaDays = if (marked) khatmaDays - todayKey else Khatma.trim(khatmaDays + todayKey)
+                WorshipCache.saveKhatmaDays(kv, khatmaDays)
+            }
+        )
+        val streak = Khatma.streak(khatmaDays, LocalDate.parse(todayKey))
+        if (streak > 0) MutedText("$streak ${if (streak == 1) "يوم" else "أيام"} ورا بعض")
+    }
+
+    Spacer(Modifier.height(10.dp))
+
+    // 1.17 prayer log
+    SectionTitle("سجل الفروض")
+    RfCard {
+        Text("$doneCount / 5 فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.ink)
+        Spacer(Modifier.height(6.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(PrayerCalendar.PRAYER_LIST) { (key, label) ->
+                val on = todayLog[key] == true
+                RfChip(if (on) "✓ $label" else label, selected = on, onClick = {
+                    val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
+                    day[key] = !on
+                    log = log + (state.todayKey to day)
+                    WorshipCache.savePrayerLog(kv, log)
+                })
+            }
+        }
+    }
+
+    Spacer(Modifier.height(10.dp))
+    MonthGrid(log, state.todayKey)
+}
+
+@Composable
+private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val today = runCatching { LocalDate.parse(todayKey) }.getOrNull() ?: return
+    val month = WorshipHelpers.getMonthPrayerCalendar(log, today.year, today.monthValue - 1)
+    Column(Modifier.fillMaxWidth()) {
+        MutedText("${today.year} · ${today.monthValue}")
+        Spacer(Modifier.height(6.dp))
+        val pad = List(month.startWeekday) { null } + month.cells
+        for (week in pad.chunked(7)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (cell in week) {
+                    if (cell == null) { Box(Modifier.weight(1f).height(34.dp)); continue }
+                    val color = when {
+                        cell.done >= 5 -> p.brand
+                        cell.done > 0 -> p.mint
+                        else -> if (dark) p.night2 else p.paper
+                    }
+                    val textColor = when {
+                        cell.done >= 5 -> Color.White
+                        cell.done > 0 -> p.ink
+                        else -> p.ink
+                    }
+                    Box(
+                        Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("${cell.day}", fontSize = 12.sp, color = textColor, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 3. الأذكار
+
+@Composable
+fun AdhkarScreen(services: AppServices) {
+    val kv = remember { KvWorship(services.store) }
+    val p = LocalRafeeq.current
+    var query by remember { mutableStateOf("") }
+    var cat by remember { mutableStateOf(WorshipData.ADHKAR_CATS.first()) }
+    var tick by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
+    val todayKey = remember(tick) { PrayerCalendar.localDateKey(services.clock(), PrayerCalendar.EGYPT) }
+    var counts by remember { mutableStateOf(WorshipCache.dhikrCounts(kv, todayKey)) }
+
+    val filtered = remember(query, cat) {
+        WorshipData.ADHKAR.filter { d ->
+            d.cat == cat && (query.isBlank() || d.text.contains(query, true) || d.ref.contains(query, true))
+        }
+    }
+    val total = WorshipData.ADHKAR.count { it.cat == cat }
+    val completed = filtered.isNotEmpty() && filtered.all { (counts[it.id] ?: 0) >= it.count }
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = { query = it },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        placeholder = { Text("ابحث في الأذكار أو الاستخارة أو السفر...", fontSize = 13.sp) }
+    )
+    Spacer(Modifier.height(8.dp))
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(WorshipData.ADHKAR_CATS) { c -> RfChip(c, selected = cat == c, onClick = { cat = c }) }
+    }
+    Spacer(Modifier.height(8.dp))
+
+    if (completed) {
+        RfCard {
+            Text("تقبّل الله! أتممت جميع «$cat» اليوم", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.brand)
+            MutedText("تقبل الله منا ومنكم صالح الأعمال")
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+
+    if (filtered.isEmpty()) {
+        EmptyState("مفيش أذكار مطابقة", "جرّب كلمة تانية أو صنف تاني")
+        return
+    }
+
+    for (d in filtered) {
+        val done = (counts[d.id] ?: 0).coerceAtMost(d.count)
+        val remaining = (d.count - done).coerceAtLeast(0)
+        RfCard {
+            MutedText("${d.cat} · ${d.ref}")
+            Spacer(Modifier.height(6.dp))
+            Text(d.text, fontSize = 15.sp, color = p.ink)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                MutedText("$done من ${d.count}")
+                RfButton(
+                    if (remaining == 0) "تم" else "متبقي $remaining",
+                    enabled = remaining > 0,
+                    onClick = {
+                        counts = counts + (d.id to (done + 1))
+                        WorshipCache.saveDhikrCounts(kv, todayKey, counts)
+                    }
+                )
+            }
+            if (done > 0) {
+                Spacer(Modifier.height(4.dp))
+                MutedText("إعادة", Modifier.clickable {
+                    counts = counts + (d.id to 0)
+                    WorshipCache.saveDhikrCounts(kv, todayKey, counts)
+                })
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+    MutedText("$total ذكر في «$cat»")
+}
+
+// ---------------------------------------------------------------- 5. المسبحة
+
+@Composable
+fun TasbihScreen(services: AppServices) {
+    val kv = remember { KvWorship(services.store) }
+    val p = LocalRafeeq.current
+    val haptic = LocalHapticFeedback.current
+    var target by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_TARGET_KEY)?.toIntOrNull() ?: 33) }
+    var count by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_COUNT_KEY)?.toIntOrNull() ?: 0) }
+
+    RfCard {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(listOf(33, 100, 1000)) { t ->
+                RfChip("$t", selected = target == t, onClick = {
+                    target = t
+                    kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
+                })
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(100.dp))
+                .background(if (LocalIsDark.current) p.night2 else p.mintWash)
+                .clickable {
+                    count += 1
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    kv.set(WorshipCache.TASBEEH_COUNT_KEY, count.toString())
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("$count", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                MutedText("اضغط للتسبيح")
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("الهدف الحالي: $target تسبيحة", fontSize = 14.sp, color = p.ink)
+        Spacer(Modifier.height(8.dp))
+        RfButton("تصفير", onClick = {
+            count = 0
+            kv.set(WorshipCache.TASBEEH_COUNT_KEY, "0")
+        })
+    }
+}
+
+// ---------------------------------------------------------------- helpers
+
+/** Writes a cached day back in the legacy snapshot shape. */
+private fun PrayerDay.toJsonString(): String {
+    val timingsJson = PrayerCalendar.PRAYER_KEYS.mapNotNull { k -> timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
+    val tz = timezone?.let { "\"timezone\":\"$it\"," } ?: ""
+    return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"}"
+}

@@ -1,0 +1,267 @@
+package eg.rafeeq.app.expenses.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.expenses.ExpensesLog
+import eg.rafeeq.app.lanes.KvExpenses
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.worship.WorshipDateFormat
+
+private const val SHOW_STEP = 25
+private val DAYS = (1..28).toList()
+
+/** Lane E: مصروفاتك. Fast manual logging, local only, separate from the bills calculator (src/components/Expenses.jsx). */
+@Composable
+fun ExpensesScreen(services: AppServices, nav: Nav) {
+    val kv = remember { KvExpenses(services.store) }
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val now = services.clock()
+    val todayKey = ExpensesLog.cairoDateKey(now)
+
+    var rows by remember { mutableStateOf(ExpensesLog.loadExpenses(kv, now)) }
+    var startDay by remember { mutableStateOf(ExpensesLog.loadStartDay(kv)) }
+    var amount by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("food") }
+    var note by remember { mutableStateOf("") }
+    var dateIso by remember { mutableStateOf(todayKey) }
+    var dateText by remember { mutableStateOf(WorshipDateFormat.isoToDmy(todayKey)) }
+    var editingId by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf("") }
+    var saved by remember { mutableStateOf("") }
+    var settings by remember { mutableStateOf(false) }
+    var confirmId by remember { mutableStateOf("") }
+    var shown by remember { mutableStateOf(SHOW_STEP) }
+
+    val period = ExpensesLog.periodFor(todayKey, startDay)
+    val sum = ExpensesLog.summarize(rows, period, todayKey)
+    val lastDay = period?.let { periodEndMinusOne(it.end) } ?: ""
+    val maxCat = sum.cats.firstOrNull()?.total ?: 1.0
+
+    fun persist(next: List<ExpensesLog.Expense>) {
+        rows = next
+        if (!ExpensesLog.saveExpenses(next, kv)) error = "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية."
+    }
+
+    fun cancelEdit() {
+        editingId = ""; amount = ""; note = ""; dateIso = todayKey; dateText = WorshipDateFormat.isoToDmy(todayKey); category = "food"; error = ""
+    }
+
+    fun startEdit(r: ExpensesLog.Expense) {
+        editingId = r.id; saved = ""
+        amount = ExpensesLog.jsNum(r.amount)
+        category = ExpensesLog.catOf(r.category).id
+        note = r.note
+        dateIso = r.date
+        dateText = WorshipDateFormat.isoToDmy(r.date)
+        error = ""; confirmId = ""
+    }
+
+    fun submit() {
+        if (dateIso.isBlank() || dateIso > todayKey) {
+            error = "اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 05/03/2026) ومش بعد النهارده."
+            return
+        }
+        if (editingId.isNotEmpty()) {
+            val r = ExpensesLog.updateExpense(rows, editingId, amount, category, note, dateIso)
+            if (!r.ok) {
+                error = when (r.error) {
+                    "missing" -> "المصروف ده مش موجود. ممكن يكون اتمسح."
+                    "amount_too_large" -> "المبلغ كبير قوي. راجعه تاني."
+                    else -> "اكتب المبلغ بالأرقام (مثال: 150)."
+                }
+                return
+            }
+            error = ""
+            persist(r.rows ?: rows)
+            cancelEdit()
+            saved = "edit"
+            return
+        }
+        val r = ExpensesLog.makeExpense(amount, category, note, dateIso, now)
+        if (!r.ok) {
+            error = if (r.error == "amount_too_large") "المبلغ كبير قوي. راجعه تاني." else "اكتب المبلغ بالأرقام (مثال: 150)."
+            return
+        }
+        error = ""
+        persist(listOf(r.entry!!) + rows)
+        amount = ""; note = ""
+        saved = "add"
+    }
+
+    ScreenScaffold("مصروفاتي", nav) {
+        RfCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                MutedText("صرفت الشهر ده")
+                MutedText("إعدادات بداية الشهر", Modifier.clickable { settings = !settings })
+            }
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(ExpensesLog.fmtMoney(sum.spent), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = p.brand)
+                Spacer(Modifier.width(6.dp))
+                MutedText("ج.م")
+            }
+            val periodLine = buildString {
+                if (period != null) append("من ${ExpensesLog.fmtDay(period.start)} لحد ${ExpensesLog.fmtDay(lastDay)}")
+                if (sum.today > 0) append(" · النهارده ${ExpensesLog.fmtMoney(sum.today)} ج.م")
+            }
+            if (periodLine.isNotBlank()) MutedText(periodLine)
+            if (settings) {
+                Spacer(Modifier.height(8.dp))
+                MutedText("الشهر عندي بيبدأ يوم")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(DAYS) { d ->
+                        RfChip("$d", selected = startDay == d, onClick = {
+                            startDay = d
+                            ExpensesLog.saveStartDay(d, kv)
+                        })
+                    }
+                }
+                MutedText("مثلاً لو مرتبك بينزل يوم 27، اختار 27. الأيام من 1 لـ 28 بس عشان تكون موجودة في كل شهر.")
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        RfCard {
+            if (editingId.isNotEmpty()) MutedText("بتعدّل مصروف مسجّل")
+            MutedText("صرفت كام؟")
+            OutlinedTextField(
+                value = amount,
+                onValueChange = { amount = it; error = "" },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("0", fontSize = 18.sp) }
+            )
+            Spacer(Modifier.height(8.dp))
+            MutedText("التاريخ")
+            OutlinedTextField(
+                value = dateText,
+                onValueChange = { raw ->
+                    val masked = WorshipDateFormat.maskDmy(raw)
+                    dateText = masked
+                    WorshipDateFormat.dmyToIso(masked).takeIf { it.isNotBlank() }?.let { dateIso = it }
+                    error = ""
+                },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("05/03/2026", fontSize = 14.sp) }
+            )
+            Spacer(Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(ExpensesLog.EXPENSE_CATS) { c ->
+                    RfChip(c.label, selected = category == c.id, onClick = { category = c.id })
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = note,
+                onValueChange = { if (it.length <= 80) note = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("ملحوظة (اختياري)", fontSize = 13.sp) }
+            )
+            if (error.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFDC2626))
+            }
+            Spacer(Modifier.height(8.dp))
+            val label = when {
+                saved == "edit" -> "✓ اتحفظ التعديل"
+                saved == "add" -> "✓ اتسجّل"
+                editingId.isNotEmpty() -> "✓ احفظ التعديل"
+                else -> "سجّل المصروف"
+            }
+            RfButton(label, onClick = { submit() })
+            if (editingId.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                RfButton("إلغاء التعديل", onClick = { cancelEdit() })
+            }
+        }
+
+        if (sum.cats.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            RfCard {
+                SectionTitle("راحت فين؟")
+                for (c in sum.cats) {
+                    val cat = ExpensesLog.catOf(c.id)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(cat.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                        Text("${ExpensesLog.fmtMoney(c.total)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.ink)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
+                        val frac = maxOf(4, Math.round(c.total / maxCat * 100)).coerceIn(0, 100) / 100f
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(p.brand))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        RfCard {
+            SectionTitle("آخر المصروفات")
+            val visible = sum.rows.take(shown)
+            if (visible.isEmpty()) {
+                EmptyState("لسه مفيش مصروفات في الشهر ده", "اكتب المبلغ فوق واختار النوع، وخلّصها في ثواني.")
+            } else {
+                var lastDate = ""
+                for (r in visible) {
+                    if (r.date != lastDate) {
+                        lastDate = r.date
+                        MutedText(if (r.date == todayKey) "النهارده" else ExpensesLog.fmtDay(r.date))
+                    }
+                    val cat = ExpensesLog.catOf(r.category)
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(r.note.ifBlank { cat.label }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.ink)
+                            if (r.note.isNotBlank()) MutedText(cat.label)
+                        }
+                        Text("${ExpensesLog.fmtMoney(r.amount)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = p.ink)
+                        Spacer(Modifier.width(6.dp))
+                        MutedText("عدّل", Modifier.clickable { startEdit(r) })
+                        Spacer(Modifier.width(6.dp))
+                        val asking = confirmId == r.id
+                        MutedText(if (asking) "احذف؟" else "حذف", Modifier.clickable {
+                            if (confirmId == r.id) {
+                                confirmId = ""
+                                persist(rows.filter { it.id != r.id })
+                            } else confirmId = r.id
+                        })
+                    }
+                }
+                if (sum.rows.size > shown) RfButton("عرض أكتر", onClick = { shown += SHOW_STEP })
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        MutedText("المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت.")
+    }
+}
+
+/** period.end minus one day, as a date key (Expenses.jsx lastDay). */
+private fun periodEndMinusOne(end: String): String = try {
+    java.time.LocalDate.parse(end).minusDays(1).toString()
+} catch (e: Exception) { end }

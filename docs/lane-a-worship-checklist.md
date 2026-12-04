@@ -98,3 +98,15 @@ DEVICE-ONLY: media notification / lock-screen controls, native audio focus, actu
 Logic only (0 screens closed, no build box on this machine):
 `PrayerCalendar`, `WorshipHelpers`, `MushafIndex`, `WorshipDateFormat`, `PrayerCities`, `Khatma`,
 `WirdResumeReader` - 1511 parity cases green against the legacy JS (`native/parity/run-worship-parity.sh`).
+
+## Screens written (not closed: no build box here, so nothing compiled or rendered yet)
+
+- `worship/ui/WorshipScreen.kt` - sub-tab strip (5 tabs) + المواقيت (next-prayer card, city picker, governorate/timezone,
+  method line, refresh states, hijri+date, five tiles, fasting card, khatma planner, prayer log, month grid),
+  الأذكار (search, category chips, completed banner, dhikr cards with remaining counter), المسبحة (33/100/1000, big
+  counter + haptic, «تصفير»).
+- `worship/ui/WorshipCache.kt` - reads the legacy localStorage shapes back into `PrayerDay`/logs (`rafeeq_prayer_times`,
+  `rfq_prayer_calendar`, `rfq_prayer_log`, `rfq_khatmah_done`, `rfq_khatmah_days`, `rfq_dhikr_counts`, `rfq_tasbeeh_*`).
+- `PrayerTimesSource` seam in `WorshipScreen.kt` - the live AlAdhan fetch is not wired here; the screens fall back to the
+  cached snapshot and show the legacy refresh-failure line. Needs a live impl from the foundation side.
+- المصحف and الاستماع tabs are placeholders (`EmptyState("قيد البناء")`) until their screens land.

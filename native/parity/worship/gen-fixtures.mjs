@@ -16,12 +16,14 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-// The modules under test are vendored beside this harness (native/parity/legacy) so the
-// project tree can rerun the comparison without the full legacy repo. Point RAFEEQ_LEGACY_ROOT
-// at a legacy checkout to compare against the live source instead.
-const repo = process.env.RAFEEQ_LEGACY_ROOT ? path.resolve(process.env.RAFEEQ_LEGACY_ROOT) : path.resolve(here, '../../..')
+// The modules under test are vendored beside this harness (native/parity/legacy) so the project
+// tree can rerun the comparison without the full legacy repo. Point RAFEEQ_LEGACY_ROOT at a legacy
+// checkout to compare against the live source instead.
+const repo = path.resolve(here, '../../..')
+const legacyRoot = process.env.RAFEEQ_LEGACY_ROOT ? path.resolve(process.env.RAFEEQ_LEGACY_ROOT) : repo
 const outDir = path.join(here, 'out')
-const genDir = path.join(here, 'generated')
+// The generated case literals live in the test source set so Gradle compiles them with the tests.
+const genDir = path.resolve(repo, 'app/src/test/java/parity/worship')
 fs.mkdirSync(outDir, { recursive: true })
 fs.mkdirSync(genDir, { recursive: true })
 
@@ -36,7 +38,7 @@ class MemStorage {
 }
 globalThis.localStorage = new MemStorage()
 
-const mod = rel => import(pathToFileURL(path.join(repo, rel)).href)
+const mod = rel => import(pathToFileURL(path.join(legacyRoot, rel)).href)
 const pc = await mod('src/utils/prayerCalendar.js')
 const wh = await mod('src/utils/worshipHelpers.js')
 const mc = await mod('src/utils/mushafCache.js')
@@ -337,6 +339,9 @@ const ktFile = ktLines.join('\n') + '\n'
 
 fs.writeFileSync(path.join(genDir, 'WorshipCases.kt'), ktFile)
 fs.writeFileSync(path.join(outDir, 'js.json'), JSON.stringify(js, null, 0) + '\n')
+fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/worship'), { recursive: true })
+fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/expenses'), { recursive: true })
+fs.copyFileSync(path.join(outDir, 'js.json'), path.resolve(repo, 'app/src/test/resources/worship/js.json'))
 const familiesSummary = families.map(f => `${f}=${cases.filter(c => c.family === f).length}`).join(' ')
 fs.writeFileSync(path.join(outDir, 'families.txt'), familiesSummary + '\n')
 console.log(`wrote ${Object.keys(js).length} cases: ${familiesSummary}`)
