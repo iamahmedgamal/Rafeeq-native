@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -70,6 +72,7 @@ fun VaultScreen(
     var adding by remember { mutableStateOf(startAdding) }
     var editId by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf(VAULT_CATS.first()) }
+    var catOpen by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var expiry by remember { mutableStateOf("") }
     var images by remember { mutableStateOf(listOf<String>()) }
@@ -180,8 +183,17 @@ fun VaultScreen(
                 Spacer(Modifier.height(10.dp))
                 RfCard {
                     SectionTitle(if (editId.isEmpty()) "مستند جديد" else "تعديل المستند")
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(VAULT_CATS) { c -> RfChip(c, selected = cat == c, onClick = { cat = c }) }
+                    // The legacy category control is a select (Vault.jsx:617), so this is a dropdown, not chips.
+                    Box {
+                        RfButton(cat, onClick = { catOpen = true })
+                        DropdownMenu(expanded = catOpen, onDismissRequest = { catOpen = false }) {
+                            for (c in VAULT_CATS) {
+                                DropdownMenuItem(text = { Text(c, fontSize = 13.sp) }, onClick = {
+                                    cat = c
+                                    catOpen = false
+                                })
+                            }
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(

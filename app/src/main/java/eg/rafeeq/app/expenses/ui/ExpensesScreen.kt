@@ -3,6 +3,7 @@ package eg.rafeeq.app.expenses.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +43,26 @@ private val CAT_ICONS = mapOf(
     "PartyPopper" to R.drawable.lucide_party_popper,
     "Package" to R.drawable.lucide_package
 )
+
+/** The legacy category control is a three-column grid of pill buttons (Expenses.jsx:193), not a scroll row. */
+@Composable
+private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val background = if (selected) onAccent() else if (dark) p.night else p.paper
+    val foreground = if (selected) (if (dark) p.night else Color.White) else onInk()
+    Box(
+        modifier
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(background)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = foreground, textAlign = TextAlign.Center)
+    }
+}
 
 @Composable
 private fun CatIcon(id: String, size: Int = 16) {
@@ -190,10 +211,14 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 placeholder = { Text("05/03/2026", fontSize = 14.sp) }
             )
             Spacer(Modifier.height(8.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-                items(ExpensesLog.EXPENSE_CATS) { c ->
-                    RfChip(c.label, selected = category == c.id, onClick = { category = c.id })
+            for (catRow in ExpensesLog.EXPENSE_CATS.chunked(3)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (c in catRow) {
+                        CatChip(c.label, category == c.id, { category = c.id }, Modifier.weight(1f))
+                    }
+                    repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                 }
+                Spacer(Modifier.height(6.dp))
             }
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
