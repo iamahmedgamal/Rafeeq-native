@@ -1,0 +1,305 @@
+{
+ "rows": [
+  {
+   "input": "قهوة 35",
+   "normalized": "قهوة 35",
+   "token": null,
+   "amount": 35,
+   "parsed": {
+    "amount": 35,
+    "category": "food",
+    "categoryLabel": "أكل وطلبات وسوبرماركت",
+    "note": "قهوة 35",
+    "raw": "قهوة 35"
+   }
+  },
+  {
+   "input": "35 جنيه قهوة",
+   "normalized": "35 جنيه قهوة",
+   "token": null,
+   "amount": 35,
+   "parsed": {
+    "amount": 35,
+    "category": "food",
+    "categoryLabel": "أكل وطلبات وسوبرماركت",
+    "note": "35 قهوة",
+    "raw": "35 جنيه قهوة"
+   }
+  },
+  {
+   "input": "دفعت 1,500 جنيه إيجار الشقة",
+   "normalized": "دفعت 1,500 جنيه إيجار الشقة",
+   "token": null,
+   "amount": 1500,
+   "parsed": {
+    "amount": 1500,
+    "category": "bills",
+    "categoryLabel": "فواتير وبيت وإنترنت",
+    "note": "دفعت 1,500 إيجار الشقة",
+    "raw": "دفعت 1,500 جنيه إيجار الشقة"
+   }
+  },
+  {
+   "input": "فاتورة الكهرباء 240.5 ج.م",
+   "normalized": "فاتورة الكهرباء 240.5 ج.م",
+   "token": null,
+   "amount": 240.5,
+   "parsed": {
+    "amount": 240.5,
+    "category": "bills",
+    "categoryLabel": "فواتير وبيت وإنترنت",
+    "note": "فاتورة الكهرباء 240.5",
+    "raw": "فاتورة الكهرباء 240.5 ج.م"
+   }
+  },
+  {
+   "input": "أوبر 85",
+   "normalized": "أوبر 85",
+   "token": null,
+   "amount": 85,
+   "parsed": {
+    "amount": 85,
+    "category": "transit",
+    "categoryLabel": "مواصلات وبنزين وسيارة",
+    "note": "أوبر 85",
+    "raw": "أوبر 85"
+   }
+  },
+  {
+   "input": "مترو 8",
+   "normalized": "مترو 8",
+   "token": null,
+   "amount": 8,
+   "parsed": {
+    "amount": 8,
+    "category": "transit",
+    "categoryLabel": "مواصلات وبنزين وسيارة",
+    "note": "مترو 8",
+    "raw": "مترو 8"
+   }
+  },
+  {
+   "input": "دواء من الصيدلية 120 جم",
+   "normalized": "دواء من الصيدلية 120 جم",
+   "token": null,
+   "amount": 120,
+   "parsed": {
+    "amount": 120,
+    "category": "health",
+    "categoryLabel": "صحة وأدوية ودكتور",
+    "note": "دواء من الصيدلية 120",
+    "raw": "دواء من الصيدلية 120 جم"
+   }
+  },
+  {
+   "input": "مصروفات المدرسة 2500",
+   "normalized": "مصروفات المدرسة 2500",
+   "token": null,
+   "amount": 2500,
+   "parsed": {
+    "amount": 2500,
+    "category": "schools",
+    "categoryLabel": "مدارس ودروس وأولاد",
+    "note": "مصروفات المدرسة 2500",
+    "raw": "مصروفات المدرسة 2500"
+   }
+  },
+  {
+   "input": "هدية 300",
+   "normalized": "هدية 300",
+   "token": null,
+   "amount": 300,
+   "parsed": {
+    "amount": 300,
+    "category": "other",
+    "categoryLabel": "مصروفات متنوعة وتحويلات",
+    "note": "هدية 300",
+    "raw": "هدية 300"
+   }
+  },
+  {
+   "input": "طلبات مطعم 210 جنيه",
+   "normalized": "طلبات مطعم 210 جنيه",
+   "token": null,
+   "amount": 210,
+   "parsed": {
+    "amount": 210,
+    "category": "food",
+    "categoryLabel": "أكل وطلبات وسوبرماركت",
+    "note": "طلبات مطعم 210",
+    "raw": "طلبات مطعم 210 جنيه"
+   }
+  },
+  {
+   "input": "شحن موبايل بـ 50",
+   "normalized": "شحن موبايل بـ 50",
+   "token": null,
+   "amount": 50,
+   "parsed": {
+    "amount": 50,
+    "category": "bills",
+    "categoryLabel": "فواتير وبيت وإنترنت",
+    "note": "شحن موبايل بـ 50",
+    "raw": "شحن موبايل بـ 50"
+   }
+  },
+  {
+   "input": "١٢٠ جنيه خضار",
+   "normalized": "120 جنيه خضار",
+   "token": null,
+   "amount": 120,
+   "parsed": {
+    "amount": 120,
+    "category": "food",
+    "categoryLabel": "أكل وطلبات وسوبرماركت",
+    "note": "120 خضار",
+    "raw": "١٢٠ جنيه خضار"
+   }
+  },
+  {
+   "input": "12,5 لبن",
+   "normalized": "12,5 لبن",
+   "token": null,
+   "amount": 12.5,
+   "parsed": {
+    "amount": 12.5,
+    "category": "food",
+    "categoryLabel": "أكل وطلبات وسوبرماركت",
+    "note": "12,5 لبن",
+    "raw": "12,5 لبن"
+   }
+  },
+  {
+   "input": "تم خصم 75 جنيه من بطاقتك لدى كارفور",
+   "normalized": "تم خصم 75 جنيه من بطاقتك لدى كارفور",
+   "token": null,
+   "amount": 75,
+   "parsed": {
+    "amount": 75,
+    "category": "food",
+    "categoryLabel": "أكل وطلبات وسوبرماركت",
+    "note": "75 كارفور",
+    "raw": "تم خصم 75 جنيه من بطاقتك لدى كارفور"
+   }
+  },
+  {
+   "input": "EGP 400 groceries",
+   "normalized": "EGP 400 groceries",
+   "token": null,
+   "amount": 400,
+   "parsed": {
+    "amount": 400,
+    "category": "other",
+    "categoryLabel": "مصروفات متنوعة وتحويلات",
+    "note": "400 groceries",
+    "raw": "EGP 400 groceries"
+   }
+  },
+  {
+   "input": "le 60 metro",
+   "normalized": "le 60 metro",
+   "token": null,
+   "amount": 60,
+   "parsed": {
+    "amount": 60,
+    "category": "other",
+    "categoryLabel": "مصروفات متنوعة وتحويلات",
+    "note": "60 metro",
+    "raw": "le 60 metro"
+   }
+  },
+  {
+   "input": "مبلغ 1000",
+   "normalized": "مبلغ 1000",
+   "token": null,
+   "amount": 1000,
+   "parsed": {
+    "amount": 1000,
+    "category": "other",
+    "categoryLabel": "مصروفات متنوعة وتحويلات",
+    "note": "1000",
+    "raw": "مبلغ 1000"
+   }
+  },
+  {
+   "input": "قهوة",
+   "normalized": "قهوة",
+   "token": null,
+   "amount": null,
+   "parsed": null
+  },
+  {
+   "input": "",
+   "normalized": "",
+   "token": null,
+   "amount": null,
+   "parsed": null
+  },
+  {
+   "input": "   ",
+   "normalized": "   ",
+   "token": null,
+   "amount": null,
+   "parsed": null
+  },
+  {
+   "input": "0 جنيه",
+   "normalized": "0 جنيه",
+   "token": null,
+   "amount": null,
+   "parsed": null
+  },
+  {
+   "input": "12.345.678 تحويل",
+   "normalized": "12.345.678 تحويل",
+   "token": null,
+   "amount": 12345678,
+   "parsed": {
+    "amount": 12345678,
+    "category": "bills",
+    "categoryLabel": "فواتير وبيت وإنترنت",
+    "note": "12.345.678 تحويل",
+    "raw": "12.345.678 تحويل"
+   }
+  },
+  {
+   "input": "سوبرماركت 2.500",
+   "normalized": "سوبرماركت 2.500",
+   "token": null,
+   "amount": 2500,
+   "parsed": {
+    "amount": 2500,
+    "category": "food",
+    "categoryLabel": "أكل وطلبات وسوبرماركت",
+    "note": "سوبرماركت 2.500",
+    "raw": "سوبرماركت 2.500"
+   }
+  },
+  {
+   "input": "صيانة سيارة 700 جنيه",
+   "normalized": "صيانة سيارة 700 جنيه",
+   "token": null,
+   "amount": 700,
+   "parsed": {
+    "amount": 700,
+    "category": "transit",
+    "categoryLabel": "مواصلات وبنزين وسيارة",
+    "note": "صيانة سيارة 700",
+    "raw": "صيانة سيارة 700 جنيه"
+   }
+  },
+  {
+   "input": "كشف دكتور 300 جنيه",
+   "normalized": "كشف دكتور 300 جنيه",
+   "token": null,
+   "amount": 300,
+   "parsed": {
+    "amount": 300,
+    "category": "health",
+    "categoryLabel": "صحة وأدوية ودكتور",
+    "note": "كشف دكتور 300",
+    "raw": "كشف دكتور 300 جنيه"
+   }
+  }
+ ]
+}

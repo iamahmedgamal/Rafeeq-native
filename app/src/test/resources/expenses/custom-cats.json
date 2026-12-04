@@ -1,0 +1,337 @@
+{
+ "builtin": [
+  "أكل وطلبات وسوبرماركت",
+  "مواصلات وبنزين وسيارة",
+  "صحة وأدوية ودكتور",
+  "فواتير وبيت وإنترنت",
+  "مدارس ودروس وأولاد",
+  "مصروفات متنوعة وتحويلات"
+ ],
+ "cases": [
+  {
+   "name": "add-new",
+   "items": [
+    {
+     "id": "custom_1",
+     "label": "بنزين العربية"
+    },
+    {
+     "id": "custom_2",
+     "label": "دروس العيال"
+    }
+   ],
+   "raw": "  مكتبة  ",
+   "expected": {
+    "ok": true,
+    "items": [
+     {
+      "id": "custom_1",
+      "label": "بنزين العربية"
+     },
+     {
+      "id": "custom_2",
+      "label": "دروس العيال"
+     },
+     {
+      "label": "مكتبة"
+     }
+    ]
+   }
+  },
+  {
+   "name": "add-empty",
+   "items": [
+    {
+     "id": "custom_1",
+     "label": "بنزين العربية"
+    },
+    {
+     "id": "custom_2",
+     "label": "دروس العيال"
+    }
+   ],
+   "raw": "   ",
+   "expected": {
+    "ok": false,
+    "items": [
+     {
+      "id": "custom_1",
+      "label": "بنزين العربية"
+     },
+     {
+      "id": "custom_2",
+      "label": "دروس العيال"
+     }
+    ]
+   }
+  },
+  {
+   "name": "add-duplicate-custom",
+   "items": [
+    {
+     "id": "custom_1",
+     "label": "بنزين العربية"
+    },
+    {
+     "id": "custom_2",
+     "label": "دروس العيال"
+    }
+   ],
+   "raw": "بنزين العربية",
+   "expected": {
+    "ok": false,
+    "items": [
+     {
+      "id": "custom_1",
+      "label": "بنزين العربية"
+     },
+     {
+      "id": "custom_2",
+      "label": "دروس العيال"
+     }
+    ]
+   }
+  },
+  {
+   "name": "add-duplicate-builtin",
+   "items": [
+    {
+     "id": "custom_1",
+     "label": "بنزين العربية"
+    },
+    {
+     "id": "custom_2",
+     "label": "دروس العيال"
+    }
+   ],
+   "raw": "مواصلات وبنزين وسيارة",
+   "expected": {
+    "ok": false,
+    "items": [
+     {
+      "id": "custom_1",
+      "label": "بنزين العربية"
+     },
+     {
+      "id": "custom_2",
+      "label": "دروس العيال"
+     }
+    ]
+   }
+  },
+  {
+   "name": "add-long",
+   "items": [
+    {
+     "id": "custom_1",
+     "label": "بنزين العربية"
+    },
+    {
+     "id": "custom_2",
+     "label": "دروس العيال"
+    }
+   ],
+   "raw": "تصنيف طويل جدا جدا جدا جدا جدا جدا جدا",
+   "expected": {
+    "ok": true,
+    "items": [
+     {
+      "id": "custom_1",
+      "label": "بنزين العربية"
+     },
+     {
+      "id": "custom_2",
+      "label": "دروس العيال"
+     },
+     {
+      "label": "تصنيف طويل جدا جدا جدا جدا جدا"
+     }
+    ]
+   }
+  },
+  {
+   "name": "add-at-cap",
+   "items": [
+    {
+     "id": "custom_1",
+     "label": "تصنيف 1"
+    },
+    {
+     "id": "custom_2",
+     "label": "تصنيف 2"
+    },
+    {
+     "id": "custom_3",
+     "label": "تصنيف 3"
+    },
+    {
+     "id": "custom_4",
+     "label": "تصنيف 4"
+    },
+    {
+     "id": "custom_5",
+     "label": "تصنيف 5"
+    },
+    {
+     "id": "custom_6",
+     "label": "تصنيف 6"
+    },
+    {
+     "id": "custom_7",
+     "label": "تصنيف 7"
+    },
+    {
+     "id": "custom_8",
+     "label": "تصنيف 8"
+    },
+    {
+     "id": "custom_9",
+     "label": "تصنيف 9"
+    },
+    {
+     "id": "custom_10",
+     "label": "تصنيف 10"
+    },
+    {
+     "id": "custom_11",
+     "label": "تصنيف 11"
+    },
+    {
+     "id": "custom_12",
+     "label": "تصنيف 12"
+    },
+    {
+     "id": "custom_13",
+     "label": "تصنيف 13"
+    },
+    {
+     "id": "custom_14",
+     "label": "تصنيف 14"
+    },
+    {
+     "id": "custom_15",
+     "label": "تصنيف 15"
+    },
+    {
+     "id": "custom_16",
+     "label": "تصنيف 16"
+    },
+    {
+     "id": "custom_17",
+     "label": "تصنيف 17"
+    },
+    {
+     "id": "custom_18",
+     "label": "تصنيف 18"
+    },
+    {
+     "id": "custom_19",
+     "label": "تصنيف 19"
+    },
+    {
+     "id": "custom_20",
+     "label": "تصنيف 20"
+    }
+   ],
+   "raw": "واحد زيادة",
+   "expected": {
+    "ok": false,
+    "items": [
+     {
+      "id": "custom_1",
+      "label": "تصنيف 1"
+     },
+     {
+      "id": "custom_2",
+      "label": "تصنيف 2"
+     },
+     {
+      "id": "custom_3",
+      "label": "تصنيف 3"
+     },
+     {
+      "id": "custom_4",
+      "label": "تصنيف 4"
+     },
+     {
+      "id": "custom_5",
+      "label": "تصنيف 5"
+     },
+     {
+      "id": "custom_6",
+      "label": "تصنيف 6"
+     },
+     {
+      "id": "custom_7",
+      "label": "تصنيف 7"
+     },
+     {
+      "id": "custom_8",
+      "label": "تصنيف 8"
+     },
+     {
+      "id": "custom_9",
+      "label": "تصنيف 9"
+     },
+     {
+      "id": "custom_10",
+      "label": "تصنيف 10"
+     },
+     {
+      "id": "custom_11",
+      "label": "تصنيف 11"
+     },
+     {
+      "id": "custom_12",
+      "label": "تصنيف 12"
+     },
+     {
+      "id": "custom_13",
+      "label": "تصنيف 13"
+     },
+     {
+      "id": "custom_14",
+      "label": "تصنيف 14"
+     },
+     {
+      "id": "custom_15",
+      "label": "تصنيف 15"
+     },
+     {
+      "id": "custom_16",
+      "label": "تصنيف 16"
+     },
+     {
+      "id": "custom_17",
+      "label": "تصنيف 17"
+     },
+     {
+      "id": "custom_18",
+      "label": "تصنيف 18"
+     },
+     {
+      "id": "custom_19",
+      "label": "تصنيف 19"
+     },
+     {
+      "id": "custom_20",
+      "label": "تصنيف 20"
+     }
+    ]
+   }
+  },
+  {
+   "name": "add-on-empty",
+   "items": [],
+   "raw": "أول تصنيف",
+   "expected": {
+    "ok": true,
+    "items": [
+     {
+      "label": "أول تصنيف"
+     }
+    ]
+   }
+  }
+ ]
+}

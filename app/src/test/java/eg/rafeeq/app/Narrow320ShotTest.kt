@@ -52,4 +52,13 @@ class Narrow320ShotTest {
     }
     @Test fun expenses320() = both("expenses") { ExpensesScreen(expenses(), NavState()) }
     @Test fun goals320() = both("goals") { GoalsScreen(goals(), NavState()) }
+
+    @Test fun budget320() {
+        val svc = expenses()
+        val rows = listOf(
+            ExpensesLog.Expense("e1", 180.0, "food", "\u063a\u062f\u0627 \u0628\u0631\u0647", "2026-12-01", 1764576000L),
+            ExpensesLog.Expense("e6", 350.0, "custom_1", "\u0647\u062f\u064a\u0629 \u0639\u064a\u062f \u0645\u064a\u0644\u0627\u062f", "2026-12-03", 1764749000L),
+        )
+        both("budget") { eg.rafeeq.app.expenses.ui.BudgetPanel(svc, rows, onAdd = {}, onDelete = {}) }
+    }
 }

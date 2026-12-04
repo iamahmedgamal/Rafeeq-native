@@ -10,10 +10,22 @@ CP="$JARS/junit-4.13.2.jar:$JARS/hamcrest-core-1.3.jar:$JARS/json-20240303.jar"
 STDLIB="$LIB/kotlin-stdlib.jar"
 $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
   $(find app/src/main/java/eg/rafeeq/app/worship -maxdepth 1 -name "*.kt") \
-  native/parity/tables/PrayerCityTables.kt native/parity/tables/MushafTables.kt \
   app/src/main/java/eg/rafeeq/app/expenses/BudgetTotals.kt app/src/main/java/eg/rafeeq/app/expenses/ExpensesLog.kt \
   app/src/main/java/eg/rafeeq/app/expenses/ExpensesCsv.kt app/src/main/java/eg/rafeeq/app/expenses/ExpensesReport.kt \
-  app/src/main/java/eg/rafeeq/app/expenses/Json.kt app/src/main/java/eg/rafeeq/app/vault/VaultCrypto.kt app/src/main/java/eg/rafeeq/app/vault/VaultRestore.kt \
+  app/src/main/java/eg/rafeeq/app/expenses/Json.kt app/src/main/java/eg/rafeeq/app/goals/GoalsStore.kt app/src/main/java/eg/rafeeq/app/expenses/SmartExpense.kt app/src/main/java/eg/rafeeq/app/expenses/CustomCategories.kt app/src/main/java/eg/rafeeq/app/vault/VaultCrypto.kt app/src/main/java/eg/rafeeq/app/vault/VaultRestore.kt \
   $(find app/src/test/java/parity -name "*.kt")
-TZ=Africa/Cairo java -cp "/tmp/parity-gate.jar:app/src/test/resources:$CP:$STDLIB" org.junit.runner.JUnitCore \
-  parity.worship.WorshipParityTest parity.worship.WorshipDataTest parity.expenses.ExpensesParityTest parity.vault.VaultParityTest
+CLASSES="parity.worship.WorshipParityTest parity.worship.WorshipDataTest parity.expenses.ExpensesParityTest parity.vault.VaultParityTest parity.goals.GoalsParityTest parity.expenses.SmartExpenseParityTest parity.expenses.CustomCategoriesParityTest"
+
+# The count the tree says it has: one @Test method each. If a test file is missing from the tree, this drops with it.
+EXPECTED=$(grep -rho "@Test" app/src/test/java/parity | wc -l | tr -d ' ')
+
+OUT=$(TZ=Africa/Cairo java -cp "/tmp/parity-gate.jar:app/src/test/resources:$CP:$STDLIB" org.junit.runner.JUnitCore $CLASSES 2>&1) || { echo "$OUT"; echo "gate: FAILED (see the failure above)"; exit 1; }
+echo "$OUT" | tail -2
+RAN=$(echo "$OUT" | sed -n 's/^OK (\([0-9][0-9]*\) tests*)$/\1/p')
+RAN=${RAN:-0}
+echo "gate: ran $RAN tests, expected $EXPECTED"
+if [ "$RAN" != "$EXPECTED" ]; then
+  echo "gate: TEST COUNT MISMATCH - the gate ran $RAN of $EXPECTED @Test methods. A test file is missing or a class was dropped from CLASSES."
+  exit 1
+fi
+echo "gate: PASS ($RAN tests)"
