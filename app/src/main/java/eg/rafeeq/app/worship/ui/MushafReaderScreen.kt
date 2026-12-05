@@ -32,6 +32,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
@@ -212,7 +215,7 @@ fun MushafReaderScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(pal.bg)) {
+    Box(Modifier.fillMaxSize().semantics { contentDescription = "قارئ المصحف" }.background(pal.bg)) {
         // The page area: a tap hides or shows the chrome, a horizontal drag turns the page
         // (Worship.jsx:948-957 - dx > 45 goes forward).
         Box(
@@ -326,7 +329,8 @@ fun MushafReaderScreen(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = pal.ink,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
+                    modifier = Modifier.semantics { contentDescription = "وضع القراءة"; role = androidx.compose.ui.semantics.Role.Button }
+                        .clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
                         .clickable {
                             val next = mode.next()
                             mode = next
@@ -338,7 +342,8 @@ fun MushafReaderScreen(
                     if (isBookmarked) "★" else "☆",
                     fontSize = 15.sp,
                     color = if (isBookmarked) Color(0xFF8A6A22) else pal.ink,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
+                    modifier = Modifier.semantics { contentDescription = "علامة مرجعية"; role = androidx.compose.ui.semantics.Role.Button }
+                        .clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
                         .clickable { bookmarks = WirdResumeReader.toggleBookmark(kv, page) }
                         .padding(horizontal = 7.dp, vertical = 1.dp)
                 )

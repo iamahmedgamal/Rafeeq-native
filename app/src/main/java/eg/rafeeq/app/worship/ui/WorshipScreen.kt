@@ -69,7 +69,7 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
     ScreenScaffold("العبادات", nav) {
         // At 320dp four chips do not fit on one line; legacy wraps them rather than scrolling a half-cut label.
         FlowRow(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().semantics { contentDescription = "أقسام العبادات" },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
