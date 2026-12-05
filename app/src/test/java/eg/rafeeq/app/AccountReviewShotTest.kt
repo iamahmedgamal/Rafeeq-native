@@ -58,7 +58,10 @@ class AccountReviewShotTest {
     }
 
     @Test fun profileTop() = both("acct_profile_top") { profile()() }
-    @Test fun profileBottom() = both("acct_profile_bottom", 900) { profile()() }
+    @Test fun profileMiddle() = both("acct_profile_middle", 900) { profile()() }
+    @Test fun profileDelete() = both("acct_profile_delete", 1420) { profile()() }
+    @Test fun profileBottom() = both("acct_profile_bottom", 1750) { profile()() }
+    @Test fun profileEnd() = both("acct_profile_end", 2300) { profile()() }
     @Test fun editProfile() = both("acct_edit") {
         PfSheetPanel("تعديل البروفايل", {}, scrollable = false) {
             EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "unspecified", ""), false, false, "") {}
