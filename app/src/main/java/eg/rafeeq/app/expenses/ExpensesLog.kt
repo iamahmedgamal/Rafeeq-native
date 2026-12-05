@@ -329,6 +329,16 @@ object ExpensesLog {
     )
 
     /** "5 نوفمبر" for a yyyy-mm-dd key. */
+    /** "ديسمبر 2026" for a yyyy-mm key. The legacy month control is a native month input, which shows a month name
+     *  in the reader's locale; a bare 12-2026 is an ISO fragment no reader parses as a month. */
+    fun fmtMonth(key: String?): String {
+        val k = key ?: ""
+        if (k.length < 7) return k
+        val m = k.substring(5, 7).toIntOrNull() ?: return k
+        if (m !in 1..12) return k
+        return MONTHS[m - 1] + " " + k.substring(0, 4)
+    }
+
     fun fmtDay(key: String?): String {
         if (!isDateKey(key)) return ""
         val day = key!!.substring(8, 10).toInt()

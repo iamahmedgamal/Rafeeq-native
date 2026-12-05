@@ -169,7 +169,7 @@ fun BudgetPanel(
             placeholder = { Text("0", fontSize = 16.sp) }
         )
         Spacer(Modifier.height(6.dp))
-        MutedText("الشهر: $month")
+        MutedText("الشهر: ${ExpensesLog.fmtMonth(month)}")
         Spacer(Modifier.height(8.dp))
         Text(
             "المصروف الفعلي · ${ExpensesLog.fmtMoney(spent)} ج.م",
