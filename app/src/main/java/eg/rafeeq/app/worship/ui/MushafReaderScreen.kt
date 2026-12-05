@@ -381,6 +381,28 @@ fun MushafReaderScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (queue.isNotEmpty()) {
+                    // Worship.jsx:1031-1047 - «تلاوة آية:» and one ﴿n﴾ chip per ayah, scrolling sideways.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("تلاوة آية:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                        Spacer(Modifier.width(6.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                            items(queue.size) { i ->
+                                val a = queue[i]
+                                val on = playing && playMode == "page" && i == currentIdx
+                                Text(
+                                    "﴿${ltr("${a.n}")}﴾",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (on) Color.White else pal.ink,
+                                    modifier = Modifier.clip(RoundedCornerShape(50))
+                                        .background(if (on) Color(0xFF0E7C66) else Color.Transparent)
+                                        .border(1.dp, if (on) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(50))
+                                        .clickable { playMode = "page"; playAt(i) }
+                                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val cur = queue.getOrNull(currentIdx)
                         Text(
