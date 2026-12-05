@@ -259,7 +259,17 @@ class FamilyLogicParityTest {
                 assertEquals(notice.getString("key"), got[j].key)
                 assertEquals(Instant.parse(notice.getString("at")), got[j].at)
                 assertEquals(notice.getString("title"), got[j].title)
-                assertEquals(notice.getString("body"), got[j].body)
+                // Body text is the one deliberate departure from legacy here (see FamilyPro): legacy named a
+                // reminders schedule this build cannot produce. The lead stays legacy's, and the app must not
+                // promise a schedule it cannot keep.
+                val legacyBody = notice.getString("body")
+                if (legacyBody.contains("جدول تذكيرات الأدوية")) {
+                    assertTrue("lead", got[j].body.startsWith(legacyBody.substringBefore(" راجع ")))
+                    assertTrue("names the export that exists", got[j].body.contains("صدّر جدول الجرعات"))
+                    assertTrue("promises no schedule", !got[j].body.contains("جدول تذكيرات"))
+                } else {
+                    assertEquals(legacyBody, got[j].body)
+                }
                 assertEquals(notice.getString("targetTab"), got[j].targetTab)
             }
         }

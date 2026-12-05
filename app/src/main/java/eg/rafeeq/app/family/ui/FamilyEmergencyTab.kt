@@ -32,6 +32,9 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
  * [qr] is the code renderer, supplied by the screen (it is the native encoder in eg.rafeeq.app.qr). Null means
  * no renderer, and then the durations picker and the button are absent rather than a button that draws nothing.
  * The text and the expiry rule behind them are MedicalCard, tested against legacy.
+ *
+ * [initialQr] exists so a render can show the card with its code already on screen; the app always passes
+ * nothing and the code appears when the user asks for it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -39,12 +42,13 @@ fun EmergencyTab(
     ui: FamilyUi,
     ink: Color,
     onSave: (Map<String, String>) -> Unit,
-    qr: (@Composable (String) -> Unit)? = null
+    qr: (@Composable (String) -> Unit)? = null,
+    initialQr: MedicalQr? = null
 ) {
     val p = LocalRafeeq.current
     var card by remember(ui.active.id) { mutableStateOf(ui.active.medicalCard) }
     var hours by remember { mutableStateOf(1) }
-    var shown by remember(ui.active.id) { mutableStateOf<MedicalQr?>(null) }
+    var shown by remember(ui.active.id) { mutableStateOf<MedicalQr?>(initialQr) }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
 
     // The card hides itself when the stamp inside the code passes. Legacy re-checks every 15 seconds; the code

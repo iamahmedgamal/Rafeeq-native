@@ -63,6 +63,8 @@ import eg.rafeeq.app.family.VaccineRow
 import eg.rafeeq.app.family.VitalReading
 import eg.rafeeq.app.family.Vitals
 import eg.rafeeq.app.family.FamilyStore
+import eg.rafeeq.app.export.FamilyWorkbooks
+import eg.rafeeq.app.family.FamilyWorkbookRows
 import eg.rafeeq.app.family.FamilyPolicy
 import eg.rafeeq.app.family.FamilyText
 import eg.rafeeq.app.family.FamilyVaccineEvidence
@@ -82,10 +84,11 @@ import kotlinx.coroutines.launch
 
 /**
  * بيتك وأسرتك, lane D, built from components/Family.jsx (2.10.53). Strings are legacy verbatim.
- * Seven of the nine sections are built: vaccines, medications, fever, growth, labs, parenting Q&A and
- * first aid. The two that are not built (vitals, emergency card) are not offered by tabsFor, so no
- * section of this screen opens onto a placeholder.
+ * All nine sections are built: vaccines, medications, fever, growth, labs, vitals, emergency card,
+ * parenting Q&A and first aid. tabsFor still filters through BUILT_TABS, so a section that is ever
+ * pulled out is absent rather than a placeholder.
  */
+
 @Composable
 fun FamilyScreen(
     services: AppServices,
@@ -166,6 +169,28 @@ fun FamilyScreen(
                     }
                 }
             }
+            // Family.jsx:376: one member's medications as a spreadsheet. The control exists only when the
+            // build can write a file, because a button that cannot save is worse than no button.
+            if (services.exportIo.available()) {
+                val ownMeds = ui.meds.filter { it.memberId == ui.active.id }
+                RfButton("ملف Excel (اختياري)", {
+                    scope.launch {
+                        val written = runCatching {
+                            services.exportIo.share(
+                                FamilyWorkbooks.MEDS_FILE_NAME,
+                                FamilyWorkbooks.XLSX_MIME,
+                                FamilyWorkbookRows.medicationsWorkbook(ui.active.name, ownMeds)
+                            )
+                        }.getOrDefault(false)
+                        notice = if (written) "" else "ما قدرناش نحفظ ملف Excel. جرّب تاني."
+                    }
+                }, enabled = ownMeds.isNotEmpty())
+                MutedText(
+                    "ملف Excel فيه أدوية " + ui.active.name +
+                        " بس (مش كل الأسرة) زي ما اتسجلت، وبيتحفظ على جهازك من غير مشاركة. ده بيانات صحية حساسة، فاحفظه في مكان آمن."
+                )
+            }
+
             // Family.jsx:373-386: the member's own actions.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfButton(
@@ -223,19 +248,17 @@ fun FamilyScreen(
 
         // Family.jsx:322: the delete confirm, naming the member. Legacy's dialog buttons.
         ui.members.firstOrNull { it.id == deleteId }?.let { doomed ->
-            RfCard(Modifier.fillMaxWidth()) {
-                Text(FamilyText.DELETE_TITLE, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-                MutedText(FamilyText.deleteMessage(doomed.name))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RfButton(FamilyText.CONFIRM, {
-                        commit(ui.removeMember(doomed.id))
-                        deleteId = null
-                        addOpen = false
-                        editId = null
-                    })
-                    RfButton(FamilyText.CANCEL, { deleteId = null })
-                }
-            }
+            DeleteMemberConfirm(
+                name = doomed.name,
+                ink = ink,
+                onConfirm = {
+                    commit(ui.removeMember(doomed.id))
+                    deleteId = null
+                    addOpen = false
+                    editId = null
+                },
+                onCancel = { deleteId = null }
+            )
         }
 
         // Section switch (Family.jsx:403).
@@ -315,6 +338,37 @@ fun FamilyScreen(
 
         // Family.jsx:350: the report is a Pro export for the selected member. It appears only when the build
         // has a real export seam, because a button that cannot write a file is worse than no button.
+        // Family.jsx:348-352: the whole family as one readable workbook. Legacy folds it into a disclosure;
+        // this is the same section as a card, with the same words.
+        if (services.exportIo.available()) {
+            RfCard(Modifier.fillMaxWidth()) {
+                MutedText("خيارات تصدير كل بيانات الأسرة (اختياري)")
+                RfButton("ملف Excel لكل الأسرة (اختياري)", {
+                    scope.launch {
+                        val written = runCatching {
+                            services.exportIo.share(
+                                FamilyWorkbooks.HEALTH_FILE_NAME,
+                                FamilyWorkbooks.XLSX_MIME,
+                                FamilyWorkbookRows.healthWorkbook(
+                                    ui.members, ui.meds, ui.fevers, ui.growth, ui.labs
+                                )
+                            )
+                        }.getOrDefault(false)
+                        notice = if (written) "" else "ما قدرناش نحفظ ملف Excel. جرّب تاني."
+                    }
+                })
+                // Family.jsx:349, verbatim except its last sentence. Legacy ends this paragraph with
+                // "للصورة استخدم «بطاقة متابعة الأدوية» ومعاينتها", which points at the card-options disclosure
+                // and its image preview. That control is not in this build, so the sentence is left out rather
+                // than sending the reader to something that is not there.
+                MutedText(
+                    "ملف مقروء فيه سجل أفراد الأسرة والأدوية والجرعات والتطعيمات والحرارة والنمو والتحاليل زي ما اتسجلوا، " +
+                        "من غير صور مرفقات التحاليل أو نصيحة طبية. بيانات صحية حساسة وغير مشفّرة، بتتحفظ على جهازك من غير مشاركة. " +
+                        "احفظه في مكان آمن."
+                )
+            }
+        }
+
         if (services.flags.pro && services.exportIo.available()) {
             RfCard(Modifier.fillMaxWidth()) {
                 RfButton("تقرير PDF للتطعيمات والنمو (${ui.active.name}) (برو)", {
@@ -534,8 +588,22 @@ internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.r
 /** Family.jsx:694, verbatim. */
 private const val FIRST_AID_BANNER = "إرشادات إسعافات أولية عامة من وزارة الصحة المصرية ومنظمة الصحة العالمية (تعمل أوفلاين) — لا تُعد تشخيصاً طبياً ولا تحدد جرعات أدوية. في الطوارئ اتصل بالإسعاف (123)."
 
+/** Family.jsx:322. Its own composable so a render can show the confirm without driving the screen. */
 @Composable
-private fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, String, String, String) -> Unit) {
+internal fun DeleteMemberConfirm(name: String, ink: Color, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    RfCard(Modifier.fillMaxWidth()) {
+        Text(FamilyText.DELETE_TITLE, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+        MutedText(FamilyText.deleteMessage(name))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            RfButton(FamilyText.CONFIRM, onConfirm)
+            RfButton(FamilyText.CANCEL, onCancel)
+        }
+    }
+}
+
+/** Family.jsx:376-380. Internal so a render can show the add and edit forms. */
+@Composable
+internal fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, String, String, String) -> Unit) {
     var name by remember(initial?.id) { mutableStateOf(initial?.name ?: "") }
     var relation by remember(initial?.id) { mutableStateOf(initial?.relation ?: "طفل") }
     var custom by remember(initial?.id) { mutableStateOf("") }
@@ -611,13 +679,19 @@ private fun VaccinesTab(
                 Text(vaccineCountLabel(done, total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                 MutedText("تطعيمات إجبارية · $ageLabel")
             }
-            RfButton("علّم الجرعات اللي فاتت", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
+            // Family.jsx:429, verbatim. This label is the control the optional-vaccine note names as
+            // «تحديد السابقة», so it has to carry that name; an earlier invented label left the note pointing
+            // at a control that, as labelled, was not on the screen.
+            RfButton("تحديد السابقة لعمره", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
             if (confirmPast) {
                 MutedText("هتتعلّم الجرعات دي على إنها اتاخدت فعلًا. علّم عليها لو متأكد إنها اتاخدت بالفعل، مش لمجرد إن السن عدّى. فيتامين أ والإضافي مش داخلين.")
                 if (past.isEmpty()) MutedText("مفيش جرعات إجبارية محتاجة تعليم.")
                 else {
                     past.forEach { dose -> MutedText("• ${dose.name} (${dose.stage.label})") }
-                    RfButton(FamilyText.CONFIRM_PAST, { onTickPast(past.map { it.id }.distinct()) }, enabled = ui.editable)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        RfButton(FamilyText.CONFIRM_PAST, { onTickPast(past.map { it.id }.distinct()) }, enabled = ui.editable)
+                        RfButton(FamilyText.CANCEL, { onConfirmPast(false) })
+                    }
                 }
             }
         }
