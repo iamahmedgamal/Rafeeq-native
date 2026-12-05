@@ -157,7 +157,6 @@ fun MushafReaderScreen(
     var reciter by remember { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
     // Worship.jsx:172 - "page" recites ayah by ayah, "surah" plays the whole surah of the current page.
     var playMode by remember { mutableStateOf(kv.get("rafeeq_quran_play_mode") ?: "page") }
-    var ayahMenu by remember { mutableStateOf(false) }
     var reciterMenu by remember { mutableStateOf(false) }
     val queue = remember(page, reciter, pageText) { AyahQueue.of(pageText, reciter) }
     var playing by remember { mutableStateOf(startPlaying) }
@@ -234,7 +233,7 @@ fun MushafReaderScreen(
                 // A long press on a verse starts its recitation through the same player as the
                 // strip (Worship.jsx:896-902); legacy also flips playMode to page, which the port
                 // always is.
-                AyahSheet(pageText, pal, page, playing, currentIdx, onAyahLongPress = { playAt(it) })
+                AyahSheet(pageText, pal, page, playing, currentIdx, night = mode == ReaderMode.NIGHT, onAyahLongPress = { playAt(it) })
             } else if (image != null) {
                 Box(
                     Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = if (controls) 56.dp else 8.dp)
@@ -367,11 +366,14 @@ fun MushafReaderScreen(
                 if (playMode == "page" && queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1)) else playSurahMode()
             }
             @Composable
-            fun Pill(label: String, modifier: Modifier = Modifier, wrap: Boolean = false, onClick: () -> Unit) {
+            fun Pill(label: String, modifier: Modifier = Modifier, wrap: Boolean = false, active: Boolean = false, onClick: () -> Unit) {
                 Text(
-                    label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink, maxLines = if (wrap) 2 else 1, textAlign = TextAlign.Center,
+                    label, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    color = if (active) Color.White else pal.ink, maxLines = if (wrap) 2 else 1, textAlign = TextAlign.Center,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
+                    modifier = modifier.clip(RoundedCornerShape(8.dp))
+                        .background(if (active) Color(0xFF0E7C66) else Color.Transparent)
+                        .border(1.dp, if (active) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(8.dp))
                         .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
@@ -382,8 +384,10 @@ fun MushafReaderScreen(
             ) {
                 if (queue.isNotEmpty()) {
                     // Worship.jsx:1031-1047 - «تلاوة آية:» and one ﴿n﴾ chip per ayah, scrolling sideways.
+                    // Main 10:38 - the select is gone, so the label carries the surah name it used to name.
+                    val surahNow = (queue.getOrNull(currentIdx) ?: queue[0]).surahName
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("تلاوة آية:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                        Text("تلاوة آية: $surahNow", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink)
                         Spacer(Modifier.width(6.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                             items(queue.size) { i ->
@@ -404,8 +408,7 @@ fun MushafReaderScreen(
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val cur = queue.getOrNull(currentIdx)
-                        // The picker names the ayah being recited, so the sentence only shows while nothing plays.
+                        // The chips above pick the ayah, so the sentence only shows while nothing plays.
                         if (!playing) {
                             Text(
                                 "اختر آية من الصفحة للاستماع المباشر:",
@@ -413,19 +416,13 @@ fun MushafReaderScreen(
                                 modifier = Modifier.weight(1f)
                             )
                         } else Spacer(Modifier.weight(1f))
-                        Box {
-                            Pill("آية ${ltr("${(cur ?: queue[0]).n}")} (${(cur ?: queue[0]).surahName})") { ayahMenu = true }
-                            androidx.compose.material3.DropdownMenu(expanded = ayahMenu, onDismissRequest = { ayahMenu = false }) {
-                                queue.forEachIndexed { i, a ->
-                                    androidx.compose.material3.DropdownMenuItem(
-                                        text = { Text("آية ${ltr("${a.n}")} (${a.surahName})", fontSize = 13.sp) },
-                                        onClick = { ayahMenu = false; playMode = "page"; playAt(i) }
-                                    )
-                                }
-                            }
+                        // Main 10:38 - two labelled modes instead of one button that renamed itself.
+                        Pill("تلاوة الصفحة", active = playMode == "page") {
+                            playMode = "page"
+                            kv.set("rafeeq_quran_play_mode", playMode)
                         }
-                        Pill(if (playMode == "page") "تلاوة الصفحة" else "تلاوة السورة") {
-                            playMode = if (playMode == "page") "surah" else "page"
+                        Pill("تلاوة آية", active = playMode != "page") {
+                            playMode = "surah"
                             kv.set("rafeeq_quran_play_mode", playMode)
                         }
                     }
@@ -602,18 +599,21 @@ private fun AyahSheet(
     page: Int,
     playing: Boolean,
     currentIdx: Int,
+    night: Boolean,
     onAyahLongPress: (Int) -> Unit
 ) {
     val (body, ranges) = remember(page1) { ayahSheetText(page1) }
-    // Legacy paints the recited ayah bg-brand/20 text-brand font-bold, in every mode.
-    val annotated = remember(body, playing, currentIdx) {
+    // Legacy paints the recited ayah bg-brand/20 text-brand font-bold, in every mode. That pairing
+    // measures 2.63 to 1 in night (green ink on the green wash over the night page), so night keeps
+    // the wash and takes the palette ink instead: 10.4 to 1. Day and sepia stay legacy (3.83, 3.56).
+    val annotated = remember(body, playing, currentIdx, night) {
         buildAnnotatedString {
             append(body)
             if (playing && currentIdx in ranges.indices) {
                 addStyle(
                     SpanStyle(
-                        background = Color(0xFF0E7C66).copy(alpha = 0.2f),
-                        color = Color(0xFF0E7C66),
+                        background = Color(0xFF0E7C66).copy(alpha = if (night) 0.30f else 0.2f),
+                        color = if (night) pal.ink else Color(0xFF0E7C66),
                         fontWeight = FontWeight.Bold
                     ),
                     ranges[currentIdx].first, ranges[currentIdx].last + 1
