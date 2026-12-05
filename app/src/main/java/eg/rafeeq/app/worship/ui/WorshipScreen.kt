@@ -85,6 +85,7 @@ object NoPrayerTimesSource : PrayerTimesSource {
 
 // ---------------------------------------------------------------- 1. المواقيت
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     val kv = remember { KvWorship(services.store) }
@@ -155,9 +156,17 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         }
         Spacer(Modifier.height(10.dp))
 
-        // 1.2 city picker
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-            items(listOf("" to "حسب موقعي") + PrayerCities.CITIES) { (key, chipLabel) ->
+        // 1.2 city picker. A chip is never cut through its text: the row wraps, and past the first six
+        // entries the overflow is one named chip rather than a half-word at the edge.
+        var allCities by remember { mutableStateOf(false) }
+        val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
+        val shown = if (allCities) cityOptions else cityOptions.take(6)
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            shown.forEach { (key, chipLabel) ->
                 // The auto entry has no city key, so its label comes from the pair, not from label("") - which is blank.
                 RfChip(chipLabel, selected = cityKey == key, onClick = {
                     cityKey = key
@@ -174,6 +183,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                         gpsFix = null
                     }
                 })
+            }
+            if (cityOptions.size > shown.size) {
+                RfChip("باقي المدن", selected = false, onClick = { allCities = true })
+            } else if (allCities) {
+                RfChip("أقل", selected = false, onClick = { allCities = false })
             }
         }
         Spacer(Modifier.height(6.dp))
