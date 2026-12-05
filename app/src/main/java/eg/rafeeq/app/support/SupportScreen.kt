@@ -36,7 +36,9 @@ fun SupportScreen(
     startNew: Boolean = false,
     startSubmitted: Boolean = false,
     startTicket: String? = null,
-    source: TicketSource? = null
+    source: TicketSource? = null,
+    appVersion: String = "3.0.0-native-dev",
+    buildNo: String = "1"
 ) {
     val store = services.store
     val ticketSource: TicketSource = source ?: remember(store) { LocalTicketSource(store) }
@@ -59,6 +61,7 @@ fun SupportScreen(
     var replyNote by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
+    val ctx = androidx.compose.ui.platform.LocalContext.current
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         if (onBack != null) {
@@ -186,7 +189,8 @@ fun SupportScreen(
                             val t = LocalTicket(
                                 id = "local-$now", kind = kind, name = name.trim(),
                                 email = TicketRules.normaliseEmail(email), text = text.trim(),
-                                tsMs = now, updatedMs = now
+                                tsMs = now, updatedMs = now,
+                                metaJson = DeviceMetaReader.read(ctx, appVersion, buildNo).toJson().toString()
                             )
                             load = TicketLoad.Loaded(TicketStore.add(store, t))
                             text = ""
