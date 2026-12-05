@@ -1,0 +1,78 @@
+package eg.rafeeq.app.support
+
+/**
+ * The Firestore document shapes, as legacy writes them (App.jsx:850 for the ticket, :857 for a thread message).
+ *
+ * Kept free of any Firebase type on purpose: the SDK is not in the build yet (no `google-services.json`, and its
+ * artifacts are not in the offline cache), so this is the part that can be written and tested today. When the SDK
+ * lands, the adapter is a translation between these maps and the SDK's own types, and the field names below are
+ * already the ones the deployed rules expect.
+ */
+object TicketDoc {
+
+    const val COLLECTION = "tickets"
+    const val THREAD = "thread"
+
+    /** The new-ticket form's own kind of ticket: legacy sends `serviceId: 'suggestion'` (App.jsx:850). */
+    const val SUGGESTION_SERVICE_ID = "suggestion"
+
+    /**
+     * One ticket document. `updatedAt` and `ts` are epoch millis here and become `FieldValue.serverTimestamp()` at
+     * the SDK boundary - the only field pair the adapter has to translate rather than copy.
+     */
+    fun from(t: LocalTicket, uid: String, meta: DeviceMeta? = null): Map<String, Any?> {
+        val m = mutableMapOf<String, Any?>(
+            "text" to t.text,
+            "kind" to t.kind,
+            "serviceId" to SUGGESTION_SERVICE_ID,
+            "serviceName" to t.kind,
+            "uid" to uid,
+            "name" to t.name,
+            "email" to t.email,
+            "status" to t.status,
+            "lastBy" to t.lastBy,
+            "updatedAt" to t.updatedMs,
+            "ts" to t.tsMs
+        )
+        if (meta != null) {
+            m["timezone"] = meta.timezone
+            m["appType"] = meta.appType
+            m["appVersion"] = meta.appVersion
+            m["deviceModel"] = meta.deviceModel
+            m["screenRes"] = meta.screenRes
+            m["device"] = meta.device
+            m["ip"] = meta.ip
+            m["country"] = meta.country
+            m["countryName"] = meta.countryName
+            m["city"] = meta.city
+        }
+        return m
+    }
+
+    /** A document back into the app's own type. Missing or unknown fields fall back exactly as the list does. */
+    fun toTicket(id: String, m: Map<String, Any?>): LocalTicket = LocalTicket(
+        id = id,
+        kind = m["kind"] as? String ?: "",
+        name = m["name"] as? String ?: "",
+        email = m["email"] as? String ?: "",
+        text = m["text"] as? String ?: "",
+        status = (m["status"] as? String).orEmpty().ifBlank { "open" },
+        lastBy = (m["lastBy"] as? String).orEmpty().ifBlank { "user" },
+        lastReply = m["reply"] as? String,
+        unreadUser = m["unreadUser"] as? Boolean ?: false,
+        tsMs = (m["ts"] as? Number)?.toLong() ?: 0L,
+        updatedMs = ((m["updatedAt"] ?: m["ts"]) as? Number)?.toLong() ?: 0L,
+        localOnly = false
+    )
+
+    /** A message in `tickets/{id}/thread`: `{by, text, ts}` (App.jsx:857). */
+    fun threadMessage(by: String, text: String, tsMs: Long): Map<String, Any?> =
+        mapOf("by" to by, "text" to text, "ts" to tsMs)
+
+    fun threadFrom(m: Map<String, Any?>): ThreadMessage = ThreadMessage(
+        by = (m["by"] as? String).orEmpty().ifBlank { "user" },
+        text = m["text"] as? String ?: "",
+        tsMs = (m["ts"] as? Number)?.toLong() ?: 0L,
+        localOnly = false
+    )
+}
