@@ -209,7 +209,7 @@ fun VaultScreen(
         } else {
             RfCard {
                 SectionTitle("الخزنة المحلية")
-                MutedText("${shownDocs.size} مستند على الجهاز")
+                MutedText("${eg.rafeeq.app.core.ArabicDigits.of(shownDocs.size)} مستند على الجهاز")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButton(if (adding) "إلغاء" else "إضافة مستند", onClick = {

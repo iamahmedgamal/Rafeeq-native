@@ -6,7 +6,7 @@ package eg.rafeeq.app.worship
  * every screen that prints a number next to Arabic words goes through it.
  */
 object ArabicNumerals {
-    fun of(n: Int): String = of(n.toString())
+    fun of(n: Int): String = eg.rafeeq.app.core.ArabicDigits.of(n)
 
-    fun of(text: String): String = text.map { c -> if (c in '0'..'9') ('\u0660' + (c - '0')) else c }.joinToString("")
+    fun of(text: String): String = eg.rafeeq.app.core.ArabicDigits.of(text)
 }

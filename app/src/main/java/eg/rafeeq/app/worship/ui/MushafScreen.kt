@@ -99,7 +99,7 @@ fun MushafScreen(
             // Worship.jsx:1123 - the paragraph is the whole point of the banner: it says what the download
             // costs and that an interrupted one resumes.
             MutedText(
-                "حمّل الـ604 صفحة مرة واحدة (يُفضل على واي فاي) واقرأ بعدها من غير نت. لو التحميل اتقطع، " +
+                "حمّل الـ${eg.rafeeq.app.core.ArabicDigits.of(604)} صفحة مرة واحدة (يُفضل على واي فاي) واقرأ بعدها من غير نت. لو التحميل اتقطع، " +
                     "دوس نفس الزرار وهيكمّل من حيث وقف — المحفوظ مش بيضيع."
             )
             Spacer(Modifier.height(10.dp))
@@ -116,9 +116,9 @@ fun MushafScreen(
         val page = r?.page ?: 1
         // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
         // empty state, so neither do we.
-        Text("${r?.surahName ?: "الفاتحة"} · صفحة $page", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+        Text("${r?.surahName ?: "الفاتحة"} · صفحة ${eg.rafeeq.app.core.ArabicDigits.of(page)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
         Spacer(Modifier.height(4.dp))
-        MutedText(if (cached > 0) "$cached صفحة محفوظة أوفلاين" else "حمّل جزءاً للقراءة بدون إنترنت")
+        MutedText(if (cached > 0) "${eg.rafeeq.app.core.ArabicDigits.of(cached)} صفحة محفوظة أوفلاين" else "حمّل جزءاً للقراءة بدون إنترنت")
         Spacer(Modifier.height(8.dp))
         // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -149,7 +149,7 @@ fun MushafScreen(
                     onValueChange = { jump = it.filter { ch -> ch.isDigit() }.take(3) },
                     modifier = Modifier.width(110.dp),
                     singleLine = true,
-                    placeholder = { Text("صفحة ${ltr("1-604")}", fontSize = 12.sp) }
+                    placeholder = { Text("صفحة ${ltr(eg.rafeeq.app.core.ArabicDigits.of("1-604"))}", fontSize = 12.sp) }
                 )
                 RfButton("فتح", onClick = {
                     val n = jump.toIntOrNull()
@@ -165,7 +165,7 @@ fun MushafScreen(
         RfCard {
             Text("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
             Spacer(Modifier.height(4.dp))
-            Text("${ltr("$cached / 604")} صفحة محفوظة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+            Text("${ltr("${eg.rafeeq.app.core.ArabicDigits.of(cached)} / ${eg.rafeeq.app.core.ArabicDigits.of(604)}")} صفحة محفوظة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Select(
@@ -208,7 +208,7 @@ fun MushafScreen(
         Spacer(Modifier.height(8.dp))
         MutedText("علامات مرجعية:")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            bookmarks.forEach { page -> RfChip("صفحة $page", selected = false, onClick = { openPage(page) }) }
+            bookmarks.forEach { page -> RfChip("صفحة ${eg.rafeeq.app.core.ArabicDigits.of(page)}", selected = false, onClick = { openPage(page) }) }
         }
     }
 
