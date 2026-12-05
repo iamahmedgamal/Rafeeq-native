@@ -34,7 +34,7 @@ class FamilyScreenContractTest {
     @Test
     fun theVaccineCountKeepsItsOrderInRtl() {
         val label = vaccineCountLabel(0, 18)
-        assertTrue("the count needs an LTR isolate or RTL flips it", label.startsWith("\u202A"))
+        assertTrue("the count needs an LTR isolate or RTL flips it", label.startsWith("\u2066"))
         assertTrue("the count must read done first", label.indexOf("0") < label.indexOf("18"))
     }
 }

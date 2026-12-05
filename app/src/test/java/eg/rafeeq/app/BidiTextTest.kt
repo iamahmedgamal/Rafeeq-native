@@ -11,13 +11,13 @@ import org.junit.Test
  */
 class BidiTextTest {
 
-    private fun isolated(text: String) = text.startsWith("\u202A") && text.endsWith("\u202C")
+    private fun isolated(text: String) = text.startsWith("\u2066") && text.endsWith("\u2069")
 
     @Test
     fun aReminderTimeIsIsolatedSoRtlCannotSwapIt() {
         val shown = ltr("18:05")
         assertTrue("18:05 renders as 05:18 in RTL without an isolate", isolated(shown))
-        assertEquals("\u202A18:05\u202C", shown)
+        assertEquals("\u206618:05\u2069", shown)
     }
 
     @Test

@@ -451,7 +451,7 @@ private fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, S
 }
 
 /** "{done} / {total}" in an LTR isolate, so RTL does not flip it into "{total} / {done}". */
-internal fun vaccineCountLabel(done: Int, total: Int): String = "\u202A$done / $total\u202C"
+internal fun vaccineCountLabel(done: Int, total: Int): String = "\u2066$done / $total\u2069"
 
 @Composable
 private fun VaccinesTab(
