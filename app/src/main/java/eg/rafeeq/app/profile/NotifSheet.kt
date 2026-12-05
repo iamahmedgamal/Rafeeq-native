@@ -3,6 +3,7 @@ package eg.rafeeq.app.profile
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.worship.Adhan
 import org.json.JSONObject
 
 /* Notification sheet (App.jsx 643-730). Device work (audio preview, settings intent, test notification) is behind NotifActions. */
@@ -55,6 +57,7 @@ object NotifCopy {
     const val TEST_FAIL = "فشل الاختبار: "
     const val FALLBACK = "حاول مرة أخرى."
     const val NO_SCHEDULE = "تعذر جدولة الإشعار."
+    const val ADHAN_PREPARING = "جاري تجهيز الأذان…"
 }
 
 interface NotifActions {
@@ -170,6 +173,19 @@ fun NotifSheetBody(
                 }
             }
             PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) })
+        }
+
+        Column {
+            label("الأذان", Modifier.padding(bottom = 8.dp))
+            card {
+                adhanRow("تنبيه قصير", "نغمة قصيرة عند دخول الوقت، بدون أذان", !Adhan.isRecording(prefs.muezzin)) {
+                    actions.haptic(); onChange(prefs.copy(muezzin = Adhan.CHIME_ONLY))
+                }
+                HorizontalDivider(color = pfLine())
+                adhanRow(Adhan.RECORDING.name, "تسجيل أذان كامل · رخصة CC0 مفتوحة", Adhan.isRecording(prefs.muezzin)) {
+                    actions.haptic(); onChange(prefs.copy(muezzin = Adhan.RECORDING.id))
+                }
+            }
         }
 
         Column {
@@ -292,5 +308,22 @@ fun NotifSheetBody(
         TimeDialog(if (which == "from") "من" else "لحد", if (which == "from") prefs.quietHours.from ?: "23:00" else prefs.quietHours.to ?: "06:30",
             onDone = { v -> onChange(if (which == "from") prefs.withQuietTime(from = v) else prefs.withQuietTime(to = v)); timeEdit = null },
             onDismiss = { timeEdit = null })
+    }
+}
+
+/** One choice in the adhan row: a title, what it means, and a tick on the one in use. */
+@Composable private fun adhanRow(title: String, sub: String, selected: Boolean, onClick: () -> Unit) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pfInk())
+            Text(sub, fontSize = 11.sp, lineHeight = 17.sp, color = pfMuted())
+        }
+        Box(Modifier.size(18.dp).clip(RoundedCornerShape(9.dp)).background(if (selected) p.brand else Color.Transparent)
+            .then(if (selected) Modifier else Modifier.border(1.5.dp, pfLine(), RoundedCornerShape(9.dp))),
+            contentAlignment = Alignment.Center) {
+            if (selected) Icon(painterResource(R.drawable.lucide_check), null, Modifier.size(12.dp), tint = Color.White)
+        }
     }
 }

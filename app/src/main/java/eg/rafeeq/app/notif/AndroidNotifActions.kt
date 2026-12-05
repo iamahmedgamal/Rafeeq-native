@@ -13,6 +13,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.profile.NotifActions
 import eg.rafeeq.app.profile.NotifCopy
 import eg.rafeeq.app.profile.NotifPrefs
+import eg.rafeeq.app.worship.Adhan
 
 /**
  * Device side of the notifications sheet: sound preview, the system notification settings, and the 5-second test
@@ -24,12 +25,29 @@ class AndroidNotifActions(
     private val sounds: SoundPreviews,
     private val setPreviewPlaying: (Boolean) -> Unit,
     private val setMessage: (String) -> Unit,
+    private val adhanStore: AdhanStore = AdhanStore(ctx),
 ) : NotifActions {
+    /**
+     * The shipped chime by default, exactly as legacy previews Fajr. When the user picked the recording instead,
+     * the cached file plays, and on a first play the file is fetched first so the second tap is instant and the
+     * fifth prayer of the day never depends on the network.
+     */
     override fun previewAdhan() {
         if (prefs().adhanStyle == "silent") { setMessage(NotifCopy.SILENT); return }
         setMessage("")
+        if (!Adhan.isRecording(prefs().muezzin)) {
+            setPreviewPlaying(true)
+            if (!sounds.prayer("Fajr") { setPreviewPlaying(false) }) { setPreviewPlaying(false); setMessage(NotifCopy.AUDIO_FAIL) }
+            return
+        }
         setPreviewPlaying(true)
-        if (!sounds.prayer("Fajr") { setPreviewPlaying(false) }) { setPreviewPlaying(false); setMessage(NotifCopy.AUDIO_FAIL) }
+        setMessage(if (adhanStore.cached()) "" else NotifCopy.ADHAN_PREPARING)
+        adhanStore.ensure { file ->
+            setMessage("")
+            val started = if (file != null) sounds.file(file) { setPreviewPlaying(false) }
+                          else sounds.url(Adhan.RECORDING.url) { setPreviewPlaying(false) }
+            if (!started) { setPreviewPlaying(false); setMessage(NotifCopy.AUDIO_FAIL) }
+        }
     }
 
     override fun stopAdhan() { sounds.stop(); setPreviewPlaying(false) }
