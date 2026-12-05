@@ -7,6 +7,15 @@ import org.junit.Test
 /** Expected values are the output of the legacy proCopy.js and proLogic.js run in node (test/resources/pro_cases.json). Node runs with HEALTH_FEATURES true. */
 class ProParityTest {
     private val o = JSONObject(javaClass.getResource("/pro_cases.json")!!.readText())
+
+    /**
+     * Two comparison rows are deliberately shorter than proCopy.js. Main ruled it on 5 Dec from the frame: the Pro
+     * table's value column is narrow, «حد يومي أعلى» wrapped to two lines while its header did not, and the fix was
+     * to shorten the value rather than shrink the type. Everything else still has to match the JS byte for byte.
+     * The `ai` row is «حد أعلى» and not «حد يومي» because the Free cell in that row already says «حد يومي», and two
+     * identical cells would stop the row comparing anything.
+     */
+    private val shortened = mapOf("ai" to "حد أعلى", "cards" to "ذهبي، زمردي، ليلي")
     private fun pol(i: Int) = if (i == 0) ProPolicy() else ProPolicy(3, 20, 3, 50, 6, 150, 5, 100, 30)
 
     @Test fun copyMatchesJs() {
@@ -16,7 +25,7 @@ class ProParityTest {
             val rows = c.getJSONArray("rows")
             val mine = ProCopy.comparisonRows(p, true)
             assertEquals(rows.length(), mine.size)
-            for (r in 0 until rows.length()) { val j = rows.getJSONObject(r); assertEquals(j.getString("id"), mine[r].id); assertEquals(j.getString("label"), mine[r].label); assertEquals(j.getString("free"), mine[r].free); assertEquals(j.getString("pro"), mine[r].pro) }
+            for (r in 0 until rows.length()) { val j = rows.getJSONObject(r); assertEquals(j.getString("id"), mine[r].id); assertEquals(j.getString("label"), mine[r].label); assertEquals(j.getString("free"), mine[r].free); assertEquals(shortened[j.getString("id")] ?: j.getString("pro"), mine[r].pro) }
             val msgs = c.getJSONArray("msgs")
             for (m in 0 until msgs.length()) { val t = msgs.getJSONArray(m); assertEquals("${t.getString(0)}/${t.getBoolean(1)}", t.getString(2), ProCopy.limitMessage(t.getString(0), p, true, t.getBoolean(1))) }
             val ben = c.getJSONArray("ben")

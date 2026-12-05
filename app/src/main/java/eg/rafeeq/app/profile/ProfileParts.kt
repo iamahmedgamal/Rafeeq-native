@@ -59,7 +59,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
 
 /** options: (key, label, optional icon). */
 @Composable
-fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>) {
+fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>, trailing: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.paper).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { (k, l, ic) ->
@@ -71,6 +71,12 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
                 if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))); Spacer(Modifier.width(6.dp)) }
                 Text(l, fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)))
             }
+        }
+        // An action that belongs to this control rides inside the track, after a hairline, and never wears the
+        // selected fill: it is something to press, not a state you can be in.
+        if (trailing != null) {
+            Box(Modifier.width(1.dp).height(18.dp).background(if (dark) p.nightLine else p.line))
+            trailing()
         }
     }
 }

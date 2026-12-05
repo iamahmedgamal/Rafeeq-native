@@ -103,17 +103,18 @@ fun SubscriptionCard(
                     // is what makes the Free/Pro header sit over the middle of the column it names instead of at its
                     // right edge, where a short header reads as belonging to the label beside it. The label column is
                     // the widest content and is allowed to wrap; the two value columns carry the comparison, so they
-                    // get the room (1.2 / 1 / 1) and 6dp of side padding to keep «ذهبي وزمدي ولبني» on one line.
+                    // get the room (1.15 / 1 / 1) and 6dp of side padding. The longest value, «ذهبي، زمردي، ليلي», still takes
+                    // two lines at 320dp and at 393dp: it needs about 150px of text and the column has 110.
                     Column(Modifier.fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth()) {
-                            Text("", Modifier.weight(1.2f))
+                            Text("", Modifier.weight(1.15f))
                             Text("Free", Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
                             Text("Pro", Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand, textAlign = TextAlign.Center)
                         }
                         ProCopy.comparisonRows(policy, false).forEach { r ->
                             HorizontalDivider(color = lineC)
                             Row(Modifier.fillMaxWidth()) {
-                                Text(r.label, Modifier.weight(1.2f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                                Text(r.label, Modifier.weight(1.15f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
                                 Text(r.free, Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, color = ink, textAlign = TextAlign.Center)
                                 Text(r.pro, Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
                             }

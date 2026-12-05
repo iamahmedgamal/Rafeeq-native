@@ -71,15 +71,6 @@ object NoNotifActions : NotifActions
 @Composable private fun label(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
 
-@Composable private fun mintButton(text: String, icon: Int, onClick: () -> Unit) {
-    val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(painterResource(icon), null, Modifier.size(13.dp), tint = if (dark) p.mint else p.brand)
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand, maxLines = 1)
-    }
-}
-
 /** Small three-way pill used inside the prayer and advice rows. */
 @Composable private fun miniSeg(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
@@ -206,13 +197,15 @@ fun NotifSheetBody(
 
         Column {
             label("نمط التنبيه", Modifier.padding(bottom = 8.dp))
-            // The preview belongs to the control it previews, not floating on the heading where it reads as a filter.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f)) {
-                    PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) })
-                }
-                mintButton(if (previewPlaying) "إيقاف" else "اسمع", R.drawable.lucide_volume_2) {
-                    if (previewPlaying) actions.stopAdhan() else actions.previewAdhan()
+            // The preview belongs inside the control it previews. A pill beside the track is the same defect as a
+            // pill on the heading, one size smaller, so «اسمع» is the track's trailing segment: after a hairline,
+            // in plain ink, never in the selected fill, because it is a thing to press and not a state.
+            PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) }) {
+                Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { if (previewPlaying) actions.stopAdhan() else actions.previewAdhan() }.padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.lucide_volume_2), null, Modifier.size(14.dp), tint = pfInk())
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (previewPlaying) "إيقاف" else "اسمع", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
                 }
             }
         }
