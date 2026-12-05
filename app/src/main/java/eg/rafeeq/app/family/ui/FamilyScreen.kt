@@ -10,26 +10,33 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyGuides
 import eg.rafeeq.app.family.FamilyGuidesEdit
 import eg.rafeeq.app.family.FamilyGuidesFilter
 import eg.rafeeq.app.family.FamilyLogic
+import eg.rafeeq.app.family.GrowthEntry
 import eg.rafeeq.app.family.FamilyMed
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyRecords
@@ -736,7 +743,7 @@ private fun GrowthTab(
                     MutedText(if (newest.w > 0) "${newest.w} كجم (${Math.round(newest.w * 1000)} جم)" else "")
                 }
                 if (series.size >= 2) {
-                    WeightChart(series.map { it.w }, p.brand, p.brass)
+                    WeightChart(series, p.brand, p.brass, p.nile)
                 } else {
                     MutedText("أضف قياساً ثانياً لعرض منحنى التطور البياني.")
                 }
@@ -749,7 +756,6 @@ private fun GrowthTab(
             OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(weight, { weight = it }, label = { Text("الوزن (كجم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(height, { height = it }, label = { Text("الطول (سم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(head, { head = it }, label = { Text("محيط الرأس (سم، اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             RfButton("تسجيل القياس", {
                 onAdd(date, weight, height, head)
                 weight = ""; height = ""; head = ""
@@ -760,32 +766,78 @@ private fun GrowthTab(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(entry.date, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                     MutedText("الوزن: ${entry.w} كجم · الطول: ${entry.h} سم")
-                    RfButton("حذف", { onRemove(entry.id) }, enabled = ui.editable)
                 }
             }
         }
     }
 }
 
-/** A plain weight line over the newest measurements, drawn with the theme colours. */
+/**
+ * The weight chart (Family.jsx growth block): up to eight newest measurements, oldest first, with the same
+ * three guide lines, the weight above each point and the month and day below it.
+ *
+ * The geometry is legacy's: it plots into a 300 by 105 box, so the drawing is scaled to fit and centred, and
+ * the labels sit in rows aligned to the same columns rather than being measured into the canvas.
+ */
 @Composable
-private fun WeightChart(values: List<Double>, line: Color, dot: Color) {
-    if (values.size < 2) return
-    val minValue = (values.minOrNull() ?: 0.0) * 0.85
-    val maxValue = (values.maxOrNull() ?: 1.0) * 1.08
-    val span = if (maxValue - minValue < 0.5) 0.5 else maxValue - minValue
-    Canvas(Modifier.fillMaxWidth().height(110.dp)) {
-        val stepX = size.width / (values.size - 1).toFloat()
-        fun y(value: Double): Float = (size.height - ((value - minValue) / span) * (size.height * 0.8)).toFloat()
-        val path = Path()
-        values.forEachIndexed { index, value ->
-            val x = index * stepX
-            val pointY = y(value)
-            if (index == 0) path.moveTo(x, pointY) else path.lineTo(x, pointY)
+private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink: Color) {
+    if (entries.size < 2) return
+    val values = entries.map { it.w }
+    val minValue = maxOf(0.0, (values.minOrNull() ?: 0.0) * 0.85)
+    val maxValue = maxOf(minValue + 0.5, (values.maxOrNull() ?: 1.0) * 1.08)
+    val span = maxOf(0.5, maxValue - minValue)
+    // Legacy: y = 78 - ((w - min) / span) * 56, inside a 105-unit tall box.
+    fun yOf(value: Double): Float = (78.0 - ((value - minValue) / span) * 56.0).toFloat()
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = line)
+    val dateStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, color = Color(0xFF94A3B8))
+
+    // The canvas has its own coordinates and always puts the oldest measurement on the left, so the two label
+    // rows are laid out left to right as well. In the screen's RTL direction they would otherwise be mirrored
+    // against the line they label.
+    Column(Modifier.fillMaxWidth()) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth()) {
+                entries.forEach { entry ->
+                    Text(
+                        if (entry.w < 2) "${Math.round(entry.w * 1000)}جم" else "${entry.w}ك",
+                        style = labelStyle, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
-        drawPath(path, color = line, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        values.forEachIndexed { index, value ->
-            drawCircle(color = dot, radius = 5f, center = Offset(index * stepX, y(value)))
+        Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+            val scale = minOf(size.width / 300f, size.height / 105f)
+            val dx = (size.width - 300f * scale) / 2f
+            fun px(i: Int): Float = dx + (20f + i * (260f / (entries.size - 1))) * scale
+            fun py(value: Double): Float = yOf(value) * scale
+            for ((unitY, dashed) in listOf(22f to true, 50f to true, 78f to false)) {
+                drawLine(
+                    color = if (dashed) Color(0xFFE2E8F0) else Color(0xFFCBD5E1),
+                    start = Offset(dx + 15f * scale, unitY * scale),
+                    end = Offset(dx + 285f * scale, unitY * scale),
+                    strokeWidth = 1f * scale,
+                    pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(3f * scale, 3f * scale)) else null
+                )
+            }
+            val path = Path()
+            values.forEachIndexed { index, value ->
+                if (index == 0) path.moveTo(px(index), py(value)) else path.lineTo(px(index), py(value))
+            }
+            drawPath(path, color = line, style = Stroke(width = 3f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            values.forEachIndexed { index, value ->
+                drawCircle(color = dot, radius = 4.5f * scale, center = Offset(px(index), py(value)))
+                drawCircle(color = ink, radius = 4.5f * scale, center = Offset(px(index), py(value)), style = Stroke(width = 1.2f * scale))
+            }
+        }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth()) {
+                entries.forEach { entry ->
+                    Text(
+                        entry.date.takeLast(5), style = dateStyle, maxLines = 1,
+                        textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
     }
 }
