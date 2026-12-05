@@ -55,6 +55,21 @@ class MushafReaderShotTest {
     }
 
     /** Nothing on disk: the reader has to say so instead of showing an empty sheet. */
+    /** With page text available the top bar offers «آيات الصفحة»; the text branch is rendered below. */
+    @Test fun readerText320() {
+        val text = object : eg.rafeeq.app.worship.ui.MushafPageText {
+            override fun page(page: Int) = eg.rafeeq.app.worship.MushafPage(
+                page, 1, 1, "سُورَةُ ٱلْفَاتِحَةِ",
+                listOf(
+                    eg.rafeeq.app.worship.PageAyah(1, 1, "سُورَةُ ٱلْفَاتِحَةِ", 1, "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"),
+                    eg.rafeeq.app.worship.PageAyah(2, 1, "سُورَةُ ٱلْفَاتِحَةِ", 2, "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ"),
+                    eg.rafeeq.app.worship.PageAyah(3, 1, "سُورَةُ ٱلْفَاتِحَةِ", 3, "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
+                )
+            )
+        }
+        both("reader_text_320") { MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 1, text = text, onClose = {}) }
+    }
+
     @Test fun readerEmpty320() = both("reader_empty_320") {
         MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, onClose = {})
     }

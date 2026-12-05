@@ -25,6 +25,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.worship.MushafIndex
+import eg.rafeeq.app.worship.MushafPage
 import eg.rafeeq.app.worship.WirdResumeReader
 import eg.rafeeq.app.worship.WorshipData
 
@@ -38,6 +39,15 @@ interface MushafPageSource {
 
 object EmptyMushafPages : MushafPageSource {
     override fun page(page: Int): ImageBitmap? = null
+}
+
+/** The page's ayahs. The live implementation reads the cache and then the API; a null means no text for this page. */
+interface MushafPageText {
+    fun page(page: Int): MushafPage?
+}
+
+object NoMushafPageText : MushafPageText {
+    override fun page(page: Int): MushafPage? = null
 }
 
 /** The three reading modes, in the order the mode button cycles them (Worship.jsx:826). */
@@ -70,6 +80,7 @@ fun MushafReaderScreen(
     services: AppServices,
     startPage: Int,
     pages: MushafPageSource = EmptyMushafPages,
+    text: MushafPageText = NoMushafPageText,
     onClose: () -> Unit
 ) {
     val kv = remember { KvWorship(services.store) }
@@ -79,6 +90,8 @@ fun MushafReaderScreen(
     var controls by remember { mutableStateOf(true) }
     var bookmarks by remember { mutableStateOf(WirdResumeReader.readBookmarks(kv)) }
     var retry by remember { mutableStateOf(0) }
+    // «آيات الصفحة» shows the text instead of the sheet (Worship.jsx:931). Only offered when the page has text.
+    var textMode by remember { mutableStateOf(false) }
     val pal = palette(mode)
 
     fun turn(delta: Int) {
@@ -94,6 +107,10 @@ fun MushafReaderScreen(
     val juz = MushafIndex.juzForPage(page)
     val isBookmarked = bookmarks.contains(page)
     val image = remember(page, retry) { pages.page(page) }
+    val pageText = remember(page, retry) { text.page(page) }
+    // With no sheet on disk the text is the page, exactly as legacy falls back (Worship.jsx:972); the
+    // toggle only exists when there is a sheet to go back to.
+    val showText = pageText != null && (textMode || image == null)
 
     Box(Modifier.fillMaxSize().background(pal.bg)) {
         // The page area: a tap hides or shows the chrome, a horizontal drag turns the page
@@ -110,7 +127,9 @@ fun MushafReaderScreen(
                 )
             }
         ) {
-            if (image != null) {
+            if (showText && pageText != null) {
+                AyahSheet(pageText, pal, page)
+            } else if (image != null) {
                 Box(
                     Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = if (controls) 56.dp else 8.dp)
                         .clip(RoundedCornerShape(16.dp)).border(1.dp, pal.frame, RoundedCornerShape(16.dp))
@@ -123,7 +142,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-            } else {
+            } else if (pageText == null) {
                 NotDownloaded(pal) { retry += 1 }
             }
         }
@@ -150,6 +169,19 @@ fun MushafReaderScreen(
                     maxLines = 1,
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
                 )
+                if (pageText != null && image != null) {
+                    Text(
+                        if (textMode) "صورة المصحف" else "آيات الصفحة",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (textMode) Color.White else pal.ink,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                            .background(if (textMode) Color(0xFF0E7C66) else Color.Transparent)
+                            .border(1.dp, if (textMode) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(8.dp))
+                            .clickable { textMode = !textMode }.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(
                     mode.label,
                     fontSize = 12.sp,
@@ -177,6 +209,34 @@ fun MushafReaderScreen(
 }
 
 private const val MODE_KEY = "rafeeq_mushaf_mode"
+
+/**
+ * The page as text (Worship.jsx:993-1006): a header naming the surah and the page, then the ayahs run
+ * together with the ayah number in a ring after each one. The reader draws this when the sheet is not
+ * on disk or when «آيات الصفحة» is on.
+ */
+@Composable
+private fun AyahSheet(page1: MushafPage, pal: ReaderPalette, page: Int) {
+    Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 56.dp), contentAlignment = Alignment.TopCenter) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .border(2.dp, pal.frame, RoundedCornerShape(16.dp)).background(pal.pageBg)
+                .padding(14.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).border(1.dp, pal.frame, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(page1.surahName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                Text("ص ${ltr("$page")}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+            }
+            Spacer(Modifier.height(10.dp))
+            val ayahs = page1.ayahs.joinToString(" ") { "${it.text} ﴿${ltr("${it.n}")}﴾" }
+            Text(ayahs, fontSize = 18.sp, lineHeight = 40.sp, color = pal.ink)
+        }
+    }
+}
 
 /** What the reader says when the page is not on the device (Worship.jsx:1013-1021), in native wording. */
 @Composable
