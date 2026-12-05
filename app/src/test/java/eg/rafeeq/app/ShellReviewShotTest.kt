@@ -22,7 +22,9 @@ import org.junit.Test
 class ShellReviewShotTest {
 
     @get:Rule val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 960, screenHeight = 1000, density = Density.XHIGH)
+        // 393dp, the real phone width. Paparazzi downsizes any frame over 1000 px in either direction, and 393dp at
+        // 3x is 1179 px, so a 3x frame here would arrive shrunk. At 2x it is 786 px and arrives at its own size.
+        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 786, screenHeight = 1000, density = Density.XHIGH)
     )
 
     private fun shot(name: String, dark: Boolean, selected: String) = paparazzi.snapshot(name) {
