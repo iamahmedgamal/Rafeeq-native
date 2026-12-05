@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -111,3 +112,30 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 /** Visible marker for a lane that has not been built. A stub never counts as a closed screen. */
 @Composable fun StubScreen(tabId: String, nav: Nav) = ScreenScaffold("[لسه ما اتبنيش] $tabId", nav) { EmptyState("قيد البناء", "هذه الشاشة لم تُبنَ بعد") }
+
+/**
+ * The legacy <details> block: a bold summary row with a chevron, closed until tapped. Used for the
+ * explanatory notes that sit under a card and should not take room until someone asks for them.
+ */
+@Composable fun RfDisclosure(
+    title: String,
+    initiallyOpen: Boolean = false,
+    body: @Composable () -> Unit
+) {
+    val openState = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(initiallyOpen) }
+    val open = openState.value
+    Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { openState.value = !openState.value }.padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
+            androidx.compose.material3.Icon(
+                painterResource(R.drawable.lucide_arrow_down), contentDescription = null,
+                modifier = Modifier.size(14.dp).rotate(if (open) 180f else 0f),
+                tint = LocalRafeeq.current.nile
+            )
+        }
+        if (open) { Spacer(Modifier.height(4.dp)); body() }
+    }
+}

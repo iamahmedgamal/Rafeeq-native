@@ -40,7 +40,7 @@ class WorshipListenShotTest {
         val json = "{\"dateKey\":\"2026-12-05\",\"timezone\":\"Africa/Cairo\"," +
             "\"timings\":{\"Fajr\":\"05:14\",\"Sunrise\":\"06:38\",\"Dhuhr\":\"11:47\"," +
             "\"Asr\":\"14:52\",\"Maghrib\":\"16:56\",\"Isha\":\"18:26\"}," +
-            "\"hijri\":\"16 جمادى الآخرة 1448\",\"dateReadable\":\"5 ديسمبر 2026\"," +
+            "\"hijri\":\"25-06-1448\",\"dateReadable\":\"5 ديسمبر 2026\"," +
             "\"method\":{\"id\":5,\"name\":\"الهيئة المصرية العامة للمساحة\"}}"
         val store = MemoryStore(mapOf(eg.rafeeq.app.worship.ui.WorshipCache.SNAPSHOT_KEY to json))
         both("worship_data_320") {
