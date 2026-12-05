@@ -66,8 +66,21 @@ fun MushafScreen(
     var busy by remember { mutableStateOf(startDownload != null) }
     var done by remember { mutableStateOf(startDownload?.first ?: 0) }
     var failed by remember { mutableStateOf(startDownload?.third ?: 0) }
+    var dlStart by remember { mutableStateOf(1) }
     var dlTotal by remember { mutableStateOf(startDownload?.second ?: 0) }
     var cached by remember { mutableStateOf(cache.cachedPages()) }
+
+    // The download runs page by page through the cache (Worship.jsx startDownload); «إيقاف» ends it, and it
+    // ends itself after the last page. Without a cache behind it every page fails and the run stops.
+    if (startDownload == null) LaunchedEffect(busy, dlStart, dlTotal) {
+        if (!busy) return@LaunchedEffect
+        for (pg in dlStart until dlStart + dlTotal) {
+            if (!busy) break
+            if (cache.isCached(pg) || cache.download(pg)) done += 1 else failed += 1
+        }
+        cached = cache.cachedPages()
+        busy = false
+    }
 
     fun openPage(page: Int) {
         val surahNum = MushafIndex.surahForPage(page)
@@ -136,7 +149,7 @@ fun MushafScreen(
                     onValueChange = { jump = it.filter { ch -> ch.isDigit() }.take(3) },
                     modifier = Modifier.width(110.dp),
                     singleLine = true,
-                    placeholder = { Text("صفحة 1-604", fontSize = 12.sp) }
+                    placeholder = { Text("صفحة ${ltr("1-604")}", fontSize = 12.sp) }
                 )
                 RfButton("فتح", onClick = {
                     val n = jump.toIntOrNull()
@@ -152,7 +165,7 @@ fun MushafScreen(
         RfCard {
             Text("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
             Spacer(Modifier.height(4.dp))
-            Text("${ltr("$cached")} / ${ltr("604")} صفحة محفوظة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+            Text("${ltr("$cached / 604")} صفحة محفوظة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Select(
@@ -163,10 +176,10 @@ fun MushafScreen(
                 RfButton("تحميل الجزء", enabled = !busy, onClick = {
                     val start = MushafTables.JUZ_START_PAGES[juz - 1]
                     val end = if (juz < 30) MushafTables.JUZ_START_PAGES[juz] - 1 else Khatma.TOTAL_PAGES
-                    dlTotal = end - start + 1
+                    dlStart = start; dlTotal = end - start + 1; done = 0; failed = 0
                     busy = true
                 })
-                RfButton("تحميل المصحف كاملاً", enabled = !busy, onClick = { dlTotal = Khatma.TOTAL_PAGES; busy = true })
+                RfButton("تحميل المصحف كاملاً", enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
                 if (busy) RfButtonSecondary("إيقاف", onClick = { busy = false })
                 if (cached > 0 && !busy) {
                     androidx.compose.material3.IconButton(onClick = { cache.clear(); cached = 0 }) {
@@ -215,7 +228,7 @@ fun MushafScreen(
         ) { i -> openPage(MushafIndex.SURAH_START_PAGES.getOrNull(i) ?: 1) }
         Spacer(Modifier.height(8.dp))
         Select(
-            value = "", placeholder = "اختر الجزء (1 – 30)...",
+            value = "", placeholder = "اختر الجزء (${ltr("1 – 30")})...",
             items = MushafTables.JUZ_START_PAGES.mapIndexed { i, pg -> "الجزء ${ltr("${i + 1}")} (ص ${ltr("$pg")})" },
             modifier = Modifier.fillMaxWidth()
         ) { i -> openPage(MushafTables.JUZ_START_PAGES[i]) }

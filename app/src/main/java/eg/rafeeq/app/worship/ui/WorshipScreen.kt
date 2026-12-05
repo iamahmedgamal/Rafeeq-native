@@ -112,6 +112,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     var gpsFix by remember { mutableStateOf<eg.rafeeq.app.core.GeoFix?>(null) }
+    var gpsEnableError by remember { mutableStateOf("") }
     val autoMode = WorshipCache.cityPreference(KvWorship(services.store)).isEmpty()
     LaunchedEffect(autoMode) { if (autoMode && services.location.permitted) gpsFix = services.location.current() }
     val scope = rememberCoroutineScope()
@@ -272,8 +273,18 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                 RfInlineAction(
                     "صلاحية الموقع مش متاحة، فبنعرض مواقيت $placeName.",
                     "استخدم موقعي الحالي"
-                ) { scope.launch { if (services.location.requestPermission()) gpsFix = services.location.current() } }
+                ) {
+                    scope.launch {
+                        gpsEnableError = ""
+                        val fix = if (services.location.requestPermission()) services.location.current() else null
+                        if (fix != null) gpsFix = fix else gpsEnableError = "تعذر تحديد موقعك حالياً."
+                    }
+                }
             }
+        }
+        // Worship.jsx:1267 - the lookup failed after the tap.
+        if (gpsEnableError.isNotEmpty()) {
+            Text(gpsEnableError, fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFFB91C1C), modifier = Modifier.padding(bottom = 8.dp))
         }
         if (panels.notificationsRefused) {
             RfAmberNote(
@@ -478,7 +489,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     RfCard {
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
-        Text("$doneCount/5 فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+        Text("${ltr("$doneCount / 5")} فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {

@@ -362,9 +362,9 @@ fun MushafReaderScreen(
                 if (playMode == "page" && queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1)) else playSurahMode()
             }
             @Composable
-            fun Pill(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+            fun Pill(label: String, modifier: Modifier = Modifier, wrap: Boolean = false, onClick: () -> Unit) {
                 Text(
-                    label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink, maxLines = 1,
+                    label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink, maxLines = if (wrap) 2 else 1, textAlign = TextAlign.Center,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
                         .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp)
@@ -400,20 +400,21 @@ fun MushafReaderScreen(
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Pill("السابقة", Modifier.alpha(if (page <= 1) 0.4f else 1f)) { turn(-1) }
-                    Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                        Pill(WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "", Modifier.widthIn(max = 130.dp)) { reciterMenu = true }
-                        androidx.compose.material3.DropdownMenu(expanded = reciterMenu, onDismissRequest = { reciterMenu = false }) {
-                            WorshipData.RECITERS.forEach { r ->
-                                androidx.compose.material3.DropdownMenuItem(
-                                    text = { Text(r.name, fontSize = 13.sp) },
-                                    onClick = { reciterMenu = false; reciter = r.id; kv.set("rafeeq_reciter", r.id) }
-                                )
-                            }
+                // The reciter has the row to itself so the name is never cut (the listen tab does the same).
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Pill(WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "", Modifier.fillMaxWidth(), wrap = true) { reciterMenu = true }
+                    androidx.compose.material3.DropdownMenu(expanded = reciterMenu, onDismissRequest = { reciterMenu = false }) {
+                        WorshipData.RECITERS.forEach { r ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(r.name, fontSize = 13.sp) },
+                                onClick = { reciterMenu = false; reciter = r.id; kv.set("rafeeq_reciter", r.id) }
+                            )
                         }
                     }
-                    Pill("التالية", Modifier.alpha(if (page >= MushafIndex.TOTAL_PAGES) 0.4f else 1f)) { turn(1) }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Pill("السابقة", Modifier.weight(1f).alpha(if (page <= 1) 0.4f else 1f)) { turn(-1) }
+                    Pill("التالية", Modifier.weight(1f).alpha(if (page >= MushafIndex.TOTAL_PAGES) 0.4f else 1f)) { turn(1) }
                 }
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E7C66))
