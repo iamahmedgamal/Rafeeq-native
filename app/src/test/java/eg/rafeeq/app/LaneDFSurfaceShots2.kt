@@ -92,7 +92,7 @@ class LaneDFSurfaceShots2 {
 
     private fun familyShot(name: String, dark: Boolean, tab: String) = paparazzi.snapshot(name) {
         RafeeqTheme(theme = "classic", forceDark = dark) {
-            FamilyScreen(services(), NavState(), initialSel = "c1", initialTab = tab)
+            WithActivityResults { FamilyScreen(services(), NavState(), initialSel = "c1", initialTab = tab) }
         }
     }
 
