@@ -27,7 +27,9 @@ class ShellReviewShotTest {
 
     private fun shot(name: String, dark: Boolean, selected: String) = paparazzi.snapshot(name) {
         RafeeqTheme(theme = "classic", forceDark = dark) {
-            Surface(Modifier.fillMaxSize()) {
+            // the page under the bar is the page background, not the card surface: in dark the bar is night-2 and has
+            // to be seen against night, as it is in the app (AppHost Scaffold containerColor = background)
+            Surface(Modifier.fillMaxSize(), color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
                 Box(Modifier.fillMaxSize()) {
                     androidx.compose.foundation.layout.Column(
                         Modifier.fillMaxSize(),
