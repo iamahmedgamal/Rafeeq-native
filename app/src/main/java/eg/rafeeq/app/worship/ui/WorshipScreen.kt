@@ -193,7 +193,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         Spacer(Modifier.height(6.dp))
         // 1.3 governorate + timezone
         val tz = state.timezone
-        MutedText("${PrayerCities.label(cityKey.ifBlank { null })} · ${if (tz == "Africa/Cairo") "توقيت مصر" else tz}")
+        // Built from the parts that exist: in auto mode there is no city name, and joining a blank one left a
+        // separator with nothing in front of it ("· توقيت مصر").
+        val tzLine = listOfNotNull(
+            PrayerCities.label(cityKey.ifBlank { null }).takeIf { it.isNotBlank() },
+            (if (tz == "Africa/Cairo") "توقيت مصر" else tz).takeIf { it.isNotBlank() }
+        ).joinToString(" · ")
+        MutedText(tzLine)
         // 1.4 method line
         val methodLabel = if (cityKey.isBlank()) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة"
         MutedText("المواقيت حسب طريقة $methodLabel")
