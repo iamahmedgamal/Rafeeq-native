@@ -36,4 +36,18 @@ class ProfileSignInShotTest {
     @Test fun busy() = shot("profile_signin_busy", busy = true)
 
     @Test fun refused() = shot("profile_signin_error", error = "الدخول بجوجل ما تمش. جرّب تاني.")
+
+    /** Signed in, rewards off: no points row, no tier, no invite count, and no points promise in the share text. */
+    @Test fun signedInWithRewardsHidden() = paparazzi.snapshot("profile_signedin_norewards") {
+        RafeeqTheme(theme = "classic") {
+            Surface(Modifier.fillMaxSize()) {
+                ProfileScreen(
+                    user = eg.rafeeq.app.profile.ProfileUser(email = "ahmed@example.com", uid = "uid-1", displayName = "أحمد"),
+                    themeMode = "light", onThemeMode = {}, hapticLevel = "medium", onHaptic = {},
+                    themeName = "كلاسيك", prayersOn = 5, silentAdhan = false,
+                    versionName = "3.0.0-native-dev", buildNo = "1", rewardsLive = false
+                )
+            }
+        }
+    }
 }

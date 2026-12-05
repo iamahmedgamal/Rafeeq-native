@@ -113,7 +113,7 @@ object ProfileLane : LaneEntry {
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
-            signInBusy = gBusy, signInError = gErr,
+            signInBusy = gBusy, signInError = gErr, rewardsLive = services.flags.rewardsLive,
             unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
             onOpenSupport = { supportOpen = true },
             onSubscribe = { proOpen = true },
@@ -128,7 +128,8 @@ object ProfileLane : LaneEntry {
                         }
                     },
                 )
-                eg.rafeeq.app.pro.ui.RewardsCenter(
+                // The rewards centre is hidden until rewards are live: it is a screen that cannot move a point.
+                if (services.flags.rewardsLive) eg.rafeeq.app.pro.ui.RewardsCenter(
                     authorized = user != null,
                     api = remember { eg.rafeeq.app.pro.ui.HttpRewardsApi(services.http) { services.auth.idToken() } },
                 )

@@ -39,7 +39,15 @@ object SignedOut : AuthState {
 }
 
 /** Plan flags read by gates (Pro, play build). Billing is behind this; default is free. */
-data class Flags(val playBuild: Boolean = false, val pro: Boolean = false, val proNaming: Boolean = false) { val healthFeatures get() = !playBuild }
+data class Flags(
+    val playBuild: Boolean = false, val pro: Boolean = false, val proNaming: Boolean = false,
+    /**
+     * Points, tiers and the rewards centre are real systems with a real backend behind them, but nothing in this
+     * build can read or move a point: Http is the offline stub, so a signed-in profile would show zero forever.
+     * Off until a real account has moved a point end to end.
+     */
+    val rewardsLive: Boolean = false
+) { val healthFeatures get() = !playBuild }
 
 /** Voice entry, for the screens that let the user speak an expense or a search. Nothing is recorded without a tap. */
 interface VoiceInput {

@@ -54,13 +54,13 @@ fun ProfileScreen(
     actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = "https://rafeeq.app/", socials: List<Pair<String, String>> = emptyList(),
     referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
     gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {},
-    modifier: Modifier = Modifier, scrollable: Boolean = true,
+    modifier: Modifier = Modifier, scrollable: Boolean = true, rewardsLive: Boolean = false,
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = 16.dp, vertical = 12.dp)) {
         // pf-account
         Box(Modifier.padding(bottom = 20.dp)) {
-            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, onEdit = { onOpenSheet("edit") })
+            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
             else SignedOutCard(actions, gBusy, signInError, message)
         }
         // pf-notif
@@ -156,7 +156,7 @@ private fun GoogleG() {
 }
 
 @Composable
-private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, onEdit: () -> Unit) {
+private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, rewardsLive: Boolean, onEdit: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val tier = ProfileLogic.tier(points)
     val code = u.referralCode.ifEmpty { ProfileLogic.referralCodeForUid(u.uid) }
@@ -175,21 +175,29 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                     Text("تعديل", Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onEdit).padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                StatCell(Modifier.weight(1f), "نقطة") { Text("${u.points}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
-                VerticalDivider(color = line)
-                StatCell(Modifier.weight(1f), "المستوى") { TierChip(tier.id, tier.label) }
-                VerticalDivider(color = line)
-                StatCell(Modifier.weight(1f), "دعوة") { Text("${u.referralsCount}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+            // Points, tier and invite count all come from the backend. While it is not live they would be three
+            // numbers that can never change, so they are not drawn at all rather than drawn as zero.
+            if (rewardsLive) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    StatCell(Modifier.weight(1f), "نقطة") { Text("${u.points}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                    VerticalDivider(color = line)
+                    StatCell(Modifier.weight(1f), "المستوى") { TierChip(tier.id, tier.label) }
+                    VerticalDivider(color = line)
+                    StatCell(Modifier.weight(1f), "دعوة") { Text("${u.referralsCount}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                }
+                HorizontalDivider(color = line)
             }
-            HorizontalDivider(color = line)
             if (code.isNotEmpty()) Column(Modifier.padding(16.dp)) {
                 Surface(shape = RoundedCornerShape(16.dp), color = if (dark) p.brand.copy(alpha = 0.10f) else p.mintWash.copy(alpha = 0.5f), border = BorderStroke(1.dp, p.brand.copy(alpha = 0.4f))) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(painterResource(R.drawable.lucide_gift), null, Modifier.size(20.dp), tint = p.brand)
                         Column(Modifier.weight(1f)) {
                             Text("كود الدعوة بتاعك", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
-                            Text(ProfileLogic.inviteHint(invitee, inviter), fontSize = 12.sp, lineHeight = 20.sp, color = pfMuted())
+                            // The hint states what each side gets in points; without rewards there is nothing to state.
+                            Text(
+                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else "شارك الكود مع صحابك",
+                                fontSize = 12.sp, lineHeight = 20.sp, color = pfMuted()
+                            )
                         }
                         Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night2 else Color.White).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(code, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = p.brand, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
@@ -197,7 +205,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                         }
                     }
                 }
-                Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { actions.share(ProfileLogic.shareBase(shareMessage, code), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { actions.share(ProfileLogic.shareBase(shareMessage, code, rewardsLive), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_share_2), null, Modifier.size(15.dp), tint = Color.White); Spacer(Modifier.width(8.dp))
                     Text("شارك رفيق مع صحابك", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }

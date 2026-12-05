@@ -13,7 +13,15 @@ data class ProfileUser(
 /** Share text and link pieces from Profile (App.jsx 475-478). */
 object ProfileLogic {
     const val DEFAULT_SHARE = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، المصحف أوفلاين بعد أول تحميل، ورعاية الأسرة! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقط هدية فوراً:"
-    fun shareBase(remote: String?, code: String) = (if (!remote.isNullOrEmpty()) remote else DEFAULT_SHARE).replace("{CODE}", code)
+    /** The same invitation with no promise of points, for as long as rewards are not live. */
+    const val DEFAULT_SHARE_NO_POINTS = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، المصحف أوفلاين بعد أول تحميل، ورعاية الأسرة! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE}:"
+
+    /**
+     * `rewards` decides which text the code is shared with: the legacy one promises gift points, so it is only used
+     * when points actually exist for the person reading it.
+     */
+    fun shareBase(remote: String?, code: String, rewards: Boolean = false) =
+        (if (!remote.isNullOrEmpty()) remote else if (rewards) DEFAULT_SHARE else DEFAULT_SHARE_NO_POINTS).replace("{CODE}", code)
     fun inviteHint(invitee: Int = 5, inviter: Int = 15) = "صاحبك ياخد $invitee نقط وانت تاخد $inviter"
     fun tier(points: Int) = CommunityProfile.tierForPoints(points)
     fun headerName(u: ProfileUser) = u.communityName.ifEmpty { u.displayName ?: "" }.ifEmpty { "ملفك الشخصي" }
