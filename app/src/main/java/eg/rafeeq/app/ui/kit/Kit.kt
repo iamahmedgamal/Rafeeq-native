@@ -53,6 +53,22 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 @Composable fun LoadingState(label: String? = null) { Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = LocalRafeeq.current.brand); if (label != null) MutedText(label, Modifier.padding(top = 8.dp)) } }
 @Composable fun EmptyState(title: String, hint: String? = null) { Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); if (hint != null) MutedText(hint, Modifier.padding(top = 4.dp)) } }
+/**
+ * A failure that replaces the whole screen: it gets room. A failure that sits inside a card or under content
+ * that is still readable gets [ErrorStateCompact] instead - the room a failure gets is proportional to how much
+ * of the screen it replaces.
+ */
+@Composable fun ErrorStateCompact(message: String, onRetry: (() -> Unit)? = null, retryLabel: String = "جرّب تاني") {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(message, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        if (onRetry != null) RfButton(retryLabel, onRetry)
+    }
+}
+
 @Composable fun ErrorState(message: String, onRetry: (() -> Unit)? = null, retryLabel: String = "حاول تاني") { Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(message, fontSize = 13.sp, textAlign = TextAlign.Center); if (onRetry != null) RfButton(retryLabel, onRetry) } }
 
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */

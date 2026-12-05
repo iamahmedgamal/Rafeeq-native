@@ -205,7 +205,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     if (refreshing) {
         LoadingState("جاري تحديث المواقيت...")
     } else if (failed) {
-        ErrorState("المواقيت ما اتحدثتش.", onRetry = { refreshing = false; failed = false }, retryLabel = "جرّب تاني")
+        ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = { refreshing = false; failed = false }, retryLabel = "جرّب تاني")
     }
 
     // 1.11 hijri + date
