@@ -3,6 +3,7 @@ package eg.rafeeq.app.family.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +22,7 @@ import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.kit.ShieldPlusIcon
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
@@ -58,8 +60,8 @@ fun EmergencyTab(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // EmergencyCard.jsx's header: a rose-to-red gradient, white text, the shield beside the title. The
-        // shield is a lucide icon in legacy and this build carries no icon dependency, so the title stands
-        // alone; the gradient and the white type are the part that reads.
+        // shield is lucide's ShieldPlus in legacy; here it is a drawn path, since this build carries no icon
+        // dependency and cannot add one offline.
         Column(
             Modifier
                 .fillMaxWidth()
@@ -67,7 +69,10 @@ fun EmergencyTab(
                 .background(Brush.linearGradient(listOf(Color(0xFFE11D48), Color(0xFFB91C1C))))
                 .padding(16.dp)
         ) {
-            Text("بطاقة طوارئ " + ui.active.name, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShieldPlusIcon(Color.White)
+                Text("بطاقة طوارئ " + ui.active.name, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            }
             Text(
                 "بيانات الطوارئ بتتحفظ على موبايلك بس ومش بتتبعت لأي سيرفر. الرمز بيطلع نص عادي يقرأه أي كاميرا، فاعرضه لحد تثق فيه وقت الحاجة.",
                 fontSize = 12.sp,
