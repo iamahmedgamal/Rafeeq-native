@@ -13,6 +13,11 @@ object FamilyWorkbooks {
     const val MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
+    /** utils/xlsx.js: the two files the family screen writes, and the type a spreadsheet opens. */
+    const val MEDS_FILE_NAME = "rafeeq-medications.xlsx"
+    const val HEALTH_FILE_NAME = "rafeeq-family-health.xlsx"
+    const val XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
     /** siteOrigin.js default. The one place the public origin is set. */
     const val SITE_ORIGIN = "https://rafeeq-eg.pages.dev"
 
