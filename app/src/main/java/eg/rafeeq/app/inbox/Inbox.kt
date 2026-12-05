@@ -36,6 +36,20 @@ data class InboxMsg(
     val actionable: Boolean get() = postId.isNotEmpty() || targetTab.isNotEmpty() || from.startsWith("community")
 }
 
+/**
+ * The line under a row that says what a tap does. Legacy renders one hint for every actionable row, «اضغط لفتح
+ * المشاركة», but a row can open a tab rather than a post, and a hint that names the wrong destination is the UI
+ * saying something untrue. The hint follows the destination, not the row type.
+ */
+object InboxHint {
+    fun forMsg(m: InboxMsg): String = when {
+        m.postId.isNotEmpty() -> "اضغط لفتح المشاركة ←"
+        m.targetTab.isNotEmpty() -> "اضغط لفتح القسم ←"
+        m.from.startsWith("community") -> "اضغط لفتح المجتمع ←"
+        else -> ""
+    }
+}
+
 /** App.jsx tAgo: «دلوقتي», «12 د», «3 س», otherwise the date as dd/MM/yyyy. */
 object InboxAgo {
     private val DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -112,7 +126,7 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                         Column(Modifier.weight(1f)) {
                             Text(m.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                             Text(m.body, Modifier.padding(top = 2.dp), fontSize = 12.sp, lineHeight = 20.sp, color = bodyColor)
-                            val meta = listOf(InboxAgo.label(m.tsSeconds, nowSeconds, zone), if (m.actionable) "اضغط لفتح المشاركة ←" else "")
+                            val meta = listOf(InboxAgo.label(m.tsSeconds, nowSeconds, zone), InboxHint.forMsg(m))
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
                             Text(meta, Modifier.padding(top = 2.dp), fontSize = 12.sp, color = sub)
                         }
