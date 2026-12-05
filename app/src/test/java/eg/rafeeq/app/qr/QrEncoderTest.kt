@@ -33,7 +33,7 @@ class QrEncoderTest {
 
     @Test
     fun asciiPayloadsMatchTheReferenceImplementationModuleForModule() {
-        val ascii = cases().filter { it.getString("name").startsWith("ascii") }
+        val ascii = cases().filter { it.getString("kind") == "ascii" }
         assertTrue("reference needs at least one ascii case", ascii.isNotEmpty())
         for (case in ascii) {
             val name = case.getString("name")
@@ -49,7 +49,7 @@ class QrEncoderTest {
 
     @Test
     fun theArabicMedicalCardPayloadRoundTrips() {
-        for (case in cases().filter { !it.getString("name").startsWith("ascii") }) {
+        for (case in cases().filter { it.getString("kind") == "arabic" }) {
             val text = case.getString("text")
             val matrix = QrEncoder.encode(text)
             assertNotNull("${case.getString("name")} did not encode", matrix)
