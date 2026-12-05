@@ -2,6 +2,7 @@ package eg.rafeeq.app.ui.kit
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -72,8 +74,71 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
     }
 }
 
-@Composable fun LoadingState(label: String? = null) { Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(color = LocalRafeeq.current.brand); if (label != null) MutedText(label, Modifier.padding(top = 8.dp)) } }
-@Composable fun EmptyState(title: String, hint: String? = null) { Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); if (hint != null) MutedText(hint, Modifier.padding(top = 4.dp)) } }
+/**
+ * Legacy LoadingState (components/ui/StateViews.jsx:54): a card with the spinner and «جاري التحميل...», then
+ * skeletons where the content will be, so the screen does not jump when it arrives.
+ */
+@Composable fun LoadingState(label: String? = null, skeletons: Boolean = true) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
+                .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(24.dp))
+                .padding(20.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // legacy draws Loader2 with a spin animation; a still frame has no animation, so the glyph is the honest
+            // thing to photograph, and on the phone the spinner is the same icon turning
+            Icon(painterResource(R.drawable.lucide_loader_2), null, tint = p.brand, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label ?: "جاري التحميل...", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF64748B))
+        }
+        if (skeletons) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SkeletonBlock(Modifier.weight(1f).height(96.dp))
+                SkeletonBlock(Modifier.weight(1f).height(96.dp))
+            }
+            SkeletonBlock(Modifier.fillMaxWidth().height(80.dp))
+        }
+    }
+}
+
+/** The shimmer without the animation: the same three stops, so a still frame shows the shape the phone shows. */
+@Composable private fun SkeletonBlock(modifier: Modifier) {
+    val p = LocalRafeeq.current
+    Box(
+        modifier.background(
+            Brush.horizontalGradient(
+                0f to p.nile.copy(alpha = 0.06f), 0.5f to p.brand.copy(alpha = 0.12f), 1f to p.nile.copy(alpha = 0.06f)
+            ),
+            RoundedCornerShape(24.dp)
+        )
+    )
+}
+/** Legacy EmptyState (StateViews.jsx:70): a bordered card with the inbox icon, the title, the description, an action. */
+@Composable fun EmptyState(title: String, hint: String? = null, action: (@Composable () -> Unit)? = null) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Column(
+        Modifier.fillMaxWidth().padding(16.dp)
+            .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
+            .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(24.dp))
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.brand, modifier = Modifier.size(24.dp))
+        Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = if (dark) Color(0xFFF1F5F9) else p.ink)
+        if (hint != null) Text(
+            hint, fontSize = 12.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
+            color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B), modifier = Modifier.widthIn(max = 320.dp)
+        )
+        action?.invoke()
+    }
+}
 /**
  * A failure that replaces the whole screen: it gets room. A failure that sits inside a card or under content
  * that is still readable gets [ErrorStateCompact] instead - the room a failure gets is proportional to how much
@@ -92,7 +157,33 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
     }
 }
 
-@Composable fun ErrorState(message: String, onRetry: (() -> Unit)? = null, retryLabel: String = "حاول تاني") { Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(message, fontSize = 13.sp, textAlign = TextAlign.Center); if (onRetry != null) RfButton(retryLabel, onRetry) } }
+/**
+ * Legacy ErrorState (StateViews.jsx:81): a coral-bordered card with the alert icon, the title, a description and a
+ * retry button that says «إعادة المحاولة».
+ */
+@Composable fun ErrorState(
+    message: String, onRetry: (() -> Unit)? = null, retryLabel: String = "إعادة المحاولة", description: String? = null
+) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val coral = Color(0xFFF87171)
+    Column(
+        Modifier.fillMaxWidth().padding(16.dp)
+            .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
+            .border(1.dp, coral.copy(alpha = if (dark) 0.3f else 0.4f), RoundedCornerShape(24.dp))
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(painterResource(R.drawable.lucide_alert_circle), null, tint = coral, modifier = Modifier.size(24.dp))
+        Text(message, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = if (dark) Color(0xFFF1F5F9) else p.ink)
+        if (description != null) Text(
+            description, fontSize = 12.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
+            color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B), modifier = Modifier.widthIn(max = 320.dp)
+        )
+        if (onRetry != null) RfButton(retryLabel, onRetry)
+    }
+}
 
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
 /**
