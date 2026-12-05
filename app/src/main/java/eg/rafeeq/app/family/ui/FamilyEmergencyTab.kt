@@ -1,6 +1,10 @@
 package eg.rafeeq.app.family.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -53,9 +57,23 @@ fun EmergencyTab(
     val expired = shown?.let { MedicalCard.isExpired(it.expiresAt, now) } == true
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RfCard(Modifier.fillMaxWidth()) {
-            Text("بطاقة طوارئ " + ui.active.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-            MutedText("بيانات الطوارئ بتتحفظ على موبايلك بس ومش بتتبعت لأي سيرفر. الرمز بيطلع نص عادي يقرأه أي كاميرا، فاعرضه لحد تثق فيه وقت الحاجة.")
+        // EmergencyCard.jsx's header: a rose-to-red gradient, white text, the shield beside the title. The
+        // shield is a lucide icon in legacy and this build carries no icon dependency, so the title stands
+        // alone; the gradient and the white type are the part that reads.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFE11D48), Color(0xFFB91C1C))))
+                .padding(16.dp)
+        ) {
+            Text("بطاقة طوارئ " + ui.active.name, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Text(
+                "بيانات الطوارئ بتتحفظ على موبايلك بس ومش بتتبعت لأي سيرفر. الرمز بيطلع نص عادي يقرأه أي كاميرا، فاعرضه لحد تثق فيه وقت الحاجة.",
+                fontSize = 12.sp,
+                color = Color.White.copy(alpha = 0.9f),
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
 
         RfCard(Modifier.fillMaxWidth()) {
