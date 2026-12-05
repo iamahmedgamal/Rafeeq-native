@@ -17,6 +17,16 @@ dependencies {
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.ui:ui")
   implementation("androidx.activity:activity-compose:1.9.0")
+  // Firestore for the support portal. The google-services plugin is applied below only when the config file is
+  // present, so the build stays green on a machine without it while the dependencies are already resolved.
+  implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
+  implementation("com.google.firebase:firebase-firestore-ktx")
+  implementation("com.google.firebase:firebase-auth-ktx")
+  implementation("com.google.android.gms:play-services-auth:21.2.0")
 }
+
+// google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
+// it fails the build, so it is applied only when the file is there.
+if (file("google-services.json").exists()) { apply(plugin = "com.google.gms.google-services") }
 
 tasks.withType<Test> { maxHeapSize = "600m" }
