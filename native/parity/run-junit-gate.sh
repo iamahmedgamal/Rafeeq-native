@@ -29,6 +29,20 @@ done
 SKIP_FILTER=""
 for f in $SKIP_FILES; do SKIP_FILTER="$SKIP_FILTER ! -path $f"; done
 TEST_FILES=$(find app/src/test/java/parity -name "*.kt" $SKIP_FILTER)
+
+# Main sources that cannot compile off-device, because they import android.* or need a class that does. They are
+# excluded by name and printed, and the count is asserted for the same reason as the test skips: an exclusion
+# that nobody wrote down is a gate that covers less than it says.
+MAIN_SKIP="app/src/main/java/eg/rafeeq/app/worship/PermissionPanels.kt app/src/main/java/eg/rafeeq/app/worship/DeviceCity.kt"
+EXPECTED_MAIN_SKIPS=2
+MAIN_SKIP_COUNT=$(echo $MAIN_SKIP | wc -w | tr -d ' ')
+if [ "$MAIN_SKIP_COUNT" != "$EXPECTED_MAIN_SKIPS" ]; then
+  echo "gate: MAIN SKIP COUNT CHANGED - $MAIN_SKIP_COUNT main sources excluded, EXPECTED_MAIN_SKIPS says $EXPECTED_MAIN_SKIPS."
+  exit 1
+fi
+for f in $MAIN_SKIP; do echo "gate: SKIPPED main source, needs the Android SDK: $f"; done
+WORSHIP_FILES=$(find app/src/main/java/eg/rafeeq/app/worship -maxdepth 1 -name "*.kt")
+for f in $MAIN_SKIP; do WORSHIP_FILES=$(echo "$WORSHIP_FILES" | grep -v "^$f$" || true); done
 for f in $SKIP_FILES; do echo "gate: SKIPPED, needs the Android SDK and runs under Gradle: $f"; done
 
 # A skip is counted, not just printed. A gate that can quietly skip a growing list of tests turns green over
@@ -41,7 +55,7 @@ if [ "$SKIP_COUNT" != "$EXPECTED_SKIPS" ]; then
 fi
 echo "gate: skipped $SKIP_COUNT of the parity test files, as expected"
 $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
-  $(find app/src/main/java/eg/rafeeq/app/worship -maxdepth 1 -name "*.kt") \
+  $WORSHIP_FILES \
   app/src/main/java/eg/rafeeq/app/expenses/BudgetTotals.kt app/src/main/java/eg/rafeeq/app/expenses/ExpensesLog.kt \
   app/src/main/java/eg/rafeeq/app/expenses/ExpensesCsv.kt app/src/main/java/eg/rafeeq/app/expenses/ExpensesReport.kt \
   app/src/main/java/eg/rafeeq/app/expenses/Json.kt app/src/main/java/eg/rafeeq/app/expenses/SmartExpense.kt \
@@ -61,7 +75,7 @@ $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
   app/src/main/java/eg/rafeeq/app/export/Xlsx.kt app/src/main/java/eg/rafeeq/app/export/FamilyWorkbooks.kt \
   app/src/main/java/eg/rafeeq/app/vault/VaultCrypto.kt app/src/main/java/eg/rafeeq/app/vault/VaultRestore.kt \
   $TEST_FILES
-CLASSES="parity.worship.WorshipParityTest parity.worship.WorshipDataTest parity.expenses.ExpensesParityTest parity.vault.VaultParityTest parity.goals.GoalsParityTest parity.expenses.SmartExpenseParityTest parity.expenses.CustomCategoriesParityTest parity.schools.SchoolsLogicParityTest parity.schools.SchoolsMergeParityTest parity.schools.SchoolsStatesTest parity.family.FamilyLogicParityTest parity.family.FamilyUiRulesTest parity.family.FamilyJsonTest parity.family.FamilyFeverTest parity.family.FamilyRecordsTest parity.family.FamilyGuidesTest parity.family.FamilyReportTest parity.family.FamilySafetyTest parity.family.FamilyDoseLogTest parity.family.VitalsParityTest parity.family.MedicalCardTest parity.family.InfantLogTest parity.schools.SchoolsLoaderTest parity.family.FamilyMembersTest parity.family.FamilyVaccinesUiTest parity.export.XlsxTest parity.export.FamilyWorkbooksTest"
+CLASSES="parity.worship.WorshipParityTest parity.worship.WorshipDataTest parity.expenses.ExpensesParityTest parity.vault.VaultParityTest parity.goals.GoalsParityTest parity.expenses.SmartExpenseParityTest parity.expenses.CustomCategoriesParityTest parity.schools.SchoolsLogicParityTest parity.schools.SchoolsMergeParityTest parity.schools.SchoolsStatesTest parity.family.FamilyLogicParityTest parity.family.FamilyUiRulesTest parity.family.FamilyJsonTest parity.family.FamilyFeverTest parity.family.FamilyRecordsTest parity.family.FamilyGuidesTest parity.family.FamilyReportTest parity.family.FamilySafetyTest parity.family.FamilyDoseLogTest parity.family.VitalsParityTest parity.family.MedicalCardTest parity.family.InfantLogTest parity.schools.SchoolsLoaderTest parity.family.FamilyMembersTest parity.family.FamilyVaccinesUiTest parity.family.WeightChartGeometryTest parity.export.XlsxTest parity.export.FamilyWorkbooksTest"
 
 # The count the tree says it has: one @Test method each. If a test file is missing from the tree, this drops with it.
 EXPECTED=$(grep -rho "@Test" $TEST_FILES | wc -l | tr -d ' ')

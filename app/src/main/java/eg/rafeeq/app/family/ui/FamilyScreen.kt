@@ -82,9 +82,9 @@ import kotlinx.coroutines.launch
 
 /**
  * بيتك وأسرتك, lane D, built from components/Family.jsx (2.10.53). Strings are legacy verbatim.
- * Seven of the nine sections are built: vaccines, medications, fever, growth, labs, parenting Q&A and
- * first aid. The two that are not built (vitals, emergency card) are not offered by tabsFor, so no
- * section of this screen opens onto a placeholder.
+ * All nine sections are built: vaccines, medications, fever, growth, labs, vitals, emergency card,
+ * parenting Q&A and first aid. tabsFor still filters through BUILT_TABS, so a section that is ever
+ * pulled out is absent rather than a placeholder.
  */
 @Composable
 fun FamilyScreen(
