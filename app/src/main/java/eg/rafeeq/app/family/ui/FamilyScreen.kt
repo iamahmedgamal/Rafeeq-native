@@ -781,13 +781,8 @@ private fun GrowthTab(
  */
 @Composable
 private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink: Color) {
-    if (entries.size < 2) return
-    val values = entries.map { it.w }
-    val minValue = maxOf(0.0, (values.minOrNull() ?: 0.0) * 0.85)
-    val maxValue = maxOf(minValue + 0.5, (values.maxOrNull() ?: 1.0) * 1.08)
-    val span = maxOf(0.5, maxValue - minValue)
-    // Legacy: y = 78 - ((w - min) / span) * 56, inside a 105-unit tall box.
-    fun yOf(value: Double): Float = (78.0 - ((value - minValue) / span) * 56.0).toFloat()
+    val points = FamilyRecords.weightChart(entries)
+    if (points.size < 2) return
     val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = line)
     val dateStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, color = Color(0xFF94A3B8))
 
@@ -797,10 +792,10 @@ private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink
     Column(Modifier.fillMaxWidth()) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth()) {
-                entries.forEach { entry ->
+                points.forEach { point ->
                     Text(
-                        if (entry.w < 2) "${Math.round(entry.w * 1000)}جم" else "${entry.w}ك",
-                        style = labelStyle, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
+                        point.label, style = labelStyle, maxLines = 1,
+                        textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -808,8 +803,6 @@ private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink
         Canvas(Modifier.fillMaxWidth().height(110.dp)) {
             val scale = minOf(size.width / 300f, size.height / 105f)
             val dx = (size.width - 300f * scale) / 2f
-            fun px(i: Int): Float = dx + (20f + i * (260f / (entries.size - 1))) * scale
-            fun py(value: Double): Float = yOf(value) * scale
             for ((unitY, dashed) in listOf(22f to true, 50f to true, 78f to false)) {
                 drawLine(
                     color = if (dashed) Color(0xFFE2E8F0) else Color(0xFFCBD5E1),
@@ -820,20 +813,23 @@ private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink
                 )
             }
             val path = Path()
-            values.forEachIndexed { index, value ->
-                if (index == 0) path.moveTo(px(index), py(value)) else path.lineTo(px(index), py(value))
+            points.forEachIndexed { index, point ->
+                val x = dx + point.x * scale
+                val y = point.y * scale
+                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             drawPath(path, color = line, style = Stroke(width = 3f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            values.forEachIndexed { index, value ->
-                drawCircle(color = dot, radius = 4.5f * scale, center = Offset(px(index), py(value)))
-                drawCircle(color = ink, radius = 4.5f * scale, center = Offset(px(index), py(value)), style = Stroke(width = 1.2f * scale))
+            points.forEach { point ->
+                val centre = Offset(dx + point.x * scale, point.y * scale)
+                drawCircle(color = dot, radius = 4.5f * scale, center = centre)
+                drawCircle(color = ink, radius = 4.5f * scale, center = centre, style = Stroke(width = 1.2f * scale))
             }
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth()) {
-                entries.forEach { entry ->
+                points.forEach { point ->
                     Text(
-                        entry.date.takeLast(5), style = dateStyle, maxLines = 1,
+                        point.dayLabel, style = dateStyle, maxLines = 1,
                         textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                     )
                 }
