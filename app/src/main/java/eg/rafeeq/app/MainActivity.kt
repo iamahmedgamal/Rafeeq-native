@@ -17,7 +17,11 @@ class MainActivity : ComponentActivity() {
     val location = AndroidLocationProvider(applicationContext) {
       CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
     }
-    val services = AppServices(store = PrefsStore(applicationContext), location = location) // OfflineHttp and SignedOut until live wiring is added
+    val services = AppServices(
+      store = PrefsStore(applicationContext),
+      location = location,
+      exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext)
+    ) // OfflineHttp and SignedOut until live wiring is added
     setContent {
       val st = services.settings
       val unlocked = { _: String -> services.flags.pro } // Pro/reward grants are not wired yet: locked colour themes fall back to classic

@@ -9,6 +9,10 @@ package eg.rafeeq.app.export
  */
 object FamilyWorkbooks {
 
+    /** The one mime type the two workbooks are shared with. */
+    const val MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
     /** siteOrigin.js default. The one place the public origin is set. */
     const val SITE_ORIGIN = "https://rafeeq-eg.pages.dev"
 
