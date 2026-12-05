@@ -32,13 +32,25 @@ import eg.rafeeq.app.worship.WorshipData
 /** Playback. The live implementation owns the audio session and the media notification; until it exists nothing plays. */
 interface ListenPlayer {
     val playing: Boolean
-    fun play(url: String, title: String)
+    /** [onError] is called with one of the [ListenCopy] lines when the stream does not start or drops. */
+    fun play(url: String, title: String, onError: (String) -> Unit = {})
     fun stop()
+}
+
+/** Worship.jsx error copy for the surah player (1502-1527) and the radio (216, 441, 782, 1112), verbatim. */
+object ListenCopy {
+    const val SURAH_NO_INTERNET = "تعذر تشغيل التلاوة. تأكد من الإنترنت."
+    const val SURAH_PLAY_FAILED = "تعذر تشغيل التلاوة. تأكد من الإنترنت وجرّب مرة تانية."
+    const val SURAH_CHECK_CONNECTION = "تعذر تشغيل التلاوة. تحقق من اتصالك."
+    const val RADIO_TIMEOUT = "البث أخد وقت طويل في الاتصال. جرّب تبديل السيرفر أو حاول تاني."
+    const val RADIO_STOPPED_OR_FAILED = "البث وقف أو تعذر تشغيله. اتأكد من الاتصال وحاول تاني."
+    const val RADIO_STOPPED = "توقف البث. جرّب سيرفر تاني."
+    const val RADIO_UNAVAILABLE = "تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية."
 }
 
 object SilentPlayer : ListenPlayer {
     override val playing = false
-    override fun play(url: String, title: String) {}
+    override fun play(url: String, title: String, onError: (String) -> Unit) {}
     override fun stop() {}
 }
 
@@ -69,17 +81,17 @@ const val LISTEN_HELP = "اختر القارئ والسورة، وتنتقل ل�
 /** 4. الاستماع: surah player + Cairo Quran radio (Worship.jsx:1442-1477, 622-780). */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
+fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, startError: String = "", startRadioError: String = "") {
     val kv = remember { KvWorship(services.store) }
     val p = LocalRafeeq.current
     var reciter by remember { mutableStateOf(kv.get("rafeeq_listen_reciter") ?: WorshipData.RECITERS.first().id) }
     var surah by remember { mutableStateOf(kv.get("rafeeq_listen_surah")?.toIntOrNull() ?: 1) }
     var playing by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(startError) }
     var radioLoading by remember { mutableStateOf(false) }
     var radioPlaying by remember { mutableStateOf(false) }
     var radioServer by remember { mutableStateOf(0) }
-    var radioError by remember { mutableStateOf("") }
+    var radioError by remember { mutableStateOf(startRadioError) }
     var surahMenu by remember { mutableStateOf(false) }
     var reciterMenu by remember { mutableStateOf(false) }
 
@@ -95,7 +107,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         error = ""
         playing = true
         val name = WorshipData.SURAHS.getOrNull(target - 1)?.name ?: ""
-        player.play(surahUrl(reciterId, target), name)
+        player.play(surahUrl(reciterId, target), name) { msg -> error = msg; playing = false }
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -206,7 +218,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
                         radioError = ""
                         radioServer = 0
                         radioPlaying = true
-                        player.play(WorshipData.RADIO_FALLBACKS[0], "إذاعة القرآن الكريم من القاهرة")
+                        player.play(WorshipData.RADIO_FALLBACKS[0], "إذاعة القرآن الكريم من القاهرة") { msg -> radioError = msg; radioPlaying = false; radioLoading = false }
                         radioLoading = false
                     }
                 }
@@ -214,7 +226,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
             Spacer(Modifier.height(8.dp))
             RfButtonSecondary("تبديل السيرفر", onClick = {
                 radioServer = (radioServer + 1) % WorshipData.RADIO_FALLBACKS.size
-                if (radioPlaying) player.play(WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة")
+                if (radioPlaying) player.play(WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة") { msg -> radioError = msg; radioPlaying = false; radioLoading = false }
             })
             if (radioError.isNotEmpty() && !radioPlaying && !radioLoading) {
                 Spacer(Modifier.height(8.dp))

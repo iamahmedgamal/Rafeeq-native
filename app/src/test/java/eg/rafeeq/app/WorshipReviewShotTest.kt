@@ -116,6 +116,16 @@ class WorshipReviewShotTest {
         }
     }
 
+    @Test fun reviewListenErrors() = both("review_listen_errors_320") {
+        eg.rafeeq.app.ui.kit.ScreenScaffold("العبادات", eg.rafeeq.app.nav.NavState()) {
+            eg.rafeeq.app.worship.ui.ListenScreen(
+                AppServices(store = MemoryStore()),
+                startError = eg.rafeeq.app.worship.ui.ListenCopy.SURAH_CHECK_CONNECTION,
+                startRadioError = eg.rafeeq.app.worship.ui.ListenCopy.RADIO_TIMEOUT
+            )
+        }
+    }
+
     // 2. The mushaf tab, after a page is on disk and before anything is.
 
     @Test fun reviewMushafDownloaded() = both("review_mushaf_cached_320") {
@@ -134,6 +144,10 @@ class WorshipReviewShotTest {
 
     @Test fun reviewReaderPage() = both("review_reader_page_320") {
         MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, pages = withPage, onClose = {})
+    }
+
+    @Test fun reviewReaderMissing() = both("review_reader_missing_320") {
+        MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, onClose = {})
     }
 
     @Test fun reviewReaderText() = both("review_reader_text_320") {

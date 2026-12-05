@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -150,7 +151,11 @@ fun MushafReaderScreen(
     // With no sheet on disk the text is the page, exactly as legacy falls back (Worship.jsx:972); the
     // toggle only exists when there is a sheet to go back to.
     val showText = pageText != null && (textMode || image == null)
-    val reciter = kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id
+    var reciter by remember { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
+    // Worship.jsx:172 - "page" recites ayah by ayah, "surah" plays the whole surah of the current page.
+    var playMode by remember { mutableStateOf(kv.get("rafeeq_quran_play_mode") ?: "page") }
+    var ayahMenu by remember { mutableStateOf(false) }
+    var reciterMenu by remember { mutableStateOf(false) }
     val queue = remember(page, reciter, pageText) { AyahQueue.of(pageText, reciter) }
     var playing by remember { mutableStateOf(startPlaying) }
     var currentIdx by remember { mutableStateOf(0) }
@@ -340,56 +345,85 @@ fun MushafReaderScreen(
             }
         }
 
-        // The recitation strip (Worship.jsx:1031-1062): one chip per ayah on the page, the ayah being
-        // recited, and play/pause. Only for pages whose text we have.
-        if (controls && queue.isNotEmpty()) {
+        // The recitation strip (Worship.jsx:1044-1096): the ayah picker and play mode, previous / reciter /
+        // next, and the one big play button.
+        if (controls) {
+            val inkOn = pal.ink == Color(0xFFE8F0EE)
+            val brand = if (inkOn) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
+            fun playSurahMode() {
+                val base = WorshipData.RECITER_URLS[reciter]
+                val url = if (base != null) "$base/${surahNum.toString().padStart(3, '0')}.mp3" else "${WorshipData.AUDIO_CDN}/$surahNum.mp3"
+                val ok = audio.play(listOf(url), onEnded = { playing = false }, onError = { audioErr = it; playing = false })
+                playing = ok
+                audioErr = if (ok) "" else AyahQueue.PLAY_FAILED
+            }
+            fun togglePlay() {
+                if (playing) { audio.pause(); playing = false; return }
+                if (playMode == "page" && queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1)) else playSurahMode()
+            }
+            @Composable
+            fun Pill(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+                Text(
+                    label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
+                        .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
             Column(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(pal.chrome.copy(alpha = 0.94f))
-                    .border(1.dp, pal.frame).padding(horizontal = 8.dp, vertical = 6.dp)
+                    .border(1.dp, pal.frame).padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("تلاوة آية:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink)
-                    Spacer(Modifier.width(6.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                        items(queue.size) { i ->
-                            val a = queue[i]
-                            val on = playing && i == currentIdx
-                            Text(
-                                "﴿${ltr("${a.n}")}﴾",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = if (on) Color.White else pal.ink,
-                                modifier = Modifier.clip(RoundedCornerShape(50))
-                                    .background(if (on) Color(0xFF0E7C66) else Color.Transparent)
-                                    .border(1.dp, if (on) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(50))
-                                    .clickable { if (on) { audio.pause(); playing = false } else playAt(i) }
-                                    .padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
+                if (queue.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val cur = queue.getOrNull(currentIdx)
+                        Text(
+                            if (playing && cur != null) "يتلو آية ${ltr("${cur.n}")} (${cur.surahName})" else "اختر آية من الصفحة للاستماع المباشر:",
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Box {
+                            Pill("آية ${ltr("${(cur ?: queue[0]).n}")} (${(cur ?: queue[0]).surahName})") { ayahMenu = true }
+                            androidx.compose.material3.DropdownMenu(expanded = ayahMenu, onDismissRequest = { ayahMenu = false }) {
+                                queue.forEachIndexed { i, a ->
+                                    androidx.compose.material3.DropdownMenuItem(
+                                        text = { Text("آية ${ltr("${a.n}")} (${a.surahName})", fontSize = 13.sp) },
+                                        onClick = { ayahMenu = false; playMode = "page"; playAt(i) }
+                                    )
+                                }
+                            }
+                        }
+                        Pill(if (playMode == "page") "تلاوة الصفحة" else "تلاوة السورة") {
+                            playMode = if (playMode == "page") "surah" else "page"
+                            kv.set("rafeeq_quran_play_mode", playMode)
                         }
                     }
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        if (playing) "إيقاف" else "تشغيل",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E7C66))
-                            .clickable { if (playing) { audio.pause(); playing = false } else playAt(currentIdx) }
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Pill("السابقة", Modifier.alpha(if (page <= 1) 0.4f else 1f)) { turn(-1) }
+                    Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                        Pill(WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "", Modifier.widthIn(max = 130.dp)) { reciterMenu = true }
+                        androidx.compose.material3.DropdownMenu(expanded = reciterMenu, onDismissRequest = { reciterMenu = false }) {
+                            WorshipData.RECITERS.forEach { r ->
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(r.name, fontSize = 13.sp) },
+                                    onClick = { reciterMenu = false; reciter = r.id; kv.set("rafeeq_reciter", r.id) }
+                                )
+                            }
+                        }
+                    }
+                    Pill("التالية", Modifier.alpha(if (page >= MushafIndex.TOTAL_PAGES) 0.4f else 1f)) { turn(1) }
+                }
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E7C66))
+                        .clickable { togglePlay() }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(if (playing) "إيقاف التلاوة" else "استماع للتلاوة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
                 if (audioErr.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(audioErr, fontSize = 11.sp, color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xFFFCD34D) else Color(0xFFB45309))
-                } else if (playing) {
-                    Spacer(Modifier.height(4.dp))
-                    val a = queue.getOrNull(currentIdx)
-                    Text(
-                        "يتلو آية ${ltr("${a?.n ?: 0}")} (${a?.surahName ?: surahName})",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
-                    )
+                    Text(audioErr, fontSize = 11.sp, color = if (inkOn) Color(0xFFFCD34D) else Color(0xFFB45309))
                 }
             }
         }
@@ -625,7 +659,7 @@ private fun AyahSheet(
     }
 }
 
-/** What the reader says when the page is not on the device (Worship.jsx:1013-1021), in native wording. */
+/** What the reader says when the page is not on the device (Worship.jsx:1013-1021). */
 @Composable
 private fun NotDownloaded(pal: ReaderPalette, onRetry: () -> Unit) {
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -634,10 +668,10 @@ private fun NotDownloaded(pal: ReaderPalette, onRetry: () -> Unit) {
                 .background(pal.pageBg).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("الصفحة دي مش متحمّلة", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.ink, textAlign = TextAlign.Center)
+            Text("تعذر تحميل الصفحة بدون إنترنت", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.ink, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
             Text(
-                "نزّل الصفحات من قائمة المصحف مرة واحدة، وبعدها تقرأ من غير نت.",
+                "تأكد من الاتصال بالإنترنت أو نزّل الصفحات من قائمة المصحف.",
                 fontSize = 12.sp,
                 color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xB3FFFFFF) else Color(0xFF64748B),
                 textAlign = TextAlign.Center
