@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
@@ -149,8 +151,8 @@ fun FamilyScreen(
 
         // Member switcher (Family.jsx:360-372).
         RfCard(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("بيتك وأسرتك", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+            // The page heading above already says «بيتك وأسرتك», so the card does not say it again.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 RfButton("إضافة فرد", { addOpen = !addOpen })
             }
             Row(Modifier.fillMaxWidth()) {
@@ -238,8 +240,12 @@ fun FamilyScreen(
             }
         }
 
-        // Section switch (Family.jsx:403).
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Section switch (Family.jsx:403). One row that scrolls sideways: wrapping put «إسعافات وطوارئ»
+        // alone on a second line, right-aligned, which read as a different kind of control.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             tabsFor(ui.active).forEach { tab ->
                 RfChip(tab.label, tab == ui.tab) { commit(ui.selectTab(tab)) }
             }
@@ -558,7 +564,7 @@ private fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, S
 }
 
 /** "{done} / {total}" in an LTR isolate, so RTL does not flip it into "{total} / {done}". */
-internal fun vaccineCountLabel(done: Int, total: Int): String = "\u2066$done / $total\u2069"
+internal fun vaccineCountLabel(done: Int, total: Int): String = "$total جرعة إجبارية · $done مسجّلة"
 
 @Composable
 private fun VaccinesTab(
@@ -583,17 +589,20 @@ private fun VaccinesTab(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (next != null) {
+            // White on the brass measures 1.77:1. Dark ink on the same brass is 9.6:1, so the card keeps
+            // its colour and changes its text.
+            val onBrass = Color(0xFF091D20)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.brass).padding(14.dp)) {
                 Row(Modifier.fillMaxWidth()) {
-                    Text("موعد التطعيم الجاي · ${ui.active.name}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-                    Text(next.stage.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("موعد التطعيم الجاي · ${ui.active.name}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = onBrass, modifier = Modifier.weight(1f))
+                    Text(next.stage.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = onBrass)
                 }
                 Text(
                     if (next.overdue) "متأخر ${next.days} يوم" else if (next.days == 0) "اليوم!" else "باقي ${next.days} يوم",
-                    fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White
+                    fontSize = 20.sp, fontWeight = FontWeight.Bold, color = onBrass
                 )
                 if (!next.overdue && next.missedStage != null) {
-                    Text("فاتك تطعيم ${next.missedStage.label} من ${next.missed} يوم", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("فاتك تطعيم ${next.missedStage.label} من ${next.missed} يوم", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = onBrass)
                 }
             }
         }
@@ -608,8 +617,9 @@ private fun VaccinesTab(
             ) {
                 // In RTL the bidi algorithm swaps the numbers around the slash, so a child with nothing
                 // ticked rendered as "18 / 0" and read as eighteen doses given. The isolate keeps the order.
+                // "0 / 18" reads backwards in Arabic, so the count is words: how many, and how many done.
                 Text(vaccineCountLabel(done, total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-                MutedText("تطعيمات إجبارية · $ageLabel")
+                MutedText(ageLabel)
             }
             RfButton("علّم الجرعات اللي فاتت", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
             if (confirmPast) {
@@ -757,7 +767,7 @@ private fun FeverTab(
         RfCard(Modifier.fillMaxWidth()) {
             Text("تسجيل درجة الحرارة (${ui.active.name})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
             MutedText("سجل قراءات الحرارة مع جرعات الأدوية في خط زمني موحد لمتابعتها مع الطبيب (للحفظ فقط دون تشخيص).")
-            OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة (°C مثلاً 38.2)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة بالمئوية، مثال 38.2", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (مثال: كمادات فاترة / خمول)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("37.0", "37.5", "38.0", "38.5", "39.0").forEach { quick ->

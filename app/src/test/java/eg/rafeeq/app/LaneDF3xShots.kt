@@ -114,6 +114,10 @@ class LaneDF3xShots {
         }
     }
 
+    // Proof that the tab strip is one scrollable row and never wraps onto a second line.
+    @Test fun tabStrip3x() = shot("b1_tab_strip_3x", false, "self", null, scrollPx = 1000)
+    @Test fun tabStrip3xDark() = shot("b1_tab_strip_3x_dark", true, "self", null, scrollPx = 1000)
+
     // Family — Member block: member list, free-children chooser, add form, edit form, delete confirm with cascade
     @Test fun memberBlock320() = shot("b1_member_block_3x", false, "self", null)
     @Test fun memberBlock320Dark() = shot("b1_member_block_3x_dark", true, "self", null)

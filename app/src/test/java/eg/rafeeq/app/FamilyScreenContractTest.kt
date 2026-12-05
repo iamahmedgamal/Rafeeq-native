@@ -40,11 +40,16 @@ class FamilyScreenContractTest {
         assertEquals("self", FamilyUi.fromStored(members, "nobody", null).active.id)
     }
 
-    /** The count is done/total, and it stays in that order on an RTL screen. */
+    /**
+     * The count is words, not "0 / 18": a slash between two numbers in Arabic reads in whichever order the
+     * bidi algorithm picks, and "18 / 0" reads as eighteen doses given. Words cannot be reversed.
+     */
     @Test
-    fun theVaccineCountKeepsItsOrderInRtl() {
+    fun theVaccineCountReadsInWords() {
         val label = vaccineCountLabel(0, 18)
-        assertTrue("the count needs an LTR isolate or RTL flips it", label.startsWith("\u2066"))
-        assertTrue("the count must read done first", label.indexOf("0") < label.indexOf("18"))
+        assertTrue("no digits-and-slash pair: $label", !label.contains("/"))
+        assertTrue("the total comes first: $label", label.indexOf("18") < label.indexOf("0"))
+        assertTrue("it says how many are compulsory: $label", label.contains("18 جرعة إجبارية"))
+        assertTrue("it says how many are recorded: $label", label.contains("0 مسجّلة"))
     }
 }
