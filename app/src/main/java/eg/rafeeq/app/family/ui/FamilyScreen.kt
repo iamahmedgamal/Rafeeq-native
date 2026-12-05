@@ -489,15 +489,20 @@ private fun VaccinesTab(
             }
         }
         RfCard(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // Legacy Family.jsx:425 prints "{done} / {total}". In RTL the bidi algorithm swaps the two
-                // numbers around the slash, so a two-month-old with nothing ticked rendered as "18 / 0" and read
-                // as eighteen doses given. The LTR isolate keeps the legacy text and the order it means.
+            // Legacy Family.jsx:425 prints "{done} / {total}" and the age on one line. At 320dp that line
+            // squeezed the age into a column of two letters, so the count and the age wrap instead and the
+            // button gets its own row.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                // In RTL the bidi algorithm swaps the numbers around the slash, so a child with nothing
+                // ticked rendered as "18 / 0" and read as eighteen doses given. The isolate keeps the order.
                 Text(vaccineCountLabel(done, total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-                Spacer(Modifier.width(6.dp))
-                MutedText("تطعيمات إجبارية · $ageLabel", Modifier.weight(1f))
-                RfButton("تحديد السابقة لعمره", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
+                MutedText("تطعيمات إجبارية · $ageLabel")
             }
+            RfButton("تحديد السابقة لعمره", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
             if (confirmPast) {
                 MutedText("هتتعلّم الجرعات دي على إنها اتاخدت فعلًا. علّم عليها لو متأكد إنها اتاخدت بالفعل، مش لمجرد إن السن عدّى. فيتامين أ والإضافي مش داخلين.")
                 if (past.isEmpty()) MutedText("مفيش جرعات إجبارية محتاجة تعليم.")
