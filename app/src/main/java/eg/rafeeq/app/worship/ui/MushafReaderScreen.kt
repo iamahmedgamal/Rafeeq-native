@@ -1,0 +1,209 @@
+package eg.rafeeq.app.worship.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.lanes.KvWorship
+import eg.rafeeq.app.ui.ltr
+import eg.rafeeq.app.worship.MushafIndex
+import eg.rafeeq.app.worship.WirdResumeReader
+import eg.rafeeq.app.worship.WorshipData
+
+/**
+ * The page raster the reader draws. The live implementation decodes the downloaded page files;
+ * until it exists nothing is on disk and the reader shows the not-downloaded state.
+ */
+interface MushafPageSource {
+    fun page(page: Int): ImageBitmap?
+}
+
+object EmptyMushafPages : MushafPageSource {
+    override fun page(page: Int): ImageBitmap? = null
+}
+
+/** The three reading modes, in the order the mode button cycles them (Worship.jsx:826). */
+enum class ReaderMode(val key: String, val label: String) {
+    DAY("day", "نهاري"), SEPIA("sepia", "ورقي"), NIGHT("night", "ليلي");
+
+    fun next(): ReaderMode = entries[(ordinal + 1) % entries.size]
+
+    companion object {
+        fun of(key: String?): ReaderMode = entries.firstOrNull { it.key == key } ?: DAY
+    }
+}
+
+/** Paper, ink and frame per mode - the exact colours legacy uses (Worship.jsx:892, :966). */
+private data class ReaderPalette(val bg: Color, val ink: Color, val pageBg: Color, val frame: Color, val chrome: Color)
+
+private fun palette(mode: ReaderMode) = when (mode) {
+    ReaderMode.DAY -> ReaderPalette(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFFFFFDF9), Color(0xFFFFE9B8), Color(0xFFFFFFFF))
+    ReaderMode.SEPIA -> ReaderPalette(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFFFBF3E4), Color(0x80B98A45), Color(0xFFF5E9D3))
+    ReaderMode.NIGHT -> ReaderPalette(Color(0xFF091A1D), Color(0xFFE8F0EE), Color(0xFF0D2226), Color(0x1AFFFFFF), Color(0xFF091A1D))
+}
+
+/**
+ * The reader page itself (Worship.jsx:890-1035): the top chrome, the page, swipe to turn, tap to hide
+ * the chrome. Ayah text, per-ayah recitation and the tafsir sheet need the page text and audio seams
+ * and are not built yet - the reader shows the page raster and says so when the page is not on disk.
+ */
+@Composable
+fun MushafReaderScreen(
+    services: AppServices,
+    startPage: Int,
+    pages: MushafPageSource = EmptyMushafPages,
+    onClose: () -> Unit
+) {
+    val kv = remember { KvWorship(services.store) }
+    val now = services.clock()
+    var page by remember { mutableStateOf(startPage.coerceIn(1, MushafIndex.TOTAL_PAGES)) }
+    var mode by remember { mutableStateOf(ReaderMode.of(kv.get(MODE_KEY))) }
+    var controls by remember { mutableStateOf(true) }
+    var bookmarks by remember { mutableStateOf(WirdResumeReader.readBookmarks(kv)) }
+    var retry by remember { mutableStateOf(0) }
+    val pal = palette(mode)
+
+    fun turn(delta: Int) {
+        val next = (page + delta).coerceIn(1, MushafIndex.TOTAL_PAGES)
+        if (next == page) return
+        page = next
+        val surahNum = MushafIndex.surahForPage(next)
+        WirdResumeReader.markWirdRead(kv, next, surahNum, WorshipData.SURAHS.getOrNull(surahNum - 1)?.name, now)
+    }
+
+    val surahNum = MushafIndex.surahForPage(page)
+    val surahName = WorshipData.SURAHS.getOrNull(surahNum - 1)?.name ?: ""
+    val juz = MushafIndex.juzForPage(page)
+    val isBookmarked = bookmarks.contains(page)
+    val image = remember(page, retry) { pages.page(page) }
+
+    Box(Modifier.fillMaxSize().background(pal.bg)) {
+        // The page area: a tap hides or shows the chrome, a horizontal drag turns the page
+        // (Worship.jsx:948-957 - dx > 45 goes forward).
+        Box(
+            Modifier.fillMaxSize().pointerInput(page) {
+                detectTapGestures { controls = !controls }
+            }.pointerInput(page) {
+                var dx = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { dx = 0f },
+                    onDragEnd = { if (dx > 45f) turn(-1) else if (dx < -45f) turn(1) },
+                    onHorizontalDrag = { _, delta -> dx += delta }
+                )
+            }
+        ) {
+            if (image != null) {
+                Box(
+                    Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = if (controls) 56.dp else 8.dp)
+                        .clip(RoundedCornerShape(16.dp)).border(1.dp, pal.frame, RoundedCornerShape(16.dp))
+                        .background(pal.pageBg).padding(6.dp)
+                ) {
+                    Image(
+                        bitmap = image,
+                        contentDescription = "صفحة ${ltr("$page")} من مصحف المدينة",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            } else {
+                NotDownloaded(pal) { retry += 1 }
+            }
+        }
+
+        if (controls) {
+            Row(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().background(pal.chrome.copy(alpha = 0.94f))
+                    .border(1.dp, pal.frame).padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "رجوع",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (mode == ReaderMode.NIGHT) Color.White else Color(0xFF334155),
+                    modifier = Modifier.clickable { onClose() }.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+                Text(
+                    "$surahName · ص ${ltr("$page")} · ج ${ltr("$juz")}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF123B33),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
+                )
+                Text(
+                    mode.label,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = pal.ink,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
+                        .clickable {
+                            val next = mode.next()
+                            mode = next
+                            kv.set(MODE_KEY, next.key)
+                        }.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    if (isBookmarked) "★" else "☆",
+                    fontSize = 15.sp,
+                    color = if (isBookmarked) Color(0xFF8A6A22) else pal.ink,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
+                        .clickable { bookmarks = WirdResumeReader.toggleBookmark(kv, page) }
+                        .padding(horizontal = 7.dp, vertical = 1.dp)
+                )
+            }
+        }
+    }
+}
+
+private const val MODE_KEY = "rafeeq_mushaf_mode"
+
+/** What the reader says when the page is not on the device (Worship.jsx:1013-1021), in native wording. */
+@Composable
+private fun NotDownloaded(pal: ReaderPalette, onRetry: () -> Unit) {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.clip(RoundedCornerShape(16.dp)).border(1.dp, pal.frame, RoundedCornerShape(16.dp))
+                .background(pal.pageBg).padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("الصفحة دي مش متحمّلة", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.ink, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "نزّل الصفحات من قائمة المصحف مرة واحدة، وبعدها تقرأ من غير نت.",
+                fontSize = 12.sp,
+                color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xB3FFFFFF) else Color(0xFF64748B),
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "إعادة المحاولة",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF0E7C66))
+                    .clickable { onRetry() }.padding(horizontal = 14.dp, vertical = 7.dp)
+            )
+        }
+    }
+}

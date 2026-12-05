@@ -71,6 +71,19 @@ object WirdResumeReader {
         return raw.map { clampPage(it) }.filter { it != 0 }.sorted()
     }
 
+    /** Worship.jsx:402 - a bookmark is a set: tapping a page adds it, tapping again removes it, always sorted. */
+    fun toggleBookmark(store: WorshipStore?, page: Int): List<Int> {
+        val clamped = clampPage(page)
+        if (clamped == 0) return readBookmarks(store)
+        val current = readBookmarks(store)
+        val next = if (current.contains(clamped)) current - clamped else (current + clamped).sorted()
+        try {
+            store?.set(BOOKMARK_KEY, Json.write(next))
+        } catch (e: Exception) {
+        }
+        return next
+    }
+
     fun readAudioResume(store: WorshipStore?, now: Instant): AudioResume? {
         val raw = Json.asObject(readJson(store, AUDIO_KEY)) ?: return null
         val page = clampPage(raw["page"])

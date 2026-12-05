@@ -62,7 +62,10 @@ private val TABS = listOf(
 @Composable
 fun WorshipScreen(services: AppServices, nav: Nav) {
     var tab by remember { mutableStateOf("prayers") }
+    // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
+    var readerPage by remember { mutableStateOf<Int?>(null) }
     val p = LocalRafeeq.current
+    Box(Modifier.fillMaxSize()) {
     ScreenScaffold("العبادات", nav) {
         // At 320dp four chips do not fit on one line; legacy wraps them rather than scrolling a half-cut label.
         FlowRow(
@@ -79,10 +82,14 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             "prayers" -> PrayersScreen(services)
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> MushafScreen(services)
+            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it })
             "listen" -> ListenScreen(services)
             else -> Text("", color = onInk())
         }
+    }
+    // Full screen over the tab: the reader owns the whole page while it is open.
+    val rp = readerPage
+    if (rp != null) MushafReaderScreen(services, rp, onClose = { readerPage = null })
     }
 }
 
