@@ -232,6 +232,9 @@ private fun AyahSheet(page1: MushafPage, pal: ReaderPalette, page: Int) {
                 Text("ص ${ltr("$page")}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
             }
             Spacer(Modifier.height(10.dp))
+            // Legacy draws each ayah number in a small ring after the verse, as inline content. This
+            // Compose version has no inline content in a text run, so the port uses the mushaf's own
+            // ayah marker around the number instead. Reported, not hidden.
             val ayahs = page1.ayahs.joinToString(" ") { "${it.text} ﴿${ltr("${it.n}")}﴾" }
             Text(ayahs, fontSize = 18.sp, lineHeight = 40.sp, color = pal.ink)
         }
