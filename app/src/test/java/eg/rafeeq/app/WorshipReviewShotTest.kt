@@ -116,6 +116,12 @@ class WorshipReviewShotTest {
         }
     }
 
+    @Test fun reviewMushafSettings() = both("review_mushaf_settings_320") {
+        eg.rafeeq.app.ui.kit.ScreenScaffold("العبادات", eg.rafeeq.app.nav.NavState()) {
+            eg.rafeeq.app.worship.ui.MushafScreen(AppServices(store = MemoryStore()), cache = fiveCached, startSettingsOpen = true, startQuery = "ال", startDownload = Triple(212, 604, 3))
+        }
+    }
+
     @Test fun reviewListenErrors() = both("review_listen_errors_320") {
         eg.rafeeq.app.ui.kit.ScreenScaffold("العبادات", eg.rafeeq.app.nav.NavState()) {
             eg.rafeeq.app.worship.ui.ListenScreen(

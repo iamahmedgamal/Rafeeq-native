@@ -2,7 +2,10 @@ package eg.rafeeq.app.worship.ui
 
 import eg.rafeeq.app.ui.ltr
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -41,20 +44,29 @@ object NoMushafCache : MushafCache {
 /** 2. المصحف: resume card, tools, download block, bookmarks, quick jump (Worship.jsx:1121-1215). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cache: MushafCache = NoMushafCache) {
+fun MushafScreen(
+    services: AppServices,
+    onOpenPage: ((Int) -> Unit)? = null,
+    cache: MushafCache = NoMushafCache,
+    /** Render-test seams: the settings open, a surah typed in the search, a download part-way (done, total, failed). */
+    startSettingsOpen: Boolean = false,
+    startQuery: String = "",
+    startDownload: Triple<Int, Int, Int>? = null
+) {
     val kv = remember { KvWorship(services.store) }
     val p = LocalRafeeq.current
     val now = services.clock()
     var resume by remember { mutableStateOf(WirdResumeReader.readWirdResume(kv, now)) }
     var bookmarks by remember { mutableStateOf(WirdResumeReader.readBookmarks(kv)) }
-    var settingsOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(startSettingsOpen) }
     var reciter by remember { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
     var jump by remember { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf(startQuery) }
     var juz by remember { mutableStateOf(1) }
-    var busy by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(0) }
-    var failed by remember { mutableStateOf(0) }
+    var busy by remember { mutableStateOf(startDownload != null) }
+    var done by remember { mutableStateOf(startDownload?.first ?: 0) }
+    var failed by remember { mutableStateOf(startDownload?.third ?: 0) }
+    var dlTotal by remember { mutableStateOf(startDownload?.second ?: 0) }
     var cached by remember { mutableStateOf(cache.cachedPages()) }
 
     fun openPage(page: Int) {
@@ -103,79 +115,111 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
             })
             RfButton("كمّل من هنا", onClick = { openPage(page) })
         }
-    }
-
-    Spacer(Modifier.height(8.dp))
-    // 2.3 source line
-    MutedText("المصدر: مصحف المدينة المنورة برسم عثماني وتلاوة آية بآية من الصفحة الحالية + التفسير الميسر والجلالين.")
-
-    // 2.4 tools row
-    Spacer(Modifier.height(8.dp))
-    RfCard {
-        MutedText("القارئ")
-        // Chips wrap instead of scrolling: a horizontal row cuts the long reciter names through the middle.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            WorshipData.RECITERS.forEach { rec ->
-                RfChip(rec.name, selected = reciter == rec.id, onClick = {
-                    reciter = rec.id
-                    kv.set("rafeeq_reciter", rec.id)
+        // Worship.jsx:1139 - the source line sits inside the resume card.
+        Spacer(Modifier.height(8.dp))
+        MutedText("المصدر: مصحف المدينة المنورة برسم عثماني وتلاوة آية بآية من الصفحة الحالية + التفسير الميسر والجلالين.")
+        // Worship.jsx:1140-1147 - reciter select, page field and «فتح», only with the settings open.
+        if (settingsOpen) {
+            Spacer(Modifier.height(8.dp))
+            Select(
+                value = WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "",
+                items = WorshipData.RECITERS.map { it.name },
+                modifier = Modifier.fillMaxWidth()
+            ) { i ->
+                reciter = WorshipData.RECITERS[i].id
+                kv.set("rafeeq_reciter", reciter)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = jump,
+                    onValueChange = { jump = it.filter { ch -> ch.isDigit() }.take(3) },
+                    modifier = Modifier.width(110.dp),
+                    singleLine = true,
+                    placeholder = { Text("صفحة 1-604", fontSize = 12.sp) }
+                )
+                RfButton("فتح", onClick = {
+                    val n = jump.toIntOrNull()
+                    if (n != null && n in 1..Khatma.TOTAL_PAGES) { jump = ""; openPage(n) }
                 })
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = jump,
-                onValueChange = { jump = it.filter { ch -> ch.isDigit() }.take(3) },
-                modifier = Modifier.width(90.dp),
-                singleLine = true,
-                placeholder = { Text("صفحة", fontSize = 13.sp) }
-            )
-            Spacer(Modifier.width(8.dp))
-            RfButton("فتح", onClick = {
-                val page = jump.toIntOrNull()
-                if (page != null && page in 1..Khatma.TOTAL_PAGES) openPage(page)
-            })
-        }
     }
 
-    // 2.5 download block
+    // 2.5 download block (Worship.jsx:1151-1182)
     if (settingsOpen) {
         Spacer(Modifier.height(8.dp))
         RfCard {
-            MutedText("الجزء")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 10) {
-                (1..30).forEach { j -> RfChip("$j", selected = juz == j, onClick = { juz = j }) }
-            }
+            Text("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
+            Spacer(Modifier.height(4.dp))
+            Text("${ltr("$cached")} / ${ltr("604")} صفحة محفوظة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
             Spacer(Modifier.height(8.dp))
-            if (busy) {
-                RfButton("إيقاف", onClick = { busy = false })
-            } else {
-                RfButton("تحميل الجزء", onClick = { busy = true })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Select(
+                    value = "الجزء $juz",
+                    items = (1..30).map { "الجزء $it" },
+                    modifier = Modifier.width(130.dp)
+                ) { i -> juz = i + 1 }
+                RfButton("تحميل الجزء", enabled = !busy, onClick = {
+                    val start = MushafTables.JUZ_START_PAGES[juz - 1]
+                    val end = if (juz < 30) MushafTables.JUZ_START_PAGES[juz] - 1 else Khatma.TOTAL_PAGES
+                    dlTotal = end - start + 1
+                    busy = true
+                })
+                RfButton("تحميل المصحف كاملاً", enabled = !busy, onClick = { dlTotal = Khatma.TOTAL_PAGES; busy = true })
+                if (busy) RfButtonSecondary("إيقاف", onClick = { busy = false })
+                if (cached > 0 && !busy) {
+                    androidx.compose.material3.IconButton(onClick = { cache.clear(); cached = 0 }) {
+                        androidx.compose.material3.Icon(
+                            androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_trash_2),
+                            contentDescription = "مسح الكاش", modifier = Modifier.size(18.dp), tint = onInk()
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.height(6.dp))
-            RfButton("تحميل المصحف كاملاً", onClick = { busy = true })
-            if (done > 0 || failed > 0) {
-                Spacer(Modifier.height(6.dp))
-                val total = if (juz in 1..30) 20 else Khatma.TOTAL_PAGES
-                MutedText("تم تحميل $done من $total صفحة" + if (failed > 0) " (تعذر $failed)" else "")
+            if (dlTotal > 0) {
+                Spacer(Modifier.height(10.dp))
+                val frac = (done.toFloat() / dlTotal).coerceIn(0f, 1f)
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { frac }, modifier = Modifier.fillMaxWidth().height(8.dp),
+                    color = p.brand, trackColor = p.line, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+                Spacer(Modifier.height(4.dp))
+                MutedText("تم تحميل ${ltr("$done")} من ${ltr("$dlTotal")} صفحة" + if (failed > 0) " (تعذر ${ltr("$failed")})" else "")
             }
         }
     }
 
-    // 2.6 bookmarks
+    // 2.6 bookmarks (Worship.jsx:1184-1191)
     if (bookmarks.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))
         MutedText("علامات مرجعية:")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(bookmarks) { page -> RfChip("صفحة $page", selected = false, onClick = { openPage(page) }) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            bookmarks.forEach { page -> RfChip("صفحة $page", selected = false, onClick = { openPage(page) }) }
         }
     }
 
-    // 2.7 quick jump
+    // 2.7 quick jump (Worship.jsx:1198-1225): a title, a surah select, a juz select, a search field, and
+    // the matching surahs only once something is typed.
     Spacer(Modifier.height(8.dp))
     RfCard {
-        SectionTitle("روح لسورة")
+        Text("انتقال سريع للسورة أو الجزء أو الصفحة", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
+        Spacer(Modifier.height(8.dp))
+        Select(
+            value = "", placeholder = "اختر السورة للفتح مباشرة...",
+            items = WorshipData.SURAHS.map { s ->
+                val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
+                ltr("${s.number}") + ". ${s.name} (${s.place} · ص ${ltr("$pg")})"
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { i -> openPage(MushafIndex.SURAH_START_PAGES.getOrNull(i) ?: 1) }
+        Spacer(Modifier.height(8.dp))
+        Select(
+            value = "", placeholder = "اختر الجزء (1 – 30)...",
+            items = MushafTables.JUZ_START_PAGES.mapIndexed { i, pg -> "الجزء ${ltr("${i + 1}")} (ص ${ltr("$pg")})" },
+            modifier = Modifier.fillMaxWidth()
+        ) { i -> openPage(MushafTables.JUZ_START_PAGES[i]) }
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -183,20 +227,42 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
             singleLine = true,
             placeholder = { Text("أو ابحث باسم السورة...", fontSize = 13.sp) }
         )
-        Spacer(Modifier.height(6.dp))
-        val matches = WorshipData.SURAHS.filter { query.isBlank() || it.name.contains(query) }
-        if (matches.isEmpty()) {
-            EmptyState("مفيش سورة بالاسم ده")
-        } else {
-            for (s in matches) {
-                val page = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
-                Row(
-                    Modifier.fillMaxWidth().clickable { openPage(page) }.padding(vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(ltr("${s.number}") + ". ${s.name} (${s.ayahs} · ص $page)", fontSize = 13.sp, color = onInk())
-                    Text("فتح", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onAccent())
+        if (query.trim().isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            val matches = WorshipData.SURAHS.filter { it.name.contains(query.trim()) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 2) {
+                matches.forEach { s ->
+                    val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).border(1.dp, p.line, RoundedCornerShape(16.dp))
+                            .clickable { openPage(pg) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(ltr("${s.number}") + ". ${s.name}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
+                        Text("ص ${ltr("$pg")}", fontSize = 12.sp, color = onInk().copy(alpha = 0.6f))
+                    }
                 }
+            }
+        }
+    }
+}
+
+/** A native stand-in for the legacy <select>: the same outlined field the listen tab uses. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun Select(value: String, items: List<String>, modifier: Modifier = Modifier, placeholder: String = "", onPick: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    androidx.compose.material3.ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }, modifier = modifier) {
+        OutlinedTextField(
+            value = value, onValueChange = {}, readOnly = true,
+            placeholder = if (placeholder.isNotEmpty()) ({ Text(placeholder, fontSize = 12.sp) }) else null,
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+            trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
+            modifier = Modifier.fillMaxWidth().menuAnchor()
+        )
+        ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            items.forEachIndexed { i, label ->
+                androidx.compose.material3.DropdownMenuItem(text = { Text(label, fontSize = 13.sp) }, onClick = { open = false; onPick(i) })
             }
         }
     }
