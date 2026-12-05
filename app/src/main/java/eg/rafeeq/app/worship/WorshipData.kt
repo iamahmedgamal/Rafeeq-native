@@ -246,8 +246,12 @@ object WorshipData {
 
     /** EveryAyah CDN urls for one ayah, primary then mirror (buildEveryAyahUrls in the legacy data file). */
     fun buildEveryAyahUrls(reciterId: String, surah: Int, ayah: Int): List<String> {
-        val folder = EVERYAYAH_FOLDERS[reciterId] ?: return emptyList()
-        val code = surah.toString().padStart(3, '0') + ayah.toString().padStart(3, '0')
+        // data/worship.js:51-59: an unknown reciter falls back to الحصري, the surah is clamped to 1..114,
+        // the ayah to at least 1, and the file is <sss><aaa>.mp3 - the extension is part of the name.
+        val folder = EVERYAYAH_FOLDERS[reciterId] ?: EVERYAYAH_FOLDERS.getValue("ar.husary")
+        val s = surah.coerceIn(1, 114).toString().padStart(3, '0')
+        val a = ayah.coerceAtLeast(1).toString().padStart(3, '0')
+        val code = "$s$a.mp3"
         return listOf(
             "https://everyayah.com/data/$folder/$code",
             "https://mirrors.quranicaudio.com/everyayah/$folder/$code"
