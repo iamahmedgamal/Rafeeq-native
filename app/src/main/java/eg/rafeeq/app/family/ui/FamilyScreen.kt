@@ -591,7 +591,9 @@ private fun VaccinesTab(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (next != null) {
             // White on the brass measures 1.77:1. Dark ink on the same brass is 9.6:1, so the card keeps
-            // its colour and changes its text.
+            // its colour and changes its text. This stays a literal on purpose: brass is one colour in every
+            // theme, and a palette token for a single pairing invites someone to change brass later and break
+            // the 9.6:1 silently. If brass changes, this number has to be measured again.
             val onBrass = Color(0xFF091D20)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.brass).padding(14.dp)) {
                 Row(Modifier.fillMaxWidth()) {
@@ -632,8 +634,13 @@ private fun VaccinesTab(
                 }
             }
         }
-        // Family.jsx:433: the three filters.
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Family.jsx:433: the three filters. Legacy wraps them, which leaves «التطعيمات الإضافية» alone on
+        // a second line reading as broken, so this is one scrollable row like the tab strip.
+        Row(
+            // edge-gate: allow the filter row scrolls sideways, the cut chip at the edge is the cue, same as the tab strip.
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             listOf(
                 FamilyVaccines.FILTER_ALL to "الكل",
                 FamilyVaccines.FILTER_MANDATORY to "تطعيمات الصحة",
