@@ -52,6 +52,6 @@ class BidiNotifShotTest {
         }
     }
 
-    @Test fun quietHours320() = shot("bidi_quiet_320", false, 1780)
-    @Test fun quietHours320Dark() = shot("bidi_quiet_320_dark", true, 1780)
+    @Test fun quietHours320() = shot("bidi_quiet_320", false, 1150)
+    @Test fun quietHours320Dark() = shot("bidi_quiet_320_dark", true, 1150)
 }

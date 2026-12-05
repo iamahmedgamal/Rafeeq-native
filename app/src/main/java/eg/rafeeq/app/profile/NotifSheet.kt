@@ -200,12 +200,30 @@ fun NotifSheetBody(
             label("النصائح والتذكيرات الاختيارية (بصوت / صامت / إيقاف)", Modifier.padding(bottom = 8.dp))
             card {
                 SMART_CAT_ROWS.forEachIndexed { i, (key, lbl, sub) ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text(lbl, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
-                            Text(sub, fontSize = 12.sp, color = mutedText)
+                    // At 320dp the three tone buttons left the label a column of single letters, so the label
+                    // takes its own row there and the buttons sit under it. At 411dp the legacy single row stays.
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
+                        val narrow = maxWidth < 360.dp
+                        val labelBlock: @Composable (Modifier) -> Unit = { m ->
+                            Column(m) {
+                                Text(lbl, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                                Text(sub, fontSize = 12.sp, color = mutedText)
+                            }
                         }
-                        miniSeg(prefs.smart[key] ?: "off", { m -> actions.haptic(); onChange(prefs.withSmart(key, m)) }, SMART_MODE_OPTIONS)
+                        val seg: @Composable () -> Unit = {
+                            miniSeg(prefs.smart[key] ?: "off", { m -> actions.haptic(); onChange(prefs.withSmart(key, m)) }, SMART_MODE_OPTIONS)
+                        }
+                        if (narrow) {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                labelBlock(Modifier.fillMaxWidth())
+                                seg()
+                            }
+                        } else {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                labelBlock(Modifier.weight(1f).padding(end = 8.dp))
+                                seg()
+                            }
+                        }
                     }
                     if (i != SMART_CAT_ROWS.lastIndex) HorizontalDivider(color = pfLine())
                 }
