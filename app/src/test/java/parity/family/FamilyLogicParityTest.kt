@@ -30,9 +30,20 @@ import java.time.ZoneId
  */
 class FamilyLogicParityTest {
 
+    /**
+     * Fixture lookup that works under both runners: Gradle starts the test JVM in the module directory, and lane A's
+     * own kotlinc gate starts it at the repo root. A single hardcoded relative path only works in one of them.
+     */
+    private fun fixture(rel: String): String {
+        val candidates = listOf("app/src/test/resources/" + rel, "src/test/resources/" + rel)
+        val path = candidates.map { Paths.get(it) }.firstOrNull { Files.exists(it) }
+            ?: error("fixture " + rel + " not found under " + Paths.get("").toAbsolutePath())
+        return String(Files.readAllBytes(path), Charsets.UTF_8)
+    }
+
     private val zone: ZoneId = ZoneId.of("Africa/Cairo")
     private val cases: JSONObject = JSONObject(
-        String(Files.readAllBytes(Paths.get("app/src/test/resources/family/cases.json")), Charsets.UTF_8)
+        fixture("family/cases.json")
     )
     private val now: Instant = Instant.parse(cases.getString("now"))
 
@@ -205,7 +216,7 @@ class FamilyLogicParityTest {
 
     @Test
     fun vaccineStagesMatchLegacyData() {
-        val fixture = JSONArray(String(Files.readAllBytes(Paths.get("app/src/test/resources/family/vaccines.json")), Charsets.UTF_8))
+        val fixture = JSONArray(fixture("family/vaccines.json"))
         assertEquals("stage count", fixture.length(), FamilyVaccines.STAGES.size)
         for (i in 0 until fixture.length()) {
             val row = fixture.getJSONObject(i)
