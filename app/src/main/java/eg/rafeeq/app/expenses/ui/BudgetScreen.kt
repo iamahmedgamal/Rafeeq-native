@@ -95,7 +95,9 @@ fun BudgetPanel(
         smartText = ""
         voiceMsg = "تم تسجيل ${ExpensesLog.fmtMoney(parsed.amount)} ج.م في (${parsed.categoryLabel}) ✓"
     }
-    val limit = limitText.toDoubleOrNull()
+    // BudgetTotals.parseAmount, not toDoubleOrNull: the field accepts Arabic-Indic digits (Char.isDigit is true
+    // for ٠-٩), which toDoubleOrNull reads as null, so a typed ١٢٣ used to wipe the limit instead of setting it.
+    val limit = BudgetTotals.parseAmount(limitText).let { if (it.isNaN()) null else it }
 
     val trips = Json.asArray(
         runCatching { Json.parse(kv.get(TRIPS_KEY) ?: kv.get(TRIPS_FALLBACK_KEY) ?: "[]") }.getOrNull()

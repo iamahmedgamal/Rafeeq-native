@@ -107,9 +107,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
     val lastDay = period?.let { periodEndMinusOne(it.end) } ?: ""
     val maxCat = sum.cats.firstOrNull()?.total ?: 1.0
 
-    fun persist(next: List<ExpensesLog.Expense>) {
+    fun persist(next: List<ExpensesLog.Expense>): Boolean {
         rows = next
-        if (!ExpensesLog.saveExpenses(next, kv)) error = "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية."
+        if (ExpensesLog.saveExpenses(next, kv)) return true
+        error = "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية."
+        return false
     }
 
     fun cancelEdit() {
@@ -142,7 +144,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 return
             }
             error = ""
-            persist(r.rows ?: rows)
+            // Only claim it saved once the write actually succeeded: the button must never show the saved
+            // label while the red save error is on screen underneath it.
+            if (!persist(r.rows ?: rows)) return
             cancelEdit()
             saved = "edit"
             return
@@ -153,7 +157,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             return
         }
         error = ""
-        persist(listOf(r.entry!!) + rows)
+        if (!persist(listOf(r.entry!!) + rows)) return
         amount = ""; note = ""
         saved = "add"
     }
@@ -212,7 +216,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 onValueChange = { raw ->
                     val masked = WorshipDateFormat.maskDmy(raw)
                     dateText = masked
-                    WorshipDateFormat.dmyToIso(masked).takeIf { it.isNotBlank() }?.let { dateIso = it }
+                    // Written unconditionally, blank included: a cleared or impossible date must clear the value
+                    // the form would submit, not leave the last valid date standing under a new amount.
+                    dateIso = WorshipDateFormat.dmyToIso(masked)
                     error = ""
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -271,7 +277,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             )
             if (error.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
-                Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFDC2626))
+                Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger(dark))
             }
             Spacer(Modifier.height(8.dp))
             val label = when {
