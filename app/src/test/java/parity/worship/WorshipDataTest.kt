@@ -52,6 +52,10 @@ class WorshipDataTest {
         val expected = spec.getJSONArray("urls")
         assertEquals(expected.length(), urls.size)
         for (i in urls.indices) assertEquals(expected.getString(i), urls[i])
-        assertTrue(WorshipData.buildEveryAyahUrls("nope", 1, 1).isEmpty())
+        // Regenerated from the legacy function itself: an unknown reciter falls back to الحصري rather than
+        // returning nothing, and the file name carries its .mp3. The old pin had neither.
+        val unknown = spec.getJSONArray("unknownReciterUrls")
+        val got = WorshipData.buildEveryAyahUrls("nope", 1, 1)
+        for (i in got.indices) assertEquals(unknown.getString(i), got[i])
     }
 }

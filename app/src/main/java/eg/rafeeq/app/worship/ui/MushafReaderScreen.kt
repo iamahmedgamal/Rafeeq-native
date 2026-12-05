@@ -147,6 +147,10 @@ fun MushafReaderScreen(
     fun playAt(idx: Int) {
         val a = queue.getOrNull(idx) ?: return
         currentIdx = idx
+        // What the Home card resumes from (Worship.jsx:361-370): the page, the ayah and the reciter.
+        WirdResumeReader.saveAudioResume(
+            kv, eg.rafeeq.app.worship.AudioResume(page, a.n, a.surah, a.surahName, "page", reciter), now
+        )
         val ok = audio.play(
             a.urls,
             onEnded = {
