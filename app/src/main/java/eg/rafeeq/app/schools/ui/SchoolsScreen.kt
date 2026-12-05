@@ -153,10 +153,18 @@ fun SchoolsScaffold(
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun SectionSwitch(ui: SchoolsUi, section: Section, onSection: (Section) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         MutedText(SchoolsCopy.WIZARD_SECTIONS)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Wrapped, not scrolled. Scrolled at 320dp the strip cut the directory tab to a half word with nothing
+        // saying there was more to the left. Three tabs on two lines is the honest trade: every tab whole and every
+        // tab reachable without discovering a scroll.
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             RfChip(SchoolsCopy.WIZARD_STEPS, section == Section.WIZARD, { onSection(Section.WIZARD) })
             RfChip(SchoolsCopy.WIZARD_PORTALS, section == Section.PORTALS, { onSection(Section.PORTALS) })
             RfChip(SchoolsCopy.heading(ui.headingCount), section == Section.DIR, { onSection(Section.DIR) })
@@ -207,13 +215,15 @@ private fun DirectoryBlock(
             modifier = Modifier.fillMaxWidth()
         )
 
-        ChipRow(SchoolsCopy.RESET, ui.filters.region, listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS) {
+        // distinct(): SchoolsLogic.REGIONS already carries its own الكل, and ChipRow adds the all chip itself, so the
+        // row was showing two الكل side by side with nothing to tell them apart.
+        ChipRow(SchoolsCopy.RESET, ui.filters.region, (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()) {
             onFilters(ui.filters.copy(region = it))
         }
-        ChipRow(SchoolsCopy.STAGE_ALL, ui.filters.stage, listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES) {
+        ChipRow(SchoolsCopy.STAGE_ALL, ui.filters.stage, (listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES).distinct()) {
             onFilters(ui.filters.copy(stage = it))
         }
-        ChipRow(SchoolsCopy.TYPE_ALL, ui.filters.type, listOf(SchoolsLogic.ALL) + SchoolsCopy.TYPES) {
+        ChipRow(SchoolsCopy.TYPE_ALL, ui.filters.type, (listOf(SchoolsLogic.ALL) + SchoolsCopy.TYPES).distinct()) {
             onFilters(ui.filters.copy(type = it))
         }
 
