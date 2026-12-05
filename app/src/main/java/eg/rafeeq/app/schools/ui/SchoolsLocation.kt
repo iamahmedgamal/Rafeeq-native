@@ -45,3 +45,9 @@ fun nearestSchool(rows: List<School>, at: Coords): Pair<School, Double>? {
     val found = best ?: return null
     return found to Math.round(min * 10.0) / 10.0
 }
+
+/** The app's one location seam, adapted to what the nearest block asks for. No fix is ever invented. */
+class ProviderSchoolsLocation(private val provider: eg.rafeeq.app.core.LocationProvider) : SchoolsLocation {
+    override suspend fun coords(): Coords? =
+        provider.current()?.let { Coords(it.lat, it.lng) }
+}

@@ -63,3 +63,51 @@ class FakeSchoolsSource(
         return if (row == null) Result.failure(IllegalStateException("unknown school")) else Result.success(row)
     }
 }
+
+/**
+ * The directory the app ships with: the same bundled data the legacy reads (src/data/schools.js plus its
+ * egyptschools.info chunk, 954 rows at 2.10.53). The legacy never fetches the directory over the network - its own
+ * comment says the bundled rows are the source of truth so the free tier is not touched - so this source is always
+ * "online" in the sense the screen asks about, and it answers from the asset on disk.
+ */
+class BundledSchoolsSource(private val readAsset: () -> String?) : SchoolsSource {
+
+    private var cached: List<SchoolsLogic.School>? = null
+
+    override fun online(): Boolean = true
+
+    override suspend fun loadDirectory(): Result<List<SchoolsLogic.School>> = runCatching { rows() }
+
+    override suspend fun loadSchool(id: String): Result<SchoolsLogic.School> = runCatching {
+        rows().firstOrNull { it.id == id } ?: error("unknown school $id")
+    }
+
+    private fun rows(): List<SchoolsLogic.School> {
+        cached?.let { return it }
+        val text = readAsset() ?: error("schools asset is missing")
+        val root = SchoolsJson.asObject(SchoolsJson.parse(text)) ?: error("schools asset is not an object")
+        val list = SchoolsJson.asArray(root["rows"]) ?: emptyList()
+        val parsed = list.mapNotNull { item ->
+            val o = SchoolsJson.asObject(item) ?: return@mapNotNull null
+            val id = o["id"] as? String ?: return@mapNotNull null
+            val name = o["name"] as? String ?: return@mapNotNull null
+            if (name.isBlank()) return@mapNotNull null
+            SchoolsLogic.School(
+                id = id,
+                name = name,
+                type = o["type"] as? String ?: "",
+                area = o["area"] as? String ?: "",
+                address = o["address"] as? String ?: "",
+                fees = o["fees"] as? String ?: "",
+                phone = o["phone"] as? String ?: "",
+                gov = o["gov"] as? String ?: "",
+                stages = (SchoolsJson.asArray(o["stages"]) ?: emptyList()).mapNotNull { it as? String },
+                lat = (o["lat"] as? Number)?.toDouble(),
+                lng = (o["lng"] as? Number)?.toDouble()
+            )
+        }
+        if (parsed.isEmpty()) error("schools asset carried no rows")
+        cached = parsed
+        return parsed
+    }
+}
