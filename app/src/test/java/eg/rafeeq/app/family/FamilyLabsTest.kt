@@ -57,4 +57,22 @@ class FamilyLabsTest {
         // And the center it recorded is now a suggestion for the next entry.
         assertEquals(listOf("معمل النيل"), next.knownLabs)
     }
+
+    @Test fun thePhotoBudgetIsSpentAcrossTheWholeList() {
+        // A measured 520px report photo is about 55 thousand characters as a data URL.
+        val photo = "data:image/jpeg;base64," + "A".repeat(55_000)
+        val one = LabEntry("l1", "c1", name = "Hb", value = "9", photo = photo)
+        assertEquals(photo.length, FamilyRecords.photoChars(listOf(one)))
+        assertTrue(FamilyRecords.canAttachPhoto(listOf(one), photo))
+        // Thirteen fit, and the fourteenth is refused rather than dropped quietly.
+        val thirteen = (1..13).map { LabEntry("l$it", "c1", name = "Hb", value = "9", photo = photo) }
+        assertTrue(FamilyRecords.canAttachPhoto(thirteen, photo))
+        assertFalse(FamilyRecords.canAttachPhoto(thirteen + LabEntry("l14", "c1", name = "Hb", value = "9", photo = photo), photo))
+    }
+
+    @Test fun aRecordWithoutAPhotoCostsNothing() {
+        val plain = LabEntry("l1", "c1", name = "Hb", value = "9")
+        assertEquals(0, FamilyRecords.photoChars(listOf(plain)))
+        assertTrue(FamilyRecords.canAttachPhoto(listOf(plain), "x".repeat(FamilyRecords.PHOTO_BUDGET_CHARS)))
+    }
 }

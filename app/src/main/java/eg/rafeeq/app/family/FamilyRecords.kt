@@ -48,6 +48,20 @@ object FamilyRecords {
     }
 
     /**
+     * The whole labs list is stored as one string, so report photos share a single budget rather than one each.
+     * A 520px report photo at 0.72 comes out at 40 to 47 KiB of JPEG, which is 53 to 62 thousand characters as a
+     * data URL, so this budget holds about thirteen photos and leaves the rest of the document room to grow.
+     */
+    const val PHOTO_BUDGET_CHARS = 800_000
+
+    /** How much of the budget the stored photos already take. */
+    fun photoChars(labs: List<LabEntry>): Int = labs.sumOf { it.photo.length }
+
+    /** True when [candidate] still fits next to what is already stored. */
+    fun canAttachPhoto(labs: List<LabEntry>, candidate: String): Boolean =
+        photoChars(labs) + candidate.length <= PHOTO_BUDGET_CHARS
+
+    /**
      * The legacy screen only says whether the recorded value sits outside the range the lab printed.
      * It never calls a result normal or abnormal beyond that, and it never suggests anything.
      */

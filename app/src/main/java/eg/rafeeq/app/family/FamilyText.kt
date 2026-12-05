@@ -28,6 +28,10 @@ object FamilyText {
     /** Family.jsx:581 and 610: the confirm-past button and the fever timeline's empty state. */
     const val CONFIRM_PAST = "أيوه، اتاخدت فعلًا"
     const val FEVER_EMPTY = "لا توجد قراءات حرارة أو جرعات مسجلة بعد لهذا الفرد"
+    /** Not in legacy, which renders nothing at all: an empty list that says nothing reads as a list that failed. */
+    const val LABS_EMPTY = "لا توجد تحاليل مسجلة بعد لهذا الفرد"
+    /** Shown when a report photo would push the stored labs document past its budget. */
+    const val LABS_PHOTO_FULL = "مساحة صور التحاليل قربت تخلص — احذف صورة من تحليل قديم الأول"
 
     /** Family.jsx:341: the free-children chooser's one sentence. */
     fun freeChildPrompt(limit: Int): String =

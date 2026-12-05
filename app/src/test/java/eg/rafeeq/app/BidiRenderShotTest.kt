@@ -251,6 +251,28 @@ class BidiRenderShotTest {
     @Test fun labs320() = labsShot("labs_320", false)
     @Test fun labs320Dark() = labsShot("labs_320_dark", true)
 
+    /** The same tab with nothing recorded, which is where the empty line has to show. */
+    private fun labsEmptyShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.activity.compose.LocalActivityResultRegistryOwner provides StubRegistryOwner()
+        ) {
+            RafeeqTheme(theme = "classic", forceDark = dark) {
+                val store = MemoryStore()
+                FamilyStore.writeMembers(
+                    store,
+                    listOf(
+                        FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                        FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+                    )
+                )
+                FamilyScreen(AppServices(store = store), NavState(), initialSel = "c1", initialTab = "labs")
+            }
+        }
+    }
+
+    @Test fun labsEmpty320() = labsEmptyShot("labs_empty_320", false)
+    @Test fun labsEmpty320Dark() = labsEmptyShot("labs_empty_320_dark", true)
+
     private val prefs = NotifPrefs(
         mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"),
         "voice", "cairo_abdulbasit", "tone2", true, true, true, true, false,

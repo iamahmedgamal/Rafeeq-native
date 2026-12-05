@@ -908,7 +908,12 @@ private fun LabsTab(
     var photo by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<String?>(null) }
     var centerOpen by remember { mutableStateOf(false) }
-    val pick = rememberLabPhotoPicker { photo = it }
+    var photoFull by remember { mutableStateOf(false) }
+    // The labs list is one stored string, so a photo that would overrun the budget is refused here and said out
+    // loud, instead of being dropped silently or failing the save later.
+    val pick = rememberLabPhotoPicker { url ->
+        if (FamilyRecords.canAttachPhoto(ui.labs, url)) { photo = url; photoFull = false } else photoFull = true
+    }
     // Family.jsx:185 builds the datalist from every lab center already recorded, across members.
     val suggestions = ui.knownLabs.filter { center.isBlank() || it.contains(center.trim(), ignoreCase = true) }
     val meta = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
@@ -963,11 +968,13 @@ private fun LabsTab(
                     )
                 }
             }
+            if (photoFull) Text(FamilyText.LABS_PHOTO_FULL, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
             RfButton("حفظ النتيجة في السجل", {
                 onAdd(name, value, min, max, date, center, note, photo)
                 name = ""; value = ""; min = ""; max = ""; center = ""; note = ""; photo = ""
             }, enabled = ui.editable && name.isNotBlank() && value.isNotBlank())
         }
+        if (ui.memberLabs.isEmpty()) MutedText(FamilyText.LABS_EMPTY)
         ui.memberLabs.forEach { lab ->
             val flag = FamilyRecords.labFlag(lab)
             RfCard(Modifier.fillMaxWidth()) {
