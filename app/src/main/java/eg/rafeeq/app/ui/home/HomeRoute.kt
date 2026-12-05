@@ -42,7 +42,12 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     if (tourStep >= 0) eg.rafeeq.app.tutorial.TourDialog(tourStep, { tourStep = it }, { eg.rafeeq.app.tutorial.TourData.markDone(services.store); tourStep = -1 })
     if (askOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { askOpen = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
-            services = services, backend = eg.rafeeq.app.assistant.ui.OfflineAi,
+            services = services,
+            // The live client: /api/ai with the signed-in user's ID token, or the hashed-IP guest key when signed
+            // out. With the offline Http stub every ask comes back empty and the sheet answers from the guide.
+            backend = androidx.compose.runtime.remember(services) {
+                eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http) { services.auth.idToken() }
+            },
             data = eg.rafeeq.app.assistant.AssistantData(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()),
             health = health, onClose = { askOpen = false },
         )

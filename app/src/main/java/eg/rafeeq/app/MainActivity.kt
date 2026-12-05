@@ -37,6 +37,9 @@ class MainActivity : ComponentActivity() {
     val services = AppServices(
       googlePicker = picker,
       store = PrefsStore(applicationContext),
+      // The live network seam: the same Pages deployment the web app talks to. Without it every backend call in the
+      // app falls through to its offline branch, which is why the Ask Rafeeq sheet had no engine.
+      http = eg.rafeeq.app.core.AndroidHttp(),
       location = location,
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
