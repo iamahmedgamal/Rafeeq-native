@@ -47,7 +47,8 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
         if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(dateKey)) return null
         val timingsObj = day.optJSONObject("timings") ?: return null
         val timings = LinkedHashMap<String, String>()
-        for (key in PrayerCalendar.PRAYER_KEYS) {
+        // Six rows from the API, sunrise included (Worship.jsx:800 prayerNames, not :801 fardNames).
+        for ((key, _) in PrayerCalendar.TIMES_LIST) {
             val value = timingsObj.optString(key)
             if (value.isNotBlank()) timings[key] = value
         }

@@ -263,6 +263,30 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
 
     Spacer(Modifier.height(10.dp))
 
+    // 1.13 / 1.14 the two notes legacy keeps collapsed under the card (Worship.jsx:1281 and :1289)
+    val placeName = cityKey.ifBlank { null }?.let { PrayerCities.label(it) }.orEmpty().ifBlank { "موقعك" }
+    val tzRaw = state.timezone
+    val tzText = if (tzRaw == "Africa/Cairo") "توقيت مصر (Africa/Cairo)" else tzRaw
+    RfDisclosure("الصلاة في السفر") {
+        MutedText(
+            "المواقيت دي محسوبة على: $placeName · $tzText. لو مسافر برة مصر، اختار «حسب موقعي» من القايمة فوق " +
+                "واسمح بصلاحية الموقع، والمواقيت هتتظبط على مكانك الحالي حسب طريقة البلد اللي انت فيها."
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "إرشادات دار الإفتاء للصلاة في السفر", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            color = onAccent(), modifier = Modifier.clickable { services.urlOpener.open("https://www.dar-alifta.org/ar/articles/details/4085/") }
+        )
+    }
+    RfDisclosure("مصدر المواقيت") {
+        MutedText(
+            "AlAdhan · طريقة ${methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }}. " +
+                "قارن المواقيت بأذان مسجدك المحلي."
+        )
+    }
+
+    Spacer(Modifier.height(10.dp))
+
     // 1.15 fasting reminder
     val fasting = WorshipHelpers.getFastingReminder(snapshot?.hijri ?: "", now, PrayerCalendar.EGYPT)
     if (fasting != null) {

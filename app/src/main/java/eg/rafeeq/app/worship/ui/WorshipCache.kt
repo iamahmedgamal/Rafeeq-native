@@ -31,7 +31,9 @@ object WorshipCache {
         if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(dateKey)) return null
         val timings = LinkedHashMap<String, String>()
         val t = o.optJSONObject("timings")
-        if (t != null) for (k in PrayerCalendar.PRAYER_KEYS) {
+        // TIMES_LIST, not PRAYER_KEYS: the cache stores all six rows, sunrise included, and a reader that
+        // only accepts the five fard turns الشروق back into a dash on the next launch.
+        if (t != null) for ((k, _) in PrayerCalendar.TIMES_LIST) {
             val v = t.optString(k)
             if (v.isNotBlank()) timings[k] = v
         }
