@@ -195,7 +195,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                             Text("كود الدعوة بتاعك", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
                             // The hint states what each side gets in points; without rewards there is nothing to state.
                             Text(
-                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else "شارك الكود مع صحابك",
+                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else "الكود شغال من غير نت",
                                 fontSize = 12.sp, lineHeight = 20.sp, color = pfMuted()
                             )
                         }
