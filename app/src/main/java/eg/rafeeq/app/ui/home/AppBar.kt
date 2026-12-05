@@ -69,7 +69,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}) {
         Icon(painterResource(R.drawable.lucide_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
             BasicTextField(value, onChange, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = "البحث في رفيق" })
-            if (value.isEmpty()) Text("خدمة، منتج، محطة، سورة…", fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF94A3B8) else Color(0xFF6B7280))
+            if (value.isEmpty()) Text("خدمة، منتج، محطة، سورة…", fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
         }
     }
 }

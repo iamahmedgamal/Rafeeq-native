@@ -37,7 +37,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
     Text(text, modifier = modifier.fillMaxWidth(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
-    Text(text, modifier = modifier, fontSize = size.sp, color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF64748B))
+    Text(text, modifier = modifier, fontSize = size.sp, color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569))
 }
 
 /** Primary button: bg-brand, white text, min 44dp (rf-tap). */

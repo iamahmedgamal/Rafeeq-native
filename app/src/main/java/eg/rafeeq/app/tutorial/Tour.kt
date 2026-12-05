@@ -46,7 +46,7 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
             Text(cur.title, Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
             Text(cur.desc, Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("تخطي", Modifier.clickable(onClick = onClose), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                Text("تخطي", Modifier.clickable(onClick = onClose), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) Color(0xFF334155) else Color(0xFFF1F5F9)).clickable { onStep(step - 1) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Text("اللي فات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)

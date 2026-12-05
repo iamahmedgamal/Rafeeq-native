@@ -24,7 +24,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 @Composable fun pfLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 @Composable fun pfInk() = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
-@Composable fun pfMuted() = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF64748B)
+@Composable fun pfMuted() = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569)
 @Composable fun pfCard() = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White
 
 @Composable
@@ -49,7 +49,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
                 if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, color = pfMuted(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_left), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF64748B) else Color(0xFFCBD5E1))
+            if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_left), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF475569) else Color(0xFFCBD5E1))
         }
         if (!last) HorizontalDivider(color = pfLine())
     }
@@ -81,7 +81,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = pfInk())
                 Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), "إغلاق", Modifier.size(17.dp), tint = if (dark) Color(0xFFCBD5E1) else Color(0xFF64748B))
+                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), "إغلاق", Modifier.size(17.dp), tint = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
                 }
             }
             Spacer(Modifier.height(4.dp))

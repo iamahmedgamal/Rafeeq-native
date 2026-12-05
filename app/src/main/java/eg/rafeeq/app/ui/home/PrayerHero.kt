@@ -116,7 +116,7 @@ fun WirdResumeCard(page: Int, surahName: String?, audioAyah: Int? = null, audioP
     Row(Modifier.fillMaxWidth().clip(shape).background(if (dark) p.night2 else Color.White).border(androidx.compose.foundation.BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
             Text("كمّل وردك", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
-            Text(label, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(label, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
     }

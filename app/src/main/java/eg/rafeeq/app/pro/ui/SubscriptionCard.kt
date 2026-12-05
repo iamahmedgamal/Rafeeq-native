@@ -58,7 +58,7 @@ fun SubscriptionCard(
         if (expanded && showPayment && onAndroid) plans = try { billing.loadPlans() } catch (e: Exception) { emptyList() }
     }
     val ink = if (dark) Color.White else p.nile
-    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
     val slate = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
     val paper = if (dark) p.night else p.paper
     val lineC = if (dark) p.nightLine else Color(0xFFE2E8F0).copy(alpha = 0.7f)
@@ -187,7 +187,7 @@ fun SubscriptionCard(
                         }
                         if (msg.second.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (msg.first == "ok") Icon(painterResource(R.drawable.lucide_check_circle_2), null, Modifier.size(14.dp), tint = p.brand)
-                            Text(msg.second, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (msg.first == "ok") p.brand else (if (dark) Color(0xFFFF9A85) else Color(0xFFD77E6D)))
+                            Text(msg.second, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (msg.first == "ok") p.brand else p.danger)
                         }
                     }
                 }

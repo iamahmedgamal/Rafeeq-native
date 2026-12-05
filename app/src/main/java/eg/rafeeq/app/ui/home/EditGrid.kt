@@ -107,6 +107,6 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     val p = LocalRafeeq.current
     Column {
         Text(c.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, lineHeight = 19.sp)
-        if (c.desc.isNotEmpty()) Text(c.desc, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B), lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
+        if (c.desc.isNotEmpty()) Text(c.desc, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569), lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }

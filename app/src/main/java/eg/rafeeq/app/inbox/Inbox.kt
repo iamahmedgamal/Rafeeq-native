@@ -99,7 +99,7 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
-    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
     val bodyColor = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = if (dark) p.night2 else Color.White, shadowElevation = 1.dp) {
         Column(Modifier.padding(16.dp)) {

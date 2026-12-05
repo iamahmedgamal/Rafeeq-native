@@ -37,7 +37,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
-    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = if (dark) p.night2 else Color.White) {
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 20.dp).heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else p.line))

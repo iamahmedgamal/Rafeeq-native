@@ -43,7 +43,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
-    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
     val cardBg = if (dark) p.night2 else Color.White
     val border = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
     val brandText = if (dark) p.mint else p.brand

@@ -206,7 +206,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
 }
 
 @Composable private fun StatCell(modifier: Modifier, label: String, top: @Composable () -> Unit) {
-    Column(modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { top(); Text(label, Modifier.padding(top = if (label == "المستوى") 4.dp else 0.dp), fontSize = 12.sp, color = Color(0xFF64748B)) }
+    Column(modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { top(); Text(label, Modifier.padding(top = if (label == "المستوى") 4.dp else 0.dp), fontSize = 12.sp, color = Color(0xFF475569)) }
 }
 
 @Composable private fun TierChip(id: String, label: String) {

@@ -93,8 +93,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     if (p["locked"] == true) Text("مغلق", fontSize = 12.sp, color = Color(0xFF334155))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF64748B)) }
-                    p["editedAtMs"]?.let { Text("اتعدّل " + communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF64748B)) }
+                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF475569)) }
+                    p["editedAtMs"]?.let { Text("اتعدّل " + communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF475569)) }
                 }
             }
             Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand)
@@ -104,8 +104,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         Text(buildAnnotatedString { parts.forEach { part -> if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brand, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) } else append(part.text) } },
             fontSize = 12.sp, lineHeight = 24.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("👍 ${p.n("likesCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF64748B))
-            Text("💬 ${p.n("commentsCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF64748B))
+            Text("👍 ${p.n("likesCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF475569))
+            Text("💬 ${p.n("commentsCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF475569))
         }
     }
 }

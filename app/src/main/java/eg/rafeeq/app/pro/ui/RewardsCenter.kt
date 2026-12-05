@@ -76,7 +76,7 @@ fun RewardsCenter(
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
-    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
     val paper = if (dark) p.night else p.paper
     val line = if (dark) p.nightLine else Color(0xFFE2E8F0)
     val brand = if (dark) p.mint else p.brand

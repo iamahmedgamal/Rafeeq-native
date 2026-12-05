@@ -88,8 +88,8 @@ object NoNotifActions : NotifActions
             val sel = value == k
             Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (sel) (if (dark) p.night2 else Color.White) else Color.Transparent).clickable { onChange(k) }.padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(12.dp), tint = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFF94A3B8) else Color(0xFF64748B))); Spacer(Modifier.width(4.dp)) }
-                Text(l, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)), maxLines = 1)
+                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(12.dp), tint = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569))); Spacer(Modifier.width(4.dp)) }
+                Text(l, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569)), maxLines = 1)
             }
         }
     }

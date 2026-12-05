@@ -38,12 +38,12 @@ import kotlinx.coroutines.launch
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ReportDraft.KINDS.forEach { (id, label) -> val sel = kind == id
                     Text(label, Modifier.clip(RoundedCornerShape(50)).background(if (sel) (if (dark) p.brand else p.nile) else if (dark) p.night else Color(0xFFF1F5F9)).clickable { kind = id }.padding(horizontal = 12.dp, vertical = 10.dp),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else Color(0xFF64748B)) }
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else Color(0xFF475569)) }
             }
             OutlinedTextField(text, { if (it.length <= ReportDraft.MAX) { text = it; if (state == "short") state = "idle" } }, Modifier.fillMaxWidth(), minLines = 4,
                 placeholder = { Text("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية.", fontSize = 14.sp) })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(ltr("${text.length}/${ReportDraft.MAX}"), fontSize = 12.sp, color = Color(0xFF64748B))
+                Text(ltr("${text.length}/${ReportDraft.MAX}"), fontSize = 12.sp, color = Color(0xFF475569))
                 Btn(if (state == "sending") "جاري الإرسال…" else "إرسال", p.brand, Color.White, Modifier, enabled = state != "sending") {
                     val r = ReportDraft.build(text, kind, appVersion)
                     if (!r.ok) state = "short" else { state = "sending"; scope.launch { state = try { onSubmitReport(r.payload!!); text = ""; "sent" } catch (e: Exception) { "failed" } } }

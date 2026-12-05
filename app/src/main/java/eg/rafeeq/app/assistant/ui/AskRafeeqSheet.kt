@@ -97,7 +97,7 @@ fun AskRafeeqSheet(
     fun startNew() { chatId = "c" + System.currentTimeMillis().toString(36); messages = listOf(welcome); view = "chat" }
 
     val ink = if (dark) Color(0xFFF1F5F9) else p.ink
-    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
     val sheetBg = if (dark) p.night2 else Color.White
     val line = if (dark) p.nightLine else p.line
     val sheetH = minOf(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.76f, 600f).dp // h-[76dvh] max-h-[600px]

@@ -22,7 +22,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
-@Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF64748B)
+@Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569)
 @Composable internal fun amberText(): Color = if (LocalIsDark.current) Color(0xFFFDE68A) else Color(0xFF92400E)
 @Composable internal fun paperBg(): Color = if (LocalIsDark.current) LocalRafeeq.current.night else LocalRafeeq.current.paper
 @Composable internal fun lineColor(): Color = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
