@@ -157,7 +157,10 @@ fun MushafReaderScreen(
                 val next = AyahQueue.next(queue, idx)
                 if (next != null) playAt(next) else playing = false
             },
-            onError = { audioErr = it }
+            onError = {
+                audioErr = it
+                playing = false
+            }
         )
         if (ok) {
             playing = true

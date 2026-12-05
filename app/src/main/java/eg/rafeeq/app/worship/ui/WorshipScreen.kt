@@ -89,7 +89,7 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
     }
     // Full screen over the tab: the reader owns the whole page while it is open.
     val rp = readerPage
-    if (rp != null) MushafReaderScreen(services, rp, onClose = { readerPage = null })
+    if (rp != null) MushafReaderScreen(services, rp, audio = services.audio, onClose = { readerPage = null })
     }
 }
 

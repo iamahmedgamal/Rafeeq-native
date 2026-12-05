@@ -23,7 +23,8 @@ class MainActivity : ComponentActivity() {
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
       appSettings = eg.rafeeq.app.core.AndroidAppSettings(applicationContext),
-      notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext)
+      notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext),
+      audio = eg.rafeeq.app.core.AndroidAudioEngine(applicationContext)
     ) // OfflineHttp and SignedOut until live wiring is added
     setContent {
       val st = services.settings

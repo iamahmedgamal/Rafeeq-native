@@ -54,6 +54,7 @@ class AppServices(
     val appSettings: AppSettingsOpener = NoAppSettings,
     val notifPermission: NotifPermission = UnknownNotifPermission,
     val notifier: DailyNotifier = NoDailyNotifier,
+    val audio: eg.rafeeq.app.worship.AudioEngine = eg.rafeeq.app.worship.NoAudioEngine,
 ) {
     val settings = AppSettings(store)
 }
