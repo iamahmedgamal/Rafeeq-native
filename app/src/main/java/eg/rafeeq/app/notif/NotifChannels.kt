@@ -25,14 +25,8 @@ object NotifChannels {
     )
     val SILENT_CHANNEL = "rafeeq_adhan_silent_v3"
 
-    /** APP_TONES[].channelId in legacy order; `default` has no sound file. */
+    /** Only the phone's own default tone: the custom tones were removed by the user's ruling on 5 Dec. */
     val TONES = listOf(
-        Triple("tone1", "نغمة رفيق (رسالة)", "rafeeq_family_tone_1_v7") to R.raw.rafeeq_tone_1,
-        Triple("tone2", "نغمة خفيفة", "rafeeq_family_tone_2_v7") to R.raw.rafeeq_tone_2,
-        Triple("tone3", "نغمة تنبيه", "rafeeq_family_tone_3_v7") to R.raw.rafeeq_tone_3,
-        Triple("tone4", "نغمة ناعمة", "rafeeq_family_tone_4_v7") to R.raw.rafeeq_tone_4,
-        Triple("tone5", "نغمة ودّية", "rafeeq_family_tone_5_v7") to R.raw.rafeeq_tone_5,
-        Triple("tone6", "نغمة دافئة (جديدة)", "rafeeq_family_tone_6_v7") to R.raw.rafeeq_tone_6,
         Triple("default", "النغمة الافتراضية للموبايل", "rafeeq_family_default_v2") to null,
     )
 
@@ -62,9 +56,12 @@ object NotifChannels {
                 })
             }
             TONES.forEach { (meta, res) ->
-                val ch = if (res == null) NotificationChannel(withVibSuffix(meta.third, vib), "إشعارات رفيق (افتراضي)$sfx", NotificationManager.IMPORTANCE_DEFAULT)
-                else NotificationChannel(withVibSuffix(meta.third, vib), "نغمة رفيق — ${meta.second}$sfx", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(soundUri(ctx, res), attrs) }
-                ch.description = if (res == null) "يستخدم نغمة النظام الافتراضية" else "نغمة إشعارات التطبيق والعائلة"
+                // Only the device default is left after the custom tones were removed, so res is always null here
+                // and the channel carries no sound of its own.
+                val raw: Int? = res
+                val ch = if (raw == null) NotificationChannel(withVibSuffix(meta.third, vib), "إشعارات رفيق (افتراضي)$sfx", NotificationManager.IMPORTANCE_DEFAULT)
+                else NotificationChannel(withVibSuffix(meta.third, vib), "نغمة رفيق — ${meta.second}$sfx", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(soundUri(ctx, raw), attrs) }
+                ch.description = if (raw == null) "يستخدم نغمة النظام الافتراضية" else "نغمة إشعارات التطبيق والعائلة"
                 ch.enableVibration(vib)
                 nm.createNotificationChannel(ch)
             }

@@ -23,16 +23,12 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
-import eg.rafeeq.app.worship.Adhan
 import org.json.JSONObject
 
 /* Notification sheet (App.jsx 643-730). Device work (audio preview, settings intent, test notification) is behind NotifActions. */
 
 val ADHAN_STYLE_OPTIONS = listOf("voice" to "تنبيه صوتي باسم الصلاة", "silent" to "تنبيه صامت")
-val APP_TONE_OPTIONS = listOf(
-    "tone1" to "نغمة رفيق (رسالة)", "tone2" to "نغمة خفيفة", "tone3" to "نغمة تنبيه", "tone4" to "نغمة ناعمة",
-    "tone5" to "نغمة ودّية", "tone6" to "نغمة دافئة (جديدة)", "default" to "النغمة الافتراضية للموبايل",
-)
+val APP_TONE_OPTIONS = listOf("default" to "النغمة الافتراضية للموبايل")
 val PRAYER_ROWS = listOf("Fajr" to "الفجر", "Dhuhr" to "الظهر", "Asr" to "العصر", "Maghrib" to "المغرب", "Isha" to "العشاء")
 val PRAYER_MODE_OPTIONS = listOf("adhan" to "صوت", "silent" to "صامت", "off" to "إيقاف")
 /** HEALTH_FEATURES is false on this build, so the family advice row is not offered. */
@@ -57,7 +53,6 @@ object NotifCopy {
     const val TEST_FAIL = "فشل الاختبار: "
     const val FALLBACK = "حاول مرة أخرى."
     const val NO_SCHEDULE = "تعذر جدولة الإشعار."
-    const val ADHAN_PREPARING = "جاري تجهيز الأذان…"
 }
 
 interface NotifActions {
@@ -175,42 +170,12 @@ fun NotifSheetBody(
             PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) })
         }
 
-        Column {
-            label("الأذان", Modifier.padding(bottom = 8.dp))
-            card {
-                adhanRow("تنبيه قصير", "نغمة قصيرة عند دخول الوقت، بدون أذان", !Adhan.isRecording(prefs.muezzin)) {
-                    actions.haptic(); onChange(prefs.copy(muezzin = Adhan.CHIME_ONLY))
-                }
-                HorizontalDivider(color = pfLine())
-                adhanRow(Adhan.RECORDING.name, "تسجيل أذان كامل · رخصة CC0 مفتوحة", Adhan.isRecording(prefs.muezzin)) {
-                    actions.haptic(); onChange(prefs.copy(muezzin = Adhan.RECORDING.id))
-                }
-            }
-        }
 
         Column {
             label("هزاز الإشعارات", Modifier.padding(bottom = 8.dp))
             PfSegment(if (prefs.vibration) "on" else "off", { v -> actions.haptic(); onChange(prefs.copy(vibration = v == "on")) }, listOf(Triple("on", "مفعّل", null), Triple("off", "بدون هزاز", null)))
         }
 
-        Column {
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                label("نغمة التذكيرات والرسائل")
-                if (prefs.appTone != "default") mintButton("اسمع", R.drawable.lucide_volume_2) { actions.previewTone(prefs.appTone) }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                APP_TONE_OPTIONS.filter { it.first !in disabledTones || it.first == "default" }.chunked(3).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEach { (id, lbl) ->
-                            val sel = prefs.appTone == id
-                            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.brand else (if (dark) p.night else p.paper)).clickable { actions.haptic(); onChange(prefs.copy(appTone = id)); if (id != "default") actions.previewTone(id) }.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                                Text(lbl, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)), maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            }
-        }
 
         Column {
             label("النصائح والتذكيرات الاختيارية (بصوت / صامت / إيقاف)", Modifier.padding(bottom = 8.dp))
@@ -311,19 +276,3 @@ fun NotifSheetBody(
     }
 }
 
-/** One choice in the adhan row: a title, what it means, and a tick on the one in use. */
-@Composable private fun adhanRow(title: String, sub: String, selected: Boolean, onClick: () -> Unit) {
-    val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pfInk())
-            Text(sub, fontSize = 11.sp, lineHeight = 17.sp, color = pfMuted())
-        }
-        Box(Modifier.size(18.dp).clip(RoundedCornerShape(9.dp)).background(if (selected) p.brand else Color.Transparent)
-            .then(if (selected) Modifier else Modifier.border(1.5.dp, pfLine(), RoundedCornerShape(9.dp))),
-            contentAlignment = Alignment.Center) {
-            if (selected) Icon(painterResource(R.drawable.lucide_check), null, Modifier.size(12.dp), tint = Color.White)
-        }
-    }
-}
