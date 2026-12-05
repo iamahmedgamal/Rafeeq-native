@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
  * section of this screen opens onto a placeholder.
  */
 @Composable
-fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamilyDialer) {
+fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamilyDialer, initialSel: String? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
@@ -71,7 +71,7 @@ fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamil
 
     var ui by remember {
         mutableStateOf(
-            FamilyUi.fromStored(FamilyStore.readMembers(store), null, null).copy(
+            FamilyUi.fromStored(FamilyStore.readMembers(store), initialSel, null).copy(
                 meds = FamilyStore.readMeds(store),
                 fevers = FamilyStore.readFevers(store),
                 growth = FamilyStore.readGrowth(store),
