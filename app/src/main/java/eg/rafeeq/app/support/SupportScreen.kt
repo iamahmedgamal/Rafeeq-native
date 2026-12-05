@@ -1,12 +1,14 @@
 package eg.rafeeq.app.support
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +35,7 @@ fun SupportScreen(
     onBack: (() -> Unit)? = null,
     startNew: Boolean = false,
     startSubmitted: Boolean = false,
+    startTicket: String? = null,
     source: TicketSource? = null
 ) {
     val store = services.store
@@ -51,6 +54,10 @@ fun SupportScreen(
     }
     var savedNote by remember { mutableStateOf("") }
     var kindMenu by remember { mutableStateOf(false) }
+    var sel by remember { mutableStateOf(startTicket) }
+    var draft by remember { mutableStateOf("") }
+    var replyNote by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -67,6 +74,64 @@ fun SupportScreen(
                 Spacer(Modifier.width(8.dp))
                 Button(onClick = { newOpen = !newOpen; error = ""; savedNote = "" }, shape = RoundedCornerShape(12.dp)) {
                     Text(if (newOpen) "إلغاء" else "رسالة جديدة", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        val cur = tickets.firstOrNull { it.id == sel }
+        if (cur != null) {
+            Spacer(Modifier.height(10.dp))
+            RfCard {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text("رجوع", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                    Spacer(Modifier.weight(1f))
+                    Text(TicketRules.heading("suggestion", cur.kind, cur.kind), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    Spacer(Modifier.width(8.dp))
+                    StatusBadge(cur)
+                }
+                Spacer(Modifier.height(6.dp))
+                val messages = listOf(ThreadMessage("user", cur.text, cur.tsMs, cur.localOnly)) + cur.thread
+                for (m in messages) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (m.by == "staff") Arrangement.Start else Arrangement.End) {
+                        Column(horizontalAlignment = if (m.by == "staff") Alignment.Start else Alignment.End) {
+                            Box(
+                                Modifier.background(
+                                    if (m.by == "staff") scheme.surfaceVariant else scheme.primary,
+                                    RoundedCornerShape(14.dp)
+                                ).padding(horizontal = 10.dp, vertical = 7.dp)
+                            ) {
+                                Text(m.text, fontSize = 13.sp, color = if (m.by == "staff") scheme.onSurface else scheme.onPrimary)
+                            }
+                            Text(if (m.by == "staff") "فريق رفيق" else "أنت", fontSize = 10.sp, color = scheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                if (!TicketRules.canReply(cur.status)) {
+                    MutedText(TicketRules.CLOSED_NOTE)
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = draft, onValueChange = { if (it.length <= 900) draft = it }, singleLine = true,
+                            placeholder = { Text("اكتب رسالتك...", fontSize = 13.sp) },
+                            modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = 13.sp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                if (draft.isNotBlank()) scope.launch {
+                                    load = ticketSource.reply(cur.id, draft, services.clock().toEpochMilli())
+                                    draft = ""
+                                    replyNote = "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه."
+                                }
+                            },
+                            enabled = draft.isNotBlank(), shape = RoundedCornerShape(12.dp)
+                        ) { Text("إرسال", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                    }
+                    if (replyNote.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        MutedText(replyNote)
+                    }
                 }
             }
         }
@@ -158,7 +223,7 @@ fun SupportScreen(
             }
         } else {
             for (t in tickets) {
-                RfCard {
+                RfCard(Modifier.clickable { sel = t.id; newOpen = false; replyNote = "" }) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             Text(

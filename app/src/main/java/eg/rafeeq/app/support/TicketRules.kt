@@ -32,6 +32,9 @@ object TicketRules {
     /** utils/tickets.js:11-13. An unknown or missing status reads as open, as legacy does. */
     fun statusMeta(status: String?): TicketStatusMeta = STATUS[status] ?: STATUS.getValue("open")
 
+    /** App.jsx:873, legacy's own sentence when a closed ticket is opened. */
+    const val CLOSED_NOTE = "تم إغلاق هذه التذكرة مع حفظ سجل المحادثة بالكامل."
+
     /** utils/tickets.js:7-10. A closed ticket keeps its history but takes no reply. */
     fun canReply(status: String?): Boolean = status != "closed"
 

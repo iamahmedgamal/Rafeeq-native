@@ -11,6 +11,21 @@ import org.json.JSONObject
  * a ticket written here has been saved and has not been sent, and `localOnly` says so: the list shows it with its
  * own badge rather than "قيد المراجعة", which would claim the team has seen it.
  */
+/** One message in a ticket. A message written here has not been sent, and `localOnly` carries that. */
+data class ThreadMessage(val by: String, val text: String, val tsMs: Long, val localOnly: Boolean = true) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("by", by); put("text", text); put("tsMs", tsMs); put("localOnly", localOnly)
+    }
+    companion object {
+        fun fromJson(o: JSONObject) = ThreadMessage(
+            by = o.optString("by").ifBlank { "user" },
+            text = o.optString("text"),
+            tsMs = o.optLong("tsMs"),
+            localOnly = o.optBoolean("localOnly", true)
+        )
+    }
+}
+
 data class LocalTicket(
     val id: String,
     val kind: String,
@@ -23,12 +38,14 @@ data class LocalTicket(
     val unreadUser: Boolean = false,
     val tsMs: Long = 0L,
     val updatedMs: Long = 0L,
-    val localOnly: Boolean = true
+    val localOnly: Boolean = true,
+    val thread: List<ThreadMessage> = emptyList()
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("kind", kind); put("name", name); put("email", email); put("text", text)
         put("status", status); put("lastBy", lastBy); put("lastReply", lastReply ?: JSONObject.NULL)
         put("unreadUser", unreadUser); put("tsMs", tsMs); put("updatedMs", updatedMs); put("localOnly", localOnly)
+        val a = JSONArray(); thread.forEach { a.put(it.toJson()) }; put("thread", a)
     }
 
     companion object {
@@ -44,7 +61,11 @@ data class LocalTicket(
             unreadUser = o.optBoolean("unreadUser"),
             tsMs = o.optLong("tsMs"),
             updatedMs = o.optLong("updatedMs"),
-            localOnly = o.optBoolean("localOnly", true)
+            localOnly = o.optBoolean("localOnly", true),
+            thread = try {
+                val a = o.optJSONArray("thread") ?: JSONArray()
+                (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { ThreadMessage.fromJson(it) }
+            } catch (e: Exception) { emptyList() }
         )
     }
 }
@@ -61,10 +82,25 @@ sealed interface TicketLoad {
  */
 interface TicketSource {
     suspend fun load(): TicketLoad
+    /** Appends a reply and returns the reloaded list. Nothing is sent anywhere; the message is stored. */
+    suspend fun reply(ticketId: String, text: String, nowMs: Long): TicketLoad
 }
 
 class LocalTicketSource(private val store: KeyValueStore) : TicketSource {
     override suspend fun load(): TicketLoad = TicketStore.read(store)
+
+    override suspend fun reply(ticketId: String, text: String, nowMs: Long): TicketLoad {
+        val current = TicketStore.read(store)
+        val items = (current as? TicketLoad.Loaded)?.items ?: return current
+        val t = items.firstOrNull { it.id == ticketId } ?: return TicketLoad.Failed(TicketStore.LOAD_ERROR)
+        if (!TicketRules.canReply(t.status)) return TicketLoad.Failed(TicketRules.CLOSED_NOTE)
+        if (text.isBlank()) return current
+        val updated = t.copy(
+            thread = t.thread + ThreadMessage("user", text.trim(), nowMs),
+            status = "open", lastBy = "user", updatedMs = nowMs, localOnly = true
+        )
+        return TicketLoad.Loaded(TicketStore.add(store, updated))
+    }
 }
 
 object TicketStore {
