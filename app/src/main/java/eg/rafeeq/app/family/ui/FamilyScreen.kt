@@ -717,7 +717,13 @@ private fun FeverTab(
             }
             if (timeline.isEmpty()) MutedText(FamilyText.FEVER_EMPTY)
             timeline.forEach { event ->
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.mintWash).padding(8.dp)) {
+                // The row tint follows the theme. Legacy's mint wash is a light surface, and in dark mode it
+                // stayed light under white text: white on #E4F2EE is about 1.2 to 1, which is what made the
+                // timeline read washed out there.
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .background(if (LocalIsDark.current) p.night else p.mintWash).padding(8.dp)
+                ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         val fever = event.kind == "fever"
                         Box(
@@ -729,7 +735,9 @@ private fun FeverTab(
                             Text(
                                 if (fever) "حرارة" else "جرعة دواء",
                                 fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                color = if (fever) Color(0xFF78350F) else if (LocalIsDark.current) p.mint else p.brand
+                                // Brand teal on the tinted chip measures 3.9 to 1 on the light wash, under the 4.5 line for
+                                // 12sp text, so the light theme uses the darker nile ink on the same chip (8.2 to 1).
+                                color = if (fever) Color(0xFF78350F) else if (LocalIsDark.current) p.mint else p.nile
                             )
                         }
                         Spacer(Modifier.width(6.dp))
@@ -743,8 +751,11 @@ private fun FeverTab(
                         }
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        if (event.sub.isNotBlank()) MutedText(event.sub, Modifier.weight(1f))
-                        MutedText(ltr(event.at.atZone(zone).format(fmt)))
+                        // MutedText's slate measures 4.1 to 1 on the light wash, so the row's meta line uses a
+                        // darker slate there (6.4 to 1) and the standard muted tone on the dark row (6.8 to 1).
+                        val meta = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569)
+                        if (event.sub.isNotBlank()) Text(event.sub, fontSize = 12.sp, color = meta, modifier = Modifier.weight(1f))
+                        Text(ltr(event.at.atZone(zone).format(fmt)), fontSize = 12.sp, color = meta)
                     }
                 }
             }
