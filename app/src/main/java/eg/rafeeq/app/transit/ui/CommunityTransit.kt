@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import androidx.compose.foundation.clickable
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -215,7 +217,20 @@ fun CommunityTransitCard(
         }
 
         if (loading && routes.isEmpty()) LoadingState()
-        if (error.isNotEmpty()) ErrorStateCompact(error, onRetry = { reload++ })
+        // A failed load is a line inside the list, not a card: legacy draws it as red text with «حاول تاني» as a link
+        // in the same line (App.jsx:863 is the same shape in support). A filled primary button here would read as the
+        // app's success colour on the screen where something just went wrong.
+        if (error.isNotEmpty()) Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(error, fontSize = 12.sp, color = Color(0xFFDC2626), modifier = Modifier.weight(1f, fill = false))
+            Text(
+                "حاول تاني", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626),
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                modifier = Modifier.clickable { reload++ }
+            )
+        }
 
         if (routes.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
             item { RfChip(TransitCommunity.FILTER_ALL, modeFilter == "all") { modeFilter = "all" } }
