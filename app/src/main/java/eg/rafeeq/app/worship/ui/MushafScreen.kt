@@ -1,5 +1,7 @@
 package eg.rafeeq.app.worship.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -184,7 +186,7 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
                     Modifier.fillMaxWidth().clickable { openPage(page) }.padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("${s.number}. ${s.name} (${s.ayahs} · ص $page)", fontSize = 13.sp, color = onInk())
+                    Text(ltr("${s.number}") + ". ${s.name} (${s.ayahs} · ص $page)", fontSize = 13.sp, color = onInk())
                     Text("فتح", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onAccent())
                 }
             }

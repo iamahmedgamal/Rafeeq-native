@@ -1,5 +1,7 @@
 package eg.rafeeq.app.expenses.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -223,7 +225,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("05/03/2026", fontSize = 14.sp) }
+                placeholder = { Text(ltr("05/03/2026"), fontSize = 14.sp) }
             )
             Spacer(Modifier.height(8.dp))
             for (catRow in ExpensesLog.EXPENSE_CATS.chunked(3)) {

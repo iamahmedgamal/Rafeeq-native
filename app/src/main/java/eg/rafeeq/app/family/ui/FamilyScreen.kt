@@ -2,6 +2,8 @@
 
 package eg.rafeeq.app.family.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -502,7 +504,7 @@ private fun VaccinesTab(
                 Text(vaccineCountLabel(done, total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                 MutedText("تطعيمات إجبارية · $ageLabel")
             }
-            RfButton("تحديد السابقة لعمره", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
+            RfButton("علّم الجرعات اللي فاتت", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
             if (confirmPast) {
                 MutedText("هتتعلّم الجرعات دي على إنها اتاخدت فعلًا. علّم عليها لو متأكد إنها اتاخدت بالفعل، مش لمجرد إن السن عدّى. فيتامين أ والإضافي مش داخلين.")
                 if (past.isEmpty()) MutedText("مفيش جرعات إجبارية محتاجة تعليم.")
@@ -689,7 +691,7 @@ private fun FeverTab(
                 MutedText("تسجيل جرعة من روشتة ${ui.active.name}")
                 mine.forEach { med ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${med.name} — ${med.dose} (${med.taken} من ${med.total})", fontSize = 12.sp, color = ink, modifier = Modifier.weight(1f))
+                        Text("${med.name} — ${med.dose} (" + ltr("${med.taken}") + " من ${med.total})", fontSize = 12.sp, color = ink, modifier = Modifier.weight(1f))
                         RfButton("تسجيل جرعة", { onRegisterDose(med.id) }, enabled = ui.editable && !med.stopped)
                     }
                 }
@@ -730,7 +732,7 @@ private fun GrowthTab(
             }
         }
         if (who != null) {
-            MutedText("النطاق الاسترشادي لعمر الطفل (WHO): الوزن ${who.wMin} - ${who.wMax} كجم · الطول ${who.hMin} - ${who.hMax} سم")
+            MutedText("النطاق الاسترشادي لعمر الطفل (WHO): " + "الوزن " + ltr("${who.wMin} - ${who.wMax}") + " كجم · الطول " + ltr("${who.hMin} - ${who.hMax}") + " سم")
         }
         RfCard(Modifier.fillMaxWidth()) {
             OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())

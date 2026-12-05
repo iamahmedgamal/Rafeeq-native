@@ -1,5 +1,7 @@
 package eg.rafeeq.app.worship.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -230,7 +232,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         Spacer(Modifier.height(6.dp))
         MutedText("${Khatma.pagesPerDay(khatmaPlan)} صفحة يومياً (حوالي ${Khatma.pagesPerSalah(khatmaPlan)} صفحات بعد كل صلاة)")
         val page = WirdResumeReader.readWirdResume(kv, now)?.page ?: 1
-        MutedText("صفحة $page من ${Khatma.TOTAL_PAGES} (${Khatma.progressPercent(page)}%)")
+        MutedText("صفحة $page من ${Khatma.TOTAL_PAGES} (${ltr("${Khatma.progressPercent(page)}%")})")
         Spacer(Modifier.height(6.dp))
         val todayKey = state.todayKey
         val marked = todayKey in khatmaDays

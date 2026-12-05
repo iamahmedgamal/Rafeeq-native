@@ -1,5 +1,7 @@
 package eg.rafeeq.app.community.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -41,7 +43,7 @@ import kotlinx.coroutines.launch
             OutlinedTextField(text, { if (it.length <= ReportDraft.MAX) { text = it; if (state == "short") state = "idle" } }, Modifier.fillMaxWidth(), minLines = 4,
                 placeholder = { Text("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية.", fontSize = 14.sp) })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("${text.length}/${ReportDraft.MAX}", fontSize = 12.sp, color = Color(0xFF64748B))
+                Text(ltr("${text.length}/${ReportDraft.MAX}"), fontSize = 12.sp, color = Color(0xFF64748B))
                 Btn(if (state == "sending") "جاري الإرسال…" else "إرسال", p.brand, Color.White, Modifier, enabled = state != "sending") {
                     val r = ReportDraft.build(text, kind, appVersion)
                     if (!r.ok) state = "short" else { state = "sending"; scope.launch { state = try { onSubmitReport(r.payload!!); text = ""; "sent" } catch (e: Exception) { "failed" } } }
