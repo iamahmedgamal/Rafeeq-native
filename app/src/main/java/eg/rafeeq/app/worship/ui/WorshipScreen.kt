@@ -104,7 +104,9 @@ object NoPrayerTimesSource : PrayerTimesSource {
 
 // ---------------------------------------------------------------- 1. المواقيت
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+// Material3's time picker is still marked experimental; the dialog is the native stand-in for legacy's
+// <input type="time">, hint and all.
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     val kv = remember { KvWorship(services.store) }
@@ -127,6 +129,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     var log by remember { mutableStateOf(WorshipCache.prayerLog(store)) }
     var khatmaDays by remember { mutableStateOf(WorshipCache.khatmaDays(store)) }
     var khatmaPlan by remember { mutableStateOf(WorshipCache.khatmaPlan(store)) }
+    var khatmaRemind by remember { mutableStateOf(WorshipCache.khatmaRemind(store)) }
+    var remindNote by remember { mutableStateOf("") }
+    var pickTime by remember { mutableStateOf(false) }
     // What the times are computed for (Worship.jsx:1262). Manual mode: the chosen city's name. GPS mode:
     // the reverse-geocoded device city, or «حسب موقع الجهاز» when that lookup finds nothing.
     var gov by remember { mutableStateOf("") }
@@ -377,6 +382,78 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         )
         val streak = Khatma.streak(khatmaDays, LocalDate.parse(todayKey))
         if (streak > 0) MutedText("$streak ${if (streak == 1) "يوم" else "أيام"} ورا بعض")
+        // Worship.jsx:1316 - an optional daily reminder: the time field, «إلغاء» once one is set, and a note
+        // when the notification could not be scheduled.
+        Spacer(Modifier.height(6.dp))
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            MutedText("تذكير يومي اختياري")
+            Box(
+                Modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, p.line, RoundedCornerShape(10.dp))
+                    .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    if (khatmaRemind.isEmpty()) "اضغط لتحديد الوقت" else khatmaRemind,
+                    fontSize = 12.sp,
+                    fontWeight = if (khatmaRemind.isEmpty()) FontWeight.Normal else FontWeight.Bold,
+                    color = if (khatmaRemind.isEmpty()) onInk().copy(alpha = 0.6f) else onInk(),
+                    modifier = Modifier.semantics {
+                        contentDescription = "وقت التذكير اليومي"
+                    }
+                )
+            }
+            if (khatmaRemind.isNotEmpty()) {
+                Text(
+                    "إلغاء",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = p.brand,
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                    modifier = Modifier.clickable {
+                        khatmaRemind = ""
+                        WorshipCache.saveKhatmaRemind(store, "")
+                        services.notifier.cancel(KhatmaReminder.NOTIF_ID)
+                        remindNote = ""
+                    }.padding(vertical = 4.dp)
+                )
+            }
+        }
+        if (remindNote.isNotEmpty()) MutedText(remindNote)
+        if (pickTime) {
+            val start = KhatmaReminder.parse(khatmaRemind) ?: java.time.LocalTime.of(20, 0)
+            val picker = androidx.compose.material3.rememberTimePickerState(
+                initialHour = start.hour, initialMinute = start.minute, is24Hour = true
+            )
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { pickTime = false },
+                title = { Text("وقت التذكير اليومي", fontSize = 14.sp, fontWeight = FontWeight.Bold) },
+                text = { androidx.compose.material3.TimePicker(state = picker) },
+                confirmButton = {
+                    Text(
+                        "تم",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = p.brand,
+                        modifier = Modifier.clickable {
+                            val time = "%02d:%02d".format(picker.hour, picker.minute)
+                            khatmaRemind = time
+                            WorshipCache.saveKhatmaRemind(store, time)
+                            val ok = services.notifier.scheduleDaily(
+                                KhatmaReminder.NOTIF_ID, picker.hour, picker.minute, KhatmaReminder.TITLE, KhatmaReminder.BODY
+                            )
+                            remindNote = if (ok) "" else KhatmaReminder.UNSCHEDULED_NOTE
+                            pickTime = false
+                        }.padding(8.dp)
+                    )
+                },
+                dismissButton = {
+                    Text("إلغاء", fontSize = 13.sp, modifier = Modifier.clickable { pickTime = false }.padding(8.dp))
+                }
+            )
+        }
     }
 
     Spacer(Modifier.height(10.dp))

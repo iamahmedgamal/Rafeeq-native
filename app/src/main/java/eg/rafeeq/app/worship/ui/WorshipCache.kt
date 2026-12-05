@@ -18,9 +18,9 @@ object WorshipCache {
     const val PRAYER_LOG_KEY = "rfq_prayer_log"
     const val CITY_KEY = "rafeeq_prayer_city"
     const val CITY_MODE_KEY = "rafeeq_prayer_city_mode"
+    const val KHATMA_REMIND_KEY = "rfq_khatmah_remind"
     const val KHATMA_DAYS_KEY = "rfq_khatmah_days"
     const val KHATMA_DONE_KEY = "rfq_khatmah_done"
-    const val KHATMA_REMIND_KEY = "rfq_khatmah_remind"
     const val TASBEEH_COUNT_KEY = "rfq_tasbeeh_count"
     const val TASBEEH_TARGET_KEY = "rfq_tasbeeh_target"
     const val DHIKR_COUNTS_KEY = "rfq_dhikr_counts"
@@ -92,6 +92,15 @@ object WorshipCache {
     /** rfq_khatmah_days is the plan length in days (15/30/60). */
     fun khatmaPlan(kv: KeyValueStore): Int = kv.get(KHATMA_DAYS_KEY)?.toIntOrNull()?.takeIf { it in Khatma.PLANS } ?: 30
     fun saveKhatmaPlan(kv: KeyValueStore, days: Int) = kv.set(KHATMA_DAYS_KEY, days.toString())
+
+    /** The daily reminder time, "HH:MM", or empty when there is none (Worship.jsx:1316, key rfq_khatmah_remind). */
+    fun khatmaRemind(kv: KeyValueStore): String =
+        (kv.get(KHATMA_REMIND_KEY) ?: "").trim().takeIf { Regex("^([01]\\d|2[0-3]):[0-5]\\d$").matches(it) } ?: ""
+
+    fun saveKhatmaRemind(kv: KeyValueStore, time: String) {
+        val clean = time.trim()
+        if (Regex("^([01]\\d|2[0-3]):[0-5]\\d$").matches(clean)) kv.set(KHATMA_REMIND_KEY, clean) else kv.remove(KHATMA_REMIND_KEY)
+    }
 
     /** {day: yyyy-MM-dd, counts: {dhikrId: n}} - the legacy resets the whole map when the Cairo day changes. */
     fun dhikrCounts(kv: KeyValueStore, todayKey: String): Map<String, Int> = try {

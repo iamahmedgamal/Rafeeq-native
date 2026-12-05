@@ -53,6 +53,7 @@ class AppServices(
     val urlOpener: UrlOpener = NoUrlOpener,
     val appSettings: AppSettingsOpener = NoAppSettings,
     val notifPermission: NotifPermission = UnknownNotifPermission,
+    val notifier: DailyNotifier = NoDailyNotifier,
 ) {
     val settings = AppSettings(store)
 }
