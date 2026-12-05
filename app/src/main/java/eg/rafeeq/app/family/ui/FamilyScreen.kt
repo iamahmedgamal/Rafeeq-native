@@ -429,23 +429,59 @@ private fun QaTab(ink: Color) {
 @Composable
 private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
     val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
     val scope = rememberCoroutineScope()
+    // Legacy amber panel: border-amber-300/70 on bg-amber-50 with amber-950 text, and amber-600/40 on
+    // amber-950/30 with amber-100 text in dark. The mark sits with the text, as in the legacy.
+    val bannerBg = if (dark) Color(0x4D451A03) else Color(0xFFFFFBEB)
+    val bannerLine = if (dark) Color(0x66D97706) else Color(0xB3FCD34D)
+    val bannerInk = if (dark) Color(0xFFFEF3C7) else Color(0xFF451A03)
+    // Legacy's step body: slate-600 in light, slate-300 in dark (not the muted token, which is slate-400 in dark).
+    val stepInk = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                .background(p.warning.copy(alpha = 0.12f)).padding(10.dp)
-        ) { Text(FIRST_AID_BANNER, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink) }
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bannerBg)
+                .border(1.dp, bannerLine, RoundedCornerShape(16.dp)).padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = bannerInk)
+            Text(FIRST_AID_BANNER, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = bannerInk, lineHeight = 20.sp)
+        }
         FamilyGuides.FIRST_AID.forEach { guide ->
             RfCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(guide.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(guide.title, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = ink, modifier = Modifier.weight(1f))
                     val label = "طوارئ " + guide.emergencyPhone
                     // The number is always visible. It is a button only when a call can actually be placed.
-                    if (dialer.available()) RfButton(label, { scope.launch { dialer.dial(guide.emergencyPhone) } })
-                    else Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
+                    if (dialer.available()) {
+                        // Legacy's rose-600 pill with white text and a phone mark; white on rose-600 is 4.73:1.
+                        Row(
+                            Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFE11D48))
+                                .clickable { scope.launch { dialer.dial(guide.emergencyPhone) } }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(painterResource(R.drawable.lucide_phone), null, Modifier.size(14.dp), tint = Color.White)
+                            Text(ltr(label), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    } else {
+                        Text(ltr(label), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
+                    }
                 }
-                guide.steps.forEachIndexed { index, step -> Text("${index + 1}. " + step, fontSize = 12.sp, color = ink) }
+                // A real numbered row: the numeral keeps the list position on the right in RTL and never
+                // rides inside the prose, where bidi would move it to the wrong side of the line.
+                guide.steps.forEachIndexed { index, step ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            ltr((index + 1).toString() + "."),
+                            fontSize = 12.sp, color = stepInk,
+                            modifier = Modifier.width(18.dp), textAlign = TextAlign.Start
+                        )
+                        Text(step, fontSize = 12.sp, lineHeight = 20.sp, color = stepInk, modifier = Modifier.weight(1f))
+                    }
+                }
                 MutedText("المصدر: " + guide.source)
             }
         }

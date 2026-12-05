@@ -272,6 +272,31 @@ class BidiRenderShotTest {
         }
     }
 
+    /** First aid: the amber panel, the rose emergency pill (a dialer that can place a call), and the steps. */
+    private fun firstAidShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            val store = MemoryStore()
+            FamilyStore.writeMembers(
+                store,
+                listOf(
+                    FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                    FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+                )
+            )
+            FamilyScreen(
+                AppServices(store = store), NavState(),
+                dialer = object : eg.rafeeq.app.family.ui.FamilyDialer {
+                    override fun available(): Boolean = true
+                    override suspend fun dial(number: String): Boolean = true
+                },
+                initialSel = "c1", initialTab = "firstaid"
+            )
+        }
+    }
+
+    @Test fun firstAid320() = firstAidShot("firstaid_320", false)
+    @Test fun firstAid320Dark() = firstAidShot("firstaid_320_dark", true)
+
     @Test fun labsEmpty320() = labsEmptyShot("labs_empty_320", false)
     @Test fun labsEmpty320Dark() = labsEmptyShot("labs_empty_320_dark", true)
 

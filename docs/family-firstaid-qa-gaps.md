@@ -8,16 +8,16 @@ Kotlin is FirstAidTab in family/ui/FamilyScreen.kt from line 430, and the qa tab
 Already matching: the banner sentence verbatim (FIRST_AID_BANNER), the per-guide card, the title, the emergency
 number always visible and a button only when a call can be placed, the numbered steps in order, and the source line.
 
-Open gaps:
-1. The banner is a plain tinted box here; legacy is an amber-bordered panel with the warning mark on its own
-   surface, and a dark pair. This is the same shape as the vitals red alert, which is now done, so it should reuse
-   that pattern rather than invent a second one.
-2. The emergency number is a brand button here and a rose filled pill with a phone mark in legacy. That one is not
-   cosmetic: it is the one control in the screen that has to read as urgent.
-3. The steps are numbered by hand as "1. " inside the text, which in RTL puts the number on the wrong side of the
-   line and mixes an LTR digit run into RTL prose. Legacy uses an ordered list, so the numbers sit in the list
-   position. Either a real numbered row or an isolated prefix, decided by what the render shows at 320dp.
-4. The source line uses the muted tone; legacy is a lighter slate. Since the muted tone moved to 7.0 for contrast,
+Closed in this pass (numbered rows, amber panel, rose pill):
+1. DONE. The banner is now legacy's amber panel: border-amber-300/70 on bg-amber-50 with amber-950 text in light,
+   border-amber-600/40 on amber-950/30 with amber-100 text in dark, warning mark with the text. Measured on the
+   render: 14.44:1 light (#451A03 on #FFFBEB), 15.52:1 dark (#FEF3C7 on #1B1B16).
+2. DONE. The number is legacy's rose-600 pill with white text and the phone mark. White on #E11D48 = 4.70:1, which
+   clears 4.5 for 11sp bold. The no-dialer path still shows the number as plain danger text.
+3. DONE. Each step is a row: the numeral in its own 18dp column on the start side (the right in RTL) in an LTR
+   isolate, then the text. Step body is legacy's slate-600 in light (#475569, 7.58:1 on white) and slate-300 in dark
+   (#CBD5E1, 10.28:1 on night-2). The 320dp renders show the numerals in the list position in both themes.
+4. RECORDED, NOT CHANGED. The source line uses the muted tone; legacy is a lighter slate. Since the muted tone moved to 7.0 for contrast,
    this should stay as it is and the difference recorded, not reverted.
 
 ## Parenting Q&A
