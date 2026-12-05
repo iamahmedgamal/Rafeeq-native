@@ -138,6 +138,7 @@ fun NotifSheetBody(
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     var timeEdit by remember { mutableStateOf<String?>(null) }
+    var openSmart by remember { mutableStateOf<String?>(null) }
     val mutedText = pfMuted()
     val disabledTones = remember(remote) { remote?.optJSONArray("disabledTones")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList() }
 
@@ -178,33 +179,39 @@ fun NotifSheetBody(
 
 
         Column {
-            label("النصائح والتذكيرات الاختيارية (بصوت / صامت / إيقاف)", Modifier.padding(bottom = 8.dp))
+            // One line per reminder with its state as a word, and the three-way control opens on the line you tap.
+            // The old shape repeated a segmented control on every row, so the sheet was a wall of pills and you could
+            // not tell at a glance which reminders were on - the state was drawn, never stated.
+            label("النصائح والتذكيرات الاختيارية", Modifier.padding(bottom = 8.dp))
             card {
                 SMART_CAT_ROWS.forEachIndexed { i, (key, lbl, sub) ->
-                    // At 320dp the three tone buttons left the label a column of single letters, so the label
-                    // takes its own row there and the buttons sit under it. At 411dp the legacy single row stays.
-                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
-                        val narrow = maxWidth < 360.dp
-                        val labelBlock: @Composable (Modifier) -> Unit = { m ->
-                            Column(m) {
+                    val value = prefs.smart[key] ?: "off"
+                    val open = openSmart == key
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clickable { actions.haptic(); openSmart = if (open) null else key }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(lbl, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
                                 Text(sub, fontSize = 12.sp, color = mutedText)
                             }
-                        }
-                        val seg: @Composable () -> Unit = {
-                            miniSeg(prefs.smart[key] ?: "off", { m -> actions.haptic(); onChange(prefs.withSmart(key, m)) }, SMART_MODE_OPTIONS)
-                        }
-                        if (narrow) {
-                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                labelBlock(Modifier.fillMaxWidth())
-                                seg()
-                            }
-                        } else {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                labelBlock(Modifier.weight(1f).padding(end = 8.dp))
-                                seg()
+                            // The state, in words, with the chevron that says the control is behind this line.
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    SMART_MODE_OPTIONS.firstOrNull { it.first == value }?.second ?: value,
+                                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                    color = if (value == "off") mutedText else (if (dark) p.brandLight else p.brand)
+                                )
+                                Icon(
+                                    painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
+                                    null, Modifier.size(14.dp), tint = mutedText
+                                )
                             }
                         }
+                        if (open) miniSeg(value, { m -> actions.haptic(); onChange(prefs.withSmart(key, m)) }, SMART_MODE_OPTIONS)
                     }
                     if (i != SMART_CAT_ROWS.lastIndex) HorizontalDivider(color = pfLine())
                 }

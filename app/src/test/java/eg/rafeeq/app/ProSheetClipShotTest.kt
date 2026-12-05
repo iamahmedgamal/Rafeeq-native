@@ -2,6 +2,8 @@ package eg.rafeeq.app
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
@@ -33,6 +35,19 @@ class ProSheetClipShotTest {
             }
         }
         if (dark) RafeeqTheme(theme = "classic", forceDark = true) { content() } else RafeeqTheme { content() }
+    }
+
+    /** The card inside the profile sheet's real panel: the sheet's own 640dp cap is what can clip a last line. */
+    @Test fun proInPanel() = paparazzi.snapshot("pro_in_panel") {
+        RafeeqTheme {
+            Surface(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
+                    eg.rafeeq.app.profile.PfSheetPanel("رفيق برو", {}, Modifier.heightIn(max = 640.dp)) {
+                        SubscriptionCard(status = null, loading = false, viaFamily = false, startExpanded = true, onOpenPlayStore = {})
+                    }
+                }
+            }
+        }
     }
 
     @Test fun proCardWhole() = shot("pro_card_whole")
