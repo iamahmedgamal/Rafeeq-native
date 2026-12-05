@@ -366,23 +366,42 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     // 1.17 prayer log
     SectionTitle("سجل الفروض")
     RfCard {
-        Text("$doneCount / 5 فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
-        Spacer(Modifier.height(6.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-            items(PrayerCalendar.PRAYER_LIST) { (key, label) ->
+        // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
+        // scrolling row pushed العشاء off the edge, where nobody would look for it.
+        Text("$doneCount/5 فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((key, label) in PrayerCalendar.PRAYER_LIST) {
                 val on = todayLog[key] == true
-                RfChip(if (on) "✓ $label" else label, selected = on, onClick = {
-                    val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
-                    day[key] = !on
-                    log = log + (state.todayKey to day)
-                    WorshipCache.savePrayerLog(store, log)
-                })
+                val line = if (on) p.brand else p.line
+                val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
+                val tint = if (on) Color.White else onInk()
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                        .background(fill)
+                        .clickable {
+                            val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
+                            day[key] = !on
+                            log = log + (state.todayKey to day)
+                            WorshipCache.savePrayerLog(store, log)
+                        }
+                        .padding(vertical = 8.dp, horizontal = 1.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        painterResource(if (on) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
+                        contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) Color.White else line
+                    )
+                    Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = tint, maxLines = 1)
+                }
             }
         }
+        Spacer(Modifier.height(4.dp))
+        // Worship.jsx:1343 - the month grid lives inside this card, collapsed, and carries no header of
+        // its own: the summary line is the whole label.
+        RfDisclosure("سجل الشهر الحالي") { MonthGrid(log, state.todayKey) }
     }
-
-    Spacer(Modifier.height(10.dp))
-    MonthGrid(log, state.todayKey)
 }
 
 @Composable
@@ -392,8 +411,6 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
     val today = runCatching { LocalDate.parse(todayKey) }.getOrNull() ?: return
     val month = WorshipHelpers.getMonthPrayerCalendar(log, today.year, today.monthValue - 1)
     Column(Modifier.fillMaxWidth()) {
-        MutedText("${today.year} · ${today.monthValue}")
-        Spacer(Modifier.height(6.dp))
         val pad = List(month.startWeekday) { null } + month.cells
         for (week in pad.chunked(7)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -17,7 +17,7 @@ import org.junit.Test
 /** The listening card at 320dp, both themes: the heading, the helper line, the surah picker and the three buttons. */
 class WorshipListenShotTest {
     @get:Rule val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 640, screenHeight = 2400, density = Density.XHIGH)
+        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 640, screenHeight = 3400, density = Density.XHIGH)
     )
 
     private fun both(name: String, c: @Composable () -> Unit) {
