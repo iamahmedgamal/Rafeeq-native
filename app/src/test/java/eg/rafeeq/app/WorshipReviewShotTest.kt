@@ -41,6 +41,15 @@ class WorshipReviewShotTest {
         paparazzi.snapshot("${name}_dark") { RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { c() } } }
     }
 
+    /** The reader ignores the app theme and has its own three palettes, so its files are named by reader mode. */
+    private fun modes(name: String, c: @Composable (MemoryStore) -> Unit) {
+        for ((label, key) in listOf("day" to "day", "paper" to "sepia", "night" to "night")) {
+            val store = MemoryStore()
+            eg.rafeeq.app.lanes.KvWorship(store).set("rafeeq_mushaf_mode", key)
+            paparazzi.snapshot("${name}_$label") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { c(store) } } }
+        }
+    }
+
     private val snapshotJson = "{\"dateKey\":\"2026-12-05\",\"timezone\":\"Africa/Cairo\"," +
         "\"timings\":{\"Fajr\":\"05:14\",\"Sunrise\":\"06:38\",\"Dhuhr\":\"11:47\"," +
         "\"Asr\":\"14:52\",\"Maghrib\":\"16:56\",\"Isha\":\"18:26\"}," +
@@ -148,27 +157,20 @@ class WorshipReviewShotTest {
 
     // 3. The reader's four states.
 
-    @Test fun reviewReaderPage() = both("review_reader_page_320") {
-        MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, pages = withPage, onClose = {})
+    @Test fun reviewReaderPage() = modes("reader_page_320") { s ->
+        MushafReaderScreen(AppServices(store = s), startPage = 42, pages = withPage, onClose = {})
     }
 
-    /** The reader keeps its own night palette whatever the app theme is, so its dark state is a stored mode. */
-    @Test fun reviewReaderPlayingNight() = both("review_reader_playing_night_320") {
-        val store = MemoryStore()
-        eg.rafeeq.app.lanes.KvWorship(store).set("rafeeq_mushaf_mode", "night")
-        MushafReaderScreen(AppServices(store = store), startPage = 1, text = fatiha, startPlaying = true, onClose = {})
+    @Test fun reviewReaderMissing() = modes("reader_missing_320") { s ->
+        MushafReaderScreen(AppServices(store = s), startPage = 42, onClose = {})
     }
 
-    @Test fun reviewReaderMissing() = both("review_reader_missing_320") {
-        MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, onClose = {})
+    @Test fun reviewReaderText() = modes("reader_text_320") { s ->
+        MushafReaderScreen(AppServices(store = s), startPage = 1, text = fatiha, onClose = {})
     }
 
-    @Test fun reviewReaderText() = both("review_reader_text_320") {
-        MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 1, text = fatiha, onClose = {})
-    }
-
-    @Test fun reviewReaderPlaying() = both("review_reader_playing_320") {
-        MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 1, text = fatiha, startPlaying = true, onClose = {})
+    @Test fun reviewReaderPlaying() = modes("reader_playing_320") { s ->
+        MushafReaderScreen(AppServices(store = s), startPage = 1, text = fatiha, startPlaying = true, onClose = {})
     }
 
     private val twoTafsir = object : MushafTafsir {
@@ -178,9 +180,9 @@ class WorshipReviewShotTest {
         )
     }
 
-    @Test fun reviewReaderTafsir() = both("review_reader_tafsir_320") {
+    @Test fun reviewReaderTafsir() = modes("reader_tafsir_320") { s ->
         MushafReaderScreen(
-            AppServices(store = MemoryStore()), startPage = 1, text = fatiha,
+            AppServices(store = s), startPage = 1, text = fatiha,
             tafsir = twoTafsir, openTafsirOnStart = true, onClose = {}
         )
     }

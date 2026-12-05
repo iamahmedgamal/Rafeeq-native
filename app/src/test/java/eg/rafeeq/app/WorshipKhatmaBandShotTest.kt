@@ -57,4 +57,11 @@ class WorshipKhatmaBandShotTest {
             RafeeqTheme(theme = "classic", forceDark = true) { Surface(Modifier.fillMaxSize()) { screen(1030 * 3) } }
         }
     }
+
+    /** The lower prayer card that lists the times, with its «مواقيت الصلاة» title and clock icon. */
+    @Test fun times() {
+        for (dp in listOf(300, 420)) {
+            paparazzi.snapshot("times_${dp}_light") { RafeeqTheme { Surface(Modifier.fillMaxSize()) { screen(dp * 3) } } }
+        }
+    }
 }
