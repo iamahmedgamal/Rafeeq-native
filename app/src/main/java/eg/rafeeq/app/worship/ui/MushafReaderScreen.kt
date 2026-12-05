@@ -231,11 +231,37 @@ fun MushafReaderScreen(
                         .clip(RoundedCornerShape(16.dp)).border(1.dp, pal.frame, RoundedCornerShape(16.dp))
                         .background(pal.pageBg).padding(6.dp)
                 ) {
+                    val hapticImg = LocalHapticFeedback.current
                     Image(
                         bitmap = image,
                         contentDescription = "صفحة ${ltr("$page")} من مصحف المدينة",
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
+                        // Legacy holds 460ms on the page image to replay the active ayah
+                        // (Worship.jsx:970-973), so it only exists when the page has text. Watching
+                        // on the Initial pass consumes nothing: taps still toggle the chrome and
+                        // drags still turn the page.
+                        modifier = Modifier.fillMaxSize().pointerInput(queue.isNotEmpty()) {
+                            if (queue.isEmpty()) return@pointerInput
+                            awaitEachGesture {
+                                awaitFirstDown(pass = PointerEventPass.Initial)
+                                val canceled: Boolean? = withTimeoutOrNull(460) {
+                                    var cancel = false
+                                    while (!cancel) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        when (event.type) {
+                                            PointerEventType.Release -> cancel = true
+                                            PointerEventType.Move -> cancel = true
+                                            else -> {}
+                                        }
+                                    }
+                                    true
+                                }
+                                if (canceled == null) {
+                                    hapticImg.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    playAt(currentIdx)
+                                }
+                            }
+                        }
                     )
                 }
             } else if (pageText == null) {
