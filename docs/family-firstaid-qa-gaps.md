@@ -32,3 +32,22 @@ Read but not yet diffed line by line; what the legacy block carries:
 Open work: confirm the Kotlin tab carries the remote-status row at all, whether the age pill and the unconfirmed
 line render with their own surfaces, and that the unconfirmed line's wording matches the legacy sentence word for
 word. That wording is a claim about verification, so it is not a place to paraphrase.
+
+## Content check: the burns cooling time
+
+The card says cool under cool running water for 10 to 15 minutes, and cites the Egyptian Red Crescent and the
+Ministry of Health. The Egyptian Ministry of Health and Population portal says the same thing:
+
+  "تبريد الحرق للمساعدة في تهدئة الألم وذلك بوضع المنطقة المصابة تحت الماء الجاري من الصنبور لمدة 10 إلى 15 دقيقة
+   لتخفف الألم."
+  https://eha.gov.eg/ar/medical-info/first-aid-for-burns/first-aid-for-burns/
+
+The WHO burns fact sheet says longer:
+
+  "Cool a thermal burn promptly with cool running water; approximately 20 minutes is commonly advised for smaller
+   burns where this can be done safely. Keep the rest of the person warm and avoid delaying urgent treatment."
+  https://www.who.int/news-room/fact-sheets/detail/burns
+
+So the string is legacy verbatim and the Egyptian source it cites does say 10 to 15. It is not a porting error, and
+it is not unsourced. It is below current WHO advice, and the two sources disagree. Left as is pending a decision;
+recorded here with both quotes so the decision is made on the sentences rather than on memory.
