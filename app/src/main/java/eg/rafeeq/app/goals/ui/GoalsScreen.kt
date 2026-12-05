@@ -2,11 +2,14 @@ package eg.rafeeq.app.goals.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +18,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -42,6 +49,8 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     var category by remember { mutableStateOf(GoalsStore.CATEGORIES.first()) }
     var dueText by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("all") }
+    var dueError by remember { mutableStateOf("") }
+    var confirmDelete by remember { mutableStateOf<GoalsStore.Goal?>(null) }
     val titleFocus = remember { FocusRequester() }
 
     fun save(next: List<GoalsStore.Goal>) {
@@ -53,6 +62,18 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val visible = GoalsStore.visible(items, filter)
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) Color.White.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
+
+    confirmDelete?.let { doomed ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("تحذف الهدف؟", fontSize = 14.sp, fontWeight = FontWeight.Bold) },
+            text = { Text("«${doomed.title}» هيتمسح نهائي، ومفيش رجوع.", fontSize = 12.sp) },
+            confirmButton = {
+                TextButton(onClick = { save(GoalsStore.remove(items, doomed.id)); confirmDelete = null }) { Text("احذف") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("إلغاء") } }
+        )
+    }
 
     ScreenScaffold("أهدافك", nav) {
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -136,19 +157,31 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             }
             OutlinedTextField(
                 value = dueText,
-                onValueChange = { dueText = WorshipDateFormat.maskDmy(it) },
+                onValueChange = { dueText = WorshipDateFormat.maskDmy(it); dueError = "" },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 placeholder = { Text("الموعد المستهدف", fontSize = 13.sp) }
             )
+            if (dueError.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(dueError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger(dark))
+            }
             Spacer(Modifier.height(10.dp))
             RfButton(
                 text = "إضافة الهدف",
                 enabled = title.isNotBlank(),
                 onClick = {
-                    save(GoalsStore.add(items, title, category, WorshipDateFormat.dmyToIso(dueText), services.clock().toEpochMilli()))
+                    // GoalsStore.add turns an unparsable due date into an empty one with no message, so the date is
+                    // checked here, before the goal is written, and the message sits under the field that is wrong.
+                    val due = WorshipDateFormat.dmyToIso(dueText)
+                    if (dueText.isNotBlank() && due.isBlank()) {
+                        dueError = "اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 20/12/2026)."
+                        return@RfButton
+                    }
+                    save(GoalsStore.add(items, title, category, due, services.clock().toEpochMilli()))
                     title = ""
                     dueText = ""
+                    dueError = ""
                 }
             )
         }
@@ -190,14 +223,29 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         Modifier.fillMaxWidth().padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
-                            contentDescription = if (goal.done) "إلغاء الإنجاز" else "تحديد كمنجز",
-                            Modifier.size(21.dp).clickable {
-                                save(GoalsStore.toggle(items, goal.id, services.clock().toEpochMilli()))
-                            },
-                            tint = p.brand
-                        )
+                        // A toggle, not a bare clickable icon: it announces its state, and the touch target is 48dp
+                        // around the 21dp glyph instead of being the glyph itself.
+                        Box(
+                            Modifier
+                                .size(48.dp)
+                                .toggleable(
+                                    value = goal.done,
+                                    role = Role.Checkbox,
+                                    onValueChange = { save(GoalsStore.toggle(items, goal.id, services.clock().toEpochMilli())) }
+                                )
+                                .semantics {
+                                    contentDescription = if (goal.done) "إلغاء الإنجاز" else "تحديد كمنجز"
+                                    stateDescription = if (goal.done) "منجز" else "مش منجز"
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
+                                contentDescription = null,
+                                Modifier.size(21.dp),
+                                tint = p.brand
+                            )
+                        }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -212,12 +260,18 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                                 goal.category + if (goal.due.isNotBlank()) " · الموعد ${WorshipDateFormat.isoToDmy(goal.due)}" else ""
                             )
                         }
-                        Icon(
-                            painterResource(R.drawable.lucide_trash_2),
-                            "حذف الهدف",
-                            Modifier.size(15.dp).clickable { save(GoalsStore.remove(items, goal.id)) },
-                            tint = soft
-                        )
+                        // One tap deletes a goal with no way back, so it asks first.
+                        Box(
+                            Modifier.size(48.dp).clickable { confirmDelete = goal }.semantics { contentDescription = "حذف الهدف" },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.lucide_trash_2),
+                                contentDescription = null,
+                                Modifier.size(15.dp),
+                                tint = soft
+                            )
+                        }
                     }
                 }
             }
