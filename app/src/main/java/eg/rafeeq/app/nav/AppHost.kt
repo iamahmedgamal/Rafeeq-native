@@ -30,6 +30,10 @@ class NavState : Nav {
 fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     val cur = nav.current
     BackHandler(enabled = nav.canGoBack) { nav.back() }
+    // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
+    Column(Modifier.fillMaxSize()) {
+    eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
+    Box(Modifier.weight(1f)) {
     if (cur.tab == "home") {
         eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { nav.open(it) }, onTab = { nav.open(it) })
     } else {
@@ -41,5 +45,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
             }
             eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store, healthFeatures = services.flags.healthFeatures)
         }
+    }
+    }
     }
 }
