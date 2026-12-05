@@ -448,6 +448,9 @@ private fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, S
     }
 }
 
+/** "{done} / {total}" in an LTR isolate, so RTL does not flip it into "{total} / {done}". */
+internal fun vaccineCountLabel(done: Int, total: Int): String = "\u202A$done / $total\u202C"
+
 @Composable
 private fun VaccinesTab(
     ui: FamilyUi,
@@ -487,7 +490,10 @@ private fun VaccinesTab(
         }
         RfCard(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("$done / $total", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                // Legacy Family.jsx:425 prints "{done} / {total}". In RTL the bidi algorithm swaps the two
+                // numbers around the slash, so a two-month-old with nothing ticked rendered as "18 / 0" and read
+                // as eighteen doses given. The LTR isolate keeps the legacy text and the order it means.
+                Text(vaccineCountLabel(done, total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                 Spacer(Modifier.width(6.dp))
                 MutedText("تطعيمات إجبارية · $ageLabel", Modifier.weight(1f))
                 RfButton("تحديد السابقة لعمره", { onConfirmPast(!confirmPast) }, enabled = ui.editable)

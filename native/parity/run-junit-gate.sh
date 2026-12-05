@@ -8,6 +8,38 @@ LIB=$(dirname "$KOTLINC")/../lib
 JARS=${JARS:-$HOME/tools-bin}
 CP="$JARS/junit-4.13.2.jar:$JARS/hamcrest-core-1.3.jar:$JARS/json-20240303.jar"
 STDLIB="$LIB/kotlin-stdlib.jar"
+
+# Tests that cannot compile off-device. The Android SDK is not here, so a parity test that needs a class which
+# itself imports android.* (android.icu in DateText, for one) only runs under Gradle. Such tests are named out
+# loud below, never dropped silently, and the compile error is still the backstop: a new test that needs one of
+# these classes fails here and tells you to extend the list.
+ANDROID_MAIN=$(grep -rlE '^import android\.' app/src/main/java/eg/rafeeq/app || true)
+ANDROID_TYPES=$(for f in $ANDROID_MAIN; do
+  pkg=$(sed -n 's/^package[[:space:]]\{1,\}\([A-Za-z0-9_.]*\).*/\1/p' "$f" | head -1)
+  grep -hoE '^(private[[:space:]]+)?(data[[:space:]]+)?(sealed[[:space:]]+)?(abstract[[:space:]]+)?(enum[[:space:]]+)?(annotation[[:space:]]+)?(class|object|interface)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*' "$f" \
+    | grep -v '^private' | awk -v p="$pkg" '{print p"."$NF}'
+done | sort -u)
+SKIP_FILES=""
+for f in $(find app/src/test/java/parity -name "*.kt"); do
+  if grep -qE '^import android\.' "$f"; then SKIP_FILES="$SKIP_FILES $f"; continue; fi
+  for t in $ANDROID_TYPES; do
+    if grep -qE "^import $t\$" "$f"; then SKIP_FILES="$SKIP_FILES $f"; break; fi
+  done
+done
+SKIP_FILTER=""
+for f in $SKIP_FILES; do SKIP_FILTER="$SKIP_FILTER ! -path $f"; done
+TEST_FILES=$(find app/src/test/java/parity -name "*.kt" $SKIP_FILTER)
+for f in $SKIP_FILES; do echo "gate: SKIPPED, needs the Android SDK and runs under Gradle: $f"; done
+
+# A skip is counted, not just printed. A gate that can quietly skip a growing list of tests turns green over
+# less and less work, so the number is asserted: add a skip without raising EXPECTED_SKIPS and this fails.
+EXPECTED_SKIPS=1   # parity/home/HomeDateParityTest.kt: DateText imports android.icu
+SKIP_COUNT=$(echo $SKIP_FILES | wc -w | tr -d ' ')
+if [ "$SKIP_COUNT" != "$EXPECTED_SKIPS" ]; then
+  echo "gate: FAIL, skipped $SKIP_COUNT test files but EXPECTED_SKIPS is $EXPECTED_SKIPS. If the new skip is right, raise the number in this script; if not, the test needs to stay compilable off-device."
+  exit 1
+fi
+echo "gate: skipped $SKIP_COUNT of the parity test files, as expected"
 $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
   $(find app/src/main/java/eg/rafeeq/app/worship -maxdepth 1 -name "*.kt") \
   app/src/main/java/eg/rafeeq/app/expenses/BudgetTotals.kt app/src/main/java/eg/rafeeq/app/expenses/ExpensesLog.kt \
@@ -28,11 +60,11 @@ $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
   app/src/main/java/eg/rafeeq/app/family/ui/FamilyUi.kt app/src/main/java/eg/rafeeq/app/family/FamilyJson.kt \
   app/src/main/java/eg/rafeeq/app/export/Xlsx.kt app/src/main/java/eg/rafeeq/app/export/FamilyWorkbooks.kt \
   app/src/main/java/eg/rafeeq/app/vault/VaultCrypto.kt app/src/main/java/eg/rafeeq/app/vault/VaultRestore.kt \
-  $(find app/src/test/java/parity -name "*.kt")
+  $TEST_FILES
 CLASSES="parity.worship.WorshipParityTest parity.worship.WorshipDataTest parity.expenses.ExpensesParityTest parity.vault.VaultParityTest parity.goals.GoalsParityTest parity.expenses.SmartExpenseParityTest parity.expenses.CustomCategoriesParityTest parity.schools.SchoolsLogicParityTest parity.schools.SchoolsMergeParityTest parity.schools.SchoolsStatesTest parity.family.FamilyLogicParityTest parity.family.FamilyUiRulesTest parity.family.FamilyJsonTest parity.family.FamilyFeverTest parity.family.FamilyRecordsTest parity.family.FamilyGuidesTest parity.family.FamilyReportTest parity.family.FamilySafetyTest parity.family.FamilyDoseLogTest parity.family.VitalsParityTest parity.family.MedicalCardTest parity.family.InfantLogTest parity.schools.SchoolsLoaderTest parity.family.FamilyMembersTest parity.family.FamilyVaccinesUiTest parity.export.XlsxTest parity.export.FamilyWorkbooksTest"
 
 # The count the tree says it has: one @Test method each. If a test file is missing from the tree, this drops with it.
-EXPECTED=$(grep -rho "@Test" app/src/test/java/parity | wc -l | tr -d ' ')
+EXPECTED=$(grep -rho "@Test" $TEST_FILES | wc -l | tr -d ' ')
 
 # Duplicate-class check. A declaration can collide with a file outside the compile list above, which is how
 # WhoRow was declared twice and only a full Gradle build would have noticed. This scans every source file in
