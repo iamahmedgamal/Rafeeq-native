@@ -53,7 +53,7 @@ class AccountReviewShotTest {
         ProfileScreen(
             u, "dark", {}, "medium", {}, "كلاسيك", 5, false, "3.0.0-native-dev", "1",
             unreadSupport = 2, onOpenSupport = {}, message = "تم نسخ كود الدعوة ✓",
-            socials = listOf("فيسبوك" to "x"), scrollable = scrollable
+            socials = emptyList(), scrollable = scrollable
         )
     }
 
