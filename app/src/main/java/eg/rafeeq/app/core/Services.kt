@@ -70,6 +70,7 @@ class AppServices(
     val notifier: DailyNotifier = NoDailyNotifier,
     val audio: eg.rafeeq.app.worship.AudioEngine = eg.rafeeq.app.worship.NoAudioEngine,
     val connectivity: Connectivity = AlwaysOnline,
+    val googlePicker: GooglePicker = NoGooglePicker,
 ) {
     val settings = AppSettings(store)
 }

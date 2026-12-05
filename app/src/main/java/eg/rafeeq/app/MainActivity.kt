@@ -11,13 +11,31 @@ import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.CompletableDeferred
 class MainActivity : ComponentActivity() {
   private var pending: CompletableDeferred<Boolean>? = null
+  private var googlePicker: eg.rafeeq.app.core.AndroidGooglePicker? = null
+  private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+    googlePicker?.deliver(r.data)
+  }
   private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> pending?.complete(r.values.any { it }) }
   override fun onCreate(b: Bundle?) {
     super.onCreate(b)
     val location = AndroidLocationProvider(applicationContext) {
       CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
     }
+    // The account picker exists only when the app has a Firebase config; without one the sign-in row hides itself.
+    val picker: eg.rafeeq.app.core.GooglePicker = try {
+      if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) {
+        val client = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(
+          this,
+          com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(
+            com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN
+          ).requestIdToken(getString(R.string.default_web_client_id)).requestEmail().build()
+        )
+        eg.rafeeq.app.core.AndroidGooglePicker({ client.signInIntent }, { googleSignIn.launch(it) })
+          .also { googlePicker = it }
+      } else eg.rafeeq.app.core.NoGooglePicker
+    } catch (e: Exception) { eg.rafeeq.app.core.NoGooglePicker }
     val services = AppServices(
+      googlePicker = picker,
       store = PrefsStore(applicationContext),
       location = location,
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
