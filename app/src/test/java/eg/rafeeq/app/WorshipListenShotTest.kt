@@ -47,4 +47,19 @@ class WorshipListenShotTest {
             eg.rafeeq.app.worship.ui.WorshipScreen(AppServices(store = store), eg.rafeeq.app.nav.NavState())
         }
     }
+
+    /** Both permissions refused: the two amber panels, which are the states a user actually hits. */
+    @Test fun worshipDenied320() {
+        val json = "{\"dateKey\":\"2026-12-05\",\"timezone\":\"Africa/Cairo\"," +
+            "\"timings\":{\"Fajr\":\"05:14\",\"Sunrise\":\"06:38\",\"Dhuhr\":\"11:47\"," +
+            "\"Asr\":\"14:52\",\"Maghrib\":\"16:56\",\"Isha\":\"18:26\"}," +
+            "\"hijri\":\"25-06-1448\",\"dateReadable\":\"5 ديسمبر 2026\",\"gov\":\"القاهرة\"," +
+            "\"method\":{\"id\":5,\"name\":\"الهيئة المصرية العامة للمساحة\"}}"
+        val services = AppServices(
+            store = MemoryStore(mapOf(eg.rafeeq.app.worship.ui.WorshipCache.SNAPSHOT_KEY to json)),
+            location = eg.rafeeq.app.core.FixedLocation(null, permitted = false, state = eg.rafeeq.app.core.PermState.DENIED),
+            notifPermission = eg.rafeeq.app.core.FixedNotifPermission(eg.rafeeq.app.core.PermState.DENIED)
+        )
+        both("worship_denied_320") { eg.rafeeq.app.worship.ui.WorshipScreen(services, eg.rafeeq.app.nav.NavState()) }
+    }
 }

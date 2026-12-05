@@ -139,3 +139,29 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
         if (open) { Spacer(Modifier.height(4.dp)); body() }
     }
 }
+
+/** The amber advisory legacy uses for a blocked permission: a sentence, then the action that fixes it. */
+@Composable fun RfAmberNote(message: String, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
+    val dark = LocalIsDark.current
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(if (dark) Color(0xFF2A1F0B) else Color(0xFFFFF7E6))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(message, fontSize = 12.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFDE68A) else Color(0xFF92400E))
+        if (actionLabel != null && onAction != null) RfButton(actionLabel, onAction)
+    }
+}
+
+/** The lighter form: one line and an underlined action, for a permission that is simply not granted yet. */
+@Composable fun RfInlineAction(message: String, actionLabel: String, onAction: () -> Unit) {
+    val dark = LocalIsDark.current
+    Column(Modifier.fillMaxWidth()) {
+        Text(message, fontSize = 12.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFCD34D) else Color(0xFFB45309))
+        Text(
+            actionLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            color = LocalRafeeq.current.brand, modifier = Modifier.clickable { onAction() }
+        )
+    }
+}

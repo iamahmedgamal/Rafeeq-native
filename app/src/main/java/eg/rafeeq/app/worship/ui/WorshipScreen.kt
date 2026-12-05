@@ -233,6 +233,27 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         val mLabel = methodLabel(state.today?.methodId)
             .ifBlank { if (cityKey.isBlank()) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة" }
         MutedText("المواقيت حسب طريقة $mLabel")
+        // Worship.jsx:1264-1266, native wording only: the browser sentences describe a browser we are not.
+        val placeName = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "القاهرة" }
+        if (cityKey.isBlank() && gpsFix == null) {
+            if (services.location.state == eg.rafeeq.app.core.PermState.DENIED) {
+                RfAmberNote(
+                    "صلاحية الموقع مقفولة، فبنعرض مواقيت $placeName ومش متظبط على مكانك.",
+                    "افتح الإعدادات وفعّل الموقع"
+                ) { services.appSettings.openLocationSettings() }
+            } else {
+                RfInlineAction(
+                    "صلاحية الموقع مش متاحة، فبنعرض مواقيت $placeName.",
+                    "استخدم موقعي الحالي"
+                ) { scope.launch { if (services.location.requestPermission()) gpsFix = services.location.current() } }
+            }
+        }
+        if (services.notifPermission.state == eg.rafeeq.app.core.PermState.DENIED) {
+            RfAmberNote(
+                "الإشعارات مقفولة، فتنبيه الأذان ومواقيت الصلاة مش هيوصلك.",
+                "افتح الإعدادات وفعّل الإشعارات"
+            ) { services.appSettings.openNotificationSettings() }
+        }
     }
 
     Spacer(Modifier.height(10.dp))
@@ -279,12 +300,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     Spacer(Modifier.height(10.dp))
 
     // 1.13 / 1.14 the two notes legacy keeps collapsed under the card (Worship.jsx:1281 and :1289)
-    val placeName = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "موقعك" }
+    val placeNameEarly = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "موقعك" }
     val tzRaw = state.timezone
     val tzText = if (tzRaw == "Africa/Cairo") "توقيت مصر (Africa/Cairo)" else tzRaw
     RfDisclosure("الصلاة في السفر") {
         MutedText(
-            "المواقيت دي محسوبة على: $placeName · $tzText. لو مسافر برة مصر، اختار «حسب موقعي» من القايمة فوق " +
+            "المواقيت دي محسوبة على: $placeNameEarly · $tzText. لو مسافر برة مصر، اختار «حسب موقعي» من القايمة فوق " +
                 "واسمح بصلاحية الموقع، والمواقيت هتتظبط على مكانك الحالي حسب طريقة البلد اللي انت فيها."
         )
         Spacer(Modifier.height(4.dp))

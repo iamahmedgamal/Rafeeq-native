@@ -51,6 +51,8 @@ class AppServices(
     val entitlements: Entitlements = NoEntitlements,
     val exportIo: FileExportIo = NoFileExportIo,
     val urlOpener: UrlOpener = NoUrlOpener,
+    val appSettings: AppSettingsOpener = NoAppSettings,
+    val notifPermission: NotifPermission = UnknownNotifPermission,
 ) {
     val settings = AppSettings(store)
 }
