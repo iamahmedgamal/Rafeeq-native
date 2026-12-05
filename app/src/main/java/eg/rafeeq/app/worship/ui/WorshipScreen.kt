@@ -5,6 +5,7 @@ import eg.rafeeq.app.ui.ltr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -45,13 +46,19 @@ private val TABS = listOf(
 )
 
 /** Lane A root: the sub-tab strip and the screen for the selected tab. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WorshipScreen(services: AppServices, nav: Nav) {
     var tab by remember { mutableStateOf("prayers") }
     val p = LocalRafeeq.current
     ScreenScaffold("العبادات", nav) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-            items(TABS) { (id, label) ->
+        // At 320dp four chips do not fit on one line; legacy wraps them rather than scrolling a half-cut label.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            TABS.forEach { (id, label) ->
                 RfChip(label, selected = tab == id, onClick = { tab = id })
             }
         }
@@ -150,8 +157,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
 
         // 1.2 city picker
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-            items(listOf("" to "حسب موقعي") + PrayerCities.CITIES) { (key, _) ->
-                RfChip(PrayerCities.label(key), selected = cityKey == key, onClick = {
+            items(listOf("" to "حسب موقعي") + PrayerCities.CITIES) { (key, chipLabel) ->
+                // The auto entry has no city key, so its label comes from the pair, not from label("") - which is blank.
+                RfChip(chipLabel, selected = cityKey == key, onClick = {
                     cityKey = key
                     if (key.isEmpty()) {
                         kv.set(WorshipCache.CITY_MODE_KEY, "auto")
