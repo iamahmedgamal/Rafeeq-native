@@ -136,7 +136,9 @@ fun SupportScreen(
             }
         }
 
-        if (newOpen) {
+        // An open thread is the screen: the form and the list would only repeat what it already shows.
+        val showList = cur == null
+        if (showList && newOpen) {
             Spacer(Modifier.height(10.dp))
             RfCard {
                 // The kind picker is legacy's <select>, in its own order (App.jsx:886).
@@ -197,15 +199,17 @@ fun SupportScreen(
             }
         }
 
-        if (savedNote.isNotEmpty()) {
+        if (showList && savedNote.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             Text(savedNote, fontSize = 12.sp, color = scheme.onSurfaceVariant)
         }
 
         Spacer(Modifier.height(12.dp))
-        SectionTitle("تذاكرك")
+        if (showList) SectionTitle("تذاكرك")
 
-        if (load == null) {
+        if (!showList) {
+            // nothing below an open thread
+        } else if (load == null) {
             RfCard { MutedText("جاري تحميل سجل المحادثات…") }
         } else if (load is TicketLoad.Failed) {
             RfCard {
