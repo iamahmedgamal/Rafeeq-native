@@ -35,6 +35,15 @@ object TicketRules {
     /** App.jsx:873, legacy's own sentence when a closed ticket is opened. */
     const val CLOSED_NOTE = "تم إغلاق هذه التذكرة مع حفظ سجل المحادثة بالكامل."
 
+    /** App.jsx:771, legacy's own confirmation when a ticket really was sent. */
+    const val SENT_NOTE = "تم الإرسال، شكراً ليك. هتلاقي الرد في قسم تواصل معانا."
+
+    /** The same confirmation for a build with no server behind it. Written to disappear when sending works. */
+    const val LOCAL_NOTE = "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه."
+
+    /** App.jsx:841, legacy's own line when a signed-out person tries to open a ticket. */
+    const val SIGNED_OUT = "سجّل دخولك بحساب Google الأول عشان تقدر تواصل مع فريق رفيق."
+
     /** utils/tickets.js:7-10. A closed ticket keeps its history but takes no reply. */
     fun canReply(status: String?): Boolean = status != "closed"
 

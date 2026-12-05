@@ -85,13 +85,22 @@ sealed interface TicketLoad {
  * another implementation and the screen keeps its loading, empty, error and retry states as they are drawn now.
  */
 interface TicketSource {
+    /** Whether this source actually sends. The screen's confirmation line and badge depend on it. */
+    val sends: Boolean
     suspend fun load(): TicketLoad
-    /** Appends a reply and returns the reloaded list. Nothing is sent anywhere; the message is stored. */
+    /** Writes a new ticket and returns the reloaded list. */
+    suspend fun create(ticket: LocalTicket, uid: String?, meta: DeviceMeta?): TicketLoad
+    /** Appends a reply and returns the reloaded list. */
     suspend fun reply(ticketId: String, text: String, nowMs: Long): TicketLoad
 }
 
 class LocalTicketSource(private val store: KeyValueStore) : TicketSource {
+    override val sends: Boolean = false
     override suspend fun load(): TicketLoad = TicketStore.read(store)
+
+    /** Nothing to send and nobody to send it to, so the owner's id is not needed here. */
+    override suspend fun create(ticket: LocalTicket, uid: String?, meta: DeviceMeta?): TicketLoad =
+        TicketLoad.Loaded(TicketStore.add(store, ticket))
 
     override suspend fun reply(ticketId: String, text: String, nowMs: Long): TicketLoad {
         val current = TicketStore.read(store)

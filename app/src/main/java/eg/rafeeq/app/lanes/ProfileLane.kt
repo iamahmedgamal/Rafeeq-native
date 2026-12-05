@@ -57,7 +57,19 @@ object ProfileLane : LaneEntry {
             }
         }
         if (supportOpen) {
-            eg.rafeeq.app.support.SupportScreen(services, onBack = { supportOpen = false })
+            // Firestore when the app has a Firebase config (google-services.json is gitignored and may be absent on
+            // a machine that is not building for Play); otherwise the device, which says plainly that it does not send.
+            val ticketSource = remember {
+                try {
+                    if (com.google.firebase.FirebaseApp.getApps(ctx).isNotEmpty()) {
+                        eg.rafeeq.app.support.FirestoreTicketSource(
+                            com.google.firebase.firestore.FirebaseFirestore.getInstance(),
+                            com.google.firebase.auth.FirebaseAuth.getInstance()
+                        )
+                    } else null
+                } catch (e: Exception) { null }
+            }
+            eg.rafeeq.app.support.SupportScreen(services, onBack = { supportOpen = false }, source = ticketSource)
             return
         }
         ProfileHost(

@@ -70,11 +70,15 @@ class SupportShotTest {
     @Test fun thread() = shot("support_thread", store(listOf(withThread)), startTicket = "local-1")
 
     @Test fun loading() = shot("support_loading", store(), source = object : TicketSource {
+        override val sends: Boolean = false
+        override suspend fun create(ticket: eg.rafeeq.app.support.LocalTicket, uid: String?, meta: eg.rafeeq.app.support.DeviceMeta?): TicketLoad = TicketLoad.Loaded(emptyList())
         override suspend fun load(): TicketLoad { kotlinx.coroutines.delay(Long.MAX_VALUE); return TicketLoad.Loaded(emptyList()) }
         override suspend fun reply(ticketId: String, text: String, nowMs: Long): TicketLoad = TicketLoad.Loaded(emptyList())
     })
 
     @Test fun failed() = shot("support_error", store(), source = object : TicketSource {
+        override val sends: Boolean = true
+        override suspend fun create(ticket: eg.rafeeq.app.support.LocalTicket, uid: String?, meta: eg.rafeeq.app.support.DeviceMeta?): TicketLoad = load()
         override suspend fun load(): TicketLoad = TicketLoad.Failed(eg.rafeeq.app.support.TicketStore.LOAD_ERROR)
         override suspend fun reply(ticketId: String, text: String, nowMs: Long): TicketLoad = load()
     })

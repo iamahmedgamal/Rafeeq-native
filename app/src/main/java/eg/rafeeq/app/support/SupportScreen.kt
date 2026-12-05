@@ -125,7 +125,7 @@ fun SupportScreen(
                                 if (draft.isNotBlank()) scope.launch {
                                     load = ticketSource.reply(cur.id, draft, services.clock().toEpochMilli())
                                     draft = ""
-                                    replyNote = "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه."
+                                    replyNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
                                 }
                             },
                             enabled = draft.isNotBlank(), shape = RoundedCornerShape(12.dp)
@@ -192,10 +192,12 @@ fun SupportScreen(
                                 tsMs = now, updatedMs = now,
                                 metaJson = DeviceMetaReader.read(ctx, appVersion, buildNo).toJson().toString()
                             )
-                            load = TicketLoad.Loaded(TicketStore.add(store, t))
-                            text = ""
-                            newOpen = false
-                            savedNote = "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه."
+                            scope.launch {
+                                load = ticketSource.create(t, services.auth.user?.uid, DeviceMetaReader.read(ctx, appVersion, buildNo))
+                                text = ""
+                                newOpen = false
+                                savedNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
+                            }
                         }
                     },
                     shape = RoundedCornerShape(12.dp)
