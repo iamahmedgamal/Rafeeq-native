@@ -96,12 +96,10 @@ class MoneyConceptShotTest {
     }
 
     @Test fun beforeBudget() = dark("before_budget_dark") {
+        // The same three rows the expenses screen reads, so the two pictures are like for like.
         eg.rafeeq.app.expenses.ui.BudgetPanel(
             expenses(),
-            listOf(
-                ExpensesLog.Expense("e1", 180.0, "food", "غدا بره", "2026-12-01", 1764576000L),
-                ExpensesLog.Expense("e6", 350.0, "custom_1", "هدية عيد ميلاد", "2026-12-03", 1764749000L)
-            ),
+            ExpensesLog.loadExpenses(KvExpenses(expenses().store), day),
             onAdd = {}, onDelete = {}
         )
     }
