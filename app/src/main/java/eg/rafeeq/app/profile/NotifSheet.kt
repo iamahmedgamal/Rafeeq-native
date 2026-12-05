@@ -128,7 +128,7 @@ object NoNotifActions : NotifActions
 }
 
 /**
- * Body of the "تنبيهات الصلاة والنغمات" sheet. [remote] is the cached remote audio config; only `disabledTones` is read here.
+ * Body of the "تنبيهات الصلاة" sheet. [remote] is the cached remote audio config; only `disabledTones` is read here.
  * [message] is the sheet's status line (preview result or test-notification result).
  */
 @Composable

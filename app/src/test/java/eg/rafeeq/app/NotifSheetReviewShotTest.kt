@@ -43,7 +43,7 @@ class NotifSheetReviewShotTest {
         RafeeqTheme(theme = "classic", forceDark = dark) {
             Box(Modifier.fillMaxSize().clipToBounds()) {
                 Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(y = (-shift).dp)) {
-                    PfSheetPanel("تنبيهات الصلاة والنغمات", {}, scrollable = false) {
+                    PfSheetPanel("تنبيهات الصلاة", {}, scrollable = false) {
                         NotifSheetBody(prefs, policy, null, "", false, false, {})
                     }
                 }

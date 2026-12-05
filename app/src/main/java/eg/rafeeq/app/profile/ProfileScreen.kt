@@ -65,7 +65,7 @@ fun ProfileScreen(
         }
         // pf-notif
         PfGroup(null) {
-            PfRow(R.drawable.lucide_bell, "تنبيهات الصلاة والنغمات", { onOpenSheet("notif") }, hint = "$prayersOn من 5 صلوات · ${if (silentAdhan) "صامت" else "صوتي"}")
+            PfRow(R.drawable.lucide_bell, "تنبيهات الصلاة", { onOpenSheet("notif") }, hint = "$prayersOn من 5 صلوات · ${if (silentAdhan) "صامت" else "صوتي"}")
             PfRow(R.drawable.lucide_shield_check, "أذونات التطبيق", onOpenPermissions, hint = "الموقع والإشعارات والبطارية", last = true)
         }
         PfGroup("المظهر والاهتزاز") {
