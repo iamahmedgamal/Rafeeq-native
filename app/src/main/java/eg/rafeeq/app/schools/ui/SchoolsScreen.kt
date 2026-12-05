@@ -251,9 +251,17 @@ private fun DirectoryBlock(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ChipRow(allLabel: String, selected: String, options: List<String>, onPick: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Wraps rather than scrolls. Scrolled, the row overflowed the frame at 320dp and cut the last chip mid-word -
+    // كل الأحياء read as كل ال - with no affordance saying there was more. These chips are few and all matter at
+    // once, so a second line is the honest layout.
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         options.forEach { option ->
             val label = if (option == SchoolsLogic.ALL) allLabel else option
             RfChip(label, selected == option, { onPick(option) })
