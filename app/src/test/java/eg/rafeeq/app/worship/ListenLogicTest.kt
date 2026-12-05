@@ -25,11 +25,12 @@ class ListenLogicTest {
         assertEquals(50, stepSurah(49, 1))
     }
 
-    @Test fun theLabelPutsTheNumberBeforeTheNameAndIsIsolated() {
+    @Test fun onlyTheNumberIsIsolatedSoItStaysOnTheRight() {
         val label = surahLabel(2, "البقرة")
-        assertTrue("isolate start", label.startsWith("\u2066"))
-        assertTrue("isolate end", label.endsWith("\u2069"))
-        assertEquals("2. البقرة", label.removePrefix("\u2066").removeSuffix("\u2069"))
+        // The isolate closes right after the digits: the name is outside it, so RTL keeps the number first.
+        assertEquals("\u20662\u2069. البقرة", label)
+        assertTrue(label.startsWith("\u2066"))
+        assertTrue(label.indexOf("\u2069") < label.indexOf("البقرة"))
     }
 
     @Test fun theCardCopyIsLegacys() {

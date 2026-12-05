@@ -26,4 +26,9 @@ class WorshipListenShotTest {
     }
 
     @Test fun listen320() = both("listen_320") { ListenScreen(AppServices(store = MemoryStore())) }
+
+    /** The worship screen as it opens, at 320dp: the prayer card, the wird and the rest of the stack. */
+    @Test fun worship320() = both("worship_320") {
+        eg.rafeeq.app.worship.ui.WorshipScreen(AppServices(store = MemoryStore()), eg.rafeeq.app.nav.NavState())
+    }
 }

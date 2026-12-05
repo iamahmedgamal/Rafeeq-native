@@ -48,8 +48,12 @@ fun stepSurah(current: Int, delta: Int): Int {
     }
 }
 
-/** Worship.jsx:1516: "{number}. {name}" in an LTR isolate so RTL does not put the name before its number. */
-fun surahLabel(number: Int, name: String): String = ltr("$number. $name")
+/**
+ * Worship.jsx:1516: "{number}. {name}". Only the number is isolated, so in an RTL paragraph it sits at the
+ * right and the name follows to its left, which is the legacy order. Isolating the whole string as one LTR run
+ * put the number at the left and read as "الفاتحة 1".
+ */
+fun surahLabel(number: Int, name: String): String = ltr(number.toString()) + ". " + name
 
 /** Worship.jsx:1509-1510, verbatim. */
 const val LISTEN_TITLE = "استماع للقرآن بدون فتح المصحف"
