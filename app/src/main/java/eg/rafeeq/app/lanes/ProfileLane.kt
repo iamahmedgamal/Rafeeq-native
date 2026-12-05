@@ -18,7 +18,10 @@ object ProfileLane : LaneEntry {
         var prefs by remember { mutableStateOf(NotifPrefsStore.get(services.store)) }
         val policy = remember(prefs) { NotifPrefsStore.advicePolicy(services.store) }
         val remote = remember(prefs) { NotifPrefsStore.remoteAudioConfig(services.store) }
-        val au = services.auth.user
+        // State, not a one-time read: the card has to flip the moment a sign-in lands.
+        var au by remember { mutableStateOf(services.auth.user) }
+        var gBusy by remember { mutableStateOf(false) }
+        var gErr by remember { mutableStateOf("") }
         val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
         var notifMsg by remember { mutableStateOf("") }
         val reschedule: (android.content.Context, AppServices, NotifPrefs) -> Unit = { c, svc, p ->
@@ -51,9 +54,24 @@ object ProfileLane : LaneEntry {
         var editMsg by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
         val urlOpener = eg.rafeeq.app.core.rememberUrlOpener()
-        val profileActions = remember(urlOpener) {
-            object : ProfileActions {
-                override fun openUrl(url: String) { urlOpener.open(url) }
+        val profileActions = object : ProfileActions {
+            override fun openUrl(url: String) { urlOpener.open(url) }
+            // Google sign-in: the picker hands back an ID token, the auth state trades it for a session. Backing out
+            // of the picker says nothing; a refusal says so in one line under the button.
+            override fun signInWithGoogle() {
+                if (gBusy) return
+                scope.launch {
+                    gBusy = true; gErr = ""
+                    val token = services.googlePicker.idToken()
+                    if (token != null) {
+                        if (services.auth.signInWithGoogle(token)) au = services.auth.user
+                        else gErr = "الدخول بجوجل ما تمش. جرّب تاني."
+                    }
+                    gBusy = false
+                }
+            }
+            override fun signOut() {
+                scope.launch { services.auth.signOut(); au = services.auth.user; gErr = "" }
             }
         }
         if (supportOpen) {
@@ -95,6 +113,7 @@ object ProfileLane : LaneEntry {
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
+            signInBusy = gBusy, signInError = gErr,
             unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
             onOpenSupport = { supportOpen = true },
             onSubscribe = { proOpen = true },
