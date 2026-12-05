@@ -72,8 +72,8 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
  * [openSignal] increases (the app-bar help button).
  */
 @Composable
-fun TutorialHost(tab: String?, store: KeyValueStore, openSignal: Int = 0) {
-    val data = tab?.let { TutorialData.ALL[it] }
+fun TutorialHost(tab: String?, store: KeyValueStore, openSignal: Int = 0, healthFeatures: Boolean = true) {
+    val data = TutorialData.get(tab, healthFeatures)
     var open by remember(tab) { mutableStateOf(false) }
     LaunchedEffect(tab) {
         if (data == null) open = false else {

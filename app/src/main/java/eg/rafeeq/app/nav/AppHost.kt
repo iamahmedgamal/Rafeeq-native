@@ -39,7 +39,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
                 if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
                 else if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav)
             }
-            eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store)
+            eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store, healthFeatures = services.flags.healthFeatures)
         }
     }
 }

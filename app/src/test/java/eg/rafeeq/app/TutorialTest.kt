@@ -29,13 +29,36 @@ class TutorialTest {
     }
 
     @Test fun everyTabHasCopy() {
-        val tabs = listOf("expenses", "cards", "products", "services", "transit", "worship", "community", "abroad", "schools", "vault", "bills", "goals", "emergency")
+        // legacy order (SectionTutorial.jsx), with family between transit and worship as the full build has it
+        val tabs = listOf("expenses", "cards", "products", "services", "transit", "family", "worship", "community", "abroad", "schools", "vault", "bills", "goals", "emergency")
         assertEquals(tabs, TutorialData.ALL.keys.toList())
         TutorialData.ALL.values.forEach { t ->
             assertTrue("${t.tab} title", t.title.isNotBlank())
             assertTrue("${t.tab} subtitle", t.subtitle.isNotBlank())
             assertTrue("${t.tab} steps", t.steps.isNotEmpty())
         }
+    }
+
+    @Test fun noGuidePromisesAnAdhan() {
+        TutorialData.ALL.values.forEach { t ->
+            (listOf(t.title, t.subtitle, t.about) + t.steps).forEach { line ->
+                assertFalse("adhan in ${t.tab}: $line", line.contains("أذان"))
+            }
+        }
+    }
+
+    @Test fun theFamilyGuideExistsInTheFullBuildOnly() {
+        assertTrue(TutorialData.get("family", healthFeatures = true) != null)
+        assertTrue(TutorialData.get("family", healthFeatures = false) == null)
+    }
+
+    @Test fun theVaultGuideUsesTheWordingOurBuildRenders() {
+        // legacy picks «بعد انتهاء Pro» when HEALTH_FEATURES is on, which is this build
+        assertTrue(TutorialData.ALL.getValue("vault").steps[1].contains("بعد انتهاء Pro"))
+    }
+
+    @Test fun theWorshipGuideNamesThePrayerAlert() {
+        assertTrue(TutorialData.ALL.getValue("worship").steps[1].contains("تنبيه الصلاة"))
     }
 
     @Test fun vaultPanel() {
