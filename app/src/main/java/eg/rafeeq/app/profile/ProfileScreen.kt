@@ -72,7 +72,7 @@ fun ProfileScreen(
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("الوضع", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 PfSegment(themeMode, onThemeMode, listOf(Triple("light", "فاتح", R.drawable.lucide_sun), Triple("dark", "غامق", R.drawable.lucide_moon), Triple("amoled", "أسود", R.drawable.lucide_moon), Triple("system", "تلقائي", R.drawable.lucide_smartphone)))
-                Text("اهتزاز اللمس", Modifier.padding(top = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                Text("قوة الاهتزاز", Modifier.padding(top = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 PfSegment(hapticLevel, onHaptic, HAPTIC_LEVELS.map { Triple(it.first, it.second, null) })
             }
             HorizontalDivider(color = pfLine())

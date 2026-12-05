@@ -25,6 +25,11 @@ because the incremental cache still describes the other branch. Nothing is wrong
 content in `WithActivityResults { }` (test sources) which supplies a registry that accepts a launch and never
 answers, and the frame records normally.
 
+**A fixture can invent a defect.** A shot test that passes its own values can produce a frame that looks like a
+product bug: `socials = listOf("فيسبوك" to "x")` drew bare text chips where the real card is `SocialLinksSection` with
+four icon tiles, and the empty box was reported as a missing asset. Before a frame becomes a defect report, check
+what the real composable renders and whether the fixture is standing in for it.
+
 **Also:** a Paparazzi frame over 1000px is downsized, so frame at 960x1000 and scroll. Popups (DropdownMenu) cannot
 be drawn at all, so a tap-only state needs an inline design or a seam.
 
