@@ -1,8 +1,11 @@
 package eg.rafeeq.app.worship.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -10,10 +13,14 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.kit.*
@@ -146,35 +153,48 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
     }
 
     Spacer(Modifier.height(10.dp))
+    // Worship.jsx:1442-1460 - a centred card: the radio tile, the title, the sentence about lock-screen
+    // controls, then the play button whose own label carries the loading state, then the server switch.
     RfCard {
-        SectionTitle("إذاعة القرآن الكريم من القاهرة")
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RfButton(if (radioPlaying) "إيقاف" else "تشغيل", onClick = {
-                if (radioPlaying) {
-                    radioPlaying = false
-                    player.stop()
-                } else {
-                    radioLoading = true
-                    radioError = ""
-                    radioServer = 0
-                    radioPlaying = true
-                    player.play(WorshipData.RADIO_FALLBACKS[0], "إذاعة القرآن الكريم من القاهرة")
-                    radioLoading = false
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.size(64.dp).clip(RoundedCornerShape(18.dp))
+                    .background(if (LocalIsDark.current) p.brand.copy(alpha = 0.2f) else p.mintWash),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(painterResource(R.drawable.lucide_radio), null, Modifier.size(28.dp), tint = onAccent())
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("إذاعة القرآن الكريم من القاهرة", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
+            Spacer(Modifier.height(4.dp))
+            MutedText("بث صوتي مباشر مع دعم أزرار التحكم من شاشة القفل وإشعارات النظام.")
+            Spacer(Modifier.height(14.dp))
+            RfButton(
+                if (radioLoading) "جاري التشغيل… قد ياخد لحظات · اضغط للإلغاء"
+                else if (radioPlaying) "إيقاف مؤقت" else "تشغيل البث المباشر",
+                onClick = {
+                    if (radioPlaying) {
+                        radioPlaying = false
+                        player.stop()
+                    } else {
+                        radioLoading = true
+                        radioError = ""
+                        radioServer = 0
+                        radioPlaying = true
+                        player.play(WorshipData.RADIO_FALLBACKS[0], "إذاعة القرآن الكريم من القاهرة")
+                        radioLoading = false
+                    }
                 }
-            })
-            RfButton("تبديل السيرفر", onClick = {
+            )
+            Spacer(Modifier.height(8.dp))
+            RfButtonSecondary("تبديل السيرفر", onClick = {
                 radioServer = (radioServer + 1) % WorshipData.RADIO_FALLBACKS.size
                 if (radioPlaying) player.play(WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة")
             })
-        }
-        if (radioLoading) {
-            Spacer(Modifier.height(6.dp))
-            MutedText("جاري التشغيل… قد ياخد لحظات · اضغط للإلغاء")
-        }
-        if (radioError.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            Text(radioError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+            if (radioError.isNotEmpty() && !radioPlaying && !radioLoading) {
+                Spacer(Modifier.height(8.dp))
+                Text(radioError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+            }
         }
     }
     }
