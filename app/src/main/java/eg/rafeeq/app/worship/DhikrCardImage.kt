@@ -115,7 +115,7 @@ object DhikrCardImage {
         else -> "تُقرأ ${arabicDigits(count)} مرة"
     }
 
-    private fun arabicDigits(n: Int): String = n.toString().map { c -> if (c.isDigit()) ('\u0660' + (c - '0')) else c }.joinToString("")
+    private fun arabicDigits(n: Int): String = ArabicNumerals.of(n)
 
     /** The file name legacy uses, so a card saved from either build sorts together. */
     fun fileName(id: String): String = "rafeeq-dhikr-$id.png"

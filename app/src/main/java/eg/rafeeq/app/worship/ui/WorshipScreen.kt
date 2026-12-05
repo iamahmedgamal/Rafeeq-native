@@ -753,7 +753,7 @@ fun TasbihScreen(services: AppServices) {
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (t in listOf(33, 100, 1000)) {
-                RfChip("هدف $t", selected = target == t, onClick = {
+                RfChip("هدف ${ArabicNumerals.of(t)}", selected = target == t, onClick = {
                     target = t
                     kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
                 })
@@ -773,7 +773,9 @@ fun TasbihScreen(services: AppServices) {
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$count", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    // Bold, not ExtraBold: the app ships 400/500/600/700 only, so 800 was synthesised and the Arabic-Indic
+                    // zero came out as a box in the render. 700 is a real face and has the glyph.
+                    Text(ArabicNumerals.of(count), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Text("اضغط للتسبيح", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
                 }
             }
