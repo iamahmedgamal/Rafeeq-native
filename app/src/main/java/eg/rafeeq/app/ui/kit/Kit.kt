@@ -42,19 +42,20 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 }
 
 /** Primary button: bg-brand, white text, min 44dp (rf-tap). */
-@Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = Color.White)) { Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+@Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = Color.White)) { Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
  * controls beside a primary one (السابقة and التالية beside تشغيل), so the primary reads as the one to press.
  */
-@Composable fun RfButtonSecondary(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+@Composable fun RfButtonSecondary(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
     val p = LocalRafeeq.current
     val ink = if (LocalIsDark.current) p.paper else p.ink
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
+        contentPadding = contentPadding,
         modifier = modifier.heightIn(min = 44.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, p.line),
@@ -82,7 +83,9 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(message, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        // The message takes what it needs and wraps, so the retry button sits next to it instead of
+        // at the far edge with a gap between them.
+        Text(message, fontSize = 13.sp, modifier = Modifier.weight(1f, fill = false))
         if (onRetry != null) RfButton(retryLabel, onRetry)
     }
 }

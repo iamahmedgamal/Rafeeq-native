@@ -139,12 +139,20 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            RfButtonSecondary("السابقة", onClick = { playSurah(stepSurah(surah, -1)) })
+        // Worship.jsx:1521-1525 - three small buttons in one row. At 320dp the card is about 256dp wide,
+        // so the buttons share it by weight and drop the default 24dp side padding; at the default padding
+        // «التالية» was squeezed into a column and broke into pieces.
+        val tight = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            RfButtonSecondary("السابقة", onClick = { playSurah(stepSurah(surah, -1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
             RfButton(if (playing) "إيقاف" else "تشغيل", onClick = {
                 if (playing) { playing = false; player.stop() } else playSurah(surah)
-            })
-            RfButtonSecondary("التالية", onClick = { playSurah(stepSurah(surah, 1)) })
+            }, modifier = Modifier.weight(1.2f), contentPadding = tight)
+            RfButtonSecondary("التالية", onClick = { playSurah(stepSurah(surah, 1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
         }
         if (error.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))

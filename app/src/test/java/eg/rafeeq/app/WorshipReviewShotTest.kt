@@ -167,7 +167,10 @@ class WorshipReviewShotTest {
      * refresh coroutine after a fetch, and a snapshot cannot pump that coroutine.
      */
     @Test fun reviewFailPrayers() = both("review_fail_prayers_320") {
-        eg.rafeeq.app.ui.kit.ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = {}, retryLabel = "جرّب تاني")
+        // Hosted the way the screen places it: inline in the scaffold's column, full width with 8dp padding.
+        eg.rafeeq.app.ui.kit.ScreenScaffold("العبادات", eg.rafeeq.app.nav.NavState()) {
+            eg.rafeeq.app.ui.kit.ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = {}, retryLabel = "جرّب تاني")
+        }
     }
 
     /** The tafsir sheet when the fetch comes back empty. */
