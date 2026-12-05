@@ -18,6 +18,14 @@ class AdhkarFoldShotTest {
         deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 640, screenHeight = 1280, density = Density.XHIGH)
     )
 
+    @Test fun tasbihFold() {
+        paparazzi.snapshot("tasbih_320_dark") {
+            RafeeqTheme(theme = "classic", forceDark = true) {
+                Surface(Modifier.fillMaxSize()) { eg.rafeeq.app.worship.ui.TasbihScreen(AppServices(store = MemoryStore())) }
+            }
+        }
+    }
+
     @Test fun adhkarFold() {
         paparazzi.snapshot("adhkar_fold_320_dark") {
             RafeeqTheme(theme = "classic", forceDark = true) {

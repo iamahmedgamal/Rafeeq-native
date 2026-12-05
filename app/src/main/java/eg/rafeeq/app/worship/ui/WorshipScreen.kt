@@ -5,6 +5,7 @@ import eg.rafeeq.app.ui.ltr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
@@ -591,37 +594,68 @@ fun TasbihScreen(services: AppServices) {
     var count by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_COUNT_KEY)?.toIntOrNull() ?: 0) }
 
     RfCard {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-            items(listOf(33, 100, 1000)) { t ->
-                RfChip("$t", selected = target == t, onClick = {
-                    target = t
-                    kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
-                })
+        // Worship.jsx:1419 - the label, the target and the reset all live in the card's header row; the big
+        // control below is a circle, not a full-width pill, so it reads as something you press repeatedly.
+        var targetOpen by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("المسبحة الإلكترونية", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk().copy(alpha = 0.6f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Legacy's control is a <select> (Worship.jsx:1421); three chips did not fit the header at
+                // 320dp and pushed the reset off the card.
+                Box {
+                    Row(
+                        Modifier.clip(RoundedCornerShape(10.dp)).background(if (LocalIsDark.current) p.night else p.paper)
+                            .clickable { targetOpen = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text("هدف $target", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
+                        Icon(painterResource(R.drawable.lucide_arrow_down), null, Modifier.size(12.dp), tint = onInk())
+                    }
+                    DropdownMenu(expanded = targetOpen, onDismissRequest = { targetOpen = false }) {
+                        for (t in listOf(33, 100, 1000)) {
+                            DropdownMenuItem(text = { Text("هدف $t", fontSize = 12.sp) }, onClick = {
+                                target = t
+                                kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
+                                targetOpen = false
+                            })
+                        }
+                    }
+                }
+                Icon(
+                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = "تصفير",
+                    modifier = Modifier.size(18.dp).clickable {
+                        count = 0
+                        kv.set(WorshipCache.TASBEEH_COUNT_KEY, "0")
+                    },
+                    tint = onInk()
+                )
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Box(
-            Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(100.dp))
-                .background(if (LocalIsDark.current) p.night2 else p.mintWash)
-                .clickable {
-                    count += 1
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    kv.set(WorshipCache.TASBEEH_COUNT_KEY, count.toString())
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("$count", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = onAccent())
-                MutedText("اضغط للتسبيح")
+        Spacer(Modifier.height(20.dp))
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.size(176.dp).clip(RoundedCornerShape(50))
+                    .background(p.brand)
+                    .border(4.dp, p.mint, RoundedCornerShape(50))
+                    .clickable {
+                        count += 1
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        kv.set(WorshipCache.TASBEEH_COUNT_KEY, count.toString())
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("$count", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    Text("اضغط للتسبيح", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            // Two runs, so the number cannot be reordered around the colon by the bidi algorithm.
+            Row {
+                Text("الهدف الحالي: ", fontSize = 12.sp, color = onInk().copy(alpha = 0.6f))
+                Text("$target تسبيحة", fontSize = 12.sp, color = onInk().copy(alpha = 0.6f))
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Text("الهدف الحالي: $target تسبيحة", fontSize = 14.sp, color = onInk())
-        Spacer(Modifier.height(8.dp))
-        RfButton("تصفير", onClick = {
-            count = 0
-            kv.set(WorshipCache.TASBEEH_COUNT_KEY, "0")
-        })
     }
 }
 
