@@ -6,8 +6,10 @@ import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
@@ -888,6 +890,16 @@ private fun LabsTab(
     }
 }
 
+/** A small rounded label, the shape legacy uses for the state, doctor and diagnosis chips on a medication. */
+@Composable
+private fun MedChip(text: String, background: Color, foreground: Color) {
+    Box(
+        Modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = 8.dp, vertical = 2.dp)
+    ) {
+        Text(text, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = foreground)
+    }
+}
+
 @Composable
 private fun MedsTab(
     ui: FamilyUi,
@@ -919,14 +931,30 @@ private fun MedsTab(
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${med.name} — ${med.dose}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                    RfButton("حذف", { onRemove(med.id) }, enabled = ui.editable)
+                    // Legacy's delete is a small trash icon in the corner. This build has no icon dependency, so
+                    // the word stands in, at the icon's weight rather than as a filled button.
+                    if (ui.editable) {
+                        Text(
+                            "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8),
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(med.id) }.padding(horizontal = 8.dp, vertical = 6.dp)
+                        )
+                    }
                 }
-                // Family.jsx:531: an ongoing supplement says which state it is in, a course does not.
-                if (med.ongoing) {
-                    Text(
-                        if (med.stopped) FamilyText.SUPPLEMENT_STOPPED else FamilyText.SUPPLEMENT_ONGOING,
-                        fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ink
-                    )
+                // Family.jsx:531-534: the state chip for a supplement, then the doctor and the diagnosis when
+                // the parent recorded them. A course shows none of the three.
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (med.ongoing) {
+                        MedChip(
+                            if (med.stopped) FamilyText.SUPPLEMENT_STOPPED else FamilyText.SUPPLEMENT_ONGOING,
+                            p.brand.copy(alpha = 0.15f), if (LocalIsDark.current) p.mint else p.brand
+                        )
+                    }
+                    if (med.doctor.isNotBlank()) MedChip("د. " + med.doctor, p.paper, if (LocalIsDark.current) Color(0xFFCBD5E1) else p.nile)
+                    if (med.diag.isNotBlank()) MedChip(med.diag, Color(0xFFFEF3C7), Color(0xFF78350F))
                 }
                 MutedText(
                     if (med.ongoing) FamilyText.medOngoingLine(med.hrs, med.taken)
@@ -938,8 +966,43 @@ private fun MedsTab(
                     val at = runCatching { Instant.parse(iso) }.getOrNull()
                     if (at != null) MutedText(FamilyText.lastDoseLine(at.atZone(zone).format(fmt)))
                 }
+                // Family.jsx:537-541: one tick per dose of the day, and the progress bar under it. A tick that
+                // is not yet taken records a dose; a taken one does nothing, as in legacy.
                 val daily = FamilyLogic.dailyDoses(med)
-                MutedText(FamilyText.dailyDosesLine(med.ongoing, daily.day, med.days))
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (LocalIsDark.current) p.night else p.paper).padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        FamilyText.dailyDosesLine(med.ongoing, daily.day, med.days),
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ink
+                    )
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+                        repeat(daily.perDay) { index ->
+                            val done = index < daily.takenToday || (!med.ongoing && med.taken >= med.total)
+                            Box(
+                                Modifier
+                                    .size(24.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (done) p.brand else Color.Transparent)
+                                    .border(
+                                        1.dp,
+                                        if (done) p.brand else if (LocalIsDark.current) p.nightLine else p.line,
+                                        RoundedCornerShape(8.dp)
+                                    )
+                                    .clickable(enabled = !done && !med.stopped && ui.editable) { onRegisterDose(med.id) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (done) Text("✓", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            }
+                        }
+                    }
+                }
+                val pct = if (med.ongoing) 100 else if (med.total <= 0) 0 else minOf(100, Math.round(med.taken * 100f / med.total))
+                Box(
+                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(if (LocalIsDark.current) Color(0xFF334155) else Color(0xFFE2E8F0))
+                ) {
+                    Box(Modifier.fillMaxWidth(pct / 100f).height(8.dp).clip(RoundedCornerShape(50)).background(p.brand))
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (!med.stopped) {
                         RfButton(FamilyText.DOSE_RECORDED, { onRegisterDose(med.id) }, enabled = ui.editable)

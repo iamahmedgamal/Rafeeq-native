@@ -83,6 +83,75 @@ class BidiRenderShotTest {
     @Test fun growthChart320() = growthChartShot("growth_chart_320", false)
     @Test fun growthChart320Dark() = growthChartShot("growth_chart_320_dark", true)
 
+    /**
+     * Eight measurements, the most the chart ever plots, with weights that do not rise in a straight line: a
+     * flat month then a jump. A fresh raster at the current commit, and the cap exercised.
+     */
+    private fun servicesWithEight(): AppServices {
+        val store = MemoryStore()
+        FamilyStore.writeMembers(
+            store,
+            listOf(
+                FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+            )
+        )
+        val weights = listOf(3.9 to 51.0, 4.3 to 53.0, 4.4 to 54.0, 4.4 to 55.0, 5.0 to 57.0, 5.6 to 59.0, 6.2 to 61.0, 6.9 to 63.0)
+        FamilyStore.writeGrowth(
+            store,
+            weights.mapIndexed { index, (w, h) ->
+                GrowthEntry("g$index", "c1", "2026-11-${(5 + index).toString().padStart(2, '0')}", w, h)
+            }.reversed()
+        )
+        return AppServices(store = store)
+    }
+
+    private fun growthEightShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            FamilyScreen(servicesWithEight(), NavState(), initialSel = "c1", initialTab = "growth")
+        }
+    }
+
+    @Test fun growthEight320() = growthEightShot("growth_eight_320", false)
+    @Test fun growthEight320Dark() = growthEightShot("growth_eight_320_dark", true)
+
+    /** The medication tab with a course and a supplement, so the chips, the ticks and the bar are all drawn. */
+    private fun servicesWithMeds(): AppServices {
+        val store = MemoryStore()
+        FamilyStore.writeMembers(
+            store,
+            listOf(
+                FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+            )
+        )
+        FamilyStore.writeMeds(
+            store,
+            listOf(
+                eg.rafeeq.app.family.FamilyMed(
+                    id = "m1", memberId = "c1", name = "أموكسيسيلين", dose = "5 مل", hrs = 8, days = 7,
+                    total = 21, taken = 5, startAt = "2026-12-01T08:00:00Z", ongoing = false,
+                    doctor = "منى عبد الرحمن", diag = "التهاب الأذن"
+                ),
+                eg.rafeeq.app.family.FamilyMed(
+                    id = "m2", memberId = "c1", name = "فيتامين د", dose = "قطرة", hrs = 24, days = 30,
+                    total = 30, taken = 12, startAt = "2026-12-01T08:00:00Z", ongoing = true,
+                    doctor = "", diag = ""
+                )
+            )
+        )
+        return AppServices(store = store)
+    }
+
+    private fun medsShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            FamilyScreen(servicesWithMeds(), NavState(), initialSel = "c1", initialTab = "meds")
+        }
+    }
+
+    @Test fun meds320() = medsShot("meds_320", false)
+    @Test fun meds320Dark() = medsShot("meds_320_dark", true)
+
     private val prefs = NotifPrefs(
         mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"),
         "voice", "cairo_abdulbasit", "tone2", true, true, true, true, false,
