@@ -92,7 +92,7 @@ object DhikrCardImage {
         canvas.restore()
         y += layout.height + GAP
 
-        draw("تُقرأ ${spec.count} مرة · رفيق", 30f, c.soft, bold = false)
+        draw("${repeatLabel(spec.count)} · رفيق", 30f, c.soft, bold = false)
 
         // A hairline above the footer, the same separation the in-app card uses.
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.soft; alpha = 60; strokeWidth = 2f }
@@ -103,6 +103,19 @@ object DhikrCardImage {
         bmp.recycle()
         return out.toByteArray()
     }
+
+    /**
+     * The repeat count in Arabic words rather than a lone Latin digit inside Arabic copy: «تُقرأ مرة واحدة»,
+     * «تُقرأ مرتين», «تُقرأ ٣ مرات». Digits are Arabic-Indic so they read as part of the sentence.
+     */
+    fun repeatLabel(count: Int): String = when {
+        count <= 1 -> "تُقرأ مرة واحدة"
+        count == 2 -> "تُقرأ مرتين"
+        count in 3..10 -> "تُقرأ ${arabicDigits(count)} مرات"
+        else -> "تُقرأ ${arabicDigits(count)} مرة"
+    }
+
+    private fun arabicDigits(n: Int): String = n.toString().map { c -> if (c.isDigit()) ('\u0660' + (c - '0')) else c }.joinToString("")
 
     /** The file name legacy uses, so a card saved from either build sorts together. */
     fun fileName(id: String): String = "rafeeq-dhikr-$id.png"
