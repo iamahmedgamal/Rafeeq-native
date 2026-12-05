@@ -3,6 +3,11 @@ package eg.rafeeq.app.worship.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.worship.WorshipData
@@ -29,7 +35,28 @@ object SilentPlayer : ListenPlayer {
     override fun stop() {}
 }
 
+/**
+ * Worship.jsx:1517-1518: previous wraps from the first surah to the last and next wraps from the last to the
+ * first. The port clamped at both ends, which leaves the buttons doing nothing at 1 and at 114.
+ */
+fun stepSurah(current: Int, delta: Int): Int {
+    val next = current + delta
+    return when {
+        next < 1 -> 114
+        next > 114 -> 1
+        else -> next
+    }
+}
+
+/** Worship.jsx:1516: "{number}. {name}" in an LTR isolate so RTL does not put the name before its number. */
+fun surahLabel(number: Int, name: String): String = ltr("$number. $name")
+
+/** Worship.jsx:1509-1510, verbatim. */
+const val LISTEN_TITLE = "استماع للقرآن بدون فتح المصحف"
+const val LISTEN_HELP = "اختر القارئ والسورة، وتنتقل للسورة التالية تلقائياً."
+
 /** 4. الاستماع: surah player + Cairo Quran radio (Worship.jsx:1442-1477, 622-780). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
     val kv = remember { KvWorship(services.store) }
@@ -42,6 +69,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
     var radioPlaying by remember { mutableStateOf(false) }
     var radioServer by remember { mutableStateOf(0) }
     var radioError by remember { mutableStateOf("") }
+    var surahMenu by remember { mutableStateOf(false) }
 
     fun surahUrl(reciterId: String, surahNumber: Int): String {
         val base = WorshipData.RECITER_URLS[reciterId] ?: WorshipData.AUDIO_CDN
@@ -49,18 +77,21 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
     }
 
     fun playSurah(next: Int) {
-        val clamped = if (next < 1) 1 else if (next > 114) 114 else next
-        surah = clamped
-        kv.set("rafeeq_listen_surah", clamped.toString())
+        val target = if (next in 1..114) next else stepSurah(surah, if (next < 1) -1 else 1)
+        surah = target
+        kv.set("rafeeq_listen_surah", target.toString())
         error = ""
         playing = true
-        val name = WorshipData.SURAHS.getOrNull(clamped - 1)?.name ?: ""
-        player.play(surahUrl(reciter, clamped), name)
+        val name = WorshipData.SURAHS.getOrNull(target - 1)?.name ?: ""
+        player.play(surahUrl(reciter, target), name)
     }
 
+    Column(Modifier.fillMaxWidth()) {
     Spacer(Modifier.height(4.dp))
     RfCard {
-        SectionTitle("تلاوة")
+        Text(LISTEN_TITLE, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
+        MutedText(LISTEN_HELP)
+        Spacer(Modifier.height(8.dp))
         MutedText("القارئ")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(WorshipData.RECITERS) { rec ->
@@ -71,15 +102,38 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        val name = WorshipData.SURAHS.getOrNull(surah - 1)?.name ?: ""
-        Text("$surah. $name", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+        val current = WorshipData.SURAHS.getOrNull(surah - 1)
+        ExposedDropdownMenuBox(expanded = surahMenu, onExpandedChange = { surahMenu = it }) {
+            OutlinedTextField(
+                value = surahLabel(surah, current?.name ?: ""),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("السورة", fontSize = 11.sp) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = surahMenu) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(expanded = surahMenu, onDismissRequest = { surahMenu = false }) {
+                WorshipData.SURAHS.forEach { s ->
+                    DropdownMenuItem(
+                        text = { Text(surahLabel(s.number, s.name), fontSize = 13.sp) },
+                        onClick = {
+                            surahMenu = false
+                            if (playing) playSurah(s.number) else {
+                                surah = s.number
+                                kv.set("rafeeq_listen_surah", s.number.toString())
+                            }
+                        }
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RfButton("السابقة", onClick = { playSurah(surah - 1) })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            RfButton("السابقة", onClick = { playSurah(stepSurah(surah, -1)) })
             RfButton(if (playing) "إيقاف" else "تشغيل", onClick = {
                 if (playing) { playing = false; player.stop() } else playSurah(surah)
             })
-            RfButton("التالية", onClick = { playSurah(surah + 1) })
+            RfButton("التالية", onClick = { playSurah(stepSurah(surah, 1)) })
         }
         if (error.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
@@ -118,6 +172,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
             Spacer(Modifier.height(6.dp))
             Text(radioError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
         }
+    }
     }
 }
 
