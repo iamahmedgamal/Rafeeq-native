@@ -45,4 +45,29 @@ object AyahQueue {
         if (queue.isEmpty()) return null
         return index.coerceIn(0, queue.size - 1)
     }
+
+    /** What an ayah end leads to (Worship.jsx:519-528). */
+    sealed interface AyahEnd {
+        /** The next ayah on the page starts. */
+        data class Play(val idx: Int) : AyahEnd
+        /** The page was finished: turn to the next page, whose first ayah then starts. */
+        data object TurnPage : AyahEnd
+        /** Nothing follows: playback stops. */
+        data object Stop : AyahEnd
+    }
+
+    /**
+     * What happens when the ayah at [current] finishes (Worship.jsx:519-528). The next ayah on the
+     * page plays; the last ayah turns the page when [autoAdvance] is on and a next page exists -
+     * legacy does this with no switch of its own, [autoAdvance] is the switch the port adds. As in
+     * legacy, a page with no ayahs never turns itself.
+     */
+    fun afterEnded(queue: List<QueuedAyah>, current: Int, page: Int, autoAdvance: Boolean): AyahEnd {
+        val n = next(queue, current)
+        return when {
+            n != null -> AyahEnd.Play(n)
+            autoAdvance && queue.isNotEmpty() && page < MushafIndex.TOTAL_PAGES -> AyahEnd.TurnPage
+            else -> AyahEnd.Stop
+        }
+    }
 }

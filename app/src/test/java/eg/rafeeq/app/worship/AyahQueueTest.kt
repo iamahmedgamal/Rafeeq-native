@@ -42,4 +42,29 @@ class AyahQueueTest {
     @Test fun noPageMeansNoQueue() {
         assertEquals(emptyList<QueuedAyah>(), AyahQueue.of(null, "ar.alafasy"))
     }
+
+    /** Worship.jsx:519-528 - mid-page the next ayah plays, whatever the switch says. */
+    @Test fun aMidPageEndPlaysTheNextAyah() {
+        val q = AyahQueue.of(page(1 to "أ", 2 to "ب"), "ar.alafasy")
+        assertEquals(AyahQueue.AyahEnd.Play(1), AyahQueue.afterEnded(q, 0, page = 2, autoAdvance = false))
+        assertEquals(AyahQueue.AyahEnd.Play(1), AyahQueue.afterEnded(q, 0, page = 2, autoAdvance = true))
+    }
+
+    /** The last ayah turns the page when the switch is on, and stops when it is off. */
+    @Test fun theLastAyahTurnsThePageOnlyWhenTheSwitchIsOn() {
+        val q = AyahQueue.of(page(1 to "أ", 2 to "ب"), "ar.alafasy")
+        assertEquals(AyahQueue.AyahEnd.TurnPage, AyahQueue.afterEnded(q, 1, page = 2, autoAdvance = true))
+        assertEquals(AyahQueue.AyahEnd.Stop, AyahQueue.afterEnded(q, 1, page = 2, autoAdvance = false))
+    }
+
+    /** Page 604 has no next page: playback stops even with the switch on. */
+    @Test fun theLastPageStops() {
+        val q = AyahQueue.of(page(1 to "أ"), "ar.alafasy")
+        assertEquals(AyahQueue.AyahEnd.Stop, AyahQueue.afterEnded(q, 0, page = MushafIndex.TOTAL_PAGES, autoAdvance = true))
+    }
+
+    /** As in legacy, a page with no ayahs never turns itself. */
+    @Test fun anEmptyPageNeverTurnsItself() {
+        assertEquals(AyahQueue.AyahEnd.Stop, AyahQueue.afterEnded(emptyList(), 0, page = 2, autoAdvance = true))
+    }
 }

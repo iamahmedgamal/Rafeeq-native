@@ -101,6 +101,11 @@ fun MushafReaderScreen(
     text: MushafPageText = NoMushafPageText,
     audio: AudioEngine = NoAudioEngine,
     tafsir: MushafTafsir = NoMushafTafsir,
+    /**
+     * Turn the page when its last ayah ends and keep playing (Worship.jsx:519-528). Legacy has no
+     * switch for this - it always advances in page mode - so the port's switch defaults to on.
+     */
+    autoAdvance: Boolean = true,
     /** Opens the tafsir sheet immediately. For the render test, which cannot press the button. */
     openTafsirOnStart: Boolean = false,
     onClose: () -> Unit
@@ -138,6 +143,8 @@ fun MushafReaderScreen(
     var playing by remember { mutableStateOf(false) }
     var currentIdx by remember { mutableStateOf(0) }
     var audioErr by remember { mutableStateOf("") }
+    // Set when the last ayah of a page ends: turn the page and start its first ayah (Worship.jsx:519-528).
+    var pendingAuto by remember { mutableStateOf(false) }
     var tafsirOpen by remember { mutableStateOf(openTafsirOnStart) }
     var edition by remember { mutableStateOf(kv.get("rafeeq_tafsir_ed") ?: WorshipData.TAFSIR_EDITIONS.first().id) }
     val tafsirItems = remember(page, edition, tafsirOpen) { if (tafsirOpen) tafsir.items(page, edition) else emptyList() }
@@ -154,8 +161,16 @@ fun MushafReaderScreen(
         val ok = audio.play(
             a.urls,
             onEnded = {
-                val next = AyahQueue.next(queue, idx)
-                if (next != null) playAt(next) else playing = false
+                when (val end = AyahQueue.afterEnded(queue, idx, page, autoAdvance)) {
+                    is AyahQueue.AyahEnd.Play -> playAt(end.idx)
+                    // The page turns itself when the last ayah ends, and the new page's first ayah
+                    // starts as soon as its text is there.
+                    AyahQueue.AyahEnd.TurnPage -> {
+                        turn(1)
+                        pendingAuto = true
+                    }
+                    AyahQueue.AyahEnd.Stop -> playing = false
+                }
             },
             onError = {
                 audioErr = it
@@ -168,6 +183,15 @@ fun MushafReaderScreen(
         } else {
             playing = false
             audioErr = AyahQueue.PLAY_FAILED
+        }
+    }
+
+    // The page turned itself: the new page's first ayah starts as soon as its queue is there, and
+    // only while still playing, exactly legacy's effect (Worship.jsx:387-394).
+    LaunchedEffect(queue, pendingAuto, playing) {
+        if (pendingAuto && playing && queue.isNotEmpty()) {
+            pendingAuto = false
+            playAt(0)
         }
     }
 
