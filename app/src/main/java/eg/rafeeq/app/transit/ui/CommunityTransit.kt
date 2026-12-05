@@ -272,10 +272,12 @@ fun CommunityTransitCard(
             }
         }
 
-        if (!loading && error.isEmpty() && visible.isEmpty()) RfCard {
-            EmptyState(TransitCommunity.EMPTY_TITLE, TransitCommunity.EMPTY_HINT)
-            RfButton(TransitCommunity.EMPTY_ACTION, { showForm = true }, Modifier.fillMaxWidth())
-        }
+        // CommunityTransit.jsx:476 - the empty state is its own card with the action inside it, not a second card
+        // wrapped around the first: two borders around one message read as a box drawn by mistake.
+        if (!loading && error.isEmpty() && visible.isEmpty()) EmptyState(
+            TransitCommunity.EMPTY_TITLE, TransitCommunity.EMPTY_HINT,
+            action = { RfButton(TransitCommunity.EMPTY_ACTION, { showForm = true }, Modifier.fillMaxWidth()) }
+        )
     }
 }
 
