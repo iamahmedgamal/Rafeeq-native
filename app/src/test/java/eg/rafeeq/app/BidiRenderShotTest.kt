@@ -1,6 +1,10 @@
 package eg.rafeeq.app
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -293,6 +297,42 @@ class BidiRenderShotTest {
             )
         }
     }
+
+    /** Parenting Q&A: the age chips and the guide cards, as they ship. */
+    private fun qaShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            val store = MemoryStore()
+            FamilyStore.writeMembers(
+                store,
+                listOf(FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"))
+            )
+            FamilyScreen(AppServices(store = store), NavState(), initialSel = "self", initialTab = "qa")
+        }
+    }
+
+    @Test fun qa320() = qaShot("qa_320", false)
+    @Test fun qa320Dark() = qaShot("qa_320_dark", true)
+
+    /** The unverified-edit sentence with its link, on a card surface. No bundled guide carries an edit. */
+    private fun qaEditShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            Box(
+                Modifier.width(320.dp)
+                    .background(if (dark) androidx.compose.ui.graphics.Color(0xFF0F292D) else androidx.compose.ui.graphics.Color.White)
+                    .padding(12.dp)
+            ) {
+                eg.rafeeq.app.family.ui.QaEditNotice(
+                    date = "2026-11-30",
+                    url = "https://example.org/source",
+                    color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.warning,
+                    opener = eg.rafeeq.app.core.NoUrlOpener
+                )
+            }
+        }
+    }
+
+    @Test fun qaEdit320() = qaEditShot("qa_edit_320", false)
+    @Test fun qaEdit320Dark() = qaEditShot("qa_edit_320_dark", true)
 
     @Test fun firstAid320() = firstAidShot("firstaid_320", false)
     @Test fun firstAid320Dark() = firstAidShot("firstaid_320_dark", true)

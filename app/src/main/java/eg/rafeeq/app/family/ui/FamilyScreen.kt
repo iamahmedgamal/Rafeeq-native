@@ -6,6 +6,7 @@ import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -32,7 +33,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -283,7 +290,7 @@ fun FamilyScreen(
                     notice = "راجع الأرقام، في قيمة ناقصة أو خارج المدى المعقول."
                 }
             }, { id -> commit(ui.removeVital(id)) })
-            FamilyTab.QA -> QaTab(ink)
+            FamilyTab.QA -> QaTab(ink, services.urlOpener)
             FamilyTab.FIRSTAID -> FirstAidTab(ink, dialer)
             FamilyTab.EMERGENCY -> EmergencyTab(
                 ui, ink,
@@ -396,7 +403,7 @@ private fun DoseLogCard(ui: FamilyUi, ink: Color, onRecord: (FamilyMed, String, 
 }
 
 @Composable
-private fun QaTab(ink: Color) {
+private fun QaTab(ink: Color, opener: eg.rafeeq.app.core.UrlOpener) {
     val p = LocalRafeeq.current
     var age by remember { mutableStateOf(FamilyGuides.QA_AGES.first()) }
     val rows = FamilyGuidesFilter.filterQa(age = age)
@@ -415,9 +422,10 @@ private fun QaTab(ink: Color) {
                 Text(row.q, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                 Text(row.a, fontSize = 12.sp, color = ink)
                 // Family.jsx:716: an unverified edit says so, and never borrows the original source's name.
+                // The words "مصدر التعديل" are the link, inside the sentence, as in the legacy - the URL is
+                // never printed. With no opener the sentence still reads the same, just without the link.
                 if (FamilyGuidesEdit.isUnconfirmed(row)) {
-                    Text(FamilyText.qaEditLine(row.edit?.sourceDate ?: ""), fontSize = 11.sp, color = p.warning)
-                    FamilyGuidesEdit.sourceUrl(row)?.let { url -> MutedText(FamilyText.QA_EDIT_SOURCE + " · " + url) }
+                    QaEditNotice(row.edit?.sourceDate ?: "", FamilyGuidesEdit.sourceUrl(row), p.warning, opener)
                 } else {
                     MutedText("المصدر: " + row.source)
                 }
@@ -486,6 +494,41 @@ private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
             }
         }
     }
+}
+
+/**
+ * Family.jsx:716. The unverified-edit sentence, with the words "مصدر التعديل" as the link inside it - the URL
+ * is never printed. With no opener the sentence reads the same and the words are simply not a link.
+ */
+@Composable
+internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.rafeeq.app.core.UrlOpener) {
+    val line = FamilyText.qaEditLine(date)
+    val anchor = FamilyText.qaEditAnchor(date)
+    val annotated = remember(line, url) {
+        buildAnnotatedString {
+            append(line)
+            if (url != null) {
+                addStyle(
+                    SpanStyle(textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Bold),
+                    anchor.first, anchor.last + 1
+                )
+                addStringAnnotation("url", url, anchor.first, anchor.last + 1)
+            }
+        }
+    }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    Text(
+        annotated, fontSize = 11.sp, lineHeight = 18.sp, color = color,
+        onTextLayout = { layout = it },
+        modifier = Modifier.pointerInput(url) {
+            detectTapGestures { position ->
+                val lr = layout ?: return@detectTapGestures
+                val offset = lr.getOffsetForPosition(position)
+                val hit = annotated.getStringAnnotations("url", offset, offset).firstOrNull()
+                if (hit != null) opener.open(hit.item)
+            }
+        }
+    )
 }
 
 /** Family.jsx:694, verbatim. */

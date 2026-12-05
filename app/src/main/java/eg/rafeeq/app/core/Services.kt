@@ -50,6 +50,7 @@ class AppServices(
     val voice: VoiceInput = NoVoiceInput,
     val entitlements: Entitlements = NoEntitlements,
     val exportIo: FileExportIo = NoFileExportIo,
+    val urlOpener: UrlOpener = NoUrlOpener,
 ) {
     val settings = AppSettings(store)
 }

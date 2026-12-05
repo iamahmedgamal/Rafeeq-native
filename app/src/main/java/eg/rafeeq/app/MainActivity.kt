@@ -20,7 +20,8 @@ class MainActivity : ComponentActivity() {
     val services = AppServices(
       store = PrefsStore(applicationContext),
       location = location,
-      exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext)
+      exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
+      urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext)
     ) // OfflineHttp and SignedOut until live wiring is added
     setContent {
       val st = services.settings

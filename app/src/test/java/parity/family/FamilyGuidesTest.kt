@@ -177,7 +177,9 @@ class FamilyGuidesTest {
         )
         assertEquals(
             "اتعدّلت يدويًا ولسه ما اتأكدتش · 30/11/2026 · مصدر التعديل. المراجعة تخص النص المعدّل، والمصدر الأصلي مش تأكيد للنص الجديد.",
-            FamilyText.qaEditLine("2026-11-30")
+            // The date is wrapped in an isolate pair so RTL cannot reorder it; those two characters are invisible
+            // and are not part of what the legacy prints, so the parity comparison is on the visible text.
+            FamilyText.qaEditLine("2026-11-30").replace("\u2066", "").replace("\u2069", "")
         )
         assertEquals("a date that is not iso passes through", "غير محدد", FamilyGuidesEdit.dmy("غير محدد")
         )
