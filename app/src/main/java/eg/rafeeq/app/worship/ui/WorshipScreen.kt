@@ -687,12 +687,10 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                 // nothing; the label is legacy's, unchanged.
                 if (services.exportIo.available()) {
                     val scope = rememberCoroutineScope()
-                    val cardDark = LocalIsDark.current
                     TextButton(onClick = {
                         scope.launch {
                             val bytes = DhikrCardImage.render(
-                                DhikrCardImage.Spec(d.cat, d.text, d.ref, d.count),
-                                dark = cardDark
+                                DhikrCardImage.Spec(d.cat, d.text, d.ref, d.count)
                             )
                             services.exportIo.share(DhikrCardImage.fileName(d.id), "image/png", bytes)
                         }

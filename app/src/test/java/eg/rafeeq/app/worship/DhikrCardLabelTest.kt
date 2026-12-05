@@ -3,16 +3,19 @@ package eg.rafeeq.app.worship
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The card's repeat line in words, because a lone Latin digit inside Arabic copy is the inconsistency we removed
- *  from the reader's copy. */
+/**
+ * The line under the dhikr: legacy's `[ref, count>1 ? `${count} مرات` : ""].filter(Boolean).join(" · ")`
+ * (studioCardImage.js devotional attribution, via familyCard.js:497). Latin digits, because the card is a picture
+ * and legacy prints them that way.
+ */
 class DhikrCardLabelTest {
-    @Test fun oneIsWords() = assertEquals("تُقرأ مرة واحدة", DhikrCardImage.repeatLabel(1))
-    @Test fun twoIsTheDual() = assertEquals("تُقرأ مرتين", DhikrCardImage.repeatLabel(2))
-    @Test fun threeToTenTakeThePlural() {
-        assertEquals("تُقرأ ٣ مرات", DhikrCardImage.repeatLabel(3))
-        assertEquals("تُقرأ ٧ مرات", DhikrCardImage.repeatLabel(7))
-        assertEquals("تُقرأ ١٠ مرات", DhikrCardImage.repeatLabel(10))
-    }
-    @Test fun aboveTenTakesTheSingular() = assertEquals("تُقرأ ١٠٠ مرة", DhikrCardImage.repeatLabel(100))
-    @Test fun zeroReadsAsOnce() = assertEquals("تُقرأ مرة واحدة", DhikrCardImage.repeatLabel(0))
+    @Test fun referenceAloneWhenReadOnce() = assertEquals("رواه مسلم", DhikrCardImage.attribution("رواه مسلم", 1))
+
+    @Test fun referenceAndCountAboveOne() = assertEquals("رواه مسلم · 3 مرات", DhikrCardImage.attribution("رواه مسلم", 3))
+
+    @Test fun noCountForZero() = assertEquals("رواه مسلم", DhikrCardImage.attribution("رواه مسلم", 0))
+
+    @Test fun countAloneWhenThereIsNoReference() = assertEquals("7 مرات", DhikrCardImage.attribution("", 7))
+
+    @Test fun nothingWhenNeitherIsKnown() = assertEquals("", DhikrCardImage.attribution("  ", 1))
 }

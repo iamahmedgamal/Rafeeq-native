@@ -2,8 +2,10 @@ package eg.rafeeq.app.worship
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -11,111 +13,146 @@ import android.text.TextPaint
 import java.io.ByteArrayOutputStream
 
 /**
- * The shareable dhikr card: legacy's «بطاقة الذكر (صورة)» (Worship.jsx:1398-1410) builds a PNG of the dhikr's
- * category, text, reference and count and hands it to the share sheet. This draws that card directly onto a
- * bitmap instead of rasterising a composable, so the same bytes come out on every device and the file can be
- * produced without a window.
+ * The shareable dhikr card: legacy's «بطاقة الذكر (صورة)» (Worship.jsx:1398-1410), which is the devotional skin of
+ * the studio card (`utils/studioCardImage.js:61-152` + `utils/familyCard.js:497-500`).
  *
- * The card is 1080 wide (a share card, not a screen), and its height follows the wrapped body text, so a long
- * dhikr grows the card rather than being cut. The count line is the dhikr's own repeat count, which is what
- * legacy prints.
+ * It is a square 1080 card, not a screen: the dark devotional gradient, a double hairline border with the four
+ * corner ornaments, the dhikr centred in cream at whatever size makes it fit, the reference and repeat count under
+ * it, and the brand line at the foot. Drawn straight onto a bitmap so the same bytes come out on every device.
+ *
+ * One departure from legacy, because this build has no web assets: legacy puts its `/icon.svg` mark beside the
+ * footer wordmark and there is no raster mark in this build, so the wordmark stands alone; the host line is the site
+ * host as a constant rather than read from the page's location.
  */
 object DhikrCardImage {
 
     const val WIDTH = 1080
-    private const val PAD = 72
-    private const val GAP = 28
+    const val HEIGHT = 1080
 
-    /** One dhikr as it should read on the card. */
+    /** `kindColors.devotional` from studioCardImage.js:8. */
+    const val START = 0xFF092E2D.toInt()
+    const val END = 0xFF176457.toInt()
+    const val INK = 0xFFFFF9E9.toInt()
+    const val ACCENT = 0xFFD9BC7F.toInt()
+
+    /** SITE_HOST from the web build (site/siteOrigin.js). */
+    const val HOST = "rafeeq-eg.pages.dev"
+    const val BRAND = "رفيق | Rafeeq"
+
+    private const val MARGIN = WIDTH * 0.12f
+    private const val TEXT_WIDTH = WIDTH - 2 * MARGIN
+    private const val BODY_AREA = HEIGHT - 265f
+    private const val BODY_MAX = 86f
+    private const val BODY_MIN = 18f
+    private const val LINE_SPACING = 1.58f
+
+    /** One dhikr as it should read on the card. The category is not printed on the card, as in legacy. */
     data class Spec(val cat: String, val text: String, val ref: String, val count: Int)
 
-    private class Inks(val bg: Int, val ink: Int, val soft: Int, val accent: Int)
+    /** `[ref, count>1 ? "N مرات" : ""].filter(Boolean).join(" · ")`, with Latin digits as legacy prints them. */
+    fun attribution(ref: String, count: Int): String =
+        listOfNotNull(ref.trim().takeIf { it.isNotEmpty() }, if (count > 1) "$count مرات" else null)
+            .joinToString(" · ")
 
-    private fun inks(dark: Boolean) = if (dark) {
-        Inks(bg = 0xFF0F292D.toInt(), ink = 0xFFF4F7F6.toInt(), soft = 0xFF94A3B8.toInt(), accent = 0xFF7EDAC7.toInt())
-    } else {
-        Inks(bg = 0xFFFFFFFF.toInt(), ink = 0xFF172A2E.toInt(), soft = 0xFF475569.toInt(), accent = 0xFF0F766E.toInt())
+    /**
+     * The body layout at the largest size that fits: legacy walks from 86 down by 2 and takes the first size whose
+     * wrapped block is no taller than the space it has (`block()` in studioCardImage.js:33-42). Shared by the
+     * measuring and the drawing so the two cannot disagree.
+     */
+    fun bodyLayout(text: String, typeface: Typeface, color: Int, width: Int = TEXT_WIDTH.toInt(), area: Float = BODY_AREA): StaticLayout {
+        var size = BODY_MAX
+        while (size > BODY_MIN) {
+            val l = layout(text, size, typeface, color, width)
+            if (l.height <= area) return l
+            size -= 2f
+        }
+        return layout(text, BODY_MIN, typeface, color, width)
     }
 
-    /** The body layout, shared by the height calculation and the draw so the two can never disagree. */
-    private fun body(text: String, typeface: Typeface, color: Int): StaticLayout {
+    private fun layout(text: String, size: Float, typeface: Typeface, color: Int, width: Int): StaticLayout {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
-            textSize = 46f
-            this.typeface = typeface
+            textSize = size
+            this.typeface = Typeface.create(typeface, Typeface.BOLD)
         }
-        return StaticLayout.Builder.obtain(text, 0, text.length, paint, WIDTH - 2 * PAD)
+        return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setLineSpacing(20f, 1f)
+            .setLineSpacing(0f, LINE_SPACING)
             .setIncludePad(false)
             .build()
     }
 
-    fun height(spec: Spec, typeface: Typeface = Typeface.SANS_SERIF): Int {
-        val bodyH = body(spec.text, typeface, 0).height
-        // pad, title, gap, ref, gap, body, gap, footer, pad
-        return PAD + 52 + GAP + 40 + GAP + bodyH + GAP + 34 + PAD
-    }
-
-    fun render(spec: Spec, dark: Boolean = false, typeface: Typeface = Typeface.SANS_SERIF): ByteArray {
-        val c = inks(dark)
-        val h = height(spec, typeface)
-        val bmp = Bitmap.createBitmap(WIDTH, h, Bitmap.Config.ARGB_8888)
+    fun render(spec: Spec, typeface: Typeface = Typeface.SANS_SERIF): ByteArray {
+        val bmp = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        canvas.drawColor(c.bg)
 
-        val center = WIDTH / 2f
-        var y = PAD.toFloat()
+        // The gradient runs corner to corner, as legacy's does.
+        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), START, END, Shader.TileMode.CLAMP)
+        }
+        canvas.drawRect(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), bg)
 
-        fun draw(text: String, size: Float, color: Int, bold: Boolean, letterGap: Float = 0f) {
-            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                this.color = color
-                textSize = size
-                this.typeface = if (bold) Typeface.create(typeface, Typeface.BOLD) else typeface
-                textAlign = Paint.Align.CENTER
-                if (letterGap > 0f) letterSpacing = letterGap
+        // Double border and the four corner ornaments, accent at 32%.
+        val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = 2f; color = ACCENT; alpha = (0.32f * 255).toInt()
+        }
+        canvas.drawRect(RectF(36f, 36f, WIDTH - 36f, HEIGHT - 36f), frame)
+        canvas.drawRect(RectF(47f, 47f, WIDTH - 47f, HEIGHT - 47f), frame)
+        val ornament = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = 2f; color = ACCENT; alpha = (0.32f * 255).toInt()
+        }
+        for (cx in listOf(95f, WIDTH - 95f)) for (cy in listOf(95f, HEIGHT - 95f)) {
+            canvas.save()
+            canvas.translate(cx, cy)
+            repeat(2) {
+                canvas.rotate(45f)
+                canvas.drawRect(-22f, -22f, 22f, 22f, ornament)
             }
-            canvas.drawText(text, center, y + size, paint)
-            y += size + letterGap.let { 0f }
+            canvas.restore()
         }
 
-        // Category, then the reference, then the dhikr itself, then the count and the app name.
-        draw(spec.cat, 44f, c.accent, bold = true)
-        y += GAP
-        draw(spec.ref, 32f, c.soft, bold = false)
-        y += GAP
-
-        val layout = body(spec.text, typeface, c.ink)
+        // The dhikr itself: centred, cream, sized to fit the space the footer leaves.
+        val body = bodyLayout(spec.text, typeface, INK)
+        val bodyHeight = body.height.toFloat()
+        val top = 88f + maxOf(0f, (BODY_AREA - bodyHeight) / 2f)
         canvas.save()
-        canvas.translate(PAD.toFloat(), y)
-        layout.draw(canvas)
+        canvas.translate(MARGIN, top)
+        body.draw(canvas)
         canvas.restore()
-        y += layout.height + GAP
 
-        draw("${repeatLabel(spec.count)} · رفيق", 30f, c.soft, bold = false)
+        // Reference and count under the block, kept clear of the footer band.
+        val source = attribution(spec.ref, spec.count)
+        if (source.isNotEmpty()) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = INK; textSize = 22f; textAlign = Paint.Align.CENTER
+                this.typeface = Typeface.create(typeface, Typeface.NORMAL)
+            }
+            val y = minOf(HEIGHT - 134f, top + bodyHeight + 33f)
+            canvas.drawText(source, WIDTH / 2f, y, p)
+        }
 
-        // A hairline above the footer, the same separation the in-app card uses.
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.soft; alpha = 60; strokeWidth = 2f }
-        canvas.drawLine(PAD.toFloat(), h - PAD - 46f, (WIDTH - PAD).toFloat(), h - PAD - 46f, line)
+        // The hairline, then the brand line: mark at the right, host at the left.
+        val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ACCENT; alpha = (0.48f * 255).toInt(); strokeWidth = 2f
+        }
+        canvas.drawLine(MARGIN, HEIGHT - 105f, WIDTH - MARGIN, HEIGHT - 105f, rule)
+
+        val brand = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = INK; textSize = 24f; textAlign = Paint.Align.RIGHT
+            this.typeface = Typeface.create(typeface, Typeface.BOLD)
+        }
+        canvas.drawText(BRAND, WIDTH - MARGIN - 55f, HEIGHT - 66f, brand)
+        val host = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = INK; textSize = 20f; textAlign = Paint.Align.LEFT
+            this.typeface = Typeface.create(typeface, Typeface.NORMAL)
+        }
+        canvas.drawText(HOST, MARGIN, HEIGHT - 66f, host)
 
         val out = ByteArrayOutputStream()
         bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
         bmp.recycle()
         return out.toByteArray()
     }
-
-    /**
-     * The repeat count in Arabic words rather than a lone Latin digit inside Arabic copy: «تُقرأ مرة واحدة»,
-     * «تُقرأ مرتين», «تُقرأ ٣ مرات». Digits are Arabic-Indic so they read as part of the sentence.
-     */
-    fun repeatLabel(count: Int): String = when {
-        count <= 1 -> "تُقرأ مرة واحدة"
-        count == 2 -> "تُقرأ مرتين"
-        count in 3..10 -> "تُقرأ ${arabicDigits(count)} مرات"
-        else -> "تُقرأ ${arabicDigits(count)} مرة"
-    }
-
-    private fun arabicDigits(n: Int): String = ArabicNumerals.of(n)
 
     /** The file name legacy uses, so a card saved from either build sorts together. */
     fun fileName(id: String): String = "rafeeq-dhikr-$id.png"

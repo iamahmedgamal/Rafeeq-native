@@ -3,11 +3,9 @@ package eg.rafeeq.app
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
@@ -23,34 +21,41 @@ import org.junit.Test
  */
 class DhikrCardShotTest {
     @get:Rule val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 1080, screenHeight = 1400, density = Density.XXHIGH)
+        deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 1080, screenHeight = 1200, density = Density.XXHIGH)
     )
 
     private val spec = DhikrCardImage.Spec(
         cat = "أذكار الصباح",
         text = "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.",
         ref = "رواه مسلم",
-        count = 1
+        count = 3
     )
 
-    @Test fun dhikrCardLight() = shot("dhikr_card_light", dark = false)
-
-    @Test fun dhikrCardDark() = shot("dhikr_card_dark", dark = true)
-
-    private fun shot(name: String, dark: Boolean) {
-        val bytes = DhikrCardImage.render(spec, dark = dark)
+    @Test fun dhikrCard() {
+        val bytes = DhikrCardImage.render(spec)
         assertTrue("the export must be a PNG", bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte())
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        // Legacy's card is a fixed square (studioCardImage.js format 1080x1080), not a strip that grows with text.
         assertEquals("card width", DhikrCardImage.WIDTH, bmp.width)
-        assertEquals("height matches the measured layout", DhikrCardImage.height(spec), bmp.height)
-        // The card is a share file, not a screen, so the artifact reviewed is the PNG itself at full size:
-        // Paparazzi would downscale anything over 1000px to a thumbnail, which is not evidence.
-        val out = java.io.File("build/dhikr-card/$name.png").apply { parentFile?.mkdirs() }
-        out.writeBytes(bytes)
-        paparazzi.snapshot(name) {
+        assertEquals("card height", DhikrCardImage.HEIGHT, bmp.height)
+        // The devotional skin is a dark gradient: the top-left pixel is the start colour, not paper.
+        val corner = bmp.getPixel(4, 4)
+        assertTrue("devotional gradient at the corner", channel(corner, 1) > 0x20 && channel(corner, 1) < 0x40)
+        // The inner hairline sits at x=36; the accent is lighter than the gradient behind it.
+        assertTrue("border stroke drawn", luminance(bmp.getPixel(36, 540)) > luminance(bmp.getPixel(30, 540)))
+        // The dhikr itself has to be on the card: cream ink somewhere in the body band.
+        var ink = 0
+        for (y in 200 until 700 step 4) for (x in 200 until 880 step 4) {
+            if (luminance(bmp.getPixel(x, y)) > 0xC0) ink++
+        }
+        assertTrue("body text drawn, found $ink light samples", ink > 20)
+        // The card is a share file, not a screen, so the artifact reviewed is the PNG itself at full size.
+        java.io.File("build/dhikr-card/dhikr_card.png").apply { parentFile?.mkdirs() }.writeBytes(bytes)
+        paparazzi.snapshot("dhikr_card") {
             Image(remember { bmp.asImageBitmap() }, contentDescription = null, modifier = Modifier.fillMaxSize())
         }
     }
 
-    private fun Int.px() = (this / 3f).dp
+    private fun channel(c: Int, i: Int) = (c shr (8 * i)) and 0xFF
+    private fun luminance(c: Int) = (channel(c, 0) * 0.299 + channel(c, 1) * 0.587 + channel(c, 2) * 0.114)
 }
