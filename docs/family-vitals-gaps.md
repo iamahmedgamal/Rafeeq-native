@@ -24,3 +24,19 @@ Open gaps, in the order they should be taken:
 7. The save button. Legacy is full width with a Plus icon; the Kotlin is the kit button. Cosmetic, record only.
 8. The measurement context. Legacy uses a select, the Kotlin uses chips. Chips fit at 320dp for two or three
    options, so this stays unless the gate finds a wrap.
+
+## Agreed order (main, Dec 5 2026)
+
+Data correctness before look, and the pairs are the run boundaries:
+
+Run A: item 5 and item 6 together. The date and time field becomes a real picker capped at now plus sixty seconds,
+and a value that cannot be parsed refuses the save with a message instead of quietly writing now. The note gets its
+120-character limit with a counter that shows the limit before it is reached, not only after.
+
+Run B: items 1, 2, 4 and 3 together, and they do not cross a run boundary half applied. Tone chips, the selected
+card state, the red verdict as a bordered alert with the icon, then the header gradient.
+
+Item 3 is a port, not a flattening: restoring the legacy gradient is implementing what is already agreed, so it does
+not go to Ahmed first. Record it here as ported when it lands.
+
+Last, and only if the gate has not found something worse: items 7 and 8.
