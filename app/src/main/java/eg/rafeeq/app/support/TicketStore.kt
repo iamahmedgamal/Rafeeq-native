@@ -49,8 +49,40 @@ data class LocalTicket(
     }
 }
 
+/** What a load produced. There is no server yet, so the only failure is unreadable local data - which is real. */
+sealed interface TicketLoad {
+    data class Loaded(val items: List<LocalTicket>) : TicketLoad
+    data class Failed(val message: String) : TicketLoad
+}
+
+/**
+ * Where the list comes from. Today the only implementation is the device; the day a server exists it becomes
+ * another implementation and the screen keeps its loading, empty, error and retry states as they are drawn now.
+ */
+interface TicketSource {
+    suspend fun load(): TicketLoad
+}
+
+class LocalTicketSource(private val store: KeyValueStore) : TicketSource {
+    override suspend fun load(): TicketLoad = TicketStore.read(store)
+}
+
 object TicketStore {
     const val KEY = "rafeeq_support_tickets"
+    const val LOAD_ERROR = "سجل المحادثات ما اتحمّلش. جرّب تاني."
+
+    /** The seam's read: a stored list that will not parse is a failure to show, not an empty list to hide. */
+    fun read(s: KeyValueStore): TicketLoad = try {
+        val raw = s.get(KEY)
+        if (raw.isNullOrBlank()) TicketLoad.Loaded(emptyList())
+        else {
+            val a = JSONArray(raw)
+            TicketLoad.Loaded(
+                (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { LocalTicket.fromJson(it) }
+                    .sortedByDescending { maxOf(it.updatedMs, it.tsMs) }
+            )
+        }
+    } catch (e: Exception) { TicketLoad.Failed(LOAD_ERROR) }
 
     /** Newest activity first, as legacy sorts on `updatedAt || ts`. A row that will not parse is dropped, not fatal. */
     fun load(s: KeyValueStore): List<LocalTicket> = try {

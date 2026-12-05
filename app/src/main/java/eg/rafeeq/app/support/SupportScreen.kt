@@ -1,6 +1,8 @@
 package eg.rafeeq.app.support
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -26,20 +28,32 @@ import eg.rafeeq.app.ui.kit.SectionTitle
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SupportScreen(services: AppServices, onBack: (() -> Unit)? = null, startNew: Boolean = false) {
+fun SupportScreen(
+    services: AppServices,
+    onBack: (() -> Unit)? = null,
+    startNew: Boolean = false,
+    startSubmitted: Boolean = false,
+    source: TicketSource? = null
+) {
     val store = services.store
-    var tickets by remember { mutableStateOf(TicketStore.load(store)) }
+    val ticketSource: TicketSource = source ?: remember(store) { LocalTicketSource(store) }
+    var load by remember { mutableStateOf<TicketLoad?>(null) }
+    var revision by remember { mutableStateOf(0) }
+    LaunchedEffect(ticketSource, revision) { load = null; load = ticketSource.load() }
+    val tickets = (load as? TicketLoad.Loaded)?.items.orEmpty()
     var newOpen by remember { mutableStateOf(startNew) }
     var kind by remember { mutableStateOf(TicketRules.DEFAULT_KIND) }
     var name by remember { mutableStateOf(services.auth.user?.name.orEmpty()) }
     var email by remember { mutableStateOf(services.auth.user?.email.orEmpty()) }
     var text by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf("") }
+    var error by remember {
+        mutableStateOf(if (startSubmitted) TicketRules.validate(name, email, text).orEmpty() else "")
+    }
     var savedNote by remember { mutableStateOf("") }
     var kindMenu by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
 
-    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         if (onBack != null) {
             TextButton(onClick = onBack) { Text("رجوع", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
             Spacer(Modifier.height(4.dp))
@@ -92,6 +106,10 @@ fun SupportScreen(services: AppServices, onBack: (() -> Unit)? = null, startNew:
                     modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 13.sp)
                 )
                 Spacer(Modifier.height(10.dp))
+                if (error.isNotEmpty()) {
+                    Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = scheme.error)
+                    Spacer(Modifier.height(6.dp))
+                }
                 Button(
                     onClick = {
                         val bad = TicketRules.validate(name, email, text)
@@ -103,7 +121,7 @@ fun SupportScreen(services: AppServices, onBack: (() -> Unit)? = null, startNew:
                                 email = TicketRules.normaliseEmail(email), text = text.trim(),
                                 tsMs = now, updatedMs = now
                             )
-                            tickets = TicketStore.add(store, t)
+                            load = TicketLoad.Loaded(TicketStore.add(store, t))
                             text = ""
                             newOpen = false
                             savedNote = "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه."
@@ -111,10 +129,6 @@ fun SupportScreen(services: AppServices, onBack: (() -> Unit)? = null, startNew:
                     },
                     shape = RoundedCornerShape(12.dp)
                 ) { Text("إرسال", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                if (error.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = scheme.error)
-                }
             }
         }
 
@@ -126,7 +140,15 @@ fun SupportScreen(services: AppServices, onBack: (() -> Unit)? = null, startNew:
         Spacer(Modifier.height(12.dp))
         SectionTitle("تذاكرك")
 
-        if (tickets.isEmpty()) {
+        if (load == null) {
+            RfCard { MutedText("جاري تحميل سجل المحادثات…") }
+        } else if (load is TicketLoad.Failed) {
+            RfCard {
+                Text((load as TicketLoad.Failed).message, fontSize = 12.sp, color = scheme.error)
+                Spacer(Modifier.height(6.dp))
+                TextButton(onClick = { revision++ }) { Text("حاول تاني", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            }
+        } else if (tickets.isEmpty()) {
             RfCard {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("لسه مفيش محادثات.", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
