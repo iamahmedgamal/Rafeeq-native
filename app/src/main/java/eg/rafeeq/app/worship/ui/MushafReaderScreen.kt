@@ -405,11 +405,14 @@ fun MushafReaderScreen(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val cur = queue.getOrNull(currentIdx)
-                        Text(
-                            if (playing && cur != null) "يتلو آية ${ltr("${cur.n}")} (${cur.surahName})" else "اختر آية من الصفحة للاستماع المباشر:",
-                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
-                            modifier = Modifier.weight(1f)
-                        )
+                        // The picker names the ayah being recited, so the sentence only shows while nothing plays.
+                        if (!playing) {
+                            Text(
+                                "اختر آية من الصفحة للاستماع المباشر:",
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
+                                modifier = Modifier.weight(1f)
+                            )
+                        } else Spacer(Modifier.weight(1f))
                         Box {
                             Pill("آية ${ltr("${(cur ?: queue[0]).n}")} (${(cur ?: queue[0]).surahName})") { ayahMenu = true }
                             androidx.compose.material3.DropdownMenu(expanded = ayahMenu, onDismissRequest = { ayahMenu = false }) {

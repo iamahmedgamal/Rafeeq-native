@@ -31,7 +31,7 @@ object AyahQueue {
 
     fun of(page: MushafPage?, reciterId: String): List<QueuedAyah> =
         page?.ayahs?.map { a ->
-            QueuedAyah(a.sura, a.n, a.surah.ifBlank { page.surahName }, WorshipData.buildEveryAyahUrls(reciterId, a.sura, a.n))
+            QueuedAyah(a.sura, a.n, WorshipData.SURAHS.getOrNull(a.sura - 1)?.name ?: a.surah.ifBlank { page.surahName }, WorshipData.buildEveryAyahUrls(reciterId, a.sura, a.n))
         } ?: emptyList()
 
     /** The index after [current], or null when this was the last ayah on the page. */

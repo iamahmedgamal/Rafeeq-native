@@ -152,6 +152,13 @@ class WorshipReviewShotTest {
         MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, pages = withPage, onClose = {})
     }
 
+    /** The reader keeps its own night palette whatever the app theme is, so its dark state is a stored mode. */
+    @Test fun reviewReaderPlayingNight() = both("review_reader_playing_night_320") {
+        val store = MemoryStore()
+        eg.rafeeq.app.lanes.KvWorship(store).set("rafeeq_mushaf_mode", "night")
+        MushafReaderScreen(AppServices(store = store), startPage = 1, text = fatiha, startPlaying = true, onClose = {})
+    }
+
     @Test fun reviewReaderMissing() = both("review_reader_missing_320") {
         MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, onClose = {})
     }

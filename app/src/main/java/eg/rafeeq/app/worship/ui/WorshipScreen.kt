@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
@@ -205,40 +207,37 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         }
         Spacer(Modifier.height(10.dp))
 
-        // 1.2 city picker. A chip is never cut through its text: the row wraps, and past the first six
-        // entries the overflow is one named chip rather than a half-word at the edge.
-        var allCities by remember { mutableStateOf(false) }
+        // 1.2 city picker. Legacy is a <select> (Worship.jsx:1253, aria-label «مدينة مواقيت الصلاة») and so is this:
+        // twenty-odd cities as chips pushed the times down the card, and a select cuts no label.
+        var cityMenu by remember { mutableStateOf(false) }
         val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
-        val shown = if (allCities) cityOptions else cityOptions.take(6)
-        FlowRow(
-            // Legacy labels this control for screen readers (aria-label «مدينة مواقيت الصلاة», Worship.jsx:1253);
-            // the chip row carries the same label so the group announces itself.
-            Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" },
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            shown.forEach { (key, chipLabel) ->
-                // The auto entry has no city key, so its label comes from the pair, not from label("") - which is blank.
-                RfChip(chipLabel, selected = cityKey == key, onClick = {
-                    cityKey = key
-                    if (key.isEmpty()) {
-                        kv.set(WorshipCache.CITY_MODE_KEY, "auto")
-                        kv.set(WorshipCache.CITY_KEY, "Cairo")
-                        // Ask for location only now, when the person actually turns GPS mode on.
-                        scope.launch {
-                            if (services.location.requestPermission()) gpsFix = services.location.current()
+        ExposedDropdownMenuBox(expanded = cityMenu, onExpandedChange = { cityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" }) {
+            OutlinedTextField(
+                value = cityOptions.firstOrNull { it.first == cityKey }?.second ?: "حسب موقعي",
+                onValueChange = {}, readOnly = true,
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
+                cityOptions.forEach { (key, chipLabel) ->
+                    DropdownMenuItem(text = { Text(chipLabel, fontSize = 13.sp) }, onClick = {
+                        cityMenu = false
+                        cityKey = key
+                        if (key.isEmpty()) {
+                            kv.set(WorshipCache.CITY_MODE_KEY, "auto")
+                            kv.set(WorshipCache.CITY_KEY, "Cairo")
+                            // Ask for location only now, when the person actually turns GPS mode on.
+                            scope.launch {
+                                if (services.location.requestPermission()) gpsFix = services.location.current()
+                            }
+                        } else {
+                            kv.set(WorshipCache.CITY_MODE_KEY, "manual")
+                            kv.set(WorshipCache.CITY_KEY, key)
+                            gpsFix = null
                         }
-                    } else {
-                        kv.set(WorshipCache.CITY_MODE_KEY, "manual")
-                        kv.set(WorshipCache.CITY_KEY, key)
-                        gpsFix = null
-                    }
-                })
-            }
-            if (cityOptions.size > shown.size) {
-                RfChip("باقي المدن", selected = false, onClick = { allCities = true })
-            } else if (allCities) {
-                RfChip("أقل", selected = false, onClick = { allCities = false })
+                    })
+                }
             }
         }
         Spacer(Modifier.height(6.dp))
