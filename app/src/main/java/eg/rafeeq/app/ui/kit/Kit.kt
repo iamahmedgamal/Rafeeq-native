@@ -134,11 +134,11 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { openState.value = !openState.value }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
+            Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
             androidx.compose.material3.Icon(
                 painterResource(R.drawable.lucide_arrow_down), contentDescription = null,
                 modifier = Modifier.size(14.dp).rotate(if (open) 180f else 0f),
-                tint = LocalRafeeq.current.nile
+                tint = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
             )
         }
         if (open) { Spacer(Modifier.height(4.dp)); body() }
