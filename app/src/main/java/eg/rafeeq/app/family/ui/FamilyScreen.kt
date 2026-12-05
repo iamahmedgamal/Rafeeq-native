@@ -1,14 +1,11 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-package eg.rafeeq.app.family.ui
 
-import eg.rafeeq.app.family.FamilyGuidesFilter
+package eg.rafeeq.app.family.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -28,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyGuides
+import eg.rafeeq.app.family.FamilyGuidesEdit
+import eg.rafeeq.app.family.FamilyGuidesFilter
 import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.FamilyMed
 import eg.rafeeq.app.family.FamilyMember
@@ -126,11 +125,7 @@ fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamil
                 MutedText("أفراد الأسرة", Modifier.weight(1f))
                 MutedText(FamilyText.arCount(ui.members.size, FamilyText.MEMBERS_FORMS))
             }
-            androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ui.members.forEach { member ->
                     val age = FamilyLogic.calcAge(member.birthDate, today).label
                     RfChip(if (age.isBlank()) member.name else "${member.name} · $age", member.id == ui.active.id) {
@@ -140,11 +135,7 @@ fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamil
                 }
             }
             // Family.jsx:373-386: the member's own actions.
-            androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfButton(
                     if (ui.active.id == "self" || ui.active.relation == "شخصي") "تعديل بياناتي"
                     else "تعديل بيانات " + ui.active.name,
@@ -161,11 +152,7 @@ fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamil
             // "صفتك في الأسرة" (Family.jsx:384).
             MutedText("صفتك في الأسرة: " + ui.selfRole + " (تغيير)", Modifier.clickable { roleOpen = !roleOpen })
             if (roleOpen) {
-                androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     FamilyLogic.SELF_ROLES.forEach { role ->
                         RfChip(role, role == ui.selfRole) {
                             commit(ui.setSelfRole(role))
@@ -193,11 +180,7 @@ fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamil
         if (!ui.pro && ui.children.size > FamilyPolicy.DEFAULTS.freeChildren) {
             RfCard(Modifier.fillMaxWidth()) {
                 Text(FamilyText.freeChildPrompt(FamilyPolicy.DEFAULTS.freeChildren), fontSize = 12.sp, color = ink)
-                androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ui.children.forEach { child ->
                         val free = ui.activeFree.contains(child.id)
                         RfChip(if (free) child.name + " ✓" else child.name, free) { commit(ui.chooseFree(child.id)) }
@@ -224,11 +207,7 @@ fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamil
         }
 
         // Section switch (Family.jsx:403).
-        androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             tabsFor(ui.active).forEach { tab ->
                 RfChip(tab.label, tab == ui.tab) { commit(ui.selectTab(tab)) }
             }
@@ -347,11 +326,7 @@ private fun DoseLogCard(ui: FamilyUi, ink: Color, onRecord: (FamilyMed, String, 
             MutedText("مفيش دوا متسجل للفرد ده. ضيف الدوا الأول من «الأدوية والجرعات».")
         } else {
             MutedText("الدوا")
-            androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 meds.forEach { med ->
                     RfChip(med.name, med.id == (selected?.id ?: "")) {
                         medId = med.id
@@ -398,11 +373,7 @@ private fun QaTab(ink: Color) {
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Family.jsx:713: the age chips, then the rows the chosen chip keeps.
-        androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FamilyGuides.QA_AGES.forEach { chip -> RfChip(chip, chip == age) { age = chip } }
         }
         rows.forEach { row ->
@@ -413,7 +384,13 @@ private fun QaTab(ink: Color) {
                 )
                 Text(row.q, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                 Text(row.a, fontSize = 12.sp, color = ink)
-                MutedText("المصدر: " + row.source)
+                // Family.jsx:716: an unverified edit says so, and never borrows the original source's name.
+                if (FamilyGuidesEdit.isUnconfirmed(row)) {
+                    Text(FamilyText.qaEditLine(row.edit?.sourceDate ?: ""), fontSize = 11.sp, color = p.warning)
+                    FamilyGuidesEdit.sourceUrl(row)?.let { url -> MutedText(FamilyText.QA_EDIT_SOURCE + " · " + url) }
+                } else {
+                    MutedText("المصدر: " + row.source)
+                }
             }
         }
     }
@@ -456,11 +433,7 @@ private fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, S
     var birth by remember(initial?.id) { mutableStateOf(initial?.birthDate ?: "") }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(name, { name = it }, label = { Text("اللقب العائلي (مثال: الطفل الثاني)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FamilyLogic.RELATIONS.forEach { option ->
                 RfChip(FamilyLogic.relationLabel(option), relation == option) { relation = option }
             }
@@ -529,11 +502,7 @@ private fun VaccinesTab(
             }
         }
         // Family.jsx:433: the three filters.
-        androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(
                 FamilyVaccines.FILTER_ALL to "الكل",
                 FamilyVaccines.FILTER_MANDATORY to "تطعيمات الصحة",
@@ -667,20 +636,12 @@ private fun FeverTab(
             MutedText("سجل قراءات الحرارة مع جرعات الأدوية في خط زمني موحد لمتابعتها مع الطبيب (للحفظ فقط دون تشخيص).")
             OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة (°C مثلاً 38.2)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (مثال: كمادات فاترة / خمول)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("37.0", "37.5", "38.0", "38.5", "39.0").forEach { quick ->
                     RfChip("$quick°C", temp == quick) { temp = quick }
                 }
             }
-            androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(0, 2, 4, 6).forEach { hours ->
                     val label = FamilyText.remindLabel(hours)
                     RfChip(label, remindHours == hours) { remindHours = hours }

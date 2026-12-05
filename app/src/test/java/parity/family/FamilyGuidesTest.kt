@@ -2,9 +2,13 @@ package parity.family
 
 import eg.rafeeq.app.family.AgeRange
 import eg.rafeeq.app.family.FamilyGuides
+import eg.rafeeq.app.family.FamilyGuidesEdit
+import eg.rafeeq.app.family.FamilyText
+import eg.rafeeq.app.family.GuideEdit
 import eg.rafeeq.app.family.FamilyGuidesFilter
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -144,5 +148,40 @@ class FamilyGuidesTest {
             assertTrue("${guide.id} phone", guide.emergencyPhone.isNotBlank())
             assertTrue("${guide.id} steps", guide.steps.all { it.isNotBlank() })
         }
+    }
+
+    @Test
+    fun anUncheckedEditSaysSoAndKeepsItsOwnSource() {
+        val plain = FamilyGuides.QA.first()
+        assertFalse(FamilyGuidesEdit.isUnconfirmed(plain))
+        assertEquals(null, FamilyGuidesEdit.sourceUrl(plain))
+
+        val edited = plain.copy(edit = GuideEdit("unconfirmed", "2026-11-30", "https://example.org/review"))
+        assertTrue(FamilyGuidesEdit.isUnconfirmed(edited))
+        assertEquals("https://example.org/review", FamilyGuidesEdit.sourceUrl(edited))
+
+        val confirmed = plain.copy(edit = GuideEdit("confirmed", "2026-11-30", "https://example.org/review"))
+        assertFalse("a checked edit stops saying it is unconfirmed", FamilyGuidesEdit.isUnconfirmed(confirmed))
+
+        val unsafe = plain.copy(edit = GuideEdit("unconfirmed", "2026-11-30", "javascript:alert(1)"))
+        assertEquals("a non-https source is never offered as a link", null, FamilyGuidesEdit.sourceUrl(unsafe))
+    }
+
+    @Test
+    fun theEditedLineIsLegacys() {
+        assertEquals("اتعدّلت يدويًا ولسه ما اتأكدتش", FamilyText.QA_EDITED)
+        assertEquals("مصدر التعديل", FamilyText.QA_EDIT_SOURCE)
+        assertEquals(
+            "المراجعة تخص النص المعدّل، والمصدر الأصلي مش تأكيد للنص الجديد.",
+            FamilyText.QA_EDIT_SCOPE
+        )
+        assertEquals(
+            "اتعدّلت يدويًا ولسه ما اتأكدتش · 30/11/2026 · مصدر التعديل. المراجعة تخص النص المعدّل، والمصدر الأصلي مش تأكيد للنص الجديد.",
+            FamilyText.qaEditLine("2026-11-30")
+        )
+        assertEquals("a date that is not iso passes through", "غير محدد", FamilyGuidesEdit.dmy("غير محدد")
+        )
+        assertEquals("30/11/2026", FamilyGuidesEdit.dmy("2026-11-30")
+        )
     }
 }

@@ -1,10 +1,9 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package eg.rafeeq.app.family.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -123,11 +122,7 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
             }
             if (type.contexts.isNotEmpty()) {
                 MutedText("وقت القياس")
-                androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     type.contexts.forEach { option -> RfChip(option.label, option.id == ctx) { ctx = option.id } }
                 }
             }

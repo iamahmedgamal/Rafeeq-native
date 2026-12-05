@@ -81,6 +81,13 @@ object FamilyText {
     const val MED_ONGOING = "تذكير مستمر بدون تاريخ انتهاء، حسب التعليمات المسجلة"
     const val MED_SAVE = "حفظ الدواء في الروشتة"
 
+    /** Family.jsx:716: the line a guide carries once its text was edited and not yet verified. */
+    const val QA_EDITED = "اتعدّلت يدويًا ولسه ما اتأكدتش"
+    const val QA_EDIT_SOURCE = "مصدر التعديل"
+    const val QA_EDIT_SCOPE = "المراجعة تخص النص المعدّل، والمصدر الأصلي مش تأكيد للنص الجديد."
+
+    fun qaEditLine(date: String): String = QA_EDITED + " · " + FamilyGuidesEdit.dmy(date) + " · " + QA_EDIT_SOURCE + ". " + QA_EDIT_SCOPE
+
     fun arCount(n: Int, forms: Forms): String {
         val count = Math.abs(n)
         if (count == 0) return forms.zero ?: "0 ${forms.many}"

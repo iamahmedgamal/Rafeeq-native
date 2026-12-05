@@ -1,9 +1,6 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.family.ui
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -26,6 +23,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
  * rather than a button that draws nothing; when the build supplies a renderer, the durations picker, the code
  * and its expiry line appear. The text and the expiry rule behind them are MedicalCard, tested against legacy.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EmergencyTab(
     ui: FamilyUi,
@@ -62,11 +60,7 @@ fun EmergencyTab(
         if (qr != null) {
             RfCard(Modifier.fillMaxWidth()) {
                 MutedText("مدة ظهور الرمز")
-                androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MedicalCard.DURATIONS.forEach { (value, label) -> RfChip(label, value == hours) { hours = value } }
                 }
                 RfButton("اعرض رمز QR", {
