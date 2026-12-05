@@ -235,8 +235,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         MutedText("المواقيت حسب طريقة $mLabel")
         // Worship.jsx:1264-1266, native wording only: the browser sentences describe a browser we are not.
         val placeName = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "القاهرة" }
-        if (cityKey.isBlank() && gpsFix == null) {
-            if (services.location.state == eg.rafeeq.app.core.PermState.DENIED) {
+        val panels = prayerPermissionPanels(
+            cityChosen = cityKey.isNotBlank(), hasFix = gpsFix != null,
+            location = services.location.state, notifications = services.notifPermission.state
+        )
+        if (panels.locationRefused || panels.locationNotGranted) {
+            if (panels.locationRefused) {
                 RfAmberNote(
                     "صلاحية الموقع مقفولة، فبنعرض مواقيت $placeName ومش متظبط على مكانك.",
                     "افتح الإعدادات وفعّل الموقع"
@@ -248,7 +252,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                 ) { scope.launch { if (services.location.requestPermission()) gpsFix = services.location.current() } }
             }
         }
-        if (services.notifPermission.state == eg.rafeeq.app.core.PermState.DENIED) {
+        if (panels.notificationsRefused) {
             RfAmberNote(
                 "الإشعارات مقفولة، فتنبيه الأذان ومواقيت الصلاة مش هيوصلك.",
                 "افتح الإعدادات وفعّل الإشعارات"

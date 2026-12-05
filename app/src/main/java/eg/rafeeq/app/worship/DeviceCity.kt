@@ -15,8 +15,12 @@ object DeviceCity {
         "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=$lat&lon=$lng&accept-language=" +
             URLEncoder.encode("ar", "UTF-8")
 
+    /** Nominatim's usage policy: an identifying User-Agent, at most one request a second, results cached. */
+    const val USER_AGENT = "Rafeeq/2.11 (Android; eg.rafeeq.app)"
+
     suspend fun resolve(http: Http, lat: Double, lng: Double): String {
-        val json = http.getJson(url(lat, lng), mapOf("Accept-Language" to "ar")) ?: return FALLBACK
+        val json = http.getJson(url(lat, lng), mapOf("Accept-Language" to "ar", "User-Agent" to USER_AGENT))
+            ?: return FALLBACK
         val address = json.optJSONObject("address") ?: return FALLBACK
         for (key in listOf("city", "town", "village", "state")) {
             val v = address.optString(key)
