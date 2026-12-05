@@ -27,7 +27,7 @@ import java.util.zip.GZIPInputStream
  * (initiallyOpen/initialFrom/initialTo), the same kind of entry point the community card uses for its add form.
  */
 class TransportPricesShotTest {
-    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 2300))
+    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 960, screenHeight = 1000, density = com.android.resources.Density.XXHIGH))
 
     private class AssetSource : TransportPriceSource {
         private fun text(path: String): String {

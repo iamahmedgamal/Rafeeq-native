@@ -75,7 +75,16 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 @Composable internal fun Dot(color: Color, size: Int = 10) { Box(Modifier.size(size.dp).clip(CircleShape).background(color)) }
 internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(0xFF2563EB); "line2" -> Color(0xFFDC2626); "line3" -> Color(0xFF168B78); "line4" -> Color(0xFFB45309); else -> Color(0xFF94A3B8) }
-@Composable internal fun Border(content: @Composable () -> Unit) = Surface(color = Color.Transparent, border = BorderStroke(1.dp, lineColor()), shape = RoundedCornerShape(16.dp)) { content() }
+/**
+ * An opaque card, not a transparent frame. A panel whose legibility depends on whatever happens to be behind it
+ * is a defect waiting for the first person who mounts it somewhere else: rendered alone it put its text straight
+ * onto the window backdrop. It paints the app card colour so it reads correctly wherever it sits.
+ */
+@Composable internal fun Border(content: @Composable () -> Unit) = Surface(
+    color = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White,
+    border = BorderStroke(1.dp, lineColor()),
+    shape = RoundedCornerShape(16.dp)
+) { content() }
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
 @Composable internal fun TChip(text: String, selected: Boolean, onClick: () -> Unit) {
