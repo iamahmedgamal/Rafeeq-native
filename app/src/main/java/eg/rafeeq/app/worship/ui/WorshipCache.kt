@@ -45,7 +45,8 @@ object WorshipCache {
             hijri = o.optString("hijri"),
             date = o.optString("dateReadable").ifBlank { o.optString("date") },
             methodId = method?.optInt("id"),
-            methodName = method?.optString("name") ?: ""
+            methodName = method?.optString("name") ?: "",
+            gov = o.optString("gov")
         )
     }
 

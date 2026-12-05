@@ -111,6 +111,19 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     var log by remember { mutableStateOf(WorshipCache.prayerLog(store)) }
     var khatmaDays by remember { mutableStateOf(WorshipCache.khatmaDays(store)) }
     var khatmaPlan by remember { mutableStateOf(WorshipCache.khatmaPlan(store)) }
+    // What the times are computed for (Worship.jsx:1262). Manual mode: the chosen city's name. GPS mode:
+    // the reverse-geocoded device city, or «حسب موقع الجهاز» when that lookup finds nothing.
+    var gov by remember { mutableStateOf("") }
+    LaunchedEffect(cityKey, gpsFix) {
+        val fix = gpsFix
+        gov = when {
+            cityKey.isNotBlank() -> PrayerCities.label(cityKey)
+            fix != null -> eg.rafeeq.app.worship.DeviceCity.resolve(services.http, fix.lat, fix.lng)
+            // No fix and no city: legacy leaves this blank (prayerCityLabel('') is ''), so the line is the
+            // timezone alone rather than a claim about a device position we do not have.
+            else -> ""
+        }
+    }
 
     LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
     val now: Instant = remember(tick) { services.clock() }
@@ -127,7 +140,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
             if (snapshot == null && calendar.isEmpty()) failed = true
         } else {
             calendar = days
-            snapshot = days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull()
+            snapshot = (days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull())?.let { day ->
+                day.copy(gov = gov.ifBlank { PrayerCities.label(cityKey.ifBlank { null }) })
+            }
             snapshot?.let { kv.set(WorshipCache.SNAPSHOT_KEY, it.toJsonString()) }
         }
     }
@@ -208,7 +223,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         // Built from the parts that exist: in auto mode there is no city name, and joining a blank one left a
         // separator with nothing in front of it ("· توقيت مصر").
         val tzLine = listOfNotNull(
-            PrayerCities.label(cityKey.ifBlank { null }).takeIf { it.isNotBlank() },
+            (snapshot?.gov.orEmpty().ifBlank { gov }).takeIf { it.isNotBlank() },
             (if (tz == "Africa/Cairo") "توقيت مصر" else tz).takeIf { it.isNotBlank() }
         ).joinToString(" · ")
         MutedText(tzLine)
@@ -264,7 +279,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     Spacer(Modifier.height(10.dp))
 
     // 1.13 / 1.14 the two notes legacy keeps collapsed under the card (Worship.jsx:1281 and :1289)
-    val placeName = cityKey.ifBlank { null }?.let { PrayerCities.label(it) }.orEmpty().ifBlank { "موقعك" }
+    val placeName = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "موقعك" }
     val tzRaw = state.timezone
     val tzText = if (tzRaw == "Africa/Cairo") "توقيت مصر (Africa/Cairo)" else tzRaw
     RfDisclosure("الصلاة في السفر") {
@@ -518,7 +533,8 @@ private fun PrayerDay.toJsonString(): String {
     // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
     // line goes blank on the first launch after a cache restore.
     val method = if (methodId != null) ",\"method\":{\"id\":$methodId,\"name\":\"$methodName\"}" else ""
-    return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"$method}"
+    return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"," +
+        "\"gov\":\"$gov\"$method}"
 }
 
 /** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */

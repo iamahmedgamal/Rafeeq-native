@@ -109,5 +109,8 @@ data class PrayerDay(
     val hijri: String = "",
     val date: String = "",
     val methodId: Int? = null,
-    val methodName: String = ""
+    val methodName: String = "",
+    /** What the times were computed for, as legacy labels it: the city name in manual mode, the resolved
+     *  device city in GPS mode, or «حسب موقع الجهاز» when that lookup returns nothing. */
+    val gov: String = ""
 )
