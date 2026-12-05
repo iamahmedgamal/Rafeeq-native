@@ -1,5 +1,7 @@
 package eg.rafeeq.app
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import eg.rafeeq.app.core.AppServices
@@ -272,6 +274,49 @@ class BidiRenderShotTest {
 
     @Test fun labsEmpty320() = labsEmptyShot("labs_empty_320", false)
     @Test fun labsEmpty320Dark() = labsEmptyShot("labs_empty_320_dark", true)
+
+    /** The vitals form: the date and time picker row and the note counter. */
+    private fun vitalsShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            val store = MemoryStore()
+            FamilyStore.writeMembers(
+                store,
+                listOf(
+                    FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                    FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+                )
+            )
+            FamilyScreen(AppServices(store = store), NavState(), initialSel = "c1", initialTab = "vitals")
+        }
+    }
+
+    @Test fun vitals320() = vitalsShot("vitals_320", false)
+    @Test fun vitals320Dark() = vitalsShot("vitals_320_dark", true)
+
+    /** The picker row on its own: the full vitals tab is taller than the frame, so the field gets its own shot. */
+    private fun whenFieldShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            // On the surface the field actually sits on: a card in light, the dark card in dark.
+            androidx.compose.material3.Surface(
+                color = if (dark) eg.rafeeq.app.ui.theme.RafeeqThemes.all.getValue("classic").night2
+                else androidx.compose.ui.graphics.Color.White
+            ) {
+                androidx.compose.foundation.layout.Column(
+                    androidx.compose.ui.Modifier.padding(12.dp)
+                ) {
+                    eg.rafeeq.app.family.ui.VitalsWhenField(
+                        pickedMs = 1_765_000_000_000L,
+                        onChange = {},
+                        enabled = true,
+                        error = false
+                    )
+                }
+            }
+        }
+    }
+
+    @Test fun vitalsWhenField320() = whenFieldShot("vitals_when_320", false)
+    @Test fun vitalsWhenField320Dark() = whenFieldShot("vitals_when_320_dark", true)
 
     private val prefs = NotifPrefs(
         mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"),

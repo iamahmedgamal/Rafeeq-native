@@ -20,10 +20,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.Vitals
+import eg.rafeeq.app.family.VitalsTimes
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import java.time.Instant
 import java.time.LocalDateTime
@@ -39,10 +41,13 @@ import java.util.Locale
 @Composable
 fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -> Unit, onRemove: (String) -> Unit) {
     val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
     var typeId by remember { mutableStateOf(Vitals.TYPES.first().id) }
     var form by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var ctx by remember { mutableStateOf("fasting") }
     var note by remember { mutableStateOf("") }
+    var atMillis by remember { mutableStateOf<Long?>(null) }
+    var error by remember { mutableStateOf("") }
     var confirmId by remember { mutableStateOf("") }
     val type = Vitals.typeOf(typeId) ?: Vitals.TYPES.first()
     val adult = FamilyLogic.isAdultMember(ui.active)
@@ -126,33 +131,36 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
                     type.contexts.forEach { option -> RfChip(option.label, option.id == ctx) { ctx = option.id } }
                 }
             }
+            // A picker rather than a typed string: nothing is parsed, so nothing falls back to now unseen.
+            VitalsWhenField(atMillis, { atMillis = it; error = "" }, enabled = ui.editable, error = error.isNotEmpty())
             OutlinedTextField(
-                form["when"] ?: "",
-                { form = form + ("when" to it) },
-                label = { Text("التاريخ والوقت (اتركه فاضي للآن)", fontSize = 11.sp) },
-                placeholder = { Text(LocalDateTime.now().format(timeFmt), fontSize = 11.sp) },
+                note,
+                { note = Vitals.noteInput(it) },
+                label = { Text("ملاحظة (اختياري)", fontSize = 11.sp) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            // The limit is visible before it is reached, not only when typing stops working.
+            Text(note.length.toString() + "/" + Vitals.NOTE_MAX, fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+            if (error.isNotEmpty()) Text(error, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
             RfButton("حفظ القراءة", {
+                val nowMs = System.currentTimeMillis()
+                val at = VitalsTimes.resolve(atMillis, nowMs)
+                // Legacy caps the picker at now plus sixty seconds. A time past that is refused and said out
+                // loud; clamping it to now would store a reading at a time the user never chose.
+                if (!VitalsTimes.isAllowed(at, nowMs)) {
+                    error = "الوقت في المستقبل — اختر وقتًا حتى الآن"
+                    return@RfButton
+                }
                 val raw = HashMap<String, String?>(form)
                 if (type.contexts.isNotEmpty()) raw["ctx"] = ctx
                 raw["note"] = note
-                // A typed time is honoured unless it is in the future; an unreadable one falls back to now.
-                val typed = runCatching {
-                    LocalDateTime.parse(form["when"].orEmpty().trim(), timeFmt).atZone(ZoneId.systemDefault()).toInstant()
-                }.getOrNull()
-                val now = Instant.now()
-                val at = when {
-                    typed == null -> now
-                    typed.isAfter(now.plusSeconds(60)) -> now.plusSeconds(60)
-                    else -> typed
-                }
-                raw["at"] = at.toEpochMilli().toString()
+                raw["at"] = at.toString()
                 onSave(typeId, raw)
                 form = emptyMap()
                 note = ""
+                atMillis = null
+                error = ""
             }, enabled = ui.editable)
         }
 

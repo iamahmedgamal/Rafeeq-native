@@ -45,6 +45,12 @@ data class Verdict(val level: String, val label: String, val note: String, val r
  * legacy source, because a range that drifts by one point tells a parent the wrong thing.
  */
 object Vitals {
+    /** VitalsLog.jsx caps the note at 120 characters on input; the form counts them against this. */
+    const val NOTE_MAX = 120
+
+    /** What the note field stores: the input cut at [NOTE_MAX], the way the legacy maxLength does. */
+    fun noteInput(text: String): String = if (text.length <= NOTE_MAX) text else text.substring(0, NOTE_MAX)
+
 
     const val DISCLAIMER = "معلومة عامة مش تشخيص ومش بديل للدكتور. لو حاسس بأعراض راجع دكتور."
     const val MAX_READINGS = 1000
