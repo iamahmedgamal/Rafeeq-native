@@ -118,6 +118,8 @@ fun MushafReaderScreen(
     autoAdvance: Boolean = true,
     /** Opens the tafsir sheet immediately. For the render test, which cannot press the button. */
     openTafsirOnStart: Boolean = false,
+    /** Starts with the strip playing the first ayah. For the render test, which cannot press play. */
+    startPlaying: Boolean = false,
     onClose: () -> Unit
 ) {
     val kv = remember { KvWorship(services.store) }
@@ -150,7 +152,7 @@ fun MushafReaderScreen(
     val showText = pageText != null && (textMode || image == null)
     val reciter = kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id
     val queue = remember(page, reciter, pageText) { AyahQueue.of(pageText, reciter) }
-    var playing by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(startPlaying) }
     var currentIdx by remember { mutableStateOf(0) }
     var audioErr by remember { mutableStateOf("") }
     // Set when the last ayah of a page ends: turn the page and start its first ayah (Worship.jsx:519-528).
