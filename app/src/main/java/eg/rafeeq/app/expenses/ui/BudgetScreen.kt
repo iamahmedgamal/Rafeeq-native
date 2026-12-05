@@ -182,7 +182,7 @@ fun BudgetPanel(
                 else "تجاوزت الميزانية بـ ${ExpensesLog.fmtMoney(Math.abs(remaining))} ج.م",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (remaining >= 0) onAccent() else p.danger
+                color = if (remaining >= 0) onAccent() else p.danger(dark)
             )
         }
         if (budget.income > 0) {
@@ -212,8 +212,8 @@ fun BudgetPanel(
                 Box(
                     Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(
                         when {
-                            pct >= 90 -> p.danger
-                            pct >= 75 -> p.warning
+                            pct >= 90 -> p.danger(dark)
+                            pct >= 80 -> p.warning(dark)
                             else -> p.brand
                         }
                     )
@@ -225,7 +225,7 @@ fun BudgetPanel(
                     "المصروف المسجل وصل لـ80٪ أو أكتر من الميزانية.",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = p.warning
+                    color = p.warning(dark)
                 )
             }
         }
@@ -360,7 +360,7 @@ fun BudgetPanel(
                         painterResource(R.drawable.lucide_x),
                         contentDescription = "حذف الحركة",
                         modifier = Modifier.size(15.dp).clickable { (row["id"] as? String)?.let(onDelete) },
-                        tint = p.dangerSoft
+                        tint = p.dangerSoft(dark)
                     )
                 }
             }

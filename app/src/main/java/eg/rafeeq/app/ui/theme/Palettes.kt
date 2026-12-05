@@ -5,13 +5,16 @@ import androidx.compose.ui.graphics.Color
 
 data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color) {
     /**
-     * Danger and warning tokens, straight from the legacy Tailwind classes, which carry no dark variant:
-     * rose-600 for the over-budget line and the bar at 90%+ (BudgetPanel.jsx:131,137), rose-500 for delete
-     * glyphs (BudgetPanel.jsx:150), amber-500 for the bar between 75% and 89%.
+     * Danger and warning tokens. The legacy carried one Tailwind value each with no dark variant, and both
+     * measured under 4.5:1: amber-500 (about 2:1) on the light paper surface, rose-600 (about 3.7:1) on the
+     * classic night surface. They are per-palette now - amber-700 and red-700 on the light surfaces, amber-300
+     * and red-300 on the dark ones - measured against each palette's own surface, not against pure white.
+     * ThemeContrastTest measures every semantic text token against its palette surface and fails under 4.5:1.
+     * The generator that writes this file has to carry these two sets; this edit is the same change by hand.
      */
-    val danger: Color get() = Color(0xFFE11D48)
-    val dangerSoft: Color get() = Color(0xFFF43F5E)
-    val warning: Color get() = Color(0xFFF59E0B)
+    fun danger(dark: Boolean): Color = if (dark) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
+    fun dangerSoft(dark: Boolean): Color = if (dark) Color(0xFFFCA5A5) else Color(0xFFDC2626)
+    fun warning(dark: Boolean): Color = if (dark) Color(0xFFFCD34D) else Color(0xFFB45309)
 }
 
 object RafeeqThemes {

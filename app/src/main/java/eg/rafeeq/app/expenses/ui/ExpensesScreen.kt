@@ -354,7 +354,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                                     confirmId = ""
                                     persist(rows.filter { it.id != r.id })
                                 },
-                                tint = p.dangerSoft
+                                tint = p.dangerSoft(dark)
                             )
                         } else {
                             Icon(
