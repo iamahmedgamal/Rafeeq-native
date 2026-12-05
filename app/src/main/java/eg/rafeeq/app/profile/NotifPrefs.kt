@@ -112,6 +112,12 @@ object NotifPrefsStore {
 /* Patch helpers matching the notification sheet's onClick merges in App.jsx 643-730. */
 fun NotifPrefs.withPrayer(key: String, mode: String) = copy(prayers = prayers + (key to mode))
 fun NotifPrefs.withAllPrayersOff() = copy(prayers = NotifPrefsStore.PRAYER_KEYS.associateWith { "off" })
+
+/** The other half of the same control: every prayer back to its audible default. */
+fun NotifPrefs.withAllPrayersOn() = copy(prayers = NotifPrefsStore.PRAYER_KEYS.associateWith { "adhan" })
+
+/** True while any prayer would actually make a sound, which is what the one-tap control acts on. */
+fun NotifPrefs.anyPrayerAudible() = NotifPrefsStore.PRAYER_KEYS.any { (prayers[it] ?: "adhan") != "off" }
 /** Choosing a state for the fasting advice also turns the fasting reminder flag on unless it is off. */
 fun NotifPrefs.withSmart(key: String, mode: String) = copy(
     smart = smart + (key to mode),

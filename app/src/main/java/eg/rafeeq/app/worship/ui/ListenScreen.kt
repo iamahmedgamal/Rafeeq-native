@@ -28,6 +28,7 @@ import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.worship.WorshipData
+import eg.rafeeq.app.ui.theme.failure
 
 /** Playback. The live implementation owns the audio session and the media notification; until it exists nothing plays. */
 interface ListenPlayer {
@@ -230,7 +231,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             })
             if (radioError.isNotEmpty() && !radioPlaying && !radioLoading) {
                 Spacer(Modifier.height(8.dp))
-                Text(radioError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.brand)
+                Text(radioError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.failure)
             }
         }
     }

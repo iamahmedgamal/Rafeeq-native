@@ -209,7 +209,12 @@ fun VaultScreen(
         } else {
             RfCard {
                 SectionTitle("الخزنة المحلية")
-                MutedText("${eg.rafeeq.app.core.ArabicDigits.of(shownDocs.size)} مستند على الجهاز")
+                // A zero here prints an Arabic-Indic zero, which is a dot, and a dot at that size reads as a bullet
+                // rather than as a number. The empty state below already says the vault is empty.
+                MutedText(
+                    if (shownDocs.isEmpty()) "مفيش مستندات"
+                    else "${eg.rafeeq.app.core.ArabicDigits.of(shownDocs.size)} مستند على الجهاز"
+                )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButton(if (adding) "إلغاء" else "إضافة مستند", onClick = {

@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.selectedOnFill
+import eg.rafeeq.app.ui.theme.selectedText
 import org.json.JSONObject
 
 /* Notification sheet (App.jsx 643-730). Device work (audio preview, settings intent, test notification) is behind NotifActions. */
@@ -81,13 +83,15 @@ object NoNotifActions : NotifActions
 /** Small three-way pill used inside the prayer and advice rows. */
 @Composable private fun miniSeg(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    // A state is a tint, an action is a fill: the chosen segment takes the selected family on a quiet track, so a
+    // row of these reads as five settings rather than five buttons.
+    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.line.copy(alpha = 0.45f)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { (k, l, ic) ->
             val sel = value == k
-            Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (sel) (if (dark) p.night2 else Color.White) else Color.Transparent).clickable { onChange(k) }.padding(horizontal = 8.dp, vertical = 4.dp),
+            Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(12.dp), tint = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569))); Spacer(Modifier.width(4.dp)) }
-                Text(l, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569)), maxLines = 1)
+                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(12.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569))); Spacer(Modifier.width(4.dp)) }
+                Text(l, fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569)), maxLines = 1)
             }
         }
     }
@@ -139,6 +143,10 @@ fun NotifSheetBody(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     var timeEdit by remember { mutableStateOf<String?>(null) }
     var openSmart by remember { mutableStateOf<String?>(null) }
+    var undoPrefs by remember { mutableStateOf<NotifPrefs?>(null) }
+    var undoMessage by remember { mutableStateOf("") }
+    // The undo line is a few seconds, not a dialog: quiet control, loud confirmation, then it goes.
+    LaunchedEffect(undoPrefs) { if (undoPrefs != null) { kotlinx.coroutines.delay(6000); undoPrefs = null } }
     val mutedText = pfMuted()
     val disabledTones = remember(remote) { remote?.optJSONArray("disabledTones")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList() }
 
@@ -146,8 +154,29 @@ fun NotifSheetBody(
         Column {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 label("كل صلاة")
-                Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) Color(0x664C0519) else Color(0xFFFFF1F2)).clickable { actions.haptic(); onChange(prefs.withAllPrayersOff()) }.padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    Text("كتم الكل", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C), maxLines = 1)
+                // A quiet tonal chip, not a red one: muting is reversible, and red is destructive and failure now.
+                // It also states the condition instead of firing one way, so it never argues with the five rows
+                // underneath it that already spell out each prayer's state.
+                val audible = prefs.anyPrayerAudible()
+                Row(
+                    Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) p.night else p.paper)
+                        .clickable {
+                            actions.haptic()
+                            undoPrefs = prefs
+                            undoMessage = if (audible) "اتكتمت كل الصلوات." else "اتشغّلت كل الصلوات."
+                            onChange(if (audible) prefs.withAllPrayersOff() else prefs.withAllPrayersOn())
+                        }
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        painterResource(if (audible) R.drawable.lucide_bell_off else R.drawable.lucide_volume_2),
+                        null, Modifier.size(13.dp), tint = mutedText
+                    )
+                    Text(
+                        if (audible) "كتم الكل" else "تشغيل الكل",
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1
+                    )
                 }
             }
             card {
@@ -159,16 +188,33 @@ fun NotifSheetBody(
                     if (i != PRAYER_ROWS.lastIndex) HorizontalDivider(color = pfLine())
                 }
             }
+            // One line of confirmation with an undo: the control is quiet, the confirmation is not.
+            undoPrefs?.let { before ->
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(undoMessage, fontSize = 12.sp, color = mutedText)
+                    Text(
+                        "تراجع", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.selectedText,
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                        modifier = Modifier.clickable { actions.haptic(); onChange(before); undoPrefs = null }
+                    )
+                }
+            }
         }
 
         Column {
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                label("نمط التنبيه")
+            label("نمط التنبيه", Modifier.padding(bottom = 8.dp))
+            // The preview belongs to the control it previews, not floating on the heading where it reads as a filter.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f)) {
+                    PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) })
+                }
                 mintButton(if (previewPlaying) "إيقاف" else "اسمع", R.drawable.lucide_volume_2) {
                     if (previewPlaying) actions.stopAdhan() else actions.previewAdhan()
                 }
             }
-            PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) })
         }
 
 

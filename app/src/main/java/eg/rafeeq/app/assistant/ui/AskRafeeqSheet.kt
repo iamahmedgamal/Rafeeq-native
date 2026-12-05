@@ -33,6 +33,7 @@ import eg.rafeeq.app.assistant.*
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.failure
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -155,7 +156,7 @@ fun AskRafeeqSheet(
                                     }
                                 }
                                 if (!m.welcome) Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    if (m.error) SmallAction(R.drawable.lucide_rotate_cw, "حاول تاني", p.brand, bold = true) { ask(m.retryText, retry = true) }
+                                    if (m.error) SmallAction(R.drawable.lucide_rotate_cw, "حاول تاني", p.failure, bold = true) { ask(m.retryText, retry = true) }
                                     else SmallAction(if (copied == idx) R.drawable.lucide_check else R.drawable.lucide_copy, if (copied == idx) "اتنسخ" else "نسخ", Color(0xFF94A3B8)) {
                                         clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
                                     if (m.mode == "ai") {

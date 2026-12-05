@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.selectedOnFill
+import eg.rafeeq.app.ui.theme.selectedText
 
 /* Ports of PfGroup, PfRow, PfSegment from App.jsx 381-403. */
 
@@ -62,10 +64,12 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.paper).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { (k, l, ic) ->
             val sel = value == k
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else Color.White) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
+            // The chosen segment of a segmented control may fill solidly - it is one control, not a row of
+            // independent chips - but the fill comes from the selected family, never from the action colour.
+            Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))); Spacer(Modifier.width(6.dp)) }
-                Text(l, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) (if (dark) p.brandLight else p.brand) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)))
+                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))); Spacer(Modifier.width(6.dp)) }
+                Text(l, fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)))
             }
         }
     }

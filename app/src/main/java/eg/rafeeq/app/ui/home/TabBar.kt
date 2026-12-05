@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.ui.theme.selectedText
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,7 +33,10 @@ fun legacyTabs(healthFeatures: Boolean) = buildList {
 /** Same structure as the legacy nav: equal-width tabs, 3dp top indicator on the active one, border-top hairline. */
 @Composable
 fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit = {}) {
-    val primary = MaterialTheme.colorScheme.primary
+    // A tab is a place you are, not a thing you press: the active item takes the selected colour, not the action
+    // colour, so the loudest colour on every screen is still the screen's own primary action.
+    val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
+    val primary = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.mint else pal.selectedText
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
         Column {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
