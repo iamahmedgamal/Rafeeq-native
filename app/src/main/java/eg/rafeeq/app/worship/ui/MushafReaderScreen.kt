@@ -603,9 +603,10 @@ private fun AyahSheet(
     onAyahLongPress: (Int) -> Unit
 ) {
     val (body, ranges) = remember(page1) { ayahSheetText(page1) }
-    // Legacy paints the recited ayah bg-brand/20 text-brand font-bold, in every mode. That pairing
-    // measures 2.63 to 1 in night (green ink on the green wash over the night page), so night keeps
-    // the wash and takes the palette ink instead: 10.4 to 1. Day and sepia stay legacy (3.83, 3.56).
+    // Legacy paints the recited ayah bg-brand/20 text-brand font-bold, in every mode. Brand ink on the
+    // brand wash measures day 3.83, sepia 3.56, night 2.63 against the page, and this is the one screen
+    // people read long passages on, so all three modes keep the green wash as their character and take
+    // the palette ink: day 12.99, sepia 11.23, night 10.4 to 1.
     val annotated = remember(body, playing, currentIdx, night) {
         buildAnnotatedString {
             append(body)
@@ -613,7 +614,7 @@ private fun AyahSheet(
                 addStyle(
                     SpanStyle(
                         background = Color(0xFF0E7C66).copy(alpha = if (night) 0.30f else 0.2f),
-                        color = if (night) pal.ink else Color(0xFF0E7C66),
+                        color = pal.ink,
                         fontWeight = FontWeight.Bold
                     ),
                     ranges[currentIdx].first, ranges[currentIdx].last + 1

@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +67,8 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (if (dark) p.night2 else Color.White), border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
-        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (selected) Color.White else if (dark) Color.White else p.nile)
+        // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
+        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = if (selected) Color.White else if (dark) Color.White else p.nile)
     }
 }
 
