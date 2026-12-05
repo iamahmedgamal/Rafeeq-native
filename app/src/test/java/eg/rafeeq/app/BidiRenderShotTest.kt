@@ -7,6 +7,11 @@ import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.nav.NavState
+import eg.rafeeq.app.profile.AdvicePolicy
+import eg.rafeeq.app.profile.NotifPrefs
+import eg.rafeeq.app.profile.NotifSheetBody
+import eg.rafeeq.app.profile.PfSheetPanel
+import eg.rafeeq.app.profile.QuietHours
 import eg.rafeeq.app.storage.MemoryStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import org.junit.Rule
@@ -44,4 +49,23 @@ class BidiRenderShotTest {
 
     @Test fun growth320() = growthShot("bidi_growth_320", false)
     @Test fun growth320Dark() = growthShot("bidi_growth_320_dark", true)
+
+    private val prefs = NotifPrefs(
+        mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"),
+        "voice", "cairo_abdulbasit", "tone2", true, true, true, true, false,
+        QuietHours(true, "23:00", "06:30"),
+        mapOf("smartAdhkar" to "sound", "smartFasting" to "silent", "smartServices" to "off", "smartFamily" to "off", "smartGeneral" to "silent")
+    )
+    private val policy = AdvicePolicy(true, 3, true, QuietHours(), mapOf("smartAdhkar" to "silent", "smartFasting" to "silent", "smartServices" to "off", "smartFamily" to "off", "smartGeneral" to "off"), "")
+
+    private fun notifShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            PfSheetPanel("تنبيهات الصلاة والنغمات", {}, scrollable = false) {
+                NotifSheetBody(prefs, policy, null, "", false, false, {})
+            }
+        }
+    }
+
+    @Test fun notif320() = notifShot("bidi_notif_320", false)
+    @Test fun notif320Dark() = notifShot("bidi_notif_320_dark", true)
 }
