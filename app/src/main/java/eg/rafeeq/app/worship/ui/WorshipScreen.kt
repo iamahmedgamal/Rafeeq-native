@@ -717,24 +717,13 @@ fun TasbihScreen(services: AppServices, initialTargetOpen: Boolean = false) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Legacy's control is a <select> (Worship.jsx:1421); three chips did not fit the header at
                 // 320dp and pushed the reset off the card.
-                Box {
-                    Row(
-                        Modifier.clip(RoundedCornerShape(10.dp)).background(if (LocalIsDark.current) p.night else p.paper)
-                            .clickable { targetOpen = true }.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text("هدف $target", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
-                        Icon(painterResource(R.drawable.lucide_arrow_down), null, Modifier.size(12.dp), tint = onInk())
-                    }
-                    DropdownMenu(expanded = targetOpen, onDismissRequest = { targetOpen = false }) {
-                        for (t in listOf(33, 100, 1000)) {
-                            DropdownMenuItem(text = { Text("هدف $t", fontSize = 12.sp) }, onClick = {
-                                target = t
-                                kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
-                                targetOpen = false
-                            })
-                        }
-                    }
+                Row(
+                    Modifier.clip(RoundedCornerShape(10.dp)).background(if (LocalIsDark.current) p.night else p.paper)
+                        .clickable { targetOpen = !targetOpen }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("هدف $target", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
+                    Icon(painterResource(R.drawable.lucide_arrow_down), null, Modifier.size(12.dp), tint = onInk())
                 }
                 Icon(
                     painterResource(R.drawable.lucide_rotate_ccw), contentDescription = "تصفير",
@@ -744,6 +733,21 @@ fun TasbihScreen(services: AppServices, initialTargetOpen: Boolean = false) {
                     },
                     tint = onInk()
                 )
+            }
+        }
+        // The targets sit inside the card rather than in a floating menu: a popup cannot be photographed by the
+        // render harness, so a state that only exists in a popup can never be reviewed and closed. Legacy's
+        // <select> is not a reason to keep a dropdown on a phone.
+        if (targetOpen) {
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (t in listOf(33, 100, 1000)) {
+                    RfChip("هدف $t", selected = target == t, onClick = {
+                        target = t
+                        kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
+                        targetOpen = false
+                    })
+                }
             }
         }
         Spacer(Modifier.height(20.dp))
@@ -764,12 +768,8 @@ fun TasbihScreen(services: AppServices, initialTargetOpen: Boolean = false) {
                     Text("اضغط للتسبيح", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            // Two runs, so the number cannot be reordered around the colon by the bidi algorithm.
-            Row {
-                Text("الهدف الحالي: ", fontSize = 12.sp, color = onInk().copy(alpha = 0.6f))
-                Text("$target تسبيحة", fontSize = 12.sp, color = onInk().copy(alpha = 0.6f))
-            }
+            // The target line that used to sit here said what the header already says, so it is gone: the
+            // header carries the target, and the chips below the header are where it changes.
         }
     }
 }
