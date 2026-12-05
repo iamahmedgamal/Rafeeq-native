@@ -243,6 +243,7 @@ fun FamilyScreen(
         // Section switch (Family.jsx:403). One row that scrolls sideways: wrapping put «إسعافات وطوارئ»
         // alone on a second line, right-aligned, which read as a different kind of control.
         Row(
+            // edge-gate: allow the tab strip scrolls sideways by design, the half-chip at the edge is the cue, and b1_tab_strip_3x shows it.
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
