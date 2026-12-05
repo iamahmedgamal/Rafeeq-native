@@ -81,20 +81,21 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
     var radioServer by remember { mutableStateOf(0) }
     var radioError by remember { mutableStateOf("") }
     var surahMenu by remember { mutableStateOf(false) }
+    var reciterMenu by remember { mutableStateOf(false) }
 
     fun surahUrl(reciterId: String, surahNumber: Int): String {
         val base = WorshipData.RECITER_URLS[reciterId] ?: WorshipData.AUDIO_CDN
         return "$base/${surahNumber.toString().padStart(3, '0')}.mp3"
     }
 
-    fun playSurah(next: Int) {
+    fun playSurah(next: Int, reciterId: String = reciter) {
         val target = if (next in 1..114) next else stepSurah(surah, if (next < 1) -1 else 1)
         surah = target
         kv.set("rafeeq_listen_surah", target.toString())
         error = ""
         playing = true
         val name = WorshipData.SURAHS.getOrNull(target - 1)?.name ?: ""
-        player.play(surahUrl(reciter, target), name)
+        player.play(surahUrl(reciterId, target), name)
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -103,15 +104,29 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         Text(LISTEN_TITLE, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
         MutedText(LISTEN_HELP)
         Spacer(Modifier.height(8.dp))
-        MutedText("القارئ")
-        // A chip is never cut through its text: the reciters wrap onto further rows, and a long name wraps
-        // inside its own chip, the way the mushaf tab's reciter chips do.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            WorshipData.RECITERS.forEach { rec ->
-                RfChip(rec.name, selected = reciter == rec.id, onClick = {
-                    reciter = rec.id
-                    kv.set("rafeeq_listen_reciter", rec.id)
-                })
+        // Worship.jsx:1514 - the reciter is a <select>, the same control as the surah picker below it. Changing
+        // it while a surah plays restarts that surah with the new reciter, as legacy's go(sura, rec) does.
+        ExposedDropdownMenuBox(expanded = reciterMenu, onExpandedChange = { reciterMenu = it }) {
+            OutlinedTextField(
+                value = WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "",
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("القارئ", fontSize = 11.sp) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = reciterMenu) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(expanded = reciterMenu, onDismissRequest = { reciterMenu = false }) {
+                WorshipData.RECITERS.forEach { rec ->
+                    DropdownMenuItem(
+                        text = { Text(rec.name, fontSize = 13.sp) },
+                        onClick = {
+                            reciterMenu = false
+                            reciter = rec.id
+                            kv.set("rafeeq_listen_reciter", rec.id)
+                            if (playing) playSurah(surah, rec.id)
+                        }
+                    )
+                }
             }
         }
         Spacer(Modifier.height(8.dp))

@@ -361,15 +361,15 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     }
 
     // 1.16 khatma planner
-    SectionTitle("خطة الختمة")
+    SectionTitle("منظم ختمة القرآن")
     RfCard {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-            items(Khatma.PLANS) { days -> RfChip("$days يوم", selected = khatmaPlan == days, onClick = { khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days) }) }
+            items(Khatma.PLANS) { days -> RfChip("ختمة $days يوماً", selected = khatmaPlan == days, onClick = { khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days) }) }
         }
         Spacer(Modifier.height(6.dp))
-        MutedText("${Khatma.pagesPerDay(khatmaPlan)} صفحة يومياً (حوالي ${Khatma.pagesPerSalah(khatmaPlan)} صفحات بعد كل صلاة)")
+        MutedText("الورد اليومي: ${Khatma.pagesPerDay(khatmaPlan)} صفحة يومياً (حوالي ${Khatma.pagesPerSalah(khatmaPlan)} صفحات بعد كل صلاة).")
         val page = WirdResumeReader.readWirdResume(kv, now)?.page ?: 1
-        MutedText("صفحة $page من ${Khatma.TOTAL_PAGES} (${ltr("${Khatma.progressPercent(page)}%")})")
+        MutedText("تقدمك الحالي: صفحة $page من ${Khatma.TOTAL_PAGES} (${ltr("${Khatma.progressPercent(page)}%")}).")
         Spacer(Modifier.height(6.dp))
         val todayKey = state.todayKey
         val marked = todayKey in khatmaDays
