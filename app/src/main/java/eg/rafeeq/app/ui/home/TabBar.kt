@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.res.painterResource
@@ -41,7 +42,20 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     Column(Modifier.weight(1f).clickable { onSelect(t.id) }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.width(28.dp).height(3.dp).background(if (active) primary else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)))
                         Spacer(Modifier.height(8.dp))
-                        Icon(painterResource(t.icon), null, tint = tint, modifier = Modifier.size(19.dp))
+                        val paths = when (t.icon) {
+                            R.drawable.lucide_home -> LucidePaths.home
+                            R.drawable.lucide_landmark -> LucidePaths.landmark
+                            R.drawable.lucide_train -> LucidePaths.train
+                            R.drawable.lucide_book_open -> LucidePaths.book_open
+                            R.drawable.lucide_baby -> LucidePaths.baby
+                            else -> LucidePaths.user
+                        }
+                        Icon(
+                            LucideStroke.icon(paths, LucideStroke.strokeFor(active), tint),
+                            null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(19.dp)
+                        )
                         Spacer(Modifier.height(4.dp))
                         Text(t.label, color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                         Spacer(Modifier.height(8.dp))
