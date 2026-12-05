@@ -1,7 +1,9 @@
 package eg.rafeeq.app
 
 import eg.rafeeq.app.family.FamilyMember
+import eg.rafeeq.app.family.ui.FamilyTab
 import eg.rafeeq.app.family.ui.FamilyUi
+import eg.rafeeq.app.family.ui.tabsFor
 import eg.rafeeq.app.family.ui.vaccineCountLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -21,6 +23,14 @@ class FamilyScreenContractTest {
         val ui = FamilyUi.fromStored(members, null, null)
         assertEquals("self", ui.selId)
         assertEquals("self", ui.active.id)
+    }
+
+    /** The default tab is the member's first offered section, exactly as before the parameter existed. */
+    @Test
+    fun theDefaultTabIsStillTheFirstOfferedSection() {
+        val ui = FamilyUi.fromStored(members, null, null)
+        assertEquals(tabsFor(ui.active).first(), ui.tab)
+        assertEquals(FamilyTab.GROWTH, FamilyUi.fromStored(members, "c1", "growth").tab)
     }
 
     /** A render may ask for another member, and only a member that exists is accepted. */

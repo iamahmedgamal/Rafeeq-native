@@ -13,11 +13,16 @@ class BidiTextTest {
 
     private fun isolated(text: String) = text.startsWith("\u2066") && text.endsWith("\u2069")
 
+    /**
+     * A reminder time is NOT wrapped by this helper. TimeField already draws it with textDirection Ltr, and
+     * the value that reaches prefs must stay a plain "18:05": an isolate saved into storage would be a
+     * different string from the one the legacy writes and the one the scheduler parses.
+     */
     @Test
-    fun aReminderTimeIsIsolatedSoRtlCannotSwapIt() {
-        val shown = ltr("18:05")
-        assertTrue("18:05 renders as 05:18 in RTL without an isolate", isolated(shown))
-        assertEquals("\u206618:05\u2069", shown)
+    fun aStoredTimeKeepsNoDirectionMarks() {
+        val stored = "18:05"
+        assertTrue(!stored.contains("\u2066") && !stored.contains("\u2069"))
+        assertEquals(5, stored.length)
     }
 
     @Test

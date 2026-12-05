@@ -1,6 +1,5 @@
 package eg.rafeeq.app.profile
 
-import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -123,7 +122,7 @@ object NoNotifActions : NotifActions
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton({ onDismiss() }, Modifier.weight(1f)) { Text("إلغاء", color = pfMuted(), fontWeight = FontWeight.Bold) }
-                    Button({ onDone(ltr("$hh:$mm")) }, Modifier.weight(1f), enabled = ok, colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand)) { Text("حفظ", fontWeight = FontWeight.Bold) }
+                    Button({ onDone("$hh:$mm") }, Modifier.weight(1f), enabled = ok, colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand)) { Text("حفظ", fontWeight = FontWeight.Bold) }
                 }
             }
         }
