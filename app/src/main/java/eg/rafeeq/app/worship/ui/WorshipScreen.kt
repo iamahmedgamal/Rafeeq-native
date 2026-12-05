@@ -228,7 +228,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
 
     // 1.12 five prayer tiles
     RfCard {
-        for ((key, label) in PrayerCalendar.PRAYER_LIST) {
+        for ((key, label) in PrayerCalendar.TIMES_LIST) {
             val time = state.today?.timings?.get(key)
             val isNext = state.next?.key == key
             Row(

@@ -13,6 +13,20 @@ import java.time.ZoneId
  */
 object PrayerCalendar {
     val PRAYER_KEYS = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+    /**
+     * Worship.jsx:800. The times card lists six rows, sunrise among them; Worship.jsx:801 fardNames is the five
+     * that are prayed, and that shorter list is what the "x / 5 فروض" tracker counts. The port had only the five
+     * and used them for both, so الشروق disappeared from the times card.
+     */
+    val TIMES_LIST = listOf(
+        "Fajr" to "الفجر",
+        "Sunrise" to "الشروق",
+        "Dhuhr" to "الظهر",
+        "Asr" to "العصر",
+        "Maghrib" to "المغرب",
+        "Isha" to "العشاء"
+    )
+
     val PRAYER_LIST = listOf(
         "Fajr" to "الفجر",
         "Dhuhr" to "الظهر",
