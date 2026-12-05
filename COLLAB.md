@@ -13,6 +13,21 @@ gradle --offline :app:recordPaparazziDebug       # render the Paparazzi snapshot
 
 Both must be green before a change goes in. Nothing is uploaded from here; there is no CI.
 
+### Two traps that cost an afternoon each
+
+**Stale Kotlin incremental state after a merge.** Every branch shares `app/build`. After merging a branch, the
+compiler can report `Unresolved reference` for symbols that exist (`parity.resourceText`, `SchoolsStateGallery`),
+because the incremental cache still describes the other branch. Nothing is wrong with the code. Clear
+`app/build/kotlin` and `app/build/tmp/kotlin-classes` and rebuild before believing any such error.
+
+**Paparazzi has no Activity.** A screen that registers an activity result (the family labs photo picker) throws
+`No ActivityResultRegistryOwner was provided` before drawing a pixel. That is the harness, not the screen. Wrap the
+content in `WithActivityResults { }` (test sources) which supplies a registry that accepts a launch and never
+answers, and the frame records normally.
+
+**Also:** a Paparazzi frame over 1000px is downsized, so frame at 960x1000 and scroll. Popups (DropdownMenu) cannot
+be drawn at all, so a tap-only state needs an inline design or a seam.
+
 ## Who owns what
 
 | Area | Owner |
