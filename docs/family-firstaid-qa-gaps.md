@@ -51,3 +51,21 @@ The WHO burns fact sheet says longer:
 So the string is legacy verbatim and the Egyptian source it cites does say 10 to 15. It is not a porting error, and
 it is not unsourced. It is below current WHO advice, and the two sources disagree. Left as is pending a decision;
 recorded here with both quotes so the decision is made on the sentences rather than on memory.
+
+## Parenting Q&A: what closed and what is recorded
+
+Closed: the unverified-edit sentence matches legacy word for word (FamilyText.qaEditLine against Family.jsx:716-717),
+the date inside it is wrapped in an isolate pair the way legacy wraps it in <bdi>, and the words "مصدر التعديل" are
+now the link inside the sentence rather than a URL printed under it (QaEditNotice in FamilyScreen.kt). The URL is
+never printed, as in legacy. The age pill is brand on the mint wash: 4.75:1 in both themes, which passes but with
+little room, so it is on the same list as the first-aid pill - any change to its size or shade means the measurement
+is redone.
+
+Recorded, not built: legacy's tab opens with a remote-status row (RefStatus) that refreshes the family guides and
+merges what comes back into the list. This tree has no remote config path at all, so the row is a feature, not a
+missing view: it waits on the remote config work and its security rules. When that lands the row and the merge go in
+together, and until then the tab reads the bundled guides only.
+
+Also recorded: BudgetScreen.kt:116 shows "اكتب أو انطق المصروف وهيتسجل لوحده" where legacy BudgetPanel.jsx:42 says
+"اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)". The port rewrote the helper line. Not
+changed during the design pass; it is a parity difference, not a typo.
