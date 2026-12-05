@@ -75,7 +75,10 @@ $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
   app/src/main/java/eg/rafeeq/app/export/Xlsx.kt app/src/main/java/eg/rafeeq/app/export/FamilyWorkbooks.kt \
   app/src/main/java/eg/rafeeq/app/vault/VaultCrypto.kt app/src/main/java/eg/rafeeq/app/vault/VaultRestore.kt \
   $TEST_FILES
-CLASSES="parity.worship.WorshipParityTest parity.worship.WorshipDataTest parity.expenses.ExpensesParityTest parity.vault.VaultParityTest parity.goals.GoalsParityTest parity.expenses.SmartExpenseParityTest parity.expenses.CustomCategoriesParityTest parity.schools.SchoolsLogicParityTest parity.schools.SchoolsMergeParityTest parity.schools.SchoolsStatesTest parity.family.FamilyLogicParityTest parity.family.FamilyUiRulesTest parity.family.FamilyJsonTest parity.family.FamilyFeverTest parity.family.FamilyRecordsTest parity.family.FamilyGuidesTest parity.family.FamilyReportTest parity.family.FamilySafetyTest parity.family.FamilyDoseLogTest parity.family.VitalsParityTest parity.family.MedicalCardTest parity.family.InfantLogTest parity.schools.SchoolsLoaderTest parity.family.FamilyMembersTest parity.family.FamilyVaccinesUiTest parity.family.WeightChartGeometryTest parity.export.XlsxTest parity.export.FamilyWorkbooksTest parity.family.FamilyWorkbookRowsTest"
+# Every class the gate runs, from one file per lane under native/parity/classes/. A lane edits its own file,
+# so two lanes adding a test never touch the same line. `base.txt` is the set this tree shipped with.
+CLASSES=$(cat native/parity/classes/*.txt | sed -e "s/#.*$//" -e "/^[[:space:]]*$/d" | tr "\n" " ")
+if [ -z "$CLASSES" ]; then echo "gate: no classes in native/parity/classes/"; exit 1; fi
 
 # The count the tree says it has: one @Test method each. If a test file is missing from the tree, this drops with it.
 EXPECTED=$(grep -rho "@Test" $TEST_FILES | wc -l | tr -d ' ')
