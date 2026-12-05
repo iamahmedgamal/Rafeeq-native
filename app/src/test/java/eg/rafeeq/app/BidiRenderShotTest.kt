@@ -278,16 +278,52 @@ class BidiRenderShotTest {
     /** The vitals form: the date and time picker row and the note counter. */
     private fun vitalsShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
         RafeeqTheme(theme = "classic", forceDark = dark) {
-            val store = MemoryStore()
-            FamilyStore.writeMembers(
-                store,
-                listOf(
-                    FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
-                    FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+            FamilyScreen(servicesWithVitals(), NavState(), initialSel = "self", initialTab = "vitals")
+        }
+    }
+
+    /** Vitals with a red pressure reading, an ok one and a watch one, so the chips and the alert all draw. */
+    private fun servicesWithVitals(): AppServices {
+        val store = MemoryStore()
+        FamilyStore.writeMembers(
+            store,
+            listOf(
+                FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+            )
+        )
+        val base = 1_765_000_000_000L
+        FamilyStore.writeVitals(
+            store,
+            listOf(
+                eg.rafeeq.app.family.VitalReading(
+                    id = "v3", memberId = "c1", type = "bp", at = base,
+                    values = mapOf("sys" to 185.0, "dia" to 125.0), pulse = 104.0, ctx = "fasting", note = "بعد المجهود"
+                ),
+                eg.rafeeq.app.family.VitalReading(
+                    id = "v2", memberId = "c1", type = "bp", at = base - 86_400_000L,
+                    values = mapOf("sys" to 132.0, "dia" to 84.0), pulse = 88.0, ctx = "fasting"
+                ),
+                eg.rafeeq.app.family.VitalReading(
+                    id = "v1", memberId = "c1", type = "bp", at = base - 172_800_000L,
+                    values = mapOf("sys" to 118.0, "dia" to 76.0), pulse = 80.0, ctx = "fasting"
+                ),
+                eg.rafeeq.app.family.VitalReading(
+                    id = "s1", memberId = "c1", type = "sugar", at = base - 3_600_000L,
+                    values = mapOf("v" to 95.0), ctx = "fasting"
+                ),
+                // The same red pressure on the adult member, where the classifier's adult ranges apply.
+                eg.rafeeq.app.family.VitalReading(
+                    id = "a2", memberId = "self", type = "bp", at = base,
+                    values = mapOf("sys" to 185.0, "dia" to 125.0), pulse = 104.0, ctx = "fasting", note = "بعد المجهود"
+                ),
+                eg.rafeeq.app.family.VitalReading(
+                    id = "a1", memberId = "self", type = "bp", at = base - 86_400_000L,
+                    values = mapOf("sys" to 128.0, "dia" to 82.0), pulse = 84.0, ctx = "fasting"
                 )
             )
-            FamilyScreen(AppServices(store = store), NavState(), initialSel = "c1", initialTab = "vitals")
-        }
+        )
+        return AppServices(store = store)
     }
 
     @Test fun vitals320() = vitalsShot("vitals_320", false)

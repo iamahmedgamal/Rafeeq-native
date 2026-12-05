@@ -53,12 +53,19 @@ fun VitalsWhenField(
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val zone = ZoneId.systemDefault()
-    val fmt = remember { DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.forLanguageTag("ar-EG")) }
+    val fmt = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.forLanguageTag("ar-EG")) }
     var dateOpen by remember { mutableStateOf(false) }
     var timeOpen by remember { mutableStateOf(false) }
     val shown = Instant.ofEpochMilli(pickedMs ?: System.currentTimeMillis()).atZone(zone)
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // A plain label above the field: the floating label drew the outline stroke through its own letters.
+        Text(
+            "التاريخ والوقت",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
+        )
         OutlinedTextField(
             // Isolated: RTL would otherwise put the time before the date around the space.
             ltr(shown.format(fmt)),
@@ -67,7 +74,6 @@ fun VitalsWhenField(
             singleLine = true,
             enabled = enabled,
             isError = error,
-            label = { Text("التاريخ والوقت", fontSize = 11.sp) },
             modifier = Modifier.fillMaxWidth()
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

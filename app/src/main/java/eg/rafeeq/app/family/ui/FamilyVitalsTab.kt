@@ -3,6 +3,15 @@
 package eg.rafeeq.app.family.ui
 
 import androidx.compose.foundation.Canvas
+import eg.rafeeq.app.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -64,9 +73,20 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RfCard(Modifier.fillMaxWidth()) {
-            Text("قراءات " + ui.active.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-            MutedText(Vitals.DISCLAIMER + " القراءات محفوظة على موبايلك بس.")
+        // VitalsLog.jsx: a brand-to-emerald header with white text and the activity mark.
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .background(Brush.linearGradient(listOf(p.brand, Color(0xFF047857)))).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(painterResource(R.drawable.lucide_activity), null, Modifier.size(16.dp), tint = Color.White)
+                Text("قراءات " + ui.active.name, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            }
+            Text(
+                Vitals.DISCLAIMER + " القراءات محفوظة على موبايلك بس.",
+                fontSize = 11.sp, lineHeight = 18.sp, color = Color(0xD9FFFFFF)
+            )
         }
 
         // The six type cards, two per row, each with the newest value and its sparkline.
@@ -75,16 +95,45 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
                 pair.forEach { t ->
                     val last = ui.latestVital(t.id)
                     val v = Vitals.classify(last, adult)
-                    RfCard(Modifier.weight(1f), onClick = { typeId = t.id; form = emptyMap(); confirmId = "" }) {
-                        Text(t.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ink)
+                    val active = t.id == typeId
+                    val shape = RoundedCornerShape(18.dp)
+                    Column(
+                        Modifier.weight(1f).clip(shape)
+                            .background(
+                                if (active) (if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash)
+                                else (if (dark) p.night2 else Color.White)
+                            )
+                            .border(
+                                if (active) 2.dp else 1.dp,
+                                if (active) p.brand else (if (dark) p.nightLine else p.line),
+                                shape
+                            )
+                            .clickable { typeId = t.id; form = emptyMap(); confirmId = "" }
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(t.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+                            Icon(painterResource(iconFor(t.id)), null, Modifier.size(14.dp), tint = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+                        }
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(if (last == null) "--" else Vitals.format(last), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-                            Text(" " + t.unit, fontSize = 10.sp, color = p.nile)
+                            Text(" " + t.unit, fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
                         }
                         val series = Vitals.seriesOf(ui.memberVitals(t.id))
                         if (series.size >= 2) Spark(series, tone(v.level), Modifier.fillMaxWidth().height(28.dp))
-                        if (v.label.isNotBlank()) Text(v.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = tone(v.level))
-                        else if (last == null) MutedText("مفيش قراءات", size = 10)
+                        if (v.label.isNotBlank()) {
+                            val (chipBg, chipFg) = chipTone(v.level, dark)
+                            Box(Modifier.clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                                Text(v.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = chipFg)
+                            }
+                        } else if (last == null) {
+                            Text("مفيش قراءات", fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+                        }
                     }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -92,10 +141,23 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
         }
 
         if (verdict.level == "red") {
-            RfCard(Modifier.fillMaxWidth()) {
-                Text(verdict.label + ".", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger)
-                MutedText(verdict.note)
-                Text(verdict.red, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger)
+            // The one state that has to look different: legacy's bordered alert with its warning mark.
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(if (dark) Color(0x33EF4444) else Color(0xFFFEE2E2))
+                    .border(1.dp, if (dark) Color(0x66EF4444) else Color(0xFFFCA5A5), RoundedCornerShape(18.dp))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(16.dp),
+                    tint = if (dark) Color(0xFFFCA5A5) else Color(0xFF991B1B)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(verdict.label + ".", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color(0xFFFECDD3) else Color(0xFF991B1B))
+                    Text(verdict.note, fontSize = 11.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFECDD3) else Color(0xFF7F1D1D))
+                    Text(verdict.red, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFFECDD3) else Color(0xFF991B1B))
+                }
             }
         } else if (verdict.note.isNotBlank()) {
             RfCard(Modifier.fillMaxWidth()) {
@@ -215,4 +277,29 @@ private fun Spark(values: List<Double>, color: Color, modifier: Modifier = Modif
         drawPath(path, color, style = Stroke(width = 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawCircle(color, radius = 2.6f, center = Offset(size.width, size.height - 4f - ((values.last() - min) / span).toFloat() * (size.height - 8f)))
     }
+}
+
+/** The verdict chips: legacy's five tones, each with its dark pair. */
+private fun chipTone(level: String, dark: Boolean): Pair<Color, Color> = if (dark) when (level) {
+    "ok" -> Color(0x2610B981) to Color(0xFF6EE7B7)
+    "watch" -> Color(0x26F59E0B) to Color(0xFFFCD34D)
+    "high" -> Color(0x26F97316) to Color(0xFFFDBA74)
+    "red" -> Color(0x33EF4444) to Color(0xFFFCA5A5)
+    else -> Color(0x1AFFFFFF) to Color(0xFFCBD5E1)
+} else when (level) {
+    "ok" -> Color(0xFFD1FAE5) to Color(0xFF065F46)
+    "watch" -> Color(0xFFFEF3C7) to Color(0xFF78350F)
+    "high" -> Color(0xFFFFEDD5) to Color(0xFF7C2D12)
+    "red" -> Color(0xFFFEE2E2) to Color(0xFF991B1B)
+    else -> Color(0xFFF1F5F9) to Color(0xFF334155)
+}
+
+/** The mark on each type card, the same six the legacy maps in ICONS. */
+private fun iconFor(id: String): Int = when (id) {
+    "bp" -> R.drawable.lucide_gauge
+    "sugar" -> R.drawable.lucide_droplet
+    "temp" -> R.drawable.lucide_thermometer
+    "spo2" -> R.drawable.lucide_wind
+    "pulse" -> R.drawable.lucide_heart_pulse
+    else -> R.drawable.lucide_scale
 }

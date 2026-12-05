@@ -40,3 +40,19 @@ Item 3 is a port, not a flattening: restoring the legacy gradient is implementin
 not go to Ahmed first. Record it here as ported when it lands.
 
 Last, and only if the gate has not found something worse: items 7 and 8.
+
+## Status, Dec 5 2026
+
+Done: item 5 (a real date and time picker, no parsing, a time past now plus sixty refused with a message), item 6
+(the 120-character note limit with a counter), item 1 (tone chips with legacy's five tones in both themes), item 2
+(the selected type card's border and fill), item 4 (the red verdict as a bordered alert with the warning mark), and
+item 3.
+
+Item 3 was ported, not flattened: the header is the legacy brand-to-emerald gradient with white text and the
+activity mark.
+
+Two things the render caught that the tests could not: the field showed the date before the time until the string
+was isolated for RTL, and the floating label drew the outline stroke through its own letters, so the label now sits
+plain above the field. The field also shows dd/MM/yyyy to match FamilyDates, not ISO.
+
+Still open: item 7 (full-width save with the plus icon) and item 8 (chips against the legacy select), both cosmetic.
