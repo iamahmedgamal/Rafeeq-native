@@ -67,7 +67,7 @@ const val LISTEN_TITLE = "استماع للقرآن بدون فتح المصحف
 const val LISTEN_HELP = "اختر القارئ والسورة، وتنتقل للسورة التالية تلقائياً."
 
 /** 4. الاستماع: surah player + Cairo Quran radio (Worship.jsx:1442-1477, 622-780). */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
     val kv = remember { KvWorship(services.store) }
@@ -104,8 +104,10 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         MutedText(LISTEN_HELP)
         Spacer(Modifier.height(8.dp))
         MutedText("القارئ")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(WorshipData.RECITERS) { rec ->
+        // A chip is never cut through its text: the reciters wrap onto further rows, and a long name wraps
+        // inside its own chip, the way the mushaf tab's reciter chips do.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            WorshipData.RECITERS.forEach { rec ->
                 RfChip(rec.name, selected = reciter == rec.id, onClick = {
                     reciter = rec.id
                     kv.set("rafeeq_listen_reciter", rec.id)
