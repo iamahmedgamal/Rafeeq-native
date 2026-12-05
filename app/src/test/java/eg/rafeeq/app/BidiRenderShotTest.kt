@@ -193,6 +193,64 @@ class BidiRenderShotTest {
     @Test fun fever320() = feverShot("fever_320", false)
     @Test fun fever320Dark() = feverShot("fever_320_dark", true)
 
+    /** The labs tab: one flagged result with a center, a note and a report photo, one unflagged. */
+    private fun servicesWithLabs(): AppServices {
+        val store = MemoryStore()
+        FamilyStore.writeMembers(
+            store,
+            listOf(
+                FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+            )
+        )
+        FamilyStore.writeLabs(
+            store,
+            listOf(
+                eg.rafeeq.app.family.LabEntry(
+                    id = "lb1", memberId = "c1", name = "Hb", value = "9.2", min = "11", max = "14",
+                    date = "2026-12-04", center = "معمل المختبر", note = "أعيد التحليل بعد أسبوعين",
+                    photo = reportPhoto
+                ),
+                eg.rafeeq.app.family.LabEntry(
+                    id = "lb2", memberId = "c1", name = "CRP", value = "3", min = "", max = "5",
+                    date = "2026-11-30", center = "معمل النيل", note = ""
+                )
+            )
+        )
+        return AppServices(store = store)
+    }
+
+    /** A real 120x160 JPEG as a data URL, so the row thumbnail decodes an image instead of a stub. */
+    private val reportPhoto: String = "data:image/jpeg;base64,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"
+
+    /**
+     * A render has no Activity behind it, so the photo picker's registry has to be supplied by hand. The stub
+     * launches nothing: a snapshot never picks a photo, it only draws the row that already has one.
+     */
+    private class StubRegistryOwner : androidx.activity.result.ActivityResultRegistryOwner {
+        override val activityResultRegistry = object : androidx.activity.result.ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int,
+                contract: androidx.activity.result.contract.ActivityResultContract<I, O>,
+                input: I,
+                options: androidx.core.app.ActivityOptionsCompat?
+            ) = Unit
+        }
+    }
+
+    private fun labsShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.activity.compose.LocalActivityResultRegistryOwner provides StubRegistryOwner()
+        ) {
+            RafeeqTheme(theme = "classic", forceDark = dark) {
+                FamilyScreen(servicesWithLabs(), NavState(), initialSel = "c1", initialTab = "labs")
+            }
+        }
+    }
+
+    @Test fun labs320() = labsShot("labs_320", false)
+    @Test fun labs320Dark() = labsShot("labs_320_dark", true)
+
     private val prefs = NotifPrefs(
         mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"),
         "voice", "cairo_abdulbasit", "tone2", true, true, true, true, false,

@@ -329,7 +329,8 @@ data class FamilyUi(
 
     /** Autocomplete lists built only from what the user already entered. */
     val knownDoctors: List<String> get() = meds.map { it.doctor }.filter { it.isNotBlank() }.distinct()
-    val knownLabs: List<String> get() = emptyList()
+    /** Family.jsx:185: every lab center already recorded, across members, so the form can autocomplete it. */
+    val knownLabs: List<String> get() = labs.map { it.center }.filter { it.isNotBlank() }.distinct()
 
     companion object {
         val SELF = FamilyMember(id = "self", name = "أنا", relation = "شخصي")

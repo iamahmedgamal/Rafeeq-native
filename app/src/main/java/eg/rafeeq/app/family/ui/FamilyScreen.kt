@@ -16,6 +16,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -35,8 +36,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyGuides
 import eg.rafeeq.app.family.FamilyGuidesEdit
@@ -61,6 +64,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqPalette
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -266,8 +270,8 @@ fun FamilyScreen(
                 },
                 onRemove = { id -> commit(ui.removeGrowth(id)) })
             FamilyTab.LABS -> LabsTab(ui, today, ink,
-                onAdd = { name, value, min, max, date, center, note ->
-                    commit(ui.addLab(name, value, min, max, date, center, note, "", "lb_" + System.currentTimeMillis()))
+                onAdd = { name, value, min, max, date, center, note, photo ->
+                    commit(ui.addLab(name, value, min, max, date, center, note, photo, "lb_" + System.currentTimeMillis()))
                 },
                 onRemove = { id -> commit(ui.removeLab(id)) })
             FamilyTab.VITALS -> VitalsTab(ui, ink, { type, values ->
@@ -884,14 +888,16 @@ private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun LabsTab(
     ui: FamilyUi,
     today: LocalDate,
     ink: Color,
-    onAdd: (String, String, String, String, String, String, String) -> Unit,
+    onAdd: (String, String, String, String, String, String, String, String) -> Unit,
     onRemove: (String) -> Unit
 ) {
     val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
     var name by remember { mutableStateOf("") }
     var value by remember { mutableStateOf("") }
     var min by remember { mutableStateOf("") }
@@ -899,6 +905,13 @@ private fun LabsTab(
     var date by remember { mutableStateOf(today.toString()) }
     var center by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    var photo by remember { mutableStateOf("") }
+    var preview by remember { mutableStateOf<String?>(null) }
+    var centerOpen by remember { mutableStateOf(false) }
+    val pick = rememberLabPhotoPicker { photo = it }
+    // Family.jsx:185 builds the datalist from every lab center already recorded, across members.
+    val suggestions = ui.knownLabs.filter { center.isBlank() || it.contains(center.trim(), ignoreCase = true) }
+    val meta = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         RfCard(Modifier.fillMaxWidth()) {
@@ -910,26 +923,94 @@ private fun LabsTab(
                 OutlinedTextField(max, { max = it }, label = { Text("أعلى معدل طبيعي (اختياري)", fontSize = 10.sp) }, singleLine = true, modifier = Modifier.weight(1f))
             }
             OutlinedTextField(date, { date = it }, label = { Text("تاريخ التحليل", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(center, { center = it }, label = { Text("اسم المعمل (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            ExposedDropdownMenuBox(
+                expanded = centerOpen && suggestions.isNotEmpty(),
+                onExpandedChange = { if (suggestions.isNotEmpty()) centerOpen = it }
+            ) {
+                OutlinedTextField(
+                    center,
+                    { center = it; centerOpen = true },
+                    label = { Text("اسم المعمل (اختياري — يُحفظ للإكمال التلقائي)", fontSize = 10.sp) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                )
+                ExposedDropdownMenu(expanded = centerOpen && suggestions.isNotEmpty(), onDismissRequest = { centerOpen = false }) {
+                    suggestions.forEach { s ->
+                        DropdownMenuItem(text = { Text(s, fontSize = 12.sp) }, onClick = { center = s; centerOpen = false })
+                    }
+                }
+            }
             OutlinedTextField(note, { note = it }, label = { Text("ملاحظة الطبيب (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper)
+                        .clickable { pick() }.padding(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.lucide_camera), null, Modifier.size(14.dp), tint = if (dark) p.brandLight else p.brand)
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            if (photo.isNotBlank()) "تم إرفاق صورة التقرير ✓" else "إرفاق صورة التقرير محلياً (اختياري)",
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brandLight else p.brand
+                        )
+                    }
+                }
+                if (photo.isNotBlank()) {
+                    LabPhotoThumb(photo, if (dark) p.nightLine else p.line, if (dark) p.night else p.paper, 36) { preview = photo }
+                    Text(
+                        "إزالة الصورة", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { photo = "" }.padding(4.dp)
+                    )
+                }
+            }
             RfButton("حفظ النتيجة في السجل", {
-                onAdd(name, value, min, max, date, center, note)
-                name = ""; value = ""; min = ""; max = ""; center = ""; note = ""
+                onAdd(name, value, min, max, date, center, note, photo)
+                name = ""; value = ""; min = ""; max = ""; center = ""; note = ""; photo = ""
             }, enabled = ui.editable && name.isNotBlank() && value.isNotBlank())
         }
         ui.memberLabs.forEach { lab ->
             val flag = FamilyRecords.labFlag(lab)
             RfCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${lab.name}: ${lab.value}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                    if (flag.isNotBlank()) Text(flag, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.warning)
-                    RfButton("حذف", { onRemove(lab.id) }, enabled = ui.editable)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    if (lab.photo.isNotBlank()) {
+                        LabPhotoThumb(lab.photo, if (dark) p.nightLine else p.line, if (dark) p.night else p.paper) { preview = lab.photo }
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text("${lab.name}: ${lab.value}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                            if (flag.isNotBlank()) {
+                                MedChip(flag, if (dark) Color(0x66451A03) else Color(0xFFFEF3C7), if (dark) Color(0xFFFEF3C7) else Color(0xFF78350F))
+                            }
+                            if (lab.center.isNotBlank()) LabCenterChip(lab.center, dark, p)
+                        }
+                        val range = if (lab.min.isNotBlank() || lab.max.isNotBlank()) " · المرجع المطبوع: ${lab.min.ifBlank { "—" }}–${lab.max.ifBlank { "—" }}" else ""
+                        Text(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "", fontSize = 12.sp, color = meta)
+                    }
+                    Text(
+                        "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = ui.editable) { onRemove(lab.id) }.padding(horizontal = 6.dp, vertical = 4.dp)
+                    )
                 }
-                val range = if (lab.min.isNotBlank() || lab.max.isNotBlank()) " · المرجع المطبوع: ${lab.min.ifBlank { "—" }}–${lab.max.ifBlank { "—" }}" else ""
-                MutedText(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "")
-                if (lab.center.isNotBlank()) MutedText(lab.center)
             }
         }
+    }
+    preview?.let { url -> LabPhotoDialog(url) { preview = null } }
+}
+
+/** The lab-center chip, the shape legacy gives it: a rounded label with the flask icon in front. */
+@Composable
+private fun LabCenterChip(center: String, dark: Boolean, p: RafeeqPalette) {
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(if (dark) p.night else p.paper).padding(horizontal = 8.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(painterResource(R.drawable.lucide_flask_conical), null, Modifier.size(11.dp), tint = if (dark) Color(0xFFCBD5E1) else p.nile)
+        Spacer(Modifier.width(3.dp))
+        Text(center, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else p.nile)
     }
 }
 
