@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
@@ -21,8 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Which strings can actually draw an Arabic-Indic zero: the digit alone, in a pair, spaced, and with an ASCII
- * zero beside it for comparison, all in the app's own family at the counter's size.
+ * Which strings can actually draw an Arabic-Indic zero, and whether what comes out is the font's own glyph or a
+ * notdef box. The last two rows are the control: a private-use character that no font carries, drawn in the same
+ * style, so the notdef shape can be compared with the zero.
  */
 class NumeralProbeShotTest {
     @get:Rule val paparazzi = Paparazzi(
@@ -30,20 +32,19 @@ class NumeralProbeShotTest {
     )
 
     @Test fun numeralProbe() = paparazzi.snapshot("numeral_probe") {
-        val style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White, localeList = LocaleList("ar"))
-        Column(Modifier.fillMaxSize().background(Color(0xFF0F766E)).padding(24.dp)) {
-            for ((label, value) in listOf(
-                "arabic zero alone" to "\u0660",
-                "arabic 10" to "\u0661\u0660",
-                "arabic zero twice" to "\u0660 \u0660",
-                "arabic 33" to "\u0663\u0663",
-                "ascii zero" to "0",
-                "ascii 10" to "10"
-            )) {
-                Row(Modifier.padding(vertical = 6.dp)) {
-                    Text("$label: ", fontSize = 18.sp, color = Color(0xFFBDD), fontFamily = Alexandria)
-                    Text(value, style = style, fontFamily = Alexandria)
-                }
+        val big = TextStyle(fontSize = 90.sp, fontWeight = FontWeight.Bold, color = Color.White, localeList = LocaleList("ar"))
+        Column(Modifier.fillMaxSize().background(Color(0xFF0F766E)).padding(16.dp)) {
+            Row(Modifier.padding(vertical = 2.dp)) {
+                Text("٠ ", style = big, fontFamily = Alexandria)
+                Text("١٠ ", style = big, fontFamily = Alexandria)
+                Text("٣٣ ", style = big, fontFamily = Alexandria)
+                Text("0", style = big, fontFamily = Alexandria)
+            }
+            Row(Modifier.padding(vertical = 2.dp)) {
+                // Control: a private-use code point nothing carries, so this is what notdef looks like here.
+                Text("\uE000 ", style = big, fontFamily = Alexandria)
+                Text("٠", style = big, fontFamily = FontFamily.Default)
+                Text("0", style = big, fontFamily = FontFamily.Default)
             }
         }
     }
