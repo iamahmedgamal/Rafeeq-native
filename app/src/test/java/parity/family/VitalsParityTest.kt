@@ -17,6 +17,14 @@ import parity.resourceText
  */
 class VitalsParityTest {
 
+    /**
+     * utils/vitals.js names «بعد الأكل» while its own chip says «بعد الأكل بساعتين». Ruled 2026-12-05 that the
+     * app says it the same way in both places, so this one note departs from legacy; every other note is
+     * compared to legacy exactly.
+     */
+    private fun expectedNote(legacy: String): String =
+        legacy.replace("«بعد الأكل»", "«بعد الأكل بساعتين»")
+
     private fun fixture(): JSONObject = JSONObject(resourceText("family/vitals.json"))
 
     private fun rawOf(obj: JSONObject): Map<String, String?> {
@@ -90,7 +98,7 @@ class VitalsParityTest {
             assertNotNull(name, actual)
             assertEquals(name, expected.getString("type"), actual!!.type)
             assertEquals(name, expected.getLong("at"), actual.at)
-            assertEquals(name, expected.getString("note"), actual.note)
+            assertEquals(name, expectedNote(expected.getString("note")), actual.note)
             val values = expected.getJSONObject("values")
             values.keys().forEach { key -> assertEquals("$name $key", values.getDouble(key), actual.values[key] ?: Double.NaN, 0.0) }
             assertEquals(name, values.length(), actual.values.size)
@@ -113,7 +121,7 @@ class VitalsParityTest {
             val expected = case.getJSONObject("expected")
             assertEquals(name, expected.getString("level"), actual.level)
             assertEquals(name, expected.getString("label"), actual.label)
-            assertEquals(name, expected.getString("note"), actual.note)
+            assertEquals(name, expectedNote(expected.getString("note")), actual.note)
             assertEquals(name, expected.getString("red"), actual.red)
             levels += actual.level
         }

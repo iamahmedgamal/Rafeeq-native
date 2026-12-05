@@ -6,6 +6,11 @@ import java.time.Instant
  * utils/familyReminders.js proExpiryReminders and hasAffectedSchedules. One notice before expiry, and
  * only for people whose schedules expiry would actually affect; a final-day notice is opt-in. Nothing
  * is sent after expiry.
+ *
+ * The body is a deliberate departure from legacy (ruled 2026-12-05). Legacy told the reader to review
+ * "جدول تذكيرات الأدوية", a reminders schedule this build cannot produce: there is no scheduling seam. The
+ * sentence now names the export that does exist, in legacy's own words for that action. Do not put a schedule
+ * back into this string when the paid-period banner is built, unless the seam is built with it.
  */
 object FamilyPro {
 
@@ -23,10 +28,10 @@ object FamilyPro {
         val final = policy.proNoticeFinalDays
         val rows = mutableListOf<Pair<Int, String>>()
         if (healthFeatures && affected && first > 0) {
-            rows += first to "اشتراك رفيق برو هينتهي بعد $first يوم. راجع جدول تذكيرات الأدوية والبدائل."
+            rows += first to "اشتراك رفيق برو هينتهي بعد $first يوم. صدّر جدول الجرعات من «الأدوية والجرعات» وراجع بديل قبل الموعد."
         }
         if (optIn && final > 0) {
-            val body = if (healthFeatures) "اشتراك رفيق برو هينتهي بعد $final يوم. راجع جدول تذكيرات الأدوية والبدائل."
+            val body = if (healthFeatures) "اشتراك رفيق برو هينتهي بعد $final يوم. صدّر جدول الجرعات من «الأدوية والجرعات» وراجع بديل قبل الموعد."
             else "اشتراكك هينتهي بعد $final يوم. راجع خيارات التجديد من حسابك."
             rows += final to body
         }

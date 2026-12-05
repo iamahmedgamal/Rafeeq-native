@@ -148,7 +148,10 @@ object Vitals {
                 return Verdict("ok", "طبيعي على الريق", "من 70 لـ 99 على الريق هو المعدل الطبيعي.")
             }
             if (r.v >= 200) return Verdict("high", "مرتفع", "قراءة عشوائية 200 أو أكتر محتاجة تقييم دكتور.")
-            return Verdict("ok", "ضمن المدى", "حدّد «صايم» أو «بعد الأكل» عشان تقييم أدق.")
+            // utils/vitals.js names «بعد الأكل» here while the chip says «بعد الأكل بساعتين». Ruled
+            // 2026-12-05: a reader who sees both believes one of them is wrong about their own reading, so
+            // this one departs from legacy and matches the chip.
+            return Verdict("ok", "ضمن المدى", "حدّد «صايم» أو «بعد الأكل بساعتين» عشان تقييم أدق.")
         }
         if (r.type == "pulse") {
             if (r.v < 40 || r.v > 150) return Verdict("red", "نبض خارج المعدل جدًا", "النبض ده محتاج تقييم سريع، خصوصًا مع دوخة أو ألم صدر.", "لو معاك أعراض روح الطوارئ.")
