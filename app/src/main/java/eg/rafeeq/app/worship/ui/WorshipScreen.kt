@@ -265,7 +265,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         if (panels.locationRefused || panels.locationNotGranted) {
             if (panels.locationRefused) {
                 RfAmberNote(
-                    "صلاحية الموقع مقفولة، فبنعرض مواقيت $placeName ومش متظبط على مكانك.",
+                    "صلاحية الموقع مقفولة، فبنعرض مواقيت $placeName ومش متظبطة على مكانك.",
                     "افتح الإعدادات وفعّل الموقع"
                 ) { services.appSettings.openLocationSettings() }
             } else {
@@ -363,8 +363,23 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     // 1.16 khatma planner
     SectionTitle("منظم ختمة القرآن")
     RfCard {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-            items(Khatma.PLANS) { days -> RfChip("ختمة $days يوماً", selected = khatmaPlan == days, onClick = { khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days) }) }
+        // Worship.jsx:1300 - a <select> of "ختمة N يوماً", not chips.
+        var planMenu by remember { mutableStateOf(false) }
+        androidx.compose.material3.ExposedDropdownMenuBox(expanded = planMenu, onExpandedChange = { planMenu = it }) {
+            OutlinedTextField(
+                value = "ختمة $khatmaPlan يوماً",
+                onValueChange = {},
+                readOnly = true,
+                trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = planMenu) },
+                modifier = Modifier.fillMaxWidth().menuAnchor()
+            )
+            ExposedDropdownMenu(expanded = planMenu, onDismissRequest = { planMenu = false }) {
+                Khatma.PLANS.forEach { days ->
+                    DropdownMenuItem(text = { Text("ختمة $days يوماً") }, onClick = {
+                        planMenu = false; khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days)
+                    })
+                }
+            }
         }
         Spacer(Modifier.height(6.dp))
         MutedText("الورد اليومي: ${Khatma.pagesPerDay(khatmaPlan)} صفحة يومياً (حوالي ${Khatma.pagesPerSalah(khatmaPlan)} صفحات بعد كل صلاة).")
@@ -459,7 +474,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     Spacer(Modifier.height(10.dp))
 
     // 1.17 prayer log
-    SectionTitle("سجل الفروض")
+    SectionTitle("متابعة صلوات اليوم")
     RfCard {
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
