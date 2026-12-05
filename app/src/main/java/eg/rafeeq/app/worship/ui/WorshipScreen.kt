@@ -457,6 +457,7 @@ private fun AdhkarBody(services: AppServices) {
     val p = LocalRafeeq.current
     var query by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf(WorshipData.ADHKAR_CATS.first()) }
+    var allCats by remember { mutableStateOf(false) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
     val todayKey = remember(tick) { PrayerCalendar.localDateKey(services.clock(), PrayerCalendar.EGYPT) }
@@ -485,12 +486,18 @@ private fun AdhkarBody(services: AppServices) {
         placeholder = { Text("ابحث في الأذكار أو الاستخارة أو السفر...", fontSize = 13.sp) }
     )
     Spacer(Modifier.height(8.dp))
-    // Worship.jsx:1368 - the categories wrap; a scrolling row hid the last ones. Picking one clears the
-    // search, and while a search is running no category is highlighted because the list is not per-category.
+    // Legacy wraps all nine categories (Worship.jsx:1368), but at 320dp that puts the first dhikr at the
+    // halfway point of the screen on a tab people open to read. Compact row instead: the first three plus
+    // whichever category is selected - never hiding what you are looking at - and «المزيد» for the rest.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (c in WorshipData.ADHKAR_CATS) {
+        val cats = if (allCats) WorshipData.ADHKAR_CATS else {
+            val first = WorshipData.ADHKAR_CATS.take(3)
+            if (cat in first) first else first + cat
+        }
+        for (c in cats) {
             RfChip(c, selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
         }
+        RfChip(if (allCats) "أقل" else "المزيد", selected = false, onClick = { allCats = !allCats })
     }
     Spacer(Modifier.height(8.dp))
 
