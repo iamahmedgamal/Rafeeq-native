@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -18,8 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,6 +45,7 @@ import eg.rafeeq.app.worship.MushafIndex
 import eg.rafeeq.app.worship.MushafPage
 import eg.rafeeq.app.worship.WirdResumeReader
 import eg.rafeeq.app.worship.WorshipData
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The page raster the reader draws. The live implementation decodes the downloaded page files;
@@ -211,7 +221,10 @@ fun MushafReaderScreen(
             }
         ) {
             if (showText && pageText != null) {
-                AyahSheet(pageText, pal, page)
+                // A long press on a verse starts its recitation through the same player as the
+                // strip (Worship.jsx:896-902); legacy also flips playMode to page, which the port
+                // always is.
+                AyahSheet(pageText, pal, page, playing, currentIdx, onAyahLongPress = { playAt(it) })
             } else if (image != null) {
                 Box(
                     Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = if (controls) 56.dp else 8.dp)
@@ -461,12 +474,62 @@ fun MushafReaderScreen(
 private const val MODE_KEY = "rafeeq_mushaf_mode"
 
 /**
- * The page as text (Worship.jsx:993-1006): a header naming the surah and the page, then the ayahs run
- * together with the ayah number in a ring after each one. The reader draws this when the sheet is not
- * on disk or when «آيات الصفحة» is on.
+ * The page's ayahs as one text run plus each ayah's character range in it, so a long press can be
+ * mapped back to its ayah. Legacy gives every ayah its own span (Worship.jsx:1000-1015); this
+ * Compose version has no inline content in a text run, so the port keeps one run - byte-identical
+ * to the plain joined string - and maps offsets instead.
+ */
+internal fun ayahSheetText(page: MushafPage): Pair<String, List<IntRange>> {
+    val sb = StringBuilder()
+    val ranges = ArrayList<IntRange>(page.ayahs.size)
+    page.ayahs.forEachIndexed { i, a ->
+        if (i > 0) sb.append(' ')
+        val start = sb.length
+        sb.append(a.text).append(" ﴿").append(ltr("${a.n}")).append("﴾")
+        ranges.add(start until sb.length)
+    }
+    return sb.toString() to ranges
+}
+
+/** The ayah whose range holds [offset], or null when the press lands between ayahs. */
+internal fun ayahAt(ranges: List<IntRange>, offset: Int): Int? =
+    ranges.indexOfFirst { offset in it }.takeIf { it >= 0 }
+
+/**
+ * The page as text (Worship.jsx:993-1015): a header naming the surah with the long-press hint and
+ * the page number, then the ayahs run together with the ayah number in a ring after each one. The
+ * reader draws this when the sheet is not on disk or when «آيات الصفحة» is on. A long press on an
+ * ayah starts its recitation (Worship.jsx:896-902), and the ayah being recited is highlighted
+ * (Worship.jsx:1010).
  */
 @Composable
-private fun AyahSheet(page1: MushafPage, pal: ReaderPalette, page: Int) {
+private fun AyahSheet(
+    page1: MushafPage,
+    pal: ReaderPalette,
+    page: Int,
+    playing: Boolean,
+    currentIdx: Int,
+    onAyahLongPress: (Int) -> Unit
+) {
+    val (body, ranges) = remember(page1) { ayahSheetText(page1) }
+    // Legacy paints the recited ayah bg-brand/20 text-brand font-bold, in every mode.
+    val annotated = remember(body, playing, currentIdx) {
+        buildAnnotatedString {
+            append(body)
+            if (playing && currentIdx in ranges.indices) {
+                addStyle(
+                    SpanStyle(
+                        background = Color(0xFF0E7C66).copy(alpha = 0.2f),
+                        color = Color(0xFF0E7C66),
+                        fontWeight = FontWeight.Bold
+                    ),
+                    ranges[currentIdx].first, ranges[currentIdx].last + 1
+                )
+            }
+        }
+    }
+    val haptic = LocalHapticFeedback.current
+    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
     Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 56.dp), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -478,15 +541,58 @@ private fun AyahSheet(page1: MushafPage, pal: ReaderPalette, page: Int) {
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(page1.surahName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                Text(
+                    "${page1.surahName} (اضغط مطولاً على أي آية لتشغيل تلاوتها)",
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink
+                )
                 Text("ص ${ltr("$page")}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
             }
             Spacer(Modifier.height(10.dp))
             // Legacy draws each ayah number in a small ring after the verse, as inline content. This
             // Compose version has no inline content in a text run, so the port uses the mushaf's own
             // ayah marker around the number instead. Reported, not hidden.
-            val ayahs = page1.ayahs.joinToString(" ") { "${it.text} ﴿${ltr("${it.n}")}﴾" }
-            Text(ayahs, fontSize = 18.sp, lineHeight = 40.sp, color = pal.ink)
+            Text(
+                annotated,
+                fontSize = 18.sp,
+                lineHeight = 40.sp,
+                color = pal.ink,
+                onTextLayout = { layoutResult = it },
+                modifier = Modifier.pointerInput(ranges) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(pass = PointerEventPass.Initial)
+                        // Legacy startLongPressAyah (Worship.jsx:896-907): a 460ms timer from
+                        // touch-down, canceled by touch-up or a move. Watching on the Initial pass
+                        // consumes nothing, so a tap still toggles the chrome and a drag still
+                        // turns the page.
+                        val canceled: Boolean? = withTimeoutOrNull(460) {
+                            var cancel = false
+                            while (!cancel) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                when (event.type) {
+                                    PointerEventType.Release -> cancel = true
+                                    PointerEventType.Move -> {
+                                        val pos = event.changes.first().position
+                                        val dx = pos.x - down.position.x
+                                        val dy = pos.y - down.position.y
+                                        val slop = viewConfiguration.touchSlop
+                                        if (dx * dx + dy * dy > slop * slop) cancel = true
+                                    }
+                                    else -> {}
+                                }
+                            }
+                            true
+                        }
+                        if (canceled == null) {
+                            val idx = layoutResult?.getOffsetForPosition(down.position)
+                                ?.let { ayahAt(ranges, it) }
+                            if (idx != null) {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onAyahLongPress(idx)
+                            }
+                        }
+                    }
+                }
+            )
         }
     }
 }
