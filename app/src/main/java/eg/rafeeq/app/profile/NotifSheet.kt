@@ -241,7 +241,7 @@ fun NotifSheetBody(
         if (isNative) {
             Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.night else p.paper) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم أذان رفيق زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل).", fontSize = 12.sp, lineHeight = 20.sp, color = mutedText)
+                    Text("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم تنبيه الصلاة زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل).", fontSize = 12.sp, lineHeight = 20.sp, color = mutedText)
                     Box(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).background(p.brand).clickable { actions.openNotifSettings() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
                         Text("افتح إعدادات الإشعارات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     }
