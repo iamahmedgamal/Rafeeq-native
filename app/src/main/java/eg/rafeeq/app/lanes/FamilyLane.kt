@@ -15,6 +15,6 @@ object FamilyLane : LaneEntry {
 
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
         if (!services.flags.healthFeatures) return
-        FamilyScreen(services, nav)
+        FamilyScreen(services, nav, dialer = eg.rafeeq.app.family.rememberFamilyDialer())
     }
 }
