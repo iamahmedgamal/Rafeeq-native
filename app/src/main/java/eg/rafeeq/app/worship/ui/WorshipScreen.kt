@@ -563,19 +563,20 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
 
 /** The adhkar tab scrolls as one column. Without a layout parent the cards stacked on top of each other. */
 @Composable
-fun AdhkarScreen(services: AppServices) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { AdhkarBody(services) }
+fun AdhkarScreen(services: AppServices, initialAllCategories: Boolean = false) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { AdhkarBody(services, initialAllCategories) }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun AdhkarBody(services: AppServices) {
+private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = false) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     val p = LocalRafeeq.current
     var query by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf(WorshipData.ADHKAR_CATS.first()) }
-    var allCats by remember { mutableStateOf(false) }
+    // The category-open state is reachable only by tapping «المزيد», so a render needs a seam to start there.
+    var allCats by remember { mutableStateOf(initialAllCategories) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
     val todayKey = remember(tick) { PrayerCalendar.localDateKey(services.clock(), PrayerCalendar.EGYPT) }
@@ -698,7 +699,7 @@ private fun AdhkarBody(services: AppServices) {
 // ---------------------------------------------------------------- 5. المسبحة
 
 @Composable
-fun TasbihScreen(services: AppServices) {
+fun TasbihScreen(services: AppServices, initialTargetOpen: Boolean = false) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     val p = LocalRafeeq.current
@@ -709,7 +710,8 @@ fun TasbihScreen(services: AppServices) {
     RfCard {
         // Worship.jsx:1419 - the label, the target and the reset all live in the card's header row; the big
         // control below is a circle, not a full-width pill, so it reads as something you press repeatedly.
-        var targetOpen by remember { mutableStateOf(false) }
+        // Same reason as the adhkar categories: the picker opens on a tap, so a render needs a seam.
+        var targetOpen by remember { mutableStateOf(initialTargetOpen) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("المسبحة الإلكترونية", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk().copy(alpha = 0.6f))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
