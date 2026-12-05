@@ -4,6 +4,8 @@ import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
@@ -441,9 +443,15 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
 
 // ---------------------------------------------------------------- 3. الأذكار
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** The adhkar tab scrolls as one column. Without a layout parent the cards stacked on top of each other. */
 @Composable
 fun AdhkarScreen(services: AppServices) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { AdhkarBody(services) }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AdhkarBody(services: AppServices) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     val p = LocalRafeeq.current
