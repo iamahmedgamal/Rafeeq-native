@@ -31,6 +31,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
@@ -196,7 +198,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
         val shown = if (allCities) cityOptions else cityOptions.take(6)
         FlowRow(
-            Modifier.fillMaxWidth(),
+            // Legacy labels this control for screen readers (aria-label «مدينة مواقيت الصلاة», Worship.jsx:1253);
+            // the chip row carries the same label so the group announces itself.
+            Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
