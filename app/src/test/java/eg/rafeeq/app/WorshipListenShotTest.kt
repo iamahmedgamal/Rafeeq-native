@@ -31,4 +31,20 @@ class WorshipListenShotTest {
     @Test fun worship320() = both("worship_320") {
         eg.rafeeq.app.worship.ui.WorshipScreen(AppServices(store = MemoryStore()), eg.rafeeq.app.nav.NavState())
     }
+
+    /**
+     * The prayer card with a day on it. Fixture only - a real store starts empty and the card shows the
+     * "not yet" line instead. 12 minutes to the next prayer, so the countdown takes its urgent colour.
+     */
+    @Test fun worshipData320() {
+        val json = "{\"dateKey\":\"2026-12-05\",\"timezone\":\"Africa/Cairo\"," +
+            "\"timings\":{\"Fajr\":\"05:14\",\"Sunrise\":\"06:38\",\"Dhuhr\":\"11:47\"," +
+            "\"Asr\":\"14:52\",\"Maghrib\":\"16:56\",\"Isha\":\"18:26\"}," +
+            "\"hijri\":\"16 جمادى الآخرة 1448\",\"dateReadable\":\"5 ديسمبر 2026\"," +
+            "\"method\":{\"id\":5,\"name\":\"الهيئة المصرية العامة للمساحة\"}}"
+        val store = MemoryStore(mapOf(eg.rafeeq.app.worship.ui.WorshipCache.SNAPSHOT_KEY to json))
+        both("worship_data_320") {
+            eg.rafeeq.app.worship.ui.WorshipScreen(AppServices(store = store), eg.rafeeq.app.nav.NavState())
+        }
+    }
 }

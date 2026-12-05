@@ -11,6 +11,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import eg.rafeeq.app.R
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -140,8 +143,17 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         val progress = state.progress
         if (next != null && progress != null) {
             val urgent = progress.minsLeft <= 15
-            Text("الصلاة الجاية: ${next.label}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = onInk())
-            MutedText(WorshipDateFormat.remainingAr(progress.minsLeft))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "الصلاة الجاية: ${next.label}", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    color = onInk(), modifier = Modifier.weight(1f)
+                )
+                // Worship.jsx:1239: the countdown itself turns amber inside the last quarter hour, not only the bar.
+                Text(
+                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    color = if (urgent) p.warning else onAccent()
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Box(
                 Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (LocalIsDark.current) p.nightLine else p.line)
@@ -201,8 +213,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         ).joinToString(" · ")
         MutedText(tzLine)
         // 1.4 method line
-        val methodLabel = if (cityKey.isBlank()) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة"
-        MutedText("المواقيت حسب طريقة $methodLabel")
+        // Worship.jsx:1263 - the method's own name from the id table wins; the fallbacks only cover a day
+        // cached before the method came back.
+        val mLabel = methodLabel(state.today?.methodId)
+            .ifBlank { if (cityKey.isBlank()) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة" }
+        MutedText("المواقيت حسب طريقة $mLabel")
     }
 
     Spacer(Modifier.height(10.dp))
@@ -226,8 +241,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         Spacer(Modifier.height(8.dp))
     }
 
-    // 1.12 five prayer tiles
+    // 1.12 the prayer rows, six of them: sunrise is listed with the prayers but is not one of the five fard
     RfCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
+            Text("مواقيت الصلاة", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+        }
         for ((key, label) in PrayerCalendar.TIMES_LIST) {
             val time = state.today?.timings?.get(key)
             val isNext = state.next?.key == key
@@ -469,9 +488,13 @@ fun TasbihScreen(services: AppServices) {
 
 /** Writes a cached day back in the legacy snapshot shape. */
 private fun PrayerDay.toJsonString(): String {
-    val timingsJson = PrayerCalendar.PRAYER_KEYS.mapNotNull { k -> timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
+    // TIMES_LIST, not PRAYER_KEYS: sunrise is cached too, or it vanishes on the next launch.
+    val timingsJson = PrayerCalendar.TIMES_LIST.mapNotNull { (k, _) -> timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
     val tz = timezone?.let { "\"timezone\":\"$it\"," } ?: ""
-    return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"}"
+    // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
+    // line goes blank on the first launch after a cache restore.
+    val method = if (methodId != null) ",\"method\":{\"id\":$methodId,\"name\":\"$methodName\"}" else ""
+    return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"$method}"
 }
 
 /** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */

@@ -89,6 +89,18 @@ object PrayerCalendar {
         name?.takeIf { it.isNotBlank() }?.let { runCatching { ZoneId.of(it) }.getOrNull() }
 }
 
+/** AlAdhan calculation methods, Arabic names (prayerCalendar.js:85 PRAYER_METHODS_AR). */
+val METHOD_LABELS: Map<Int, String> = mapOf(
+    0 to "الشيعة الإثنا عشرية", 1 to "جامعة كراتشي", 2 to "الجمعية الإسلامية لأمريكا الشمالية (ISNA)",
+    3 to "رابطة العالم الإسلامي", 4 to "أم القرى بمكة المكرمة", 5 to "الهيئة المصرية العامة للمساحة",
+    7 to "جامعة طهران", 8 to "منطقة الخليج", 9 to "الكويت", 10 to "قطر", 11 to "سنغافورة", 12 to "فرنسا",
+    13 to "تركيا", 14 to "روسيا", 15 to "لجنة الرؤية الشرعية", 16 to "دبي", 17 to "ماليزيا", 18 to "تونس",
+    19 to "الجزائر", 20 to "إندونيسيا"
+)
+
+/** prayerCalendar.js:93 - the label comes from the method id, never from the name the API sends. */
+fun methodLabel(id: Int?): String = id?.let { METHOD_LABELS[it] } ?: ""
+
 /** One day of the cached prayer calendar (the legacy snapshot/calendar row). */
 data class PrayerDay(
     val dateKey: String,
