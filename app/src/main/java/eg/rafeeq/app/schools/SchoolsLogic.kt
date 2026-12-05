@@ -83,6 +83,12 @@ object SchoolsLogic {
         return TYPE_ALIAS[t] ?: t
     }
 
+    /**
+     * The fixed type chips as (key the filter compares, label shown). All three labels are aliases, so a chip
+     * that hands its own label to the filter matches nothing; the screen reads the key from here instead.
+     */
+    fun typeChips(labels: List<String>): List<Pair<String, String>> = labels.map { typeKey(it) to it }
+
     val AREA_ALIAS = mapOf(
         "التجمع الخامس" to "القاهرة · التجمع الخامس",
         "القاهرة الجديدة / التجمع الخامس" to "القاهرة · التجمع الخامس",

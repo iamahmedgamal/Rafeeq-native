@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.schools.ui
 
 import androidx.compose.foundation.background
@@ -50,41 +51,17 @@ fun SchoolsScreen(
     var section by remember { mutableStateOf(Section.DIR) }
     val scope = rememberCoroutineScope()
 
-    fun refresh() {
-        ui = ui.copy(source = SourcePhase.LOADING, offline = !source.online())
-        scope.launch {
-            val result = source.loadDirectory()
-            ui = result.fold(
-                onSuccess = { rows ->
-                    val stamp = schoolsStamp(services)
-                    if (rows.isNotEmpty()) {
-                        services.store.set(SchoolsLogic.CACHE_KEY, SchoolsCache.encode(SchoolsLogic.payload(rows, stamp)))
-                    }
-                    ui.loaded(rows, stamp)
-                },
-                onFailure = { ui.failed() }
-            )
-        }
-    }
+    val loader = remember { SchoolsLoader(source, services.store) { schoolsStamp(services) } }
 
-    fun appendPage() {
-        ui = ui.copy(append = AppendPhase.LOADING)
-        scope.launch {
-            val result = source.loadDirectory()
-            ui = result.fold(
-                onSuccess = { rows -> ui.appended(rows, schoolsStamp(services)) },
-                onFailure = { ui.appendFailed() }
-            )
-        }
-    }
+    fun refresh() { scope.launch { ui = loader.refresh(ui) } }
+    fun appendPage() { scope.launch { ui = loader.appendPage(ui) } }
+    fun openCard(row: School) { scope.launch { ui = loader.openCard(ui, row.id) } }
 
-    fun openCard(row: School) {
-        ui = ui.cardBusy(row.id)
-        scope.launch {
-            val result = source.loadSchool(row.id)
-            ui = result.fold(onSuccess = { ui.cardLoaded(it) }, onFailure = { ui.cardFailed() })
-        }
-    }
+    /** The card's own retry: the same id again, nothing else on the screen moves. */
+    fun retryCard() { ui.cardId?.let { id -> scope.launch { ui = loader.openCard(ui, id) } } }
+
+    /** The offline retry: re-read the device cache and never call the source. */
+    fun retryCache() { ui = loader.retryFromCache(ui) }
 
     LaunchedEffect(Unit) { if (ui.rows.isEmpty()) refresh() }
 
@@ -96,9 +73,11 @@ fun SchoolsScreen(
         onRefresh = { refresh() },
         onAppend = { appendPage() },
         onFilters = { ui = ui.withFilters(it) },
-        onNextPage = { ui = ui.nextPage() },
+        onNextPage = { appendPage() },
         onOpenCard = { openCard(it) },
         onCloseCard = { ui = ui.cardClosed() },
+        onRetryCard = { retryCard() },
+        onRetryCache = { retryCache() },
         onNearest = {
             ui = ui.nearestBusy()
             scope.launch {
@@ -132,6 +111,8 @@ fun SchoolsScaffold(
     onNextPage: () -> Unit,
     onOpenCard: (School) -> Unit,
     onCloseCard: () -> Unit,
+    onRetryCard: () -> Unit,
+    onRetryCache: () -> Unit,
     onNearest: () -> Unit,
     onToggleDoc: (String, Int, String) -> Unit,
     onFlow: (String) -> Unit
@@ -146,25 +127,23 @@ fun SchoolsScaffold(
         when (section) {
             Section.WIZARD -> WizardBlock(ui, onFlow, onToggleDoc, ink, soft)
             Section.PORTALS -> PortalsBlock(ink)
-            Section.DIR -> DirectoryBlock(ui, onRefresh, onAppend, onFilters, onNextPage, onOpenCard, onCloseCard, onNearest, ink, soft)
+            Section.DIR -> DirectoryBlock(
+                ui, onRefresh, onAppend, onFilters, onNextPage, onOpenCard, onCloseCard, onRetryCard, onRetryCache, onNearest, ink, soft
+            )
         }
         MutedText(SchoolsCopy.FOOTNOTE)
     }
 }
 
 @Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun SectionSwitch(ui: SchoolsUi, section: Section, onSection: (Section) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         MutedText(SchoolsCopy.WIZARD_SECTIONS)
-        // Wrapped, not scrolled. Scrolled at 320dp the strip cut the directory tab to a half word with nothing
-        // saying there was more to the left. Three tabs on two lines is the honest trade: every tab whole and every
-        // tab reachable without discovering a scroll.
         androidx.compose.foundation.layout.FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
             RfChip(SchoolsCopy.WIZARD_STEPS, section == Section.WIZARD, { onSection(Section.WIZARD) })
             RfChip(SchoolsCopy.WIZARD_PORTALS, section == Section.PORTALS, { onSection(Section.PORTALS) })
             RfChip(SchoolsCopy.heading(ui.headingCount), section == Section.DIR, { onSection(Section.DIR) })
@@ -181,6 +160,8 @@ private fun DirectoryBlock(
     onNextPage: () -> Unit,
     onOpenCard: (School) -> Unit,
     onCloseCard: () -> Unit,
+    onRetryCard: () -> Unit,
+    onRetryCache: () -> Unit,
     onNearest: () -> Unit,
     ink: Color,
     soft: Color
@@ -191,10 +172,11 @@ private fun DirectoryBlock(
         // Sync status line (state 1, 6, 11, 12).
         when (ui.phase) {
             DirectoryPhase.LOADING -> LoadingState(SchoolsCopy.LOADING)
-            DirectoryPhase.SOURCE_FAILED -> ErrorState(SchoolsCopy.SOURCE_FAILED, onRefresh, SchoolsCopy.RETRY)
+            // Offline, retry re-reads the cache and never reaches for the network.
+            DirectoryPhase.SOURCE_FAILED -> ErrorState(SchoolsCopy.SOURCE_FAILED, if (ui.offline) onRetryCache else onRefresh, SchoolsCopy.RETRY)
             DirectoryPhase.OFFLINE_NO_CACHE -> {
                 EmptyState(SchoolsCopy.SOURCE_FAILED, SchoolsCopy.SOURCE_FAILED_HINT)
-                RfButton(SchoolsCopy.RETRY, onRefresh)
+                RfButton(SchoolsCopy.RETRY, onRetryCache)
             }
             DirectoryPhase.SOURCE_EMPTY -> EmptyState(SchoolsCopy.SOURCE_READY)
             else -> {
@@ -215,17 +197,18 @@ private fun DirectoryBlock(
             modifier = Modifier.fillMaxWidth()
         )
 
-        // distinct(): SchoolsLogic.REGIONS already carries its own الكل, and ChipRow adds the all chip itself, so the
-        // row was showing two الكل side by side with nothing to tell them apart.
         ChipRow(SchoolsCopy.RESET, ui.filters.region, (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()) {
             onFilters(ui.filters.copy(region = it))
         }
         ChipRow(SchoolsCopy.STAGE_ALL, ui.filters.stage, (listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES).distinct()) {
             onFilters(ui.filters.copy(stage = it))
         }
-        ChipRow(SchoolsCopy.TYPE_ALL, ui.filters.type, (listOf(SchoolsLogic.ALL) + SchoolsCopy.TYPES).distinct()) {
-            onFilters(ui.filters.copy(type = it))
-        }
+        // The chip shows the label and the filter compares the canonical key: SchoolsLogic.filter matches
+        // typeKey(s.type) against the stored value, so passing the label made every type chip match nothing.
+        ChipRow(
+            ui.filters.type,
+            (listOf(SchoolsLogic.ALL to SchoolsCopy.TYPE_ALL) + SchoolsLogic.typeChips(SchoolsCopy.TYPES)).distinct()
+        ) { onFilters(ui.filters.copy(type = it)) }
 
         // State 4.
         if (ui.phase == DirectoryPhase.NO_RESULTS) EmptyState(SchoolsCopy.NO_RESULTS)
@@ -242,7 +225,7 @@ private fun DirectoryBlock(
         }
 
         // Card: states 13, 14, 15.
-        if (ui.card != CardPhase.CLOSED) CardBlock(ui, onCloseCard, ink, soft)
+        if (ui.card != CardPhase.CLOSED) CardBlock(ui, onCloseCard, onRetryCard, ink, soft)
 
         // Paging: states 7, 8, 9, 10.
         when {
@@ -261,12 +244,19 @@ private fun DirectoryBlock(
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ChipRow(selected: String, options: List<Pair<String, String>>, onPick: (String) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        options.forEach { (key, label) -> RfChip(label, selected == key, { onPick(key) }) }
+    }
+}
+
 @Composable
 private fun ChipRow(allLabel: String, selected: String, options: List<String>, onPick: (String) -> Unit) {
-    // Wraps rather than scrolls. Scrolled, the row overflowed the frame at 320dp and cut the last chip mid-word -
-    // كل الأحياء read as كل ال - with no affordance saying there was more. These chips are few and all matter at
-    // once, so a second line is the honest layout.
     androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -298,11 +288,16 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
 }
 
 @Composable
-private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, ink: Color, soft: Color) {
+private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, ink: Color, soft: Color) {
     RfCard(Modifier.fillMaxWidth()) {
         when (ui.card) {
-            CardPhase.BUSY -> LoadingState()
-            CardPhase.FAILED -> ErrorState(SchoolsCopy.CARD_FAILED, onClose, SchoolsCopy.RETRY)
+            // State 13 shows which row is loading, not just a spinner on a nameless card.
+            CardPhase.BUSY -> {
+                val name = ui.rows.firstOrNull { it.id == ui.cardId }?.name
+                if (name != null) Text(name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                LoadingState()
+            }
+            CardPhase.FAILED -> ErrorState(SchoolsCopy.CARD_FAILED, onRetry, SchoolsCopy.RETRY)
             CardPhase.LOADED -> {
                 val row = ui.cardRow
                 if (row != null) {
@@ -354,7 +349,6 @@ private fun formatKm(km: Double?): String {
 }
 
 @Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (String, Int, String) -> Unit, ink: Color, soft: Color) {
     val p = LocalRafeeq.current
     val flow = ui.wizard.flow
@@ -362,10 +356,10 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
         RfCard(Modifier.fillMaxWidth()) {
             SectionTitle(SchoolsCopy.FLOW_HEADING)
             androidx.compose.foundation.layout.FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
                 SchoolsFlows.all.forEach { f -> RfChip(f.label, f.id == flow.id, { onFlow(f.id) }) }
             }
         }

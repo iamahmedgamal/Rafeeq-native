@@ -13,8 +13,6 @@ import eg.rafeeq.app.schools.ui.SchoolsScreen
 object SchoolsLane : LaneEntry {
     override val tabId = "schools"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        // Wired for real: the bundled directory the app ships with, and the app's own location seam. Before this the
-        // lane used the defaults, so a clean install landed on the offline state and could never reach the directory.
         val ctx = LocalContext.current
         val source = androidx.compose.runtime.remember {
             BundledSchoolsSource { runCatching { ctx.assets.open("data/schools.json").bufferedReader().use { it.readText() } }.getOrNull() }

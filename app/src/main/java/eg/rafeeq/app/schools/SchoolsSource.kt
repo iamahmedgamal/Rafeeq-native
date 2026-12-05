@@ -8,8 +8,11 @@ interface SchoolsSource {
     /** True when a directory request can be made at all (offline builds answer false). */
     fun online(): Boolean
 
-    /** The directory endpoint. A failure here is state 6, not an empty list. */
-    suspend fun loadDirectory(): Result<List<SchoolsLogic.School>>
+    /**
+     * The directory endpoint. A failure here is state 6, not an empty list. [cursor] is the last row already
+     * loaded; the next page is what comes after it, and null asks for the first page.
+     */
+    suspend fun loadDirectory(cursor: String? = null): Result<List<SchoolsLogic.School>>
 
     /** One school's full record for the card. A failure is state 14 and must not touch the list. */
     suspend fun loadSchool(id: String): Result<SchoolsLogic.School>
@@ -17,7 +20,7 @@ interface SchoolsSource {
 
 object NoSchoolsSource : SchoolsSource {
     override fun online(): Boolean = false
-    override suspend fun loadDirectory(): Result<List<SchoolsLogic.School>> =
+    override suspend fun loadDirectory(cursor: String?): Result<List<SchoolsLogic.School>> =
         Result.failure(IllegalStateException("no schools source"))
     override suspend fun loadSchool(id: String): Result<SchoolsLogic.School> =
         Result.failure(IllegalStateException("no schools source"))
@@ -42,14 +45,22 @@ class FakeSchoolsSource(
 
     override fun online(): Boolean = online
 
-    override suspend fun loadDirectory(): Result<List<SchoolsLogic.School>> {
+    /** When set, the fake serves pages of this size and records the cursor each call carried. */
+    var pageSize: Int? = null
+    val cursors: MutableList<String?> = mutableListOf()
+
+    override suspend fun loadDirectory(cursor: String?): Result<List<SchoolsLogic.School>> {
         directoryCalls++
+        cursors += cursor
         if (!online) return Result.failure(IllegalStateException("offline"))
         if (directoryFailuresLeft > 0) {
             directoryFailuresLeft--
             return Result.failure(IllegalStateException("directory failed"))
         }
-        return Result.success(directory)
+        val size = pageSize ?: return Result.success(directory)
+        val start = if (cursor == null) 0 else directory.indexOfFirst { it.id == cursor } + 1
+        if (start < 0 || start >= directory.size) return Result.success(emptyList())
+        return Result.success(directory.subList(start, minOf(start + size, directory.size)))
     }
 
     override suspend fun loadSchool(id: String): Result<SchoolsLogic.School> {
@@ -67,8 +78,8 @@ class FakeSchoolsSource(
 /**
  * The directory the app ships with: the same bundled data the legacy reads (src/data/schools.js plus its
  * egyptschools.info chunk, 954 rows at 2.10.53). The legacy never fetches the directory over the network - its own
- * comment says the bundled rows are the source of truth so the free tier is not touched - so this source is always
- * "online" in the sense the screen asks about, and it answers from the asset on disk.
+ * comment says the bundled rows are the source of truth so the free tier is not touched - so this source answers
+ * from the asset on disk and needs no connection.
  */
 class BundledSchoolsSource(private val readAsset: () -> String?) : SchoolsSource {
 
@@ -76,10 +87,14 @@ class BundledSchoolsSource(private val readAsset: () -> String?) : SchoolsSource
 
     override fun online(): Boolean = true
 
-    override suspend fun loadDirectory(): Result<List<SchoolsLogic.School>> = runCatching { rows() }
+    /** The asset is the whole directory, so the first page is everything and there is never a next page. */
+    override suspend fun loadDirectory(cursor: String?): Result<List<SchoolsLogic.School>> = runCatching {
+        val all = rows()
+        if (cursor == null) all else emptyList()
+    }
 
     override suspend fun loadSchool(id: String): Result<SchoolsLogic.School> = runCatching {
-        rows().firstOrNull { it.id == id } ?: error("unknown school $id")
+        rows().firstOrNull { it.id == id } ?: error("unknown school " + id)
     }
 
     private fun rows(): List<SchoolsLogic.School> {
@@ -93,17 +108,12 @@ class BundledSchoolsSource(private val readAsset: () -> String?) : SchoolsSource
             val name = o["name"] as? String ?: return@mapNotNull null
             if (name.isBlank()) return@mapNotNull null
             SchoolsLogic.School(
-                id = id,
-                name = name,
-                type = o["type"] as? String ?: "",
-                area = o["area"] as? String ?: "",
-                address = o["address"] as? String ?: "",
-                fees = o["fees"] as? String ?: "",
-                phone = o["phone"] as? String ?: "",
-                gov = o["gov"] as? String ?: "",
+                id = id, name = name,
+                type = o["type"] as? String ?: "", area = o["area"] as? String ?: "",
+                address = o["address"] as? String ?: "", fees = o["fees"] as? String ?: "",
+                phone = o["phone"] as? String ?: "", gov = o["gov"] as? String ?: "",
                 stages = (SchoolsJson.asArray(o["stages"]) ?: emptyList()).mapNotNull { it as? String },
-                lat = (o["lat"] as? Number)?.toDouble(),
-                lng = (o["lng"] as? Number)?.toDouble()
+                lat = (o["lat"] as? Number)?.toDouble(), lng = (o["lng"] as? Number)?.toDouble()
             )
         }
         if (parsed.isEmpty()) error("schools asset carried no rows")

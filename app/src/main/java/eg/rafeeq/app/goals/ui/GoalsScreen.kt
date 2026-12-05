@@ -164,7 +164,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             )
             if (dueError.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text(dueError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger(dark))
+                Text(dueError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(10.dp))
             RfButton(

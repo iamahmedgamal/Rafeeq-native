@@ -48,6 +48,5 @@ fun nearestSchool(rows: List<School>, at: Coords): Pair<School, Double>? {
 
 /** The app's one location seam, adapted to what the nearest block asks for. No fix is ever invented. */
 class ProviderSchoolsLocation(private val provider: eg.rafeeq.app.core.LocationProvider) : SchoolsLocation {
-    override suspend fun coords(): Coords? =
-        provider.current()?.let { Coords(it.lat, it.lng) }
+    override suspend fun coords(): Coords? = provider.current()?.let { Coords(it.lat, it.lng) }
 }

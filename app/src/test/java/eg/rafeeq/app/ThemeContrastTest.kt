@@ -45,21 +45,21 @@ class ThemeContrastTest {
             // light surfaces: the paper, and the white card the screens paint on top of it
             check(name, "ink", p.ink, p.paper, "paper")
             check(name, "brand", p.brand, p.paper, "paper")
-            check(name, "danger", p.danger(false), p.paper, "paper")
+            check(name, "danger", p.danger, p.paper, "paper")
             // dangerSoft is the delete glyph tint, a graphical object, so WCAG asks 3:1 of it, not 4.5:1 of text.
-            check(name, "dangerSoft", p.dangerSoft(false), p.paper, "paper", min = 3.0)
-            check(name, "warning", p.warning(false), p.paper, "paper")
+            check(name, "dangerSoft", p.dangerSoft, p.paper, "paper", min = 3.0)
+            check(name, "warning", p.warning, p.paper, "paper")
             check(name, "ink-on-white", p.ink, Color.White, "card")
             check(name, "brand-on-white", p.brand, Color.White, "card")
-            check(name, "danger-on-white", p.danger(false), Color.White, "card")
-            check(name, "warning-on-white", p.warning(false), Color.White, "card")
+            check(name, "danger-on-white", p.danger, Color.White, "card")
+            check(name, "warning-on-white", p.warning, Color.White, "card")
             // dark surfaces: night for the page, night2 for the cards
             check(name, "paper", p.paper, p.night, "night")
             check(name, "brandLight", p.brass, p.night, "night")
             check(name, "brandLight-on-night2", p.paper, p.night2, "night2")
-            check(name, "danger-dark", p.danger(true), p.night2, "night2")
-            check(name, "dangerSoft-dark", p.dangerSoft(true), p.night2, "night2", min = 3.0)
-            check(name, "warning-dark", p.warning(true), p.night2, "night2")
+            check(name, "danger-dark", p.forDark().danger, p.night2, "night2")
+            check(name, "dangerSoft-dark", p.forDark().dangerSoft, p.night2, "night2", min = 3.0)
+            check(name, "warning-dark", p.forDark().warning, p.night2, "night2")
         }
         assertTrue("contrast under its minimum:\n$failures", failures.isEmpty())
     }

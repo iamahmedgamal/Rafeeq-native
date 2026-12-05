@@ -1,0 +1,982 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+package eg.rafeeq.app.family.ui
+
+import eg.rafeeq.app.family.FamilyGuidesFilter
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.family.FamilyGuides
+import eg.rafeeq.app.family.FamilyLogic
+import eg.rafeeq.app.family.FamilyMed
+import eg.rafeeq.app.family.FamilyMember
+import eg.rafeeq.app.family.FamilyRecords
+import eg.rafeeq.app.family.FamilyReminders
+import eg.rafeeq.app.family.FamilyReport
+import eg.rafeeq.app.family.FamilySafety
+import eg.rafeeq.app.family.VaccineRow
+import eg.rafeeq.app.family.VitalReading
+import eg.rafeeq.app.family.Vitals
+import eg.rafeeq.app.family.FamilyStore
+import eg.rafeeq.app.family.FamilyPolicy
+import eg.rafeeq.app.family.FamilyText
+import eg.rafeeq.app.family.FamilyVaccineEvidence
+import eg.rafeeq.app.family.FamilyVaccines
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.launch
+
+/**
+ * بيتك وأسرتك, lane D, built from components/Family.jsx (2.10.53). Strings are legacy verbatim.
+ * Seven of the nine sections are built: vaccines, medications, fever, growth, labs, parenting Q&A and
+ * first aid. The two that are not built (vitals, emergency card) are not offered by tabsFor, so no
+ * section of this screen opens onto a placeholder.
+ */
+@Composable
+fun FamilyScreen(services: AppServices, nav: Nav, dialer: FamilyDialer = NoFamilyDialer) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val ink = if (dark) p.paper else p.ink
+    val store = services.store
+    val zone = remember { ZoneId.systemDefault() }
+    val today = remember { LocalDate.now(zone) }
+
+    var ui by remember {
+        mutableStateOf(
+            FamilyUi.fromStored(FamilyStore.readMembers(store), null, null).copy(
+                meds = FamilyStore.readMeds(store),
+                fevers = FamilyStore.readFevers(store),
+                growth = FamilyStore.readGrowth(store),
+                labs = FamilyStore.readLabs(store),
+                doses = FamilyStore.readDoses(store),
+                vitals = FamilyStore.readVitals(store),
+                infantLogs = FamilyStore.readInfant(store),
+                selfRole = store.get(FamilyStore.KEY_SELF_ROLE) ?: "شخصي",
+                freeChildren = FamilyStore.readIds(store, FamilyStore.KEY_FREE_CHILDREN),
+                showNames = FamilyStore.readBool(store, FamilyReminders.KEY_REM_NAMES, true),
+                remindersOn = FamilyStore.readBool(store, FamilyReminders.KEY_REM_ON, true),
+                pro = services.flags.pro
+            )
+        )
+    }
+    var notice by remember { mutableStateOf("") }
+    var editId by remember { mutableStateOf<String?>(null) }
+    var deleteId by remember { mutableStateOf<String?>(null) }
+    var roleOpen by remember { mutableStateOf(false) }
+    var addOpen by remember { mutableStateOf(false) }
+    var confirmPast by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun commit(next: FamilyUi) {
+        ui = next
+        FamilyStore.writeMembers(store, next.members)
+        FamilyStore.writeMeds(store, next.meds)
+        FamilyStore.writeFevers(store, next.fevers)
+        FamilyStore.writeGrowth(store, next.growth)
+        FamilyStore.writeLabs(store, next.labs)
+        FamilyStore.writeDoses(store, next.doses)
+        FamilyStore.writeVitals(store, next.vitals)
+        FamilyStore.writeInfant(store, next.infantLogs)
+    }
+
+    ScreenScaffold("بيتك وأسرتك", nav) {
+        MutedText("القسم ده لتنظيم سجلات وتذكيرات أسرتك بس، مش نصيحة طبية. اسأل دكتورك في أي علاج. بياناتك محفوظة على جهازك.")
+        if (notice.isNotBlank()) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.brand).padding(10.dp)
+            ) { Text(notice, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+        }
+
+        // Member switcher (Family.jsx:360-372).
+        RfCard(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("بيتك وأسرتك", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                RfButton("إضافة فرد", { addOpen = !addOpen })
+            }
+            Row(Modifier.fillMaxWidth()) {
+                MutedText("أفراد الأسرة", Modifier.weight(1f))
+                MutedText(FamilyText.arCount(ui.members.size, FamilyText.MEMBERS_FORMS))
+            }
+            androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                ui.members.forEach { member ->
+                    val age = FamilyLogic.calcAge(member.birthDate, today).label
+                    RfChip(if (age.isBlank()) member.name else "${member.name} · $age", member.id == ui.active.id) {
+                        commit(ui.select(member.id))
+                        confirmPast = false
+                    }
+                }
+            }
+            // Family.jsx:373-386: the member's own actions.
+            androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                RfButton(
+                    if (ui.active.id == "self" || ui.active.relation == "شخصي") "تعديل بياناتي"
+                    else "تعديل بيانات " + ui.active.name,
+                    {
+                        editId = ui.active.id
+                        addOpen = true
+                    },
+                    enabled = ui.canEditMember(ui.active.id)
+                )
+                if (ui.active.id != "self" && ui.active.relation != "شخصي") {
+                    RfButton("حذف", { deleteId = ui.active.id }, enabled = ui.members.size > 1)
+                }
+            }
+            // "صفتك في الأسرة" (Family.jsx:384).
+            MutedText("صفتك في الأسرة: " + ui.selfRole + " (تغيير)", Modifier.clickable { roleOpen = !roleOpen })
+            if (roleOpen) {
+                androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                    FamilyLogic.SELF_ROLES.forEach { role ->
+                        RfChip(role, role == ui.selfRole) {
+                            commit(ui.setSelfRole(role))
+                            roleOpen = false
+                        }
+                    }
+                }
+            }
+            if (addOpen) AddMemberForm(ink, ui.members.firstOrNull { it.id == editId }) { name, relation, custom, birth ->
+                if (editId != null) {
+                    commit(ui.updateMember(editId!!, name, relation, custom, birth))
+                } else {
+                    val next = ui.members + FamilyMember(
+                        id = "m" + System.currentTimeMillis(), name = name, relation = relation, birthDate = birth
+                    )
+                    commit(ui.copy(members = next, selId = next.last().id))
+                }
+                addOpen = false
+                editId = null
+                notice = ""
+            }
+        }
+
+        // Family.jsx:341: choose the child the free plan keeps editable.
+        if (!ui.pro && ui.children.size > FamilyPolicy.DEFAULTS.freeChildren) {
+            RfCard(Modifier.fillMaxWidth()) {
+                Text(FamilyText.freeChildPrompt(FamilyPolicy.DEFAULTS.freeChildren), fontSize = 12.sp, color = ink)
+                androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                    ui.children.forEach { child ->
+                        val free = ui.activeFree.contains(child.id)
+                        RfChip(if (free) child.name + " ✓" else child.name, free) { commit(ui.chooseFree(child.id)) }
+                    }
+                }
+            }
+        }
+
+        // Family.jsx:322: the delete confirm, naming the member. Legacy's dialog buttons.
+        ui.members.firstOrNull { it.id == deleteId }?.let { doomed ->
+            RfCard(Modifier.fillMaxWidth()) {
+                Text(FamilyText.DELETE_TITLE, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                MutedText(FamilyText.deleteMessage(doomed.name))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RfButton(FamilyText.CONFIRM, {
+                        commit(ui.removeMember(doomed.id))
+                        deleteId = null
+                        addOpen = false
+                        editId = null
+                    })
+                    RfButton(FamilyText.CANCEL, { deleteId = null })
+                }
+            }
+        }
+
+        // Section switch (Family.jsx:403).
+        androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+            tabsFor(ui.active).forEach { tab ->
+                RfChip(tab.label, tab == ui.tab) { commit(ui.selectTab(tab)) }
+            }
+        }
+        if (ui.locked) MutedText("الملف محفوظ للقراءة. اختار الطفل المجاني أو جدّد Pro عشان تعدّل بياناته.")
+
+        when (ui.tab) {
+            FamilyTab.VACCINES -> VaccinesTab(ui, today, zone, confirmPast, ink, { confirmPast = it }, { id -> commit(ui.toggleVaccine(id, today)) }, { id, value ->
+                commit(ui.updateVacMeta(id, "date", value))
+            }, { id, value ->
+                commit(ui.updateVacMeta(id, "note", value))
+            }, { ids ->
+                val next = ui.copy(members = ui.members.map {
+                    if (it.id == ui.active.id) it.copy(vaccines = (it.vaccines + ids).distinct()) else it
+                })
+                commit(next)
+                confirmPast = false
+                notice = "اتعلّمت التطعيمات المذكورة بعد تأكيدك إنها اتاخدت فعلًا."
+            })
+            FamilyTab.MEDS -> MedsTab(ui, zone, ink, onAdd = { med ->
+                commit(ui.copy(meds = ui.meds + med))
+                notice = ""
+            }, onRemove = { id -> commit(ui.copy(meds = ui.meds.filterNot { it.id == id })) }, onError = { notice = it },
+                onRegisterDose = { id -> commit(ui.registerDose(id, Instant.now())) },
+                onToggleStopped = { id -> commit(ui.toggleStopped(id)) })
+            FamilyTab.FEVER -> FeverTab(ui, zone, ink,
+                onAdd = { temp, note, hours ->
+                    commit(ui.addFever(temp, note, hours, Instant.now(), "fv_" + System.currentTimeMillis()))
+                },
+                onRegisterDose = { id -> commit(ui.registerDose(id, Instant.now())) },
+                onClear = { commit(ui.clearFevers()) })
+            FamilyTab.GROWTH -> GrowthTab(ui, today, ink,
+                onAdd = { date, w, h, head ->
+                    commit(ui.addGrowth(date, w, h, head, "gr_" + System.currentTimeMillis()))
+                },
+                onRemove = { id -> commit(ui.removeGrowth(id)) })
+            FamilyTab.LABS -> LabsTab(ui, today, ink,
+                onAdd = { name, value, min, max, date, center, note ->
+                    commit(ui.addLab(name, value, min, max, date, center, note, "", "lb_" + System.currentTimeMillis()))
+                },
+                onRemove = { id -> commit(ui.removeLab(id)) })
+            FamilyTab.VITALS -> VitalsTab(ui, ink, { type, values ->
+                val next = ui.addVital(type, values, Instant.now(), "vit_" + System.currentTimeMillis())
+                if (next != null) {
+                    commit(next)
+                    notice = ""
+                } else {
+                    notice = "راجع الأرقام، في قيمة ناقصة أو خارج المدى المعقول."
+                }
+            }, { id -> commit(ui.removeVital(id)) })
+            FamilyTab.QA -> QaTab(ink)
+            FamilyTab.FIRSTAID -> FirstAidTab(ink, dialer)
+            FamilyTab.EMERGENCY -> EmergencyTab(ui, ink, onSave = { card -> commit(ui.setMedicalCard(card)) })
+        }
+
+        // InfantTracker.jsx:356: the quick log is for a child who can be edited.
+        if (!ui.locked && ui.active.relation == "طفل") {
+            InfantTrackerCard(ui, ink,
+                { type, detail -> commit(ui.addInfant(type, detail, System.currentTimeMillis(), "inf_" + System.currentTimeMillis())) },
+                { id -> commit(ui.removeInfant(id)) })
+        }
+
+        // The household block's one local piece: the dose log, on this device only.
+        DoseLogCard(ui, ink, { med, dose, note ->
+            commit(ui.recordDose(med, dose, note, Instant.now(), "dose_" + System.currentTimeMillis()))
+            notice = "اتحفظت جرعة " + med.name + "."
+        })
+
+        // Family.jsx:350: the report is a Pro export for the selected member. It appears only when the build
+        // has a real export seam, because a button that cannot write a file is worse than no button.
+        if (services.flags.pro && services.exportIo.available()) {
+            RfCard(Modifier.fillMaxWidth()) {
+                RfButton("تقرير PDF للتطعيمات والنمو (${ui.active.name}) (برو)", {
+                    scope.launch {
+                        val written = services.exportIo.share(
+                            FamilyReport.FILE_NAME,
+                            FamilyReport.MIME,
+                            FamilyReport.bytes(ui.active, ui.growth, today)
+                        )
+                        notice = if (written) "" else "ما قدرناش نحفظ الملف. جرّب تاني."
+                    }
+                })
+            }
+        }
+    }
+}
+
+@Composable
+private fun DoseLogCard(ui: FamilyUi, ink: Color, onRecord: (FamilyMed, String, String) -> Unit) {
+    val p = LocalRafeeq.current
+    val meds = ui.meds.filter { it.memberId == ui.active.id && !it.stopped }
+    var medId by remember { mutableStateOf("") }
+    var dose by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var warning by remember { mutableStateOf<FamilySafety.DuplicateCheck?>(null) }
+    val selected = meds.firstOrNull { it.id == medId } ?: meds.firstOrNull()
+    val fmt = remember { DateTimeFormatter.ofPattern("dd/MM HH:mm", Locale.forLanguageTag("ar-EG")) }
+
+    fun save(force: Boolean) {
+        val med = selected ?: return
+        val dup = ui.doseDuplicate(med, Instant.now())
+        if (dup.duplicate && !force) {
+            warning = dup
+            return
+        }
+        onRecord(med, dose, note)
+        warning = null
+        dose = ""
+        note = ""
+    }
+
+    RfCard(Modifier.fillMaxWidth()) {
+        Text("سجل جرعات البيت", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+        MutedText("الجرعات اللي بتتسجل هنا بتتحفظ على موبايلك بس، ومش بتتبعت لأي حد.")
+        if (meds.isEmpty()) {
+            MutedText("مفيش دوا متسجل للفرد ده. ضيف الدوا الأول من «الأدوية والجرعات».")
+        } else {
+            MutedText("الدوا")
+            androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                meds.forEach { med ->
+                    RfChip(med.name, med.id == (selected?.id ?: "")) {
+                        medId = med.id
+                        warning = null
+                    }
+                }
+            }
+            OutlinedTextField(dose, { dose = it }, label = { Text("الجرعة اللي اتاخدت فعلًا", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            RfButton("سجل الجرعة", { save(false) }, enabled = ui.editable)
+        }
+        if (ui.memberDoses.isNotEmpty()) {
+            MutedText("آخر الجرعات")
+            ui.memberDoses.take(6).forEach { entry ->
+                val when_ = runCatching { Instant.parse(entry.at).atZone(ZoneId.systemDefault()).format(fmt) }.getOrDefault("")
+                Text(entry.medName + " — " + entry.dose, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                MutedText(when_ + if (entry.note.isNotBlank()) " · " + entry.note else "")
+            }
+        } else {
+            MutedText("لسه مفيش جرعات متسجلة.")
+        }
+    }
+
+    val dup = warning
+    if (dup != null && selected != null) {
+        ConfirmModal(
+            open = true,
+            title = "تنبيه تكرار",
+            message = "فيه جرعة " + selected.name + " لـ " + ui.active.name + " اتسجلت قبل كده من " + (dup.minutesAgo ?: 0L) +
+                " دقيقة. لو متأكد إنها مش تكرار، سجلها برضه.",
+            confirmText = "سجل برضه",
+            danger = true,
+            onConfirm = { save(true) },
+            onCancel = { warning = null }
+        )
+    }
+}
+
+@Composable
+private fun QaTab(ink: Color) {
+    val p = LocalRafeeq.current
+    var age by remember { mutableStateOf(FamilyGuides.QA_AGES.first()) }
+    val rows = FamilyGuidesFilter.filterQa(age = age)
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Family.jsx:713: the age chips, then the rows the chosen chip keeps.
+        androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+            FamilyGuides.QA_AGES.forEach { chip -> RfChip(chip, chip == age) { age = chip } }
+        }
+        rows.forEach { row ->
+            RfCard(Modifier.fillMaxWidth()) {
+                Text(
+                    row.age, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.brand,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(p.mintWash).padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+                Text(row.q, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(row.a, fontSize = 12.sp, color = ink)
+                MutedText("المصدر: " + row.source)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
+    val p = LocalRafeeq.current
+    val scope = rememberCoroutineScope()
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .background(p.warning.copy(alpha = 0.12f)).padding(10.dp)
+        ) { Text(FIRST_AID_BANNER, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink) }
+        FamilyGuides.FIRST_AID.forEach { guide ->
+            RfCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(guide.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    val label = "طوارئ " + guide.emergencyPhone
+                    // The number is always visible. It is a button only when a call can actually be placed.
+                    if (dialer.available()) RfButton(label, { scope.launch { dialer.dial(guide.emergencyPhone) } })
+                    else Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
+                }
+                guide.steps.forEachIndexed { index, step -> Text("${index + 1}. " + step, fontSize = 12.sp, color = ink) }
+                MutedText("المصدر: " + guide.source)
+            }
+        }
+    }
+}
+
+/** Family.jsx:694, verbatim. */
+private const val FIRST_AID_BANNER = "إرشادات إسعافات أولية عامة من وزارة الصحة المصرية ومنظمة الصحة العالمية (تعمل أوفلاين) — لا تُعد تشخيصاً طبياً ولا تحدد جرعات أدوية. في الطوارئ اتصل بالإسعاف (123)."
+
+@Composable
+private fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, String, String, String) -> Unit) {
+    var name by remember(initial?.id) { mutableStateOf(initial?.name ?: "") }
+    var relation by remember(initial?.id) { mutableStateOf(initial?.relation ?: "طفل") }
+    var custom by remember(initial?.id) { mutableStateOf("") }
+    var birth by remember(initial?.id) { mutableStateOf(initial?.birthDate ?: "") }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(name, { name = it }, label = { Text("اللقب العائلي (مثال: الطفل الثاني)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+            FamilyLogic.RELATIONS.forEach { option ->
+                RfChip(FamilyLogic.relationLabel(option), relation == option) { relation = option }
+            }
+        }
+        if (FamilyLogic.takesCustomRelation(relation)) {
+            OutlinedTextField(custom, { custom = it }, label = { Text("اكتب الصفة (مثلاً: جدي، أختي)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        }
+        OutlinedTextField(birth, { birth = it }, label = { Text("تاريخ الميلاد (سنة-شهر-يوم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        RfButton(if (initial != null) "حفظ التعديل" else "حفظ", {
+            if (name.isNotBlank()) onSave(name.trim(), relation, custom.trim(), birth.trim())
+        }, enabled = name.isNotBlank())
+    }
+}
+
+@Composable
+private fun VaccinesTab(
+    ui: FamilyUi,
+    today: LocalDate,
+    zone: ZoneId,
+    confirmPast: Boolean,
+    ink: Color,
+    onConfirmPast: (Boolean) -> Unit,
+    onToggle: (String) -> Unit,
+    onDate: (String, String) -> Unit,
+    onNote: (String, String) -> Unit,
+    onTickPast: (List<String>) -> Unit
+) {
+    val p = LocalRafeeq.current
+    var vacFilter by remember { mutableStateOf(FamilyVaccines.FILTER_ALL) }
+    val stages = FamilyVaccines.STAGES
+    val next = ui.nextStage(Instant.now(), zone, stages)
+    val (done, total) = ui.vaccineProgress(stages)
+    val past = ui.pastItems(today, stages)
+    val ageLabel = FamilyLogic.calcAge(ui.active.birthDate, today).label
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (next != null) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.brass).padding(14.dp)) {
+                Row(Modifier.fillMaxWidth()) {
+                    Text("موعد التطعيم الجاي · ${ui.active.name}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+                    Text(next.stage.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+                Text(
+                    if (next.overdue) "متأخر ${next.days} يوم" else if (next.days == 0) "اليوم!" else "باقي ${next.days} يوم",
+                    fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White
+                )
+                if (!next.overdue && next.missedStage != null) {
+                    Text("فاتك تطعيم ${next.missedStage.label} من ${next.missed} يوم", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
+        }
+        RfCard(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("$done / $total", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Spacer(Modifier.width(6.dp))
+                MutedText("تطعيمات إجبارية · $ageLabel", Modifier.weight(1f))
+                RfButton("تحديد السابقة لعمره", { onConfirmPast(!confirmPast) }, enabled = ui.editable)
+            }
+            if (confirmPast) {
+                MutedText("هتتعلّم الجرعات دي على إنها اتاخدت فعلًا. علّم عليها لو متأكد إنها اتاخدت بالفعل، مش لمجرد إن السن عدّى. فيتامين أ والإضافي مش داخلين.")
+                if (past.isEmpty()) MutedText("مفيش جرعات إجبارية محتاجة تعليم.")
+                else {
+                    past.forEach { dose -> MutedText("• ${dose.name} (${dose.stage.label})") }
+                    RfButton(FamilyText.CONFIRM_PAST, { onTickPast(past.map { it.id }.distinct()) }, enabled = ui.editable)
+                }
+            }
+        }
+        // Family.jsx:433: the three filters.
+        androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+            listOf(
+                FamilyVaccines.FILTER_ALL to "الكل",
+                FamilyVaccines.FILTER_MANDATORY to "تطعيمات الصحة",
+                FamilyVaccines.FILTER_OPTIONAL to "التطعيمات الإضافية"
+            ).forEach { (key, label) -> RfChip(label, vacFilter == key) { vacFilter = key } }
+        }
+
+        // Family.jsx:440: records whose classification changed, shown only when the member still carries them.
+        val old = FamilyVaccines.legacyRecordsFor(ui.active.vaccines)
+        if (old.isNotEmpty()) {
+            RfCard(Modifier.fillMaxWidth()) {
+                Text(FamilyText.VAC_OLD_TITLE, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                old.forEach { record ->
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(record.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                        MutedText(record.age + " · " + FamilyText.VAC_OLD_HINT)
+                        Text(record.note + " " + FamilyText.VAC_OLD_REVIEW, fontSize = 11.sp, color = ink)
+                    }
+                }
+            }
+        }
+
+        stages.forEach { stage ->
+            RfCard(Modifier.fillMaxWidth()) {
+                Text(stage.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(FamilyText.VAC_NOTICE, fontSize = 11.sp, color = ink)
+                if (vacFilter != FamilyVaccines.FILTER_OPTIONAL) {
+                    Text(FamilyText.VAC_MANDATORY_BADGE, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                    stage.mandatory.forEach { row ->
+                        VaccineRowCard(ui, row, false, FamilyText.VAC_NOTE_MANDATORY, ink, onToggle, onDate, onNote)
+                    }
+                }
+                if (vacFilter != FamilyVaccines.FILTER_MANDATORY && stage.optional.isNotEmpty()) {
+                    Text(FamilyText.VAC_OPTIONAL_BADGE, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ink)
+                    MutedText(FamilyText.VAC_OPTIONAL_NOTE)
+                    stage.optional.forEach { row ->
+                        VaccineRowCard(ui, row, true, FamilyText.VAC_NOTE_OPTIONAL, ink, onToggle, onDate, onNote)
+                    }
+                }
+            }
+        }
+        MutedText(FamilyText.VAC_FOOTER)
+    }
+}
+
+/** One vaccine line: the tick, the name, the method or place, and, once ticked, its date and note. */
+@Composable
+private fun VaccineRowCard(
+    ui: FamilyUi,
+    row: VaccineRow,
+    stripDose: Boolean,
+    notePlaceholder: String,
+    ink: Color,
+    onToggle: (String) -> Unit,
+    onDate: (String, String) -> Unit,
+    onNote: (String, String) -> Unit
+) {
+    val p = LocalRafeeq.current
+    val checked = ui.active.vaccines.contains(row.id)
+    Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Row(Modifier.fillMaxWidth().clickable(enabled = ui.editable) { onToggle(row.id) }, verticalAlignment = Alignment.CenterVertically) {
+            Text(if (checked) "☑" else "☐", fontSize = 15.sp, color = if (checked) p.brand else ink)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (stripDose) FamilyVaccines.displayName(row.name) else row.name,
+                fontSize = 12.sp, color = ink, modifier = Modifier.weight(1f)
+            )
+        }
+        if (row.method.isNotBlank()) MutedText(row.method)
+        if (row.place.isNotBlank()) MutedText(row.place)
+        if (row.supplement) Text(FamilyText.VAC_SUPPLEMENT_NOTE, fontSize = 10.sp, color = ink)
+        // Family.jsx:483: the product evidence sits under the optional rows only, closed until asked for.
+        if (stripDose) {
+            val evidence = FamilyVaccineEvidence.forVaccine(row.id)
+            if (evidence != null) {
+                var open by remember { mutableStateOf(false) }
+                Text(
+                    FamilyVaccineEvidence.SUMMARY_PREFIX + evidence.title,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ink,
+                    modifier = Modifier.clickable { open = !open }
+                )
+                if (open) {
+                    Text(evidence.summary, fontSize = 11.sp, color = ink)
+                    Text(evidence.limit, fontSize = 11.sp, color = p.warning)
+                    evidence.sources.forEach { source -> MutedText(source.title + " · " + source.url) }
+                    MutedText(FamilyVaccineEvidence.checkedLine())
+                }
+            }
+        }
+        if (checked) {
+            OutlinedTextField(
+                value = ui.active.vacMeta[row.id]?.get("date") ?: "",
+                onValueChange = { onDate(row.id, it) },
+                label = { Text("تاريخ أخذ التطعيم", fontSize = 10.sp) },
+                singleLine = true,
+                enabled = ui.editable,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = ui.active.vacMeta[row.id]?.get("note") ?: "",
+                onValueChange = { onNote(row.id, it) },
+                label = { Text(notePlaceholder, fontSize = 10.sp) },
+                singleLine = true,
+                enabled = ui.editable,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun FeverTab(
+    ui: FamilyUi,
+    zone: ZoneId,
+    ink: Color,
+    onAdd: (String, String, Int) -> Unit,
+    onRegisterDose: (String) -> Unit,
+    onClear: () -> Unit
+) {
+    val p = LocalRafeeq.current
+    var temp by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var remindHours by remember { mutableStateOf(0) }
+    val fmt = remember { DateTimeFormatter.ofPattern("EEE HH:mm", Locale.forLanguageTag("ar-EG")) }
+    val timeline = ui.timeline()
+    val mine = ui.meds.filter { it.memberId == ui.active.id }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        RfCard(Modifier.fillMaxWidth()) {
+            Text("تسجيل درجة الحرارة (${ui.active.name})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+            MutedText("سجل قراءات الحرارة مع جرعات الأدوية في خط زمني موحد لمتابعتها مع الطبيب (للحفظ فقط دون تشخيص).")
+            OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة (°C مثلاً 38.2)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (مثال: كمادات فاترة / خمول)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                listOf("37.0", "37.5", "38.0", "38.5", "39.0").forEach { quick ->
+                    RfChip("$quick°C", temp == quick) { temp = quick }
+                }
+            }
+            androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                listOf(0, 2, 4, 6).forEach { hours ->
+                    val label = FamilyText.remindLabel(hours)
+                    RfChip(label, remindHours == hours) { remindHours = hours }
+                }
+            }
+            RfButton("حفظ قراءة الحرارة في السجل", {
+                onAdd(temp, note, remindHours)
+                temp = ""; note = ""; remindHours = 0
+            }, enabled = ui.editable && temp.isNotBlank())
+        }
+        RfCard(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("الخط الزمني الموحد للحرارة والجرعات (${timeline.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                if (ui.memberFevers.isNotEmpty()) RfButton("مسح قراءات الحرارة", onClear, enabled = ui.editable)
+            }
+            if (timeline.isEmpty()) MutedText(FamilyText.FEVER_EMPTY)
+            timeline.forEach { event ->
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.mintWash).padding(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (event.kind == "fever") "حرارة" else "جرعة دواء",
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.nile
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(event.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                        MutedText(event.at.atZone(zone).format(fmt))
+                    }
+                    if (event.sub.isNotBlank()) MutedText(event.sub)
+                }
+            }
+        }
+        if (mine.isNotEmpty()) {
+            RfCard(Modifier.fillMaxWidth()) {
+                MutedText("تسجيل جرعة من روشتة ${ui.active.name}")
+                mine.forEach { med ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("${med.name} — ${med.dose} (${med.taken} من ${med.total})", fontSize = 12.sp, color = ink, modifier = Modifier.weight(1f))
+                        RfButton("تسجيل جرعة", { onRegisterDose(med.id) }, enabled = ui.editable && !med.stopped)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GrowthTab(
+    ui: FamilyUi,
+    today: LocalDate,
+    ink: Color,
+    onAdd: (String, String, String, String) -> Unit,
+    onRemove: (String) -> Unit
+) {
+    val p = LocalRafeeq.current
+    var date by remember { mutableStateOf(today.toString()) }
+    var weight by remember { mutableStateOf("") }
+    var height by remember { mutableStateOf("") }
+    var head by remember { mutableStateOf("") }
+    val series = FamilyRecords.growthSeries(ui.memberGrowth)
+    val who = ui.whoRef(today)
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (ui.memberGrowth.isNotEmpty()) {
+            RfCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("منحنى تطور الوزن (${ui.active.name})", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    val newest = ui.memberGrowth.first()
+                    MutedText(if (newest.w > 0) "${newest.w} كجم (${Math.round(newest.w * 1000)} جم)" else "")
+                }
+                if (series.size >= 2) {
+                    WeightChart(series.map { it.w }, p.brand, p.brass)
+                } else {
+                    MutedText("أضف قياساً ثانياً لعرض منحنى التطور البياني.")
+                }
+            }
+        }
+        if (who != null) {
+            MutedText("النطاق الاسترشادي لعمر الطفل (WHO): الوزن ${who.wMin} - ${who.wMax} كجم · الطول ${who.hMin} - ${who.hMax} سم")
+        }
+        RfCard(Modifier.fillMaxWidth()) {
+            OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(weight, { weight = it }, label = { Text("الوزن (كجم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(height, { height = it }, label = { Text("الطول (سم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(head, { head = it }, label = { Text("محيط الرأس (سم، اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            RfButton("تسجيل القياس", {
+                onAdd(date, weight, height, head)
+                weight = ""; height = ""; head = ""
+            }, enabled = ui.editable && (weight.isNotBlank() || height.isNotBlank()))
+        }
+        ui.memberGrowth.forEach { entry ->
+            RfCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(entry.date, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    MutedText("الوزن: ${entry.w} كجم · الطول: ${entry.h} سم")
+                    RfButton("حذف", { onRemove(entry.id) }, enabled = ui.editable)
+                }
+            }
+        }
+    }
+}
+
+/** A plain weight line over the newest measurements, drawn with the theme colours. */
+@Composable
+private fun WeightChart(values: List<Double>, line: Color, dot: Color) {
+    if (values.size < 2) return
+    val minValue = (values.minOrNull() ?: 0.0) * 0.85
+    val maxValue = (values.maxOrNull() ?: 1.0) * 1.08
+    val span = if (maxValue - minValue < 0.5) 0.5 else maxValue - minValue
+    Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+        val stepX = size.width / (values.size - 1).toFloat()
+        fun y(value: Double): Float = (size.height - ((value - minValue) / span) * (size.height * 0.8)).toFloat()
+        val path = Path()
+        values.forEachIndexed { index, value ->
+            val x = index * stepX
+            val pointY = y(value)
+            if (index == 0) path.moveTo(x, pointY) else path.lineTo(x, pointY)
+        }
+        drawPath(path, color = line, style = Stroke(width = 3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        values.forEachIndexed { index, value ->
+            drawCircle(color = dot, radius = 5f, center = Offset(index * stepX, y(value)))
+        }
+    }
+}
+
+@Composable
+private fun LabsTab(
+    ui: FamilyUi,
+    today: LocalDate,
+    ink: Color,
+    onAdd: (String, String, String, String, String, String, String) -> Unit,
+    onRemove: (String) -> Unit
+) {
+    val p = LocalRafeeq.current
+    var name by remember { mutableStateOf("") }
+    var value by remember { mutableStateOf("") }
+    var min by remember { mutableStateOf("") }
+    var max by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf(today.toString()) }
+    var center by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        RfCard(Modifier.fillMaxWidth()) {
+            Text("تسجيل نتيجة تحليل (للحفظ فقط — استشر طبيبك لتفسير النتائج)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+            OutlinedTextField(name, { name = it }, label = { Text("اسم التحليل (مثال: CBC / Hb / CRP)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value, { value = it }, label = { Text("النتيجة كما في التقرير", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(min, { min = it }, label = { Text("أقل معدل طبيعي (اختياري)", fontSize = 10.sp) }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(max, { max = it }, label = { Text("أعلى معدل طبيعي (اختياري)", fontSize = 10.sp) }, singleLine = true, modifier = Modifier.weight(1f))
+            }
+            OutlinedTextField(date, { date = it }, label = { Text("تاريخ التحليل", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(center, { center = it }, label = { Text("اسم المعمل (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة الطبيب (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            RfButton("حفظ النتيجة في السجل", {
+                onAdd(name, value, min, max, date, center, note)
+                name = ""; value = ""; min = ""; max = ""; center = ""; note = ""
+            }, enabled = ui.editable && name.isNotBlank() && value.isNotBlank())
+        }
+        ui.memberLabs.forEach { lab ->
+            val flag = FamilyRecords.labFlag(lab)
+            RfCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${lab.name}: ${lab.value}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    if (flag.isNotBlank()) Text(flag, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.warning)
+                    RfButton("حذف", { onRemove(lab.id) }, enabled = ui.editable)
+                }
+                val range = if (lab.min.isNotBlank() || lab.max.isNotBlank()) " · المرجع المطبوع: ${lab.min.ifBlank { "—" }}–${lab.max.ifBlank { "—" }}" else ""
+                MutedText(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "")
+                if (lab.center.isNotBlank()) MutedText(lab.center)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MedsTab(
+    ui: FamilyUi,
+    zone: ZoneId,
+    ink: Color,
+    onAdd: (FamilyMed) -> Unit,
+    onRemove: (String) -> Unit,
+    onError: (String) -> Unit,
+    onRegisterDose: (String) -> Unit,
+    onToggleStopped: (String) -> Unit
+) {
+    val p = LocalRafeeq.current
+    var name by remember { mutableStateOf("") }
+    var dose by remember { mutableStateOf("") }
+    var hours by remember { mutableStateOf("") }
+    var days by remember { mutableStateOf("") }
+    var ongoing by remember { mutableStateOf(false) }
+    var doctor by remember { mutableStateOf("") }
+    var diag by remember { mutableStateOf("") }
+    var formOpen by remember { mutableStateOf(false) }
+    var optionsOpen by remember { mutableStateOf(false) }
+    // The first reminder is the parent's own instruction, so it starts at now and is theirs to move.
+    var start by remember { mutableStateOf(java.time.LocalDateTime.now().withSecond(0).withNano(0).toString().take(16)) }
+    val mine = ui.meds.filter { it.memberId == ui.active.id }
+    val fmt = remember { DateTimeFormatter.ofPattern("EEE HH:mm", Locale.forLanguageTag("ar-EG")) }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        mine.forEach { med ->
+            RfCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${med.name} — ${med.dose}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    RfButton("حذف", { onRemove(med.id) }, enabled = ui.editable)
+                }
+                // Family.jsx:531: an ongoing supplement says which state it is in, a course does not.
+                if (med.ongoing) {
+                    Text(
+                        if (med.stopped) FamilyText.SUPPLEMENT_STOPPED else FamilyText.SUPPLEMENT_ONGOING,
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ink
+                    )
+                }
+                MutedText(
+                    if (med.ongoing) FamilyText.medOngoingLine(med.hrs, med.taken)
+                    else FamilyText.medCourseLine(med.hrs, med.days, med.taken, med.total)
+                )
+                val next = FamilyLogic.nextDoseOf(med, Instant.now(), zone)
+                if (next != null) MutedText(FamilyText.nextDoseLine(next.atZone(zone).format(fmt)))
+                med.doseHistory.lastOrNull()?.let { iso ->
+                    val at = runCatching { Instant.parse(iso) }.getOrNull()
+                    if (at != null) MutedText(FamilyText.lastDoseLine(at.atZone(zone).format(fmt)))
+                }
+                val daily = FamilyLogic.dailyDoses(med)
+                MutedText(FamilyText.dailyDosesLine(med.ongoing, daily.day, med.days))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (!med.stopped) {
+                        RfButton(FamilyText.DOSE_RECORDED, { onRegisterDose(med.id) }, enabled = ui.editable)
+                    }
+                    if (med.ongoing) {
+                        RfButton(
+                            if (med.stopped) FamilyText.RESUME_SUPPLEMENT else FamilyText.STOP_SUPPLEMENT,
+                            { onToggleStopped(med.id) },
+                            enabled = ui.editable
+                        )
+                    }
+                }
+            }
+        }
+        if (!formOpen) {
+            RfButton(FamilyText.MED_ADD, { formOpen = true }, enabled = ui.editable)
+        }
+        if (formOpen) {
+            RfCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(FamilyText.MED_ADD, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    RfButton(FamilyText.MED_HIDE, { formOpen = false })
+                }
+                MutedText(FamilyText.MED_HELPER)
+                OutlinedTextField(name, { name = it }, label = { Text(FamilyText.MED_NAME_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_NAME_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(dose, { dose = it }, label = { Text(FamilyText.MED_DOSE_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_DOSE_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(hours, { hours = it }, label = { Text(FamilyText.MED_HRS_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_HRS_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (!ongoing) {
+                    OutlinedTextField(days, { days = it }, label = { Text(FamilyText.MED_DAYS_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_DAYS_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+                OutlinedTextField(start, { start = it }, label = { Text(FamilyText.MED_START_LABEL, fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                MutedText(FamilyText.MED_OPTIONS, Modifier.clickable { optionsOpen = !optionsOpen })
+                if (optionsOpen) {
+                    OutlinedTextField(doctor, { doctor = it }, label = { Text(FamilyText.MED_DOCTOR_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(diag, { diag = it }, label = { Text(FamilyText.MED_DIAG_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth().clickable { ongoing = !ongoing }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (ongoing) "☑" else "☐", fontSize = 15.sp, color = if (ongoing) p.brand else ink)
+                        Spacer(Modifier.width(6.dp))
+                        Text(FamilyText.MED_ONGOING, fontSize = 11.sp, color = ink)
+                    }
+                }
+                RfButton(FamilyText.MED_SAVE, {
+                    try {
+                        val schedule = FamilyLogic.manualMedicationSchedule(
+                            hours, days, ongoing, FamilyLogic.startAtFromLocal(start, zone)
+                        )
+                        onAdd(
+                            FamilyMed(
+                                id = "med" + System.currentTimeMillis(),
+                                memberId = ui.active.id,
+                                name = name.trim(),
+                                dose = dose.trim(),
+                                hrs = schedule.hrs,
+                                days = schedule.days,
+                                total = schedule.total,
+                                taken = 0,
+                                startAt = schedule.startAt,
+                                ongoing = ongoing,
+                                doctor = doctor.trim(),
+                                diag = diag.trim()
+                            )
+                        )
+                        name = ""; dose = ""; hours = ""; days = ""; doctor = ""; diag = ""
+                        optionsOpen = false
+                        formOpen = false
+                    } catch (error: IllegalArgumentException) {
+                        onError(error.message ?: "")
+                    }
+                }, enabled = ui.editable && name.isNotBlank())
+            }
+        }
+    }
+}

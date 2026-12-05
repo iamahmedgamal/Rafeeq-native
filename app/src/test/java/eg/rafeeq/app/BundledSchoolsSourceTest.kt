@@ -19,7 +19,7 @@ class BundledSchoolsSourceTest {
     fun theShippedDirectoryParsesAndCarriesTheWholeCountry() = runBlocking {
         val source = BundledSchoolsSource { assetText() }
         assertTrue("the bundled directory must not need a network", source.online())
-        val rows = source.loadDirectory().getOrThrow()
+        val rows = source.loadDirectory(null).getOrThrow()
         assertTrue("expected the whole directory, got " + rows.size, rows.size >= 900)
         assertTrue("every row needs a name", rows.all { it.name.isNotBlank() })
         assertTrue("most rows carry coordinates", rows.count { it.lat != null && it.lng != null } > rows.size / 2)

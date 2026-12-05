@@ -3,18 +3,20 @@ package eg.rafeeq.app.ui.theme
 // GENERATED from index.css by gen_theme.mjs. Do not edit by hand.
 import androidx.compose.ui.graphics.Color
 
-data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color) {
+data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color,
+    /** Light-surface text tokens; [forDark] swaps in the dark ones. */
+    val danger: Color = Color(0xFFB91C1C), val dangerSoft: Color = Color(0xFFDC2626), val warning: Color = Color(0xFFB45309)
+) {
     /**
-     * Danger and warning tokens. The legacy carried one Tailwind value each with no dark variant, and both
-     * measured under 4.5:1: amber-500 (about 2:1) on the light paper surface, rose-600 (about 3.7:1) on the
-     * classic night surface. They are per-palette now - amber-700 and red-700 on the light surfaces, amber-300
-     * and red-300 on the dark ones - measured against each palette's own surface, not against pure white.
-     * ThemeContrastTest measures every semantic text token against its palette surface and fails under 4.5:1.
-     * The generator that writes this file has to carry these two sets; this edit is the same change by hand.
+     * The same palette with the dark-surface text tokens. The legacy carried one Tailwind value each with no dark
+     * variant, and both measured under 4.5:1 somewhere: amber-500 about 2:1 on the light paper, rose-600 about 3.7:1
+     * on the classic night. ThemeContrastTest measures every one of them against its own palette's surface.
      */
-    fun danger(dark: Boolean): Color = if (dark) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
-    fun dangerSoft(dark: Boolean): Color = if (dark) Color(0xFFFCA5A5) else Color(0xFFDC2626)
-    fun warning(dark: Boolean): Color = if (dark) Color(0xFFFCD34D) else Color(0xFFB45309)
+    fun forDark(): RafeeqPalette = copy(
+        danger = Color(0xFFFCA5A5),   // red-300
+        dangerSoft = Color(0xFFFCA5A5),
+        warning = Color(0xFFFCD34D)   // amber-300
+    )
 }
 
 object RafeeqThemes {

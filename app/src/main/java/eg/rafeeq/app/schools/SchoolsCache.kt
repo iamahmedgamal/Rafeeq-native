@@ -49,8 +49,11 @@ object SchoolsCache {
             address = row["address"] as? String ?: "",
             fees = row["fees"] as? String ?: "",
             phone = row["phone"] as? String ?: "",
-            gov = row["gov"] as? String ?: "",
-            stages = (row["stages"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+            // The directory contract carries either a list of stages and a governorate, or one stage and a
+            // region. Reading only the list form silently dropped every row that used the single form.
+            gov = (row["gov"] as? String) ?: (row["region"] as? String) ?: "",
+            stages = (row["stages"] as? List<*>)?.filterIsInstance<String>()?.takeIf { it.isNotEmpty() }
+                ?: listOfNotNull(row["stage"] as? String).filter { it.isNotBlank() },
             areaAliases = (row["areaAliases"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
             lat = (row["lat"] as? Number)?.toDouble(),
             lng = (row["lng"] as? Number)?.toDouble()

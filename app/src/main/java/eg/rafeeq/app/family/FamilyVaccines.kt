@@ -17,4 +17,35 @@ object FamilyVaccines {
     )
 
     fun stageOf(id: String): VaccineStage? = STAGES.firstOrNull { it.stage == id }
+
+    /**
+     * data/family.js:87-90. Records whose classification changed, kept so an imported profile can see what
+     * it used to hold and tick the corrected items itself. These ids are not in STAGES on purpose.
+     */
+    data class LegacyRecord(val id: String, val name: String, val age: String, val note: String)
+
+    val LEGACY_RECORDS = listOf(
+        LegacyRecord(
+            "v_va1", "كبسولة فيتامين (أ) المركزة", "عمر 9 شهور",
+            "كان مسجلًا هنا عند 9 شهور. الجدول الرسمي وجدول المركز ما فيهوش فيتامين أ عند 9 شهور."
+        ),
+        LegacyRecord(
+            "v_ob", "شلل الأطفال المنشطة + كبسولتا فيتامين (أ)", "عمر سنة ونصف (18 شهراً)",
+            "كان بند واحد مجمّع. اتقسم دلوقتي لبندين: الشلل المنشط، وفيتامين أ. التطبيق مش بيفترض إن مكوّن منهم اتاخد."
+        )
+    )
+
+    /** Family.jsx:440: the old records this member still carries. */
+    fun legacyRecordsFor(vaccines: List<String>): List<LegacyRecord> = LEGACY_RECORDS.filter { vaccines.contains(it.id) }
+
+    /** Family.jsx:477: an optional row hides the dose number from its name. */
+    private val DOSE_SUFFIX = Regex("\\s*-\\s*الجرعة (الأولى|الثانية|الثالثة)")
+
+    fun displayName(name: String): String = name.replace(DOSE_SUFFIX, "")
+
+    /** Family.jsx:433: which lists the tab shows. */
+    const val FILTER_ALL = "all"
+    const val FILTER_MANDATORY = "mandatory"
+    const val FILTER_OPTIONAL = "optional"
+
 }

@@ -23,6 +23,8 @@ fun SchoolsStateGallery(state: SchoolsUi, nav: Nav, section: Section = Section.D
         onCloseCard = {},
         onNearest = {},
         onToggleDoc = { _, _, _ -> },
+        onRetryCard = {},
+        onRetryCache = {},
         onFlow = {}
     )
 }

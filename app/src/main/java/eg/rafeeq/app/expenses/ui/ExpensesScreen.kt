@@ -277,7 +277,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             )
             if (error.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
-                Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger(dark))
+                Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(8.dp))
             val label = when {
@@ -360,7 +360,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                                     confirmId = ""
                                     persist(rows.filter { it.id != r.id })
                                 },
-                                tint = p.dangerSoft(dark)
+                                tint = p.dangerSoft
                             )
                         } else {
                             Icon(

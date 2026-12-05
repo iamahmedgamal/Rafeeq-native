@@ -45,6 +45,8 @@ data class SchoolsUi(
     val append: AppendPhase = AppendPhase.IDLE,
     val rows: List<School> = emptyList(),
     val visible: Int = SchoolsLogic.PAGE_SIZE,
+    /** True when the last directory page came back full, so the source may still hold more than we loaded. */
+    val sourceHasMore: Boolean = false,
     val filters: Filters = Filters(),
     val offline: Boolean = false,
     val cached: Boolean = false,
@@ -63,7 +65,8 @@ data class SchoolsUi(
         get() = SchoolsLogic.filter(rows, filters.type, filters.region, SchoolsLogic.ALL, filters.stage, filters.query)
 
     val shown: List<School> get() = SchoolsLogic.page(filtered, visible)
-    val hasMore: Boolean get() = SchoolsLogic.hasMore(filtered, visible)
+    /** The "عرض المزيد" button: more loaded rows than shown, or a full last page meaning the source has more. */
+    val hasMore: Boolean get() = SchoolsLogic.hasMore(filtered, visible) || sourceHasMore
     val remaining: Int get() = SchoolsLogic.remaining(filtered, visible)
 
     val phase: DirectoryPhase
@@ -76,24 +79,33 @@ data class SchoolsUi(
             else -> DirectoryPhase.READY
         }
 
-    /** The heading carries a count only when there is a filtered set to count. */
-    val headingCount: Int? get() = if (phase == DirectoryPhase.READY) filtered.size else null
+    /**
+     * The heading carries a count when there is a loaded set to count, including zero: a filter that matches
+     * nothing has to say (0), not hide the number and leave the heading looking like it never loaded.
+     */
+    val headingCount: Int? get() = if (rows.isNotEmpty()) filtered.size else null
 
     /** A filter change re-filters the full loaded set and resets paging, keeping the search text. */
     fun withFilters(next: Filters): SchoolsUi = copy(filters = next, visible = SchoolsLogic.PAGE_SIZE)
 
     fun nextPage(): SchoolsUi = copy(visible = SchoolsLogic.nextVisibleCount(visible))
 
-    fun loaded(next: List<School>, syncedAt: String?): SchoolsUi =
-        copy(source = SourcePhase.READY, rows = next, cached = false, syncedAt = syncedAt, append = AppendPhase.IDLE)
+    fun loaded(next: List<School>, syncedAt: String?, sourceHasMore: Boolean = false): SchoolsUi =
+        copy(
+            source = SourcePhase.READY, rows = next, cached = false, syncedAt = syncedAt,
+            append = AppendPhase.IDLE, sourceHasMore = sourceHasMore
+        )
 
     fun failed(): SchoolsUi = copy(source = SourcePhase.FAILED)
 
     fun fromCache(next: List<School>, syncedAt: String?): SchoolsUi =
-        copy(source = SourcePhase.READY, rows = next, cached = true, syncedAt = syncedAt)
+        copy(source = SourcePhase.READY, rows = next, cached = true, syncedAt = syncedAt, sourceHasMore = false)
 
-    fun appended(next: List<School>, syncedAt: String?): SchoolsUi =
-        copy(rows = next, append = AppendPhase.IDLE, syncedAt = syncedAt ?: this.syncedAt)
+    fun appended(next: List<School>, syncedAt: String?, sourceHasMore: Boolean): SchoolsUi =
+        copy(
+            rows = next, visible = next.size, append = AppendPhase.IDLE,
+            syncedAt = syncedAt ?: this.syncedAt, sourceHasMore = sourceHasMore
+        )
 
     /** A failed append keeps every loaded row: losing them is a spec failure. */
     fun appendFailed(): SchoolsUi = copy(append = AppendPhase.FAILED)

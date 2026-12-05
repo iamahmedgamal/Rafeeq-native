@@ -18,6 +18,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import parity.resourceText
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.time.Instant
@@ -30,20 +31,11 @@ import java.time.ZoneId
  */
 class FamilyLogicParityTest {
 
-    /**
-     * Fixture lookup that works under both runners: Gradle starts the test JVM in the module directory, and lane A's
-     * own kotlinc gate starts it at the repo root. A single hardcoded relative path only works in one of them.
-     */
-    private fun fixture(rel: String): String {
-        val candidates = listOf("app/src/test/resources/" + rel, "src/test/resources/" + rel)
-        val path = candidates.map { Paths.get(it) }.firstOrNull { Files.exists(it) }
-            ?: error("fixture " + rel + " not found under " + Paths.get("").toAbsolutePath())
-        return String(Files.readAllBytes(path), Charsets.UTF_8)
-    }
-
     private val zone: ZoneId = ZoneId.of("Africa/Cairo")
     private val cases: JSONObject = JSONObject(
-        fixture("family/cases.json")
+        // Files.readString is Java 11 and the Android unit-test classpath does not expose it, even at
+        // jvmTarget 17, so the fixture is read as bytes and decoded explicitly.
+        resourceText("family/cases.json")
     )
     private val now: Instant = Instant.parse(cases.getString("now"))
 
@@ -216,7 +208,9 @@ class FamilyLogicParityTest {
 
     @Test
     fun vaccineStagesMatchLegacyData() {
-        val fixture = JSONArray(fixture("family/vaccines.json"))
+        val fixture = JSONArray(
+            resourceText("family/vaccines.json")
+        )
         assertEquals("stage count", fixture.length(), FamilyVaccines.STAGES.size)
         for (i in 0 until fixture.length()) {
             val row = fixture.getJSONObject(i)

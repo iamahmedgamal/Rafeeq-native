@@ -2,6 +2,7 @@ package eg.rafeeq.app.family
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
@@ -34,6 +35,32 @@ object FamilyLogic {
     }
 
     /** The relations the screen treats as adult members (Family.jsx:78). */
+    /** Family.jsx:389-393: the relation choices, in legacy order, with the one label that differs. */
+    val RELATIONS = listOf("طفل", "طفلة", "الزوجة", "الزوج", "أب", "أم", "شخص بالغ", "أخرى")
+
+    /** Family.jsx:384: the five values "صفتك في الأسرة" offers. */
+    val SELF_ROLES = listOf("شخصي", "الزوج", "الزوجة", "أب", "أم")
+
+    fun relationLabel(relation: String): String = if (relation == "شخص بالغ") "شخص بالغ / قريب" else relation
+
+    /** Family.jsx:395: these two take a free-text relation instead of their own label. */
+    fun takesCustomRelation(relation: String?): Boolean = relation == "شخص بالغ" || relation == "أخرى"
+
+    fun isChildRelation(relation: String?): Boolean =
+        listOf("طفل", "طفلة", "ابن", "ابنة").contains(relation)
+
+    /** Family.jsx:541: how many doses a day the schedule implies, which day the course is on, how many today. */
+    data class DailyDoses(val perDay: Int, val day: Int, val takenToday: Int)
+
+    fun dailyDoses(med: FamilyMed): DailyDoses {
+        val hrs = if (med.hrs > 0) med.hrs else 8
+        val perDay = maxOf(1, Math.round(24.0 / hrs).toInt())
+        val taken = med.taken.coerceAtLeast(0)
+        val day = if (med.ongoing) taken / perDay + 1
+        else minOf(if (med.days > 0) med.days else 1, taken / perDay + 1)
+        return DailyDoses(perDay, day, taken % perDay)
+    }
+
     fun isAdultMember(member: FamilyMember?): Boolean =
         member != null && (listOf("شخصي", "الزوجة", "الزوج", "أم", "أب", "بالغ").contains(member.relation) || member.role == "adult")
 
@@ -85,6 +112,13 @@ object FamilyLogic {
         val total = maxOf(1, Math.ceil((span * 24).toDouble() / hrs).toInt())
         return ManualSchedule(hrs, span, total, start.toString())
     }
+
+    /**
+     * The medicine form's first-reminder field is local wall clock ("yyyy-MM-ddTHH:mm"), the way the legacy
+     * datetime input wrote it. Instant.parse cannot read that, so it is resolved in the device zone first.
+     */
+    fun startAtFromLocal(text: String?, zone: ZoneId = ZoneId.systemDefault()): String? =
+        text?.let { raw -> runCatching { LocalDateTime.parse(raw.trim()).atZone(zone).toInstant().toString() }.getOrNull() }
 
     /** Months between two dates, used by the vaccination counts. */
     fun monthsBetween(birthDate: String, today: LocalDate): Int =
