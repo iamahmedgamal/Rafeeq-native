@@ -26,7 +26,9 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
 
     private suspend fun fetch(city: String?, year: Int, month: Int): List<PrayerDay>? {
         val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month) ?: return null
-        val payload = http.getJson(url) ?: return null
+        // No signal, a dropped connection or a timeout is a missing month, not a crash: the screen already treats a
+        // null month as "could not load" and keeps the cached times it has.
+        val payload = try { http.getJson(url) } catch (e: Exception) { null } ?: return null
         val data = payload.optJSONArray("data") ?: return null
         val days = ArrayList<PrayerDay>(data.length())
         for (i in 0 until data.length()) {

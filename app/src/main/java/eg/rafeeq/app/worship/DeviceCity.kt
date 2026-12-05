@@ -19,8 +19,10 @@ object DeviceCity {
     const val USER_AGENT = "Rafeeq/2.11 (Android; eg.rafeeq.app)"
 
     suspend fun resolve(http: Http, lat: Double, lng: Double): String {
-        val json = http.getJson(url(lat, lng), mapOf("Accept-Language" to "ar", "User-Agent" to USER_AGENT))
-            ?: return FALLBACK
+        // Offline or refused: the card says «حسب موقع الجهاز» rather than failing to draw.
+        val json = try {
+            http.getJson(url(lat, lng), mapOf("Accept-Language" to "ar", "User-Agent" to USER_AGENT))
+        } catch (e: Exception) { null } ?: return FALLBACK
         val address = json.optJSONObject("address") ?: return FALLBACK
         for (key in listOf("city", "town", "village", "state")) {
             val v = address.optString(key)

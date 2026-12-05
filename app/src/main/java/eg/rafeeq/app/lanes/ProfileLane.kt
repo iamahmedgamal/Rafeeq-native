@@ -105,7 +105,11 @@ object ProfileLane : LaneEntry {
                     val tok = services.auth.idToken()
                     val body = org.json.JSONObject().put("action", "update_profile").put("displayName", d.displayName).put("username", d.username)
                         .put("avatarId", d.avatarId).put("frameId", d.frameId).put("backgroundId", "").put("gender", d.gender).put("nameColor", d.nameColor)
-                    val r = services.http.postJson("/api/community", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
+                    // A failed save says «تعذر الحفظ» like every other refusal; an exception here would close the
+                    // profile screen on someone whose signal dropped mid-edit.
+                    val r = try {
+                        services.http.postJson("/api/community", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
+                    } catch (e: Exception) { null }
                     editMsg = if (r?.optBoolean("ok") == true) "تم حفظ ملفك وتحديث منشوراتك بنجاح." else (r?.optString("error")?.ifEmpty { null } ?: "تعذر الحفظ")
                     editBusy = false
                 }

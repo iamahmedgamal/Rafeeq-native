@@ -10,9 +10,17 @@ import org.json.JSONObject
  * The legacy aborts a call after 20s and falls back to these same two sentences; the shared Http seam owns its timeout.
  */
 class HttpRewardsApi(private val http: Http, private val token: suspend () -> String?) : RewardsApi {
+    /**
+     * One call for every action. A thrown failure (no signal, a dropped connection, the read timeout) is turned into
+     * the same null the seam returns for a body that is not JSON, so every action below lands on its own offline
+     * result instead of taking the screen down. The legacy has the same shape: its fetch is inside try/catch and
+     * falls back to [OFFLINE].
+     */
     private suspend fun call(body: JSONObject): JSONObject? {
         val t = token()
-        return http.postJson("/api/community", body, if (t.isNullOrEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $t"))
+        return try {
+            http.postJson("/api/community", body, if (t.isNullOrEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $t"))
+        } catch (e: Exception) { null }
     }
 
     private fun fail(j: JSONObject) = RewardsResult.Err(j.optString("error").ifEmpty { "خطأ" })
