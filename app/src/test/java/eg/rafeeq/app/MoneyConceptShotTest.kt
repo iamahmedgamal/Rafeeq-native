@@ -232,6 +232,68 @@ class MoneyConceptShotTest {
         }
     }
 
+    /** The alternative for goals: one overflow control at the left, the name takes the whole width. */
+    @Test fun conceptGoalsOverflow() = dark("concept_goals_overflow_dark") {
+        val p = LocalRafeeq.current
+        Frame("Concept · Goals (alternative) · 320dp · dark") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("أهدافي", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = p.paper, modifier = Modifier.weight(1f))
+                Text("+ ضيف هدف", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = p.brandLight)
+            }
+            Text(ltr("المنجز: 1 من 3"), fontSize = 16.sp, color = Color(0xFF94A3B8))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("الكل" to true, "شغّالة" to false, "خلصت" to false).forEach { (t, on) ->
+                    Box(
+                        Modifier.clip(RoundedCornerShape(12.dp))
+                            .background(if (on) p.brand else p.night2)
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    ) { Text(t, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else p.paper) }
+                }
+            }
+            Card {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(48.dp).clip(RoundedCornerShape(24.dp))
+                            .border(2.dp, p.brandLight, RoundedCornerShape(24.dp)),
+                        contentAlignment = Alignment.Center
+                    ) { Text("✓", fontSize = 16.sp, color = p.brandLight) }
+                    Column(
+                        Modifier.weight(1f).padding(start = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text("أخلّص ورق الشقة", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = p.paper)
+                        Text("المستندات · 20 ديسمبر", fontSize = 14.sp, color = Color(0xFF94A3B8))
+                    }
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Text("⋯", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = p.brandLight)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(p.brand),
+                        contentAlignment = Alignment.Center
+                    ) { Text("✓", fontSize = 16.sp, color = Color.White) }
+                    Column(
+                        Modifier.weight(1f).padding(start = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text("أقرأ جزء من القرآن كل يوم", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8))
+                        Text("شخصي · مكتمل", fontSize = 14.sp, color = Color(0xFF94A3B8))
+                    }
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Text("⋯", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = p.brandLight)
+                    }
+                }
+            }
+            Card {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("الإنجازات", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = p.paper, modifier = Modifier.weight(1f))
+                    Text("اعرض", fontSize = 14.sp, color = p.brandLight)
+                }
+            }
+        }
+    }
+
     @Test fun conceptGoals() = dark("concept_goals_dark") {
         val p = LocalRafeeq.current
         Frame("Concept · Goals · 320dp · dark") {
