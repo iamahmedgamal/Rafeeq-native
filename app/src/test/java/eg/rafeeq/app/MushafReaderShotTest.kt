@@ -88,6 +88,19 @@ class MushafReaderShotTest {
         }
     }
 
+    /** The tafsir sheet with two entries, opened directly because a render cannot press the button. */
+    @Test fun readerTafsir320() {
+        val tj = object : eg.rafeeq.app.worship.ui.MushafTafsir {
+            override fun items(page: Int, edition: String) = listOf(
+                eg.rafeeq.app.worship.TafsirItem(1, 1, "الفاتحة", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "أي أبتدئ قراءتي مستعيناً باسم الله."),
+                eg.rafeeq.app.worship.TafsirItem(2, 1, "الفاتحة", "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", "الثناء على الله بصفاته التي كلها كمال.")
+            )
+        }
+        both("reader_tafsir_320") {
+            MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 1, text = fakeText, tafsir = tj, openTafsirOnStart = true, onClose = {})
+        }
+    }
+
     @Test fun readerEmpty320() = both("reader_empty_320") {
         MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, onClose = {})
     }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +28,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.worship.AudioEngine
+import eg.rafeeq.app.worship.TafsirItem
 import eg.rafeeq.app.worship.AyahQueue
 import eg.rafeeq.app.worship.NoAudioEngine
 import eg.rafeeq.app.worship.QueuedAyah
@@ -56,6 +58,15 @@ object NoMushafPageText : MushafPageText {
     override fun page(page: Int): MushafPage? = null
 }
 
+/** The tafsir entries for a page in an edition; empty means none loaded yet. */
+interface MushafTafsir {
+    fun items(page: Int, edition: String): List<TafsirItem>
+}
+
+object NoMushafTafsir : MushafTafsir {
+    override fun items(page: Int, edition: String): List<TafsirItem> = emptyList()
+}
+
 /** The three reading modes, in the order the mode button cycles them (Worship.jsx:826). */
 enum class ReaderMode(val key: String, val label: String) {
     DAY("day", "نهاري"), SEPIA("sepia", "ورقي"), NIGHT("night", "ليلي");
@@ -81,6 +92,7 @@ private fun palette(mode: ReaderMode) = when (mode) {
  * the chrome. Ayah text, per-ayah recitation and the tafsir sheet need the page text and audio seams
  * and are not built yet - the reader shows the page raster and says so when the page is not on disk.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MushafReaderScreen(
     services: AppServices,
@@ -88,6 +100,9 @@ fun MushafReaderScreen(
     pages: MushafPageSource = EmptyMushafPages,
     text: MushafPageText = NoMushafPageText,
     audio: AudioEngine = NoAudioEngine,
+    tafsir: MushafTafsir = NoMushafTafsir,
+    /** Opens the tafsir sheet immediately. For the render test, which cannot press the button. */
+    openTafsirOnStart: Boolean = false,
     onClose: () -> Unit
 ) {
     val kv = remember { KvWorship(services.store) }
@@ -123,6 +138,9 @@ fun MushafReaderScreen(
     var playing by remember { mutableStateOf(false) }
     var currentIdx by remember { mutableStateOf(0) }
     var audioErr by remember { mutableStateOf("") }
+    var tafsirOpen by remember { mutableStateOf(openTafsirOnStart) }
+    var edition by remember { mutableStateOf(kv.get("rafeeq_tafsir_ed") ?: WorshipData.TAFSIR_EDITIONS.first().id) }
+    val tafsirItems = remember(page, edition, tafsirOpen) { if (tafsirOpen) tafsir.items(page, edition) else emptyList() }
 
     // One ayah at a time; when it ends the next one starts, and the last one on the page stops (the
     // page does not turn itself, which is what legacy's autoAdvance does and is a separate switch).
@@ -203,6 +221,16 @@ fun MushafReaderScreen(
                     maxLines = 1,
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
                 )
+                Text(
+                    "التفسير",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF0E7C66),
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, if (mode == ReaderMode.NIGHT) Color(0x4D9BE8C9) else Color(0x4D0E7C66), RoundedCornerShape(8.dp))
+                        .clickable { tafsirOpen = true }.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+                Spacer(Modifier.width(6.dp))
                 if (pageText != null && image != null) {
                     Text(
                         if (textMode) "صورة المصحف" else "آيات الصفحة",
@@ -289,6 +317,109 @@ fun MushafReaderScreen(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
+                    )
+                }
+            }
+        }
+
+        // The tafsir sheet (Worship.jsx:833-885): edition chips, then each ayah with its verse and its
+        // commentary, then the source. Legacy opens it from the reader's top bar.
+        if (tafsirOpen) {
+            Box(
+                Modifier.fillMaxSize().background(Color(0x8C000000)).clickable { tafsirOpen = false },
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().fillMaxHeight(0.8f)
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        .background(if (mode == ReaderMode.NIGHT) Color(0xFF0F292D) else Color.White)
+                        .clickable(enabled = false) {}
+                        .padding(14.dp)
+                ) {
+                    Text(
+                        "تفسير آيات صفحة ${ltr("$page")} ($surahName)",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF123F46)
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        "اضغط على أي آية للاستماع لتلاوتها مباشرة بصوت القارئ المختار",
+                        fontSize = 11.sp,
+                        color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        WorshipData.TAFSIR_EDITIONS.forEach { ed ->
+                            Text(
+                                ed.name,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (edition == ed.id) Color.White else pal.ink,
+                                modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                                    .background(if (edition == ed.id) Color(0xFF0E7C66) else Color.Transparent)
+                                    .border(1.dp, pal.frame, RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        edition = ed.id
+                                        kv.set("rafeeq_tafsir_ed", ed.id)
+                                    }.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    if (tafsirItems.isEmpty()) {
+                        Text(
+                            "تعذر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً.",
+                            fontSize = 11.sp,
+                            color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
+                        )
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                            items(tafsirItems) { item ->
+                                Column(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                        .background(if (mode == ReaderMode.NIGHT) Color(0xFF132226) else Color(0xFFF4F7F6))
+                                        .padding(10.dp)
+                                ) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(
+                                            "${item.surahName} · آية ${ltr("${item.n}")}",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
+                                        )
+                                        Text(
+                                            "استمع للآية",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E7C66))
+                                                .clickable {
+                                                    val idx = queue.indexOfFirst { it.n == item.n && it.surah == item.sura }
+                                                    if (idx >= 0) playAt(idx)
+                                                }.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                    if (item.uthmani.isNotEmpty()) {
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(item.uthmani, fontSize = 15.sp, lineHeight = 30.sp, color = pal.ink)
+                                    }
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        item.tafsir,
+                                        fontSize = 12.sp,
+                                        lineHeight = 22.sp,
+                                        color = if (mode == ReaderMode.NIGHT) Color(0xFFCBD5E1) else Color(0xFF334155)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "المصدر: مجمع الملك فهد لطباعة المصحف الشريف عبر AlQuran Cloud API",
+                        fontSize = 10.sp,
+                        color = if (mode == ReaderMode.NIGHT) Color(0x80FFFFFF) else Color(0xFF94A3B8)
                     )
                 }
             }
