@@ -33,6 +33,14 @@ class HomeReviewShotTest {
         paparazzi.snapshot(name) { RafeeqTheme { Surface(Modifier.fillMaxSize()) { c() } } }
     }
 
+    @Test fun bellWithUnread() = shot("home_bell_unread") {
+        HomeScreen(cards(), prayer = null, prayerPlace = null, now = now, unreadInbox = 3)
+    }
+
+    @Test fun bellWithoutUnread() = shot("home_bell_clear") {
+        HomeScreen(cards(), prayer = null, prayerPlace = null, now = now, unreadInbox = 0)
+    }
+
     @Test fun homeWithoutTimes() = shot("home_no_times") {
         HomeScreen(cards(), prayer = null, prayerPlace = null, now = now)
     }
