@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import eg.rafeeq.app.R
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -671,6 +672,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
             // Worship.jsx:1397 - the counter on one side and the reset at the far end, nothing between them:
             // a second counter next to the first read as a score that never moves.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfButton(
                     if (remaining == 0) "تم" else "متبقي $remaining",
                     enabled = remaining > 0,
@@ -679,6 +681,25 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                         WorshipCache.saveDhikrCounts(store, todayKey, counts)
                     }
                 )
+                // Worship.jsx:1398-1410 - «بطاقة الذكر (صورة)»: a PNG of this dhikr handed to the share sheet.
+                // Shown only when the export seam can actually share, so the control never appears and does
+                // nothing; the label is legacy's, unchanged.
+                if (services.exportIo.available()) {
+                    val scope = rememberCoroutineScope()
+                    val cardDark = LocalIsDark.current
+                    TextButton(onClick = {
+                        scope.launch {
+                            val bytes = DhikrCardImage.render(
+                                DhikrCardImage.Spec(d.cat, d.text, d.ref, d.count),
+                                dark = cardDark
+                            )
+                            services.exportIo.share(DhikrCardImage.fileName(d.id), "image/png", bytes)
+                        }
+                    }) {
+                        Text("بطاقة الذكر (صورة)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+                    }
+                }
+                }
                 // A mis-tap on a religious counter has to be correctable, so the reset is always there and
                 // does its work without a confirmation dialog.
                 Icon(
@@ -699,7 +720,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
 // ---------------------------------------------------------------- 5. المسبحة
 
 @Composable
-fun TasbihScreen(services: AppServices, initialTargetOpen: Boolean = false) {
+fun TasbihScreen(services: AppServices) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     val p = LocalRafeeq.current
@@ -710,21 +731,11 @@ fun TasbihScreen(services: AppServices, initialTargetOpen: Boolean = false) {
     RfCard {
         // Worship.jsx:1419 - the label, the target and the reset all live in the card's header row; the big
         // control below is a circle, not a full-width pill, so it reads as something you press repeatedly.
-        // Same reason as the adhkar categories: the picker opens on a tap, so a render needs a seam.
-        var targetOpen by remember { mutableStateOf(initialTargetOpen) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("المسبحة الإلكترونية", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk().copy(alpha = 0.6f))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Legacy's control is a <select> (Worship.jsx:1421); three chips did not fit the header at
                 // 320dp and pushed the reset off the card.
-                Row(
-                    Modifier.clip(RoundedCornerShape(10.dp)).background(if (LocalIsDark.current) p.night else p.paper)
-                        .clickable { targetOpen = !targetOpen }.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text("هدف $target", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
-                    Icon(painterResource(R.drawable.lucide_arrow_down), null, Modifier.size(12.dp), tint = onInk())
-                }
                 Icon(
                     painterResource(R.drawable.lucide_rotate_ccw), contentDescription = "تصفير",
                     modifier = Modifier.size(18.dp).clickable {
@@ -735,19 +746,17 @@ fun TasbihScreen(services: AppServices, initialTargetOpen: Boolean = false) {
                 )
             }
         }
-        // The targets sit inside the card rather than in a floating menu: a popup cannot be photographed by the
-        // render harness, so a state that only exists in a popup can never be reviewed and closed. Legacy's
-        // <select> is not a reason to keep a dropdown on a phone.
-        if (targetOpen) {
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (t in listOf(33, 100, 1000)) {
-                    RfChip("هدف $t", selected = target == t, onClick = {
-                        target = t
-                        kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
-                        targetOpen = false
-                    })
-                }
+        // The targets live in the card, always visible, and the target appears exactly once on the screen: in the
+        // chip that is the control. A floating menu could not be photographed by the render harness, so a state
+        // that only existed in a popup could never be reviewed; a header that also printed the number said the
+        // same thing twice.
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (t in listOf(33, 100, 1000)) {
+                RfChip("هدف $t", selected = target == t, onClick = {
+                    target = t
+                    kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
+                })
             }
         }
         Spacer(Modifier.height(20.dp))

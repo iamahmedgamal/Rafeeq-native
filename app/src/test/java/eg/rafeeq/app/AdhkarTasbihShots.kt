@@ -53,7 +53,7 @@ class AdhkarTasbihShots {
     @Test fun tasbihTargetPickerLight() = shot("tasbih_target_picker_light", dark = false) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                TasbihScreen(AppServices(store = MemoryStore()), initialTargetOpen = true)
+                TasbihScreen(AppServices(store = MemoryStore()))
             }
         }
     }
@@ -61,7 +61,7 @@ class AdhkarTasbihShots {
     @Test fun tasbihTargetPickerDark() = shot("tasbih_target_picker_dark", dark = true) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                TasbihScreen(AppServices(store = MemoryStore()), initialTargetOpen = true)
+                TasbihScreen(AppServices(store = MemoryStore()))
             }
         }
     }
