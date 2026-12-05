@@ -42,6 +42,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.Alexandria
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.worship.*
@@ -775,7 +776,17 @@ fun TasbihScreen(services: AppServices) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     // Bold, not ExtraBold: the app ships 400/500/600/700 only, so 800 was synthesised and the Arabic-Indic
                     // zero came out as a box in the render. 700 is a real face and has the glyph.
-                    Text(ArabicNumerals.of(count), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    // A bare Arabic-Indic digit is a neutral run, so a shaper can resolve it to the Latin face and
+                    // draw a notdef box. Naming the Arabic family and the Arabic locale keeps the run on the face
+                    // that actually carries U+0660.
+                    Text(
+                        ArabicNumerals.of(count),
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        fontFamily = Alexandria,
+                        style = androidx.compose.ui.text.TextStyle(localeList = androidx.compose.ui.text.intl.LocaleList("ar"))
+                    )
                     Text("اضغط للتسبيح", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
                 }
             }
