@@ -519,8 +519,9 @@ private fun AdhkarBody(services: AppServices) {
             Spacer(Modifier.height(6.dp))
             Text(d.text, fontSize = 15.sp, color = onInk())
             Spacer(Modifier.height(10.dp))
+            // Worship.jsx:1397 - the counter on one side and the reset at the far end, nothing between them:
+            // a second counter next to the first read as a score that never moves.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                MutedText("$done من ${d.count}")
                 RfButton(
                     if (remaining == 0) "تم" else "متبقي $remaining",
                     enabled = remaining > 0,
@@ -529,13 +530,16 @@ private fun AdhkarBody(services: AppServices) {
                         WorshipCache.saveDhikrCounts(store, todayKey, counts)
                     }
                 )
-            }
-            if (done > 0) {
-                Spacer(Modifier.height(4.dp))
-                MutedText("إعادة", Modifier.clickable {
-                    counts = counts + (d.id to 0)
-                    WorshipCache.saveDhikrCounts(store, todayKey, counts)
-                })
+                // A mis-tap on a religious counter has to be correctable, so the reset is always there and
+                // does its work without a confirmation dialog.
+                Icon(
+                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = "إعادة",
+                    modifier = Modifier.size(18.dp).clickable {
+                        counts = counts + (d.id to 0)
+                        WorshipCache.saveDhikrCounts(store, todayKey, counts)
+                    },
+                    tint = if (done > 0) onInk() else p.line
+                )
             }
         }
         Spacer(Modifier.height(8.dp))
