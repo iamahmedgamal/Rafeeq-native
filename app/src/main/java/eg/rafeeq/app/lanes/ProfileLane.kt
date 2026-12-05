@@ -47,7 +47,14 @@ object ProfileLane : LaneEntry {
         var editBusy by remember { mutableStateOf(false) }
         var editMsg by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
+        val urlOpener = eg.rafeeq.app.core.rememberUrlOpener()
+        val profileActions = remember(urlOpener) {
+            object : ProfileActions {
+                override fun openUrl(url: String) { urlOpener.open(url) }
+            }
+        }
         ProfileHost(
+            actions = profileActions,
             user = user, themeMode = s.mode, onThemeMode = s::chooseMode, hapticLevel = s.haptic, onHaptic = s::chooseHaptic,
             appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = services.flags.pro,
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
