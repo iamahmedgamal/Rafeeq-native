@@ -44,6 +44,9 @@ object ProfileLane : LaneEntry {
             }
         }
         var proOpen by remember { mutableStateOf(false) }
+        // 1.7 support portal. ProfileScreen's «تواصل معانا» row only appears when a handler is passed, and until
+        // now none was: the row was invisible rather than broken.
+        var supportOpen by remember { mutableStateOf(false) }
         var editBusy by remember { mutableStateOf(false) }
         var editMsg by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
@@ -52,6 +55,10 @@ object ProfileLane : LaneEntry {
             object : ProfileActions {
                 override fun openUrl(url: String) { urlOpener.open(url) }
             }
+        }
+        if (supportOpen) {
+            eg.rafeeq.app.support.SupportScreen(services, onBack = { supportOpen = false })
+            return
         }
         ProfileHost(
             actions = profileActions,
@@ -76,6 +83,8 @@ object ProfileLane : LaneEntry {
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
+            unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
+            onOpenSupport = { supportOpen = true },
             onSubscribe = { proOpen = true },
             accountTools = {
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = services.flags.pro, loading = false, upsellEnabled = true, onClick = { proOpen = true })
