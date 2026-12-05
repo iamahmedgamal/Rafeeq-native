@@ -710,7 +710,7 @@ private fun FeverTab(
                 Text("الخط الزمني الموحد للحرارة والجرعات (${timeline.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                 if (ui.memberFevers.isNotEmpty() && ui.editable) {
                     Text(
-                        "مسح قراءات الحرارة", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE11D48),
+                        "مسح قراءات الحرارة", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onClear() }.padding(horizontal = 6.dp, vertical = 4.dp)
                     )
                 }
@@ -745,7 +745,7 @@ private fun FeverTab(
                         // Family.jsx:606: only a fever reading can be deleted here, a dose cannot.
                         if (fever && ui.editable) {
                             Text(
-                                "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8),
+                                "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(event.id) }.padding(horizontal = 6.dp, vertical = 4.dp)
                             )
                         }
@@ -978,7 +978,7 @@ private fun MedsTab(
                     // the word stands in, at the icon's weight rather than as a filled button.
                     if (ui.editable) {
                         Text(
-                            "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8),
+                            "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(med.id) }.padding(horizontal = 8.dp, vertical = 6.dp)
                         )
                     }
