@@ -44,6 +44,23 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = Color.White)) { Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
 }
+/**
+ * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
+ * controls beside a primary one (السابقة and التالية beside تشغيل), so the primary reads as the one to press.
+ */
+@Composable fun RfButtonSecondary(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val p = LocalRafeeq.current
+    val ink = if (LocalIsDark.current) p.paper else p.ink
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 44.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, p.line),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
+    ) { Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+}
+
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (if (dark) p.night2 else Color.White), border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {

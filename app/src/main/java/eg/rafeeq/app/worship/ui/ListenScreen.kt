@@ -133,11 +133,11 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer) {
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            RfButton("السابقة", onClick = { playSurah(stepSurah(surah, -1)) })
+            RfButtonSecondary("السابقة", onClick = { playSurah(stepSurah(surah, -1)) })
             RfButton(if (playing) "إيقاف" else "تشغيل", onClick = {
                 if (playing) { playing = false; player.stop() } else playSurah(surah)
             })
-            RfButton("التالية", onClick = { playSurah(stepSurah(surah, 1)) })
+            RfButtonSecondary("التالية", onClick = { playSurah(stepSurah(surah, 1)) })
         }
         if (error.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))

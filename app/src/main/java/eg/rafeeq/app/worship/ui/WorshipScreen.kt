@@ -202,9 +202,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     Spacer(Modifier.height(10.dp))
 
     // 1.9 / 1.10 refresh line
-    if (refreshing) {
+    // One sentence per state, never both: with nothing on screen the card's own line is the whole message;
+    // a failed refresh only gets the compact row when there are times already showing that it failed to replace.
+    val hasTimes = !state.today?.timings.isNullOrEmpty()
+    if (refreshing && hasTimes) {
         LoadingState("جاري تحديث المواقيت...")
-    } else if (failed) {
+    } else if (failed && hasTimes) {
         ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = { refreshing = false; failed = false }, retryLabel = "جرّب تاني")
     }
 
