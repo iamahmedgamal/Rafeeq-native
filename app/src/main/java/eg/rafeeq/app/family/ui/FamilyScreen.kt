@@ -268,7 +268,12 @@ fun FamilyScreen(
             }, { id -> commit(ui.removeVital(id)) })
             FamilyTab.QA -> QaTab(ink)
             FamilyTab.FIRSTAID -> FirstAidTab(ink, dialer)
-            FamilyTab.EMERGENCY -> EmergencyTab(ui, ink, onSave = { card -> commit(ui.setMedicalCard(card)) })
+            FamilyTab.EMERGENCY -> EmergencyTab(
+                ui, ink,
+                onSave = { card -> commit(ui.setMedicalCard(card)) },
+                // The real renderer: the card's payload is encoded and drawn by the native encoder.
+                qr = { text -> eg.rafeeq.app.qr.QrCode(text) }
+            )
         }
 
         // InfantTracker.jsx:356: the quick log is for a child who can be edited.

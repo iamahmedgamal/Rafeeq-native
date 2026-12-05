@@ -1,10 +1,12 @@
 package eg.rafeeq.app.qr
 
+import eg.rafeeq.app.family.MedicalCard
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.ZoneId
 
 /**
  * Proof for the encoder, in two parts.
@@ -76,6 +78,28 @@ class QrEncoderTest {
     }
 
     /**
+     * Every field filled to its limit: the largest payload the card can build, in Arabic. This is the case that
+     * the encoder could not draw when it stopped at version 12, and it is the one a real filled card produces,
+     * so it must encode and read back exactly.
+     */
+    @Test
+    fun aFullyFilledArabicCardEncodesAndRoundTrips() {
+        val card = mapOf(
+            "bloodType" to "AB+",
+            "allergies" to "بنسلين، فول سوداني، أسبرين، مكسرات، أجبان".repeat(8).take(200),
+            "conditions" to "ربو، سكري، ضغط، حساسية صدر".repeat(10).take(200),
+            "medicines" to "فنتولين، ميتفورمين 500 مجم، إنسولين".repeat(10).take(200),
+            "contactName" to "منى عبد الرحمن محمد السيد",
+            "contactPhone" to "01000000000"
+        )
+        val payload = MedicalCard.buildQr("أحمد جمال", card, 168, 1_796_000_000_000L, ZoneId.of("Africa/Cairo"))!!
+        val matrix = QrEncoder.encode(payload.text)
+        assertNotNull("a full card must encode", matrix)
+        assertEquals("a full card round trip", payload.text, readByteMode(matrix!!))
+        assertTrue("a full Arabic card needs a large version, got ${matrix.size}", matrix.size >= 97)
+    }
+
+    /**
      * Reads a byte-mode symbol back out: undo the mask, walk the same zig-zag, de-interleave the blocks, then
      * parse the mode, the count and the bytes. Written from the reader's side rather than by calling the writer's
      * helpers, so a mistake in the writer's data path shows up here.
@@ -139,6 +163,54 @@ class QrEncoderTest {
         else -> ((row + col) % 2 + (row * col) % 3) % 2 == 0
     }
 
+    /**
+     * Alignment centres per version. Data, not logic: copied from the reference library's own table, the same
+     * source the encoder's table came from, because the reader has to skip exactly the modules the standard
+     * reserves. If it skipped a different set, the read would fail and the round-trip test would say so.
+     */
+    private val ALIGN = listOf(
+        emptyList(),
+        listOf(6, 18),
+        listOf(6, 22),
+        listOf(6, 26),
+        listOf(6, 30),
+        listOf(6, 34),
+        listOf(6, 22, 38),
+        listOf(6, 24, 42),
+        listOf(6, 26, 46),
+        listOf(6, 28, 50),
+        listOf(6, 30, 54),
+        listOf(6, 32, 58),
+        listOf(6, 34, 62),
+        listOf(6, 26, 46, 66),
+        listOf(6, 26, 48, 70),
+        listOf(6, 26, 50, 74),
+        listOf(6, 30, 54, 78),
+        listOf(6, 30, 56, 82),
+        listOf(6, 30, 58, 86),
+        listOf(6, 34, 62, 90),
+        listOf(6, 28, 50, 72, 94),
+        listOf(6, 26, 50, 74, 98),
+        listOf(6, 30, 54, 78, 102),
+        listOf(6, 28, 54, 80, 106),
+        listOf(6, 32, 58, 84, 110),
+        listOf(6, 30, 58, 86, 114),
+        listOf(6, 34, 62, 90, 118),
+        listOf(6, 26, 50, 74, 98, 122),
+        listOf(6, 30, 54, 78, 102, 126),
+        listOf(6, 26, 52, 78, 104, 130),
+        listOf(6, 30, 56, 82, 108, 134),
+        listOf(6, 34, 60, 86, 112, 138),
+        listOf(6, 30, 58, 86, 114, 142),
+        listOf(6, 34, 62, 90, 118, 146),
+        listOf(6, 30, 54, 78, 102, 126, 150),
+        listOf(6, 24, 50, 76, 102, 128, 154),
+        listOf(6, 28, 54, 80, 106, 132, 158),
+        listOf(6, 32, 58, 84, 110, 136, 162),
+        listOf(6, 26, 54, 82, 110, 138, 166),
+        listOf(6, 30, 58, 86, 114, 142, 170)
+    )
+
     /** Every module that is not data: finders and separators, timing, alignment, format, version, dark module. */
     private fun reservedMap(n: Int): Array<BooleanArray> {
         val r = Array(n) { BooleanArray(n) }
@@ -152,12 +224,7 @@ class QrEncoderTest {
         finder(0, 0); finder(n - 7, 0); finder(0, n - 7)
         for (i in 0 until n) { r[6][i] = true; r[i][6] = true }
         val version = (n - 17) / 4
-        val centres = when (version) {
-            1 -> emptyList()
-            2 -> listOf(6, 18); 3 -> listOf(6, 22); 4 -> listOf(6, 26); 5 -> listOf(6, 30); 6 -> listOf(6, 34)
-            7 -> listOf(6, 22, 38); 8 -> listOf(6, 24, 42); 9 -> listOf(6, 26, 46); 10 -> listOf(6, 28, 50)
-            11 -> listOf(6, 30, 54); else -> listOf(6, 32, 58)
-        }
+        val centres = ALIGN[version - 1]
         for (row in centres) for (col in centres) {
             val nearFinder = (row == 6 && col == 6) || (row == 6 && col == n - 7) || (row == n - 7 && col == 6)
             if (nearFinder) continue

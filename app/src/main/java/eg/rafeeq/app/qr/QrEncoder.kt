@@ -1,7 +1,7 @@
 package eg.rafeeq.app.qr
 
 /**
- * A QR encoder in Kotlin, byte mode, error correction level M, versions 1 to 12.
+ * A QR encoder in Kotlin, byte mode, error correction level M, versions 1 to 40.
  *
  * Why it exists: the emergency card draws a QR (legacy builds it with @zxing/browser at level M), and this
  * project has no zxing dependency and no network to add one. Everything here is behind [QrEncoder.encode], so a
@@ -23,26 +23,96 @@ object QrEncoder {
         val totalCodewords: Int get() = groups.sumOf { it.first * it.second }
     }
 
+    /**
+     * One version's block structure at level M: groups of (block count, total codewords, data codewords).
+     * Data, not logic: versions 1 to 40 as published in the standard, the same numbers the reference library
+     * carries. The module-for-module test is what proves they agree.
+     */
     private val BLOCKS_M = listOf(
-        BlockSpec(listOf(Triple(1, 26, 16))),        // 1
-        BlockSpec(listOf(Triple(1, 44, 28))),        // 2
-        BlockSpec(listOf(Triple(1, 70, 44))),        // 3
-        BlockSpec(listOf(Triple(2, 50, 32))),        // 4
-        BlockSpec(listOf(Triple(2, 67, 43))),        // 5
-        BlockSpec(listOf(Triple(4, 43, 27))),        // 6
-        BlockSpec(listOf(Triple(4, 49, 31))),        // 7
-        BlockSpec(listOf(Triple(2, 60, 38), Triple(2, 61, 39))),   // 8
-        BlockSpec(listOf(Triple(3, 58, 36), Triple(2, 59, 37))),   // 9
-        BlockSpec(listOf(Triple(4, 69, 43), Triple(1, 70, 44))),   // 10
-        BlockSpec(listOf(Triple(1, 80, 50), Triple(4, 81, 51))),   // 11
-        BlockSpec(listOf(Triple(6, 58, 36), Triple(2, 59, 37)))    // 12
+        BlockSpec(listOf(Triple(1, 26, 16))),  // 1
+        BlockSpec(listOf(Triple(1, 44, 28))),  // 2
+        BlockSpec(listOf(Triple(1, 70, 44))),  // 3
+        BlockSpec(listOf(Triple(2, 50, 32))),  // 4
+        BlockSpec(listOf(Triple(2, 67, 43))),  // 5
+        BlockSpec(listOf(Triple(4, 43, 27))),  // 6
+        BlockSpec(listOf(Triple(4, 49, 31))),  // 7
+        BlockSpec(listOf(Triple(2, 60, 38), Triple(2, 61, 39))),  // 8
+        BlockSpec(listOf(Triple(3, 58, 36), Triple(2, 59, 37))),  // 9
+        BlockSpec(listOf(Triple(4, 69, 43), Triple(1, 70, 44))),  // 10
+        BlockSpec(listOf(Triple(1, 80, 50), Triple(4, 81, 51))),  // 11
+        BlockSpec(listOf(Triple(6, 58, 36), Triple(2, 59, 37))),  // 12
+        BlockSpec(listOf(Triple(8, 59, 37), Triple(1, 60, 38))),  // 13
+        BlockSpec(listOf(Triple(4, 64, 40), Triple(5, 65, 41))),  // 14
+        BlockSpec(listOf(Triple(5, 65, 41), Triple(5, 66, 42))),  // 15
+        BlockSpec(listOf(Triple(7, 73, 45), Triple(3, 74, 46))),  // 16
+        BlockSpec(listOf(Triple(10, 74, 46), Triple(1, 75, 47))),  // 17
+        BlockSpec(listOf(Triple(9, 69, 43), Triple(4, 70, 44))),  // 18
+        BlockSpec(listOf(Triple(3, 70, 44), Triple(11, 71, 45))),  // 19
+        BlockSpec(listOf(Triple(3, 67, 41), Triple(13, 68, 42))),  // 20
+        BlockSpec(listOf(Triple(17, 68, 42))),  // 21
+        BlockSpec(listOf(Triple(17, 74, 46))),  // 22
+        BlockSpec(listOf(Triple(4, 75, 47), Triple(14, 76, 48))),  // 23
+        BlockSpec(listOf(Triple(6, 73, 45), Triple(14, 74, 46))),  // 24
+        BlockSpec(listOf(Triple(8, 75, 47), Triple(13, 76, 48))),  // 25
+        BlockSpec(listOf(Triple(19, 74, 46), Triple(4, 75, 47))),  // 26
+        BlockSpec(listOf(Triple(22, 73, 45), Triple(3, 74, 46))),  // 27
+        BlockSpec(listOf(Triple(3, 73, 45), Triple(23, 74, 46))),  // 28
+        BlockSpec(listOf(Triple(21, 73, 45), Triple(7, 74, 46))),  // 29
+        BlockSpec(listOf(Triple(19, 75, 47), Triple(10, 76, 48))),  // 30
+        BlockSpec(listOf(Triple(2, 74, 46), Triple(29, 75, 47))),  // 31
+        BlockSpec(listOf(Triple(10, 74, 46), Triple(23, 75, 47))),  // 32
+        BlockSpec(listOf(Triple(14, 74, 46), Triple(21, 75, 47))),  // 33
+        BlockSpec(listOf(Triple(14, 74, 46), Triple(23, 75, 47))),  // 34
+        BlockSpec(listOf(Triple(12, 75, 47), Triple(26, 76, 48))),  // 35
+        BlockSpec(listOf(Triple(6, 75, 47), Triple(34, 76, 48))),  // 36
+        BlockSpec(listOf(Triple(29, 74, 46), Triple(14, 75, 47))),  // 37
+        BlockSpec(listOf(Triple(13, 74, 46), Triple(32, 75, 47))),  // 38
+        BlockSpec(listOf(Triple(40, 75, 47), Triple(7, 76, 48))),  // 39
+        BlockSpec(listOf(Triple(18, 75, 47), Triple(31, 76, 48)))  // 40
     )
 
     /** Alignment pattern centres per version, from the standard's table. */
     private val ALIGN = listOf(
-        emptyList(), listOf(6, 18), listOf(6, 22), listOf(6, 26), listOf(6, 30), listOf(6, 34),
-        listOf(6, 22, 38), listOf(6, 24, 42), listOf(6, 26, 46), listOf(6, 28, 50), listOf(6, 30, 54),
-        listOf(6, 32, 58)
+        emptyList(),  // 1
+        listOf(6, 18),  // 2
+        listOf(6, 22),  // 3
+        listOf(6, 26),  // 4
+        listOf(6, 30),  // 5
+        listOf(6, 34),  // 6
+        listOf(6, 22, 38),  // 7
+        listOf(6, 24, 42),  // 8
+        listOf(6, 26, 46),  // 9
+        listOf(6, 28, 50),  // 10
+        listOf(6, 30, 54),  // 11
+        listOf(6, 32, 58),  // 12
+        listOf(6, 34, 62),  // 13
+        listOf(6, 26, 46, 66),  // 14
+        listOf(6, 26, 48, 70),  // 15
+        listOf(6, 26, 50, 74),  // 16
+        listOf(6, 30, 54, 78),  // 17
+        listOf(6, 30, 56, 82),  // 18
+        listOf(6, 30, 58, 86),  // 19
+        listOf(6, 34, 62, 90),  // 20
+        listOf(6, 28, 50, 72, 94),  // 21
+        listOf(6, 26, 50, 74, 98),  // 22
+        listOf(6, 30, 54, 78, 102),  // 23
+        listOf(6, 28, 54, 80, 106),  // 24
+        listOf(6, 32, 58, 84, 110),  // 25
+        listOf(6, 30, 58, 86, 114),  // 26
+        listOf(6, 34, 62, 90, 118),  // 27
+        listOf(6, 26, 50, 74, 98, 122),  // 28
+        listOf(6, 30, 54, 78, 102, 126),  // 29
+        listOf(6, 26, 52, 78, 104, 130),  // 30
+        listOf(6, 30, 56, 82, 108, 134),  // 31
+        listOf(6, 34, 60, 86, 112, 138),  // 32
+        listOf(6, 30, 58, 86, 114, 142),  // 33
+        listOf(6, 34, 62, 90, 118, 146),  // 34
+        listOf(6, 30, 54, 78, 102, 126, 150),  // 35
+        listOf(6, 24, 50, 76, 102, 128, 154),  // 36
+        listOf(6, 28, 54, 80, 106, 132, 158),  // 37
+        listOf(6, 32, 58, 84, 110, 136, 162),  // 38
+        listOf(6, 26, 54, 82, 110, 138, 166),  // 39
+        listOf(6, 30, 58, 86, 114, 142, 170)  // 40
     )
 
     /** The encoded symbol: [size] modules square, [modules] true where the module is dark. */
@@ -266,9 +336,15 @@ object QrEncoder {
         }
     }
 
+    /**
+     * The 18-bit version information: the 6-bit version, then 12 bits of BCH(18, 6) remainder with the 0x1F25
+     * polynomial. The remainder is computed by clearing the top bits from bit 17 down, which is the only order
+     * that reduces correctly; checking the bits below the version instead leaves the high bits in place and
+     * yields a wrong block (version 14 came out 0xE000 instead of 0xE60D).
+     */
     private fun versionBits(version: Int): Int {
         var d = version shl 12
-        for (i in 0 until 6) if ((d shr (12 - i)) and 1 == 1) d = d xor (0x1F25 shl (5 - i))
+        for (i in 0 until 6) if ((d shr (17 - i)) and 1 == 1) d = d xor (0x1F25 shl (5 - i))
         return (version shl 12) or d
     }
 
