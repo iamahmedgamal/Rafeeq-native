@@ -161,7 +161,9 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
         Text(message, fontSize = 12.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFCD34D) else Color(0xFFB45309))
         Text(
             actionLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-            color = LocalRafeeq.current.brand, modifier = Modifier.clickable { onAction() }
+            color = LocalRafeeq.current.brand,
+            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+            modifier = Modifier.clickable { onAction() }
         )
     }
 }
