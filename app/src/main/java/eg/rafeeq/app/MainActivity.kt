@@ -24,8 +24,18 @@ class MainActivity : ComponentActivity() {
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
       appSettings = eg.rafeeq.app.core.AndroidAppSettings(applicationContext),
       notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext),
-      audio = eg.rafeeq.app.core.AndroidAudioEngine(applicationContext)
-    ) // OfflineHttp and SignedOut until live wiring is added
+      audio = eg.rafeeq.app.core.AndroidAudioEngine(applicationContext),
+      // Firebase auth when the app has a config (google-services.json is gitignored, so a machine without it builds
+      // with SignedOut instead of crashing). The account picker that produces the ID token is not wired yet.
+      auth = run {
+        try {
+          if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) {
+            val fb = com.google.firebase.auth.FirebaseAuth.getInstance()
+            eg.rafeeq.app.core.FirebaseAuthState(fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), getString(R.string.default_web_client_id))
+          } else eg.rafeeq.app.core.SignedOut
+        } catch (e: Exception) { eg.rafeeq.app.core.SignedOut }
+      }
+    ) // OfflineHttp until live wiring is added
     setContent {
       val st = services.settings
       val unlocked = { _: String -> services.flags.pro } // Pro/reward grants are not wired yet: locked colour themes fall back to classic

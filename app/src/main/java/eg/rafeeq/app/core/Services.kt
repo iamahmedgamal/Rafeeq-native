@@ -20,9 +20,23 @@ object OfflineHttp : Http {
 }
 
 data class AuthUser(val uid: String, val name: String?, val email: String?, val photoUrl: String?)
-/** Signed out by default. The Firebase-backed implementation needs google-services.json and is not built. */
-interface AuthState { val user: AuthUser?; suspend fun idToken(): String? }
-object SignedOut : AuthState { override val user: AuthUser? = null; override suspend fun idToken(): String? = null }
+/**
+ * Signed in or not. The Firebase implementation is [FirebaseAuthState]; [SignedOut] stays the default so a build
+ * without a Firebase config still runs, and it refuses a sign-in rather than pretending one happened.
+ */
+interface AuthState {
+    val user: AuthUser?
+    suspend fun idToken(): String?
+    /** Takes the Google ID token from the account picker; true when a session resulted. */
+    suspend fun signInWithGoogle(idToken: String): Boolean
+    suspend fun signOut()
+}
+object SignedOut : AuthState {
+    override val user: AuthUser? = null
+    override suspend fun idToken(): String? = null
+    override suspend fun signInWithGoogle(idToken: String): Boolean = false
+    override suspend fun signOut() {}
+}
 
 /** Plan flags read by gates (Pro, play build). Billing is behind this; default is free. */
 data class Flags(val playBuild: Boolean = false, val pro: Boolean = false, val proNaming: Boolean = false) { val healthFeatures get() = !playBuild }
