@@ -141,7 +141,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
                     Text(if (busy) "جاري الدخول..." else "المتابعة بجوجل", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = pfInk())
                 }
             }
-            if (error.isNotEmpty()) Text(error, Modifier.padding(top = 8.dp), fontSize = 12.sp, color = Color(0xFFDC2626))
+            if (error.isNotEmpty()) Text(error, Modifier.padding(top = 8.dp), fontSize = 12.sp, color = p.danger)
             if (message.isNotEmpty()) Text(message, Modifier.padding(top = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
         }
     }

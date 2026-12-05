@@ -120,8 +120,8 @@ fun AskRafeeqSheet(
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("محادثاتك", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
                         if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true }, Modifier.heightIn(min = 44.dp)) {
-                            Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = Color(0xFFE11D48)); Spacer(Modifier.width(4.dp))
-                            Text("مسح الكل", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFE11D48))
+                            Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = p.danger); Spacer(Modifier.width(4.dp))
+                            Text("مسح الكل", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger)
                         }
                     }
                     if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {

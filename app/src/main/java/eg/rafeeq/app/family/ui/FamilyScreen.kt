@@ -719,7 +719,9 @@ private fun FeverTab(
                     )
                 }
             }
-            if (timeline.isEmpty()) MutedText(FamilyText.FEVER_EMPTY)
+            // The empty line is body text on the screen surface, where the muted slate measures 4.41 in light;
+            // it uses the same darker meta tone as the row lines (7.0 light, 6.8 dark).
+            if (timeline.isEmpty()) Text(FamilyText.FEVER_EMPTY, fontSize = 12.sp, color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569))
             timeline.forEach { event ->
                 // The row tint follows the theme. Legacy's mint wash is a light surface, and in dark mode it
                 // stayed light under white text: white on #E4F2EE is about 1.2 to 1, which is what made the
@@ -974,7 +976,7 @@ private fun LabsTab(
                 name = ""; value = ""; min = ""; max = ""; center = ""; note = ""; photo = ""
             }, enabled = ui.editable && name.isNotBlank() && value.isNotBlank())
         }
-        if (ui.memberLabs.isEmpty()) MutedText(FamilyText.LABS_EMPTY)
+        if (ui.memberLabs.isEmpty()) Text(FamilyText.LABS_EMPTY, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
         ui.memberLabs.forEach { lab ->
             val flag = FamilyRecords.labFlag(lab)
             RfCard(Modifier.fillMaxWidth()) {

@@ -42,7 +42,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     Column {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else Color(0xFFFFF1F2)) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFE11D48)) else if (dark) p.brandLight else p.brand)
+                Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFB91C1C)) else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C)) else pfInk())

@@ -31,7 +31,7 @@ object FamilyText {
     /** Not in legacy, which renders nothing at all: an empty list that says nothing reads as a list that failed. */
     const val LABS_EMPTY = "لا توجد تحاليل مسجلة بعد لهذا الفرد"
     /** Shown when a report photo would push the stored labs document past its budget. */
-    const val LABS_PHOTO_FULL = "مساحة صور التحاليل قربت تخلص — احذف صورة من تحليل قديم الأول"
+    const val LABS_PHOTO_FULL = "مساحة صور التحاليل في الجهاز قربت تخلص — احذف صورة من تحليل قديم الأول"
 
     /** Family.jsx:341: the free-children chooser's one sentence. */
     fun freeChildPrompt(limit: Int): String =
