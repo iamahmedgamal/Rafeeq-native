@@ -71,7 +71,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
         RfCard {
             Bold("حاسبة رحلات قطار العاصمة (LRT) والمونوريل", 12)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(nets) { n -> val id = n.s("id")
-                RfChip(when (id) { "lrt" -> "قطار العاصمة LRT"; "monorail_east" -> "مونوريل شرق النيل"; else -> "مونوريل غرب النيل" }, net == id) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l[minOf(5, l.size - 1)] } } }
+                TChip(when (id) { "lrt" -> "قطار العاصمة LRT"; "monorail_east" -> "مونوريل شرق النيل"; else -> "مونوريل غرب النيل" }, net == id) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l[minOf(5, l.size - 1)] } } }
             SelectField(names(net), from, { from = it }, { "من: $it" })
             SelectField(names(net), to, { to = it }, { "إلى: $it" })
             if (solved != null) Inner {

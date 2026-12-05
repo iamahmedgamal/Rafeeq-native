@@ -13,7 +13,7 @@ import eg.rafeeq.app.ui.kit.RfChip
 
 private fun JMap.s(k: String) = T.strOr(this[k])
 
-/** Legacy sub='trains' (EnrDatedSamples, TransportPrices, share card, remote train notes, nearest NOT ported yet). */
+/** Legacy sub='trains': EnrDatedSamples, the dated price panel, the source disclosure. Share card, remote train notes and nearest are NOT ported. */
 @Composable fun TrainsTab(repo: TransitRepo) {
     val periods = listOf("all" to "الكل", "dawn" to "فجراً", "morning" to "صباحاً", "afternoon" to "بعد الظهر", "night" to "مساءً")
     var period by remember { mutableStateOf("all") }; var cls by remember { mutableStateOf("all") }
@@ -26,8 +26,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         EnrDatedSamples(repo)
         Amber("الدليل السابق ومحطاته، غير مراجع بالكامل")
         Amber("الدليل التالي فيه أرقام ومواعيد قديمة أو متعارضة. الاحتفاظ بالصفوف مش تأكيد لها. العينات المؤرخة فوق مرتبطة باتجاه وتاريخ ودرجة، ومش إذن بتعميمها على يوم تاني.")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(periods) { (k, l) -> RfChip(l, period == k) { period = k } } }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> RfChip(c.s("label"), cls == c.s("id")) { cls = c.s("id") } } }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(periods) { (k, l) -> TChip(l, period == k) { period = k } } }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(c.s("label"), cls == c.s("id")) { cls = c.s("id") } } }
         RfCard {
             SmallButton("موقع الحجز الرسمي (سكك حديد مصر) ↗", { uri.openUri("https://obs.enr.gov.eg") }, filled = true)
             SelectField(stationOpts, from, { from = it }, { if (it == "الكل") "من: الكل" else "من: $it" })
@@ -41,6 +41,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 Bold("قطار ${t.s("no")} — " + (if (flag == "الدرجة غير مؤكدة") "الدرجة حسب موقع الحجز" else t.s("type")), 14)
                 if (flag.isNotEmpty()) SoftPill(flag)
                 Muted(t.s("line"))
+                if ((t["contentEdit"] as? JMap)?.get("verification") == "unconfirmed")
+                    ManualEntryNote(t, "اتعدّلت يدويًا ولسه ما اتأكدتش", " رقم القطار ومحطاته محفوظة؛ المصدر القديم مش اعتماد للمواعيد أو الدرجة المعدلة. راجع الجهة لتاريخ رحلتك.")
                 Body((if (leg.scheduled) "المواعيد المجدولة" else "مواعيد استرشادية من الدليل") + ": قيام ${T.strOr(leg.dep).ifEmpty { "—" }} · وصول ${T.strOr(leg.arr).ifEmpty { "—" }}")
                 if (T.truthy(t["unconfirmed"])) Amber("بيانات القطار غير مؤكدة رسمياً — اتأكد من موقع الحجز الرسمي لتاريخ رحلتك.")
                 RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it) }
@@ -54,6 +56,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                             Body(T.strOr(name), 12, modifier = Modifier.weight(1f)); Muted("${T.strOr(st?.get("arrival")).ifEmpty { "—" }} / ${T.strOr(st?.get("departure")).ifEmpty { "—" }}") }
                     }
                     Muted("الشرطة معناها إن توقيت المحطة مش متوفر من مصدر موثوق هنا. راجع الحجز الرسمي لتاريخ رحلتك.")
+                    EvidenceLine(linkedMapOf<String, Any?>("sourceUrl" to T.strOr(t["scheduleSource"]).ifEmpty { "https://obs.enr.gov.eg/" }, "verifiedAt" to t["scheduleVerifiedAt"]))
                 }
                 val sample = repo.enr.sampleFor(t, trains)
                 if (sample == null && T.truthy(t["priceVerifiedAt"])) Bold("السعر المنشور: ${t.s("price")}", 12)
@@ -64,5 +67,12 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 }
             }
         }
+        val railSource = repo.sources["rail"] as? JMap
+        if (railSource != null) {
+            val verifiedAt = T.strOr(railSource["verifiedAt"])
+            if (verifiedAt.isNotEmpty()) Muted(CatalogEvidence.railDataDate(verifiedAt))
+            SourceDetails("المصدر والتفاصيل", railSource, CatalogEvidence.railSourceParagraph(railSource, repo.extra["ENR_SAMPLE"] as? JMap))
+        }
+        TransportPricesPanel("train")
     }
 }

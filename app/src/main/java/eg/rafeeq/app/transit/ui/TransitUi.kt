@@ -76,3 +76,13 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 @Composable internal fun Dot(color: Color, size: Int = 10) { Box(Modifier.size(size.dp).clip(CircleShape).background(color)) }
 internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(0xFF2563EB); "line2" -> Color(0xFFDC2626); "line3" -> Color(0xFF168B78); "line4" -> Color(0xFFB45309); else -> Color(0xFF94A3B8) }
 @Composable internal fun Border(content: @Composable () -> Unit) = Surface(color = Color.Transparent, border = BorderStroke(1.dp, lineColor()), shape = RoundedCornerShape(16.dp)) { content() }
+
+/** Single-line pill chip (kit RfChip wraps inside tight rows). */
+@Composable internal fun TChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (if (dark) p.night2 else Color.White),
+        border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
+        Text(text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            color = if (selected || dark) Color.White else p.nile)
+    }
+}

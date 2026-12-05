@@ -53,7 +53,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("calc" to "احسب تكلفة مشوارك", "subs" to "باقات المترو", "timeline" to "مسار الخطوط").forEach { (k, l) -> RfChip(l, panel == k) { panel = if (panel == k) null else k } }
+            listOf("calc" to "احسب تكلفة مشوارك", "subs" to "باقات المترو", "timeline" to "مسار الخطوط").forEach { (k, l) -> TChip(l, panel == k) { panel = if (panel == k) null else k } }
         }
         if (panel == "calc" && route != null) RfCard {
             Bold("حاسبة تكلفة التذاكر ($from ← $to)", 12)
@@ -81,7 +81,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         if (panel == "timeline") {
             var tl by remember { mutableStateOf("line1") }
             RfCard {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to "الخط الأول", "line2" to "الخط الثاني", "line3" to "الخط الثالث").forEach { (k, l) -> RfChip(l, tl == k) { tl = k } } }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to "الخط الأول", "line2" to "الخط الثاني", "line3" to "الخط الثالث").forEach { (k, l) -> TChip(l, tl == k) { tl = k } } }
                 repo.metroStations.filter { (it["lines"] as List<*>).contains(tl) }.forEach { s ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold("● ${T.strOr(s["name"])}", 12); if ((s["lines"] as List<*>).size > 1) SoftPill("محطة تبادلية") } }
             }
@@ -94,6 +94,11 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     Icon16(R.drawable.lucide_trash_2, mutedColor(), 14).also { }
                     SmallButton("حذف", { saved = saved.filter { x -> x["id"] != t["id"] }; store.set(SAVED_KEY, MiniJson.write(saved)) })
                 } } }
+        }
+        val metroSource = repo.sources["metro"] as? JMap
+        if (metroSource != null && T.strOr(metroSource["verifiedAt"]).isNotEmpty()) {
+            Muted("بيانات " + T.strOr(metroSource["verifiedAt"]))
+            SourceDetails("المصدر والتفاصيل", metroSource, CatalogEvidence.sourceLine(metroSource))
         }
     }
     picker?.let { which ->
@@ -115,7 +120,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         Column(Modifier.clip(RoundedCornerShape(24.dp)).background(if (eg.rafeeq.app.ui.theme.LocalIsDark.current) LocalRafeeq.current.night2 else Color.White).padding(16.dp).heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(title, 14); SmallButton("إغلاق", onClose) }
             SearchField(q, { q = it }, "اكتب اسم المحطة...")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> RfChip(l, line == k) { line = k } } }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }
             LazyColumn(Modifier.weight(1f, fill = false)) {
                 items(list) { s -> Row(Modifier.fillMaxWidth().clickable { onPick(T.strOr(s["name"])) }.padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Bold(T.strOr(s["name"]), 12); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { (s["lines"] as List<*>).forEach { Dot(lineColorOf(it as? String)) } } } }

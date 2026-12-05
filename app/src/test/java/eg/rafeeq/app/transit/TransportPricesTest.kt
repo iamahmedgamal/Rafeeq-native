@@ -1,0 +1,135 @@
+package eg.rafeeq.app.transit
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.util.zip.GZIPInputStream
+
+/**
+ * The dated-price panel against the snapshot the app actually ships. Every expectation below was produced by running
+ * the legacy component's own expressions on the same files, so a change here means the port and legacy disagree.
+ */
+class TransportPricesTest {
+
+    private fun asset(path: String): File {
+        val roots = listOf("src/main/assets/", "app/src/main/assets/")
+        return roots.map { File(it + path) }.firstOrNull { it.exists() } ?: error("missing bundled asset $path")
+    }
+
+    private fun text(path: String): String =
+        GZIPInputStream(asset(path).inputStream()).bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    private val index: TransportPrices.Index by lazy {
+        TransportPrices.index(MiniJson.parse(text(TransportPrices.INDEX_ASSET)))!!
+    }
+
+    private fun rows(mode: String, file: String): List<JMap> =
+        (MiniJson.parse(text(TransportPrices.chunkAsset(mode, file))) as List<*>).filterIsInstance<JMap>()
+
+    @Test fun theIndexCarriesTheSnapshotDates() {
+        assertEquals("2026-12-02", index.travelDate)
+        assertEquals("2026-11-30", index.fetchedAt)
+        assertEquals(39, index.trains.size)
+        assertEquals(77, index.buses.size)
+    }
+
+    @Test fun everyOriginChunkShipsAndHoldsTheRowCountTheIndexPromises() {
+        var total = 0
+        for (mode in listOf("train", "bus")) for (o in index.origins(mode)) {
+            val n = rows(mode, o.file).size
+            assertEquals("${o.file} rows", o.rows, n)
+            total += n
+        }
+        // 19,393 train rows plus 1,048 bus rows, the same 20,441 the legacy index reports.
+        assertEquals(20441, total)
+    }
+
+    @Test fun theTitleStatesTheSnapshotDay() {
+        assertEquals("أسعار قطارات ليوم 02/12/2026 (عينة)", TransportPrices.title("train", index.travelDate))
+        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 02/12/2026 (عينة)", TransportPrices.title("bus", index.travelDate))
+    }
+
+    @Test fun theSampleNoteStatesBothDatesAndWhatTheSampleMisses() {
+        assertEquals(
+            "أقل سعر ظاهر لرحلات يوم 02/12/2026 فقط، اتقرا يوم 30/11/2026. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
+                "التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها.",
+            TransportPrices.sampleNote("train", index.travelDate, index.fetchedAt)
+        )
+        assertTrue(
+            TransportPrices.sampleNote("bus", index.travelDate, index.fetchedAt)
+                .endsWith("مش كل خطوط جو باص وسوبر جيت ولا باقي الشركات. أسماء محطات سوبر جيت من الشركة إنجليزي فقط، والعربي المعروض هو اسم المدينة.")
+        )
+    }
+
+    @Test fun aNewSnapshotDateReachesTheTitleWithoutTouchingTheString() {
+        assertEquals("أسعار قطارات ليوم 05/01/2027 (عينة)", TransportPrices.title("train", "2027-01-05"))
+    }
+
+    @Test fun trainRowsAreFilteredToThePickedDestinationAndOrderedByDeparture() {
+        val shown = TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train")
+        assertEquals(22, shown.size)
+        assertEquals("enr-187-44311-108-1210059-2026-12-02", T.strOr(shown.first()["id"]))
+        assertEquals("enr-1015-44311-108-1210059-2026-12-02", T.strOr(shown.last()["id"]))
+        val times = shown.map { T.strOr(it["departAr"]) }
+        assertEquals(times.sorted(), times)
+        assertEquals(
+            "قطار 187 · ثالثة تهوية · ثالثة تهوية", TransportPrices.headLine("train", shown.first())
+        )
+        assertEquals(
+            "ابوتشت ← القاهره · 01:29 ← 10:55 · 566 دقيقة", TransportPrices.routeLine("train", shown.first())
+        )
+    }
+
+    @Test fun busRowsAreOrderedByStartingPrice() {
+        val shown = TransportPrices.shown(rows("bus", "bus-01.json"), "القاهرة", "bus")
+        assertEquals(4, shown.size)
+        val prices = shown.map { it["startFrom"] as Double }
+        assertEquals(prices.sorted(), prices)
+        assertEquals("superjet-EGESNESR-EGCAIKAO-5stars-2026-12-02", T.strOr(shown.first()["id"]))
+        assertEquals(
+            "Super Jet (Arab Union for Land Transport) · 5 stars", TransportPrices.headLine("bus", shown.first())
+        )
+        assertEquals("اسنا ← القاهرة · 345 دقيقة", TransportPrices.routeLine("bus", shown.first()))
+        assertEquals("Esna Armant ← Cairo Mourad", TransportPrices.stationEnLine("bus", shown.first()))
+    }
+
+    @Test fun aDestinationWithNoRowsShowsTheLegacyEmptyLineRatherThanNothing() {
+        assertEquals(0, TransportPrices.shown(rows("train", "train-01.json"), "مدينة غير موجودة", "train").size)
+        assertEquals(0, TransportPrices.shown(rows("train", "train-01.json"), "", "train").size)
+        assertEquals(0, TransportPrices.shown(null, "القاهره", "train").size)
+    }
+
+    @Test fun aRowWithoutBothPriceDatesNeverShowsAPrice() {
+        val bare: JMap = mapOf("startFrom" to 105.0, "priceTravelDate" to "2026-12-02")
+        assertEquals("", RoutePrice.routePriceLabel(bare))
+        assertEquals(
+            "أرخص سعر ظاهر: من 436.1 ج (5 stars) لرحلة يوم 02/12/2026، اتقرا يوم 30/11/2026. مش سعر ثابت، بيتغير حسب اليوم والدرجة.",
+            RoutePrice.routePriceLabel(
+                mapOf(
+                    "startFrom" to 436.1, "priceTravelDate" to "2026-12-02",
+                    "priceFetchedAt" to "2026-11-30", "priceClass" to "5 stars"
+                )
+            )
+        )
+    }
+
+    @Test fun bothSortOrdersAreTotalOnTheShippedSnapshot() {
+        // The panel sorts trains by departure and buses by starting price; a row missing either field would order
+        // differently from legacy (undefined in JS), so the snapshot is checked once here.
+        for (o in index.trains) for (r in rows("train", o.file)) {
+            assertTrue("${o.file} row without departAr", T.strOr(r["departAr"]).isNotEmpty())
+            assertTrue("${o.file} row without price dates", RoutePrice.routePriceValid(r))
+        }
+        for (o in index.buses) for (r in rows("bus", o.file)) {
+            assertTrue("${o.file} row without startFrom", r["startFrom"] is Double)
+            assertTrue("${o.file} row without price dates", RoutePrice.routePriceValid(r))
+        }
+    }
+
+    @Test fun theEnglishStationLineOnlyExistsForBusRowsThatCarryEnglishNames() {
+        assertNull(TransportPrices.stationEnLine("train", rows("train", "train-01.json").first()))
+        assertNull(TransportPrices.stationEnLine("bus", mapOf("origin" to "Cairo", "destination" to "Sohag")))
+    }
+}

@@ -11,11 +11,12 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.kit.RfDisclosure
 
 private fun JMap.s(k: String) = T.strOr(this[k])
 private fun httpsOk(u: String) = u.startsWith("https://")
 
-/** Legacy sub='intercity' (superjet sample and share card are NOT ported yet). */
+/** Legacy sub='intercity': the Super Jet sample, the directory and the dated price panel. The share card is NOT ported. */
 @Composable fun IntercityTab(repo: TransitRepo, todayCairoIso: String = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()) {
     val all = repo.intercity
     val opts = remember(all) { TransitModel.intercityOptions(all) }
@@ -35,6 +36,10 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(it.s("company"), 14); SoftPill(it.s("badge")) }
                 Body(it.s("route"), 12, bold = true)
+                val manualEdit = (it["contentEdit"] as? JMap)?.get("verification") == "unconfirmed"
+                if (manualEdit) ManualEntryNote(it, "اتعدّلت يدويًا ولسه ما اتأكدتش", " مش تأكيد سعر أو مقاعد أو جدول دائم.")
+                else EvidenceLine(it)
+                if (T.truthy(it["catalogBatch"])) Amber("نص مسار من استيراد إداري مراجع، مش تأكيد جدول دائم أو سعر أو مقاعد.")
                 val fare = if (T.truthy(it["fareVerifiedAt"])) it.s("fare") else "السعر الحالي غير موثق — راجع موقع الشركة"
                 Muted("$fare")
                 Muted((if (T.truthy(it["scheduleVerifiedAt"])) "الموعد المسجّل" else "موعد غير مؤكد (اتأكد من الشركة)") + ": " + it.s("schedule").ifEmpty { "راجع الشركة" })
@@ -44,6 +49,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 @Suppress("UNCHECKED_CAST") superJetNoteText((repo.extra["SUPERJET_APP_NOTES"] as JMap)[it.s("id")] as? JMap, (repo.extra["SUPERJET_SAMPLE_24"] as JMap)["meta"] as JMap)?.let { t -> Inner { Muted(t) } }
                 if (httpsOk(it.s("url"))) SmallButton("موقع الشركة المذكور", { uri.openUri(it.s("url")) }) }
         }
+        TransportPricesPanel("bus")
     }
 }
 
@@ -62,28 +68,38 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     val fare = if (!T.truthy(T.trim(T.strOr(b["fare"])))) "السعر غير منشور" else if (T.truthy(b["fareVerifiedAt"])) b.s("fare") else "الأجرة غير موثقة حالياً"
                     SoftPill((b.s("type").ifEmpty { "نقل جماعي" }) + " · " + fare) }
                 Muted(b.s("route"))
+                if (b["contentEdit"] == null && T.truthy(b["sourceDocumentDate"]))
+                    EvidenceLine(linkedMapOf<String, Any?>("source" to b["source"], "verifiedAt" to b["sourceDocumentDate"]))
+                val fareSourceNote = T.strOr(b["fareSourceNote"])
+                if (fareSourceNote.isNotEmpty()) RfDisclosure("عن المصدر") { Muted(fareSourceNote) }
                 if (T.truthy(b["note"])) Muted(b.s("note"))
-                if (T.truthy(b["unconfirmed"])) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من التشغيل قبل التحرك.")
-                if (b["currentOperationConfirmed"] == false) Muted("مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي.")
+                if (b["contentEdit"] != null) ManualEntryNote(b, "تعديل يدوي غير مؤكد", " المصدر القديم مش تأكيد للمسار الجديد.")
+                if (T.truthy(b["unconfirmed"]) && b["contentEdit"] == null) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من التشغيل قبل التحرك.")
+                if (b["currentOperationConfirmed"] == false) Muted(if (b["contentEdit"] != null) "التشغيل الحالي غير مؤكد، راجع الجهة قبل التحرك." else "مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي.")
             } }
     }
 }
 
-/** Legacy sub=community: TransferTips, NileBus, hub guide (CommunityTransit Firestore NOT ported). */
-@Composable fun HubsTab(repo: TransitRepo) {
+/**
+ * Legacy sub=community: CommunityTransit, then TransferTips, the Nile bus card and the hub guide.
+ * CommunityTransit mounts only when the shell passes a repository it can read and write through; with no
+ * repository the tab is the directory alone, rather than a card with an add button that cannot save.
+ */
+@Composable fun HubsTab(repo: TransitRepo, community: TransitCommunityRepository? = null) {
     val cities = listOf("الكل", "القاهرة", "الجيزة", "القليوبية", "الإسكندرية", "القاهرة الجديدة", "الشرقية", "الغربية", "الدقهلية")
     var city by remember { mutableStateOf("الكل") }; var q by remember { mutableStateOf("") }
     val hubs = remember(repo) { repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } }
     val f = hubs.filter { Hubs.matchesCity(it, city) && Hubs.matchesSearch(it, q) }
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    if (community != null) CommunityTransitCard(repo, community)
     TransferTips(repo)
     NileBusCard(repo)
     RfCard {
         Bold("دليل المواقف الكبرى والميكروباصات (${f.size} سجل)", 14)
         Muted("سجلات مرجعية قد تتكرر فيها أسماء المواقف، ومش ضمان لتشغيل الخطوط حاليًا. راجع المكان والخط قبل التحرك.")
         SearchField(q, { q = it }, "ابحث باسم الموقف أو الوجهة...")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(cities) { c -> RfChip(c, city == c) { city = c } } }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(cities) { c -> TChip(c, city == c) { city = c } } }
         f.forEach { h -> Inner {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(h.s("hub"), 12); SoftPill(h.s("locationLabel")) }
             @Suppress("UNCHECKED_CAST") Muted("الخطوط: " + (h["routes"] as List<String>).joinToString(" · "))

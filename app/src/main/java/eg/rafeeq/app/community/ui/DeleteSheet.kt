@@ -1,0 +1,45 @@
+package eg.rafeeq.app.community.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.community.DeletePrompt
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/** What is being deleted: a whole post, or one comment inside a post. */
+data class DeleteTarget(val postId: String, val commentId: String? = null, val targetType: String = "post", val preview: String = "")
+
+/**
+ * Delete confirmation, the native stand-in for the legacy ConfirmModal + communityDeletePrompt:
+ * same prompt text from [DeletePrompt.build], the same «جاري الحذف…» state on the confirm control,
+ * and the delete error line kept under the prompt. Content only: the host draws the scrim.
+ */
+@Composable fun ConfirmSheet(prompt: DeletePrompt.Prompt, busy: Boolean, error: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    val pal = LocalRafeeq.current; val dark = LocalIsDark.current
+    val ink = if (dark) Color.White else pal.nile
+    RfCard(Modifier.fillMaxWidth()) {
+        Text(prompt.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+        Text(prompt.message, fontSize = 12.sp, lineHeight = 22.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+        if (error.isNotEmpty()) Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C))
+        Text(if (busy) "جاري الحذف…" else prompt.confirmText,
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (busy) Color(0xFFF87171) else Color(0xFFDC2626))
+                .clickable(enabled = !busy, onClick = onConfirm).padding(vertical = 10.dp),
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+        Text("إلغاء",
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper)
+                .clickable(enabled = !busy, onClick = onCancel).padding(vertical = 10.dp),
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
+    }
+}

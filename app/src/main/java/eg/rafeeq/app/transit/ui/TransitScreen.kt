@@ -11,23 +11,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.transit.TransitCommunityRepository
 import eg.rafeeq.app.transit.TransitRepo
 import eg.rafeeq.app.ui.kit.*
 
 private val SUBS = listOf("metro" to "المترو", "community" to "المواقف", "buses" to "النقل العام", "brt" to "الترددي BRT", "lrt" to "قطار العاصمة", "monorail" to "المونوريل", "trains" to "القطارات", "intercity" to "سوبر جيت")
 
-@Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null) {
+@Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null,
+                              transitCommunity: TransitCommunityRepository? = null) {
     val ctx = LocalContext.current
     val repo = remember { TransitRepo.load(ctx) }
     var sub by remember { mutableStateOf(initialSub?.takeIf { s -> SUBS.any { it.first == s } } ?: "metro") }
     ScreenScaffold("المواصلات", nav, scroll = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> RfChip(l, sub == k) { sub = k } } }
+            LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> TChip(l, sub == k) { sub = k } } }
             when (sub) {
                 "metro" -> MetroTab(repo, services.store)
                 "trains" -> TrainsTab(repo)
                 "buses" -> BusesTab(repo)
-                "community" -> HubsTab(repo)
+                "community" -> HubsTab(repo, transitCommunity)
                 "brt" -> BrtTab(repo, services.store)
                 "lrt", "monorail" -> key(sub) { LrtTab(repo, services.store, if (sub == "lrt") "lrt" else "monorail_east") }
                 "intercity" -> IntercityTab(repo)
