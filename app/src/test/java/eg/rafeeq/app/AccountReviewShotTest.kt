@@ -58,6 +58,7 @@ class AccountReviewShotTest {
     }
 
     @Test fun profileTop() = both("acct_profile_top") { profile()() }
+    @Test fun profileHaptic() = both("acct_profile_haptic", 320) { profile()() }
     @Test fun profileMiddle() = both("acct_profile_middle", 900) { profile()() }
     @Test fun profileDelete() = both("acct_profile_delete", 1420) { profile()() }
     @Test fun profileBottom() = both("acct_profile_bottom", 1750) { profile()() }
