@@ -441,6 +441,7 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
 
 // ---------------------------------------------------------------- 3. الأذكار
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AdhkarScreen(services: AppServices) {
     val kv = remember { KvWorship(services.store) }
@@ -453,13 +454,20 @@ fun AdhkarScreen(services: AppServices) {
     val todayKey = remember(tick) { PrayerCalendar.localDateKey(services.clock(), PrayerCalendar.EGYPT) }
     var counts by remember { mutableStateOf(WorshipCache.dhikrCounts(store, todayKey)) }
 
+    // Worship.jsx:811 - a search runs across every category (text, reference and category name); only with
+    // no search does the chosen category decide what is listed.
     val filtered = remember(query, cat) {
+        val q = query.trim()
         WorshipData.ADHKAR.filter { d ->
-            d.cat == cat && (query.isBlank() || d.text.contains(query, true) || d.ref.contains(query, true))
+            if (q.isNotEmpty()) {
+                d.text.contains(q, true) || d.ref.contains(q, true) || d.cat.contains(q, true)
+            } else {
+                d.cat == cat
+            }
         }
     }
     val total = WorshipData.ADHKAR.count { it.cat == cat }
-    val completed = filtered.isNotEmpty() && filtered.all { (counts[it.id] ?: 0) >= it.count }
+    val completed = query.isBlank() && filtered.isNotEmpty() && filtered.all { (counts[it.id] ?: 0) >= it.count }
 
     OutlinedTextField(
         value = query,
@@ -469,15 +477,19 @@ fun AdhkarScreen(services: AppServices) {
         placeholder = { Text("ابحث في الأذكار أو الاستخارة أو السفر...", fontSize = 13.sp) }
     )
     Spacer(Modifier.height(8.dp))
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-        items(WorshipData.ADHKAR_CATS) { c -> RfChip(c, selected = cat == c, onClick = { cat = c }) }
+    // Worship.jsx:1368 - the categories wrap; a scrolling row hid the last ones. Picking one clears the
+    // search, and while a search is running no category is highlighted because the list is not per-category.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (c in WorshipData.ADHKAR_CATS) {
+            RfChip(c, selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
+        }
     }
     Spacer(Modifier.height(8.dp))
 
     if (completed) {
         RfCard {
             Text("تقبّل الله! أتممت جميع «$cat» اليوم", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onAccent())
-            MutedText("تقبل الله منا ومنكم صالح الأعمال")
+            MutedText("جعلها الله في ميزان حسناتك وحفظك بحفظه.")
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -491,7 +503,11 @@ fun AdhkarScreen(services: AppServices) {
         val done = (counts[d.id] ?: 0).coerceAtMost(d.count)
         val remaining = (d.count - done).coerceAtLeast(0)
         RfCard {
-            MutedText("${d.cat} · ${d.ref}")
+            // Worship.jsx:1386 - the category in the accent colour on the reading side, the reference opposite.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(d.cat, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+                MutedText(d.ref)
+            }
             Spacer(Modifier.height(6.dp))
             Text(d.text, fontSize = 15.sp, color = onInk())
             Spacer(Modifier.height(10.dp))

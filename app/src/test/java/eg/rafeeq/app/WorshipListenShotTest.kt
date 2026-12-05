@@ -62,4 +62,9 @@ class WorshipListenShotTest {
         )
         both("worship_denied_320") { eg.rafeeq.app.worship.ui.WorshipScreen(services, eg.rafeeq.app.nav.NavState()) }
     }
+
+    /** The adhkar tab: the search field, the wrapped category chips, and the cards. */
+    @Test fun adhkar320() = both("adhkar_320") {
+        eg.rafeeq.app.worship.ui.AdhkarScreen(AppServices(store = MemoryStore()))
+    }
 }
