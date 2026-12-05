@@ -74,6 +74,8 @@ object ProfileLane : LaneEntry {
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
+            // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
+            onOpenPermissions = { nav.open("perms") },
             onSubscribe = { proOpen = true },
             accountTools = {
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = services.flags.pro, loading = false, upsellEnabled = true, onClick = { proOpen = true })

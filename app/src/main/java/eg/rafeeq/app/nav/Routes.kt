@@ -24,7 +24,7 @@ object Routes {
             eg.rafeeq.app.lanes.CommunityLane, eg.rafeeq.app.lanes.VaultLane, eg.rafeeq.app.lanes.ExpensesLane,
             eg.rafeeq.app.lanes.ProductsLane, eg.rafeeq.app.lanes.SchoolsLane, eg.rafeeq.app.lanes.BillsLane,
             eg.rafeeq.app.lanes.GoalsLane, eg.rafeeq.app.lanes.AbroadLane, eg.rafeeq.app.lanes.EmergencyLane,
-            eg.rafeeq.app.lanes.CardsLane,
+            eg.rafeeq.app.lanes.CardsLane, eg.rafeeq.app.lanes.PermsLane,
         ).associateBy { it.tabId }
     }
 }

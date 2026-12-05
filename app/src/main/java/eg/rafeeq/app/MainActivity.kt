@@ -29,7 +29,10 @@ class MainActivity : ComponentActivity() {
     setContent {
       val st = services.settings
       val unlocked = { _: String -> services.flags.pro } // Pro/reward grants are not wired yet: locked colour themes fall back to classic
-      RafeeqTheme(theme = st.effectiveTheme(unlocked), forceDark = st.mode == "dark", amoled = st.mode == "amoled", followSystem = st.mode == "system") { AppHost(services) }
+      RafeeqTheme(theme = st.effectiveTheme(unlocked), forceDark = st.mode == "dark", amoled = st.mode == "amoled", followSystem = st.mode == "system") {
+        // first run shows the permissions screen before the app, once (rfq_perms_done)
+        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services) }
+      }
     }
   }
 }
