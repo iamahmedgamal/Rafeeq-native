@@ -231,6 +231,10 @@ data class FamilyUi(
         return copy(meds = meds.map { if (it.id == medId) FamilyFever.registerDose(it, now) else it })
     }
 
+    /** Family.jsx:606: a single fever reading can be deleted from the timeline. */
+    fun removeFever(id: String): FamilyUi =
+        if (!editable) this else copy(fevers = fevers.filterNot { it.id == id })
+
     /** The unified fever and dose timeline for the active member. */
     fun timeline(limit: Int = 25) =
         FamilyFever.timeline(memberFevers, meds.filter { it.memberId == active.id }, limit)

@@ -152,6 +152,47 @@ class BidiRenderShotTest {
     @Test fun meds320() = medsShot("meds_320", false)
     @Test fun meds320Dark() = medsShot("meds_320_dark", true)
 
+    /** The fever tab with a reading and a dose in the unified timeline. */
+    private fun servicesWithFever(): AppServices {
+        val store = MemoryStore()
+        FamilyStore.writeMembers(
+            store,
+            listOf(
+                FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
+                FamilyMember("c1", "يوسف", "طفل", birthDate = "2026-10-01")
+            )
+        )
+        FamilyStore.writeMeds(
+            store,
+            listOf(
+                eg.rafeeq.app.family.FamilyMed(
+                    id = "m1", memberId = "c1", name = "باراسيتامول", dose = "2.5 مل", hrs = 6, days = 3,
+                    total = 12, taken = 2, startAt = "2026-12-04T08:00:00Z", ongoing = false,
+                    doctor = "", diag = "", doseHistory = listOf("2026-12-05T06:30:00Z")
+                )
+            )
+        )
+        FamilyStore.writeFevers(
+            store,
+            listOf(
+                eg.rafeeq.app.family.FeverEntry(
+                    id = "fv1", memberId = "c1", temp = "38.4", note = "كمادات فاترة",
+                    at = "2026-12-05T07:10:00Z", remindAt = null
+                )
+            )
+        )
+        return AppServices(store = store)
+    }
+
+    private fun feverShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            FamilyScreen(servicesWithFever(), NavState(), initialSel = "c1", initialTab = "fever")
+        }
+    }
+
+    @Test fun fever320() = feverShot("fever_320", false)
+    @Test fun fever320Dark() = feverShot("fever_320_dark", true)
+
     private val prefs = NotifPrefs(
         mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"),
         "voice", "cairo_abdulbasit", "tone2", true, true, true, true, false,

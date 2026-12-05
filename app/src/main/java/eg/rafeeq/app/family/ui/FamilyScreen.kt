@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -254,7 +258,7 @@ fun FamilyScreen(
                 onAdd = { temp, note, hours ->
                     commit(ui.addFever(temp, note, hours, Instant.now(), "fv_" + System.currentTimeMillis()))
                 },
-                onRegisterDose = { id -> commit(ui.registerDose(id, Instant.now())) },
+                onRemove = { id -> commit(ui.removeFever(id)) },
                 onClear = { commit(ui.clearFevers()) })
             FamilyTab.GROWTH -> GrowthTab(ui, today, ink,
                 onAdd = { date, w, h, head ->
@@ -646,22 +650,25 @@ private fun VaccineRowCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FeverTab(
     ui: FamilyUi,
     zone: ZoneId,
     ink: Color,
     onAdd: (String, String, Int) -> Unit,
-    onRegisterDose: (String) -> Unit,
+    onRemove: (String) -> Unit,
     onClear: () -> Unit
 ) {
     val p = LocalRafeeq.current
     var temp by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var remindHours by remember { mutableStateOf(0) }
-    val fmt = remember { DateTimeFormatter.ofPattern("EEE HH:mm", Locale.forLanguageTag("ar-EG")) }
+    var remindOpen by remember { mutableStateOf(false) }
+    // Family.jsx:605 calls dmyTime with year:false, so the timeline shows the day and month and the time,
+    // never the weekday.
+    val fmt = remember { DateTimeFormatter.ofPattern("dd/MM HH:mm") }
     val timeline = ui.timeline()
-    val mine = ui.meds.filter { it.memberId == ui.active.id }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         RfCard(Modifier.fillMaxWidth()) {
@@ -674,10 +681,23 @@ private fun FeverTab(
                     RfChip("$quick°C", temp == quick) { temp = quick }
                 }
             }
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(0, 2, 4, 6).forEach { hours ->
-                    val label = FamilyText.remindLabel(hours)
-                    RfChip(label, remindHours == hours) { remindHours = hours }
+            // Family.jsx:583 uses a select here. Four chips stacked one per row at 320dp, so it is a dropdown.
+            ExposedDropdownMenuBox(expanded = remindOpen, onExpandedChange = { remindOpen = it }) {
+                OutlinedTextField(
+                    value = FamilyText.remindLabel(remindHours),
+                    onValueChange = {},
+                    readOnly = true,
+                    singleLine = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = remindOpen) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                )
+                ExposedDropdownMenu(expanded = remindOpen, onDismissRequest = { remindOpen = false }) {
+                    listOf(0, 2, 4, 6).forEach { hours ->
+                        DropdownMenuItem(
+                            text = { Text(FamilyText.remindLabel(hours), fontSize = 12.sp) },
+                            onClick = { remindHours = hours; remindOpen = false }
+                        )
+                    }
                 }
             }
             RfButton("حفظ قراءة الحرارة في السجل", {
@@ -688,31 +708,43 @@ private fun FeverTab(
         RfCard(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("الخط الزمني الموحد للحرارة والجرعات (${timeline.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                if (ui.memberFevers.isNotEmpty()) RfButton("مسح قراءات الحرارة", onClear, enabled = ui.editable)
+                if (ui.memberFevers.isNotEmpty() && ui.editable) {
+                    Text(
+                        "مسح قراءات الحرارة", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE11D48),
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onClear() }.padding(horizontal = 6.dp, vertical = 4.dp)
+                    )
+                }
             }
             if (timeline.isEmpty()) MutedText(FamilyText.FEVER_EMPTY)
             timeline.forEach { event ->
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.mintWash).padding(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            if (event.kind == "fever") "حرارة" else "جرعة دواء",
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.nile
-                        )
+                        val fever = event.kind == "fever"
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (fever) Color(0xFFFEF3C7) else p.brand.copy(alpha = 0.15f))
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                if (fever) "حرارة" else "جرعة دواء",
+                                fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                color = if (fever) Color(0xFF78350F) else if (LocalIsDark.current) p.mint else p.brand
+                            )
+                        }
                         Spacer(Modifier.width(6.dp))
                         Text(event.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                        MutedText(event.at.atZone(zone).format(fmt))
+                        // Family.jsx:606: only a fever reading can be deleted here, a dose cannot.
+                        if (fever && ui.editable) {
+                            Text(
+                                "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8),
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(event.id) }.padding(horizontal = 6.dp, vertical = 4.dp)
+                            )
+                        }
                     }
-                    if (event.sub.isNotBlank()) MutedText(event.sub)
-                }
-            }
-        }
-        if (mine.isNotEmpty()) {
-            RfCard(Modifier.fillMaxWidth()) {
-                MutedText("تسجيل جرعة من روشتة ${ui.active.name}")
-                mine.forEach { med ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${med.name} — ${med.dose} (" + ltr("${med.taken}") + " من ${med.total})", fontSize = 12.sp, color = ink, modifier = Modifier.weight(1f))
-                        RfButton("تسجيل جرعة", { onRegisterDose(med.id) }, enabled = ui.editable && !med.stopped)
+                        if (event.sub.isNotBlank()) MutedText(event.sub, Modifier.weight(1f))
+                        MutedText(ltr(event.at.atZone(zone).format(fmt)))
                     }
                 }
             }
