@@ -354,13 +354,18 @@ private fun formatKm(km: Double?): String {
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (String, Int, String) -> Unit, ink: Color, soft: Color) {
     val p = LocalRafeeq.current
     val flow = ui.wizard.flow
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         RfCard(Modifier.fillMaxWidth()) {
             SectionTitle(SchoolsCopy.FLOW_HEADING)
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 SchoolsFlows.all.forEach { f -> RfChip(f.label, f.id == flow.id, { onFlow(f.id) }) }
             }
         }

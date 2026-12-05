@@ -12,6 +12,7 @@ import eg.rafeeq.app.community.*
 import kotlinx.coroutines.launch
 
 /** Compose form from Community.jsx (showNew form). Sending goes through [CommunityRepository.createPost]. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun PostComposer(repo: CommunityRepository, health: Boolean, isPro: Boolean, isAdmin: Boolean, onDone: () -> Unit, onMessage: (String) -> Unit) {
     var room by remember { mutableStateOf(CommunityData.ROOMS.first().id) }
     var tag by remember { mutableStateOf(CommunityData.POST_TAGS.first().id) }
@@ -20,11 +21,17 @@ import kotlinx.coroutines.launch
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("موضوع المشاركة", fontSize = 12.sp)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             CommunityData.ROOMS.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(r.label, fontSize = 12.sp) }) }
         }
         Text(PostDraft.privacyNote(health), fontSize = 12.sp)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             CommunityData.POST_TAGS.forEach { t -> FilterChip(tag == t.id, { tag = t.id }, { Text(t.label, fontSize = 12.sp) }) }
         }
         OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text("العنوان (اختياري)") }, singleLine = true)
