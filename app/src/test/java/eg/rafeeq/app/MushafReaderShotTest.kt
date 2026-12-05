@@ -70,6 +70,24 @@ class MushafReaderShotTest {
         both("reader_text_320") { MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 1, text = text, onClose = {}) }
     }
 
+    private val fakeText = object : eg.rafeeq.app.worship.ui.MushafPageText {
+        override fun page(page: Int) = eg.rafeeq.app.worship.MushafPage(
+            page, 1, 1, "سُورَةُ ٱلْفَاتِحَةِ",
+            listOf(
+                eg.rafeeq.app.worship.PageAyah(1, 1, "سُورَةُ ٱلْفَاتِحَةِ", 1, "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"),
+                eg.rafeeq.app.worship.PageAyah(2, 1, "سُورَةُ ٱلْفَاتِحَةِ", 2, "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ"),
+                eg.rafeeq.app.worship.PageAyah(3, 1, "سُورَةُ ٱلْفَاتِحَةِ", 3, "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
+            )
+        )
+    }
+
+    /** The recitation strip with no engine behind it: the chip row, and the tilawa error on a play tap. */
+    @Test fun readerRecitation320() {
+        both("reader_recitation_320") {
+            MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 1, text = fakeText, onClose = {})
+        }
+    }
+
     @Test fun readerEmpty320() = both("reader_empty_320") {
         MushafReaderScreen(AppServices(store = MemoryStore()), startPage = 42, onClose = {})
     }

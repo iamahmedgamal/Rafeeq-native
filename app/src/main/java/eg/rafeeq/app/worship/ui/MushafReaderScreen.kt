@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -24,6 +26,10 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.ltr
+import eg.rafeeq.app.worship.AudioEngine
+import eg.rafeeq.app.worship.AyahQueue
+import eg.rafeeq.app.worship.NoAudioEngine
+import eg.rafeeq.app.worship.QueuedAyah
 import eg.rafeeq.app.worship.MushafIndex
 import eg.rafeeq.app.worship.MushafPage
 import eg.rafeeq.app.worship.WirdResumeReader
@@ -81,6 +87,7 @@ fun MushafReaderScreen(
     startPage: Int,
     pages: MushafPageSource = EmptyMushafPages,
     text: MushafPageText = NoMushafPageText,
+    audio: AudioEngine = NoAudioEngine,
     onClose: () -> Unit
 ) {
     val kv = remember { KvWorship(services.store) }
@@ -111,6 +118,33 @@ fun MushafReaderScreen(
     // With no sheet on disk the text is the page, exactly as legacy falls back (Worship.jsx:972); the
     // toggle only exists when there is a sheet to go back to.
     val showText = pageText != null && (textMode || image == null)
+    val reciter = kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id
+    val queue = remember(page, reciter, pageText) { AyahQueue.of(pageText, reciter) }
+    var playing by remember { mutableStateOf(false) }
+    var currentIdx by remember { mutableStateOf(0) }
+    var audioErr by remember { mutableStateOf("") }
+
+    // One ayah at a time; when it ends the next one starts, and the last one on the page stops (the
+    // page does not turn itself, which is what legacy's autoAdvance does and is a separate switch).
+    fun playAt(idx: Int) {
+        val a = queue.getOrNull(idx) ?: return
+        currentIdx = idx
+        val ok = audio.play(
+            a.urls,
+            onEnded = {
+                val next = AyahQueue.next(queue, idx)
+                if (next != null) playAt(next) else playing = false
+            },
+            onError = { audioErr = it }
+        )
+        if (ok) {
+            playing = true
+            audioErr = ""
+        } else {
+            playing = false
+            audioErr = AyahQueue.PLAY_FAILED
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(pal.bg)) {
         // The page area: a tap hides or shows the chrome, a horizontal drag turns the page
@@ -203,6 +237,60 @@ fun MushafReaderScreen(
                         .clickable { bookmarks = WirdResumeReader.toggleBookmark(kv, page) }
                         .padding(horizontal = 7.dp, vertical = 1.dp)
                 )
+            }
+        }
+
+        // The recitation strip (Worship.jsx:1031-1062): one chip per ayah on the page, the ayah being
+        // recited, and play/pause. Only for pages whose text we have.
+        if (controls && queue.isNotEmpty()) {
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(pal.chrome.copy(alpha = 0.94f))
+                    .border(1.dp, pal.frame).padding(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("تلاوة آية:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                    Spacer(Modifier.width(6.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                        items(queue.size) { i ->
+                            val a = queue[i]
+                            val on = playing && i == currentIdx
+                            Text(
+                                "﴿${ltr("${a.n}")}﴾",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (on) Color.White else pal.ink,
+                                modifier = Modifier.clip(RoundedCornerShape(50))
+                                    .background(if (on) Color(0xFF0E7C66) else Color.Transparent)
+                                    .border(1.dp, if (on) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(50))
+                                    .clickable { if (on) { audio.pause(); playing = false } else playAt(i) }
+                                    .padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        if (playing) "إيقاف" else "تشغيل",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E7C66))
+                            .clickable { if (playing) { audio.pause(); playing = false } else playAt(currentIdx) }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                if (audioErr.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(audioErr, fontSize = 11.sp, color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xFFFCD34D) else Color(0xFFB45309))
+                } else if (playing) {
+                    Spacer(Modifier.height(4.dp))
+                    val a = queue.getOrNull(currentIdx)
+                    Text(
+                        "يتلو آية ${ltr("${a?.n ?: 0}")} (${a?.surahName ?: surahName})",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
+                    )
+                }
             }
         }
     }
