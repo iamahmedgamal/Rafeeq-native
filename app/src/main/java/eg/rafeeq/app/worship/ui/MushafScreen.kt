@@ -4,6 +4,8 @@ import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +39,7 @@ object NoMushafCache : MushafCache {
 }
 
 /** 2. المصحف: resume card, tools, download block, bookmarks, quick jump (Worship.jsx:1121-1215). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cache: MushafCache = NoMushafCache) {
     val kv = remember { KvWorship(services.store) }
@@ -66,8 +69,15 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
     // 2.1 offline banner, hidden once anything is cached or a download runs
     if (cached == 0 && !busy) {
         RfCard {
-            MutedText("المصحف كامل، أوفلاين بعد أول تحميل")
-            Spacer(Modifier.height(6.dp))
+            Text("المصحف كامل، أوفلاين بعد أول تحميل", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
+            Spacer(Modifier.height(4.dp))
+            // Worship.jsx:1123 - the paragraph is the whole point of the banner: it says what the download
+            // costs and that an interrupted one resumes.
+            MutedText(
+                "حمّل الـ604 صفحة مرة واحدة (يُفضل على واي فاي) واقرأ بعدها من غير نت. لو التحميل اتقطع، " +
+                    "دوس نفس الزرار وهيكمّل من حيث وقف — المحفوظ مش بيضيع."
+            )
+            Spacer(Modifier.height(10.dp))
             RfButton("تحميل المصحف كاملاً", onClick = { busy = true })
         }
         Spacer(Modifier.height(10.dp))
@@ -75,39 +85,37 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
 
     // 2.2 resume card
     RfCard {
-        SectionTitle("استكمال القراءة والتدبر")
+        // Worship.jsx:1127 - a small muted label, then the bold place, then what is on disk.
+        MutedText("استكمال القراءة والتدبر")
         val r = resume
-        if (r != null) {
-            Text("${r.surahName} · صفحة ${r.page}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
-        } else {
-            MutedText("لسه ما بدأتش القراءة")
-        }
+        val page = r?.page ?: 1
+        // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
+        // empty state, so neither do we.
+        Text("${r?.surahName ?: "الفاتحة"} · صفحة $page", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
         Spacer(Modifier.height(4.dp))
         MutedText(if (cached > 0) "$cached صفحة محفوظة أوفلاين" else "حمّل جزءاً للقراءة بدون إنترنت")
         Spacer(Modifier.height(8.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(listOf("التفسير الميسر", if (settingsOpen) "إخفاء الإعدادات" else "إعدادات والتحميل")) { label ->
-                RfChip(label, selected = false, onClick = {
-                    if (label.endsWith("الإعدادات")) settingsOpen = !settingsOpen
-                })
-            }
-        }
-        if (r != null) {
-            Spacer(Modifier.height(8.dp))
-            RfButton("كمّل من هنا", onClick = { openPage(r.page) })
+        // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            RfChip("التفسير الميسر", selected = false, onClick = { openPage(page) })
+            RfChip(if (settingsOpen) "إخفاء الإعدادات" else "إعدادات والتحميل", selected = false, onClick = {
+                settingsOpen = !settingsOpen
+            })
+            RfButton("كمّل من هنا", onClick = { openPage(page) })
         }
     }
 
     Spacer(Modifier.height(8.dp))
     // 2.3 source line
-    MutedText("المصدر: مصحف المدينة المنورة · ${WorshipData.SOURCE}")
+    MutedText("المصدر: مصحف المدينة المنورة برسم عثماني وتلاوة آية بآية من الصفحة الحالية + التفسير الميسر والجلالين.")
 
     // 2.4 tools row
     Spacer(Modifier.height(8.dp))
     RfCard {
         MutedText("القارئ")
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(WorshipData.RECITERS) { rec ->
+        // Chips wrap instead of scrolling: a horizontal row cuts the long reciter names through the middle.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            WorshipData.RECITERS.forEach { rec ->
                 RfChip(rec.name, selected = reciter == rec.id, onClick = {
                     reciter = rec.id
                     kv.set("rafeeq_reciter", rec.id)
@@ -136,8 +144,8 @@ fun MushafScreen(services: AppServices, onOpenPage: ((Int) -> Unit)? = null, cac
         Spacer(Modifier.height(8.dp))
         RfCard {
             MutedText("الجزء")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items((1..30).toList()) { j -> RfChip("$j", selected = juz == j, onClick = { juz = j }) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 10) {
+                (1..30).forEach { j -> RfChip("$j", selected = juz == j, onClick = { juz = j }) }
             }
             Spacer(Modifier.height(8.dp))
             if (busy) {
