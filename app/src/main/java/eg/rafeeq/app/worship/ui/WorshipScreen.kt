@@ -3,6 +3,8 @@ package eg.rafeeq.app.worship.ui
 import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -489,15 +491,38 @@ private fun AdhkarBody(services: AppServices) {
     // Legacy wraps all nine categories (Worship.jsx:1368), but at 320dp that puts the first dhikr at the
     // halfway point of the screen on a tab people open to read. Compact row instead: the first three plus
     // whichever category is selected - never hiding what you are looking at - and «المزيد» for the rest.
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        val cats = if (allCats) WorshipData.ADHKAR_CATS else {
-            val first = WorshipData.ADHKAR_CATS.take(3)
-            if (cat in first) first else first + cat
+    if (allCats) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (c in WorshipData.ADHKAR_CATS) {
+                RfChip(c, selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
+            }
+            RfChip("أقل", selected = false, onClick = { allCats = false })
         }
-        for (c in cats) {
-            RfChip(c, selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
+    } else {
+        // The overflow control is never alone on a line: chips are measured at the real width and only as
+        // many categories are shown as fit beside it, so a long name cannot push it onto its own line.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val gap = 6.dp
+            val gapPx = with(LocalDensity.current) { gap.toPx() }
+            val chipChromePx = with(LocalDensity.current) { 26.dp.toPx() } // 12dp padding each side + border
+            fun widthOf(label: String): Float = measurer.measure(
+                androidx.compose.ui.text.AnnotatedString(label),
+                style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            ).size.width + chipChromePx
+            val avail = constraints.maxWidth.toFloat()
+            val ordered = listOf(cat) + WorshipData.ADHKAR_CATS.filter { it != cat }
+            val shown = ArrayList<String>()
+            var used = widthOf("المزيد")
+            for (c in ordered) {
+                val w = widthOf(c) + if (shown.isEmpty()) 0f else gapPx
+                if (shown.isEmpty() || used + w <= avail) { shown += c; used += w } else break
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                for (c in shown) RfChip(c, selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
+                RfChip("المزيد", selected = false, onClick = { allCats = true })
+            }
         }
-        RfChip(if (allCats) "أقل" else "المزيد", selected = false, onClick = { allCats = !allCats })
     }
     Spacer(Modifier.height(8.dp))
 
