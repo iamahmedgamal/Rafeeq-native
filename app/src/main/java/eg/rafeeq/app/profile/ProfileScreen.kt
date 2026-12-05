@@ -134,7 +134,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(bottom = 12.dp).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
             Text("سجّل دخولك", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = pfInk())
-            Text("التطبيق شغال من غير حساب. لو سجّلت بجوجل هتوصلك ردودنا ورسائلك على أي جهاز، وتاخد كود دعوة ونقط.", Modifier.padding(top = 4.dp, bottom = 16.dp).widthIn(max = 320.dp), fontSize = 12.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = pfMuted())
+            Text("التطبيق شغال من غير حساب. لو سجّلت بجوجل، تذاكرك وردودنا عليك تفضل معاك على أي جهاز.", Modifier.padding(top = 4.dp, bottom = 16.dp).widthIn(max = 320.dp), fontSize = 12.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = pfMuted())
             Surface(Modifier.fillMaxWidth().clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(16.dp), color = if (dark) p.night else Color.White, border = BorderStroke(1.dp, if (dark) p.nightLine else Color(0xFFCBD5E1))) {
                 Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(12.dp))
@@ -149,8 +149,10 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
 
 @Composable
 private fun GoogleG() {
-    // The four-colour G of the legacy inline svg, drawn as a coloured "G" until the exact path is ported. PLACEHOLDER.
-    Text("G", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4285F4), fontFamily = FontFamily.SansSerif)
+    // The four-colour mark (res/drawable/ic_google_g.xml): Google's sign-in branding asks for the multicolour G,
+    // and a single-colour letter is the wrong mark rather than a stand-in.
+    // tint = Unspecified: Icon tints by content colour by default, which flattened the mark to one colour.
+    Icon(painterResource(R.drawable.ic_google_g), contentDescription = null, modifier = Modifier.size(20.dp), tint = Color.Unspecified)
 }
 
 @Composable
