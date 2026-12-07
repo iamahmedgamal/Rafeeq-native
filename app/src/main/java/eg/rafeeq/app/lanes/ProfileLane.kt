@@ -111,7 +111,7 @@ object ProfileLane : LaneEntry {
             user = user, themeMode = s.mode, onThemeMode = s::chooseMode, hapticLevel = s.haptic, onHaptic = s::chooseHaptic,
             appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = services.flags.pro,
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
-            versionName = "3.0.0-native-dev", buildNo = "1",
+            versionName = eg.rafeeq.app.BuildConfig.VERSION_NAME, buildNo = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
             notifPrefs = prefs, notifPolicy = policy, remoteAudio = remote,
             editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, "unspecified", it.nameColor) },
             editBusy = editBusy, editMessage = editMsg,
@@ -154,7 +154,15 @@ object ProfileLane : LaneEntry {
             accountTools = {
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = services.flags.pro, loading = false, upsellEnabled = true, onClick = { proOpen = true })
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
-                    status = null, loading = false, viaFamily = false, startExpanded = proOpen,
+                    // This was handed null, which the card reads as "not Pro": a Pro user then saw the
+                    // «اشترك في رفيق برو عبر جوجل بلاي» prompt. The flag is the only Pro truth this screen
+                    // holds, so it becomes the status. The expiry date is not known here, and the card says
+                    // the tier without inventing one.
+                    status = if (services.flags.pro) eg.rafeeq.app.pro.SubscriptionStatus(
+                        isPro = true, tier = "pro", daysRemaining = 0, isExpiringSoon = false,
+                        startsAt = null, expiresAt = null, packageName = "رفيق برو"
+                    ) else null,
+                    loading = false, viaFamily = false, startExpanded = proOpen,
                     // The store link is gone on purpose: it opened a listing that could not complete a purchase.
                     // When billing exists, this becomes the real purchase route, not a page about one.
                 )

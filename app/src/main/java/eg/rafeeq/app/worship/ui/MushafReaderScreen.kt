@@ -175,6 +175,9 @@ fun MushafReaderScreen(
     var reciterMenu by remember { mutableStateOf(false) }
     val queue = remember(page, reciter, pageText) { AyahQueue.of(pageText, reciter) }
     var playing by remember { mutableStateOf(startPlaying) }
+    // Set when the reciter changes mid-recitation: the queue is rebuilt for the new reciter first, then the
+    // effect below restarts from the same ayah. Without it the pill showed the new name while the old voice played.
+    var restartOnReciter by remember { mutableStateOf(false) }
     var currentIdx by remember { mutableStateOf(0) }
     var audioErr by remember { mutableStateOf("") }
     // Set when the last ayah of a page ends: turn the page and start its first ayah (Worship.jsx:519-528).
@@ -188,6 +191,15 @@ fun MushafReaderScreen(
         }
     }
     val tafsirItems = remember(page, edition, tafsirOpen, epoch) { if (tafsirOpen) tafsir.items(page, edition) else emptyList() }
+
+    /** The whole surah of this page, from the reciter chosen right now. */
+    fun playSurahMode() {
+        val base = WorshipData.RECITER_URLS[reciter]
+        val url = if (base != null) "$base/${surahNum.toString().padStart(3, '0')}.mp3" else "${WorshipData.AUDIO_CDN}/$surahNum.mp3"
+        val ok = audio.play(listOf(url), onEnded = { playing = false }, onError = { audioErr = it; playing = false })
+        playing = ok
+        audioErr = if (ok) "" else AyahQueue.PLAY_FAILED
+    }
 
     // One ayah at a time; when it ends the next one starts, and the last one on the page stops (the
     // page does not turn itself, which is what legacy's autoAdvance does and is a separate switch).
@@ -232,6 +244,18 @@ fun MushafReaderScreen(
         if (pendingAuto && playing && queue.isNotEmpty()) {
             pendingAuto = false
             playAt(0)
+        }
+    }
+    // The listen tab restarts on a reciter change (go(surah, rec)); the reader restarted nothing, so the old
+    // reciter kept reciting under the new reciter's name. Keyed on the queue so the new URLs are already built.
+    LaunchedEffect(restartOnReciter, queue) {
+        if (!restartOnReciter) return@LaunchedEffect
+        if (playMode == "page") {
+            restartOnReciter = false
+            if (queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1))
+        } else {
+            restartOnReciter = false
+            playSurahMode()
         }
     }
 
@@ -375,13 +399,6 @@ fun MushafReaderScreen(
         if (controls) {
             val inkOn = pal.ink == Color(0xFFE8F0EE)
             val brand = if (inkOn) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
-            fun playSurahMode() {
-                val base = WorshipData.RECITER_URLS[reciter]
-                val url = if (base != null) "$base/${surahNum.toString().padStart(3, '0')}.mp3" else "${WorshipData.AUDIO_CDN}/$surahNum.mp3"
-                val ok = audio.play(listOf(url), onEnded = { playing = false }, onError = { audioErr = it; playing = false })
-                playing = ok
-                audioErr = if (ok) "" else AyahQueue.PLAY_FAILED
-            }
             fun togglePlay() {
                 if (playing) { audio.pause(); playing = false; return }
                 if (playMode == "page" && queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1)) else playSurahMode()
@@ -442,7 +459,9 @@ fun MushafReaderScreen(
                             playMode = "page"
                             kv.set("rafeeq_quran_play_mode", playMode)
                         }
-                        Pill("تلاوة آية", active = playMode != "page") {
+                        // The label said «تلاوة آية» and the tap plays the whole surah's mp3 (playSurahMode). The
+                        // ayah-by-ayah play is «تلاوة الصفحة» beside it and the chips above; this one names the surah.
+                        Pill("تلاوة السورة", active = playMode != "page") {
                             playMode = "surah"
                             kv.set("rafeeq_quran_play_mode", playMode)
                         }
@@ -455,7 +474,12 @@ fun MushafReaderScreen(
                         WorshipData.RECITERS.forEach { r ->
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(r.name, fontSize = 13.sp) },
-                                onClick = { reciterMenu = false; reciter = r.id; kv.set("rafeeq_reciter", r.id) }
+                                onClick = {
+                                    reciterMenu = false
+                                    reciter = r.id
+                                    kv.set("rafeeq_reciter", r.id)
+                                    if (playing) restartOnReciter = true
+                                }
                             )
                         }
                     }

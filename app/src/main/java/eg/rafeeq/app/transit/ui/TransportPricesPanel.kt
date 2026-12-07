@@ -60,7 +60,7 @@ fun TransportPricesPanel(
     val index = remember(src, kind, reload) { runCatching { src.index() }.getOrNull() }
     if (index == null) {
         // No snapshot to date the panel with, so there is no dated summary to show: the failure stands alone, with its retry.
-        RfCard { ErrorStateCompact(TransportPrices.INDEX_FAILED) { reload++ } }
+        RfCard { ErrorStateCompact(TransportPrices.INDEX_FAILED, onRetry = { reload++ }) }
         return
     }
     Border {

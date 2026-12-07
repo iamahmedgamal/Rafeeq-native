@@ -55,11 +55,11 @@ fun ProfileHost(
             Spacer(Modifier.height(6.dp))
             MutedText("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب.")
             Spacer(Modifier.height(10.dp))
-            RfButton("صفحة حذف الحساب") { actions.openUrl(AccountDeletion.PAGE) }
+            RfButton("صفحة حذف الحساب", onClick = { actions.openUrl(AccountDeletion.PAGE) })
             Spacer(Modifier.height(8.dp))
-            RfButtonSecondary("ابعت الطلب بالإيميل") { actions.openUrl(AccountDeletion.mailto()) }
+            RfButtonSecondary("ابعت الطلب بالإيميل", onClick = { actions.openUrl(AccountDeletion.mailto()) })
             Spacer(Modifier.height(8.dp))
-            RfButtonSecondary("تم") { onDismissDeleteOutcome() }
+            RfButtonSecondary("تم", onClick = { onDismissDeleteOutcome() })
         }
     }
     if (upsell) androidx.compose.ui.window.Dialog(onDismissRequest = { upsell = false }) {

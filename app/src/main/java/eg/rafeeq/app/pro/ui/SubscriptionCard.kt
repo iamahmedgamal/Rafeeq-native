@@ -70,12 +70,17 @@ fun SubscriptionCard(
             Row(Modifier.fillMaxWidth().clickable2 { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(32.dp).clip(CircleShape).background(if (isPro) Color(0xFFF4B942).copy(alpha = 0.18f) else p.brand.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_crown), null, Modifier.size(15.dp), tint = if (isPro) (if (dark) p.brass else Color(0xFFB45309)) else p.brand)
+                        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(15.dp), tint = if (isPro) (if (dark) p.brass else Color(0xFFB45309)) else p.brand)
                     }
                     Column(Modifier.weight(1f)) {
                         when {
                             loading -> Text("جاري التحقق من الباقة...", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = muted)
-                            isPro -> Text(buildString { append(status!!.packageName.ifEmpty { "رفيق برو" }); append(" ✓ ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(status.expiresAt)); append("\u2069") }, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                            isPro -> Text(buildString {
+                                append(status!!.packageName.ifEmpty { "رفيق برو" }); append(" ✓")
+                                // The expiry is only stated when it is known: «حتى» with nothing after it is a
+                                // claim about a date nobody read.
+                                status.expiresAt?.let { append(" ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(it)); append("\u2069") }
+                            }, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
                             else -> Text(if (status?.tier == "expired") "انتهت باقة برو" else "الباقة الأساسية", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
                         }
                     }
@@ -174,8 +179,12 @@ fun SubscriptionCard(
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 status!!.startsAt?.takeIf { it.isNotEmpty() }?.let { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ البداية", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(it), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) } }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ الانتهاء", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(status.expiresAt), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                // A date and a countdown are only stated when they are known. A Pro user whose
+                                // record this screen does not hold gets the tier, not "—" and not "0 يوم".
+                                status.expiresAt?.let { exp ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ الانتهاء", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(exp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) }
+                                }
+                                if (status.daysRemaining > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("المدة المتبقية", fontSize = 12.sp, color = muted)
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text("${status.daysRemaining} يوم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand) }
                                 }

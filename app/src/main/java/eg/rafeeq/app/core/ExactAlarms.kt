@@ -24,11 +24,13 @@ object ExactAlarms {
         if (Build.VERSION.SDK_INT < 31) null
         else Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
 
-    fun open(ctx: Context): Boolean = try {
+    fun open(ctx: Context): Boolean {
         val i = requestIntent(ctx) ?: return false
-        ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
-    } catch (e: Exception) { false }
+        return try {
+            ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: Exception) { false }
+    }
 }
 
 /**

@@ -31,7 +31,7 @@ class OfflineNoticeTest {
         val full = OfflineEssentials.worksFor(healthFeatures = true).last()
         val play = OfflineEssentials.worksFor(healthFeatures = false).last()
         assertEquals("local", full.id)
-        assertTrue(full.label.contains("بيتك وولادك"))
+        assertTrue(full.label.contains("وبيتك"))
         assertFalse(play.label.contains("بيتك"))
         assertEquals(9, OfflineEssentials.worksFor(true).size)
     }

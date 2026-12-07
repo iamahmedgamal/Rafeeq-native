@@ -11,7 +11,7 @@ import java.time.Instant
 import java.util.Date
 
 /**
- * Home at 320dp, on a device tall enough to show whether the last card clears the bottom bar under the gate state: health features on, pro badge, two unread support messages, a real month
+ * Home at 320dp, on a device tall enough to show whether the last card clears the bottom bar under the gate state: health features on, two unread support messages, no Pro badge, a real month
  * total. Home320Test renders the same state at 320dp, so the two are comparable; the earlier pair of shot classes
  * passed different flags and could not be compared.
  */
@@ -27,8 +27,8 @@ class HomeGate320Test {
         RafeeqTheme(theme = "classic", forceDark = dark) {
             HomeScreen(
                 homeCards(true), prayer = prayer, prayerPlace = "القاهرة", healthFeatures = true,
-                proBadge = "عضو مميز", unreadSupport = 2, expensesThisMonth = "1,240.50 ج.م",
-                expensesIsPlaceholder = false, now = now, startScrollPx = scrollTo
+                unreadSupport = 2, expensesThisMonth = "1,240.50 ج.م",
+                now = now, startScrollPx = scrollTo
             )
         }
     }

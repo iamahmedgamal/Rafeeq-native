@@ -378,9 +378,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                     "افتح الإعدادات وفعّل الموقع"
                 ) { services.appSettings.openLocationSettings() }
             } else {
-                RfInlineAction(
+                // R55: an ungranted permission is a button a person can press, labelled «اسمح». The underlined
+                // line it used to be read as a footnote, and a footnote is not a permission request.
+                RfAmberNote(
                     "صلاحية الموقع مش متاحة، فبنعرض مواقيت $placeName.",
-                    "استخدم موقعي الحالي"
+                    "اسمح"
                 ) {
                     scope.launch {
                         gpsEnableError = ""
@@ -442,7 +444,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(label, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = onInk())
-                Text(PrayerCalendar.formatPrayerTime(time), fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) onAccent() else onInk())
+                val shown = PrayerCalendar.formatPrayerTime(time)
+                if (shown != "\u2014") Text(shown, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) onAccent() else onInk())
             }
         }
     }

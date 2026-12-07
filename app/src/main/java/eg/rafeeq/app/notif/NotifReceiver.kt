@@ -30,6 +30,10 @@ class NotifReceiver : BroadcastReceiver() {
             if (intent.getBooleanExtra("repeatAdvice", false)) {
                 AdviceScheduler.rescheduleAfterFire(ctx, id, title, body, intent.getIntExtra("isoDay", 0), intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), channel)
             }
-        } catch (e: Exception) { }
+        } catch (e: Exception) {
+            // A receiver must not crash, but a notification that never appeared used to leave nothing at all
+            // behind to diagnose. The swallow stays; the reason now survives.
+            android.util.Log.w("RafeeqNotif", "could not post notification $id", e)
+        }
     }
 }

@@ -28,9 +28,9 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
-/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, optional pro badge, bell in a 40dp round button. */
+/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 40dp round button. No Pro badge: Pro identity lives in «حسابي» only. */
 @Composable
-fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}) {
+fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val iconTint = if (dark) Color(0xFFE4ECEA) else p.nile
@@ -39,7 +39,6 @@ fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolea
             Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = "شعار رفيق", modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
             Column {
                 Text("رفيق", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
-                if (proBadge != null) Text(proBadge, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) p.brass else Color(0xFF8A6A2B))
             }
         }
         // App.jsx header: the support icon only appears while there are unread support messages.

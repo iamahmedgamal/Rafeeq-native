@@ -83,7 +83,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_crown), null, Modifier.size(18.dp), tint = BRASS)
+                    Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
                     Text("رفيق برو", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
                 }
                 IconButton(onClick = onDismiss, Modifier.size(44.dp)) { Icon(painterResource(R.drawable.lucide_x), "إغلاق", Modifier.size(16.dp)) }
@@ -120,7 +120,7 @@ fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick:
     val shape = RoundedCornerShape(24.dp)
     Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color.Transparent, BRASS.copy(alpha = 0.15f))), shape).clickable(onClick = onClick).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(R.drawable.lucide_crown), null, Modifier.size(22.dp), tint = BRASS)
+        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
             Text("رفيق برو", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
             Text("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات.", fontSize = 12.sp, color = slate600())

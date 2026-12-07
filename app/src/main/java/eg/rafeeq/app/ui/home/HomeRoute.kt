@@ -22,7 +22,10 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             trip = TodayData.nextTrip(services.store.get("rfq_trips")),
         )
     }
-    val expenses = ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expMain"]
+    // A store that will not parse is not «0.00 ج.م». The read seam keeps "nothing recorded" and "cannot read it"
+    // apart, and on the second the card states no total at all rather than a false one.
+    val expenses = if (ExpensesLog.loadExpensesState(KvExpenses(services.store), now) is eg.rafeeq.app.storage.Stored.Broken) null
+    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expMain"]
     val wird = remember(now.epochSecond / 60) {
         eg.rafeeq.app.worship.WirdResumeReader.readWirdResume(eg.rafeeq.app.lanes.KvWorship(services.store), now)
             ?.let { WirdResume(it.page, it.surahName, it.audio?.ayah, it.audio?.page) }
@@ -45,9 +48,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     HomeScreen(
         wird = wird,
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
-        expensesThisMonth = expenses ?: "0.00 ج.م", expensesIsPlaceholder = false,
+        expensesThisMonth = expenses,
         now = java.util.Date.from(now),
-        proBadge = if (services.flags.pro) "عضو مميز" else null,
+        // No Pro badge on the home: Pro identity lives in «حسابي» only.
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
         onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true }, onSearch = { searchOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") }, onSupport = { onOpen("community") },

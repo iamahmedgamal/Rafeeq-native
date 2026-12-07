@@ -161,7 +161,7 @@ fun AskRafeeqSheet(
                                         clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
                                     if (m.mode == "ai") {
                                         Row(verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.size(11.dp), tint = Color(0xFF94A3B8)); Spacer(Modifier.width(4.dp)); Text("إجابة ذكية", fontSize = 12.sp, color = Color(0xFF94A3B8)) }
-                                        if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, "اتبلّغ، شكرًا", p.brand) {}
+                                        if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, "اتبلّغ، شكرًا", p.brand)
                                         // A failed report used to fall through to the same chips, so a send that never left
                                         // the phone looked like one that did. Say it did not, and offer the reasons again.
                                         else if (reported[idx] == "error") Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -214,8 +214,10 @@ fun AskRafeeqSheet(
 @Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) {
     IconButton(onClick = onClick, Modifier.size(44.dp)) { Icon(painterResource(res), label, Modifier.size(19.dp)) }
 }
-@Composable private fun SmallAction(res: Int, label: String, tint: Color, bold: Boolean = false, onClick: () -> Unit) {
-    Row(Modifier.clickable(onClick = onClick).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+@Composable private fun SmallAction(res: Int, label: String, tint: Color, bold: Boolean = false, onClick: (() -> Unit)? = null) {
+    // «اتبلّغ، شكرًا» is the outcome of a report, not a control: with no action behind it the chip is drawn
+    // without a touch target, instead of clickable with an empty handler that answers a press with nothing.
+    Row((if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(res), null, Modifier.size(12.dp), tint = tint); Spacer(Modifier.width(4.dp)); Text(label, fontSize = 12.sp, color = tint, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal)
     }
 }

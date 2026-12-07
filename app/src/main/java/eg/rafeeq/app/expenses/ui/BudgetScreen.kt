@@ -267,7 +267,9 @@ fun BudgetPanel(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
                 MutedText("كهرباء + مياه + غاز")
-                Text("${Math.round(utilities)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onInk())
+                // No recorded bills reads as «لسه مش مسجلة», never as 0 ج.م, which would look like a real total.
+                if (utilities > 0.0) Text("${Math.round(utilities)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onInk())
+                else Text("لسه مش مسجلة", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onInk())
             }
             Column(Modifier.weight(1f)) {
                 MutedText("مصاريف المشاوير المسجلة")

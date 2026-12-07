@@ -44,10 +44,12 @@ object SearchItems {
     private fun raw(ctx: Context, id: Int): String? =
         try { ctx.resources.openRawResource(id).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
-    private fun stations(transitJson: String?, key: String): List<String> = try {
-        val arr = JSONObject(transitJson ?: "{}").optJSONArray(key) ?: return emptyList()
-        (0 until arr.length()).mapNotNull { i ->
-            arr.optJSONObject(i)?.optString("name")?.trim()?.takeIf { it.isNotEmpty() }
-        }
-    } catch (e: Exception) { emptyList() }
+    private fun stations(transitJson: String?, key: String): List<String> {
+        return try {
+            val arr = JSONObject(transitJson ?: "{}").optJSONArray(key) ?: return emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                arr.optJSONObject(i)?.optString("name")?.trim()?.takeIf { it.isNotEmpty() }
+            }
+        } catch (e: Exception) { emptyList() }
+    }
 }

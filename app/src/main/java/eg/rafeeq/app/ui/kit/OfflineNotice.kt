@@ -52,7 +52,7 @@ object OfflineEssentials {
     /** The on-device chip names the family data only when the build has it, as legacy does. */
     fun worksFor(healthFeatures: Boolean): List<OfflineItem> = works + OfflineItem(
         "local", "expenses",
-        if (healthFeatures) "بياناتك على الموبايل: مصروفاتك والخزنة وبيتك وولادك"
+        if (healthFeatures) "بياناتك على الموبايل: مصروفاتك والخزنة وبيتك"
         else "بياناتك على الموبايل: مصروفاتك والخزنة"
     )
 }

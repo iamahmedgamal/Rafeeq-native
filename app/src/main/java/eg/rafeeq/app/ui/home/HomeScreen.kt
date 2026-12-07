@@ -39,7 +39,7 @@ data class HomeCard(val id: String, val title: String, val desc: String, @Drawab
 fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(healthFeatures).first().cards
 
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, wird: WirdResume? = null, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, proBadge: String? = null, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String = "0.00 ج.م", expensesIsPlaceholder: Boolean = true, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, wird: WirdResume? = null, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -59,7 +59,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HomeAppBar(proBadge = proBadge, unreadInbox = unreadInbox, onBell = onBell, unreadSupport = unreadSupport, onSupport = onSupport) },
+        topBar = { HomeAppBar(unreadInbox = unreadInbox, onBell = onBell, unreadSupport = unreadSupport, onSupport = onSupport) },
         bottomBar = { RafeeqTabBar(tabs = legacyTabs(healthFeatures), selected = "home", onSelect = onTab) }
     ) { pad ->
         Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = (172.dp - pad.calculateBottomPadding()).coerceAtLeast(12.dp)), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -81,8 +81,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // be a tappable chip wired to nothing.
             WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") })
 
+            // «اسأل مجرب» carries the community's own purple, not a brand-to-nile gradient: the card belongs
+            // to one lane and the lane has a colour.
             if (community != null && !edit) Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(p.brand, p.nile))).padding(12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0xFF6D28D9)).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("اسأل مجرب", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
@@ -122,9 +124,11 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (edit) EditGrid(cards, onReorder = { onSaveOrder(it) }) else {
             // 2-column grid of big cards (legacy: grid-cols-2 gap-3, rounded 18, p-3, icon tile 44 / icon 28)
             big.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { c ->
-                        Surface(onClick = { onOpen(c.id) }, shape = RoundedCornerShape(18.dp), color = cardBg, border = border, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        // Content-driven, not a forced pair: each card takes the width and height its own text
+                        // needs, so a short card is not stretched to match a long one beside it.
+                        Surface(onClick = { onOpen(c.id) }, shape = RoundedCornerShape(18.dp), color = cardBg, border = border, modifier = Modifier.weight(1f, fill = false)) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(bigTile), contentAlignment = Alignment.Center) {
                                     Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(28.dp))
@@ -143,7 +147,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f).clickable { onOpen("expenses") }) {
                         Text(ex.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = nileText)
-                        Text("الشهر ده: $expensesThisMonth", fontSize = 12.sp, color = sub, modifier = Modifier.padding(top = 2.dp))
+                        // No known total says nothing about a total: no zero, no dash, no guess.
+                        expensesThisMonth?.let { Text("الشهر ده: $it", fontSize = 12.sp, color = sub, modifier = Modifier.padding(top = 2.dp)) }
                     }
                     Row(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary.let { if (dark) p.brand else p.brand }).clickable { onOpen("expenses:add") }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.lucide_plus), null, tint = Color.White, modifier = Modifier.size(15.dp))

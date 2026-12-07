@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
  *  - [destructive] the fill on a delete or remove confirm, and nowhere else.
  *  - [failure]     text, icon or outline for anything that failed, including a retry that follows a failure.
  *  - [warning]     time pressure only (the prayer countdown's last quarter hour), not failure.
- *  - [premium]     Pro identity only: the crown, the Pro card edge, the Pro badge. Not general decoration.
+ *  - [premium]     Pro identity only: the Pro card edge and the Pro badge. Not general decoration.
  *
  * Success has no colour on purpose: a confirmation is normal ink with a check glyph, so the app has exactly two
  * coloured status families - failure and urgency - and neither competes with a button.
@@ -41,5 +41,5 @@ val RafeeqPalette.failure: Color get() = dangerSoft
 /** Time pressure, not failure. */
 val RafeeqPalette.warningTime: Color get() = warning
 
-/** Pro identity: the crown, the Pro edge, the Pro badge. */
+/** Pro identity: the Pro edge and the Pro badge. The crown is the ambassador rank mark and appears only there. */
 val RafeeqPalette.premium: Color get() = brass

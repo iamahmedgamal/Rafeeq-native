@@ -40,9 +40,25 @@ fun PermsScreen(
     var notif by remember { mutableStateOf(services.notifPermission.state) }
     var busyLoc by remember { mutableStateOf(false) }
     var busyNotif by remember { mutableStateOf(false) }
-    val batteryOk = remember { battery.exempt() }
+    var batteryOk by remember { mutableStateOf(battery.exempt()) }
     val exactCtx = androidx.compose.ui.platform.LocalContext.current
-    val exactOk = remember { eg.rafeeq.app.core.ExactAlarms.granted(exactCtx) }
+    var exactOk by remember { mutableStateOf(eg.rafeeq.app.core.ExactAlarms.granted(exactCtx)) }
+    // Every one of these four answers is changed in the system settings, which means leaving this window and
+    // coming back to it. Read once with remember, the battery row kept stating the answer from before the trip
+    // until the screen was closed and reopened. Coming back is the window regaining focus, so that is the hook.
+    val windowView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(windowView) {
+        val onFocus = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+            if (focused) {
+                loc = services.location.state
+                notif = services.notifPermission.state
+                batteryOk = battery.exempt()
+                exactOk = eg.rafeeq.app.core.ExactAlarms.granted(exactCtx)
+            }
+        }
+        windowView.viewTreeObserver.addOnWindowFocusChangeListener(onFocus)
+        onDispose { windowView.viewTreeObserver.removeOnWindowFocusChangeListener(onFocus) }
+    }
 
     FirstRunPermissions(
         loc = loc, notif = notif, batteryOk = batteryOk,

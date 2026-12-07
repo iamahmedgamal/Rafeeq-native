@@ -73,6 +73,7 @@ import eg.rafeeq.app.family.FamilyVaccineEvidence
 import eg.rafeeq.app.family.FamilyVaccines
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.home.SearchField
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqPalette
@@ -85,7 +86,7 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
- * بيتك وأسرتك, lane D, built from components/Family.jsx (2.10.53). Strings are legacy verbatim.
+ * بيتك, lane D, built from components/Family.jsx (2.10.53). Strings are legacy verbatim.
  * All nine sections are built: vaccines, medications, fever, growth, labs, vitals, emergency card,
  * parenting Q&A and first aid. tabsFor still filters through BUILT_TABS, so a section that is ever
  * pulled out is absent rather than a placeholder.
@@ -125,6 +126,7 @@ fun FamilyScreen(
         )
     }
     var notice by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
     var editId by remember { mutableStateOf<String?>(null) }
     var deleteId by remember { mutableStateOf<String?>(null) }
     var roleOpen by remember { mutableStateOf(false) }
@@ -144,8 +146,65 @@ fun FamilyScreen(
         FamilyStore.writeInfant(store, next.infantLogs)
     }
 
-    ScreenScaffold("بيتك وأسرتك", nav) {
+    ScreenScaffold("بيتك", nav) {
         MutedText("القسم ده لتنظيم سجلات وتذكيرات أسرتك بس، مش نصيحة طبية. اسأل دكتورك في أي علاج. بياناتك محفوظة على جهازك.")
+        // R54: the screen had no search. It searches what the screen already holds, and nothing else: the
+        // members of this household, the sections built for the selected member, that member's medicines and,
+        // when the member has the tab at all, the vaccination schedule.
+        SearchField(query, { query = it })
+        if (query.isNotBlank()) {
+            val q = query.trim()
+            val memberHits = ui.members.filter { it.name.contains(q, ignoreCase = true) || it.relation.contains(q, ignoreCase = true) }
+            val sectionHits = tabsFor(ui.active).filter { it.label.contains(q, ignoreCase = true) }
+            // The lists this member actually has: their medicines, and the vaccination schedule when the
+            // member has that tab at all. Nothing outside the screen's own data is searched.
+            val medHits = ui.meds.filter { it.memberId == ui.active.id && it.name.contains(q, ignoreCase = true) }
+            val vaccineHits = if (tabsFor(ui.active).contains(FamilyTab.VACCINES))
+                FamilyVaccines.STAGES.flatMap { it.mandatory + it.optional }
+                    .filter { it.name.contains(q, ignoreCase = true) }.distinctBy { it.id }
+            else emptyList()
+            RfCard(Modifier.fillMaxWidth()) {
+                if (memberHits.isEmpty() && sectionHits.isEmpty() && medHits.isEmpty() && vaccineHits.isEmpty()) {
+                    MutedText("ملقيناش حاجة اسمها «" + q + "» في بيتك. جرّب اسم فرد من أسرتك أو اسم قسم أو اسم دوا أو تطعيم.")
+                }
+                if (memberHits.isNotEmpty()) {
+                    MutedText("أفراد")
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        memberHits.forEach { member ->
+                            RfChip(member.name, member.id == ui.active.id) { commit(ui.select(member.id)); query = "" }
+                        }
+                    }
+                }
+                if (sectionHits.isNotEmpty()) {
+                    MutedText("أقسام")
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        sectionHits.forEach { tab ->
+                            RfChip(tab.label, tab == ui.tab) { commit(ui.selectTab(tab)); query = "" }
+                        }
+                    }
+                }
+                if (medHits.isNotEmpty()) {
+                    MutedText("أدوية " + ui.active.name)
+                    medHits.take(8).forEach { med ->
+                        Text(
+                            med.name + (if (med.dose.isNotBlank()) " · " + med.dose else ""),
+                            Modifier.fillMaxWidth().clickable { commit(ui.selectTab(FamilyTab.MEDS)); query = "" }.padding(vertical = 6.dp),
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                        )
+                    }
+                }
+                if (vaccineHits.isNotEmpty()) {
+                    MutedText("تطعيمات")
+                    vaccineHits.take(8).forEach { row ->
+                        Text(
+                            row.name,
+                            Modifier.fillMaxWidth().clickable { commit(ui.selectTab(FamilyTab.VACCINES)); query = "" }.padding(vertical = 6.dp),
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                        )
+                    }
+                }
+            }
+        }
         if (notice.isNotBlank()) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.brand).padding(10.dp)
@@ -154,7 +213,7 @@ fun FamilyScreen(
 
         // Member switcher (Family.jsx:360-372).
         RfCard(Modifier.fillMaxWidth()) {
-            // The page heading above already says «بيتك وأسرتك», so the card does not say it again.
+            // The page heading above already says «بيتك», so the card does not say it again.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 RfButton("إضافة فرد", { addOpen = !addOpen })
             }

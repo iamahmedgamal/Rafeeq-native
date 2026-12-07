@@ -37,8 +37,9 @@ fun SupportScreen(
     startSubmitted: Boolean = false,
     startTicket: String? = null,
     source: TicketSource? = null,
-    appVersion: String = "3.0.0-native-dev",
-    buildNo: String = "1"
+    // Read from the build, so the support metadata can never disagree with the installed version.
+    appVersion: String = eg.rafeeq.app.BuildConfig.VERSION_NAME,
+    buildNo: String = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString()
 ) {
     val store = services.store
     val ticketSource: TicketSource = source ?: remember(store) { LocalTicketSource(store) }

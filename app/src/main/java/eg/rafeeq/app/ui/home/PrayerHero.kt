@@ -36,14 +36,21 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     val shape = RoundedCornerShape(20.dp)
     val brass = p.brass
     val next = state?.next
+    // The card sits on the palette's teal wash, not on the nile paint: it is a card like every other card on
+    // this screen, and the paint made it the loudest thing on the page. Text flips to ink on the light wash.
+    val wash = if (dark) p.brand.copy(alpha = .15f) else p.mintWash
+    val onWash = if (dark) Color.White else p.ink
+    val onWashSub = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
+    val brassInk = if (dark) p.brass else Color(0xFF8A6A2B)
+    val divider = if (dark) p.nightLine else p.line
     if (!showPrayer && !rows.any) return
-    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.nile)) {
+    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(wash)) {
       if (showPrayer) Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text((if (next != null) "الصلاة الجاية" else "مواقيت الصلاة") + (if (!place.isNullOrBlank()) " · $place" else ""), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = .75f))
+            Text((if (next != null) "الصلاة الجاية" else "مواقيت الصلاة") + (if (!place.isNullOrBlank()) " · $place" else ""), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = onWashSub)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (fastingTitle != null) Text(fastingTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brass, modifier = Modifier.clip(RoundedCornerShape(50)).background(brass.copy(alpha = .2f)).padding(horizontal = 8.dp, vertical = 2.dp))
-                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = Color.White.copy(alpha = .6f), modifier = Modifier.size(14.dp))
+                if (fastingTitle != null) Text(fastingTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brassInk, modifier = Modifier.clip(RoundedCornerShape(50)).background(brass.copy(alpha = .2f)).padding(horizontal = 8.dp, vertical = 2.dp))
+                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onWashSub, modifier = Modifier.size(14.dp))
             }
         }
         if (next != null) {
@@ -51,40 +58,42 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             val nameSp = if (narrow) 19.sp else 21.sp
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
                 if (narrow) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-                    Text(WorshipDateFormat.remainingAr(next.minsLeft ?: 0), fontSize = 11.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                    Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = onWash, maxLines = 1)
+                    next.minsLeft?.let { Text(WorshipDateFormat.remainingAr(it), fontSize = 11.sp, color = onWashSub, maxLines = 1) }
                 } else Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-                    Text(WorshipDateFormat.remainingAr(next.minsLeft ?: 0), fontSize = 12.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                    Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = onWash, maxLines = 1)
+                    next.minsLeft?.let { Text(WorshipDateFormat.remainingAr(it), fontSize = 12.sp, color = onWashSub, maxLines = 1) }
                 }
-                Text(PrayerCalendar.formatPrayerTime(next.time), fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                // An unparsable cached time is unknown, not a dash: the hero simply does not print one.
+                val nextTime = PrayerCalendar.formatPrayerTime(next.time)
+                if (nextTime != "\u2014") Text(nextTime, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = onWash, maxLines = 1)
             }
             val pr = state.progress
             if (pr != null) {
                 val frac = (pr.pct.coerceIn(0, 100)) / 100f
-                Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
+                Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background((if (dark) p.brand.copy(alpha = .35f) else p.brand.copy(alpha = .18f)))
                     .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(brass))
                 }
             }
-        } else Text("اضغط لعرض مواقيت الصلاة", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 4.dp))
+        } else Text("اضغط لعرض مواقيت الصلاة", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = onWash, modifier = Modifier.padding(top = 4.dp))
       }
-      if (rows.any) Column(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = .15f))) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .10f)))
+      if (rows.any) Column(Modifier.fillMaxWidth().background(if (dark) p.night.copy(alpha = .35f) else Color.White.copy(alpha = .55f))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
         val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
-            rows.vaccine?.let { add(Triple("family", R.drawable.lucide_syringe, brass to ((if (it.monthsLeft <= 1) "تطعيم قرّب ميعاده" else "التطعيم القادم (بعد ${it.monthsLeft} شهور)") to it.member))) }
-            rows.med?.let { add(Triple("family", R.drawable.lucide_pill, p.mint to ("ميعاد دوا" to "${it.name} (${it.dose})"))) }
-            rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, brass to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+            rows.vaccine?.let { add(Triple("family", R.drawable.lucide_syringe, brassInk to ((if (it.monthsLeft <= 1) "تطعيم قرّب ميعاده" else "التطعيم القادم (بعد ${it.monthsLeft} شهور)") to it.member))) }
+            rows.med?.let { add(Triple("family", R.drawable.lucide_pill, (if (dark) p.mint else p.brand) to ("ميعاد دوا" to "${it.name} (${it.dose})"))) }
+            rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, brassInk to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
         }
         items.forEachIndexed { i, (target, icon, rest) ->
-            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .10f)))
+            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
             Row(Modifier.fillMaxWidth().clickable { onRow(target) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(painterResource(icon), null, tint = rest.first, modifier = Modifier.size(14.dp))
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     append(rest.second.first)
-                    rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, color = Color.White.copy(alpha = .7f))); append("· $extra"); pop() }
-                }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = Color.White.copy(alpha = .5f), modifier = Modifier.size(13.dp))
+                    rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, color = onWashSub)); append("· $extra"); pop() }
+                }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onWash, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onWashSub, modifier = Modifier.size(13.dp))
             }
         }
       }

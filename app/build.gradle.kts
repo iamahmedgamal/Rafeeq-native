@@ -28,7 +28,9 @@ android {
   namespace = "eg.rafeeq.app"
   compileSdk = 34
   defaultConfig {
-    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 34; versionCode = 1; versionName = "3.0.0-native-dev"
+    // The version the store already carries: an update has to install over 2.10.56, and this build is the
+    // approved 2.10.58 / 400. It is read from here everywhere it is shown (profile line, support metadata).
+    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 34; versionCode = 400; versionName = "2.10.58"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
   buildFeatures { compose = true; buildConfig = true }

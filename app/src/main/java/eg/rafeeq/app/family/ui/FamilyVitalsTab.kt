@@ -120,23 +120,28 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
                             Text(t.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
                             Icon(painterResource(iconFor(t.id)), null, Modifier.size(14.dp), tint = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
                         }
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(if (last == null) "--" else Vitals.format(last), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-                            Text(" " + t.unit, fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
-                        }
-                        val series = Vitals.seriesOf(ui.memberVitals(t.id))
-                        if (series.size >= 2) Spark(series, tone(v.level), Modifier.fillMaxWidth().height(28.dp))
-                        if (v.label.isNotBlank()) {
-                            val (chipBg, chipFg) = chipTone(v.level, dark)
-                            Box(Modifier.clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 8.dp, vertical = 2.dp)) {
-                                Text(v.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = chipFg)
+                        if (last == null) {
+                            // No reading yet: the card says so and shows nothing else. A dash beside a unit reads
+                            // as a measurement, and a measurement nobody took is the worst kind of wrong value.
+                            Text("مفيش قراءات", fontSize = 11.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+                        } else {
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                Text(Vitals.format(last), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                                Text(" " + t.unit, fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
                             }
-                        } else if (last == null) {
-                            Text("مفيش قراءات", fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+                            val series = Vitals.seriesOf(ui.memberVitals(t.id))
+                            if (series.size >= 2) Spark(series, tone(v.level), Modifier.fillMaxWidth().height(28.dp))
+                            if (v.label.isNotBlank()) {
+                                val (chipBg, chipFg) = chipTone(v.level, dark)
+                                Box(Modifier.clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                                    Text(v.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = chipFg)
+                                }
+                            }
                         }
                     }
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                // A lone card takes the whole row: a Spacer here would leave a hole the size of a card that
+                // does not exist.
             }
         }
 
