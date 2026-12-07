@@ -1,7 +1,11 @@
 package eg.rafeeq.app.profile
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.*
-import eg.rafeeq.app.ui.kit.ConfirmModal
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.ui.kit.*
 
 const val SITE_ORIGIN = "https://rafeeq-eg.pages.dev"
 
@@ -19,6 +23,8 @@ fun ProfileHost(
     onSubscribe: () -> Unit = {},
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
     signInBusy: Boolean = false, signInError: String = "", rewardsLive: Boolean = false,
+    deleteOutcome: DeleteOutcome? = null, onDismissDeleteOutcome: () -> Unit = {},
+    alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
 ) {
     var sheet by remember { mutableStateOf(startSheet) }
     var delOpen by remember { mutableStateOf(false) }
@@ -29,13 +35,33 @@ fun ProfileHost(
         unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true },
         gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive)
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة", { sheet = null }) {
-        NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions)
+        NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
+            alarmNote = alarmNote, onFixAlarms = onFixAlarms)
     }
     if (editInitial != null) PfSheet(sheet == "edit", "تعديل البروفايل", { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile) }
     PfSheet(sheet == "themes", "ثيمات الألوان", { sheet = null }) { ThemesSheetBody(appTheme, isPro, grantedThemes, themeMsg, { themeMsg = ""; onAppTheme(it) }, { themeMsg = "هذه السمة متاحة للمشتركين فقط."; upsell = true }) }
     PfSheet(sheet == "sources", "مصادر المعلومات", { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl) }
     PfSheet(sheet == "official", "المصادر الرسمية", { sheet = null }) { OfficialSheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
     PfSheet(sheet == "privacy", "سياسة الخصوصية وحذف البيانات", { sheet = null }) { PrivacySheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
+    // The outcome of a confirmed deletion request, stated as what actually happened: the device's data went, the
+    // account itself did not, because there is no server action to send the request to yet. Two different facts, so
+    // two different sentences, and the route to finish the request is right here rather than in a support article.
+    if (deleteOutcome != null) androidx.compose.ui.window.Dialog(onDismissRequest = onDismissDeleteOutcome) {
+        RfCard {
+            SectionTitle("طلب حذف الحساب")
+            MutedText("اتمسح من الجهاز ده كل اللي التطبيق كان حافظه عنك.")
+            Spacer(Modifier.height(6.dp))
+            MutedText("الحساب نفسه على السيرفر لسه موجود، لأن الطلب ما وصلوش. كمّل الطلب من صفحة حذف الحساب أو ابعته بالإيميل من بريدك.")
+            Spacer(Modifier.height(6.dp))
+            MutedText("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب.")
+            Spacer(Modifier.height(10.dp))
+            RfButton("صفحة حذف الحساب") { actions.openUrl(AccountDeletion.PAGE) }
+            Spacer(Modifier.height(8.dp))
+            RfButtonSecondary("ابعت الطلب بالإيميل") { actions.openUrl(AccountDeletion.mailto()) }
+            Spacer(Modifier.height(8.dp))
+            RfButtonSecondary("تم") { onDismissDeleteOutcome() }
+        }
+    }
     if (upsell) androidx.compose.ui.window.Dialog(onDismissRequest = { upsell = false }) {
         eg.rafeeq.app.pro.ui.ProUpsellCard(eg.rafeeq.app.pro.ProPolicy(), false, onSubscribe = { upsell = false; onSubscribe() }, onDismiss = { upsell = false })
     }

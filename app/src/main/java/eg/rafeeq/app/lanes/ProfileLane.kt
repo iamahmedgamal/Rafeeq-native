@@ -24,11 +24,27 @@ object ProfileLane : LaneEntry {
         var gErr by remember { mutableStateOf("") }
         val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
         var notifMsg by remember { mutableStateOf("") }
+        // What a confirmed deletion request actually did. Null until one is confirmed.
+        var delOutcome by remember { mutableStateOf<DeleteOutcome?>(null) }
         // One writer for the whole alarm window: NotifReplan rebuilds the prayer and the advice alarms together.
         // Forced, because a setting the user just changed can leave the plan looking identical to the last one.
         val reschedule: (android.content.Context, AppServices, NotifPrefs) -> Unit = { c, svc, p ->
             eg.rafeeq.app.notif.NotifReplan.run(c, svc.store, p, svc.clock().toEpochMilli(), force = true)
         }
+        // What the notification settings can honestly say about the alarms themselves, in one line.
+        val ctxForAlarms = androidx.compose.ui.platform.LocalContext.current
+        val alarmNote = remember(prefs) {
+            when {
+                !eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) ->
+                    "التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة."
+                eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_FUTURE ->
+                    "مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت."
+                eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_DAYS ->
+                    "المواقيت مش محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت."
+                else -> ""
+            }
+        }
+        val exactGranted = remember { eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) }
         var previewPlaying by remember { mutableStateOf(false) }
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val sounds = remember { eg.rafeeq.app.notif.SoundPreviews(ctx) }
@@ -114,6 +130,20 @@ object ProfileLane : LaneEntry {
                     editBusy = false
                 }
             },
+            alarmNote = alarmNote,
+            onFixAlarms = if (exactGranted) null else ({ eg.rafeeq.app.core.ExactAlarms.open(ctxForAlarms) }),
+            deleteOutcome = delOutcome,
+            onDismissDeleteOutcome = { delOutcome = null },
+            // The confirm says «تأكيد طلب الحذف», a request rather than an instant delete, so the outcome has to match
+            // that word: sign out and clear this device, then say plainly that the server has not been told yet.
+            // When the server action lands, the send goes here and the outcome reports the state it returns.
+            onDeleteConfirmed = {
+                scope.launch {
+                    try { services.auth.signOut() } catch (e: Exception) { }
+                    au = services.auth.user
+                    delOutcome = DeleteOutcome(AccountDeletion.wipe(services.store), requestSent = false)
+                }
+            },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
@@ -125,12 +155,8 @@ object ProfileLane : LaneEntry {
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = services.flags.pro, loading = false, upsellEnabled = true, onClick = { proOpen = true })
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
                     status = null, loading = false, viaFamily = false, startExpanded = proOpen,
-                    onOpenPlayStore = {
-                        val market = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=eg.rafeeq.app")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                        try { ctx.startActivity(market) } catch (e: Exception) {
-                            try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=eg.rafeeq.app")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) { }
-                        }
-                    },
+                    // The store link is gone on purpose: it opened a listing that could not complete a purchase.
+                    // When billing exists, this becomes the real purchase route, not a page about one.
                 )
                 // The rewards centre is hidden until rewards are live: it is a screen that cannot move a point.
                 if (services.flags.rewardsLive) eg.rafeeq.app.pro.ui.RewardsCenter(

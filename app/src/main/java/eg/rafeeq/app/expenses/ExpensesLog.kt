@@ -252,15 +252,20 @@ object ExpensesLog {
         }
     }
 
-    fun loadExpenses(store: ExpensesKeyValue?, now: Instant): List<Expense> {
+    /** The log as it really stands: absent, readable, or unreadable. A corrupt log is not an empty one. */
+    fun loadExpensesState(store: ExpensesKeyValue?, now: Instant): eg.rafeeq.app.storage.Stored<List<Expense>> {
         migrateLegacyExpenses(store, now)
-        return try {
-            val rows = Json.asArray(Json.parse(store?.get(EXPENSES_KEY) ?: "[]")) ?: emptyList()
+        val raw = try { store?.get(EXPENSES_KEY) } catch (e: Exception) {
+            return eg.rafeeq.app.storage.Stored.Broken(e.javaClass.simpleName)
+        }
+        return eg.rafeeq.app.storage.StoredRead.parse(raw) { text ->
+            val rows = Json.asArray(Json.parse(text)) ?: return@parse null
             clean(rows.mapNotNull { Json.asObject(it)?.let(::fromJson) })
-        } catch (e: Exception) {
-            emptyList()
         }
     }
+
+    fun loadExpenses(store: ExpensesKeyValue?, now: Instant): List<Expense> =
+        eg.rafeeq.app.storage.StoredRead.valueOrEmpty(loadExpensesState(store, now))
 
     fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean = try {
         store?.set(EXPENSES_KEY, Json.write(clean(rows).map { it.toJson() }))

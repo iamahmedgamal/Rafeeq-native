@@ -19,11 +19,20 @@ object AssistantGuidance {
 
     private val DOSE = Regex("جرعه|جرعات|وصفه طبي|dose|dosage|prescription|diagnos", RegexOption.IGNORE_CASE)
     private val EMERGENCY = Regex("طوارئ|اسعاف|نجده|مطافي|حريق|emergency|ambulance")
+    /**
+     * Pattern to the corpus rows it can mean, best first. The national-ID row's real id is "id-card" (there is no "id"),
+     * and a question about a card has to reach the right card: «بطاقة التموين» and «البطاقة الضريبية» both contain
+     * «بطاقة», so their narrower patterns are tested before the general one instead of being answered with the ID card.
+     */
     private val SERVICE_IDS = listOf(
-        "id" to Regex("بطاقتي|بطاقه|رقم قومي|سجل مدني|national id"),
-        "passport" to Regex("باسبور|جواز سفر|جوازات|passport"),
-        "criminal-record" to Regex("فيش|صحيفه الحاله|تشبيه|criminal record"),
-        "notary" to Regex("توكيل|شهر عقاري|notary"),
+        listOf("ration-card", "ration-card-service", "dg-dad3427d") to Regex("تموين|ration"),
+        listOf("tax-card", "tax-card-extract") to Regex("ضريب|tax card"),
+        // A lost or damaged card has its own row, and it is the answer to «بطاقتي ضاعت», not the first-issue row.
+        listOf("id-lost") to Regex("فاقد|تالف|ضاعت|ضاع|فقدت|مفقود|اتسرق|مسروق|lost|damaged"),
+        listOf("id-card", "address-change", "post-services") to Regex("بطاقتي|بطاقه|رقم قومي|سجل مدني|national id"),
+        listOf("passport") to Regex("باسبور|جواز سفر|جوازات|passport"),
+        listOf("criminal-record") to Regex("فيش|صحيفه الحاله|تشبيه|criminal record"),
+        listOf("notary") to Regex("توكيل|شهر عقاري|notary"),
     )
     private val RAMSES = Regex("رمسيس|محطه مصر|الشهداء|ramses")
     private val TRANSIT = Regex("سوبر جيت|جو باص|بلو باص|سفر|train|bus|metro|transit|مواصلات|قطار|مترو")
@@ -41,8 +50,8 @@ object AssistantGuidance {
         if (EMERGENCY.containsMatchIn(q)) {
             return say("أهم أرقام الطوارئ في مصر:", "Emergency contacts in Egypt:") + "\n" + data.emergency.take(5).joinToString("\n") { (n, num) -> "• $n: $num" }
         }
-        val serviceId = SERVICE_IDS.firstOrNull { it.second.containsMatchIn(q) }?.first
-        val service = data.services.firstOrNull { it.id == serviceId }
+        val serviceIds = SERVICE_IDS.firstOrNull { it.second.containsMatchIn(q) }?.first ?: emptyList()
+        val service = serviceIds.firstNotNullOfOrNull { id -> data.services.firstOrNull { it.id == id } }
         if (service != null) {
             val date = service.checkedAt?.takeIf { it.isNotEmpty() } ?: say("غير مسجل", "Unavailable")
             return listOf(

@@ -41,6 +41,8 @@ fun PermsScreen(
     var busyLoc by remember { mutableStateOf(false) }
     var busyNotif by remember { mutableStateOf(false) }
     val batteryOk = remember { battery.exempt() }
+    val exactCtx = androidx.compose.ui.platform.LocalContext.current
+    val exactOk = remember { eg.rafeeq.app.core.ExactAlarms.granted(exactCtx) }
 
     FirstRunPermissions(
         loc = loc, notif = notif, batteryOk = batteryOk,
@@ -64,6 +66,8 @@ fun PermsScreen(
             }
         },
         onOpenSettings = { services.appSettings.openNotificationSettings() },
+        exactOk = exactOk,
+        onAskExact = { eg.rafeeq.app.core.ExactAlarms.open(exactCtx) },
         onClose = onClose
     )
 }

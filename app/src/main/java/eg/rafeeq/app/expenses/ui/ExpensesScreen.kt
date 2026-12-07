@@ -88,7 +88,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
     val now = services.clock()
     val todayKey = ExpensesLog.cairoDateKey(now)
 
-    var rows by remember { mutableStateOf(ExpensesLog.loadExpenses(kv, now)) }
+    // Three outcomes, and only one of them is «لسه مفيش مصروفات». A log that will not parse used to be drawn as an
+    // empty month, which reads as a fact about the person's spending.
+    val rowsState = remember { ExpensesLog.loadExpensesState(kv, now) }
+    var rows by remember { mutableStateOf(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(rowsState)) }
+    val rowsUnreadable = rowsState is eg.rafeeq.app.storage.Stored.Broken
     var customCats by remember { mutableStateOf(CustomCategories.read(kv.get(CustomCategories.KEY))) }
     var newCatText by remember { mutableStateOf("") }
     var startDay by remember { mutableStateOf(ExpensesLog.loadStartDay(kv)) }
@@ -324,7 +328,12 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             SectionTitle("آخر المصروفات")
             val visible = sum.rows.take(shown)
             if (visible.isEmpty()) {
-                EmptyState("لسه مفيش مصروفات في الشهر ده", "اكتب المبلغ فوق واختار النوع، وخلّصها في ثواني.")
+                EmptyState(
+                    if (rowsUnreadable) "مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات."
+                    else "لسه مفيش مصروفات في الشهر ده",
+                    if (rowsUnreadable) "جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم."
+                    else "اكتب المبلغ فوق واختار النوع، وخلّصها في ثواني."
+                )
             } else {
                 var lastDate = ""
                 for (r in visible) {

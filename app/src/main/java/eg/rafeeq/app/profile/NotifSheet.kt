@@ -130,6 +130,7 @@ object NoNotifActions : NotifActions
 fun NotifSheetBody(
     prefs: NotifPrefs, policy: AdvicePolicy, remote: JSONObject?, message: String, previewPlaying: Boolean, testBusy: Boolean,
     onChange: (NotifPrefs) -> Unit, actions: NotifActions = NoNotifActions, isNative: Boolean = true,
+    alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     var timeEdit by remember { mutableStateOf<String?>(null) }
@@ -142,6 +143,19 @@ fun NotifSheetBody(
     val disabledTones = remember(remote) { remote?.optJSONArray("disabledTones")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList() }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Said here because this is where the switches are: an alarm that arrives late, or one that was never set,
+        // looks identical to a working one from the outside.
+        if (alarmNote.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (dark) p.night else p.paper)
+                    .then(if (onFixAlarms != null) Modifier.clickable { actions.haptic(); onFixAlarms() } else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(painterResource(R.drawable.lucide_alarm_clock), null, Modifier.size(14.dp), tint = mutedText)
+                Text(alarmNote, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfInk())
+            }
+        }
         Column {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 label("كل صلاة")

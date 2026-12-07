@@ -131,6 +131,9 @@ fun MushafReaderScreen(
     startPlaying: Boolean = false,
     onClose: () -> Unit
 ) {
+    // The page player had no teardown at all: closing the reader kept the recitation going with nothing on screen
+    // to pause or stop it.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { audio.stop() } }
     val kv = remember { KvWorship(services.store) }
     val now = services.clock()
     var page by remember { mutableStateOf(startPage.coerceIn(1, MushafIndex.TOTAL_PAGES)) }

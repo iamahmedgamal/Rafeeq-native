@@ -95,6 +95,9 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
     var radioError by remember { mutableStateOf(startRadioError) }
     var surahMenu by remember { mutableStateOf(false) }
     var reciterMenu by remember { mutableStateOf(false) }
+    // Nothing stopped playback when this screen went away: leaving the tab, or closing the app's reader, left the
+    // recitation or the live stream running with no control on screen anywhere.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { player.stop() } }
 
     fun surahUrl(reciterId: String, surahNumber: Int): String {
         val base = WorshipData.RECITER_URLS[reciterId] ?: WorshipData.AUDIO_CDN

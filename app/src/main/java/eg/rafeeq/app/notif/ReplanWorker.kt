@@ -7,6 +7,7 @@ import eg.rafeeq.app.core.AndroidDailyNotifier
 import eg.rafeeq.app.storage.PrefsStore
 import eg.rafeeq.app.widget.PrayerWidgetPush
 import eg.rafeeq.app.worship.KhatmaReminder
+import eg.rafeeq.app.worship.ui.PrayerRefresh
 import eg.rafeeq.app.worship.ui.WorshipCache
 
 /**
@@ -21,6 +22,9 @@ class ReplanWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val app = applicationContext
         val store = PrefsStore(app)
         return try {
+            // Fresh times first: a cache whose days have all passed plans nothing, which is the quiet half of the
+            // seven-day silence. PrayerRefresh only goes to the network when the cache no longer covers today.
+            PrayerRefresh.ensure(app, store)
             // Forced: the whole point of this run is to rewrite the window whether or not it looks unchanged.
             NotifReplan.fromStore(app, store, System.currentTimeMillis(), force = true)
             // The widget arms exactly one alarm at a time and re-arms it when it fires. Redrawing re-arms it, so this

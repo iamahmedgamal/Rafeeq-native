@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import eg.rafeeq.app.storage.PrefsStore
+import eg.rafeeq.app.worship.ui.PrayerRefresh
+import kotlinx.coroutines.launch
 
 /**
  * Alarms do not survive a reboot, and a clock or timezone change moves the wall clock under the ones that did: every
@@ -19,7 +21,17 @@ class BootReceiver : BroadcastReceiver() {
         if (!reboot && !clockChange) return
         try {
             val app = ctx.applicationContext ?: ctx
-            NotifReplan.fromStore(app, PrefsStore(app), System.currentTimeMillis(), force = clockChange)
+            val store = PrefsStore(app)
+            // Rebuilding from a cache whose days have all passed schedules nothing, so a boot refreshes the month
+            // first. goAsync gives the fetch the time a receiver otherwise does not have.
+            val pending = goAsync()
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    PrayerRefresh.ensure(app, store)
+                    NotifReplan.fromStore(app, store, System.currentTimeMillis(), force = clockChange)
+                } catch (e: Exception) {
+                } finally { pending.finish() }
+            }
             ReplanWork.ensure(app)
             ReplanWork.now(app)
         } catch (e: Exception) { }

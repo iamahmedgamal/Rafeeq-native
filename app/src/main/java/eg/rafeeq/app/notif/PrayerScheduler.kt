@@ -52,16 +52,12 @@ object PrayerScheduler {
     fun schedule(ctx: Context, planned: List<Planned>, prefs: NotifPrefs) {
         NotifChannels.ensure(ctx)
         cancelAll(ctx)
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val exact = android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
         for (p in planned) {
             val label = PRAYERS.first { it.first == p.prayer }.second
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
             val pi = pending(ctx, p.id, "حان الآن وقت صلاة $label", channel)
-            try {
-                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, p.atMillis, pi)
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, p.atMillis, pi)
-            } catch (e: SecurityException) { }
+            // One shared decision, so a phone without the exact-alarm grant still gets the alarm, just not exact.
+            eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)
         }
     }
 }

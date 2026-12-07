@@ -37,7 +37,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     var note by remember { mutableStateOf("") }
     var showForm by remember { mutableStateOf(false) }
     var savedMessage by remember { mutableStateOf<String?>(null) }
-    var suggestions by remember { mutableStateOf(ProductDirectory.decode(services.store.get(ProductDirectory.STORE_KEY))) }
+    // A stored list that will not parse is not an empty list: «لسه مفيش اقتراحات» would be a claim about a list the
+    // app never read.
+    val productState = remember { ProductDirectory.decodeState(services.store.get(ProductDirectory.STORE_KEY)) }
+    var suggestions by remember { mutableStateOf(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(productState)) }
+    val productsUnreadable = productState is eg.rafeeq.app.storage.Stored.Broken
     val matches = remember(query, suggestions) {
         val q = query.trim()
         if (q.isBlank()) suggestions else suggestions.filter {
@@ -99,7 +103,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(painterResource(R.drawable.lucide_search), contentDescription = null, tint = p.brand, modifier = Modifier.size(28.dp))
-                    Text(if (query.isBlank()) "لسه مفيش اقتراحات" else "ملقيناش اقتراح مطابق", fontWeight = FontWeight.Bold)
+                    Text(
+                        if (query.isNotBlank()) "ملقيناش اقتراح مطابق"
+                        else if (productsUnreadable) "اقتراحاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش اقتراحات."
+                        else "لسه مفيش اقتراحات",
+                        fontWeight = FontWeight.Bold
+                    )
                     MutedText(if (query.isBlank()) "دليل المنتجات الموثّق مش متاح في النسخة دي. تقدر تحفظ اقتراح من غير ما نعرض تصنيف غير مؤكد." else "جرّب اسم تاني أو امسح البحث.")
                     if (query.isNotBlank()) Text("مسح البحث", color = p.brand, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { query = "" }.padding(8.dp))
                 }

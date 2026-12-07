@@ -27,17 +27,9 @@ class AndroidDailyNotifier(private val ctx: Context) : DailyNotifier {
         NotifChannels.ensure(ctx)
         val channel = NotifChannels.toneChannelId("default", true)
         val pi = pending(id, title, body, channel, hour, minute)
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
-        return try {
-            if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            } else {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            }
-            true
-        } catch (e: SecurityException) {
-            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); true } catch (e2: Exception) { false }
-        }
+        if (ctx.getSystemService(Context.ALARM_SERVICE) == null) return false
+        AlarmPlan.set(ctx, at, pi)
+        return true
     }
 
     override fun cancel(id: Int) {

@@ -190,17 +190,25 @@ fun VaultScreen(
                         if (wait > 0) {
                             error = "محاولات خاطئة كتير. استنى ${Math.ceil(wait / 1000.0).toInt()} ثانية وجرّب تاني."
                         } else {
-                            val opened = VaultCrypto.openVault(pin, current)
-                            if (opened == null) {
-                                lock.saveAttempts(lock.attempts().fails + 1, nowMs())
-                                error = "الرقم السري غير صحيح"
-                            } else {
-                                lock.saveAttempts(0, 0)
-                                key = opened
-                                unlocked = true
-                                pin = ""
-                                error = ""
-                                rows = docs.list()
+                            when (val opened = VaultCrypto.open(pin, current)) {
+                                is VaultCrypto.VaultOpen.Open -> {
+                                    lock.saveAttempts(0, 0)
+                                    key = opened.key
+                                    unlocked = true
+                                    pin = ""
+                                    error = ""
+                                    rows = docs.list()
+                                }
+                                is VaultCrypto.VaultOpen.WrongPin -> {
+                                    lock.saveAttempts(lock.attempts().fails + 1, nowMs())
+                                    error = "الرقم السري غير صحيح"
+                                }
+                                is VaultCrypto.VaultOpen.Unreadable -> {
+                                    // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
+                                    // person's memory. Nothing here deletes anything, so the line says only that.
+                                    lock.saveAttempts(0, 0)
+                                    error = "الخزنة على الجهاز ده مش قابلة للفتح دلوقتي، والمشكلة في ملف الخزنة نفسه مش في الرقم السري. مفيش حاجة اتمسحت، وممكن ترجّع نسخة احتياطية من خيار الاسترجاع."
+                                }
                             }
                         }
                     })

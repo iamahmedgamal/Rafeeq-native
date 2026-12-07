@@ -70,20 +70,28 @@ object InboxStore {
     const val KEY = "rfq_inbox"
     const val SEEN_KEY = "rfq_seen_inbox"
 
-    fun load(store: KeyValueStore): List<InboxMsg> = try {
-        val a = JSONArray(store.get(KEY) ?: "[]")
-        (0 until a.length()).mapNotNull { i ->
-            val o = a.optJSONObject(i) ?: return@mapNotNull null
-            val id = o.optString("id")
-            if (id.isEmpty()) return@mapNotNull null
-            InboxMsg(
-                id = id, title = o.optString("title"), body = o.optString("body"),
-                tsSeconds = o.opt("ts")?.let { v -> if (v is Number) v.toLong() else v.toString().toLongOrNull() },
-                from = o.optString("from"), targetTab = o.optString("targetTab"),
-                postId = o.optString("postId"), commentId = o.optString("commentId"), kind = o.optString("kind"),
-            )
+    /**
+     * The inbox as it really stands: absent, readable, or broken. The plain [load] answered "empty" to a corrupt
+     * document, which the screen then printed as «مفيش رسائل أو إشعارات دلوقتي» - a fact about a list it never read.
+     */
+    fun loadState(store: KeyValueStore): eg.rafeeq.app.storage.Stored<List<InboxMsg>> =
+        eg.rafeeq.app.storage.StoredRead.read(store, KEY) { raw ->
+            val a = JSONArray(raw)
+            (0 until a.length()).mapNotNull { i ->
+                val o = a.optJSONObject(i) ?: return@mapNotNull null
+                val id = o.optString("id")
+                if (id.isEmpty()) return@mapNotNull null
+                InboxMsg(
+                    id = id, title = o.optString("title"), body = o.optString("body"),
+                    tsSeconds = o.opt("ts")?.let { v -> if (v is Number) v.toLong() else v.toString().toLongOrNull() },
+                    from = o.optString("from"), targetTab = o.optString("targetTab"),
+                    postId = o.optString("postId"), commentId = o.optString("commentId"), kind = o.optString("kind"),
+                )
+            }
         }
-    } catch (e: Exception) { emptyList() }
+
+    fun load(store: KeyValueStore): List<InboxMsg> = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(loadState(store))
+
 
     fun save(store: KeyValueStore, msgs: List<InboxMsg>) {
         val a = JSONArray()
@@ -109,7 +117,7 @@ object InboxStore {
 
 /** App.jsx 909-927: the inbox card, its rows and the empty state. */
 @Composable
-fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> Unit = {}, zone: ZoneId = ZoneId.systemDefault()) {
+fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> Unit = {}, zone: ZoneId = ZoneId.systemDefault(), broken: Boolean = false) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
@@ -138,7 +146,11 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
                         Icon(painterResource(R.drawable.lucide_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
                     }
-                    Text("مفيش رسائل أو إشعارات دلوقتي.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(
+                        if (broken) "الإشعارات المحفوظة على الجهاز مش قابلة للقراءة. مش معناها إن مفيش رسائل، معناها إننا مش قادرين نقراها."
+                        else "مفيش رسائل أو إشعارات دلوقتي.",
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                    )
                     // max-w-[36ch] at 12sp: 36 * ~0.55em ≈ 19.8em ≈ 238dp.
                     Text("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك.", fontSize = 12.sp, lineHeight = 20.sp, color = sub, modifier = Modifier.widthIn(max = 238.dp))
                 }

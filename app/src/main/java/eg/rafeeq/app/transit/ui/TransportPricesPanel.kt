@@ -30,6 +30,7 @@ import eg.rafeeq.app.transit.RoutePrice
 import eg.rafeeq.app.transit.TransportPriceAssets
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.app.transit.TransportPrices
+import eg.rafeeq.app.ui.kit.ErrorStateCompact
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfDisclosure
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -53,11 +54,13 @@ fun TransportPricesPanel(
     initialTo: String = ""
 ) {
     val ctx = LocalContext.current
-    val src = source ?: remember(ctx) { TransportPriceAssets.load(ctx) }
-    val index = remember(src, kind) { runCatching { src.index() }.getOrNull() }
+    // The failure copy already said «جرّب تاني» with nothing to press, so the retry it promises is now real.
+    var reload by remember { mutableStateOf(0) }
+    val src = source ?: remember(ctx, reload) { TransportPriceAssets.load(ctx) }
+    val index = remember(src, kind, reload) { runCatching { src.index() }.getOrNull() }
     if (index == null) {
-        // No snapshot to date the panel with, so there is no dated summary to show: the legacy error line stands alone.
-        RfCard { Amber(TransportPrices.INDEX_FAILED) }
+        // No snapshot to date the panel with, so there is no dated summary to show: the failure stands alone, with its retry.
+        RfCard { ErrorStateCompact(TransportPrices.INDEX_FAILED) { reload++ } }
         return
     }
     Border {
@@ -83,13 +86,15 @@ fun TransportPricesBody(
     var to by remember(mode, initialTo) { mutableStateOf(initialTo) }
     var limit by remember(mode) { mutableStateOf(TransportPrices.PAGE) }
     val entry = index.origins(mode).firstOrNull { it.origin == from }
-    val loaded = remember(mode, from, source) {
+    var rowsReload by remember { mutableStateOf(0) }
+    val loaded = remember(mode, from, source, rowsReload) {
         if (entry == null) null else runCatching { source.rows(mode, entry.file) }
     }
     TransportPricesView(
         kind, index, from, to,
         rows = loaded?.getOrNull(),
         rowsFailed = loaded?.isFailure == true,
+        onRetry = { rowsReload++ },
         limit = limit,
         onFrom = { from = it; to = ""; limit = TransportPrices.PAGE },
         onTo = { to = it; limit = TransportPrices.PAGE },
@@ -107,6 +112,7 @@ fun TransportPricesView(
     to: String,
     rows: List<JMap>?,
     rowsFailed: Boolean = false,
+    onRetry: () -> Unit = {},
     limit: Int = TransportPrices.PAGE,
     onFrom: (String) -> Unit = {},
     onTo: (String) -> Unit = {},
@@ -141,7 +147,7 @@ fun TransportPricesView(
                 { if (it.isEmpty()) TransportPrices.TO else it }, Modifier.weight(1f)
             )
         }
-        if (entry != null && rowsFailed) Amber(TransportPrices.ROWS_FAILED)
+        if (entry != null && rowsFailed) ErrorStateCompact(TransportPrices.ROWS_FAILED, onRetry)
         if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransportPrices.EMPTY)
         shown.take(limit).forEach { r -> TransportPriceRow(mode, r) }
         if (shown.size > limit) SmallButton(TransportPrices.more(shown.size - limit), onMore)

@@ -162,6 +162,12 @@ fun AskRafeeqSheet(
                                     if (m.mode == "ai") {
                                         Row(verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.size(11.dp), tint = Color(0xFF94A3B8)); Spacer(Modifier.width(4.dp)); Text("إجابة ذكية", fontSize = 12.sp, color = Color(0xFF94A3B8)) }
                                         if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, "اتبلّغ، شكرًا", p.brand) {}
+                                        // A failed report used to fall through to the same chips, so a send that never left
+                                        // the phone looked like one that did. Say it did not, and offer the reasons again.
+                                        else if (reported[idx] == "error") Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text("البلاغ ما اتبعتش. جرّب تاني.", fontSize = 12.sp, color = p.failure)
+                                            Text("إبلاغ تاني", Modifier.clickable { reported = reported + (idx to "") }.padding(vertical = 12.dp), fontSize = 12.sp, color = Color(0xFF94A3B8))
+                                        }
                                         else if (reportIdx == idx) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             AssistantChat.REPORT_REASONS.forEach { (k, label) ->
                                                 Text(label, Modifier.clip(RoundedCornerShape(50)).border(1.dp, line, RoundedCornerShape(50)).clickable(enabled = reported[idx] != "busy") {

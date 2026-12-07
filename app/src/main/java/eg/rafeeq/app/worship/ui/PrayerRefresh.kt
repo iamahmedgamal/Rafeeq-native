@@ -1,0 +1,50 @@
+package eg.rafeeq.app.worship.ui
+
+import android.content.Context
+import eg.rafeeq.app.core.AndroidHttp
+import eg.rafeeq.app.core.AndroidLocationProvider
+import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.widget.PrayerWidgetPush
+import eg.rafeeq.app.worship.PrayerDay
+import eg.rafeeq.app.worship.PrayerMonthWindow
+import eg.rafeeq.app.worship.PrayerPicker
+import eg.rafeeq.app.worship.WorshipData
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * Fresh times for a caller with no screen: boot, and the six-hourly worker.
+ *
+ * The cache only refreshes when the app is opened, so after a week away every cached day is in the past, plan() filters
+ * them all out, and a reboot schedules nothing at all. This is the missing half: when the cache no longer covers today,
+ * fetch the month for the place the app is set to and store it through the one writer.
+ *
+ * A device-place user gets a fix only if the permission is already there - a background job never prompts, and a
+ * Cairo fallback for someone in Riyadh would be a wrong-place lie rather than a stale time.
+ */
+object PrayerRefresh {
+    fun coversToday(calendar: List<PrayerDay>, todayKey: String): Boolean = calendar.any { it.dateKey >= todayKey }
+
+    suspend fun ensure(ctx: Context, store: KeyValueStore, now: Instant = Instant.now()): List<PrayerDay> {
+        val cached = WorshipCache.calendar(store).ifEmpty { listOfNotNull(WorshipCache.snapshot(store)) }
+        val todayKey = now.atZone(ZoneId.systemDefault()).toLocalDate().toString()
+        if (coversToday(cached, todayKey)) return cached
+        val countryKey = store.get(PrayerPicker.COUNTRY_KEY).orEmpty()
+        val countryCity = store.get(PrayerPicker.COUNTRY_CITY_KEY).orEmpty()
+        val cityKey = if (WorshipCache.cityPreference(store).isNotEmpty()) store.get(WorshipCache.CITY_KEY).orEmpty() else ""
+        val needsFix = countryKey.isEmpty() && cityKey.isBlank()
+        val fix = if (needsFix) try { AndroidLocationProvider(ctx) { false }.current() } catch (e: Exception) { null } else null
+        if (needsFix && fix == null) return cached
+        val place = PrayerPicker.resolve(countryKey, countryCity, cityKey, fix)
+        val source = HttpPrayerTimesSource(AndroidHttp(), place.byCoords, place.latitude, place.longitude, place.method)
+        val window = PrayerMonthWindow.start(LocalDate.parse(todayKey))
+        val days = try { source.month(place.city, window.year, window.monthValue) } catch (e: Exception) { null }
+        if (days.isNullOrEmpty()) return cached
+        val snapshot = days.firstOrNull { it.dateKey == todayKey } ?: days.firstOrNull()
+        WorshipCache.saveDays(store, days, snapshot) { fresh, snap ->
+            PrayerWidgetPush.save(ctx, fresh, snap?.gov.orEmpty(), snap?.methodName.orEmpty(), WorshipData.ADHKAR.map { it.text })
+        }
+        return days
+    }
+}

@@ -31,8 +31,12 @@ object NotifReplan {
             val days = WorshipCache.calendar(store).ifEmpty { listOfNotNull(WorshipCache.snapshot(store)) }
             // No cached day means there is nothing truthful to schedule. Whatever is already set stays set: an empty
             // cache is not a reason to cancel alarms the user is relying on.
-            if (days.isEmpty()) return false
+            if (days.isEmpty()) { ScheduleState.save(store, ScheduleState.S.NO_DAYS); return false }
             val prayers = PrayerScheduler.plan(days, prefs, nowMillis)
+            // A plan with nothing in the future is a failure to schedule, not a success with an empty list: it cancels
+            // the old alarms and sets none, so the state is recorded and the notification settings say it out loud.
+            val state = ScheduleState.of(days.size, prayers.size)
+            ScheduleState.save(store, state)
             val advice = AdviceScheduler.plan(SmartTemplates.DEFAULT, prefs, NotifPrefsStore.advicePolicy(store), ZonedDateTime.now())
             val key = ReplanGuard.key(prayers.map { it.id to it.atMillis }, advice.map { it.id to it.atMillis })
             if (!ReplanGuard.shouldRun(nowMillis, lastRunMillis, key, lastKey, force)) return false
@@ -40,7 +44,7 @@ object NotifReplan {
             AdviceScheduler.schedule(ctx, advice, prefs)
             lastRunMillis = nowMillis
             lastKey = key
-            return true
+            return state == ScheduleState.S.SCHEDULED
         }
     }
 

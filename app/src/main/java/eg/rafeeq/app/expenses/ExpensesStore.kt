@@ -37,6 +37,10 @@ object ExpensesStore {
         if (em == 13) { em = 1; ey += 1 }
         return Period("$y-${pad(m)}-${pad(sd)}", "$ey-${pad(em)}-${pad(sd)}", sd)
     }
+    /** Rows as they really stand: absent, readable, or unreadable. [parseRows] still gives the list-only answer. */
+    fun parseRowsState(json: String?): eg.rafeeq.app.storage.Stored<List<ExpenseRow>> =
+        eg.rafeeq.app.storage.StoredRead.parse(json) { raw -> parseRows(raw) }
+
     fun parseRows(json: String?): List<ExpenseRow> = try {
         val a = JSONArray(json ?: "[]")
         (0 until a.length()).mapNotNull { i ->

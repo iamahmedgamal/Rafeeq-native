@@ -53,25 +53,21 @@ object AdviceScheduler {
     fun schedule(ctx: Context, planned: List<Planned>, prefs: NotifPrefs) {
         NotifChannels.ensure(ctx)
         cancelAll(ctx)
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val exact = android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
         for (p in planned) {
             val channel = if (p.silent) NotifChannels.withVibSuffix(NotifChannels.SILENT_CHANNEL, prefs.vibration) else NotifChannels.toneChannelId(prefs.appTone, prefs.vibration)
             val pi = pending(ctx, p.id, p.title, p.body, p.isoDay, p.hour, p.minute, channel)
-            try {
-                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, p.atMillis, pi)
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, p.atMillis, pi)
-            } catch (e: SecurityException) { }
+            eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)
         }
     }
 
     /** After one fires, the next one is set the same way, seven days out for a weekly template and one day out for a daily one. */
     fun rescheduleAfterFire(ctx: Context, id: Int, title: String, body: String, isoDay: Int, hour: Int, minute: Int, channel: String) {
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val now = ZonedDateTime.now(ZoneId.systemDefault())
         val tpl = AdviceTemplate("", "smartGeneral", isoDay, hour, minute, true)
         val next = AdviceDays.nextFire(tpl, now)
         val pi = pending(ctx, id, title, body, isoDay, hour, minute, channel)
-        try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), pi) } catch (e: Exception) { }
+        // This one had no exact-alarm check at all: on Android 14+ the set threw, the catch swallowed it, and a
+        // repeating reminder stopped after its first fire with nothing said anywhere.
+        eg.rafeeq.app.core.AlarmPlan.set(ctx, next.toInstant().toEpochMilli(), pi)
     }
 }

@@ -53,6 +53,26 @@ object ProductDirectory {
         }
     }.toString()
 
+    /** The suggestions as they really stand; [decode] keeps the list-only answer for the callers that need it. */
+    fun decodeState(raw: String?): eg.rafeeq.app.storage.Stored<List<ProductSuggestion>> =
+        eg.rafeeq.app.storage.StoredRead.parse(raw) { text -> decodeStrict(text) }
+
+    private fun decodeStrict(raw: String): List<ProductSuggestion> {
+        val array = JSONArray(raw)
+        return (0 until array.length()).mapNotNull { index ->
+            val obj = array.optJSONObject(index) ?: return@mapNotNull null
+            val name = obj.optString("name").trim()
+            if (name.isBlank()) return@mapNotNull null
+            ProductSuggestion(
+                name = name,
+                brand = obj.optString("brand"),
+                barcode = normaliseBarcode(obj.optString("barcode")),
+                note = obj.optString("note"),
+                createdAt = obj.optLong("createdAt")
+            )
+        }
+    }
+
     fun decode(raw: String?): List<ProductSuggestion> = runCatching {
         val array = JSONArray(raw ?: "[]")
         (0 until array.length()).mapNotNull { index ->

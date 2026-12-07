@@ -125,8 +125,19 @@ fun SubscriptionCard(
                     if (showPayment) {
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("اشترك في رفيق برو عبر جوجل بلاي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
-                                if (onAndroid) {
+                                Text(
+                                    if (billing.available) "اشترك في رفيق برو عبر جوجل بلاي" else "الاشتراك مش مفتوح لسه",
+                                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                                )
+                                if (!billing.available) {
+                                    // No billing implementation exists yet: no buy row, no store link, and no claim that
+                                    // a purchase can be made here. Pro features stay locked, which is the truth.
+                                    Text(
+                                        "مفيش اشتراك متاح للشرا دلوقتي، ومش هيتخصم منك أي مبلغ. أول ما يفتح هتلاقي الباقات هنا.",
+                                        fontSize = 12.sp, lineHeight = 20.sp, color = muted
+                                    )
+                                }
+                                if (onAndroid && billing.available) {
                                     if (plans.isEmpty()) Text("جاري تحميل الباقات من جوجل بلاي...", fontSize = 12.sp, color = muted)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         plans.forEach { plan ->
@@ -149,7 +160,7 @@ fun SubscriptionCard(
                                         }
                                     }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text("استرجاع اشتراكي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = slate) }
                                     Text("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play.", fontSize = 12.sp, lineHeight = 20.sp, color = muted)
-                                } else {
+                                } else if (billing.available) {
                                     Row(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = Color.White)
                                         Text("الاشتراك من تطبيق رفيق على جوجل بلاي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)

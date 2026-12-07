@@ -62,11 +62,17 @@ object GoalsStore {
         "completedAt" to goal.completedAt
     )
 
-    /** Goals.jsx:7 — a broken payload reads as an empty list, never as an error. */
-    fun read(text: String?): List<Goal> {
-        val parsed = runCatching { Json.asArray(Json.parse(text ?: "[]")) }.getOrNull() ?: return emptyList()
-        return parsed.mapNotNull { item -> Json.asObject(item)?.let { fromJson(it) } }
-    }
+    /**
+     * The goals list as it really stands. The plain [read] answered "no goals" to a payload it could not parse, which
+     * is the same mistake the inbox made: the screen then stated an empty list as a fact.
+     */
+    fun readState(text: String?): eg.rafeeq.app.storage.Stored<List<Goal>> =
+        eg.rafeeq.app.storage.StoredRead.parse(text) { raw ->
+            val parsed = Json.asArray(Json.parse(raw)) ?: return@parse null
+            parsed.mapNotNull { item -> Json.asObject(item)?.let { fromJson(it) } }
+        }
+
+    fun read(text: String?): List<Goal> = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(readState(text))
 
     fun write(rows: List<Goal>): String = Json.write(rows.map { toJson(it) })
 

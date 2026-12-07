@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The old logo's own tile colour, #123F46, as the background layer. The system mask gives the shape. -->
+    <color name="ic_launcher_background">#123F46</color>
+</resources>

@@ -38,6 +38,9 @@ object PermsCopy {
     const val notifNote = "عشان يوصلك تنبيه الصلاة وتنبيهاتك المهمة في معادها."
     const val batteryTitle = "توفير البطارية"
     const val batteryOkNote = "بطارية رفيق من غير قيود — تنبيه الصلاة والتنبيهات هتوصل في معادها."
+    const val exactTitle = "تنبيه الصلاة في وقته بالظبط"
+    const val exactNote = "من غير الإذن ده أندرويد بيأخّر تنبيه الصلاة دقايق، ومفيش طريقة نصلّحها من جوه التطبيق."
+    const val exactOkNote = "تنبيه الصلاة بيوصلك في وقته بالظبط."
     const val batteryRestrictedNote = "هيفتحلك إعدادات التطبيق: ادخل على «البطارية» وخلّيها «بدون قيود» عشان تنبيه الصلاة والتنبيهات ما تتأخرش."
     const val allowLocation = "اسمح بالموقع"
     const val allowNotif = "اسمح بالإشعارات"
@@ -101,6 +104,8 @@ fun FirstRunPermissions(
     onAskLocation: () -> Unit = {},
     onAskNotifications: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    exactOk: Boolean? = null,
+    onAskExact: () -> Unit = {},
     onClose: () -> Unit = {}
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -131,6 +136,16 @@ fun FirstRunPermissions(
                     if (batteryOk) PermsCopy.batteryOkNote else PermsCopy.batteryRestrictedNote,
                     batteryOk, if (batteryOk) null else PermsCopy.openSettings, false, onOpenSettings,
                     R.drawable.lucide_battery_charging
+                )
+            }
+            // Android 14+ does not grant exact alarms by default. Without this row the app simply fired late and
+            // nobody could do anything about it from inside the app.
+            if (exactOk != null) {
+                PermRow(
+                    PermsCopy.exactTitle,
+                    if (exactOk) PermsCopy.exactOkNote else PermsCopy.exactNote,
+                    exactOk, if (exactOk) null else PermsCopy.openSettings, false, onAskExact,
+                    R.drawable.lucide_alarm_clock
                 )
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
