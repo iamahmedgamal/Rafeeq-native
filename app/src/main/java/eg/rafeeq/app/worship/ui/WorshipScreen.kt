@@ -373,9 +373,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         )
         if (panels.locationRefused || panels.locationNotGranted) {
             if (panels.locationRefused) {
+                // R55: the control says what pressing it does. The instruction to the reader belongs in the
+                // sentence above it, not on the button.
                 RfAmberNote(
-                    "صلاحية الموقع مقفولة، فبنعرض مواقيت $placeName ومش متظبطة على مكانك.",
-                    "افتح الإعدادات وفعّل الموقع"
+                    "صلاحية الموقع مقفولة، فبنعرض مواقيت $placeName ومش متظبطة على مكانك. افتح الإعدادات وفعّل الموقع.",
+                    "افتح الإعدادات"
                 ) { services.appSettings.openLocationSettings() }
             } else {
                 // R55: an ungranted permission is a button a person can press, labelled «اسمح». The underlined
@@ -398,8 +400,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         }
         if (panels.notificationsRefused) {
             RfAmberNote(
-                "الإشعارات مقفولة، فتنبيه الأذان ومواقيت الصلاة مش هيوصلك.",
-                "افتح الإعدادات وفعّل الإشعارات"
+                "الإشعارات مقفولة، فتنبيه الأذان ومواقيت الصلاة مش هيوصلك. افتح الإعدادات وفعّل الإشعارات.",
+                "افتح الإعدادات"
             ) { services.appSettings.openNotificationSettings() }
         }
     }
@@ -629,7 +631,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                         painterResource(if (on) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
                         contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) Color.White else line
                     )
-                    Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = tint, maxLines = 1)
+                    // Two lines, not one: five cells share the row, and a 12sp «المغرب» in a fifth of 320dp
+                    // would otherwise lose a letter it used to fit at 11sp.
+                    Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tint, maxLines = 2, textAlign = TextAlign.Center)
                 }
             }
         }

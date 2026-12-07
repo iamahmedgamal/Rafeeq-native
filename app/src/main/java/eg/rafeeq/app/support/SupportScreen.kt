@@ -106,7 +106,7 @@ fun SupportScreen(
                             ) {
                                 Text(m.text, fontSize = 13.sp, color = if (m.by == "staff") scheme.onSurface else scheme.onPrimary)
                             }
-                            Text(if (m.by == "staff") "فريق رفيق" else "أنت", fontSize = 10.sp, color = scheme.onSurfaceVariant)
+                            Text(if (m.by == "staff") "فريق رفيق" else "أنت", fontSize = 12.sp, color = scheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -244,7 +244,7 @@ fun SupportScreen(
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 t.text, fontSize = 12.sp, color = scheme.onSurfaceVariant,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                                maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                         }
                         Spacer(Modifier.width(8.dp))
@@ -274,6 +274,6 @@ fun StatusBadge(t: LocalTicket) {
     Box(
         Modifier.background(bg, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = tone)
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tone)
     }
 }

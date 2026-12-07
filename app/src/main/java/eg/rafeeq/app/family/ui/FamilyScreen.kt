@@ -491,8 +491,8 @@ private fun DoseLogCard(ui: FamilyUi, ink: Color, onRecord: (FamilyMed, String, 
                     }
                 }
             }
-            OutlinedTextField(dose, { dose = it }, label = { Text("الجرعة اللي اتاخدت فعلًا", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(dose, { dose = it }, label = { Text("الجرعة اللي اتاخدت فعلًا", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             RfButton("سجل الجرعة", { save(false) }, enabled = ui.editable)
         }
         if (ui.memberDoses.isNotEmpty()) {
@@ -536,7 +536,7 @@ private fun QaTab(ink: Color, opener: eg.rafeeq.app.core.UrlOpener) {
         rows.forEach { row ->
             RfCard(Modifier.fillMaxWidth()) {
                 Text(
-                    row.age, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.brand,
+                    row.age, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(p.mintWash).padding(horizontal = 8.dp, vertical = 2.dp)
                 )
                 Text(row.q, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
@@ -592,10 +592,10 @@ private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(painterResource(R.drawable.lucide_phone), null, Modifier.size(14.dp), tint = Color.White)
-                            Text(ltr(label), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(ltr(label), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     } else {
-                        Text(ltr(label), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
+                        Text(ltr(label), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger)
                     }
                 }
                 // A real numbered row: the numeral keeps the list position on the right in RTL and never
@@ -638,7 +638,7 @@ internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.r
     }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
-        annotated, fontSize = 11.sp, lineHeight = 18.sp, color = color,
+        annotated, fontSize = 12.sp, lineHeight = 18.sp, color = color,
         onTextLayout = { layout = it },
         modifier = Modifier.pointerInput(url) {
             detectTapGestures { position ->
@@ -675,16 +675,16 @@ internal fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, 
     var custom by remember(initial?.id) { mutableStateOf("") }
     var birth by remember(initial?.id) { mutableStateOf(initial?.birthDate ?: "") }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedTextField(name, { name = it }, label = { Text("اللقب العائلي (مثال: الطفل الثاني)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(name, { name = it }, label = { Text("اللقب العائلي (مثال: الطفل الثاني)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FamilyLogic.RELATIONS.forEach { option ->
                 RfChip(FamilyLogic.relationLabel(option), relation == option) { relation = option }
             }
         }
         if (FamilyLogic.takesCustomRelation(relation)) {
-            OutlinedTextField(custom, { custom = it }, label = { Text("اكتب الصفة (مثلاً: جدي، أختي)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(custom, { custom = it }, label = { Text("اكتب الصفة (مثلاً: جدي، أختي)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
-        OutlinedTextField(birth, { birth = it }, label = { Text("تاريخ الميلاد (سنة-شهر-يوم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(birth, { birth = it }, label = { Text("تاريخ الميلاد (سنة-شهر-يوم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         RfButton(if (initial != null) "حفظ التعديل" else "حفظ", {
             if (name.isNotBlank()) onSave(name.trim(), relation, custom.trim(), birth.trim())
         }, enabled = name.isNotBlank())
@@ -724,15 +724,15 @@ private fun VaccinesTab(
             val onBrass = Color(0xFF091D20)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.brass).padding(14.dp)) {
                 Row(Modifier.fillMaxWidth()) {
-                    Text("موعد التطعيم الجاي · ${ui.active.name}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = onBrass, modifier = Modifier.weight(1f))
-                    Text(next.stage.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = onBrass)
+                    Text("موعد التطعيم الجاي · ${ui.active.name}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onBrass, modifier = Modifier.weight(1f))
+                    Text(next.stage.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onBrass)
                 }
                 Text(
                     if (next.overdue) "متأخر ${next.days} يوم" else if (next.days == 0) "اليوم!" else "باقي ${next.days} يوم",
                     fontSize = 20.sp, fontWeight = FontWeight.Bold, color = onBrass
                 )
                 if (!next.overdue && next.missedStage != null) {
-                    Text("فاتك تطعيم ${next.missedStage.label} من ${next.missed} يوم", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = onBrass)
+                    Text("فاتك تطعيم ${next.missedStage.label} من ${next.missed} يوم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onBrass)
                 }
             }
         }
@@ -790,7 +790,7 @@ private fun VaccinesTab(
                     Column(Modifier.fillMaxWidth()) {
                         Text(record.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
                         MutedText(record.age + " · " + FamilyText.VAC_OLD_HINT)
-                        Text(record.note + " " + FamilyText.VAC_OLD_REVIEW, fontSize = 11.sp, color = ink)
+                        Text(record.note + " " + FamilyText.VAC_OLD_REVIEW, fontSize = 12.sp, color = ink)
                     }
                 }
             }
@@ -799,15 +799,15 @@ private fun VaccinesTab(
         stages.forEach { stage ->
             RfCard(Modifier.fillMaxWidth()) {
                 Text(stage.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-                Text(FamilyText.VAC_NOTICE, fontSize = 11.sp, color = ink)
+                Text(FamilyText.VAC_NOTICE, fontSize = 12.sp, color = ink)
                 if (vacFilter != FamilyVaccines.FILTER_OPTIONAL) {
-                    Text(FamilyText.VAC_MANDATORY_BADGE, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                    Text(FamilyText.VAC_MANDATORY_BADGE, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
                     stage.mandatory.forEach { row ->
                         VaccineRowCard(ui, row, false, FamilyText.VAC_NOTE_MANDATORY, ink, onToggle, onDate, onNote)
                     }
                 }
                 if (vacFilter != FamilyVaccines.FILTER_MANDATORY && stage.optional.isNotEmpty()) {
-                    Text(FamilyText.VAC_OPTIONAL_BADGE, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(FamilyText.VAC_OPTIONAL_BADGE, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
                     MutedText(FamilyText.VAC_OPTIONAL_NOTE)
                     stage.optional.forEach { row ->
                         VaccineRowCard(ui, row, true, FamilyText.VAC_NOTE_OPTIONAL, ink, onToggle, onDate, onNote)
@@ -844,7 +844,7 @@ private fun VaccineRowCard(
         }
         if (row.method.isNotBlank()) MutedText(row.method)
         if (row.place.isNotBlank()) MutedText(row.place)
-        if (row.supplement) Text(FamilyText.VAC_SUPPLEMENT_NOTE, fontSize = 10.sp, color = ink)
+        if (row.supplement) Text(FamilyText.VAC_SUPPLEMENT_NOTE, fontSize = 12.sp, color = ink)
         // Family.jsx:483: the product evidence sits under the optional rows only, closed until asked for.
         if (stripDose) {
             val evidence = FamilyVaccineEvidence.forVaccine(row.id)
@@ -852,12 +852,12 @@ private fun VaccineRowCard(
                 var open by remember { mutableStateOf(false) }
                 Text(
                     FamilyVaccineEvidence.SUMMARY_PREFIX + evidence.title,
-                    fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ink,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink,
                     modifier = Modifier.clickable { open = !open }
                 )
                 if (open) {
-                    Text(evidence.summary, fontSize = 11.sp, color = ink)
-                    Text(evidence.limit, fontSize = 11.sp, color = p.warning)
+                    Text(evidence.summary, fontSize = 12.sp, color = ink)
+                    Text(evidence.limit, fontSize = 12.sp, color = p.warning)
                     evidence.sources.forEach { source -> MutedText(source.title + " · " + source.url) }
                     MutedText(FamilyVaccineEvidence.checkedLine())
                 }
@@ -867,7 +867,7 @@ private fun VaccineRowCard(
             OutlinedTextField(
                 value = ui.active.vacMeta[row.id]?.get("date") ?: "",
                 onValueChange = { onDate(row.id, it) },
-                label = { Text("تاريخ أخذ التطعيم", fontSize = 10.sp) },
+                label = { Text("تاريخ أخذ التطعيم", fontSize = 12.sp) },
                 singleLine = true,
                 enabled = ui.editable,
                 modifier = Modifier.fillMaxWidth()
@@ -875,7 +875,7 @@ private fun VaccineRowCard(
             OutlinedTextField(
                 value = ui.active.vacMeta[row.id]?.get("note") ?: "",
                 onValueChange = { onNote(row.id, it) },
-                label = { Text(notePlaceholder, fontSize = 10.sp) },
+                label = { Text(notePlaceholder, fontSize = 12.sp) },
                 singleLine = true,
                 enabled = ui.editable,
                 modifier = Modifier.fillMaxWidth()
@@ -908,8 +908,8 @@ private fun FeverTab(
         RfCard(Modifier.fillMaxWidth()) {
             Text("تسجيل درجة الحرارة (${ui.active.name})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
             MutedText("سجل قراءات الحرارة مع جرعات الأدوية في خط زمني موحد لمتابعتها مع الطبيب (للحفظ فقط دون تشخيص).")
-            OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة بالمئوية، مثال 38.2", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (مثال: كمادات فاترة / خمول)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة بالمئوية، مثال 38.2", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (مثال: كمادات فاترة / خمول)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("37.0", "37.5", "38.0", "38.5", "39.0").forEach { quick ->
                     RfChip("$quick°C", temp == quick) { temp = quick }
@@ -944,7 +944,7 @@ private fun FeverTab(
                 Text("الخط الزمني الموحد للحرارة والجرعات (${timeline.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                 if (ui.memberFevers.isNotEmpty() && ui.editable) {
                     Text(
-                        "مسح قراءات الحرارة", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
+                        "مسح قراءات الحرارة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onClear() }.padding(horizontal = 6.dp, vertical = 4.dp)
                     )
                 }
@@ -970,7 +970,7 @@ private fun FeverTab(
                         ) {
                             Text(
                                 if (fever) "حرارة" else "جرعة دواء",
-                                fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                 // Brand teal on the tinted chip measures 3.9 to 1 on the light wash, under the 4.5 line for
                                 // 12sp text, so the light theme uses the darker nile ink on the same chip (8.2 to 1).
                                 color = if (fever) Color(0xFF78350F) else if (LocalIsDark.current) p.mint else p.nile
@@ -981,7 +981,7 @@ private fun FeverTab(
                         // Family.jsx:606: only a fever reading can be deleted here, a dose cannot.
                         if (fever && ui.editable) {
                             Text(
-                                "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
+                                "حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(event.id) }.padding(horizontal = 6.dp, vertical = 4.dp)
                             )
                         }
@@ -1034,9 +1034,9 @@ private fun GrowthTab(
             MutedText("النطاق الاسترشادي لعمر الطفل (WHO): " + "الوزن " + ltr("${who.wMin} - ${who.wMax}") + " كجم · الطول " + ltr("${who.hMin} - ${who.hMax}") + " سم")
         }
         RfCard(Modifier.fillMaxWidth()) {
-            OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(weight, { weight = it }, label = { Text("الوزن (كجم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(height, { height = it }, label = { Text("الطول (سم)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(weight, { weight = it }, label = { Text("الوزن (كجم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(height, { height = it }, label = { Text("الطول (سم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             RfButton("تسجيل القياس", {
                 onAdd(date, weight, height, head)
                 weight = ""; height = ""; head = ""
@@ -1064,7 +1064,7 @@ private fun GrowthTab(
 private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink: Color) {
     val points = FamilyRecords.weightChart(entries)
     if (points.size < 2) return
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = line)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = line)
     val dateStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, color = Color(0xFF94A3B8))
 
     // The canvas has its own coordinates and always puts the oldest measurement on the left, so the two label
@@ -1153,13 +1153,13 @@ private fun LabsTab(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         RfCard(Modifier.fillMaxWidth()) {
             Text("تسجيل نتيجة تحليل (للحفظ فقط — استشر طبيبك لتفسير النتائج)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-            OutlinedTextField(name, { name = it }, label = { Text("اسم التحليل (مثال: CBC / Hb / CRP)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value, { value = it }, label = { Text("النتيجة كما في التقرير", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(name, { name = it }, label = { Text("اسم التحليل (مثال: CBC / Hb / CRP)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value, { value = it }, label = { Text("النتيجة كما في التقرير", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(min, { min = it }, label = { Text("أقل معدل طبيعي (اختياري)", fontSize = 10.sp) }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(max, { max = it }, label = { Text("أعلى معدل طبيعي (اختياري)", fontSize = 10.sp) }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(min, { min = it }, label = { Text("أقل معدل طبيعي (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(max, { max = it }, label = { Text("أعلى معدل طبيعي (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.weight(1f))
             }
-            OutlinedTextField(date, { date = it }, label = { Text("تاريخ التحليل", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(date, { date = it }, label = { Text("تاريخ التحليل", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             ExposedDropdownMenuBox(
                 expanded = centerOpen && suggestions.isNotEmpty(),
                 onExpandedChange = { if (suggestions.isNotEmpty()) centerOpen = it }
@@ -1167,7 +1167,7 @@ private fun LabsTab(
                 OutlinedTextField(
                     center,
                     { center = it; centerOpen = true },
-                    label = { Text("اسم المعمل (اختياري — يُحفظ للإكمال التلقائي)", fontSize = 10.sp) },
+                    label = { Text("اسم المعمل (اختياري — يُحفظ للإكمال التلقائي)", fontSize = 12.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().menuAnchor()
                 )
@@ -1177,7 +1177,7 @@ private fun LabsTab(
                     }
                 }
             }
-            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة الطبيب (اختياري)", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة الطبيب (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper)
@@ -1188,19 +1188,19 @@ private fun LabsTab(
                         Spacer(Modifier.width(4.dp))
                         Text(
                             if (photo.isNotBlank()) "تم إرفاق صورة التقرير ✓" else "إرفاق صورة التقرير محلياً (اختياري)",
-                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brandLight else p.brand
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brandLight else p.brand
                         )
                     }
                 }
                 if (photo.isNotBlank()) {
                     LabPhotoThumb(photo, if (dark) p.nightLine else p.line, if (dark) p.night else p.paper, 36) { preview = photo }
                     Text(
-                        "إزالة الصورة", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
+                        "إزالة الصورة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { photo = "" }.padding(4.dp)
                     )
                 }
             }
-            if (photoFull) Text(FamilyText.LABS_PHOTO_FULL, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
+            if (photoFull) Text(FamilyText.LABS_PHOTO_FULL, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger)
             RfButton("حفظ النتيجة في السجل", {
                 onAdd(name, value, min, max, date, center, note, photo)
                 name = ""; value = ""; min = ""; max = ""; center = ""; note = ""; photo = ""
@@ -1238,7 +1238,7 @@ private fun LabsTab(
                         Text(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "", fontSize = 12.sp, color = meta)
                     }
                     Text(
-                        "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
+                        "حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = ui.editable) { onRemove(lab.id) }.padding(horizontal = 6.dp, vertical = 4.dp)
                     )
                 }
@@ -1257,7 +1257,7 @@ private fun LabCenterChip(center: String, dark: Boolean, p: RafeeqPalette) {
     ) {
         Icon(painterResource(R.drawable.lucide_flask_conical), null, Modifier.size(11.dp), tint = if (dark) Color(0xFFCBD5E1) else p.nile)
         Spacer(Modifier.width(3.dp))
-        Text(center, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else p.nile)
+        Text(center, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else p.nile)
     }
 }
 
@@ -1267,7 +1267,7 @@ private fun MedChip(text: String, background: Color, foreground: Color) {
     Box(
         Modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
-        Text(text, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = foreground)
+        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = foreground)
     }
 }
 
@@ -1306,7 +1306,7 @@ private fun MedsTab(
                     // the word stands in, at the icon's weight rather than as a filled button.
                     if (ui.editable) {
                         Text(
-                            "حذف", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger,
+                            "حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(med.id) }.padding(horizontal = 8.dp, vertical = 6.dp)
                         )
                     }
@@ -1345,7 +1345,7 @@ private fun MedsTab(
                 ) {
                     Text(
                         FamilyText.dailyDosesLine(med.ongoing, daily.day, med.days),
-                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ink
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
                     )
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
                         repeat(daily.perDay) { index ->
@@ -1363,7 +1363,7 @@ private fun MedsTab(
                                     .clickable(enabled = !done && !med.stopped && ui.editable) { onRegisterDose(med.id) },
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (done) Text("✓", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                if (done) Text("✓", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
                         }
                     }
@@ -1398,21 +1398,21 @@ private fun MedsTab(
                     RfButton(FamilyText.MED_HIDE, { formOpen = false })
                 }
                 MutedText(FamilyText.MED_HELPER)
-                OutlinedTextField(name, { name = it }, label = { Text(FamilyText.MED_NAME_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_NAME_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(dose, { dose = it }, label = { Text(FamilyText.MED_DOSE_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_DOSE_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(hours, { hours = it }, label = { Text(FamilyText.MED_HRS_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_HRS_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(FamilyText.MED_NAME_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_NAME_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(dose, { dose = it }, label = { Text(FamilyText.MED_DOSE_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_DOSE_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(hours, { hours = it }, label = { Text(FamilyText.MED_HRS_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_HRS_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (!ongoing) {
-                    OutlinedTextField(days, { days = it }, label = { Text(FamilyText.MED_DAYS_LABEL, fontSize = 11.sp) }, placeholder = { Text(FamilyText.MED_DAYS_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(days, { days = it }, label = { Text(FamilyText.MED_DAYS_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_DAYS_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
-                OutlinedTextField(start, { start = it }, label = { Text(FamilyText.MED_START_LABEL, fontSize = 11.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(start, { start = it }, label = { Text(FamilyText.MED_START_LABEL, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 MutedText(FamilyText.MED_OPTIONS, Modifier.clickable { optionsOpen = !optionsOpen })
                 if (optionsOpen) {
-                    OutlinedTextField(doctor, { doctor = it }, label = { Text(FamilyText.MED_DOCTOR_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(diag, { diag = it }, label = { Text(FamilyText.MED_DIAG_PH, fontSize = 10.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(doctor, { doctor = it }, label = { Text(FamilyText.MED_DOCTOR_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(diag, { diag = it }, label = { Text(FamilyText.MED_DIAG_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth().clickable { ongoing = !ongoing }, verticalAlignment = Alignment.CenterVertically) {
                         Text(if (ongoing) "☑" else "☐", fontSize = 15.sp, color = if (ongoing) p.brand else ink)
                         Spacer(Modifier.width(6.dp))
-                        Text(FamilyText.MED_ONGOING, fontSize = 11.sp, color = ink)
+                        Text(FamilyText.MED_ONGOING, fontSize = 12.sp, color = ink)
                     }
                 }
                 RfButton(FamilyText.MED_SAVE, {

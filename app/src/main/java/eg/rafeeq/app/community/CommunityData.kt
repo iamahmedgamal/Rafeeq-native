@@ -41,7 +41,7 @@ object CommunityData {
         Avatar("av_25", "مركب النيل (فلوكة)", "مركب النيل (فلوكة)", "unspecified", 0xFFE0F2FEL, 0xFF0C4A6EL, 0xFF0284C7L, "nile_felucca", null, true, false),
         Avatar("av_26", "فانوس التراث", "فانوس التراث", "unspecified", 0xFFFEF3C7L, 0xFF78350FL, 0xFFF59E0BL, "islamic_lantern", null, true, false),
         Avatar("av_27", "واحة النخيل", "واحة النخيل", "unspecified", 0xFFDCFCE7L, 0xFF14532DL, 0xFF16A34AL, "palm_oasis", null, true, false),
-        Avatar("av_28", "تاج الحضارة", "تاج الحضارة", "unspecified", 0xFFFEF9C3L, 0xFF713F12L, 0xFFD97706L, "pharaoh_crown", null, true, false),
+        Avatar("av_28", "هرم الحضارة", "هرم الحضارة", "unspecified", 0xFFFEF9C3L, 0xFF713F12L, 0xFFD97706L, "pharaoh_crown", null, true, false),
         Avatar("av_29", "طبيب العائلة", "طبيب العائلة", "unspecified", 0xFFCCFBF1L, 0xFF115E59L, 0xFF0D9488L, "doctor_care", null, true, false),
         Avatar("av_30", "مهندس البناء", "مهندس البناء", "unspecified", 0xFFFFEDD5L, 0xFF9A3412L, 0xFFEA580CL, "engineer_helmet", null, true, false),
         Avatar("av_pro_1", "أمير النيل (Pro)", "أمير النيل", "male", 0xFF123F46L, 0xFFF4B942L, 0xFFF59E0BL, "eg_man_1", "flame", true, false),
@@ -59,7 +59,7 @@ object CommunityData {
         Avatar("av_35", "بنت بوب", "بنت بوب", "female", 0xFFE0E7FFL, 0xFF123F46L, 0xFF6366F1L, "h_girl_bob", null, true, false),
         Avatar("av_vip_1", "تنين الزمرد (VIP)", "تنين الزمرد (VIP)", "unspecified", 0xFF022C22L, 0xFF34D399L, 0xFFF4B942L, "flame", "flame", true, true),
         Avatar("av_vip_2", "نجم المجرة (VIP)", "نجم المجرة (VIP)", "unspecified", 0xFF0F172AL, 0xFFE879F9L, 0xFF38BDF8L, "star", "float", true, true),
-        Avatar("av_vip_3", "تاج السفير (VIP)", "تاج السفير (VIP)", "unspecified", 0xFF450A0AL, 0xFFFDE047L, 0xFFFB7185L, "crown", "flame", true, true),
+        Avatar("av_vip_3", "وسام السفير (VIP)", "وسام السفير (VIP)", "unspecified", 0xFF450A0AL, 0xFFFDE047L, 0xFFFB7185L, "crown", "flame", true, true),
         Avatar("av_vip_4", "سيف العدالة (VIP)", "سيف العدالة (VIP)", "unspecified", 0xFF172554L, 0xFF93C5FDL, 0xFFF4B942L, "shield", "pulse", true, true),
         Avatar("av_vip_5", "جوهرة القمر (VIP)", "جوهرة القمر (VIP)", "unspecified", 0xFF2E1065L, 0xFFF0ABFCL, 0xFFFDE68AL, "gem", "float", true, true),
         Avatar("av_vip_6", "شعار رفيق الذهبي (VIP)", "شعار رفيق الذهبي (VIP)", "unspecified", 0xFF123F46L, 0xFFF4B942L, 0xFFFFFFFFL, "star", "pulse", true, true)
@@ -70,12 +70,12 @@ object CommunityData {
         Frame("achievement", "إطار الإنجاز", "إطار الإنجاز", false, false),
         Frame("gold", "ذهبي Pro", "ذهبي", true, false),
         Frame("flame", "متوهج Pro", "متوهج", true, false),
-        Frame("vip_royal", "تاج VIP مخفي", "تاج VIP مخفي", true, true)
+        Frame("vip_royal", "وسام VIP مخفي", "وسام VIP مخفي", true, true)
     )
     val EMOTES: List<Emote> = listOf(
         Emote("none", "بدون إيموت", "بدون إيموت", "", false, false),
         Emote("star", "نجمة", "نجمة", "★", false, false),
-        Emote("crown", "تاج Pro", "تاج", "♛", true, false),
+        Emote("crown", "وسام Pro", "وسام", "✧", true, false),
         Emote("flame", "شعلة Pro", "شعلة", "✦", true, false),
         Emote("vip_gem", "جوهرة VIP (مخفي)", "جوهرة VIP (مخفي)", "◆", true, true),
         Emote("vip_shield", "درع المؤسس (مخفي)", "درع المؤسس (مخفي)", "⛨", true, true)

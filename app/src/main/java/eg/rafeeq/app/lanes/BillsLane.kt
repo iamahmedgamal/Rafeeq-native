@@ -139,7 +139,7 @@ object BillsLane : LaneEntry {
 
 @Composable private fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(value = value, onValueChange = { raw -> onValue(raw.filter { it.isDigit() || it in ".,،٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" }.take(14)) },
-        modifier = modifier.fillMaxWidth(), label = { Text(label, fontSize = 11.sp) }, singleLine = true,
+        modifier = modifier.fillMaxWidth(), label = { Text(label, fontSize = 12.sp) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
 }
 

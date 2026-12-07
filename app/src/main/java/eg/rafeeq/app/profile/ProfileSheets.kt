@@ -80,7 +80,7 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(ar, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link)
-                        Text(d, fontSize = 10.sp, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text(d, fontSize = 12.sp, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
                     Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(14.dp), tint = link)
                 }

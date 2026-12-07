@@ -164,7 +164,7 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                 // The operator publishes these names in English only; legacy pins the line to ltr so the arrow reads.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
-                        line, Modifier.fillMaxWidth(), fontSize = 11.sp, color = mutedColor(),
+                        line, Modifier.fillMaxWidth(), fontSize = 12.sp, color = mutedColor(),
                         textAlign = TextAlign.End
                     )
                 }

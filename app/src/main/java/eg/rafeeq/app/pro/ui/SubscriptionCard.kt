@@ -95,13 +95,16 @@ fun SubscriptionCard(
             if (expanded) {
                 HorizontalDivider(color = lineC)
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Surface(shape = RoundedCornerShape(16.dp), color = paper) {
+                    // R48: a Pro user is shown the status and the dates, never the benefits list or the plan
+                    // comparison. Those exist to sell a subscription he already has.
+                    if (!isPro) Surface(shape = RoundedCornerShape(16.dp), color = paper) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text("مزايا رفيق برو:", fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate) }
                             if (viaFamily) Text("• مفعّل لك تلقائياً عبر اشتراك الأسرة المشتركة.", Modifier.padding(top = 4.dp), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
                         }
                     }
+                    if (!isPro) {
                     // A real table: the web lets the browser size the three columns to their content (components/
                     // SubscriptionCard.jsx:404-405, a plain <table class="w-full text-xs">), and Compose has no such
                     // auto layout, so the columns are fixed weights and every cell centres in its own column. Centring
@@ -126,8 +129,9 @@ fun SubscriptionCard(
                         }
                     }
                     Text(ProCopy.dataNote(policy, false), fontSize = 12.sp, color = ink)
+                    }
                     if (grace) Surface(shape = RoundedCornerShape(8.dp), color = paper) { Text("مهلة التجديد المؤقتة بتنتهي \u2066${eg.rafeeq.app.assistant.DmyTime.format(renewalGraceExpiresMs)}\u2069", Modifier.fillMaxWidth().padding(8.dp), fontSize = 12.sp, color = ink) }
-                    if (showPayment) {
+                    if (showPayment && !isPro) {
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(

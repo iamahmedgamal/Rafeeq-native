@@ -59,7 +59,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
                 if (narrow) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = onWash, maxLines = 1)
-                    next.minsLeft?.let { Text(WorshipDateFormat.remainingAr(it), fontSize = 11.sp, color = onWashSub, maxLines = 1) }
+                    next.minsLeft?.let { Text(WorshipDateFormat.remainingAr(it), fontSize = 12.sp, color = onWashSub, maxLines = 1) }
                 } else Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(next.label, fontSize = nameSp, fontWeight = FontWeight.ExtraBold, color = onWash, maxLines = 1)
                     next.minsLeft?.let { Text(WorshipDateFormat.remainingAr(it), fontSize = 12.sp, color = onWashSub, maxLines = 1) }

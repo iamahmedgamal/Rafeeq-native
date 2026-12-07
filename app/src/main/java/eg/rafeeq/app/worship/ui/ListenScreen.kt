@@ -127,7 +127,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 value = WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "",
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("القارئ", fontSize = 11.sp) },
+                label = { Text("القارئ", fontSize = 12.sp) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = reciterMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
@@ -152,7 +152,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 value = surahLabel(surah, current?.name ?: ""),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("السورة", fontSize = 11.sp) },
+                label = { Text("السورة", fontSize = 12.sp) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = surahMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )

@@ -342,7 +342,9 @@ fun MushafReaderScreen(
                     fontWeight = FontWeight.ExtraBold,
                     color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF123B33),
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
+                    // Surah name, page and juz in the width left between two buttons: at 12sp that needs a
+                    // second line rather than a lost character at 320dp.
+                    maxLines = 2,
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
                 )
                 Text(
@@ -406,7 +408,7 @@ fun MushafReaderScreen(
             @Composable
             fun Pill(label: String, modifier: Modifier = Modifier, wrap: Boolean = false, active: Boolean = false, onClick: () -> Unit) {
                 Text(
-                    label, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    label, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     color = if (active) Color.White else pal.ink, maxLines = if (wrap) 2 else 1, textAlign = TextAlign.Center,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = modifier.clip(RoundedCornerShape(8.dp))
@@ -425,7 +427,7 @@ fun MushafReaderScreen(
                     // Main 10:38 - the select is gone, so the label carries the surah name it used to name.
                     val surahNow = (queue.getOrNull(currentIdx) ?: queue[0]).surahName
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("تلاوة آية: $surahNow", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                        Text("تلاوة آية: $surahNow", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
                         Spacer(Modifier.width(6.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                             items(queue.size) { i ->
@@ -433,7 +435,7 @@ fun MushafReaderScreen(
                                 val on = playing && playMode == "page" && i == currentIdx
                                 Text(
                                     "﴿${ltr("${a.n}")}﴾",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (on) Color.White else pal.ink,
                                     modifier = Modifier.clip(RoundedCornerShape(50))
@@ -450,7 +452,7 @@ fun MushafReaderScreen(
                         if (!playing) {
                             Text(
                                 "اختر آية من الصفحة للاستماع المباشر:",
-                                fontSize = 11.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
                                 modifier = Modifier.weight(1f)
                             )
                         } else Spacer(Modifier.weight(1f))
@@ -496,7 +498,7 @@ fun MushafReaderScreen(
                     Text(if (playing) "إيقاف التلاوة" else "استماع للتلاوة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
                 if (audioErr.isNotEmpty()) {
-                    Text(audioErr, fontSize = 11.sp, color = if (inkOn) Color(0xFFFCD34D) else Color(0xFFB45309))
+                    Text(audioErr, fontSize = 12.sp, color = if (inkOn) Color(0xFFFCD34D) else Color(0xFFB45309))
                 }
             }
         }
@@ -524,7 +526,7 @@ fun MushafReaderScreen(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         "اضغط على أي آية للاستماع لتلاوتها مباشرة بصوت القارئ المختار",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
                     )
                     Spacer(Modifier.height(8.dp))
@@ -532,7 +534,7 @@ fun MushafReaderScreen(
                         WorshipData.TAFSIR_EDITIONS.forEach { ed ->
                             Text(
                                 ed.name,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (edition == ed.id) Color.White else pal.ink,
                                 modifier = Modifier.clip(RoundedCornerShape(10.dp))
@@ -549,7 +551,7 @@ fun MushafReaderScreen(
                     if (tafsirItems.isEmpty()) {
                         Text(
                             "تعذر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً.",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
                         )
                     } else {
@@ -563,13 +565,13 @@ fun MushafReaderScreen(
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(
                                             "${item.surahName} · آية ${ltr("${item.n}")}",
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
                                         )
                                         Text(
                                             "استمع للآية",
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White,
                                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E7C66))
@@ -597,7 +599,7 @@ fun MushafReaderScreen(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "المصدر: مجمع الملك فهد لطباعة المصحف الشريف عبر AlQuran Cloud API",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         color = if (mode == ReaderMode.NIGHT) Color(0x80FFFFFF) else Color(0xFF94A3B8)
                     )
                 }

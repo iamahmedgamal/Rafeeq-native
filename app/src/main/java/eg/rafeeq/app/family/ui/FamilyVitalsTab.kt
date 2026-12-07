@@ -85,12 +85,18 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
             }
             Text(
                 Vitals.DISCLAIMER + " القراءات محفوظة على موبايلك بس.",
-                fontSize = 11.sp, lineHeight = 18.sp, color = Color(0xD9FFFFFF)
+                fontSize = 12.sp, lineHeight = 18.sp, color = Color(0xD9FFFFFF)
             )
         }
 
-        // The six type cards, two per row, each with the newest value and its sparkline.
-        Vitals.TYPES.chunked(2).forEach { pair ->
+        // Only a type with a reading gets a card: a card that exists to hold nothing is not a card, it is a box
+        // with a label in it. The single «مفيش قراءات» below stands for the whole screen when nothing is recorded,
+        // and the form's own type row is what picks a type, so nothing is lost by not drawing the empty ones.
+        val recordedTypes = Vitals.TYPES.filter { ui.latestVital(it.id) != null }
+        if (recordedTypes.isEmpty()) {
+            MutedText("مفيش قراءات")
+        }
+        recordedTypes.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { t ->
                     val last = ui.latestVital(t.id)
@@ -117,24 +123,20 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(t.label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+                            Text(t.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
                             Icon(painterResource(iconFor(t.id)), null, Modifier.size(14.dp), tint = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
                         }
-                        if (last == null) {
-                            // No reading yet: the card says so and shows nothing else. A dash beside a unit reads
-                            // as a measurement, and a measurement nobody took is the worst kind of wrong value.
-                            Text("مفيش قراءات", fontSize = 11.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
-                        } else {
+                        if (last != null) {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(Vitals.format(last), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-                                Text(" " + t.unit, fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+                                Text(" " + t.unit, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
                             }
                             val series = Vitals.seriesOf(ui.memberVitals(t.id))
                             if (series.size >= 2) Spark(series, tone(v.level), Modifier.fillMaxWidth().height(28.dp))
                             if (v.label.isNotBlank()) {
                                 val (chipBg, chipFg) = chipTone(v.level, dark)
                                 Box(Modifier.clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 8.dp, vertical = 2.dp)) {
-                                    Text(v.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = chipFg)
+                                    Text(v.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = chipFg)
                                 }
                             }
                         }
@@ -160,7 +162,7 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(verdict.label + ".", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color(0xFFFECDD3) else Color(0xFF991B1B))
-                    Text(verdict.note, fontSize = 11.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFECDD3) else Color(0xFF7F1D1D))
+                    Text(verdict.note, fontSize = 12.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFECDD3) else Color(0xFF7F1D1D))
                     Text(verdict.red, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFFECDD3) else Color(0xFF991B1B))
                 }
             }
@@ -173,12 +175,16 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
 
         RfCard(Modifier.fillMaxWidth()) {
             Text("سجّل قراءة " + type.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+            // The type row the cards used to be: with the empty cards gone this is how a first reading is entered.
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Vitals.TYPES.forEach { t -> RfChip(t.label, t.id == typeId) { typeId = t.id; form = emptyMap(); confirmId = "" } }
+            }
             type.fields.forEach { field ->
                 OutlinedTextField(
                     form[field.id] ?: "",
                     { form = form + (field.id to it) },
-                    label = { Text(field.label, fontSize = 11.sp) },
-                    placeholder = { Text(type.unit, fontSize = 11.sp) },
+                    label = { Text(field.label, fontSize = 12.sp) },
+                    placeholder = { Text(type.unit, fontSize = 12.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -187,7 +193,7 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
                 OutlinedTextField(
                     form["pulse"] ?: "",
                     { form = form + ("pulse" to it) },
-                    label = { Text("النبض (اختياري)", fontSize = 11.sp) },
+                    label = { Text("النبض (اختياري)", fontSize = 12.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -203,13 +209,13 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
             OutlinedTextField(
                 note,
                 { note = Vitals.noteInput(it) },
-                label = { Text("ملاحظة (اختياري)", fontSize = 11.sp) },
+                label = { Text("ملاحظة (اختياري)", fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             // The limit is visible before it is reached, not only when typing stops working.
-            Text(note.length.toString() + "/" + Vitals.NOTE_MAX, fontSize = 10.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
-            if (error.isNotEmpty()) Text(error, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.danger)
+            Text(note.length.toString() + "/" + Vitals.NOTE_MAX, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+            if (error.isNotEmpty()) Text(error, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger)
             RfButton("حفظ القراءة", {
                 val nowMs = System.currentTimeMillis()
                 val at = VitalsTimes.resolve(atMillis, nowMs)
@@ -238,10 +244,10 @@ fun VitalsTab(ui: FamilyUi, ink: Color, onSave: (String, Map<String, String?>) -
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(Vitals.format(row), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-                    Text(" " + type.unit, fontSize = 10.sp, color = p.nile)
-                    if (row.pulse != null) Text(" · نبض " + row.pulse.toLong(), fontSize = 10.sp, color = p.nile)
+                    Text(" " + type.unit, fontSize = 12.sp, color = p.nile)
+                    if (row.pulse != null) Text(" · نبض " + row.pulse.toLong(), fontSize = 12.sp, color = p.nile)
                     Spacer(Modifier.weight(1f))
-                    if (v.label.isNotBlank()) Text(v.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = tone(v.level))
+                    if (v.label.isNotBlank()) Text(v.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tone(v.level))
                 }
                 val ctxLabel = type.contexts.firstOrNull { it.id == row.ctx }?.label
                 MutedText(

@@ -58,8 +58,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
         if (c.s("replyToUsername").isNotEmpty()) Text("↩ رداً على @${c.s("replyToUsername")}", fontSize = 12.sp)
         Text(c.s("body"), fontSize = 12.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton({ onVote(1) }, enabled = true) { Text("👍 ${c.n("likesCount")}${if (vote == 1) " ✓" else ""}", fontSize = 11.sp) }
-            FilledTonalButton({ onVote(-1) }) { Text("👎 ${c.n("dislikesCount")}${if (vote == -1) " ✓" else ""}", fontSize = 11.sp) }
+            FilledTonalButton({ onVote(1) }, enabled = true) { Text("👍 ${c.n("likesCount")}${if (vote == 1) " ✓" else ""}", fontSize = 12.sp) }
+            FilledTonalButton({ onVote(-1) }) { Text("👎 ${c.n("dislikesCount")}${if (vote == -1) " ✓" else ""}", fontSize = 12.sp) }
         }
     }
 }

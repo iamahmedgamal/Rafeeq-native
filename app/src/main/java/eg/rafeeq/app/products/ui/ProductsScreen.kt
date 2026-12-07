@@ -120,14 +120,14 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     if (item.brand.isNotBlank()) MutedText(item.brand)
                     if (item.barcode.isNotBlank()) MutedText("باركود: ${item.barcode}")
                     if (item.note.isNotBlank()) MutedText(item.note)
-                    Text("اقتراح محلي — مش تصنيف رسمي", fontSize = 11.sp, color = p.warning)
+                    Text("اقتراح محلي — مش تصنيف رسمي", fontSize = 12.sp, color = p.warning)
                 }
             }
         }
         item {
             Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 HorizontalDivider(color = if (dark) p.nightLine else p.line)
-                Text("رفيق مش بيحكم على المنتج من الباركود أو بلد التسجيل. أي تصنيف محتاج مصدر واضح ومراجعة.", fontSize = 11.sp, lineHeight = 18.sp, color = if (dark) p.paper.copy(alpha = .65f) else p.ink.copy(alpha = .65f))
+                Text("رفيق مش بيحكم على المنتج من الباركود أو بلد التسجيل. أي تصنيف محتاج مصدر واضح ومراجعة.", fontSize = 12.sp, lineHeight = 18.sp, color = if (dark) p.paper.copy(alpha = .65f) else p.ink.copy(alpha = .65f))
             }
         }
     }
@@ -142,7 +142,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     OutlinedTextField(brand, { brand = it.take(60) }, label = { Text("الشركة أو العلامة (اختياري)") }, singleLine = true)
                     OutlinedTextField(barcode, { barcode = it.filter(Char::isDigit).take(14) }, label = { Text("الباركود (اختياري)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                     OutlinedTextField(note, { note = it.take(240) }, label = { Text("ملاحظة أو مصدر (اختياري)") }, minLines = 2)
-                    Text("الاقتراح هيتحفظ على جهازك بس، ومش هيتبعت لأي جهة.", fontSize = 11.sp, color = if (dark) p.paper.copy(alpha = .7f) else p.ink.copy(alpha = .7f))
+                    Text("الاقتراح هيتحفظ على جهازك بس، ومش هيتبعت لأي جهة.", fontSize = 12.sp, color = if (dark) p.paper.copy(alpha = .7f) else p.ink.copy(alpha = .7f))
                 }
             },
             confirmButton = {
