@@ -151,14 +151,38 @@ object ProfileLane : LaneEntry {
             onFixAlarms = if (exactGranted) null else ({ eg.rafeeq.app.core.ExactAlarms.open(ctxForAlarms) }),
             deleteOutcome = delOutcome,
             onDismissDeleteOutcome = { delOutcome = null },
+            // The borrowed-phone route. It is the only one allowed to take the vault: the store wipe cannot reach the
+            // sealed documents file or the offline mushaf cache, so both are cleared here from the same entry point
+            // rather than from a second screen that could forget one.
+            onWipeDevice = {
+                scope.launch {
+                    try { services.auth.signOut() } catch (e: Exception) { }
+                    eg.rafeeq.app.core.SessionWipe.everything(services.store)
+                    runCatching { eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(ctx.filesDir, "vault_docs.json")).clear() }
+                    runCatching { eg.rafeeq.app.worship.ui.MushafOffline(ctx, services).clear() }
+                    au = services.auth.user
+                    gErr = ""
+                }
+            },
             // The confirm says «تأكيد طلب الحذف», a request rather than an instant delete, so the outcome has to match
             // that word: sign out and clear this device, then say plainly that the server has not been told yet.
             // When the server action lands, the send goes here and the outcome reports the state it returns.
             onDeleteConfirmed = {
                 scope.launch {
+                    // Order matters, and it must not be swapped back. The request is written FIRST, while the session
+                    // still exists: Firestore attributes the ticket to the signed-in uid, so a request written after
+                    // sign-out cannot be tied to an account and is either refused by the rules or orphaned. Only then
+                    // does this device's data go, and only then does the session end.
+                    val u = services.auth.user
+                    val meta = eg.rafeeq.app.support.DeviceMetaReader.read(
+                        ctx, eg.rafeeq.app.BuildConfig.VERSION_NAME, eg.rafeeq.app.BuildConfig.VERSION_CODE.toString()
+                    )
+                    val source = remoteTickets ?: eg.rafeeq.app.support.LocalTicketSource(services.store)
+                    val sent = AccountDeletion.request(source, u?.uid, u, services.clock().toEpochMilli(), meta)
+                    val removed = AccountDeletion.wipe(services.store)
                     try { services.auth.signOut() } catch (e: Exception) { }
                     au = services.auth.user
-                    delOutcome = DeleteOutcome(AccountDeletion.wipe(services.store), requestSent = false)
+                    delOutcome = DeleteOutcome(removed, requestSent = sent)
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },

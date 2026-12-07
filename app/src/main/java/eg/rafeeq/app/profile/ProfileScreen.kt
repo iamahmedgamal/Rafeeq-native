@@ -55,6 +55,8 @@ fun ProfileScreen(
     referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
     gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {},
     modifier: Modifier = Modifier, scrollable: Boolean = true, rewardsLive: Boolean = false,
+    /** The shared-phone wipe, last so no positional caller is shifted. Null when the caller cannot offer it. */
+    onWipeDevice: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -98,6 +100,26 @@ fun ProfileScreen(
         if (user != null) PfGroup("الحساب") {
             PfRow(R.drawable.lucide_log_out, "تسجيل خروج", { actions.signOut() }, showChevron = false)
             PfRow(R.drawable.lucide_trash_2, "حذف حسابي وبياناتي", onDeleteAccount, hint = "نهائي ومش بيرجع", danger = true, showChevron = false, last = true)
+        }
+        // The address is the one route that works even when nothing else does, so it sits on the screen beside the
+        // deletion row rather than only inside the privacy sheet, and it is selectable so it can be copied instead of
+        // retyped. It is AccountDeletion.EMAIL, the same constant the sheet's deletion paragraph carries.
+        androidx.compose.foundation.text.selection.SelectionContainer {
+            Text(
+                "لطلب حذف الحساب: " + AccountDeletion.EMAIL,
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
+            )
+        }
+        // Signing out keeps the vault on purpose, so a phone handed to someone else needs its own way out: this is the
+        // only row that clears the sealed documents. It shows whether or not anyone is signed in, because the person
+        // holding a borrowed phone may not be the one whose account is on it.
+        val wipeRow = onWipeDevice
+        if (wipeRow != null) PfGroup("الجهاز") {
+            PfRow(
+                R.drawable.lucide_trash_2, "امسح كل حاجة على الجهاز ده", wipeRow,
+                hint = "بيمسح الخزنة كمان، والمستندات مش بترجع", danger = true, showChevron = false
+            )
         }
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = 8.dp), fontSize = 12.sp, textAlign = TextAlign.Center, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569), style = TextStyle(textDirection = TextDirection.Ltr))
     }

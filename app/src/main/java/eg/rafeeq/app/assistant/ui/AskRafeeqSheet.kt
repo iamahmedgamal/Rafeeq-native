@@ -157,10 +157,20 @@ fun AskRafeeqSheet(
                                 }
                                 if (!m.welcome) Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     if (m.error) SmallAction(R.drawable.lucide_rotate_cw, "حاول تاني", p.failure, bold = true) { ask(m.retryText, retry = true) }
-                                    else SmallAction(if (copied == idx) R.drawable.lucide_check else R.drawable.lucide_copy, if (copied == idx) "اتنسخ" else "نسخ", Color(0xFF94A3B8)) {
-                                        clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
-                                    if (m.mode == "ai") {
-                                        Row(verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.size(11.dp), tint = Color(0xFF94A3B8)); Spacer(Modifier.width(4.dp)); Text("إجابة ذكية", fontSize = 12.sp, color = Color(0xFF94A3B8)) }
+                                    else {
+                                        SmallAction(if (copied == idx) R.drawable.lucide_check else R.drawable.lucide_copy, if (copied == idx) "اتنسخ" else "نسخ", Color(0xFF94A3B8)) {
+                                            clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
+                                        // A saved answer from the Rafeeq directory can be wrong, and until now the only thing a
+                                        // person could do with a wrong one was copy it. Retry re-asks the question that
+                                        // produced it; the error case above keeps its own retry text.
+                                        if (m.mode == "local") SmallAction(R.drawable.lucide_rotate_cw, "حاول تاني", p.failure, bold = true) {
+                                            ask(m.retryText ?: messages.getOrNull(idx - 1)?.text, retry = true)
+                                        }
+                                    }
+                                    // The report affordance follows the answer, not the model: a local answer is exactly
+                                    // the kind a person can tell is wrong and nobody else can.
+                                    if (m.mode == "ai" || m.mode == "local") {
+                                        if (m.mode == "ai") Row(verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.size(11.dp), tint = Color(0xFF94A3B8)); Spacer(Modifier.width(4.dp)); Text("إجابة ذكية", fontSize = 12.sp, color = Color(0xFF94A3B8)) }
                                         if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, "اتبلّغ، شكرًا", p.brand)
                                         // A failed report used to fall through to the same chips, so a send that never left
                                         // the phone looked like one that did. Say it did not, and offer the reasons again.

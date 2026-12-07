@@ -9,6 +9,9 @@ data class AssistantData(
 
 /** Port of utils/assistantGuidance.js. `health` is HEALTH_FEATURES. The app forces lang 'ar', but the English branches are kept because the JS picks English from a Latin-only question. */
 object AssistantGuidance {
+    /** Said instead of a neighbouring answer. The sheet offers a retry beside it. */
+    const val NO_SAVED = "مش لاقي إجابة محفوظة للسؤال ده. جرّب تسأله بطريقة تانية."
+    const val NO_SAVED_EN = "I have no saved answer for that question. Try asking it another way."
     fun normalize(value: String?): String = (value ?: "").lowercase(java.util.Locale.ROOT)
         .replace(Regex("[أإآ]"), "ا").replace("ة", "ه").replace("ى", "ي")
         .replace(Regex("[\u064B-\u0652]"), "").trim()
@@ -36,7 +39,16 @@ object AssistantGuidance {
     )
     private val RAMSES = Regex("رمسيس|محطه مصر|الشهداء|ramses")
     private val TRANSIT = Regex("سوبر جيت|جو باص|بلو باص|سفر|train|bus|metro|transit|مواصلات|قطار|مترو")
+    /**
+     * Transit words that are not in [TRANSIT] because they are too common on their own, and the shape of a route question
+     * («من … ل…», or the arrow the app's own route rows use). Without these, guarding the station matcher would have
+     * stopped answering real route questions that never say «مترو» or «مواصلات»; with them, every question the app
+     * answered before still gets the same answer.
+     */
+    private val TRANSIT_PLACES = Regex("محطه|محطات|اتوبيس|مسار|تعريفه|تذكره|مشوار|رحله")
+    private val TRANSIT_ROUTE = Regex("من\\s+\\S+\\s+(الي|ل)|←|→")
     private val SCHOOL = Regex("مدرسه|مدارس|مصروفات|school")
+    private val SCHOOL_TOPICS = Regex("حضانه|ابتدائي|اعدادي|ثانوي|تعليم")
 
     fun localSmartAnswer(value: String?, data: AssistantData, health: Boolean, lang: String = "ar"): String {
         val q = normalize(value)
@@ -62,13 +74,23 @@ object AssistantGuidance {
                 service.link ?: "",
             ).filter { it.isNotEmpty() }.joinToString("\n")
         }
-        if (RAMSES.containsMatchIn(q)) return say("محطة «الشهداء» بتخدم ميدان رمسيس. راجع تفاصيل المسار والتعريفة في قسم المواصلات.", "Al-Shohadaa metro serves Ramses Square. Check the route and fare in Transit.")
-        val station = data.metroNames.firstOrNull { normalize(it).length > 3 && q.contains(normalize(it)) }
-        if (station != null) return say("محطة «$station» في دليل المترو. افتح المواصلات عشان تحدد البداية والنهاية وتراجع المسار.", "“$station” is in the metro directory. Open Transit to select your origin and destination.")
-        val route = data.busRoutes.firstOrNull { it.isNotEmpty() && q.contains(normalize(it)) }
-        if (route != null || TRANSIT.containsMatchIn(q)) return say("افتح قسم المواصلات وحدد منين لفين. اتأكد من الميعاد والسعر عند شركة النقل قبل ما تحجز.", "Open Transit and choose your origin and destination. Confirm fares and schedules with the operator before booking.")
-        val school = data.schoolNames.firstOrNull { normalize(it).length > 5 && q.contains(normalize(it)) }
-        if (school != null || SCHOOL.containsMatchIn(q)) return say("افتح قسم المدارس وابحث باسم المدرسة والمنطقة. راجع المصروفات مع إدارة المدرسة.", "Open Schools and search by name and area. Confirm fees directly with the school.")
-        return say("اكتب اسم الخدمة أو نقطة البداية والنهاية. تقدر كمان تستخدم بحث الرئيسية عشان تفتح القسم بنفسك.", "Enter the service name or your origin and destination. You can also open a section from the home search.")
+        // What the question is about, tested BEFORE any name is looked for. A name inside a question is not evidence
+        // that the question is about it: «القاهرة والجيزة» in a question about government paperwork was answered with the
+        // metro-station card, because «الجيزة» is a station name, and the intent test that would have stopped it sat on
+        // the line after the return that fired. So intent comes first, and a name may only answer a question that is
+        // already about its own section. When in doubt this says it does not know: a wrong answer delivered confidently
+        // costs more than no answer.
+        val transitAsked = TRANSIT.containsMatchIn(q) || RAMSES.containsMatchIn(q) ||
+            TRANSIT_PLACES.containsMatchIn(q) || TRANSIT_ROUTE.containsMatchIn(q)
+        val schoolAsked = SCHOOL.containsMatchIn(q) || SCHOOL_TOPICS.containsMatchIn(q)
+        if (transitAsked) {
+            if (RAMSES.containsMatchIn(q)) return say("محطة «الشهداء» بتخدم ميدان رمسيس. راجع تفاصيل المسار والتعريفة في قسم المواصلات.", "Al-Shohadaa metro serves Ramses Square. Check the route and fare in Transit.")
+            val station = data.metroNames.firstOrNull { normalize(it).length > 3 && q.contains(normalize(it)) }
+            if (station != null) return say("محطة «$station» في دليل المترو. افتح المواصلات عشان تحدد البداية والنهاية وتراجع المسار.", "“$station” is in the metro directory. Open Transit to select your origin and destination.")
+            // The bus route name never changed this sentence, only the intent did, so the route list is not read here.
+            return say("افتح قسم المواصلات وحدد منين لفين. اتأكد من الميعاد والسعر عند شركة النقل قبل ما تحجز.", "Open Transit and choose your origin and destination. Confirm fares and schedules with the operator before booking.")
+        }
+        if (schoolAsked) return say("افتح قسم المدارس وابحث باسم المدرسة والمنطقة. راجع المصروفات مع إدارة المدرسة.", "Open Schools and search by name and area. Confirm fees directly with the school.")
+        return say(NO_SAVED, NO_SAVED_EN)
     }
 }

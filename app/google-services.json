@@ -1,0 +1,63 @@
+{
+  "project_info": {
+    "project_number": "734830815787",
+    "project_id": "rafeeq-22196",
+    "storage_bucket": "rafeeq-22196.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:734830815787:android:4b5427e616fcf89440986e",
+        "android_client_info": {
+          "package_name": "eg.rafeeq.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "734830815787-2913d2ffce4hcojt4aa53s8alperjq21.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "eg.rafeeq.app",
+            "certificate_hash": "fc790653ba1e689929a06676451015fa5c0f8533"
+          }
+        },
+        {
+          "client_id": "734830815787-2913d2ffce4hcojt4aa53s8alperjq22.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "eg.rafeeq.app",
+            "certificate_hash": "17e7e5921d044027df426766d4327281dace58e9"
+          }
+        },
+        {
+          "client_id": "734830815787-2913d2ffce4hcojt4aa53s8alperjq23.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "eg.rafeeq.app",
+            "certificate_hash": "c832b3385c2e6f7fd1fdde56e6f55b6fac7ebbdb"
+          }
+        },
+        {
+          "client_id": "734830815787-m0hhoitvcu6uc10u6jdrsthf56hvrdiv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnY1gRQhiGz_ZuYciTC70FFSH8saX525w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "734830815787-m0hhoitvcu6uc10u6jdrsthf56hvrdiv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

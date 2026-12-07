@@ -13,6 +13,11 @@ on:
         description: "Also compile the screenshot set (loads the Paparazzi plugin)"
         type: boolean
         default: false
+      gradle_tasks:
+        description: "Gradle tasks and flags; blank uses the default assemble and unit-test sequence"
+        type: string
+        required: false
+        default: "assembleDebug testDebugUnitTest"
 
 jobs:
   build:
@@ -32,20 +37,32 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Each step runs even if the other fails, so one failure never hides the other. The verdict step at the
-      # end is what turns the job red.
-      - name: assembleDebug
+      # Blank/default preserves the existing build and unit-test behavior. A custom task list runs once.
+      - name: Gradle tasks
         id: assemble
         continue-on-error: true
-        run: gradle :app:assembleDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+        env:
+          GRADLE_TASKS: ${{ inputs.gradle_tasks }}
+        run: |
+          set -euo pipefail
+          tasks="${GRADLE_TASKS:-}"
+          if [ -z "$tasks" ] || [ "$tasks" = "assembleDebug testDebugUnitTest" ]; then
+            echo "default_run=true" >> "$GITHUB_OUTPUT"
+            gradle :app:assembleDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+          else
+            echo "default_run=false" >> "$GITHUB_OUTPUT"
+            read -r -a task_args <<< "$tasks"
+            gradle "${task_args[@]}" --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+          fi
 
       - name: unit tests
         id: tests
+        if: steps.assemble.outputs.default_run == 'true'
         continue-on-error: true
         run: gradle :app:testDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       - name: upload debug apk
-        if: steps.assemble.outcome == 'success'
+        if: steps.assemble.outcome == 'success' && steps.assemble.outputs.default_run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: rafeeq-debug-apk
@@ -58,4 +75,6 @@ jobs:
           echo "assembleDebug: ${{ steps.assemble.outcome }}"
           echo "unitTests: ${{ steps.tests.outcome }}"
           test "${{ steps.assemble.outcome }}" = "success"
-          test "${{ steps.tests.outcome }}" = "success"
+          if [ "${{ steps.assemble.outputs.default_run }}" = "true" ]; then
+            test "${{ steps.tests.outcome }}" = "success"
+          fi

@@ -1,8 +1,10 @@
 package eg.rafeeq.app.core
 
 import eg.rafeeq.app.notif.ScheduleState
-import eg.rafeeq.app.profile.NotifPrefs
+import eg.rafeeq.app.profile.NotifPrefsStore
 import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.tutorial.PermsGate
+import eg.rafeeq.app.tutorial.TourData
 
 /**
  * What leaving the account does to this device, and what it must not touch.
@@ -27,14 +29,21 @@ object SessionWipe {
     /** Vault keys, by prefix, so a new one cannot be wiped by being forgotten here. */
     private val KEEP_PREFIXES = listOf("rfq_vault")
 
-    /** Device flags, not account data: the next person keeps their notification setup and is not walked through onboarding again. */
+    /**
+     * Device flags, not account data: the next person keeps their notification setup and is not walked through
+     * onboarding again.
+     *
+     * Every entry is the constant its owner declares, never a copy of the string. A copy compiles and works until
+     * someone renames the key, and then this list keeps a name nothing writes while the real flag is cleared on the
+     * way past, so the next person is walked through the permission gate and the tour again with no sign why.
+     */
     private val KEEP_EXACT: Set<String> = setOf(
-        NotifPrefs.KEY,
-        NotifPrefs.REMOTE_AUDIO_KEY,
-        NotifPrefs.MIGRATION_KEY,
+        NotifPrefsStore.KEY,
+        NotifPrefsStore.REMOTE_AUDIO_KEY,
+        NotifPrefsStore.MIGRATION_KEY,
         ScheduleState.KEY,
-        "rfq_perms_done",
-        "tour_done",
+        PermsGate.KEY,
+        TourData.KEY,
     )
 
     fun keeps(key: String): Boolean = KEEP_EXACT.contains(key) || KEEP_PREFIXES.any { key.startsWith(it) }
