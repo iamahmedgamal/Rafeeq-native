@@ -52,6 +52,14 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      - name: upload paparazzi images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paparazzi-images
+          path: app/build/reports/paparazzi/images/**
+          retention-days: 3
+
       - name: verdict
         if: always()
         run: |
