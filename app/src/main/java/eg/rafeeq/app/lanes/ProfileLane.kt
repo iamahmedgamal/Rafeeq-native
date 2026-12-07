@@ -95,7 +95,15 @@ object ProfileLane : LaneEntry {
                 }
             }
             override fun signOut() {
-                scope.launch { services.auth.signOut(); au = services.auth.user; gErr = "" }
+                scope.launch {
+                    services.auth.signOut()
+                    // The session's data goes with the session: assistant conversations, tickets, family records,
+                    // expenses, goals, budget. The vault stays, because its documents are sealed with a PIN only
+                    // their owner knows and cannot be recovered if the meta is deleted.
+                    eg.rafeeq.app.core.SessionWipe.signOut(services.store)
+                    au = services.auth.user
+                    gErr = ""
+                }
             }
         }
         // Firestore when the app has a Firebase config (google-services.json is gitignored and may be absent on

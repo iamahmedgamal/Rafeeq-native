@@ -61,7 +61,9 @@ class MainActivity : ComponentActivity() {
       // in WorshipScreen could only ever answer "not scheduled".
       notifier = eg.rafeeq.app.core.AndroidDailyNotifier(applicationContext),
       // Firebase auth when the app has a config (google-services.json is gitignored, so a machine without it builds
-      // with SignedOut instead of crashing). The account picker that produces the ID token is not wired yet.
+      // with SignedOut instead of crashing). The picker above produces the Google ID token and this trades it for a
+      // Firebase session, so sign-in completes; what it still depends on is the APK's signing SHA-1 being registered
+      // in the Firebase project, which a CI debug build's throwaway keystore is not.
       auth = run {
         try {
           if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() && eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID.isNotBlank()) {

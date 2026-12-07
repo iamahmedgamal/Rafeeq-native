@@ -153,6 +153,13 @@ fun ManualProBlock(
             }
             if (shotMsg.isNotEmpty()) Text(shotMsg, fontSize = 12.sp, lineHeight = 20.sp, color = p.danger)
 
+            // The request is reviewed by hand and nothing here activates anything. Said before the button rather than
+            // after the tap, so nobody pays expecting the feature to unlock the moment they submit.
+            Text(
+                "الطلب بيتبعت للمراجعة، وبنفعّل رفيق برو على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري.",
+                fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted()
+            )
+
             if (!busy && !ready) {
                 // Why the button is not live, in the form's own words rather than a greyed button with no reason.
                 val why = ManualPaymentRules.validate(plan, route, shot?.dataUrl.orEmpty())

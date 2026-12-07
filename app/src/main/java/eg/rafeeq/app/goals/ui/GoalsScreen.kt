@@ -203,24 +203,24 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 }
             }
             Spacer(Modifier.height(10.dp))
+            // A first-run empty list is already said once, in the header card above, and saying it twice makes the
+            // screen look unsure it is empty. This card speaks only when it has a different fact: a filter with no
+            // matches, or a store that could not be read (which is not the same as "no goals" and must never look
+            // like it). The "اكتب أول هدف" button went with the duplicate: the add form is right above it.
             if (visible.isEmpty()) {
-                Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brand)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده"
-                        else if (goalsUnreadable) "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف."
-                        else "لسه مفيش أهداف",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    MutedText("ابدأ بهدف صغير، وكل خطوة هتفرق.")
-                    if (items.isEmpty()) {
-                        Spacer(Modifier.height(10.dp))
-                        RfButton(
-                            text = "اكتب أول هدف",
-                            onClick = { runCatching { titleFocus.requestFocus() } }
+                if (items.isNotEmpty() || goalsUnreadable) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brand)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده"
+                            else "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.",
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
                         )
+                        if (items.isNotEmpty()) {
+                            Spacer(Modifier.height(4.dp))
+                            MutedText("جرّب فلتر تاني، أو أضف هدف جديد من الفورم فوق.")
+                        }
                     }
                 }
             } else {
