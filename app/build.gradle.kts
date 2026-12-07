@@ -1,12 +1,43 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("app.cash.paparazzi") }
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+
+// The web client id lives in google-services.json, which is gitignored, so a clean checkout has to compile
+// without it: read the OAuth client out of the file when it is present, and hand the app an empty string when
+// it is not. MainActivity then stays on SignedOut instead of pointing at a string resource that only the
+// google-services plugin can generate.
+val googleServicesFile = file("google-services.json")
+val webClientId: String = if (googleServicesFile.exists()) {
+  @Suppress("UNCHECKED_CAST")
+  val json = groovy.json.JsonSlurper().parse(googleServicesFile) as Map<String, Any?>
+  @Suppress("UNCHECKED_CAST")
+  val clients = json["client"] as? List<Map<String, Any?>>
+  clients.orEmpty()
+    .flatMap { client -> (client["oauth_client"] as? List<Map<String, Any?>>).orEmpty() }
+    .firstOrNull { client -> (client["client_type"] as? Number)?.toInt() == 3 }
+    ?.get("client_id") as? String ?: ""
+} else ""
+
+// Paparazzi renders screenshots through its own bundled layoutlib, and 1.3.4 was built against AGP 8.3.2 while
+// this module runs AGP 8.5.2. The shots live in src/screenshotTest/kotlin and join the test source set only when
+// -Ppaparazzi=true is passed, so the build that ships never loads the plugin or compiles a shot.
+val withPaparazzi = providers.gradleProperty("paparazzi").orNull?.toBoolean() == true
+if (withPaparazzi) {
+  apply(plugin = "app.cash.paparazzi")
+}
+
 android {
   namespace = "eg.rafeeq.app"
   compileSdk = 34
-  defaultConfig { applicationId = "eg.rafeeq.app"; minSdk = 24; targetSdk = 34; versionCode = 1; versionName = "3.0.0-native-dev" }
-  buildFeatures { compose = true }
+  defaultConfig {
+    // The version the store already carries: an update has to install over 2.10.56, and this build is the
+    // approved 2.10.58 / 400. It is read from here everywhere it is shown (profile line, support metadata).
+    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 34; versionCode = 400; versionName = "2.10.58"
+    buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
+  }
+  buildFeatures { compose = true; buildConfig = true }
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
+  if (withPaparazzi) sourceSets.getByName("test").java.srcDir("src/screenshotTest/kotlin")
 }
 dependencies {
   testImplementation("androidx.compose.ui:ui-tooling-preview")
@@ -23,10 +54,13 @@ dependencies {
   implementation("com.google.firebase:firebase-firestore-ktx")
   implementation("com.google.firebase:firebase-auth-ktx")
   implementation("com.google.android.gms:play-services-auth:21.2.0")
+  // The six-hourly floor under the alarm window. 2.9.1 is the newest line that builds against compileSdk 34
+  // (its aar-metadata says minCompileSdk=34); 2.10.0 and later require compileSdk 35.
+  implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
 // it fails the build, so it is applied only when the file is there.
-if (file("google-services.json").exists()) { apply(plugin = "com.google.gms.google-services") }
+if (googleServicesFile.exists()) { apply(plugin = "com.google.gms.google-services") }
 
 tasks.withType<Test> { maxHeapSize = "600m" }

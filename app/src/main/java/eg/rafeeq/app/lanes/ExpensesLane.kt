@@ -21,4 +21,5 @@ class KvExpenses(private val kv: KeyValueStore) : ExpensesKeyValue, KeyValueStor
     override fun get(key: String): String? = kv.get(key)
     override fun set(key: String, value: String) { kv.set(key, value) }
     override fun remove(key: String) { kv.remove(key) }
+    override fun keys(): Set<String> = kv.keys()
 }

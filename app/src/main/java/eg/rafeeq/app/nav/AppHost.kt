@@ -35,7 +35,12 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
     Box(Modifier.weight(1f)) {
     if (cur.tab == "home") {
-        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { nav.open(it) }, onTab = { nav.open(it) })
+        // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
+        // string to nav.open made it a tab id nobody routes, so the button landed on a stub screen instead.
+        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
+            val cut = target.indexOf(':')
+            if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
+        }, onTab = { nav.open(it) })
     } else {
         val entry = Routes.entries[cur.tab]
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->

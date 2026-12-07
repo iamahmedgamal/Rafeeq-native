@@ -63,6 +63,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
  */
 @Composable fun CommunityFeedScreen(nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double = { System.currentTimeMillis().toDouble() }, initialOpenPostId: String? = null) {
     val health = services.flags.healthFeatures
+    // A Pro member may edit a post at any time; a free one has the first 15 minutes. The composer needs the real
+    // answer, and it was being handed a literal false.
+    val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
     var posts by remember { mutableStateOf<List<JMap>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }; var more by remember { mutableStateOf(false) }; var error by remember { mutableStateOf("") }
     var room by remember { mutableStateOf("all") }; var sort by remember { mutableStateOf("latest") }
@@ -228,7 +231,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             }
             RfButton(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك...", { showNew = !showNew })
             if (msg.isNotEmpty()) Text(msg, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF78350F))
-            if (showNew) PostComposer(repo, health, false, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msg = it })
+            if (showNew) PostComposer(repo, health, proNow, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msg = it })
             val shown = if (savedMode) savedPosts.filter { it.s("uid") !in blockedUids } else visible
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
@@ -255,7 +258,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     },
                     onOpenProfile = { openProfile(p.s("uid")) },
                     bookmarked = id in bookmarks, onToggleBookmark = { toggleBookmark(id) },
-                    canEdit = services.auth.user?.uid != null && p.s("uid") == services.auth.user?.uid && PostEdit.allowed(p["createdAtMs"], services.flags.pro, nowMs()),
+                    canEdit = services.auth.user?.uid != null && p.s("uid") == services.auth.user?.uid && PostEdit.allowed(p["createdAtMs"], proNow, nowMs()),
                     canDelete = services.auth.user?.uid != null && p.s("uid") == services.auth.user?.uid,
                     editing = editingId == id, editTitle = editTitle, editBody = editBody, editBusy = editBusy, editError = editError,
                     onStartEdit = { startEdit(p) }, onEditTitle = { editTitle = it }, onEditBody = { editBody = it },

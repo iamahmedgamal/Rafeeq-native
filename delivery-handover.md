@@ -1,0 +1,170 @@
+# سجل التسليم — رفيق (R64)
+
+قاعدة هذا السجل: **إذا فشلت قاعدة واحدة، يُرفض التسليم كله.** لا قبول جزئي لشاشات منفصلة داخل التسليم الواحد.
+
+كل خلية مكتوبة `—` معناها أن الدليل غير موجود عند كاتب السجل، ولم تُملأ بالتخمين. الخلايا تُملأ فقط من دليل مسجَّل: أرشيف موقّع، سجل بناء، تقرير اختبار، أو حكم مراجعة منشور.
+
+المصدر الأول للمراجعات: شات المراجعة `chatgpt.com/c/6b15ff60-3fdc-83ea-b2d8-d52fd7538749`.
+
+---
+
+## D-2026-12-07-1443
+
+| الحقل | القيمة |
+|---|---|
+| Archive | `rafeeq-tree-20261207-1443.tar.gz` — 705 ملفًا |
+| Archive SHA-256 | `4441b7714e42b107f2c915549983557e830a03ab81b4def4ac741268e7203288` |
+| Commit | — |
+| Build variant | — |
+| Build result | لا بناء ناجح. التطبيق لم يُصرَّف ولا مرة في هذا اليوم |
+| Test counts | — |
+| Failed rules | لم يُعتمد حكم نهائي على هذه الشجرة. أُرسلت للمراجعة، ثم استُبدلت بـ1448 قبل أن تُحسم القواعد الاثنتا عشرة |
+| Measurements | — |
+| Evidence | أُلغيت المراجعة عليها؛ الفرق المسجَّل الوحيد مقابل 1448 هو R46 الذي كان FAIL هنا وصار PASS على 1448 |
+| Decision | **REJECTED** — استُبدلت بـ1448 |
+| Fix reference | 10 ملفات تغيّرت بين 1443 و1448 |
+| Retest result | 1448 |
+
+---
+
+## D-2026-12-07-1448
+
+| الحقل | القيمة |
+|---|---|
+| Archive | `rafeeq-tree-20261207-1448.tar.gz` — 715 ملفًا، 1,707,072 بايت |
+| Archive SHA-256 | `27cd7023fa6e5b701a5cd8d61ec2c786d3d962e25baca9141cb2d7e520df6385` |
+| Commit | — |
+| Build variant | — |
+| Build result | لا بناء ناجح |
+| Test counts | — |
+| Failed rules | R0.11، R19، R24، R35، R41، R48، R53، R54، R55 |
+| Passed | R46، R52 |
+| Not applicable | RD10 — لا يوجد Reader |
+| Measurements | لا شيء: مراجعة مصدر فقط |
+| Evidence | سجل الاثنتي عشرة قاعدة المنشور في شات المراجعة 15:30 |
+| Decision | **REJECTED** — تسع قواعد فاشلة |
+| Fix reference | المسار الأصلي، دفعة الإصلاحات الموجّهة 15:21 |
+| Retest result | 1528 |
+
+---
+
+## D-2026-12-07-1528
+
+| الحقل | القيمة |
+|---|---|
+| Archive | `rafeeq-native-tree-20261207-1528.tar.gz` — 969 ملفًا، 3,679,749 بايت مضغوطة، 17,854,833 بايت غير مضغوطة |
+| Archive SHA-256 | `544dbb1c53077e6ae2d1adee915fd99c64d8e19aedb0d7317708c4e9f0b3ece2` |
+| Commit | `b92d224e5a55c12a516535ed82a8a275f84ee54f` — فرع `native-tree-2026-12-07` |
+| Build variant | debug (`assembleDebug`) |
+| Build result | **نجح** `assembleDebug` على `b92d224` في التشغيل 47832035155، ورُفع الـAPK. ثم فشل `:app:compileDebugUnitTestKotlin`، فصار خط حكم الاختبارات أحمر. صفر أخطاء تصريف في كود الإنتاج |
+| Test counts | — (اختبارات الوحدة لم تُشغَّل: فشل تصريفها. السبب ملف واحد، `AndroidHttpTest.kt`، كان يستورد `com.sun.net.httpserver` وهو خارج مسار اختبارات الوحدة على أندرويد) |
+| Failed rules | R35، R41، R48، R53، R55 ما زالت فاشلة. R66 فشل مثبت من المصدر (أحجام خطوط أقل من 12sp). R24 غير محسوم ويحتاج تشغيلًا |
+| Passed | R0.11، R19، R54 (جديدة على هذه الشجرة)، R46، R52 |
+| Needs a run | R0.10، R7، R18، R20، R31، R32، R59 |
+| Not applicable | RD6، RC8 — لا يوجد تطبيق Reader ولا CV |
+| Measurements | لا شيء: لا بناء ولا تشغيل |
+| Evidence | مراجعة 15:40 في شات المراجعة. الأرشيف تحقق 969/969 مقابل الـmanifest بصفر اختلاف في الهاش |
+| Decision | **REJECTED** — ست قواعد فاشلة |
+| Fix reference | المسار الأصلي، بالترتيب: R66، R41، R35، R48، R53، R55، ثم R24 بالقياس |
+| Retest result | في انتظار البناء القادم |
+
+**تحديث 15:43:** خليتا `Build variant` و`Build result` أعلاه مصدرهما سجل البناء الخام للتشغيل 47832035155، وقد حلّتا محلّ «FAILED مرتين» التي كُتبت قبل وصول السجل. الحكم على الشجرة لم يتغيّر: ست قواعد فاشلة ترفض التسليم مهما نجح البناء.
+
+---
+
+## D-2026-12-07-1542
+
+| الحقل | القيمة |
+|---|---|
+| Archive | `rafeeq-native-tree-20261207-1542.tar.gz` — 969 ملفًا، 3,679,780 بايت |
+| Archive SHA-256 | `ae754b304cf874ec78e08551ab9bef8ff6376e2f166608e5c1538393146ae4e6` |
+| Commit | — |
+| Build variant | — |
+| Build result | — (لم يُبنَ شيء على هذه الشجرة) |
+| Test counts | — |
+| Failed rules | لم تُراجَع |
+| Passed | — |
+| Measurements | — |
+| Evidence | تغيير مصدر واحد فقط فوق 1528: ثلاثة عناوين `maxLines = 1` صار لها سطر ثانٍ (سجل الصلوات، معاينة التذكرة، ترويسة المصحف) |
+| Decision | **REJECTED** — استُبدلت بالتسليم التالي قبل أي حكم عليها |
+| Fix reference | مسار التطبيق الأصلي، إصلاح «غرفة» العناوين بعد R66 |
+| Retest result | D-2026-12-07-1544 |
+
+---
+
+## D-2026-12-07-1544
+
+| الحقل | القيمة |
+|---|---|
+| Archive | `rafeeq-native-tree-20261207-1544.tar.gz` — 971 ملفًا |
+| Archive SHA-256 | — (الأرشيف لا يستطيع أن يحمل هاش نفسه؛ الهاش مُسجَّل في رسالة التسليم المرافقة) |
+| Commit | — |
+| Build variant | — |
+| Build result | — (لم يُبنَ شيء على هذه الشجرة. البناء الوحيد المسجَّل اليوم هو 47832035155 على 1528) |
+| Test counts | — |
+| Failed rules | لم تُراجَع بعد |
+| Passed | — |
+| Measurements | — |
+| Evidence | فوق 1542: `AndroidHttpTest.kt` أُعيد بناؤه على `ServerSocket` عادي بدلًا من `com.sun.net.httpserver`، مع الحفاظ على الاختبارات الأربعة وعلى تأكيداتها. وأُضيف إلى جذر المستودع سجلَا R64 وR65 |
+| Decision | في انتظار المراجعة |
+| Fix reference | المسار الأصلي: `app/src/test/java/eg/rafeeq/app/core/AndroidHttpTest.kt` |
+| Retest result | — |
+
+---
+
+## D-2026-12-07-1556
+
+| الحقل | القيمة |
+|---|---|
+| Archive | `rafeeq-native-tree-20261207-1556.tar.gz` — 979 ملفًا |
+| Archive SHA-256 | `7672efc5533e8b01837d62e7973ba7d6eddedc6ab115aeb8dffa730adcd702d3` |
+| Commit | — |
+| Build variant | — |
+| Build result | — (لم يُبنَ شيء على هذه الشجرة. آخر بناء مسجَّل اليوم هو 47832035155 على 1528) |
+| Test counts | — (لم تُشغَّل اختبارات: لا Gradle ولا Kotlin في بيئة العمل) |
+| Failed rules | لم تُراجَع بعد |
+| Passed | — |
+| Measurements | — |
+| Evidence | فوق 1544: مسار برو اليدوي كاملًا (خمسة ملفات جديدة: `ProManual.kt`, `ProConfigSource.kt`, `AndroidPaymentScreenshot.kt`, `FirestoreEntitlements.kt`, `ManualProBlock.kt`، وتعديل `SubscriptionCard` و`ProfileLane` و`TicketStore` و`TicketDoc` و`MainActivity`)، والاستحقاق الحقيقي من الحساب بدل `Flags.pro` في خمسة مواضع (`MainActivity`, `FamilyScreen`, `VaultScreen`, `CommunityFeedScreen`, `ProfileLane`)، وأسماء الرتب الأربعة، وإعادة رسم شارة 500، وتسمية المتجرَين بحسب اللمعة، ومساحة `maxLines` في ثلاثة مواضع، و`RankSvgTest` موجَّه إلى الـ drawables التي يرسمها التطبيق، و`docs/pro-config-seed.json` لمستند `settings/pro` |
+| Decision | في انتظار المراجعة |
+| Fix reference | `app/src/main/java/eg/rafeeq/app/pro/`, `app/src/main/java/eg/rafeeq/app/core/Entitlements.kt`, `app/src/test/java/eg/rafeeq/app/community/RankSvgTest.kt`, `docs/pro-config-seed.md` |
+| Retest result | — |
+
+---
+
+## D-2026-12-07-1603
+
+| الحقل | القيمة |
+|---|---|
+| Archive | `rafeeq-native-tree-20261207-1603.tar.gz` — 982 ملفًا، 3,692,444 بايت |
+| Archive SHA-256 | `ea2673ff5a58466d9e9a19f0056ca05d8c8cf8cc9761b1bf9ab55c04bced4b98` |
+| Commit | — |
+| Build variant | — |
+| Build result | — (لم يُبنَ شيء على هذه الشجرة. آخر بناء مسجَّل اليوم هو 47832035155 على 1528) |
+| Test counts | — (لم تُشغَّل اختبارات: لا Gradle ولا Kotlin في بيئة العمل) |
+| Failed rules | لم تُراجَع بعد |
+| Passed | — |
+| Measurements | — |
+| Evidence | فوق 1556: `ManualPro.TOO_BIG` و`ManualPro.PICK_FAILED` معرَّفان (كانا مرجعين غير معرَّفين، وهما سبب رفض 1556 للبناء)، وحراسة حجم الصورة قبل الكتابة في `rememberProRequest`، وجدار Pro في ثلاثة مواضع (أطفال الأسرة، استيراد نسخة أكبر من الباقة، الثيمات المقفولة) بالبطاقة نفسها التي في «حسابي» عبر `ProWall` و`rememberProRequest`، وتمييز النسخة الأكبر من الباقة عن النسخة التالفة في `VaultRestore`، وخمس صور Paparazzi للجدار في `ProWallShots`، ومسح رموز غير محلولة على الشجرة كلها |
+| Decision | في انتظار المراجعة |
+| Fix reference | `app/src/main/java/eg/rafeeq/app/pro/ui/ProWall.kt`, `app/src/main/java/eg/rafeeq/app/pro/ui/ProRequest.kt`, `app/src/screenshotTest/kotlin/eg/rafeeq/app/ProWallShots.kt` |
+| Retest result | — |
+
+---
+
+## التسليم القادم
+
+| الحقل | القيمة |
+|---|---|
+| Archive | |
+| Archive SHA-256 | |
+| Commit | |
+| Build variant | |
+| Build result | |
+| Test counts | passed / failed / skipped |
+| Failed rules | أرقام القواعد فقط |
+| Measurements | القياسات الفعلية بالأرقام |
+| Evidence | صور أو فيديو أو سجلات |
+| Decision | ACCEPTED / REJECTED |
+| Fix reference | |
+| Retest result | |

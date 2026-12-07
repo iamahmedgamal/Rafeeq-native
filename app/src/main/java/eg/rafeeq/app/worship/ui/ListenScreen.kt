@@ -95,6 +95,9 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
     var radioError by remember { mutableStateOf(startRadioError) }
     var surahMenu by remember { mutableStateOf(false) }
     var reciterMenu by remember { mutableStateOf(false) }
+    // Nothing stopped playback when this screen went away: leaving the tab, or closing the app's reader, left the
+    // recitation or the live stream running with no control on screen anywhere.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { player.stop() } }
 
     fun surahUrl(reciterId: String, surahNumber: Int): String {
         val base = WorshipData.RECITER_URLS[reciterId] ?: WorshipData.AUDIO_CDN
@@ -124,7 +127,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 value = WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "",
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("القارئ", fontSize = 11.sp) },
+                label = { Text("القارئ", fontSize = 12.sp) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = reciterMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
@@ -149,7 +152,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 value = surahLabel(surah, current?.name ?: ""),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("السورة", fontSize = 11.sp) },
+                label = { Text("السورة", fontSize = 12.sp) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = surahMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )

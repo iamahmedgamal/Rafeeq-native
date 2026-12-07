@@ -31,11 +31,11 @@ class TicketDocTest {
     }
 
     @Test fun deviceFieldsJoinTheDocumentWhenPresent() {
-        val meta = DeviceMeta.from("14", "Pixel 5", "Africa/Cairo", 1080, 2340, "3.0.0-native-dev", "1")
+        val meta = DeviceMeta.from("14", "Pixel 5", "Africa/Cairo", 1080, 2340, "2.10.58", "400")
         val d = TicketDoc.from(ticket, uid = "uid1", meta = meta)
         assertEquals("Africa/Cairo", d["timezone"])
         assertEquals("تطبيق أندرويد (APK)", d["appType"])
-        assertEquals("v3.0.0-native-dev (Build 1)", d["appVersion"])
+        assertEquals("v2.10.58 (Build 400)", d["appVersion"])
         assertEquals("Android 14 · Pixel 5", d["deviceModel"])
         assertEquals("1080x2340", d["screenRes"])
         assertEquals("", d["ip"])

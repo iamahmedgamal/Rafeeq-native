@@ -16,10 +16,14 @@ import eg.rafeeq.app.ui.kit.ScreenScaffold
  */
 @Composable
 fun InboxScreen(services: AppServices, nav: Nav) {
-    val msgs = remember { InboxStore.load(services.store) }
+    // The store can answer three things, and only one of them is «مفيش رسائل». A corrupt document used to be drawn
+    // as an empty inbox, which told the person a fact about a list the app never managed to read.
+    val state = remember { InboxStore.loadState(services.store) }
+    val msgs = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state)
     val now = services.clock().epochSecond
     LaunchedEffect(msgs) { InboxStore.markSeen(services.store, msgs) }
     ScreenScaffold("الإشعارات", nav) {
-        InboxBody(msgs, now, onOpenMsg = { m -> if (m.targetTab.isNotEmpty()) nav.open(m.targetTab) })
+        InboxBody(msgs, now, onOpenMsg = { m -> if (m.targetTab.isNotEmpty()) nav.open(m.targetTab) },
+            broken = state is eg.rafeeq.app.storage.Stored.Broken)
     }
 }

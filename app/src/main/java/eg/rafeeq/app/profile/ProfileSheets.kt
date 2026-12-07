@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -80,7 +84,7 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(ar, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link)
-                        Text(d, fontSize = 10.sp, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text(d, fontSize = 12.sp, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
                     Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(14.dp), tint = link)
                 }
@@ -108,8 +112,12 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
 
 /** Themes sheet body (App.jsx 731-743), Play variant. Locked themes preview nothing: tapping one shows the message. The Pro upsell dialog is not wired here yet. */
 @Composable
-fun ThemesSheetBody(appTheme: String, isPro: Boolean, grantedThemes: Set<String>, message: String, onPick: (String) -> Unit, onLockedTap: () -> Unit) {
+fun ThemesSheetBody(
+    appTheme: String, isPro: Boolean, grantedThemes: Set<String>, message: String, onPick: (String) -> Unit,
+    onLockedTap: () -> Unit, proWall: @Composable () -> Unit = {}, startWall: Boolean = false,
+) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    var wall by remember { mutableStateOf(startWall) }
     Column {
         Text(if (isPro) "كل الثيمات مفتوحة لك." else "بعض الثيمات حصرية للمشتركين.", Modifier.padding(bottom = 12.dp), fontSize = 12.sp, color = pfMuted())
         AppThemes.all.chunked(2).forEach { row ->
@@ -117,7 +125,7 @@ fun ThemesSheetBody(appTheme: String, isPro: Boolean, grantedThemes: Set<String>
                 row.forEach { th ->
                     val locked = th.proOnly && !isPro && th.id !in grantedThemes
                     val sel = appTheme == th.id
-                    Surface(Modifier.weight(1f).clickable { if (locked) onLockedTap() else onPick(th.id) }, shape = RoundedCornerShape(16.dp), color = Color.Transparent,
+                    Surface(Modifier.weight(1f).clickable { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(16.dp), color = Color.Transparent,
                         border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) p.brand else pfLine())) {
                         Row(Modifier.padding(12.dp).let { if (locked) it.alpha(0.6f) else it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(th.preview.map { Color(it) }.let { if (it.size == 1) listOf(it[0], it[0]) else it })))
@@ -129,6 +137,8 @@ fun ThemesSheetBody(appTheme: String, isPro: Boolean, grantedThemes: Set<String>
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        // The locked theme is where Pro is actually withheld, so the card that offers it is the account screen's own.
+        if (wall) proWall()
         if (message.isNotEmpty()) Text(message, Modifier.padding(top = 12.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) p.brass else Color(0xFF8A6A2B))
     }
 }

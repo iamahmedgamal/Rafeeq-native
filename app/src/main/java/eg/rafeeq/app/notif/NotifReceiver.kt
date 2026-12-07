@@ -21,9 +21,19 @@ class NotifReceiver : BroadcastReceiver() {
             if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
             val body = intent.getStringExtra("body") ?: "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة."
             nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body).setAutoCancel(true).build())
+            // A daily reminder arms its own next occurrence: this is what makes "every day at 20:00" survive without
+            // the app being opened again.
+            if (intent.getBooleanExtra("repeatDaily", false)) {
+                eg.rafeeq.app.core.AndroidDailyNotifier(ctx.applicationContext ?: ctx)
+                    .scheduleDaily(id, intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), title, body)
+            }
             if (intent.getBooleanExtra("repeatAdvice", false)) {
                 AdviceScheduler.rescheduleAfterFire(ctx, id, title, body, intent.getIntExtra("isoDay", 0), intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), channel)
             }
-        } catch (e: Exception) { }
+        } catch (e: Exception) {
+            // A receiver must not crash, but a notification that never appeared used to leave nothing at all
+            // behind to diagnose. The swallow stays; the reason now survives.
+            android.util.Log.w("RafeeqNotif", "could not post notification $id", e)
+        }
     }
 }

@@ -51,7 +51,8 @@ object MedicalCard {
         val span = if (DURATIONS.any { it.first == hours }) hours else 1
         if (!hasData(card)) return null
         val expiresAt = now + span * 3_600_000L
-        val lines = mutableListOf("بطاقة طوارئ طبية - رفيق", "الاسم: " + clean(name, 60).ifEmpty { "-" })
+        val lines = mutableListOf("بطاقة طوارئ طبية - رفيق")
+        clean(name, 60).takeIf { it.isNotEmpty() }?.let { lines += "الاسم: $it" }
         FIELDS.forEach { field ->
             val value = card[field.id].orEmpty()
             if (value.isNotEmpty()) lines += field.label + ": " + value

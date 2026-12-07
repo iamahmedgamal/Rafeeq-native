@@ -40,6 +40,8 @@ fun SubscriptionCard(
     modifier: Modifier = Modifier, policy: ProPolicy = ProPolicy(), startExpanded: Boolean = false, renewalGraceExpiresMs: Long? = null,
     onAndroid: Boolean = true, billing: PlayBilling = NoPlayBilling, promo: PromoRedeemer = NoPromoRedeemer,
     onOpenPlayStore: () -> Unit = {}, initialMsg: Pair<String, String> = "" to "", initialPlayMsg: String = "", initialPlans: List<PlayPlan> = emptyList(),
+    /** True when the caller supplies the manual InstaPay/PayPal route, which is the only way to Pro in the APK build. */
+    manualAvailable: Boolean = false, manualPro: @Composable () -> Unit = {},
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val scope = rememberCoroutineScope()
@@ -70,12 +72,17 @@ fun SubscriptionCard(
             Row(Modifier.fillMaxWidth().clickable2 { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(32.dp).clip(CircleShape).background(if (isPro) Color(0xFFF4B942).copy(alpha = 0.18f) else p.brand.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_crown), null, Modifier.size(15.dp), tint = if (isPro) (if (dark) p.brass else Color(0xFFB45309)) else p.brand)
+                        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(15.dp), tint = if (isPro) (if (dark) p.brass else Color(0xFFB45309)) else p.brand)
                     }
                     Column(Modifier.weight(1f)) {
                         when {
                             loading -> Text("جاري التحقق من الباقة...", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = muted)
-                            isPro -> Text(buildString { append(status!!.packageName.ifEmpty { "رفيق برو" }); append(" ✓ ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(status.expiresAt)); append("\u2069") }, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                            isPro -> Text(buildString {
+                                append(status!!.packageName.ifEmpty { "رفيق برو" }); append(" ✓")
+                                // The expiry is only stated when it is known: «حتى» with nothing after it is a
+                                // claim about a date nobody read.
+                                status.expiresAt?.let { append(" ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(it)); append("\u2069") }
+                            }, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
                             else -> Text(if (status?.tier == "expired") "انتهت باقة برو" else "الباقة الأساسية", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
                         }
                     }
@@ -90,13 +97,16 @@ fun SubscriptionCard(
             if (expanded) {
                 HorizontalDivider(color = lineC)
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Surface(shape = RoundedCornerShape(16.dp), color = paper) {
+                    // R48: a Pro user is shown the status and the dates, never the benefits list or the plan
+                    // comparison. Those exist to sell a subscription he already has.
+                    if (!isPro) Surface(shape = RoundedCornerShape(16.dp), color = paper) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text("مزايا رفيق برو:", fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate) }
                             if (viaFamily) Text("• مفعّل لك تلقائياً عبر اشتراك الأسرة المشتركة.", Modifier.padding(top = 4.dp), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
                         }
                     }
+                    if (!isPro) {
                     // A real table: the web lets the browser size the three columns to their content (components/
                     // SubscriptionCard.jsx:404-405, a plain <table class="w-full text-xs">), and Compose has no such
                     // auto layout, so the columns are fixed weights and every cell centres in its own column. Centring
@@ -121,12 +131,32 @@ fun SubscriptionCard(
                         }
                     }
                     Text(ProCopy.dataNote(policy, false), fontSize = 12.sp, color = ink)
+                    }
                     if (grace) Surface(shape = RoundedCornerShape(8.dp), color = paper) { Text("مهلة التجديد المؤقتة بتنتهي \u2066${eg.rafeeq.app.assistant.DmyTime.format(renewalGraceExpiresMs)}\u2069", Modifier.fillMaxWidth().padding(8.dp), fontSize = 12.sp, color = ink) }
-                    if (showPayment) {
+                    if (showPayment && !isPro) {
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("اشترك في رفيق برو عبر جوجل بلاي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
-                                if (onAndroid) {
+                                Text(
+                                    if (billing.available) "اشترك في رفيق برو عبر جوجل بلاي"
+                                    else if (manualAvailable) "اشترك في رفيق برو" else "الاشتراك مش مفتوح لسه",
+                                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                                )
+                                if (!billing.available) {
+                                    if (manualAvailable) {
+                                        // The APK build has no billing client and is not meant to have one: the owner
+                                        // takes InstaPay or PayPal and activates the account himself, so the manual
+                                        // route replaces the "not open" line rather than sitting beside it.
+                                        manualPro()
+                                    } else {
+                                        // No billing implementation exists yet: no buy row, no store link, and no claim
+                                        // that a purchase can be made here. Pro features stay locked, which is the truth.
+                                        Text(
+                                            "مفيش اشتراك متاح للشرا دلوقتي، ومش هيتخصم منك أي مبلغ. أول ما يفتح هتلاقي الباقات هنا.",
+                                            fontSize = 12.sp, lineHeight = 20.sp, color = muted
+                                        )
+                                    }
+                                }
+                                if (onAndroid && billing.available) {
                                     if (plans.isEmpty()) Text("جاري تحميل الباقات من جوجل بلاي...", fontSize = 12.sp, color = muted)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         plans.forEach { plan ->
@@ -149,7 +179,7 @@ fun SubscriptionCard(
                                         }
                                     }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text("استرجاع اشتراكي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = slate) }
                                     Text("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play.", fontSize = 12.sp, lineHeight = 20.sp, color = muted)
-                                } else {
+                                } else if (billing.available) {
                                     Row(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = Color.White)
                                         Text("الاشتراك من تطبيق رفيق على جوجل بلاي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
@@ -163,8 +193,12 @@ fun SubscriptionCard(
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 status!!.startsAt?.takeIf { it.isNotEmpty() }?.let { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ البداية", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(it), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) } }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ الانتهاء", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(status.expiresAt), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                // A date and a countdown are only stated when they are known. A Pro user whose
+                                // record this screen does not hold gets the tier, not "—" and not "0 يوم".
+                                status.expiresAt?.let { exp ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ الانتهاء", fontSize = 12.sp, color = muted); Text(SubscriptionLogic.fmtDate(exp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink) }
+                                }
+                                if (status.daysRemaining > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("المدة المتبقية", fontSize = 12.sp, color = muted)
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text("${status.daysRemaining} يوم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand) }
                                 }

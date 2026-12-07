@@ -41,7 +41,12 @@ data class LocalTicket(
     val localOnly: Boolean = true,
     val thread: List<ThreadMessage> = emptyList(),
     /** The device fields the ticket carries (App.jsx:850). Empty on a ticket saved before this existed. */
-    val metaJson: String = ""
+    val metaJson: String = "",
+    /**
+     * The payment block when this ticket is a Pro request: which plan, how much, the transfer date, the screenshot and
+     * the account it belongs to, as one JSON object. Empty on every other ticket.
+     */
+    val paymentJson: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("kind", kind); put("name", name); put("email", email); put("text", text)
@@ -49,6 +54,7 @@ data class LocalTicket(
         put("unreadUser", unreadUser); put("tsMs", tsMs); put("updatedMs", updatedMs); put("localOnly", localOnly)
         val a = JSONArray(); thread.forEach { a.put(it.toJson()) }; put("thread", a)
         put("metaJson", metaJson)
+        put("paymentJson", paymentJson)
     }
 
     companion object {
@@ -69,7 +75,8 @@ data class LocalTicket(
                 val a = o.optJSONArray("thread") ?: JSONArray()
                 (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { ThreadMessage.fromJson(it) }
             } catch (e: Exception) { emptyList() },
-            metaJson = o.optString("metaJson")
+            metaJson = o.optString("metaJson"),
+            paymentJson = o.optString("paymentJson")
         )
     }
 }

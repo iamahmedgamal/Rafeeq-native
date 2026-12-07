@@ -62,7 +62,7 @@ fun VitalsWhenField(
         // A plain label above the field: the floating label drew the outline stroke through its own letters.
         Text(
             "التاريخ والوقت",
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
         )
@@ -127,7 +127,7 @@ private fun PickerLink(text: String, dark: Boolean, lightColor: Color, darkColor
     Text(
         text,
         Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 6.dp),
-        fontSize = 11.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
         color = if (dark) darkColor else lightColor
     )

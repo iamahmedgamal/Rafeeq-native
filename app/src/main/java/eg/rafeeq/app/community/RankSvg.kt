@@ -2,7 +2,7 @@ package eg.rafeeq.app.community
 
 /** Rank ids and labels from legacy RankInsignia.jsx RANK_VISUALS (rendering never awards a rank). */
 object RankVisuals {
-    val ALL = listOf(Triple("new", "عضو جديد", 0), Triple("active", "مشارك نشط", 25), Triple("guide", "دليل مجتمعي", 75), Triple("expert", "خبير رفيق", 200), Triple("ambassador", "سفير رفيق", 500))
+    val ALL = listOf(Triple("new", "عضو جديد", 0), Triple("active", "مشارك", 25), Triple("guide", "مساهم", 75), Triple("expert", "مرشد", 200), Triple("ambassador", "قدوة", 500))
     fun key(id: String?) = if (ALL.any { it.first == id }) id!! else "new"
     fun label(id: String?) = ALL.first { it.first == key(id) }.second
 }

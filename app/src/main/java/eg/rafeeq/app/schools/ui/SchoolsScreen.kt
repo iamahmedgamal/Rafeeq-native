@@ -191,8 +191,8 @@ private fun DirectoryBlock(
         OutlinedTextField(
             value = ui.filters.query,
             onValueChange = { onFilters(ui.filters.copy(query = it)) },
-            label = { Text(SchoolsCopy.SEARCH_LABEL, fontSize = 11.sp) },
-            placeholder = { Text(SchoolsCopy.SEARCH_HINT, fontSize = 11.sp) },
+            label = { Text(SchoolsCopy.SEARCH_LABEL, fontSize = 12.sp) },
+            placeholder = { Text(SchoolsCopy.SEARCH_HINT, fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -280,7 +280,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
                 if (subtitle.isNotBlank()) MutedText(subtitle)
             }
             if (marked && km != null) {
-                Text("${formatKm(km)} كم", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                Text("${formatKm(km)} كم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
             }
         }
         RfButton(SchoolsCopy.CARD_BUTTON, onCard)
@@ -396,7 +396,7 @@ private fun PortalsBlock(ink: Color) {
         SchoolsFlows.portals.forEach { portal ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(portal.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                Text(portal.url, fontSize = 10.sp, color = p.brand)
+                Text(portal.url, fontSize = 12.sp, color = p.brand)
             }
         }
     }

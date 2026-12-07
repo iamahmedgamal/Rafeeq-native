@@ -93,8 +93,12 @@ fun VaultScreen(
     startAdding: Boolean = false,
     startCategoryOpen: Boolean = false,
     /** Render seam for the document viewer: the row it opens on. */
-    startViewDoc: Map<String, Any?>? = null
+    startViewDoc: Map<String, Any?>? = null,
+    /** Render seam: the wall open, for a screenshot of it. */
+    startProWall: Boolean = false
 ) {
+    // The live Pro answer: a Pro account raises the document limit on restore, and the build flag could never do it.
+    val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
     val lock = remember { VaultLock(services.store) }
     val p = LocalRafeeq.current
     var meta by remember { mutableStateOf(lock.meta()) }
@@ -116,6 +120,9 @@ fun VaultScreen(
     var backupPin by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
+    // A backup over the plan is not a failed import: it is the one place where Pro is what is missing, so it gets the
+    // account screen's own card instead of a red line.
+    var proWall by remember { mutableStateOf(startProWall) }
     var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
     val scope = rememberCoroutineScope()
 
@@ -190,17 +197,25 @@ fun VaultScreen(
                         if (wait > 0) {
                             error = "محاولات خاطئة كتير. استنى ${Math.ceil(wait / 1000.0).toInt()} ثانية وجرّب تاني."
                         } else {
-                            val opened = VaultCrypto.openVault(pin, current)
-                            if (opened == null) {
-                                lock.saveAttempts(lock.attempts().fails + 1, nowMs())
-                                error = "الرقم السري غير صحيح"
-                            } else {
-                                lock.saveAttempts(0, 0)
-                                key = opened
-                                unlocked = true
-                                pin = ""
-                                error = ""
-                                rows = docs.list()
+                            when (val opened = VaultCrypto.open(pin, current)) {
+                                is VaultCrypto.VaultOpen.Open -> {
+                                    lock.saveAttempts(0, 0)
+                                    key = opened.key
+                                    unlocked = true
+                                    pin = ""
+                                    error = ""
+                                    rows = docs.list()
+                                }
+                                is VaultCrypto.VaultOpen.WrongPin -> {
+                                    lock.saveAttempts(lock.attempts().fails + 1, nowMs())
+                                    error = "الرقم السري غير صحيح"
+                                }
+                                is VaultCrypto.VaultOpen.Unreadable -> {
+                                    // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
+                                    // person's memory. Nothing here deletes anything, so the line says only that.
+                                    lock.saveAttempts(0, 0)
+                                    error = "الخزنة على الجهاز ده مش قابلة للفتح دلوقتي، والمشكلة في ملف الخزنة نفسه مش في الرقم السري. مفيش حاجة اتمسحت، وممكن ترجّع نسخة احتياطية من خيار الاسترجاع."
+                                }
                             }
                         }
                     })
@@ -379,12 +394,13 @@ fun VaultScreen(
                             importing = true
                             val result = VaultRestore.validateVaultBackup(
                                 Json.parse(backupJson),
-                                isPro = services.flags.pro,
+                                isPro = proNow,
                                 fileBytes = backupJson.toByteArray(Charsets.UTF_8).size.toLong(),
                                 pin = backupPin
                             )
                             if (!result.ok) {
-                                notice = result.error ?: "تعذر استيراد النسخة."
+                                if (result.limitExceeded && !proNow) { proWall = true; notice = "" }
+                                else { proWall = false; notice = result.error ?: "تعذر استيراد النسخة." }
                             } else if (rows.isNotEmpty()) {
                                 notice = "الاستيراد لخزنة فارغة فقط."
                             } else {
@@ -395,6 +411,7 @@ fun VaultScreen(
                                 backupName = ""
                                 backupJson = ""
                                 backupPin = ""
+                                proWall = false
                                 notice = "تم استيراد كل مستندات النسخة على الجهاز."
                             }
                             importing = false
@@ -410,6 +427,14 @@ fun VaultScreen(
                 if (notice.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
                     Text(notice, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+                }
+                if (proWall) {
+                    Spacer(Modifier.height(10.dp))
+                    eg.rafeeq.app.pro.ui.ProWall(
+                        services,
+                        "استيراد نسخة أكبر",
+                        "النسخة اللي في الملف فيها مستندات أكتر من حدود الباقة. برو بتفتح خزنة أكبر.",
+                    )
                 }
             }
 

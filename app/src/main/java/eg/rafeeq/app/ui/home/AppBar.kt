@@ -28,9 +28,9 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
-/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, optional pro badge, bell in a 40dp round button. */
+/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 40dp round button. No Pro badge: Pro identity lives in «حسابي» only. */
 @Composable
-fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}) {
+fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val iconTint = if (dark) Color(0xFFE4ECEA) else p.nile
@@ -39,7 +39,6 @@ fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolea
             Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = "شعار رفيق", modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
             Column {
                 Text("رفيق", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
-                if (proBadge != null) Text(proBadge, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) p.brass else Color(0xFF8A6A2B))
             }
         }
         // App.jsx header: the support icon only appears while there are unread support messages.
@@ -58,17 +57,19 @@ fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolea
 
 /** GlobalSearch.jsx:91-103: rounded-2xl, 1px border, px-3, gap-2, 18dp brand/mint icon, min-h-12, 14sp medium input, 13sp placeholder. */
 @Composable
-fun SearchField(value: String = "", onChange: (String) -> Unit = {}) {
+fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(16.dp)
     Row(
-        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(if (dark) p.night2 else Color.White).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp),
+        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(if (dark) p.night2 else Color.White).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp)
+            // With a search screen behind it the box is a tap target, not a field that swallows typing and does nothing.
+            .then(if (onOpen != null) Modifier.clickable { onOpen() } else Modifier),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(painterResource(R.drawable.lucide_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
-            BasicTextField(value, onChange, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = "البحث في رفيق" })
+            BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = "البحث في رفيق" })
             if (value.isEmpty()) Text("خدمة، منتج، محطة، سورة…", fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
         }
     }

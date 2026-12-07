@@ -289,10 +289,12 @@ object AvatarGlyphs {
             GlyphPrim("path", mapOf("d" to "M20 16c-4-2-7-.5-8 2M20 16c4-2 7-.5 8 2M20 16c-3-4-6-4-8-2M20 16c3-4 6-4 8-2", "stroke" to "@accent", "strokeWidth" to "2", "fill" to "none", "strokeLinecap" to "round")),
             GlyphPrim("path", mapOf("d" to "M10 30c4-2 16-2 20 0", "stroke" to "@fg", "strokeWidth" to "2", "fill" to "none", "strokeLinecap" to "round")),
         ),
+        // R53: no crowns anywhere but the ambassador rank mark, so this is a pyramid, not a pharaoh's crown.
+        // The id stays «pharaoh_crown» because avatars already chosen by people point at it.
         "pharaoh_crown" to listOf(
-            GlyphPrim("path", mapOf("d" to "M11 26L9 14l6 4 5-8 5 8 6-4-2 12H11z", "fill" to "@accent", "stroke" to "@fg", "strokeWidth" to "1.5", "strokeLinejoin" to "round")),
-            GlyphPrim("rect", mapOf("x" to "11", "y" to "26", "width" to "18", "height" to "3.5", "rx" to "1", "fill" to "@fg")),
-            GlyphPrim("circle", mapOf("cx" to "20", "cy" to "19", "r" to "2", "fill" to "#FFFBEB")),
+            GlyphPrim("path", mapOf("d" to "M20 10L9 29h22L20 10z", "fill" to "@accent", "stroke" to "@fg", "strokeWidth" to "1.5", "strokeLinejoin" to "round")),
+            GlyphPrim("path", mapOf("d" to "M20 10L14.5 29h11L20 10z", "fill" to "@fg", "opacity" to "0.25")),
+            GlyphPrim("circle", mapOf("cx" to "20", "cy" to "11", "r" to "1.6", "fill" to "#FFFBEB")),
         ),
         "doctor_care" to listOf(
             GlyphPrim("rect", mapOf("x" to "11", "y" to "13", "width" to "18", "height" to "16", "rx" to "4", "fill" to "#fff", "stroke" to "@fg", "strokeWidth" to "1.6")),
@@ -313,8 +315,10 @@ object AvatarGlyphs {
         "star" to listOf(
             GlyphPrim("path", mapOf("d" to "M20 9l3.2 6.5 7.2 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.2-1L20 9z", "fill" to "@fg", "stroke" to "@accent", "strokeWidth" to "1.4", "strokeLinejoin" to "round")),
         ),
+        // R53: a laurel wreath where the crown was. Same id, so a chosen avatar keeps its mark.
         "crown" to listOf(
-            GlyphPrim("path", mapOf("d" to "M10 26l2-10 5 5 3-7 3 7 5-5 2 10H10z", "fill" to "@fg", "stroke" to "@accent", "strokeWidth" to "1.5", "strokeLinejoin" to "round")),
+            GlyphPrim("path", mapOf("d" to "M20 30c-6 0-10-4-10-9 2 1 3 2 4 4 0-3 1-5 2-6 1 2 2 3 4 4 2-1 3-2 4-4 1 1 2 3 2 6 1-2 2-3 4-4 0 5-4 9-10 9z", "fill" to "none", "stroke" to "@fg", "strokeWidth" to "1.8", "strokeLinejoin" to "round")),
+            GlyphPrim("circle", mapOf("cx" to "20", "cy" to "24", "r" to "2.2", "fill" to "@accent")),
         ),
         "shield" to listOf(
             GlyphPrim("path", mapOf("d" to "M20 9l9 4v7c0 6-4 10-9 12-5-2-9-6-9-12v-7l9-4z", "fill" to "@accent", "fillOpacity" to "0.3", "stroke" to "@fg", "strokeWidth" to "2")),

@@ -10,17 +10,22 @@ data class RedeemResult(val packageName: String?, val expiresAt: String?)
 
 /** Seams for the live Play Billing library and the promo API. Real implementations come later; the defaults answer "nothing". */
 interface PlayBilling {
+    /**
+     * False until a real billing implementation exists. The card uses this to say the subscription is not open yet
+     * instead of showing a buy row that can only fail, or a store link that cannot complete a purchase.
+     */
+    val available: Boolean get() = false
     suspend fun loadPlans(): List<PlayPlan>
     /** Returns the new expiry ISO string, or throws with the user-facing message. */
     suspend fun buy(plan: PlayPlan): String?
     /** null when no purchase is found to restore. */
-    suspend fun restore(): String??
+    suspend fun restore(): String?
 }
 
 object NoPlayBilling : PlayBilling {
     override suspend fun loadPlans(): List<PlayPlan> = emptyList()
     override suspend fun buy(plan: PlayPlan): String? = throw IllegalStateException("العملية اتلغت أو ما اكتملتش")
-    override suspend fun restore(): String?? = null
+    override suspend fun restore(): String? = null
 }
 
 interface PromoRedeemer { suspend fun redeem(code: String): RedeemResult }

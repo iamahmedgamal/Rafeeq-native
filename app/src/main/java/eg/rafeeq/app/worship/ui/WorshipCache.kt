@@ -123,4 +123,37 @@ object WorshipCache {
         val mode = kv.get(CITY_MODE_KEY) ?: ""
         return if (mode == "manual" || (mode.isEmpty() && city != "Cairo")) city else ""
     }
+
+    /** One cached day in the legacy snapshot shape, byte for byte what the screen used to write inline. */
+    private fun dayJson(day: PrayerDay): String {
+        // TIMES_LIST, not PRAYER_KEYS: sunrise is cached too, or it vanishes on the next launch.
+        val timingsJson = PrayerCalendar.TIMES_LIST.mapNotNull { (k, _) -> day.timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
+        val tz = day.timezone?.let { "\"timezone\":\"$it\"," } ?: ""
+        // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
+        // line goes blank on the first launch after a cache restore.
+        val method = if (day.methodId != null) ",\"method\":{\"id\":${day.methodId},\"name\":\"${day.methodName}\"}" else ""
+        return "{\"dateKey\":\"${day.dateKey}\",$tz\"timings\":{$timingsJson},\"hijri\":\"${day.hijri}\",\"dateReadable\":\"${day.date}\"," +
+            "\"gov\":\"${day.gov}\"$method}"
+    }
+
+    /**
+     * The one writer of fetched times. Everything that stores a fetch comes through here: the snapshot the screens
+     * read, the calendar the offline days come from, and then the widget, in that order. An empty list writes
+     * nothing at all and never calls the widget, so a failed fetch cannot leave the widget on a day the app never
+     * saw, and cannot move it off the last day it did.
+     */
+    fun saveDays(
+        kv: KeyValueStore,
+        days: List<PrayerDay>,
+        snapshot: PrayerDay?,
+        push: (List<PrayerDay>, PrayerDay?) -> Unit,
+    ) {
+        if (days.isEmpty()) return
+        val sorted = days.sortedBy { it.dateKey }
+        if (snapshot != null) kv.set(SNAPSHOT_KEY, dayJson(snapshot))
+        val array = JSONArray()
+        for (day in sorted) array.put(JSONObject(dayJson(day)))
+        kv.set(CALENDAR_KEY, array.toString())
+        push(sorted, snapshot)
+    }
 }

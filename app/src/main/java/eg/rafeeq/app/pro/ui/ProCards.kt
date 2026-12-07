@@ -83,18 +83,18 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_crown), null, Modifier.size(18.dp), tint = BRASS)
+                    Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
                     Text("رفيق برو", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
                 }
                 IconButton(onClick = onDismiss, Modifier.size(44.dp)) { Icon(painterResource(R.drawable.lucide_x), "إغلاق", Modifier.size(16.dp)) }
             }
-            Text("الميزة دي ضمن رفيق برو. اشترك وهتفتح:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
+            Text("الميزة دي ضمن رفيق برو. الاشتراك من «حسابي»:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate600()) }
             }
             Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Text("شوف الباقات واشترك", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("شوف الباقات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
             TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp),
@@ -120,7 +120,7 @@ fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick:
     val shape = RoundedCornerShape(24.dp)
     Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color.Transparent, BRASS.copy(alpha = 0.15f))), shape).clickable(onClick = onClick).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(R.drawable.lucide_crown), null, Modifier.size(22.dp), tint = BRASS)
+        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
             Text("رفيق برو", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
             Text("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات.", fontSize = 12.sp, color = slate600())

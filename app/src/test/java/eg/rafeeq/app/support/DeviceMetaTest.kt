@@ -8,10 +8,10 @@ import org.junit.Test
 class DeviceMetaTest {
 
     @Test fun androidLabelIsLegacyShaped() {
-        val m = DeviceMeta.from("14", "Pixel 5", "Africa/Cairo", 1080, 2340, "3.0.0-native-dev", "1")
+        val m = DeviceMeta.from("14", "Pixel 5", "Africa/Cairo", 1080, 2340, "2.10.58", "400")
         assertEquals("تطبيق أندرويد (APK)", m.appType)
         assertEquals("Android 14 · Pixel 5", m.deviceModel)
-        assertEquals("v3.0.0-native-dev (Build 1)", m.appVersion)
+        assertEquals("v2.10.58 (Build 400)", m.appVersion)
         assertEquals("Africa/Cairo", m.timezone)
         assertEquals("1080x2340", m.screenRes)
     }

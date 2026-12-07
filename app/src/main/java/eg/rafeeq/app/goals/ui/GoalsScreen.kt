@@ -44,7 +44,11 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val store = services.store
-    var items by remember { mutableStateOf(GoalsStore.read(store.get(GoalsStore.KEY))) }
+    // «لسه مفيش أهداف» is a claim about the list. A payload that would not parse cannot support that claim, so the
+    // screen gets the read's own outcome instead of an empty list it did not read.
+    val goalState = remember { GoalsStore.readState(store.get(GoalsStore.KEY)) }
+    var items by remember { mutableStateOf(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(goalState)) }
+    val goalsUnreadable = goalState is eg.rafeeq.app.storage.Stored.Broken
     var title by remember { mutableStateOf("") }
     var category by remember { mutableStateOf(GoalsStore.CATEGORIES.first()) }
     var dueText by remember { mutableStateOf("") }
@@ -204,7 +208,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brand)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده" else "لسه مفيش أهداف",
+                        if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده"
+                        else if (goalsUnreadable) "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف."
+                        else "لسه مفيش أهداف",
                         fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
                     )
                     Spacer(Modifier.height(4.dp))

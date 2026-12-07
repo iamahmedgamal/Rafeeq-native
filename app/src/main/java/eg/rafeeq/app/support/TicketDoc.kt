@@ -34,6 +34,9 @@ object TicketDoc {
             "updatedAt" to t.updatedMs,
             "ts" to t.tsMs
         )
+        // A Pro request carries its own block: plan, amount, transfer date, screenshot and owner. Written as a nested
+        // map because that is what the SDK stores, and kept out of the flat fields so a ticket list stays readable.
+        paymentOf(t)?.let { m["payment"] = it }
         if (meta != null) {
             m["timezone"] = meta.timezone
             m["appType"] = meta.appType
@@ -49,6 +52,20 @@ object TicketDoc {
         return m
     }
 
+    /** The payment block, or null when this is an ordinary ticket. */
+    private fun paymentOf(t: LocalTicket): Map<String, Any?>? {
+        if (t.paymentJson.isBlank()) return null
+        return try { firestoreSafe(org.json.JSONObject(t.paymentJson)) as? Map<String, Any?> } catch (e: Exception) { null }
+    }
+
+    /** JSON in, plain maps and lists out: the SDK takes those, and never a JSONObject. */
+    private fun firestoreSafe(v: Any?): Any? = when (v) {
+        is org.json.JSONObject -> v.keys().asSequence().associateWith { k -> firestoreSafe(v.opt(k)) }
+        is org.json.JSONArray -> (0 until v.length()).map { i -> firestoreSafe(v.opt(i)) }
+        org.json.JSONObject.NULL -> null
+        else -> v
+    }
+
     /** A document back into the app's own type. Missing or unknown fields fall back exactly as the list does. */
     fun toTicket(id: String, m: Map<String, Any?>): LocalTicket = LocalTicket(
         id = id,
@@ -62,7 +79,10 @@ object TicketDoc {
         unreadUser = m["unreadUser"] as? Boolean ?: false,
         tsMs = (m["ts"] as? Number)?.toLong() ?: 0L,
         updatedMs = ((m["updatedAt"] ?: m["ts"]) as? Number)?.toLong() ?: 0L,
-        localOnly = false
+        localOnly = false,
+        paymentJson = (m["payment"] as? Map<*, *>)?.let { block ->
+            try { org.json.JSONObject(block as Map<*, *>).toString() } catch (e: Exception) { "" }
+        }.orEmpty()
     )
 
     /** A message in `tickets/{id}/thread`: `{by, text, ts}` (App.jsx:857). */

@@ -68,6 +68,5 @@ object PrayerCalendarFetch {
     }
 }
 
-/** Source of prayer data for the home and the prayer screen. A fake is used in tests; the live one is not built yet. */
-interface PrayerSource { suspend fun calendar(now: Instant): List<CalendarDay>? }
+
 

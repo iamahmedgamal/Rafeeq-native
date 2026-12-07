@@ -102,9 +102,10 @@ private fun palette(mode: ReaderMode) = when (mode) {
 }
 
 /**
- * The reader page itself (Worship.jsx:890-1035): the top chrome, the page, swipe to turn, tap to hide
- * the chrome. Ayah text, per-ayah recitation and the tafsir sheet need the page text and audio seams
- * and are not built yet - the reader shows the page raster and says so when the page is not on disk.
+ * The reader page itself (Worship.jsx:890-1035): the top chrome, the page, swipe to turn, tap to hide the
+ * chrome, the ayah sheet, per-ayah recitation and the tafsir sheet. The page comes from the three seams -
+ * raster, text, tafsir - and a page that is on neither the device nor the network says so and offers
+ * «إعادة المحاولة» rather than drawing an empty sheet.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -115,6 +116,10 @@ fun MushafReaderScreen(
     text: MushafPageText = NoMushafPageText,
     audio: AudioEngine = NoAudioEngine,
     tafsir: MushafTafsir = NoMushafTafsir,
+    /** Fetches the page (raster and text); the reader re-reads it when this returns. Empty for the previews. */
+    ensurePage: suspend (Int) -> Unit = {},
+    /** Fetches one page's tafsir in an edition when the sheet opens. */
+    ensureTafsir: suspend (Int, String) -> Unit = { _, _ -> },
     /**
      * Turn the page when its last ayah ends and keep playing (Worship.jsx:519-528). Legacy has no
      * switch for this - it always advances in page mode - so the port's switch defaults to on.
@@ -126,6 +131,9 @@ fun MushafReaderScreen(
     startPlaying: Boolean = false,
     onClose: () -> Unit
 ) {
+    // The page player had no teardown at all: closing the reader kept the recitation going with nothing on screen
+    // to pause or stop it.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { audio.stop() } }
     val kv = remember { KvWorship(services.store) }
     val now = services.clock()
     var page by remember { mutableStateOf(startPage.coerceIn(1, MushafIndex.TOTAL_PAGES)) }
@@ -149,24 +157,49 @@ fun MushafReaderScreen(
     val surahName = WorshipData.SURAHS.getOrNull(surahNum - 1)?.name ?: ""
     val juz = MushafIndex.juzForPage(page)
     val isBookmarked = bookmarks.contains(page)
-    val image = remember(page, retry) { pages.page(page) }
-    val pageText = remember(page, retry) { text.page(page) }
+    // The page is read from the device first; when it is not there the reader asks for it and reads again, so
+    // a page opened from a bookmark fetches itself instead of sitting on an empty sheet (Worship.jsx:972).
+    var epoch by remember { mutableStateOf(0) }
+    LaunchedEffect(page, retry) {
+        ensurePage(page)
+        epoch += 1
+    }
+    val image = remember(page, retry, epoch) { pages.page(page) }
+    val pageText = remember(page, retry, epoch) { text.page(page) }
     // With no sheet on disk the text is the page, exactly as legacy falls back (Worship.jsx:972); the
     // toggle only exists when there is a sheet to go back to.
-    val showText = pageText != null && (textMode || image == null)
+    val showText = MushafReaderView.showsText(pageText != null, image != null, textMode)
     var reciter by remember { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
     // Worship.jsx:172 - "page" recites ayah by ayah, "surah" plays the whole surah of the current page.
     var playMode by remember { mutableStateOf(kv.get("rafeeq_quran_play_mode") ?: "page") }
     var reciterMenu by remember { mutableStateOf(false) }
     val queue = remember(page, reciter, pageText) { AyahQueue.of(pageText, reciter) }
     var playing by remember { mutableStateOf(startPlaying) }
+    // Set when the reciter changes mid-recitation: the queue is rebuilt for the new reciter first, then the
+    // effect below restarts from the same ayah. Without it the pill showed the new name while the old voice played.
+    var restartOnReciter by remember { mutableStateOf(false) }
     var currentIdx by remember { mutableStateOf(0) }
     var audioErr by remember { mutableStateOf("") }
     // Set when the last ayah of a page ends: turn the page and start its first ayah (Worship.jsx:519-528).
     var pendingAuto by remember { mutableStateOf(false) }
     var tafsirOpen by remember { mutableStateOf(openTafsirOnStart) }
     var edition by remember { mutableStateOf(kv.get("rafeeq_tafsir_ed") ?: WorshipData.TAFSIR_EDITIONS.first().id) }
-    val tafsirItems = remember(page, edition, tafsirOpen) { if (tafsirOpen) tafsir.items(page, edition) else emptyList() }
+    LaunchedEffect(page, edition, tafsirOpen) {
+        if (tafsirOpen) {
+            ensureTafsir(page, edition)
+            epoch += 1
+        }
+    }
+    val tafsirItems = remember(page, edition, tafsirOpen, epoch) { if (tafsirOpen) tafsir.items(page, edition) else emptyList() }
+
+    /** The whole surah of this page, from the reciter chosen right now. */
+    fun playSurahMode() {
+        val base = WorshipData.RECITER_URLS[reciter]
+        val url = if (base != null) "$base/${surahNum.toString().padStart(3, '0')}.mp3" else "${WorshipData.AUDIO_CDN}/$surahNum.mp3"
+        val ok = audio.play(listOf(url), onEnded = { playing = false }, onError = { audioErr = it; playing = false })
+        playing = ok
+        audioErr = if (ok) "" else AyahQueue.PLAY_FAILED
+    }
 
     // One ayah at a time; when it ends the next one starts, and the last one on the page stops (the
     // page does not turn itself, which is what legacy's autoAdvance does and is a separate switch).
@@ -211,6 +244,18 @@ fun MushafReaderScreen(
         if (pendingAuto && playing && queue.isNotEmpty()) {
             pendingAuto = false
             playAt(0)
+        }
+    }
+    // The listen tab restarts on a reciter change (go(surah, rec)); the reader restarted nothing, so the old
+    // reciter kept reciting under the new reciter's name. Keyed on the queue so the new URLs are already built.
+    LaunchedEffect(restartOnReciter, queue) {
+        if (!restartOnReciter) return@LaunchedEffect
+        if (playMode == "page") {
+            restartOnReciter = false
+            if (queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1))
+        } else {
+            restartOnReciter = false
+            playSurahMode()
         }
     }
 
@@ -273,7 +318,7 @@ fun MushafReaderScreen(
                         }
                     )
                 }
-            } else if (pageText == null) {
+            } else if (MushafReaderView.showsNotDownloaded(pageText != null, image != null)) {
                 NotDownloaded(pal) { retry += 1 }
             }
         }
@@ -297,7 +342,9 @@ fun MushafReaderScreen(
                     fontWeight = FontWeight.ExtraBold,
                     color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF123B33),
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
+                    // Surah name, page and juz in the width left between two buttons: at 12sp that needs a
+                    // second line rather than a lost character at 320dp.
+                    maxLines = 2,
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
                 )
                 Text(
@@ -354,13 +401,6 @@ fun MushafReaderScreen(
         if (controls) {
             val inkOn = pal.ink == Color(0xFFE8F0EE)
             val brand = if (inkOn) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
-            fun playSurahMode() {
-                val base = WorshipData.RECITER_URLS[reciter]
-                val url = if (base != null) "$base/${surahNum.toString().padStart(3, '0')}.mp3" else "${WorshipData.AUDIO_CDN}/$surahNum.mp3"
-                val ok = audio.play(listOf(url), onEnded = { playing = false }, onError = { audioErr = it; playing = false })
-                playing = ok
-                audioErr = if (ok) "" else AyahQueue.PLAY_FAILED
-            }
             fun togglePlay() {
                 if (playing) { audio.pause(); playing = false; return }
                 if (playMode == "page" && queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1)) else playSurahMode()
@@ -368,7 +408,7 @@ fun MushafReaderScreen(
             @Composable
             fun Pill(label: String, modifier: Modifier = Modifier, wrap: Boolean = false, active: Boolean = false, onClick: () -> Unit) {
                 Text(
-                    label, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    label, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     color = if (active) Color.White else pal.ink, maxLines = if (wrap) 2 else 1, textAlign = TextAlign.Center,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = modifier.clip(RoundedCornerShape(8.dp))
@@ -387,7 +427,7 @@ fun MushafReaderScreen(
                     // Main 10:38 - the select is gone, so the label carries the surah name it used to name.
                     val surahNow = (queue.getOrNull(currentIdx) ?: queue[0]).surahName
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("تلاوة آية: $surahNow", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                        Text("تلاوة آية: $surahNow", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
                         Spacer(Modifier.width(6.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                             items(queue.size) { i ->
@@ -395,7 +435,7 @@ fun MushafReaderScreen(
                                 val on = playing && playMode == "page" && i == currentIdx
                                 Text(
                                     "﴿${ltr("${a.n}")}﴾",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (on) Color.White else pal.ink,
                                     modifier = Modifier.clip(RoundedCornerShape(50))
@@ -412,7 +452,7 @@ fun MushafReaderScreen(
                         if (!playing) {
                             Text(
                                 "اختر آية من الصفحة للاستماع المباشر:",
-                                fontSize = 11.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
                                 modifier = Modifier.weight(1f)
                             )
                         } else Spacer(Modifier.weight(1f))
@@ -421,7 +461,9 @@ fun MushafReaderScreen(
                             playMode = "page"
                             kv.set("rafeeq_quran_play_mode", playMode)
                         }
-                        Pill("تلاوة آية", active = playMode != "page") {
+                        // The label said «تلاوة آية» and the tap plays the whole surah's mp3 (playSurahMode). The
+                        // ayah-by-ayah play is «تلاوة الصفحة» beside it and the chips above; this one names the surah.
+                        Pill("تلاوة السورة", active = playMode != "page") {
                             playMode = "surah"
                             kv.set("rafeeq_quran_play_mode", playMode)
                         }
@@ -434,7 +476,12 @@ fun MushafReaderScreen(
                         WorshipData.RECITERS.forEach { r ->
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(r.name, fontSize = 13.sp) },
-                                onClick = { reciterMenu = false; reciter = r.id; kv.set("rafeeq_reciter", r.id) }
+                                onClick = {
+                                    reciterMenu = false
+                                    reciter = r.id
+                                    kv.set("rafeeq_reciter", r.id)
+                                    if (playing) restartOnReciter = true
+                                }
                             )
                         }
                     }
@@ -451,7 +498,7 @@ fun MushafReaderScreen(
                     Text(if (playing) "إيقاف التلاوة" else "استماع للتلاوة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
                 if (audioErr.isNotEmpty()) {
-                    Text(audioErr, fontSize = 11.sp, color = if (inkOn) Color(0xFFFCD34D) else Color(0xFFB45309))
+                    Text(audioErr, fontSize = 12.sp, color = if (inkOn) Color(0xFFFCD34D) else Color(0xFFB45309))
                 }
             }
         }
@@ -479,7 +526,7 @@ fun MushafReaderScreen(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         "اضغط على أي آية للاستماع لتلاوتها مباشرة بصوت القارئ المختار",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
                     )
                     Spacer(Modifier.height(8.dp))
@@ -487,7 +534,7 @@ fun MushafReaderScreen(
                         WorshipData.TAFSIR_EDITIONS.forEach { ed ->
                             Text(
                                 ed.name,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (edition == ed.id) Color.White else pal.ink,
                                 modifier = Modifier.clip(RoundedCornerShape(10.dp))
@@ -504,7 +551,7 @@ fun MushafReaderScreen(
                     if (tafsirItems.isEmpty()) {
                         Text(
                             "تعذر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً.",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
                         )
                     } else {
@@ -518,13 +565,13 @@ fun MushafReaderScreen(
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(
                                             "${item.surahName} · آية ${ltr("${item.n}")}",
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
                                         )
                                         Text(
                                             "استمع للآية",
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White,
                                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E7C66))
@@ -552,7 +599,7 @@ fun MushafReaderScreen(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "المصدر: مجمع الملك فهد لطباعة المصحف الشريف عبر AlQuran Cloud API",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         color = if (mode == ReaderMode.NIGHT) Color(0x80FFFFFF) else Color(0xFF94A3B8)
                     )
                 }

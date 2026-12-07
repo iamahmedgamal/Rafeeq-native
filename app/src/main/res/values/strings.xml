@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The receiver in AndroidManifest.xml takes its label from here, so the widget carries the app's own name. -->
+    <string name="app_name">رفيق</string>
+</resources>

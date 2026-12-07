@@ -54,7 +54,7 @@ object DictData {
         "card_services_d" to "الأوراق والرسوم وأقرب مكتب",
         "card_transit_t" to "أروح إزاي؟",
         "card_transit_d" to "مترو، ترددي، وقطارات",
-        "card_family_t" to "بيتك وولادك",
+        "card_family_t" to "بيتك",
         "card_family_d" to "تطعيمات، أدوية، ونمو",
         "card_worship_t" to "صلاتك ومصحفك",
         "card_worship_d" to "مصحف أوفلاين، مواقيت، وأذكار",

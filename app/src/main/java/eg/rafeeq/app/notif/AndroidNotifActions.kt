@@ -8,6 +8,9 @@ import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import eg.rafeeq.app.R
 import eg.rafeeq.app.profile.NotifActions
@@ -30,6 +33,27 @@ class AndroidNotifActions(
         setMessage("")
         setPreviewPlaying(true)
         if (!sounds.prayer("Fajr") { setPreviewPlaying(false) }) { setPreviewPlaying(false); setMessage(NotifCopy.AUDIO_FAIL) }
+    }
+
+    /**
+     * The tick behind every toggle in the sheet. It is the platform's own haptic rather than a pattern of ours,
+     * and it stays silent when the user has turned touch vibration off in system settings: that is their choice.
+     * A device with no vibrator, or one that refuses the effect, gets silence rather than a crash.
+     */
+    override fun haptic() {
+        try {
+            if (Settings.System.getInt(ctx.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 1) return
+            val vib: Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
+                (ctx.getSystemService(VibratorManager::class.java))?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                ctx.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            }
+            if (vib == null || !vib.hasVibrator()) return
+            if (Build.VERSION.SDK_INT >= 29) vib.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+            else @Suppress("DEPRECATION") vib.vibrate(12L)
+        } catch (e: Exception) {
+        }
     }
 
     override fun stopAdhan() { sounds.stop(); setPreviewPlaying(false) }

@@ -16,7 +16,9 @@ data class VaultRestoreResult(
     val docs: List<Map<String, Any?>> = emptyList(),
     val meta: VaultMeta? = null,
     val key: SecretKey? = null,
-    val error: String? = null
+    val error: String? = null,
+    /** The file is readable but bigger than the plan allows, which is a different answer from "not valid". */
+    val limitExceeded: Boolean = false
 )
 
 /**
@@ -63,8 +65,9 @@ object VaultRestore {
         if (version != null && version != 1 && version != 2) return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
         val rawDocs = Json.asArray(root["docs"]) ?: return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
         val limit = if (isPro) policy.proDocuments else policy.freeDocuments
-        if (rawDocs.size > limit) return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
-        if (fileBytes > policy.vaultMiB.toLong() * 1048576L) return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
+        // Two different facts, two different sentences: a file that is fine but larger than the plan is not corrupt.
+        if (rawDocs.size > limit) return overLimit("النسخة فيها " + rawDocs.size + " مستند، وباقتك بتفتح " + limit + ".")
+        if (fileBytes > policy.vaultMiB.toLong() * 1048576L) return overLimit("حجم النسخة أكبر من حدود الباقة.")
 
         val meta = root["meta"]?.let { VaultMeta.from(it) }
         if (root["meta"] != null && meta == null) return fail("بيانات قفل النسخة غير صالحة.")
@@ -111,4 +114,5 @@ object VaultRestore {
     }
 
     private fun fail(message: String) = VaultRestoreResult(false, error = message)
+    private fun overLimit(message: String) = VaultRestoreResult(false, error = message, limitExceeded = true)
 }

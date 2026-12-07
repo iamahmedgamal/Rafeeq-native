@@ -21,3 +21,13 @@ object NoEntitlements : Entitlements {
     override val pro: Boolean = false
     override suspend fun refresh(): Boolean = false
 }
+
+/**
+ * A fixed answer, for screenshots and tests: the same seam as [NoEntitlements] with the answer set, so a shot of the
+ * Pro state renders the Pro state. Nothing in the app builds this.
+ */
+class FixedEntitlements(private val value: Boolean) : Entitlements {
+    override val resolved: Boolean = true
+    override val pro: Boolean get() = value
+    override suspend fun refresh(): Boolean = value
+}

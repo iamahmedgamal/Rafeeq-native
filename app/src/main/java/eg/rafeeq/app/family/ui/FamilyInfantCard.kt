@@ -97,7 +97,7 @@ fun InfantTrackerCard(ui: FamilyUi, ink: Color, onAdd: (String, String) -> Unit,
             OutlinedTextField(
                 temp,
                 { temp = it },
-                label = { Text("تسجيل درجة الحرارة (مثال: 37.2)", fontSize = 11.sp) },
+                label = { Text("تسجيل درجة الحرارة (مثال: 37.2)", fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
@@ -112,7 +112,7 @@ fun InfantTrackerCard(ui: FamilyUi, ink: Color, onAdd: (String, String) -> Unit,
         if (rows.isNotEmpty()) {
             rows.take(5).forEach { entry ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(InfantLog.labelFor(entry.type) + ": " + entry.detail, fontSize = 11.sp, color = ink, modifier = Modifier.weight(1f))
+                    Text(InfantLog.labelFor(entry.type) + ": " + entry.detail, fontSize = 12.sp, color = ink, modifier = Modifier.weight(1f))
                     MutedText(Instant.ofEpochMilli(entry.ts).atZone(ZoneId.systemDefault()).format(clock), size = 10)
                     RfButton("حذف", { onRemove(entry.id) }, enabled = ui.editable)
                 }

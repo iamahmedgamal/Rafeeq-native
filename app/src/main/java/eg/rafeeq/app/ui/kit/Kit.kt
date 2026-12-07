@@ -258,16 +258,3 @@ import eg.rafeeq.app.ui.theme.selectedText
     }
 }
 
-/** The lighter form: one line and an underlined action, for a permission that is simply not granted yet. */
-@Composable fun RfInlineAction(message: String, actionLabel: String, onAction: () -> Unit) {
-    val dark = LocalIsDark.current
-    Column(Modifier.fillMaxWidth()) {
-        Text(message, fontSize = 12.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFCD34D) else Color(0xFFB45309))
-        Text(
-            actionLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-            color = LocalRafeeq.current.brand,
-            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-            modifier = Modifier.clickable { onAction() }
-        )
-    }
-}

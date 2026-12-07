@@ -46,11 +46,12 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
             Text(weather.city + ": \u2066" + weather.tempC + "°C\u2069" + (if (wide) " · " + weather.label else ""), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFE2E8F0) else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.width(1.dp))
-        // dir="ltr" pill: «1 USD = 50.12 ج.م»
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        val fxLabel = ExchangeDisplay.rateLabel(usdRate)
+        // No usable rate: the pill is left out entirely rather than showing an empty or placeholder figure.
+        if (fxLabel.isNotEmpty()) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) p.brand.copy(alpha = .2f) else p.mintWash).clickable(onClick = onFx).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(11.dp))
-                Text("1 USD = " + ExchangeDisplay.rateLabel(usdRate) + " ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand)
+                Text("1 USD = $fxLabel ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand)
             }
         }
     }

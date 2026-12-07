@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
-import eg.rafeeq.app.ui.kit.StubScreen
+import eg.rafeeq.app.services.ui.ServicesScreen
 
-/** Lane G. Owned by that lane only. Replace the body of Content; keep the object name and tabId. */
+/** Lane G — government paperwork catalogue and service details. */
 object ServicesLane : LaneEntry {
     override val tabId = "services"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        StubScreen(tabId, nav) // STUB: not built yet
+        ServicesScreen(services = services, nav = nav, route = route)
     }
 }

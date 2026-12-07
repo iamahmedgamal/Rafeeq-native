@@ -43,7 +43,12 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 Muted(t.s("line"))
                 if ((t["contentEdit"] as? JMap)?.get("verification") == "unconfirmed")
                     ManualEntryNote(t, "اتعدّلت يدويًا ولسه ما اتأكدتش", " رقم القطار ومحطاته محفوظة؛ المصدر القديم مش اعتماد للمواعيد أو الدرجة المعدلة. راجع الجهة لتاريخ رحلتك.")
-                Body((if (leg.scheduled) "المواعيد المجدولة" else "مواعيد استرشادية من الدليل") + ": قيام ${T.strOr(leg.dep).ifEmpty { "—" }} · وصول ${T.strOr(leg.arr).ifEmpty { "—" }}")
+                val legTimes = listOfNotNull(
+                    T.strOr(leg.dep).trim().takeIf { it.isNotEmpty() }?.let { "قيام $it" },
+                    T.strOr(leg.arr).trim().takeIf { it.isNotEmpty() }?.let { "وصول $it" }
+                )
+                if (legTimes.isNotEmpty())
+                    Body((if (leg.scheduled) "المواعيد المجدولة" else "مواعيد استرشادية من الدليل") + ": " + legTimes.joinToString(" · "))
                 if (T.truthy(t["unconfirmed"])) Amber("بيانات القطار غير مؤكدة رسمياً — اتأكد من موقع الحجز الرسمي لتاريخ رحلتك.")
                 RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it) }
                 if (T.truthy(t["sampleDate"])) Amber("عينة مواعيد وأسعار ليوم ${DateFormat.dmy(t.s("sampleDate"))} من موقع الحجز الرسمي (اتقرا ${DateFormat.dmy(t.s("checkedAt"))}). المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز.")
@@ -53,9 +58,19 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                     leg.stops.forEachIndexed { k, name ->
                         val st = leg.stopTimes.getOrNull(k) as? Map<*, *>
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Body(T.strOr(name), 12, modifier = Modifier.weight(1f)); Muted("${T.strOr(st?.get("arrival")).ifEmpty { "—" }} / ${T.strOr(st?.get("departure")).ifEmpty { "—" }}") }
+                            val stopArr = T.strOr(st?.get("arrival")).trim()
+                            val stopDep = T.strOr(st?.get("departure")).trim()
+                            val stopTimes = when {
+                                stopArr.isNotEmpty() && stopDep.isNotEmpty() -> "$stopArr / $stopDep"
+                                stopArr.isNotEmpty() -> "وصول $stopArr"
+                                stopDep.isNotEmpty() -> "قيام $stopDep"
+                                else -> ""
+                            }
+                            Body(T.strOr(name), 12, modifier = Modifier.weight(1f))
+                            if (stopTimes.isNotEmpty()) Muted(stopTimes)
+                        }
                     }
-                    Muted("الشرطة معناها إن توقيت المحطة مش متوفر من مصدر موثوق هنا. راجع الحجز الرسمي لتاريخ رحلتك.")
+                    Muted("المحطة اللي من غير توقيت معناها إن التوقيت مش متوفر من مصدر موثوق. راجع الحجز الرسمي لتاريخ رحلتك.")
                     EvidenceLine(linkedMapOf<String, Any?>("sourceUrl" to T.strOr(t["scheduleSource"]).ifEmpty { "https://obs.enr.gov.eg/" }, "verifiedAt" to t["scheduleVerifiedAt"]))
                 }
                 val sample = repo.enr.sampleFor(t, trains)

@@ -45,6 +45,13 @@ class FamilyScreenContractTest {
      * bidi algorithm picks, and "18 / 0" reads as eighteen doses given. Words cannot be reversed.
      */
     @Test
+    fun emergencyEntryCanOpenTheExistingEmergencySection() {
+        val ui = FamilyUi.fromStored(members, null, FamilyTab.EMERGENCY.id)
+        assertEquals(FamilyTab.EMERGENCY, ui.tab)
+        assertTrue(tabsFor(ui.active).contains(FamilyTab.EMERGENCY))
+    }
+
+    @Test
     fun theVaccineCountReadsInWords() {
         val label = vaccineCountLabel(0, 18)
         assertTrue("no digits-and-slash pair: $label", !label.contains("/"))

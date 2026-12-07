@@ -11,7 +11,7 @@ import java.net.URL
  * The live [Http]: the same Pages deployment the web app talks to, over the platform's own connection.
  *
  * There is no OkHttp in this build's dependency set, and none can be added without a network fetch, so this is
- * `HttpURLConnection` doing the one thing the seam needs - a JSON body in, a JSON body out. A network failure throws
+ * `HttpURLConnection` doing the one thing the seam needs - a body in, a body out. A network failure throws
  * (the caller shows its connection message); a response that is not JSON returns null, which is how the seam says
  * "the server answered with something that is not an answer".
  */
@@ -28,14 +28,32 @@ class AndroidHttp(private val baseUrl: String = DEFAULT_BASE) : Http {
     override suspend fun postJson(path: String, body: JSONObject, headers: Map<String, String>): JSONObject? =
         call("POST", path, body, headers)
 
+    /** Raw bytes from wherever they live: the page rasters are on the Quran CDN, not on the deployment. */
+    override suspend fun getBytes(url: String): ByteArray? =
+        withContext(Dispatchers.IO) {
+            val conn = open("GET", url, emptyMap())
+            try {
+                if (conn.responseCode !in 200..299) null else conn.inputStream.use { it.readBytes() }
+            } catch (e: IOException) {
+                throw e
+            } finally {
+                conn.disconnect()
+            }
+        }
+
+    private fun open(method: String, path: String, headers: Map<String, String>): HttpURLConnection {
+        val url = try { HttpUrl.resolve(baseUrl, path) } catch (e: Exception) { throw IOException("bad url $path") }
+        return (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            headers.forEach { (k, v) -> setRequestProperty(k, v) }
+        }
+    }
+
     private suspend fun call(method: String, path: String, body: JSONObject?, headers: Map<String, String>): JSONObject? =
         withContext(Dispatchers.IO) {
-            val url = try { URL(baseUrl.trimEnd('/') + path) } catch (e: Exception) { throw IOException("bad url $path") }
-            val conn = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = method
-                connectTimeout = CONNECT_TIMEOUT_MS
-                readTimeout = READ_TIMEOUT_MS
-                headers.forEach { (k, v) -> setRequestProperty(k, v) }
+            val conn = open(method, path, headers).apply {
                 if (body != null) {
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json")
