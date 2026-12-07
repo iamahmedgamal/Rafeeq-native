@@ -62,7 +62,7 @@ jobs:
         run: gradle :app:testDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       - name: upload debug apk
-        if: steps.assemble.outcome == 'success' && steps.assemble.outputs.default_run == 'true'
+        if: steps.assemble.outcome == 'success' && hashFiles('app/build/outputs/apk/debug/*.apk') != ''
         uses: actions/upload-artifact@v4
         with:
           name: rafeeq-debug-apk
