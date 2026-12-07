@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the adhan copies. This provider is exported because the system process plays a channel's sound, and it
+     serves nothing but the recordings that already ship inside the APK. It must never be given a wider path: the
+     app's own FileProvider, which serves shared exports and vault PDFs, stays unexported and separate. -->
+<paths><files-path name="adhan" path="adhan/"/></paths>

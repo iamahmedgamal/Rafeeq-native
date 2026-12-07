@@ -26,11 +26,14 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.vault.MemoryVaultDocuments
+import eg.rafeeq.app.vault.VaultAdopt
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
 import eg.rafeeq.app.vault.VaultLock
+import eg.rafeeq.app.vault.VaultMigration
 import eg.rafeeq.app.vault.VaultPdf
 import eg.rafeeq.app.vault.VaultRestore
+import eg.rafeeq.app.vault.VaultStoreState
 import eg.rafeeq.app.worship.WorshipDateFormat
 import eg.rafeeq.app.expenses.Json
 import javax.crypto.SecretKey
@@ -107,6 +110,12 @@ fun VaultScreen(
     var unlocked by remember { mutableStateOf(startUnlocked) }
     var key by remember { mutableStateOf<SecretKey?>(null) }
     var rows by remember { mutableStateOf(docs.list()) }
+    // Read once per meta change. Only the adoption card uses it, and it is the one piece of evidence that a PIN
+    // already exists over these documents.
+    val legacy = remember(meta) { lock.legacyHash() }
+    // The adoption card takes the PIN as it was typed under the old scheme: it may be shorter than the six digits a
+    // new vault requires, and it is not filtered to digits here for the same reason.
+    var adoptPin by remember { mutableStateOf("") }
     var adding by remember { mutableStateOf(startAdding) }
     var editId by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf(VAULT_CATS.first()) }
@@ -119,6 +128,10 @@ fun VaultScreen(
     var backupJson by remember { mutableStateOf("") }
     var backupPin by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
+    // The replace flow of the orphaned card: a backup picked there, held until the person confirms it by name.
+    var replaceName by remember { mutableStateOf("") }
+    var replaceJson by remember { mutableStateOf("") }
+    var replacePin by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
     // A backup over the plan is not a failed import: it is the one place where Pro is what is missing, so it gets the
     // account screen's own card instead of a red line.
@@ -139,7 +152,149 @@ fun VaultScreen(
     ScreenScaffold("الخزنة", nav) {
         if (!unlocked) {
             val current = meta
-            if (current == null) {
+            val storeState = VaultMigration.state(current, legacy, rows)
+            if (current == null && storeState == VaultStoreState.OrphanedSealed) {
+                // Sealed rows and no meta. Nothing on this device can open them, and offering a new PIN would look
+                // like a repair while leaving every document unreadable, so the card says what is true and offers
+                // nothing. Deleting them is not offered either: if the lock data ever comes back, they are still
+                // there.
+                RfCard {
+                    SectionTitle("الخزنة مقفولة ومفتاحها مش على الجهاز")
+                    MutedText("المستندات دي مشفّرة، ومفتاحها كان متسجل مع بيانات القفل اللي مش موجودة على الجهاز ده.")
+                    Spacer(Modifier.height(8.dp))
+                    MutedText("مفيش رقم سري هيفتحها من هنا، وتعيين رقم جديد مش هيرجّعها. مش هنعمل كده عشان لو بيانات القفل رجعت تاني تبقى المستندات لسه مكانها.")
+                    Spacer(Modifier.height(8.dp))
+                    MutedText("الطريق الوحيد إنك ترجّع نسخة احتياطية.")
+                    Spacer(Modifier.height(8.dp))
+                    if (replaceName.isEmpty()) {
+                        RfButton("استبدالها بنسخة احتياطية", onClick = {
+                            scope.launch {
+                                val picked = try { backupIo.pick() } catch (e: Exception) { null }
+                                if (picked != null) {
+                                    replaceName = picked.first
+                                    replaceJson = picked.second
+                                    replacePin = ""
+                                    error = ""
+                                }
+                            }
+                        })
+                    } else {
+                        // The one screen where a wrong tap is permanent, so it states the number, says the documents
+                        // cannot be opened, and names the file. Nothing happens until the button under it.
+                        MutedText("هتستبدل ${eg.rafeeq.app.core.ArabicDigits.of(rows.size)} مستند على الجهاز ده، ومفيش واحد فيهم بنقدر نفتحه من هنا.")
+                        Spacer(Modifier.height(6.dp))
+                        MutedText("النسخة اللي هترجعها: $replaceName")
+                        Spacer(Modifier.height(6.dp))
+                        MutedText("لو النسخة مشفّرة، اكتب رقمها السري هنا على جهازك.")
+                        OutlinedTextField(
+                            value = replacePin,
+                            onValueChange = { replacePin = it.filter { ch -> ch.isDigit() }.take(12) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            placeholder = { Text("الرقم السري للنسخة", fontSize = 13.sp) }
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        RfButton("تأكيد الاستبدال", onClick = {
+                            val result = VaultRestore.validateVaultBackup(
+                                Json.parse(replaceJson),
+                                isPro = proNow,
+                                fileBytes = replaceJson.toByteArray(Charsets.UTF_8).size.toLong(),
+                                pin = replacePin
+                            )
+                            if (!result.ok) {
+                                error = result.error ?: "تعذر استيراد النسخة."
+                            } else {
+                                val backupKey = result.key
+                                docs.replaceAll(
+                                    if (backupKey == null) result.docs
+                                    else result.docs.map { VaultCrypto.sealDoc(backupKey, it) }
+                                )
+                                result.meta?.let { lock.saveMeta(it) }
+                                rows = docs.list()
+                                meta = lock.meta()
+                                // An encrypted backup carries its own lock and the person has just typed its PIN,
+                                // so they are in. An unencrypted one carries none, and the card that follows asks
+                                // for a PIN over documents that are sitting in the clear.
+                                if (backupKey != null) {
+                                    key = backupKey
+                                    unlocked = true
+                                }
+                                replaceName = ""
+                                replaceJson = ""
+                                replacePin = ""
+                                error = ""
+                            }
+                        })
+                        RfButton("إلغاء", onClick = {
+                            replaceName = ""
+                            replaceJson = ""
+                            replacePin = ""
+                            error = ""
+                        })
+                    }
+                    if (error.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+                    }
+                }
+            } else if (current == null && (storeState == VaultStoreState.LegacyLocked || storeState == VaultStoreState.UnlockedDocuments)) {
+                val legacyLock = storeState == VaultStoreState.LegacyLocked
+                RfCard {
+                    SectionTitle(if (legacyLock) "خزنة قديمة محتاجة قفل جديد" else "مستندات من غير قفل")
+                    MutedText(
+                        if (legacyLock) "المستندات دي محفوظة على الجهاز بالطريقة القديمة، ورقمها السري متسجل كبصمة مش كرقم."
+                        else "في ${eg.rafeeq.app.core.ArabicDigits.of(rows.size)} مستند على الجهاز من غير رقم سري، يعني مفتوحين لأي حد يفتح التطبيق."
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    MutedText(
+                        if (legacyLock) "اكتب نفس الرقم السري القديم مرة واحدة، وهنأمّن المستندات بالطريقة الجديدة بنفس الرقم."
+                        else "عيّن رقم سري وهنشفّرهم كلهم على الجهاز."
+                    )
+                    OutlinedTextField(
+                        value = adoptPin,
+                        onValueChange = {
+                            adoptPin = if (legacyLock) it.take(64) else it.filter { ch -> ch.isDigit() }.take(12)
+                            error = ""
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text(if (legacyLock) "الرقم السري القديم" else "6 أرقام على الأقل", fontSize = 13.sp) }
+                    )
+                    if (error.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    RfButton(if (legacyLock) "أمّن الخزنة" else "عيّن الرقم وأمّن المستندات", onClick = {
+                        val wait = lock.lockoutRemainingMs(nowMs())
+                        if (wait > 0) {
+                            error = "محاولات خاطئة كتير. استنى ${Math.ceil(wait / 1000.0).toInt()} ثانية وجرّب تاني."
+                        } else if (!legacyLock && !Regex("^\\d{6,}$").matches(adoptPin)) {
+                            error = "اختر رقم سري من 6 أرقام على الأقل"
+                        } else when (val adopted = VaultMigration.adopt(adoptPin, lock, docs)) {
+                            is VaultAdopt.Adopted -> {
+                                key = adopted.key
+                                meta = adopted.meta
+                                rows = docs.list()
+                                unlocked = true
+                                adoptPin = ""
+                                error = ""
+                            }
+                            VaultAdopt.WrongLegacyPin -> {
+                                lock.saveAttempts(lock.attempts().fails + 1, nowMs())
+                                error = "الرقم السري القديم مش مطابق للرقم المسجل على الجهاز."
+                            }
+                            VaultAdopt.AlreadyLocked -> {
+                                meta = lock.meta()
+                                error = "الخزنة اتقفلت بالفعل."
+                            }
+                            VaultAdopt.KeyMaterialMissing -> {
+                                error = "الخزنة فيها مستندات مشفّرة من غير بيانات القفل، فمش هينفع نعيّن رقم جديد عليها."
+                            }
+                        }
+                    })
+                }
+            } else if (current == null) {
                 RfCard {
                     SectionTitle("أهلاً بيك في الخزنة المحلية")
                     MutedText("كل المستندات بتتحفظ محلياً جوه تليفونك ومش بتترفع على أي سيرفر.")
@@ -204,6 +359,10 @@ fun VaultScreen(
                                     unlocked = true
                                     pin = ""
                                     error = ""
+                                    // An adoption interrupted between writing the meta and sealing the rows leaves a
+                                    // locked vault with rows in the clear. Sealing them here is the repair, and it
+                                    // writes nothing when there is nothing to seal.
+                                    VaultMigration.sealPlainRows(opened.key, docs)
                                     rows = docs.list()
                                 }
                                 is VaultCrypto.VaultOpen.WrongPin -> {
@@ -404,15 +563,25 @@ fun VaultScreen(
                             } else if (rows.isNotEmpty()) {
                                 notice = "الاستيراد لخزنة فارغة فقط."
                             } else {
-                                for (doc in result.docs) docs.put(doc)
-                                result.meta?.let { lock.saveMeta(it) }
-                                rows = docs.list()
-                                meta = lock.meta()
-                                backupName = ""
-                                backupJson = ""
-                                backupPin = ""
-                                proWall = false
-                                notice = "تم استيراد كل مستندات النسخة على الجهاز."
+                                // What a restore hands back is always in the clear, encrypted backup or not:
+                                // validateVaultBackup unseals it. Storing it as it comes would leave an encrypted
+                                // backup's documents readable on disk, so they go in sealed - under the backup's own
+                                // key when it had one, under the vault's key when it did not.
+                                val active = result.key ?: key
+                                if (active == null) {
+                                    notice = "الخزنة مش مفتوحة، فمش هنستورد ملف من غير ما نقدر نأمّنه."
+                                } else {
+                                    for (doc in result.docs) docs.put(doc)
+                                    result.meta?.let { lock.saveMeta(it) }
+                                    VaultMigration.sealPlainRows(active, docs)
+                                    rows = docs.list()
+                                    meta = lock.meta()
+                                    backupName = ""
+                                    backupJson = ""
+                                    backupPin = ""
+                                    proWall = false
+                                    notice = "تم استيراد كل مستندات النسخة على الجهاز."
+                                }
                             }
                             importing = false
                         })

@@ -20,6 +20,25 @@ object FamilyFever {
     const val FEVER = "fever"
     const val DOSE = "dose"
 
+    data class TemperaturePoint(val id: String, val celsius: Double, val at: Instant)
+
+    /** Only actual, numeric and dated readings may become points on the temperature chart. */
+    fun temperatureSeries(fevers: List<FeverEntry>): List<TemperaturePoint> = fevers.mapNotNull { fever ->
+        val normalized = buildString {
+            fever.temp.trim().forEach { char ->
+                append(when (char) {
+                    in '٠'..'٩' -> ('0'.code + (char.code - '٠'.code)).toChar()
+                    in '۰'..'۹' -> ('0'.code + (char.code - '۰'.code)).toChar()
+                    '٫', ',' -> '.'
+                    else -> char
+                })
+            }
+        }
+        val value = normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
+        val at = FamilyPolicy.parseInstant(fever.at)
+        if (value == null || at == null) null else TemperaturePoint(fever.id, value, at)
+    }.sortedBy { it.at }
+
     /** A new reading, with the re-check reminder only when the user asked for one. */
     fun addFever(
         memberId: String,

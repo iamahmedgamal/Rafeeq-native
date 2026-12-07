@@ -12,6 +12,11 @@
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
     </provider>
+    <!-- The adhan recordings, served to the system so a prayer channel can ring with the real voice. Exported
+         because the process that plays a channel sound is not ours; the paths file limits it to the recordings. -->
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.adhan" android:exported="true" android:grantUriPermissions="false">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/adhan_paths"/>
+    </provider>
     <receiver android:name=".notif.NotifReceiver" android:exported="false"/>
     <receiver android:name=".notif.BootReceiver" android:exported="true">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter>

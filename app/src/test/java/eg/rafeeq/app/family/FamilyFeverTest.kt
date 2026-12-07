@@ -1,10 +1,5 @@
-package parity.family
+package eg.rafeeq.app.family
 
-import eg.rafeeq.app.family.FamilyFever
-import eg.rafeeq.app.family.FamilyJson
-import eg.rafeeq.app.family.FamilyMed
-import eg.rafeeq.app.family.FamilyMember
-import eg.rafeeq.app.family.FeverEntry
 import eg.rafeeq.app.family.ui.FamilyUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -26,6 +21,26 @@ class FamilyFeverTest {
         assertEquals("2026-12-05T12:00:00Z", withReminder.remindAt)
         val noReminder = FamilyFever.addFever("c1", "37.0", "", 0, now, "fv2")
         assertEquals("", noReminder.remindAt)
+    }
+
+    @Test
+    fun temperatureSeriesUsesOnlyRealNumericDatedRowsAndSortsOldestFirst() {
+        val rows = listOf(
+            FeverEntry("new", "c1", at = "2026-12-05T09:00:00Z", temp = "٣٨٫٢"),
+            FeverEntry("old", "c1", at = "2026-12-05T06:00:00Z", temp = "37,5"),
+            FeverEntry("bad-value", "c1", at = "2026-12-05T07:00:00Z", temp = "--"),
+            FeverEntry("bad-time", "c1", at = "not-a-date", temp = "38.0")
+        )
+        val series = FamilyFever.temperatureSeries(rows)
+        assertEquals(listOf("old", "new"), series.map { it.id })
+        assertEquals(listOf(37.5, 38.2), series.map { it.celsius })
+    }
+
+    @Test
+    fun temperatureSeriesDoesNotCreatePointsWhenThereIsLessThanTwoReadings() {
+        assertTrue(FamilyFever.temperatureSeries(emptyList()).isEmpty())
+        val one = FeverEntry("one", "c1", at = now.toString(), temp = "38.1")
+        assertEquals(1, FamilyFever.temperatureSeries(listOf(one)).size)
     }
 
     @Test

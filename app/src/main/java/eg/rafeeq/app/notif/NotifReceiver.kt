@@ -13,7 +13,10 @@ class NotifReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val id = intent.getIntExtra("id", 0)
         val title = intent.getStringExtra("title") ?: return
-        val channel = intent.getStringExtra("channel") ?: return
+        // An alarm the previous build scheduled still names the channel it was created with, and that channel no
+        // longer exists. Redirecting here is what keeps the first prayer after an update from being posted into
+        // nothing.
+        val channel = NotifChannels.resolve(intent.getStringExtra("channel") ?: return)
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         try {
             val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)

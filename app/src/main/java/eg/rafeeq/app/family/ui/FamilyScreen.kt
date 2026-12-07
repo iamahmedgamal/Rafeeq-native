@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.family.FamilyChartGeometry
+import eg.rafeeq.app.family.FamilyFever
 import eg.rafeeq.app.family.FamilyGuides
 import eg.rafeeq.app.family.FamilyGuidesEdit
 import eg.rafeeq.app.family.FamilyGuidesFilter
@@ -915,8 +917,18 @@ private fun FeverTab(
     // never the weekday.
     val fmt = remember { DateTimeFormatter.ofPattern("dd/MM HH:mm") }
     val timeline = ui.timeline()
+    // Only records saved for the active member are eligible for the trend. An invalid or undated legacy row
+    // stays in the textual timeline below, but never becomes a point on the chart.
+    val feverReadings = remember(ui.memberFevers) { FamilyFever.temperatureSeries(ui.memberFevers) }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FeverHistorySummary(
+            readings = feverReadings,
+            zone = zone,
+            ink = ink,
+            accent = p.brand,
+            muted = if (LocalIsDark.current) Color(0xFFCBD5E1) else Color(0xFF475569)
+        )
         RfCard(Modifier.fillMaxWidth()) {
             Text("تسجيل درجة الحرارة (${ui.active.name})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
             MutedText("سجل قراءات الحرارة مع جرعات الأدوية في خط زمني موحد لمتابعتها مع الطبيب (للحفظ فقط دون تشخيص).")
@@ -1010,6 +1022,89 @@ private fun FeverTab(
         }
     }
 }
+
+/** A neutral record summary: no trend is drawn until at least two real, dated readings exist. */
+@Composable
+private fun FeverHistorySummary(
+    readings: List<FamilyFever.TemperaturePoint>,
+    zone: ZoneId,
+    ink: Color,
+    accent: Color,
+    muted: Color
+) {
+    val dateFmt = remember { DateTimeFormatter.ofPattern("dd/MM · HH:mm", Locale.forLanguageTag("ar-EG")) }
+    RfCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("سجل الحرارة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink, modifier = Modifier.weight(1f))
+            Text(readingsLabel(readings.size), fontSize = 12.sp, color = muted)
+        }
+        when (readings.size) {
+            0 -> {
+                Text("لسه مفيش قراءات حرارة مسجلة للشخص ده.", fontSize = 12.sp, color = muted)
+                Text("أول ما تسجّل قراءة هتظهر هنا، من غير رسم اتجاه قبل وجود بيانات كفاية.", fontSize = 12.sp, color = muted)
+            }
+            1 -> {
+                val only = readings.single()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    Text("${formatTemperature(only.celsius)}°", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                    Spacer(Modifier.width(6.dp))
+                    Text("مئوية · آخر قراءة", fontSize = 12.sp, color = muted)
+                }
+                Text(ltr(only.at.atZone(zone).format(dateFmt)), fontSize = 12.sp, color = muted)
+                Text("قراءة واحدة مش كفاية لإظهار اتجاه. سجّل قراءة تانية للمقارنة.", fontSize = 12.sp, color = muted)
+            }
+            else -> {
+                val first = readings.first()
+                val latest = readings.last()
+                val difference = latest.celsius - first.celsius
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("آخر قراءة", fontSize = 12.sp, color = muted)
+                        Text("${formatTemperature(latest.celsius)}°", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("الفرق عن أول قراءة", fontSize = 12.sp, color = muted)
+                        Text(
+                            (if (difference > 0) "+" else "") + formatTemperature(difference) + "°",
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink
+                        )
+                    }
+                }
+                // The shared renderer draws oldest at the physical left and pins its labels Ltr itself, so the two
+                // dates cannot end up under the wrong end of the line. Only the ends are labelled: a fever log can
+                // hold more readings than a row of dates can carry.
+                FamilySeriesChart(
+                    points = readings.mapIndexed { index, point ->
+                        FamilySeriesPoint(
+                            id = point.id,
+                            value = point.celsius,
+                            label = if (index == 0 || index == readings.lastIndex)
+                                ltr(point.at.atZone(zone).format(dateFmt)) else ""
+                        )
+                    },
+                    accent = accent,
+                    guide = muted,
+                    minimumSpan = 1.0,
+                    height = 76.dp
+                )
+                Text("الرسم بيعرض القراءات المسجلة بالترتيب الزمني، من غير تشخيص أو توقع.", fontSize = 12.sp, color = muted)
+            }
+        }
+    }
+}
+
+/** Arabic counts a different noun form at 1, 2, 3 to 10 and above; a count line that ignores that reads machine-made. */
+private fun readingsLabel(count: Int): String = when (count) {
+    0 -> "مفيش قراءات"
+    1 -> "قراءة واحدة"
+    2 -> "قراءتان"
+    in 3..10 -> "$count قراءات"
+    else -> "$count قراءة"
+}
+
+private fun formatTemperature(value: Double): String =
+    String.format(Locale.US, "%.1f", value).removeSuffix(".0")
+
 
 @Composable
 private fun GrowthTab(
@@ -1218,9 +1313,27 @@ private fun LabsTab(
                 name = ""; value = ""; min = ""; max = ""; center = ""; note = ""; photo = ""
             }, enabled = ui.editable && name.isNotBlank() && value.isNotBlank())
         }
-        if (ui.memberLabs.isEmpty()) Text(FamilyText.LABS_EMPTY, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+        if (ui.memberLabs.isEmpty()) {
+            RfCard(Modifier.fillMaxWidth()) {
+                Text(FamilyText.LABS_EMPTY, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(
+                    "لما تسجّل نتيجة، هتظهر هنا زي ما مكتوبة في التقرير. مفيش أرقام أو منحنيات تجريبية.",
+                    fontSize = 12.sp, color = meta
+                )
+            }
+        } else {
+            Text(
+                "كل نتيجة بتتعرض مع المدى المطبوع في تقريرها. مش بنوصل نتائج تواريخ مختلفة في منحنى؛ وحدة القياس مش محفوظة في السجل.",
+                fontSize = 12.sp, color = meta
+            )
+        }
         ui.memberLabs.forEach { lab ->
+            // The flag rule lives in FamilyRecords.labFlag and nowhere else: one home, already covered by tests.
             val flag = FamilyRecords.labFlag(lab)
+            val numericValue = FamilyChartGeometry.parseReportNumber(lab.value)
+            val numericMin = FamilyChartGeometry.parseReportNumber(lab.min)
+            val numericMax = FamilyChartGeometry.parseReportNumber(lab.max)
+            val completeRange = numericMin != null && numericMax != null && numericMax > numericMin
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     if (lab.photo.isNotBlank()) {
@@ -1248,6 +1361,38 @@ private fun LabsTab(
                         }
                         val range = if (printedRef.isNotEmpty()) " · المرجع المطبوع: $printedRef" else ""
                         Text(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "", fontSize = 12.sp, color = meta)
+                        when {
+                            numericValue == null -> Text(
+                                "القيمة محفوظة كنص زي التقرير؛ مش هنحسب لها موضع رقمي.",
+                                fontSize = 12.sp, color = meta
+                            )
+                            completeRange -> FamilySeriesChart(
+                                points = listOf(
+                                    FamilySeriesPoint(
+                                        id = lab.id,
+                                        value = numericValue,
+                                        label = lab.date.ifBlank { "تاريخ غير مسجل" }
+                                    )
+                                ),
+                                accent = if (dark) p.brandLight else p.brand,
+                                guide = meta,
+                                minimumSpan = numericMax!! - numericMin!!,
+                                referenceRange = numericMin!!..numericMax!!,
+                                height = 58.dp
+                            )
+                            numericMin == null && numericMax == null -> Text(
+                                "المدى المرجعي مش مسجل؛ النتيجة محفوظة من غير مقارنة مرسومة.",
+                                fontSize = 12.sp, color = meta
+                            )
+                            numericMin != null && numericMax != null -> Text(
+                                "المدى المرجعي غير صالح للمقارنة؛ النتيجة محفوظة زي ما وردت.",
+                                fontSize = 12.sp, color = meta
+                            )
+                            else -> Text(
+                                "المدى المرجعي غير مكتمل؛ مش هنعتبر النتيجة طبيعية أو خارج النطاق من طرفنا.",
+                                fontSize = 12.sp, color = meta
+                            )
+                        }
                     }
                     Text(
                         "حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,

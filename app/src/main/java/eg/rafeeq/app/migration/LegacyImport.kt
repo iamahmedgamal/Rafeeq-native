@@ -15,7 +15,10 @@ object LegacyImport {
     val KNOWN = setOf(
         "rfq_expenses_v1", "rfq_expenses_settings_v1", "rfq_fam_members", "rfq_fam_meds", "rfq_fam_growth",
         "rfq_fam_labs", "rfq_fam_fevers", "rfq_fam_vitals", "rfq_fam_self_role", "rfq_monthly_budget_limit",
-        "rfq_budget_categories", "rfq_notif_prefs", "rfq_fav_places", "rfq_metro_saved", "rfq_vault_v2"
+        "rfq_budget_categories", "rfq_notif_prefs", "rfq_fav_places", "rfq_metro_saved", "rfq_vault_v2",
+        // The v1 lock. Without it an imported store looks like a vault that never had a PIN, and the app would
+        // offer a new one over documents the old one still owns. It is the only evidence that a PIN exists.
+        "rfq_vault_pin"
     )
 
     fun parse(dump: String, parseJson: (String) -> Boolean = ::looksLikeJson): ImportResult {

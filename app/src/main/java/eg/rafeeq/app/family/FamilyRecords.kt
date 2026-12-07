@@ -66,9 +66,11 @@ object FamilyRecords {
      * It never calls a result normal or abnormal beyond that, and it never suggests anything.
      */
     fun labFlag(lab: LabEntry): String {
-        val value = lab.value.trim().toDoubleOrNull() ?: return ""
-        val min = lab.min.trim().toDoubleOrNull()
-        val max = lab.max.trim().toDoubleOrNull()
+        // parseReportNumber, not toDoubleOrNull: a value typed on an Arabic keyboard as «١٢» is a number, and the
+        // old call answered "no flag" for it, so the screen said nothing about a result it should have judged.
+        val value = FamilyChartGeometry.parseReportNumber(lab.value) ?: return ""
+        val min = FamilyChartGeometry.parseReportNumber(lab.min)
+        val max = FamilyChartGeometry.parseReportNumber(lab.max)
         return when {
             min != null && value < min -> BELOW
             max != null && value > max -> ABOVE

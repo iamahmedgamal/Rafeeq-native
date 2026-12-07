@@ -22,6 +22,9 @@ class MainActivity : ComponentActivity() {
   }
   override fun onCreate(b: Bundle?) {
     super.onCreate(b)
+    // The prayer channels carry the adhan recordings and their ids changed, so the migration has to run on the first
+    // launch after an update rather than whenever the notification plan is next scheduled.
+    eg.rafeeq.app.notif.NotifChannels.ensure(applicationContext)
     val location = AndroidLocationProvider(applicationContext) {
       CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
     }

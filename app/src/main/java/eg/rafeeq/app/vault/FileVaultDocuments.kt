@@ -53,4 +53,7 @@ class FileVaultDocuments(private val file: File) : VaultDocuments {
     }
     @Synchronized override fun delete(id: String) { val rows = read(); rows.removeAll { idOf(it) == id }; write(rows) }
     @Synchronized override fun clear() { file.delete() }
+    @Synchronized override fun replaceAll(rows: List<Map<String, Any?>>) {
+        if (rows.isEmpty()) file.delete() else write(rows)
+    }
 }

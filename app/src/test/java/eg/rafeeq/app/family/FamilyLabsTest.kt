@@ -3,6 +3,7 @@ package eg.rafeeq.app.family
 import eg.rafeeq.app.family.ui.FamilyUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,6 +12,43 @@ import org.junit.Test
  * handleLabPhotoPick downscales to maxW 520 at JPEG 0.72, and knownLabs (line 185) is every recorded center.
  */
 class FamilyLabsTest {
+
+    private fun lab(value: String, min: String, max: String) = LabEntry("l", "c1", "Hb", value, min, max)
+
+    @Test fun aFlagIsReadFromAnArabicKeyboardToo() {
+        // The defect this closes: labFlag used toDoubleOrNull on the raw string, so «١٢» against a printed range of
+        // ١٢–١٦ produced no flag at all and the screen said nothing about a result it should have judged.
+        assertEquals(FamilyRecords.BELOW, FamilyRecords.labFlag(lab("١٠", "١٢", "١٦")))
+        assertEquals(FamilyRecords.ABOVE, FamilyRecords.labFlag(lab("١٧", "١٢", "١٦")))
+        assertEquals("", FamilyRecords.labFlag(lab("١٤", "١٢", "١٦")))
+        // Persian digits and the Arabic decimal separator are the same numbers.
+        assertEquals(FamilyRecords.ABOVE, FamilyRecords.labFlag(lab("۱۲٫۵", "4", "11")))
+    }
+
+    @Test fun sharedChartParsesArabicAndPersianReportNumbers() {
+        assertEquals(12.5, FamilyChartGeometry.parseReportNumber("١٢٫٥")!!, 0.0001)
+        assertEquals(12.5, FamilyChartGeometry.parseReportNumber("۱۲.۵")!!, 0.0001)
+        assertEquals(1200.5, FamilyChartGeometry.parseReportNumber("١٬٢٠٠٫٥")!!, 0.0001)
+        assertEquals(1200.0, FamilyChartGeometry.parseReportNumber("1,200")!!, 0.0001)
+        assertNull(FamilyChartGeometry.parseReportNumber("1,5")) // an ambiguous separator is not guessed
+        assertNull(FamilyChartGeometry.parseReportNumber("غير متاح"))
+        assertNull(FamilyChartGeometry.parseReportNumber("NaN"))
+    }
+
+    @Test fun sharedChartDomainHonoursConfiguredFloorAndKeepsWideRanges() {
+        val small = requireNotNull(FamilyChartGeometry.domain(listOf(37.5, 38.2), minimumSpan = 1.0))
+        assertTrue(small.span >= 1.0)
+        val wide = requireNotNull(FamilyChartGeometry.domain(listOf(10.0, 16.0), minimumSpan = 1.0))
+        assertTrue(wide.span >= 6.0)
+        assertNull(FamilyChartGeometry.domain(listOf(Double.NaN), minimumSpan = 1.0))
+    }
+
+    @Test fun sharedChartKeepsOldestPointAtThePhysicalLeft() {
+        assertEquals(0.0f, FamilyChartGeometry.xFraction(0, 3), 0.0001f)
+        assertEquals(0.5f, FamilyChartGeometry.xFraction(1, 3), 0.0001f)
+        assertEquals(1.0f, FamilyChartGeometry.xFraction(2, 3), 0.0001f)
+        assertEquals(0.5f, FamilyChartGeometry.xFraction(0, 1), 0.0001f)
+    }
 
     @Test fun photoScaleCapsTheWidthAndNeverEnlarges() {
         assertEquals(0.5, LabPhoto.scale(1040), 0.0001)

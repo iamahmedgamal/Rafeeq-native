@@ -12,7 +12,13 @@ data class AdvicePolicy(
     val categoryDefaults: Map<String, String>, val updateText: String,
 )
 
-/** The signed-in person's notification choices. `smart` is keyed by ADVICE_CATS. */
+/**
+ * The signed-in person's notification choices. `smart` is keyed by ADVICE_CATS.
+ *
+ * `muezzin` is carried and not offered: the app has one recorded voice, so a choice between muezzins would be a
+ * control that cannot be honoured. The value stays in the stored JSON untouched for older installs, and nothing
+ * reads it.
+ */
 data class NotifPrefs(
     val prayers: Map<String, String>, val adhanStyle: String, val muezzin: String, val appTone: String, val vibration: Boolean,
     val fasting: Boolean, val family: Boolean, val general: Boolean, val renewalReminders: Boolean, val quietHours: QuietHours,

@@ -9,6 +9,16 @@ interface VaultDocuments {
     fun put(doc: Map<String, Any?>)
     fun delete(id: String)
     fun clear()
+
+    /**
+     * Replaces the whole store in one pass. Encrypting a vault rewrites every row at once, and going through [put]
+     * would rewrite the backing file once per document - a hundred megabytes of images, forty times over. The
+     * default keeps any other implementation compilable and honest about what it does.
+     */
+    fun replaceAll(rows: List<Map<String, Any?>>) {
+        clear()
+        for (row in rows) put(row)
+    }
 }
 
 class MemoryVaultDocuments(initial: List<Map<String, Any?>> = emptyList()) : VaultDocuments {
@@ -21,6 +31,10 @@ class MemoryVaultDocuments(initial: List<Map<String, Any?>> = emptyList()) : Vau
     }
     override fun delete(id: String) { rows.removeAll { Json.string(it["id"]) == id } }
     override fun clear() { rows.clear() }
+    override fun replaceAll(rows: List<Map<String, Any?>>) {
+        this.rows.clear()
+        this.rows.addAll(rows)
+    }
 }
 
 /**
