@@ -1,15 +1,153 @@
 package eg.rafeeq.app.lanes
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Divider
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.bills.InvoiceEstimate
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
-import eg.rafeeq.app.ui.kit.StubScreen
+import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.SectionTitle
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import java.text.NumberFormat
+import java.util.Locale
 
-/** Lane G. Owned by that lane only. Replace the body of Content; keep the object name and tabId. */
+/** Lane G — user-entered invoice estimate. No assumed Egyptian tariff table or network dependency. */
 object BillsLane : LaneEntry {
     override val tabId = "bills"
+
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        StubScreen(tabId, nav) // STUB: not built yet
+        var utility by remember { mutableStateOf(InvoiceEstimate.Utility.ELECTRICITY) }
+        var previous by remember { mutableStateOf("") }
+        var current by remember { mutableStateOf("") }
+        var unitPrice by remember { mutableStateOf("") }
+        var fixed by remember { mutableStateOf("0") }
+        var other by remember { mutableStateOf("0") }
+        var discount by remember { mutableStateOf("0") }
+        var result by remember { mutableStateOf<InvoiceEstimate.Outcome?>(null) }
+        val dark = LocalIsDark.current
+        val palette = LocalRafeeq.current
+
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                MutedText("حاسبة الفواتير", size = 12)
+                Text("احسبها قبل ما تدفع", fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
+                MutedText("اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده.", size = 12)
+            }
+
+            // The utility switch is deliberately a compact horizontal control, not another stack of cards.
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle("نوع الفاتورة")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    InvoiceEstimate.Utility.entries.take(3).forEach { item ->
+                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(item.label, fontSize = 12.sp) })
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    InvoiceEstimate.Utility.entries.drop(3).forEach { item ->
+                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(item.label, fontSize = 12.sp) })
+                    }
+                }
+            }
+
+            if (utility.readingBased) {
+                SectionTitle("قراءة العداد")
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NumberField("القراءة السابقة", previous, { previous = it; result = null }, Modifier.weight(1f))
+                    NumberField("القراءة الحالية", current, { current = it; result = null }, Modifier.weight(1f))
+                }
+                MutedText("الاستهلاك = القراءة الحالية − القراءة السابقة (${utility.unit})", size = 11)
+            } else {
+                RfCard {
+                    Text("فاتورة شهرية", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    MutedText("هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد.", size = 11)
+                }
+            }
+
+            SectionTitle("الأسعار والرسوم")
+            NumberField("سعر ${utility.unit} بالجنيه", unitPrice, { unitPrice = it; result = null })
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NumberField("رسوم ثابتة", fixed, { fixed = it; result = null }, Modifier.weight(1f))
+                NumberField("مبالغ إضافية", other, { other = it; result = null }, Modifier.weight(1f))
+            }
+            NumberField("خصم (لو موجود)", discount, { discount = it; result = null })
+
+            RfButton(text = "احسب الفاتورة", modifier = Modifier.fillMaxWidth(), onClick = {
+                fun n(s: String): Double {
+                    val normalized = buildString {
+                        s.trim().forEach { ch ->
+                            when (ch) {
+                                in '٠'..'٩' -> append('0' + (ch - '٠'))
+                                in '۰'..'۹' -> append('0' + (ch - '۰'))
+                                '٫' -> append('.')
+                                '٬', '،' -> Unit
+                                else -> append(ch)
+                            }
+                        }
+                    }.replace(',', '.')
+                    return normalized.toDoubleOrNull() ?: Double.NaN
+                }
+                result = InvoiceEstimate.calculate(InvoiceEstimate.Input(
+                    utility = utility,
+                    previousReading = if (utility.readingBased) n(previous) else 0.0,
+                    currentReading = if (utility.readingBased) n(current) else 0.0,
+                    unitPrice = n(unitPrice), fixedCharges = n(fixed), otherCharges = n(other), discount = n(discount)
+                ))
+            })
+
+            when (val outcome = result) {
+                is InvoiceEstimate.Outcome.Valid -> {
+                    RfCard {
+                        MutedText("الإجمالي التقديري", size = 12)
+                        Text("${money(outcome.result.total)} ج.م", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = palette.brand)
+                        Divider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
+                        BreakdownRow("الاستهلاك (${money(outcome.result.usage)} ${utility.unit})", outcome.result.consumption)
+                        BreakdownRow("رسوم ثابتة", outcome.result.fixedCharges)
+                        BreakdownRow("مبالغ إضافية", outcome.result.otherCharges)
+                        BreakdownRow("الخصم", -outcome.result.discount)
+                    }
+                    MutedText("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية.", size = 11)
+                }
+                is InvoiceEstimate.Outcome.Invalid -> Text(outcome.reason, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                null -> Unit
+            }
+            Spacer(Modifier.height(12.dp))
+        }
     }
 }
+
+@Composable private fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier) {
+    OutlinedTextField(value = value, onValueChange = { raw -> onValue(raw.filter { it.isDigit() || it in ".,،٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" }.take(14)) },
+        modifier = modifier.fillMaxWidth(), label = { Text(label, fontSize = 11.sp) }, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+}
+
+@Composable private fun BreakdownRow(label: String, amount: Double) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontSize = 12.sp)
+        Text("${money(amount)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private fun money(value: Double): String = NumberFormat.getNumberInstance(Locale("ar", "EG")).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(value)

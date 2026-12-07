@@ -95,6 +95,17 @@ class TransportPricesTest {
         assertEquals("Esna Armant ← Cairo Mourad", TransportPrices.stationEnLine("bus", shown.first()))
     }
 
+    @Test fun aStoredUnspecifiedClassIsNeverDrawnAsAClass() {
+        val base = TransportPrices.shown(rows("bus", "bus-01.json"), "القاهرة", "bus").first()
+        val sentinel = HashMap(base).apply { put("serviceClass", TransitCommunity.SERVICE_CLASS_NONE) }
+        assertEquals("Super Jet (Arab Union for Land Transport)", TransportPrices.headLine("bus", sentinel))
+        val blank = HashMap(base).apply { put("serviceClass", "") }
+        assertEquals("Super Jet (Arab Union for Land Transport)", TransportPrices.headLine("bus", blank))
+        val train = HashMap(TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train").first())
+            .apply { put("serviceClassAr", TransitCommunity.SERVICE_CLASS_NONE) }
+        assertEquals("قطار 187 · ثالثة تهوية", TransportPrices.headLine("train", train))
+    }
+
     @Test fun aDestinationWithNoRowsShowsTheLegacyEmptyLineRatherThanNothing() {
         assertEquals(0, TransportPrices.shown(rows("train", "train-01.json"), "مدينة غير موجودة", "train").size)
         assertEquals(0, TransportPrices.shown(rows("train", "train-01.json"), "", "train").size)

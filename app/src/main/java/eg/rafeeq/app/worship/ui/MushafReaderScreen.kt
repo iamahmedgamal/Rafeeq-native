@@ -102,9 +102,10 @@ private fun palette(mode: ReaderMode) = when (mode) {
 }
 
 /**
- * The reader page itself (Worship.jsx:890-1035): the top chrome, the page, swipe to turn, tap to hide
- * the chrome. Ayah text, per-ayah recitation and the tafsir sheet need the page text and audio seams
- * and are not built yet - the reader shows the page raster and says so when the page is not on disk.
+ * The reader page itself (Worship.jsx:890-1035): the top chrome, the page, swipe to turn, tap to hide the
+ * chrome, the ayah sheet, per-ayah recitation and the tafsir sheet. The page comes from the three seams -
+ * raster, text, tafsir - and a page that is on neither the device nor the network says so and offers
+ * «إعادة المحاولة» rather than drawing an empty sheet.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -115,6 +116,10 @@ fun MushafReaderScreen(
     text: MushafPageText = NoMushafPageText,
     audio: AudioEngine = NoAudioEngine,
     tafsir: MushafTafsir = NoMushafTafsir,
+    /** Fetches the page (raster and text); the reader re-reads it when this returns. Empty for the previews. */
+    ensurePage: suspend (Int) -> Unit = {},
+    /** Fetches one page's tafsir in an edition when the sheet opens. */
+    ensureTafsir: suspend (Int, String) -> Unit = { _, _ -> },
     /**
      * Turn the page when its last ayah ends and keep playing (Worship.jsx:519-528). Legacy has no
      * switch for this - it always advances in page mode - so the port's switch defaults to on.
@@ -149,11 +154,18 @@ fun MushafReaderScreen(
     val surahName = WorshipData.SURAHS.getOrNull(surahNum - 1)?.name ?: ""
     val juz = MushafIndex.juzForPage(page)
     val isBookmarked = bookmarks.contains(page)
-    val image = remember(page, retry) { pages.page(page) }
-    val pageText = remember(page, retry) { text.page(page) }
+    // The page is read from the device first; when it is not there the reader asks for it and reads again, so
+    // a page opened from a bookmark fetches itself instead of sitting on an empty sheet (Worship.jsx:972).
+    var epoch by remember { mutableStateOf(0) }
+    LaunchedEffect(page, retry) {
+        ensurePage(page)
+        epoch += 1
+    }
+    val image = remember(page, retry, epoch) { pages.page(page) }
+    val pageText = remember(page, retry, epoch) { text.page(page) }
     // With no sheet on disk the text is the page, exactly as legacy falls back (Worship.jsx:972); the
     // toggle only exists when there is a sheet to go back to.
-    val showText = pageText != null && (textMode || image == null)
+    val showText = MushafReaderView.showsText(pageText != null, image != null, textMode)
     var reciter by remember { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
     // Worship.jsx:172 - "page" recites ayah by ayah, "surah" plays the whole surah of the current page.
     var playMode by remember { mutableStateOf(kv.get("rafeeq_quran_play_mode") ?: "page") }
@@ -166,7 +178,13 @@ fun MushafReaderScreen(
     var pendingAuto by remember { mutableStateOf(false) }
     var tafsirOpen by remember { mutableStateOf(openTafsirOnStart) }
     var edition by remember { mutableStateOf(kv.get("rafeeq_tafsir_ed") ?: WorshipData.TAFSIR_EDITIONS.first().id) }
-    val tafsirItems = remember(page, edition, tafsirOpen) { if (tafsirOpen) tafsir.items(page, edition) else emptyList() }
+    LaunchedEffect(page, edition, tafsirOpen) {
+        if (tafsirOpen) {
+            ensureTafsir(page, edition)
+            epoch += 1
+        }
+    }
+    val tafsirItems = remember(page, edition, tafsirOpen, epoch) { if (tafsirOpen) tafsir.items(page, edition) else emptyList() }
 
     // One ayah at a time; when it ends the next one starts, and the last one on the page stops (the
     // page does not turn itself, which is what legacy's autoAdvance does and is a separate switch).
@@ -273,7 +291,7 @@ fun MushafReaderScreen(
                         }
                     )
                 }
-            } else if (pageText == null) {
+            } else if (MushafReaderView.showsNotDownloaded(pageText != null, image != null)) {
                 NotDownloaded(pal) { retry += 1 }
             }
         }

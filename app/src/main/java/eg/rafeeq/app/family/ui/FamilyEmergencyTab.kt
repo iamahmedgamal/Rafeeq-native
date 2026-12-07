@@ -90,7 +90,7 @@ fun EmergencyTab(
                 OutlinedTextField(
                     card[field.id] ?: "",
                     { card = card + (field.id to it.take(field.max)) },
-                    label = { Text(field.label, fontSize = 11.sp) },
+                    label = { Text(field.label, fontSize = 12.sp) },
                     singleLine = field.id == "bloodType" || field.id == "contactPhone",
                     modifier = Modifier.fillMaxWidth()
                 )

@@ -1167,7 +1167,15 @@ private fun LabsTab(
                             }
                             if (lab.center.isNotBlank()) LabCenterChip(lab.center, dark, p)
                         }
-                        val range = if (lab.min.isNotBlank() || lab.max.isNotBlank()) " · المرجع المطبوع: ${lab.min.ifBlank { "—" }}–${lab.max.ifBlank { "—" }}" else ""
+                        val minRef = lab.min.trim()
+                        val maxRef = lab.max.trim()
+                        val printedRef = when {
+                            minRef.isNotEmpty() && maxRef.isNotEmpty() -> "$minRef–$maxRef"
+                            minRef.isNotEmpty() -> "من $minRef"
+                            maxRef.isNotEmpty() -> "لحد $maxRef"
+                            else -> ""
+                        }
+                        val range = if (printedRef.isNotEmpty()) " · المرجع المطبوع: $printedRef" else ""
                         Text(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "", fontSize = 12.sp, color = meta)
                     }
                     Text(

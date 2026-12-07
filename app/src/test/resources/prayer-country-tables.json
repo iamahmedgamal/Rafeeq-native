@@ -1,0 +1,3140 @@
+{
+ "sources": {
+  "countries": "09319444ce8c205b7aada8d556cee839d92975109f3c9cd12eb7df1c322a5296",
+  "cities": "8426963e18fa4d82d4f48577d3f1b98045d97d20897186c9617d2d9b51110919"
+ },
+ "countries": [
+  {
+   "code": "IS",
+   "name": "آيسلندا",
+   "lat": 64.13548,
+   "lng": -21.89541,
+   "method": 3,
+   "city": "ريكيافيك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AZ",
+   "name": "أذربيجان",
+   "lat": 40.37767,
+   "lng": 49.89201,
+   "method": 7,
+   "city": "باكو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TF",
+   "name": "أراض فرنسية جنوبية وأنتارتيكية",
+   "lat": -49.34916,
+   "lng": 70.21937,
+   "method": 20,
+   "city": "بورت أو فرانسيه",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AM",
+   "name": "أرمينيا",
+   "lat": 40.17765,
+   "lng": 44.5126,
+   "method": 7,
+   "city": "يريفان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AW",
+   "name": "أروبا",
+   "lat": 12.52398,
+   "lng": -70.02703,
+   "method": 2,
+   "city": "أورنجستاد",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AU",
+   "name": "أستراليا",
+   "lat": -33.86785,
+   "lng": 151.20732,
+   "method": 20,
+   "city": "سيدني",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AF",
+   "name": "أفغانستان",
+   "lat": 34.52813,
+   "lng": 69.17233,
+   "method": 1,
+   "city": "كابل",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AL",
+   "name": "ألبانيا",
+   "lat": 41.32744,
+   "lng": 19.81866,
+   "method": 18,
+   "city": "تيرانا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "DE",
+   "name": "ألمانيا",
+   "lat": 52.52437,
+   "lng": 13.41053,
+   "method": 12,
+   "city": "برلين",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AQ",
+   "name": "أنتارتيكا",
+   "lat": -77.84821,
+   "lng": 166.66842,
+   "method": 20,
+   "city": "قاعدة ماك موردو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AG",
+   "name": "أنتيغوا وباربودا",
+   "lat": 17.12096,
+   "lng": -61.84329,
+   "method": 2,
+   "city": "سانت جونز",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AD",
+   "name": "أندورا",
+   "lat": 42.50779,
+   "lng": 1.52109,
+   "method": 19,
+   "city": "أندورا لا فيلا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AI",
+   "name": "أنغويلا",
+   "lat": 18.21704,
+   "lng": -63.05783,
+   "method": 2,
+   "city": "ذا فالي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "UZ",
+   "name": "أوزباكستان",
+   "lat": 41.26465,
+   "lng": 69.21627,
+   "method": 7,
+   "city": "طشقند",
+   "nameUnsourced": false
+  },
+  {
+   "code": "UG",
+   "name": "أوغندا",
+   "lat": 0.31628,
+   "lng": 32.58219,
+   "method": 4,
+   "city": "كامبالا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "UA",
+   "name": "أوكرانيا",
+   "lat": 50.45466,
+   "lng": 30.5238,
+   "method": 13,
+   "city": "كييف",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IE",
+   "name": "أيرلندا",
+   "lat": 53.33306,
+   "lng": -6.24889,
+   "method": 3,
+   "city": "دبلن",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ET",
+   "name": "إثيوبيا",
+   "lat": 9.02497,
+   "lng": 38.74689,
+   "method": 4,
+   "city": "أديس أبابا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ER",
+   "name": "إريتريا",
+   "lat": 15.33805,
+   "lng": 38.93184,
+   "method": 4,
+   "city": "أسمرة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ES",
+   "name": "إسبانيا",
+   "lat": 40.4165,
+   "lng": -3.70256,
+   "method": 22,
+   "city": "مدريد",
+   "nameUnsourced": false
+  },
+  {
+   "code": "EE",
+   "name": "إستونيا",
+   "lat": 59.43696,
+   "lng": 24.75353,
+   "method": 3,
+   "city": "تالين",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IL",
+   "name": "إسرائيل",
+   "lat": 31.76904,
+   "lng": 35.21633,
+   "method": 23,
+   "city": "القدس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SZ",
+   "name": "إسواتيني",
+   "lat": -26.49884,
+   "lng": 31.38004,
+   "method": 4,
+   "city": "منزيني",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IO",
+   "name": "إقليم المحيط الهندي البريطاني",
+   "lat": -7.35,
+   "lng": 72.46667,
+   "method": 1,
+   "city": "دييغو غارسيا",
+   "nameUnsourced": true
+  },
+  {
+   "code": "ID",
+   "name": "إندونيسيا",
+   "lat": -6.21462,
+   "lng": 106.84513,
+   "method": 20,
+   "city": "جاكرتا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IR",
+   "name": "إيران",
+   "lat": 35.69439,
+   "lng": 51.42151,
+   "method": 0,
+   "city": "طهران",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IT",
+   "name": "إيطاليا",
+   "lat": 41.89193,
+   "lng": 12.51133,
+   "method": 18,
+   "city": "روما",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AR",
+   "name": "الأرجنتين",
+   "lat": -34.61315,
+   "lng": -58.37723,
+   "method": 2,
+   "city": "بوينس آيرس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "JO",
+   "name": "الأردن",
+   "lat": 31.95522,
+   "lng": 35.94503,
+   "method": 23,
+   "city": "عمان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "UY",
+   "name": "الأوروغواي",
+   "lat": -34.90328,
+   "lng": -56.18816,
+   "method": 2,
+   "city": "مونتفيدو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "EC",
+   "name": "الإكوادور",
+   "lat": -0.22985,
+   "lng": -78.52495,
+   "method": 2,
+   "city": "كيتو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AE",
+   "name": "الإمارات",
+   "lat": 25.07725,
+   "lng": 55.30927,
+   "method": 8,
+   "city": "دبي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BH",
+   "name": "البحرين",
+   "lat": 26.25722,
+   "lng": 50.61194,
+   "method": 10,
+   "city": "المحرق",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BR",
+   "name": "البرازيل",
+   "lat": -23.5475,
+   "lng": -46.63611,
+   "method": 2,
+   "city": "ساو باولو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PT",
+   "name": "البرتغال",
+   "lat": 38.72509,
+   "lng": -9.1498,
+   "method": 22,
+   "city": "لشبونة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BS",
+   "name": "البهاما",
+   "lat": 25.05823,
+   "lng": -77.34306,
+   "method": 2,
+   "city": "ناساو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BA",
+   "name": "البوسنة والهرسك",
+   "lat": 43.84864,
+   "lng": 18.35644,
+   "method": 18,
+   "city": "سراييفو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CZ",
+   "name": "التشيك",
+   "lat": 50.08804,
+   "lng": 14.42076,
+   "method": 12,
+   "city": "براغ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ME",
+   "name": "الجبل الاسود",
+   "lat": 42.44124,
+   "lng": 19.26309,
+   "method": 18,
+   "city": "بودغوريتسا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "DZ",
+   "name": "الجزائر",
+   "lat": 36.73225,
+   "lng": 3.08746,
+   "method": 19,
+   "city": "الجزائر العاصمة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BQ",
+   "name": "الجزر الكاريبية الهولندية",
+   "lat": 12.15,
+   "lng": -68.26667,
+   "method": 2,
+   "city": "كراليندايك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "DK",
+   "name": "الدنمارك",
+   "lat": 55.67594,
+   "lng": 12.56553,
+   "method": 3,
+   "city": "كوبنهاغن",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SA",
+   "name": "السعودية",
+   "lat": 21.49012,
+   "lng": 39.18624,
+   "method": 4,
+   "city": "جدة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SV",
+   "name": "السلفادور",
+   "lat": 13.68935,
+   "lng": -89.18718,
+   "method": 2,
+   "city": "سان سلفادور",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SN",
+   "name": "السنغال",
+   "lat": 14.6937,
+   "lng": -17.44406,
+   "method": 21,
+   "city": "دكار",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SD",
+   "name": "السودان",
+   "lat": 15.55177,
+   "lng": 32.53241,
+   "method": 4,
+   "city": "الخرطوم",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SE",
+   "name": "السويد",
+   "lat": 59.32938,
+   "lng": 18.06871,
+   "method": 3,
+   "city": "ستوكهولم",
+   "nameUnsourced": false
+  },
+  {
+   "code": "EH",
+   "name": "الصحراء الغربية",
+   "lat": 27.1418,
+   "lng": -13.18797,
+   "method": 21,
+   "city": "العيون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SO",
+   "name": "الصومال",
+   "lat": 2.03711,
+   "lng": 45.34375,
+   "method": 4,
+   "city": "مقديشو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CN",
+   "name": "الصين",
+   "lat": 31.22222,
+   "lng": 121.45806,
+   "method": 17,
+   "city": "شانغهاي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IQ",
+   "name": "العراق",
+   "lat": 33.34058,
+   "lng": 44.40088,
+   "method": 9,
+   "city": "بغداد",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GA",
+   "name": "الغابون",
+   "lat": 0.39241,
+   "lng": 9.45356,
+   "method": 4,
+   "city": "ليبرفيل",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PH",
+   "name": "الفلبين",
+   "lat": 14.6488,
+   "lng": 121.0509,
+   "method": 11,
+   "city": "كيزون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CM",
+   "name": "الكاميرون",
+   "lat": 4.04827,
+   "lng": 9.70428,
+   "method": 5,
+   "city": "دوالة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CD",
+   "name": "الكونغو",
+   "lat": -4.32758,
+   "lng": 15.31357,
+   "method": 4,
+   "city": "كينشاسا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KW",
+   "name": "الكويت",
+   "lat": 29.07694,
+   "lng": 48.08389,
+   "method": 9,
+   "city": "الأحمدي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MV",
+   "name": "المالديف",
+   "lat": 4.17521,
+   "lng": 73.50916,
+   "method": 1,
+   "city": "ماليه",
+   "nameUnsourced": false
+  },
+  {
+   "code": "HU",
+   "name": "المجر",
+   "lat": 47.49835,
+   "lng": 19.04045,
+   "method": 13,
+   "city": "بودابست",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MX",
+   "name": "المسكيك",
+   "lat": 19.42847,
+   "lng": -99.12766,
+   "method": 2,
+   "city": "مدينة مكسيكو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MA",
+   "name": "المغرب",
+   "lat": 33.58831,
+   "lng": -7.61138,
+   "method": 21,
+   "city": "الدار البيضاء",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GB",
+   "name": "المملكة المتحدة",
+   "lat": 51.50853,
+   "lng": -0.12574,
+   "method": 3,
+   "city": "لندن",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NO",
+   "name": "النرويج",
+   "lat": 59.91273,
+   "lng": 10.74609,
+   "method": 3,
+   "city": "أوسلو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AT",
+   "name": "النمسا",
+   "lat": 48.20849,
+   "lng": 16.37208,
+   "method": 12,
+   "city": "فيينا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NE",
+   "name": "النيجر",
+   "lat": 13.51366,
+   "lng": 2.1098,
+   "method": 18,
+   "city": "نيامي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IN",
+   "name": "الهند",
+   "lat": 19.07283,
+   "lng": 72.88261,
+   "method": 1,
+   "city": "مومباي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "US",
+   "name": "الولايات المتحدة",
+   "lat": 40.71427,
+   "lng": -74.00597,
+   "method": 2,
+   "city": "نيويورك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "JP",
+   "name": "اليابان",
+   "lat": 35.6895,
+   "lng": 139.69171,
+   "method": 17,
+   "city": "طوكيو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "YE",
+   "name": "اليمن",
+   "lat": 15.35452,
+   "lng": 44.20646,
+   "method": 4,
+   "city": "صنعاء",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GR",
+   "name": "اليونان",
+   "lat": 37.98376,
+   "lng": 23.72784,
+   "method": 13,
+   "city": "أثينا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PG",
+   "name": "بابوا غينيا الجديدة",
+   "lat": -9.47723,
+   "lng": 147.15089,
+   "method": 20,
+   "city": "بورت مورسبي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PY",
+   "name": "باراغواي",
+   "lat": -25.28646,
+   "lng": -57.647,
+   "method": 2,
+   "city": "أسونسيون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BB",
+   "name": "باربادوس",
+   "lat": 13.10732,
+   "lng": -59.62021,
+   "method": 2,
+   "city": "بريدج تاون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PK",
+   "name": "باكستان",
+   "lat": 24.8608,
+   "lng": 67.0104,
+   "method": 1,
+   "city": "كراتشي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PW",
+   "name": "بالاو",
+   "lat": 7.34222,
+   "lng": 134.47722,
+   "method": 20,
+   "city": "كورور",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BM",
+   "name": "برمودا",
+   "lat": 32.2949,
+   "lng": -64.78303,
+   "method": 2,
+   "city": "هاميلتون، جزر برمودا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BN",
+   "name": "بروناي",
+   "lat": 4.89035,
+   "lng": 114.94006,
+   "method": 11,
+   "city": "بندر سري بكاوان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BE",
+   "name": "بلجيكا",
+   "lat": 50.85045,
+   "lng": 4.34878,
+   "method": 12,
+   "city": "مدينة بروكسل",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BG",
+   "name": "بلغاريا",
+   "lat": 42.69751,
+   "lng": 23.32415,
+   "method": 13,
+   "city": "صوفيا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BZ",
+   "name": "بليز",
+   "lat": 17.49952,
+   "lng": -88.19756,
+   "method": 2,
+   "city": "مدينة بليز",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BD",
+   "name": "بنغلاديش",
+   "lat": 23.7104,
+   "lng": 90.40744,
+   "method": 1,
+   "city": "دكا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PA",
+   "name": "بنما",
+   "lat": 8.9936,
+   "lng": -79.51973,
+   "method": 2,
+   "city": "مدينة بنما",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BJ",
+   "name": "بنين",
+   "lat": 6.36536,
+   "lng": 2.41833,
+   "method": 21,
+   "city": "كوتونو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BT",
+   "name": "بوتان",
+   "lat": 27.46609,
+   "lng": 89.64191,
+   "method": 1,
+   "city": "تيمفو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BW",
+   "name": "بوتسوانا",
+   "lat": -24.65451,
+   "lng": 25.90859,
+   "method": 4,
+   "city": "غابورون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BF",
+   "name": "بوركينا فاسو",
+   "lat": 12.36566,
+   "lng": -1.53388,
+   "method": 21,
+   "city": "واغادوغو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BI",
+   "name": "بوروندي",
+   "lat": -3.38193,
+   "lng": 29.36142,
+   "method": 4,
+   "city": "بوجومبورا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PL",
+   "name": "بولندا",
+   "lat": 52.22977,
+   "lng": 21.01178,
+   "method": 12,
+   "city": "وارسو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BO",
+   "name": "بوليفيا",
+   "lat": -16.5,
+   "lng": -68.15,
+   "method": 2,
+   "city": "لاباز",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PF",
+   "name": "بولينزيا الفرنسية",
+   "lat": -17.55933,
+   "lng": -149.60352,
+   "method": 2,
+   "city": "فا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PR",
+   "name": "بويرتوريكو",
+   "lat": 18.46633,
+   "lng": -66.10572,
+   "method": 2,
+   "city": "سان خوان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PE",
+   "name": "بيرو",
+   "lat": -12.04318,
+   "lng": -77.02824,
+   "method": 2,
+   "city": "ليما",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BY",
+   "name": "بيلاروسيا",
+   "lat": 53.90019,
+   "lng": 27.56653,
+   "method": 13,
+   "city": "مينسك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TH",
+   "name": "تايلند",
+   "lat": 13.75398,
+   "lng": 100.50144,
+   "method": 17,
+   "city": "بانكوك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TW",
+   "name": "تايوان",
+   "lat": 25.05306,
+   "lng": 121.52639,
+   "method": 17,
+   "city": "تايبيه",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TM",
+   "name": "تركمانستان",
+   "lat": 37.95,
+   "lng": 58.38333,
+   "method": 7,
+   "city": "عشق آباد",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TR",
+   "name": "تركيا",
+   "lat": 41.01384,
+   "lng": 28.94966,
+   "method": 13,
+   "city": "إسطنبول",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TT",
+   "name": "ترينيداد وتوباغو",
+   "lat": 10.51667,
+   "lng": -61.41667,
+   "method": 2,
+   "city": "تشاغواناس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TD",
+   "name": "تشاد",
+   "lat": 12.10672,
+   "lng": 15.0444,
+   "method": 5,
+   "city": "انجمينا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CL",
+   "name": "تشيلي",
+   "lat": -33.45694,
+   "lng": -70.64827,
+   "method": 2,
+   "city": "سانتياغو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TZ",
+   "name": "تنزانيا",
+   "lat": -6.82349,
+   "lng": 39.26951,
+   "method": 4,
+   "city": "دار السلام",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TG",
+   "name": "توغو",
+   "lat": 6.12874,
+   "lng": 1.22154,
+   "method": 21,
+   "city": "لومي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TV",
+   "name": "توفالو",
+   "lat": -8.52425,
+   "lng": 179.19417,
+   "method": 20,
+   "city": "فونافوتي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TK",
+   "name": "توكيلاو",
+   "lat": -8.558,
+   "lng": -172.497,
+   "method": 20,
+   "city": "أتافو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TN",
+   "name": "تونس",
+   "lat": 36.81897,
+   "lng": 10.16579,
+   "method": 18,
+   "city": "تونس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TO",
+   "name": "تونغا",
+   "lat": -21.13683,
+   "lng": -175.20114,
+   "method": 20,
+   "city": "نوكو ألوفا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TL",
+   "name": "تيمور الشرقية",
+   "lat": -8.55861,
+   "lng": 125.57361,
+   "method": 20,
+   "city": "ديلي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "JM",
+   "name": "جامايكا",
+   "lat": 17.99702,
+   "lng": -76.79358,
+   "method": 2,
+   "city": "كينغستون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GI",
+   "name": "جبل طارق",
+   "lat": 36.14474,
+   "lng": -5.35257,
+   "method": 21,
+   "city": "جبل طارق",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GL",
+   "name": "جرينلاند",
+   "lat": 64.18347,
+   "lng": -51.72157,
+   "method": 3,
+   "city": "نوك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AX",
+   "name": "جزر أولاند",
+   "lat": 60.09726,
+   "lng": 19.93481,
+   "method": 3,
+   "city": "ماريهامن",
+   "nameUnsourced": false
+  },
+  {
+   "code": "VG",
+   "name": "جزر العذراء",
+   "lat": 18.42693,
+   "lng": -64.62079,
+   "method": 2,
+   "city": "رود تاون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "VI",
+   "name": "جزر العذراء الامريكية",
+   "lat": 17.72751,
+   "lng": -64.74698,
+   "method": 2,
+   "city": "سينت كروا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KM",
+   "name": "جزر القمر",
+   "lat": -11.70216,
+   "lng": 43.25506,
+   "method": 4,
+   "city": "موروني",
+   "nameUnsourced": false
+  },
+  {
+   "code": "UM",
+   "name": "جزر الولايات المتحدة الصغيرة النائية",
+   "lat": 19.3,
+   "lng": 166.63333,
+   "method": 11,
+   "city": "جزيرة ويك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BV",
+   "name": "جزر بوفيه",
+   "lat": -54.43333333,
+   "lng": 3.4,
+   "method": 4,
+   "city": "",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PN",
+   "name": "جزر بيتكيرن",
+   "lat": -25.06597,
+   "lng": -130.10147,
+   "method": 2,
+   "city": "آدمزتاون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TC",
+   "name": "جزر توركس وكايكوس",
+   "lat": 21.7775,
+   "lng": -72.26222,
+   "method": 2,
+   "city": "بروفيدنسياليس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SB",
+   "name": "جزر سليمان",
+   "lat": -9.43333,
+   "lng": 159.95,
+   "method": 20,
+   "city": "هونيارا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "FO",
+   "name": "جزر فارو",
+   "lat": 62.00973,
+   "lng": -6.77164,
+   "method": 3,
+   "city": "توشهافن",
+   "nameUnsourced": false
+  },
+  {
+   "code": "FK",
+   "name": "جزر فوكلاند",
+   "lat": -51.69382,
+   "lng": -57.85701,
+   "method": 2,
+   "city": "ستانلي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KY",
+   "name": "جزر كايمان",
+   "lat": 19.2866,
+   "lng": -81.37436,
+   "method": 2,
+   "city": "جورج تاون، جزر كايمان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CK",
+   "name": "جزر كوك",
+   "lat": -21.2075,
+   "lng": -159.77546,
+   "method": 20,
+   "city": "آواروآ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CC",
+   "name": "جزر كوكوس",
+   "lat": -12.18694,
+   "lng": 96.82833,
+   "method": 20,
+   "city": "ويست آيلند",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MH",
+   "name": "جزر مارشال",
+   "lat": 7.08971,
+   "lng": 171.38027,
+   "method": 20,
+   "city": "ماجورو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MP",
+   "name": "جزر ماريانا الشمالية",
+   "lat": 15.18333,
+   "lng": 145.75,
+   "method": 11,
+   "city": "سايبان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CX",
+   "name": "جزيرة كريسماس",
+   "lat": -10.42172,
+   "lng": 105.67912,
+   "method": 20,
+   "city": "فلاينغ فيش كوف",
+   "nameUnsourced": false
+  },
+  {
+   "code": "IM",
+   "name": "جزيرة مان",
+   "lat": 54.15,
+   "lng": -4.48333,
+   "method": 3,
+   "city": "دوغلاس، جزيرة مان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NF",
+   "name": "جزيرة نورفولك",
+   "lat": -29.05459,
+   "lng": 167.96628,
+   "method": 20,
+   "city": "كينغستون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "HM",
+   "name": "جزيرة هيرد وجزر ماكدونالد",
+   "lat": -53.1,
+   "lng": 72.51666666,
+   "method": 20,
+   "city": "",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CF",
+   "name": "جمهورية أفريقيا الوسطى",
+   "lat": 4.36122,
+   "lng": 18.55496,
+   "method": 4,
+   "city": "بنغي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AO",
+   "name": "جمهورية أنغولا",
+   "lat": -8.83682,
+   "lng": 13.23432,
+   "method": 4,
+   "city": "لواندا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "DO",
+   "name": "جمهورية الدومينيكان",
+   "lat": 18.47186,
+   "lng": -69.89232,
+   "method": 2,
+   "city": "سانتو دومينغو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CG",
+   "name": "جمهورية الكونغو",
+   "lat": -4.26613,
+   "lng": 15.28318,
+   "method": 4,
+   "city": "برازافيل",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ZA",
+   "name": "جنوب أفريقيا",
+   "lat": -26.20227,
+   "lng": 28.04363,
+   "method": 4,
+   "city": "جوهانسبرغ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SS",
+   "name": "جنوب السودان",
+   "lat": 4.85165,
+   "lng": 31.58247,
+   "method": 4,
+   "city": "جوبا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GE",
+   "name": "جورجيا",
+   "lat": 41.69143,
+   "lng": 44.83412,
+   "method": 13,
+   "city": "تبليسي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GS",
+   "name": "جورجيا الجنوبية",
+   "lat": -54.28111,
+   "lng": -36.5092,
+   "method": 21,
+   "city": "غريتفيكن",
+   "nameUnsourced": false
+  },
+  {
+   "code": "DJ",
+   "name": "جيبوتي",
+   "lat": 11.58901,
+   "lng": 43.14503,
+   "method": 4,
+   "city": "جيبوتي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "JE",
+   "name": "جيرزي",
+   "lat": 49.18804,
+   "lng": -2.10491,
+   "method": 3,
+   "city": "ساينت هيلير",
+   "nameUnsourced": false
+  },
+  {
+   "code": "DM",
+   "name": "دومينيكا",
+   "lat": 15.30174,
+   "lng": -61.38808,
+   "method": 2,
+   "city": "روسو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "RW",
+   "name": "رواندا",
+   "lat": -1.94995,
+   "lng": 30.05885,
+   "method": 4,
+   "city": "كيغالي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "RU",
+   "name": "روسيا",
+   "lat": 55.75204,
+   "lng": 37.61781,
+   "method": 14,
+   "city": "موسكو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "RO",
+   "name": "رومانيا",
+   "lat": 44.43225,
+   "lng": 26.10626,
+   "method": 13,
+   "city": "بوخارست",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ZM",
+   "name": "زامبيا",
+   "lat": -15.40669,
+   "lng": 28.28713,
+   "method": 4,
+   "city": "لوساكا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ZW",
+   "name": "زيمبابوي",
+   "lat": -17.82772,
+   "lng": 31.05337,
+   "method": 4,
+   "city": "هراري",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CI",
+   "name": "ساحل العاج",
+   "lat": 5.35444,
+   "lng": -4.00167,
+   "method": 21,
+   "city": "أبيدجان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "WS",
+   "name": "ساموا",
+   "lat": -13.83333,
+   "lng": -171.76666,
+   "method": 20,
+   "city": "أبيا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "AS",
+   "name": "ساموا الأمريكية",
+   "lat": -14.27806,
+   "lng": -170.7025,
+   "method": 20,
+   "city": "باغو باغو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "BL",
+   "name": "سان بارتليمي",
+   "lat": 17.895,
+   "lng": -62.851,
+   "method": 2,
+   "city": "غوستافيا، سانت بارتيليمي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PM",
+   "name": "سان بيير وميكلون",
+   "lat": 46.77914,
+   "lng": -56.1773,
+   "method": 2,
+   "city": "سان بيير (سان بيير وميكلون)",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SM",
+   "name": "سان مارينو",
+   "lat": 43.93667,
+   "lng": 12.44639,
+   "method": 18,
+   "city": "مدينة سان مارينو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "VC",
+   "name": "سانت فينسنت والغرينادين",
+   "lat": 13.15527,
+   "lng": -61.22742,
+   "method": 2,
+   "city": "كينغستاون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KN",
+   "name": "سانت كيتس ونيفيس",
+   "lat": 17.2955,
+   "lng": -62.72499,
+   "method": 2,
+   "city": "باستير",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LC",
+   "name": "سانت لوسيا",
+   "lat": 14.06667,
+   "lng": -60.95,
+   "method": 2,
+   "city": "جزيرة جورس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MF",
+   "name": "سانت مارتن",
+   "lat": 18.06819,
+   "lng": -63.08302,
+   "method": 2,
+   "city": "ماريغو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SH",
+   "name": "سانت هيلينا وأسينشين وتريستان دا كونا",
+   "lat": -15.92488,
+   "lng": -5.71816,
+   "method": 21,
+   "city": "جيمس تاون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "ST",
+   "name": "ساو تومي وبرينسيب",
+   "lat": 0.33756,
+   "lng": 6.7299,
+   "method": 21,
+   "city": "ساو تومي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LK",
+   "name": "سريلانكا",
+   "lat": 6.93548,
+   "lng": 79.84868,
+   "method": 17,
+   "city": "كولمبو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SJ",
+   "name": "سفالبارد ويان ماين",
+   "lat": 78.22334,
+   "lng": 15.64689,
+   "method": 14,
+   "city": "لونغييربين",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SK",
+   "name": "سلوفاكيا",
+   "lat": 48.14816,
+   "lng": 17.10674,
+   "method": 12,
+   "city": "براتيسلافا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SI",
+   "name": "سلوفينيا",
+   "lat": 46.05108,
+   "lng": 14.50513,
+   "method": 12,
+   "city": "لوبليانا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SG",
+   "name": "سنغافورة",
+   "lat": 1.28967,
+   "lng": 103.85007,
+   "method": 11,
+   "city": "سنغافورة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SY",
+   "name": "سوريا",
+   "lat": 36.20124,
+   "lng": 37.16117,
+   "method": 23,
+   "city": "حلب",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SR",
+   "name": "سورينام",
+   "lat": 5.86638,
+   "lng": -55.16682,
+   "method": 2,
+   "city": "باراماريبو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CH",
+   "name": "سويسرا",
+   "lat": 47.36667,
+   "lng": 8.55,
+   "method": 12,
+   "city": "زيورخ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SL",
+   "name": "سيراليون",
+   "lat": 8.48714,
+   "lng": -13.2356,
+   "method": 21,
+   "city": "فريتاون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SC",
+   "name": "سيشل",
+   "lat": -4.62001,
+   "lng": 55.45501,
+   "method": 8,
+   "city": "فكتوريا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "SX",
+   "name": "سينت مارتن",
+   "lat": 18.026,
+   "lng": -63.04582,
+   "method": 2,
+   "city": "فيليبسبورغ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MK",
+   "name": "شمال مقدونيا",
+   "lat": 41.99646,
+   "lng": 21.43141,
+   "method": 13,
+   "city": "إسكوبية",
+   "nameUnsourced": false
+  },
+  {
+   "code": "RS",
+   "name": "صيربيا",
+   "lat": 44.80401,
+   "lng": 20.46513,
+   "method": 13,
+   "city": "بلغراد",
+   "nameUnsourced": false
+  },
+  {
+   "code": "TJ",
+   "name": "طاجيكستان",
+   "lat": 38.53575,
+   "lng": 68.77905,
+   "method": 1,
+   "city": "دوشنبة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "OM",
+   "name": "عمان",
+   "lat": 23.58413,
+   "lng": 58.40778,
+   "method": 16,
+   "city": "مسقط",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GM",
+   "name": "غامبيا",
+   "lat": 13.43833,
+   "lng": -16.67806,
+   "method": 21,
+   "city": "سيريكوندا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GH",
+   "name": "غانا",
+   "lat": 6.68848,
+   "lng": -1.62443,
+   "method": 21,
+   "city": "كوماسي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GD",
+   "name": "غرينادا",
+   "lat": 12.05288,
+   "lng": -61.75226,
+   "method": 2,
+   "city": "سانت جورجز",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GT",
+   "name": "غواتيمالا",
+   "lat": 14.64072,
+   "lng": -90.51327,
+   "method": 2,
+   "city": "غواتيمالا العاصمة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GP",
+   "name": "غوادلوب",
+   "lat": 16.273,
+   "lng": -61.50507,
+   "method": 2,
+   "city": "لزابيم",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GU",
+   "name": "غوام",
+   "lat": 13.51528,
+   "lng": 144.83611,
+   "method": 11,
+   "city": "ديديدو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GF",
+   "name": "غويانا",
+   "lat": 4.9381,
+   "lng": -52.33455,
+   "method": 2,
+   "city": "كايين",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GY",
+   "name": "غيانا",
+   "lat": 6.80448,
+   "lng": -58.15527,
+   "method": 2,
+   "city": "جورج تاون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GG",
+   "name": "غيرنزي",
+   "lat": 49.45981,
+   "lng": -2.53527,
+   "method": 3,
+   "city": "سان بيتر بورت",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GN",
+   "name": "غينيا",
+   "lat": 9.53795,
+   "lng": -13.67729,
+   "method": 21,
+   "city": "كوناكري",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GQ",
+   "name": "غينيا الاستوائية",
+   "lat": 1.86391,
+   "lng": 9.76582,
+   "method": 5,
+   "city": "باتا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "GW",
+   "name": "غينيا بيساو",
+   "lat": 11.86357,
+   "lng": -15.59767,
+   "method": 21,
+   "city": "بيساو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "VU",
+   "name": "فانواتو",
+   "lat": -17.73648,
+   "lng": 168.31366,
+   "method": 20,
+   "city": "بورت فيلا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "FR",
+   "name": "فرنسا",
+   "lat": 48.85341,
+   "lng": 2.3488,
+   "method": 12,
+   "city": "باريس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "PS",
+   "name": "فلسطين",
+   "lat": 31.50161,
+   "lng": 34.46672,
+   "method": 23,
+   "city": "غزة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "VE",
+   "name": "فنزويلا",
+   "lat": 10.48801,
+   "lng": -66.87919,
+   "method": 2,
+   "city": "كراكاس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "FI",
+   "name": "فنلندا",
+   "lat": 60.16952,
+   "lng": 24.93545,
+   "method": 14,
+   "city": "هلسنكي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "VN",
+   "name": "فيتنام",
+   "lat": 10.82302,
+   "lng": 106.62965,
+   "method": 17,
+   "city": "مدينة هو تشي منه",
+   "nameUnsourced": false
+  },
+  {
+   "code": "FJ",
+   "name": "فيجي",
+   "lat": -18.06667,
+   "lng": 178.5,
+   "method": 20,
+   "city": "ناسينو",
+   "nameUnsourced": true
+  },
+  {
+   "code": "CY",
+   "name": "قبرص",
+   "lat": 35.17284,
+   "lng": 33.35397,
+   "method": 23,
+   "city": "نيقوسيا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "QA",
+   "name": "قطر",
+   "lat": 25.28545,
+   "lng": 51.53096,
+   "method": 10,
+   "city": "الدوحة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KG",
+   "name": "قيرغيزستان",
+   "lat": 42.87,
+   "lng": 74.59,
+   "method": 1,
+   "city": "بيشكك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CV",
+   "name": "كابو فيردي",
+   "lat": 14.93152,
+   "lng": -23.51254,
+   "method": 21,
+   "city": "برايا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KZ",
+   "name": "كازاخستان",
+   "lat": 43.25249,
+   "lng": 76.9115,
+   "method": 14,
+   "city": "ألماطة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NC",
+   "name": "كاليدونيا الجديدة",
+   "lat": -22.27407,
+   "lng": 166.44884,
+   "method": 20,
+   "city": "نوميا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "HR",
+   "name": "كرواتيا",
+   "lat": 45.81444,
+   "lng": 15.97798,
+   "method": 18,
+   "city": "زغرب",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KH",
+   "name": "كمبوديا",
+   "lat": 11.5625,
+   "lng": 104.91601,
+   "method": 17,
+   "city": "بنوم بنه",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CA",
+   "name": "كندا",
+   "lat": 43.65333,
+   "lng": -79.38389,
+   "method": 2,
+   "city": "تورنتو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CU",
+   "name": "كوبا",
+   "lat": 23.13302,
+   "lng": -82.38304,
+   "method": 2,
+   "city": "هافانا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CW",
+   "name": "كوراساو",
+   "lat": 12.12246,
+   "lng": -68.88641,
+   "method": 2,
+   "city": "ويلمستاد",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KR",
+   "name": "كوريا الجنوبية",
+   "lat": 37.566,
+   "lng": 126.9784,
+   "method": 17,
+   "city": "سول",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KP",
+   "name": "كوريا الشمالية",
+   "lat": 39.03385,
+   "lng": 125.75432,
+   "method": 17,
+   "city": "بيونغيانغ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CR",
+   "name": "كوستاريكا",
+   "lat": 9.93388,
+   "lng": -84.08489,
+   "method": 2,
+   "city": "سان خوسيه",
+   "nameUnsourced": false
+  },
+  {
+   "code": "XK",
+   "name": "كوسوفو",
+   "lat": 42.67272,
+   "lng": 21.16688,
+   "method": 13,
+   "city": "برشتينة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "CO",
+   "name": "كولومبيا",
+   "lat": 4.60971,
+   "lng": -74.08175,
+   "method": 2,
+   "city": "بوغوتا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KI",
+   "name": "كيريباتي",
+   "lat": 1.43333,
+   "lng": 173,
+   "method": 20,
+   "city": "تاراوا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "KE",
+   "name": "كينيا",
+   "lat": -1.28333,
+   "lng": 36.81667,
+   "method": 4,
+   "city": "نيروبي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "RE",
+   "name": "لا ريونيون",
+   "lat": -20.88231,
+   "lng": 55.4504,
+   "method": 4,
+   "city": "سان ديني",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LV",
+   "name": "لاتفيا",
+   "lat": 56.946,
+   "lng": 24.10589,
+   "method": 3,
+   "city": "ريغا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LA",
+   "name": "لاوس",
+   "lat": 17.96667,
+   "lng": 102.6,
+   "method": 17,
+   "city": "فيينتيان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LB",
+   "name": "لبنان",
+   "lat": 33.89332,
+   "lng": 35.50157,
+   "method": 23,
+   "city": "بيروت",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LU",
+   "name": "لوكسمبورغ",
+   "lat": 49.60982,
+   "lng": 6.13268,
+   "method": 12,
+   "city": "مدينة لوكسمبورغ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LY",
+   "name": "ليبيا",
+   "lat": 32.88743,
+   "lng": 13.18733,
+   "method": 18,
+   "city": "طرابلس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LR",
+   "name": "ليبيريا",
+   "lat": 6.30054,
+   "lng": -10.7969,
+   "method": 21,
+   "city": "مونروفيا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LT",
+   "name": "ليتوانيا",
+   "lat": 54.68916,
+   "lng": 25.2798,
+   "method": 3,
+   "city": "فيلنيوس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LI",
+   "name": "ليختنشتاين",
+   "lat": 47.14151,
+   "lng": 9.52154,
+   "method": 12,
+   "city": "فادوتس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "LS",
+   "name": "ليسوتو",
+   "lat": -29.31667,
+   "lng": 27.48333,
+   "method": 4,
+   "city": "ماسيرو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MQ",
+   "name": "مارتينيك",
+   "lat": 14.60365,
+   "lng": -61.07418,
+   "method": 2,
+   "city": "فور دو فرانس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MO",
+   "name": "ماكاو",
+   "lat": 22.20056,
+   "lng": 113.54611,
+   "method": 17,
+   "city": "ماكاو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MW",
+   "name": "مالاوي",
+   "lat": -13.96692,
+   "lng": 33.78725,
+   "method": 4,
+   "city": "ليلونغوي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MT",
+   "name": "مالطا",
+   "lat": 35.95064,
+   "lng": 14.41561,
+   "method": 18,
+   "city": "سان باول إل بحر",
+   "nameUnsourced": true
+  },
+  {
+   "code": "ML",
+   "name": "مالي",
+   "lat": 12.60915,
+   "lng": -7.97522,
+   "method": 21,
+   "city": "باماكو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MY",
+   "name": "ماليزيا",
+   "lat": 3.1412,
+   "lng": 101.68653,
+   "method": 11,
+   "city": "كوالالمبور",
+   "nameUnsourced": false
+  },
+  {
+   "code": "YT",
+   "name": "مايوت",
+   "lat": -12.78234,
+   "lng": 45.22878,
+   "method": 4,
+   "city": "مامودزو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MG",
+   "name": "مدغشقر",
+   "lat": -18.91368,
+   "lng": 47.53613,
+   "method": 4,
+   "city": "أنتانانريفو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "VA",
+   "name": "مدينة الفاتيكان",
+   "lat": 41.90268,
+   "lng": 12.45414,
+   "method": 18,
+   "city": "الفاتيكان",
+   "nameUnsourced": false
+  },
+  {
+   "code": "EG",
+   "name": "مصر",
+   "lat": 30.06263,
+   "lng": 31.24967,
+   "method": 5,
+   "city": "القاهرة",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MN",
+   "name": "منغوليا",
+   "lat": 47.90771,
+   "lng": 106.88324,
+   "method": 14,
+   "city": "أولان باتور",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MR",
+   "name": "موريتانيا",
+   "lat": 18.08581,
+   "lng": -15.9785,
+   "method": 21,
+   "city": "نواكشوط",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MU",
+   "name": "موريشيوس",
+   "lat": -20.16194,
+   "lng": 57.49889,
+   "method": 8,
+   "city": "بورت لويس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MZ",
+   "name": "موزمبيق",
+   "lat": -25.96553,
+   "lng": 32.58322,
+   "method": 4,
+   "city": "مابوتو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MD",
+   "name": "مولدوڤا",
+   "lat": 47.00902,
+   "lng": 28.85938,
+   "method": 13,
+   "city": "كيشيناو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MC",
+   "name": "موناكو",
+   "lat": 43.73718,
+   "lng": 7.42145,
+   "method": 12,
+   "city": "موناكو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MS",
+   "name": "مونتسرات",
+   "lat": 16.79183,
+   "lng": -62.21058,
+   "method": 2,
+   "city": "بريدز",
+   "nameUnsourced": false
+  },
+  {
+   "code": "MM",
+   "name": "ميانمار",
+   "lat": 16.80528,
+   "lng": 96.15611,
+   "method": 17,
+   "city": "يانغون",
+   "nameUnsourced": false
+  },
+  {
+   "code": "FM",
+   "name": "ميكرونيسيا",
+   "lat": 6.92477,
+   "lng": 158.16109,
+   "method": 20,
+   "city": "باليكير",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NA",
+   "name": "ناميبيا",
+   "lat": -22.55941,
+   "lng": 17.08323,
+   "method": 4,
+   "city": "ويندهوك",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NR",
+   "name": "ناورو",
+   "lat": -0.55085,
+   "lng": 166.9252,
+   "method": 20,
+   "city": "يارين",
+   "nameUnsourced": true
+  },
+  {
+   "code": "NP",
+   "name": "نيبال",
+   "lat": 27.70169,
+   "lng": 85.3206,
+   "method": 1,
+   "city": "كاتماندو",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NG",
+   "name": "نيجيريا",
+   "lat": 6.45407,
+   "lng": 3.39467,
+   "method": 18,
+   "city": "لاغوس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NI",
+   "name": "نيكاراغوا",
+   "lat": 12.13282,
+   "lng": -86.2504,
+   "method": 2,
+   "city": "ماناغوا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NZ",
+   "name": "نيوزيلندا",
+   "lat": -36.84853,
+   "lng": 174.76349,
+   "method": 20,
+   "city": "أوكلاند",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NU",
+   "name": "نييوي",
+   "lat": -19.05294,
+   "lng": -169.91957,
+   "method": 20,
+   "city": "الوفي",
+   "nameUnsourced": false
+  },
+  {
+   "code": "HT",
+   "name": "هايتي",
+   "lat": 18.54349,
+   "lng": -72.33881,
+   "method": 2,
+   "city": "بورت أو برانس",
+   "nameUnsourced": false
+  },
+  {
+   "code": "HN",
+   "name": "هندوراس",
+   "lat": 14.0818,
+   "lng": -87.20681,
+   "method": 2,
+   "city": "تيغوسيغالبا",
+   "nameUnsourced": false
+  },
+  {
+   "code": "NL",
+   "name": "هولندا",
+   "lat": 51.9225,
+   "lng": 4.47917,
+   "method": 3,
+   "city": "روتردام",
+   "nameUnsourced": false
+  },
+  {
+   "code": "HK",
+   "name": "هونغ كونغ",
+   "lat": 22.27832,
+   "lng": 114.17469,
+   "method": 17,
+   "city": "هونغ كونغ",
+   "nameUnsourced": false
+  },
+  {
+   "code": "WF",
+   "name": "واليس وفوتونا",
+   "lat": -13.28163,
+   "lng": -176.17453,
+   "method": 20,
+   "city": "ماتا-أوتو",
+   "nameUnsourced": false
+  }
+ ],
+ "cities": {
+  "SA": [
+   {
+    "ar": "الرياض",
+    "en": "Riyadh",
+    "lat": 24.68773,
+    "lng": 46.72185
+   },
+   {
+    "ar": "مكة",
+    "en": "Makkah",
+    "lat": 21.42664,
+    "lng": 39.82563
+   },
+   {
+    "ar": "المدينة المنورة",
+    "en": "Madinah",
+    "lat": 24.46861,
+    "lng": 39.61417
+   }
+  ],
+  "AE": [
+   {
+    "ar": "أبو ظبي",
+    "en": "Abu Dhabi",
+    "lat": 24.45118,
+    "lng": 54.39696
+   },
+   {
+    "ar": "الشارقة",
+    "en": "Sharjah",
+    "lat": 25.3342,
+    "lng": 55.41221
+   },
+   {
+    "ar": "العين",
+    "en": "Al Ain City",
+    "lat": 24.19167,
+    "lng": 55.76056
+   }
+  ],
+  "KW": [
+   {
+    "ar": "مدينة الكويت",
+    "en": "Kuwait City",
+    "lat": 29.367,
+    "lng": 47.97429
+   },
+   {
+    "ar": "حولي",
+    "en": "Ḩawallī",
+    "lat": 29.33278,
+    "lng": 48.02861
+   },
+   {
+    "ar": "الفروانية",
+    "en": "Al Farwānīyah",
+    "lat": 29.2775,
+    "lng": 47.95861
+   }
+  ],
+  "QA": [
+   {
+    "ar": "الريان",
+    "en": "Ar Rayyān",
+    "lat": 25.29194,
+    "lng": 51.42444
+   },
+   {
+    "ar": "لوسيل",
+    "en": "Lusail",
+    "lat": 25.4175,
+    "lng": 51.5075
+   },
+   {
+    "ar": "أم صلال",
+    "en": "Umm Şalāl Muḩammad",
+    "lat": 25.41524,
+    "lng": 51.40647
+   }
+  ],
+  "OM": [
+   {
+    "ar": "السيب",
+    "en": "Seeb",
+    "lat": 23.67027,
+    "lng": 58.18911
+   },
+   {
+    "ar": "عبري",
+    "en": "‘Ibrī",
+    "lat": 23.22573,
+    "lng": 56.51572
+   },
+   {
+    "ar": "صلالة",
+    "en": "Şalālah",
+    "lat": 17.01505,
+    "lng": 54.09237
+   }
+  ],
+  "BH": [
+   {
+    "ar": "المنامة",
+    "en": "Manama",
+    "lat": 26.22787,
+    "lng": 50.58565
+   },
+   {
+    "ar": "مدينة حمد",
+    "en": "Madīnat Ḩamad",
+    "lat": 26.11528,
+    "lng": 50.50694
+   },
+   {
+    "ar": "الرفاع",
+    "en": "Ar Rifā‘",
+    "lat": 26.13,
+    "lng": 50.555
+   }
+  ],
+  "JO": [
+   {
+    "ar": "الزرقاء",
+    "en": "Zarqa",
+    "lat": 32.07275,
+    "lng": 36.08796
+   },
+   {
+    "ar": "إربد",
+    "en": "Irbid",
+    "lat": 32.55556,
+    "lng": 35.85
+   },
+   {
+    "ar": "الرصيفة",
+    "en": "Russeifa",
+    "lat": 32.01778,
+    "lng": 36.04639
+   }
+  ],
+  "LB": [
+   {
+    "ar": "طرابلس",
+    "en": "Tripoli",
+    "lat": 34.43352,
+    "lng": 35.84415
+   },
+   {
+    "ar": "صيدا",
+    "en": "Sidon",
+    "lat": 33.55751,
+    "lng": 35.37148
+   },
+   {
+    "ar": "صور",
+    "en": "Tyre",
+    "lat": 33.27333,
+    "lng": 35.19389
+   }
+  ],
+  "SY": [
+   {
+    "ar": "دمشق",
+    "en": "Damascus",
+    "lat": 33.5102,
+    "lng": 36.29128
+   },
+   {
+    "ar": "حمص",
+    "en": "Homs",
+    "lat": 34.72405,
+    "lng": 36.72559
+   },
+   {
+    "ar": "اللاذقية",
+    "en": "Latakia",
+    "lat": 35.53125,
+    "lng": 35.79088
+   }
+  ],
+  "IQ": [
+   {
+    "ar": "الموصل",
+    "en": "Mosul",
+    "lat": 36.335,
+    "lng": 43.11889
+   },
+   {
+    "ar": "أربيل",
+    "en": "Erbil",
+    "lat": 36.19117,
+    "lng": 44.00943
+   },
+   {
+    "ar": "البصرة",
+    "en": "Basrah",
+    "lat": 30.50852,
+    "lng": 47.7804
+   }
+  ],
+  "PS": [
+   {
+    "ar": "خان يونس",
+    "en": "Khān Yūnis",
+    "lat": 31.34018,
+    "lng": 34.30627
+   },
+   {
+    "ar": "جباليا",
+    "en": "Jabālyā",
+    "lat": 31.5272,
+    "lng": 34.48347
+   },
+   {
+    "ar": "الخليل",
+    "en": "Hebron",
+    "lat": 31.52935,
+    "lng": 35.0938
+   }
+  ],
+  "YE": [
+   {
+    "ar": "عدن",
+    "en": "Aden",
+    "lat": 12.77957,
+    "lng": 45.03852
+   },
+   {
+    "ar": "تعز",
+    "en": "Taiz",
+    "lat": 13.57952,
+    "lng": 44.02091
+   },
+   {
+    "ar": "إب",
+    "en": "Ibb",
+    "lat": 13.96667,
+    "lng": 44.18333
+   }
+  ],
+  "SD": [
+   {
+    "ar": "أم درمان",
+    "en": "Omdurman",
+    "lat": 15.64453,
+    "lng": 32.47773
+   },
+   {
+    "ar": "الخرطوم بحري",
+    "en": "Khartoum North",
+    "lat": 15.64925,
+    "lng": 32.53458
+   },
+   {
+    "ar": "نيالا",
+    "en": "Nyala",
+    "lat": 12.04888,
+    "lng": 24.88069
+   }
+  ],
+  "LY": [
+   {
+    "ar": "بنغازي",
+    "en": "Benghazi",
+    "lat": 32.11486,
+    "lng": 20.06859
+   },
+   {
+    "ar": "مصراتة",
+    "en": "Misratah",
+    "lat": 32.37535,
+    "lng": 15.09254
+   },
+   {
+    "ar": "زليتن",
+    "en": "Zliten",
+    "lat": 32.46739,
+    "lng": 14.56874
+   }
+  ],
+  "TN": [
+   {
+    "ar": "صفاقس",
+    "en": "Sfax",
+    "lat": 34.74056,
+    "lng": 10.76028
+   },
+   {
+    "ar": "سوسة",
+    "en": "Sousse",
+    "lat": 35.82539,
+    "lng": 10.63699
+   },
+   {
+    "ar": "سكرة",
+    "en": "Sukrah",
+    "lat": 36.87744,
+    "lng": 10.2468
+   }
+  ],
+  "DZ": [
+   {
+    "ar": "وهران",
+    "en": "Oran",
+    "lat": 35.69906,
+    "lng": -0.63588
+   },
+   {
+    "ar": "قسنطينة",
+    "en": "Constantine",
+    "lat": 36.365,
+    "lng": 6.61472
+   },
+   {
+    "ar": "عنابة",
+    "en": "Annaba",
+    "lat": 36.9,
+    "lng": 7.76667
+   }
+  ],
+  "MA": [
+   {
+    "ar": "الرباط",
+    "en": "Rabat",
+    "lat": 34.01325,
+    "lng": -6.83255
+   },
+   {
+    "ar": "فاس",
+    "en": "Fes",
+    "lat": 34.03313,
+    "lng": -5.00028
+   },
+   {
+    "ar": "طنجة",
+    "en": "Tangier",
+    "lat": 35.76727,
+    "lng": -5.79975
+   }
+  ],
+  "TR": [
+   {
+    "ar": "أنقرة",
+    "en": "Ankara",
+    "lat": 39.91987,
+    "lng": 32.85427
+   },
+   {
+    "ar": "بورصة",
+    "en": "Bursa",
+    "lat": 40.19559,
+    "lng": 29.06013
+   },
+   {
+    "ar": "إزمير",
+    "en": "İzmir",
+    "lat": 38.41273,
+    "lng": 27.13838
+   }
+  ],
+  "IR": [
+   {
+    "ar": "مشهد",
+    "en": "Mashhad",
+    "lat": 36.29807,
+    "lng": 59.60567
+   },
+   {
+    "ar": "أصفهان",
+    "en": "Isfahan",
+    "lat": 32.65246,
+    "lng": 51.67462
+   },
+   {
+    "ar": "كرج",
+    "en": "Karaj",
+    "lat": 35.83266,
+    "lng": 50.99155
+   }
+  ],
+  "IT": [
+   {
+    "ar": "ميلانو",
+    "en": "Milan",
+    "lat": 45.46427,
+    "lng": 9.18951
+   },
+   {
+    "ar": "نابولي",
+    "en": "Naples",
+    "lat": 40.85216,
+    "lng": 14.26811
+   },
+   {
+    "ar": "تورينو",
+    "en": "Turin",
+    "lat": 45.07049,
+    "lng": 7.68682
+   }
+  ],
+  "DE": [
+   {
+    "ar": "هامبورغ",
+    "en": "Hamburg",
+    "lat": 53.55073,
+    "lng": 9.99302
+   },
+   {
+    "ar": "ميونخ",
+    "en": "Munich",
+    "lat": 48.13743,
+    "lng": 11.57549
+   },
+   {
+    "ar": "كولونيا",
+    "en": "Köln",
+    "lat": 50.93333,
+    "lng": 6.95
+   }
+  ],
+  "FR": [
+   {
+    "ar": "مرسيليا",
+    "en": "Marseille",
+    "lat": 43.29695,
+    "lng": 5.38107
+   },
+   {
+    "ar": "ليون",
+    "en": "Lyon",
+    "lat": 45.74906,
+    "lng": 4.84789
+   },
+   {
+    "ar": "تولوز",
+    "en": "Toulouse",
+    "lat": 43.60426,
+    "lng": 1.44367
+   }
+  ],
+  "GB": [
+   {
+    "ar": "برمنغهام",
+    "en": "Birmingham",
+    "lat": 52.48142,
+    "lng": -1.89983
+   },
+   {
+    "ar": "غلاسكو",
+    "en": "Glasgow",
+    "lat": 55.86515,
+    "lng": -4.25763
+   },
+   {
+    "ar": "مانشستر",
+    "en": "Manchester",
+    "lat": 53.48095,
+    "lng": -2.23743
+   }
+  ],
+  "ES": [
+   {
+    "ar": "برشلونة",
+    "en": "Barcelona",
+    "lat": 41.38879,
+    "lng": 2.15899
+   },
+   {
+    "ar": "بلنسية",
+    "en": "Valencia",
+    "lat": 39.47391,
+    "lng": -0.37966
+   },
+   {
+    "ar": "سرقسطة",
+    "en": "Zaragoza",
+    "lat": 41.65606,
+    "lng": -0.87734
+   }
+  ],
+  "NL": [
+   {
+    "ar": "أمستردام",
+    "en": "Amsterdam",
+    "lat": 52.37403,
+    "lng": 4.88969
+   },
+   {
+    "ar": "لاهاي",
+    "en": "The Hague",
+    "lat": 52.07667,
+    "lng": 4.29861
+   },
+   {
+    "ar": "أترخت",
+    "en": "Utrecht",
+    "lat": 52.09083,
+    "lng": 5.12222
+   }
+  ],
+  "BE": [
+   {
+    "ar": "أنتويرب",
+    "en": "Antwerp",
+    "lat": 51.22047,
+    "lng": 4.40026
+   },
+   {
+    "ar": "خنت",
+    "en": "Gent",
+    "lat": 51.05,
+    "lng": 3.71667
+   },
+   {
+    "ar": "شارلروا",
+    "en": "Charleroi",
+    "lat": 50.41136,
+    "lng": 4.44448
+   }
+  ],
+  "AT": [
+   {
+    "ar": "غراتس",
+    "en": "Graz",
+    "lat": 47.06733,
+    "lng": 15.44197
+   },
+   {
+    "ar": "لينتس",
+    "en": "Linz",
+    "lat": 48.30639,
+    "lng": 14.28611
+   },
+   {
+    "ar": "زالتسبورغ",
+    "en": "Salzburg",
+    "lat": 47.79941,
+    "lng": 13.04399
+   }
+  ],
+  "SE": [
+   {
+    "ar": "غوتنبرغ",
+    "en": "Gothenburg",
+    "lat": 57.70716,
+    "lng": 11.96679
+   },
+   {
+    "ar": "مالمو",
+    "en": "Malmö",
+    "lat": 55.60587,
+    "lng": 13.00073
+   },
+   {
+    "ar": "أوبسالا",
+    "en": "Uppsala",
+    "lat": 59.85882,
+    "lng": 17.63889
+   }
+  ],
+  "NO": [
+   {
+    "ar": "برغن",
+    "en": "Bergen",
+    "lat": 60.39299,
+    "lng": 5.32415
+   },
+   {
+    "ar": "تروندهايم",
+    "en": "Trondheim",
+    "lat": 63.43049,
+    "lng": 10.39506
+   },
+   {
+    "ar": "ستافانغر",
+    "en": "Stavanger",
+    "lat": 58.97005,
+    "lng": 5.73332
+   }
+  ],
+  "DK": [
+   {
+    "ar": "آرهوس",
+    "en": "Århus",
+    "lat": 56.15674,
+    "lng": 10.21076
+   },
+   {
+    "ar": "أودنسه",
+    "en": "Odense",
+    "lat": 55.39594,
+    "lng": 10.38831
+   },
+   {
+    "ar": "آلبورغ",
+    "en": "Aalborg",
+    "lat": 57.048,
+    "lng": 9.9187
+   }
+  ],
+  "CH": [
+   {
+    "ar": "جنيف",
+    "en": "Geneva",
+    "lat": 46.20222,
+    "lng": 6.14569
+   },
+   {
+    "ar": "بازل",
+    "en": "Basel",
+    "lat": 47.55839,
+    "lng": 7.57327
+   },
+   {
+    "ar": "لوزان",
+    "en": "Lausanne",
+    "lat": 46.516,
+    "lng": 6.63282
+   }
+  ],
+  "GR": [
+   {
+    "ar": "سالونيك",
+    "en": "Thessaloníki",
+    "lat": 40.64072,
+    "lng": 22.93493
+   },
+   {
+    "ar": "بتراس",
+    "en": "Pátra",
+    "lat": 38.2462,
+    "lng": 21.73508
+   },
+   {
+    "ar": "بيرايوس",
+    "en": "Piraeus",
+    "lat": 37.94203,
+    "lng": 23.64619
+   }
+  ],
+  "CY": [
+   {
+    "ar": "ليماسول",
+    "en": "Limassol",
+    "lat": 34.68406,
+    "lng": 33.03794
+   },
+   {
+    "ar": "لارنكا",
+    "en": "Larnaca",
+    "lat": 34.9221,
+    "lng": 33.62794
+   },
+   {
+    "ar": "فاماغوستا",
+    "en": "Famagusta",
+    "lat": 35.12489,
+    "lng": 33.94135
+   }
+  ],
+  "IE": [
+   {
+    "ar": "كورك",
+    "en": "Cork",
+    "lat": 51.89797,
+    "lng": -8.47061
+   },
+   {
+    "ar": "ليمريك",
+    "en": "Limerick",
+    "lat": 52.66472,
+    "lng": -8.62306
+   },
+   {
+    "ar": "غالواي",
+    "en": "Galway",
+    "lat": 53.27245,
+    "lng": -9.05095
+   }
+  ],
+  "PT": [
+   {
+    "ar": "بورتو",
+    "en": "Porto",
+    "lat": 41.1485,
+    "lng": -8.61097
+   },
+   {
+    "ar": "براقرة",
+    "en": "Braga",
+    "lat": 41.5514,
+    "lng": -8.42311
+   },
+   {
+    "ar": "أمادورا",
+    "en": "Amadora",
+    "lat": 38.75382,
+    "lng": -9.23083
+   }
+  ],
+  "US": [
+   {
+    "ar": "لوس أنجلوس",
+    "en": "Los Angeles",
+    "lat": 34.05223,
+    "lng": -118.24368
+   },
+   {
+    "ar": "شيكاغو",
+    "en": "Chicago",
+    "lat": 41.85003,
+    "lng": -87.65005
+   },
+   {
+    "ar": "هيوستن",
+    "en": "Houston",
+    "lat": 29.76328,
+    "lng": -95.36327
+   }
+  ],
+  "CA": [
+   {
+    "ar": "مونتريال",
+    "en": "Montréal",
+    "lat": 45.50884,
+    "lng": -73.58781
+   },
+   {
+    "ar": "كالغاري",
+    "en": "Calgary",
+    "lat": 51.05011,
+    "lng": -114.08529
+   },
+   {
+    "ar": "أوتاوا",
+    "en": "Ottawa",
+    "lat": 45.41117,
+    "lng": -75.69812
+   }
+  ],
+  "AU": [
+   {
+    "ar": "ملبورن",
+    "en": "Melbourne",
+    "lat": -37.814,
+    "lng": 144.96332
+   },
+   {
+    "ar": "بريزبان",
+    "en": "Brisbane",
+    "lat": -27.46794,
+    "lng": 153.02809
+   },
+   {
+    "ar": "برث",
+    "en": "Perth",
+    "lat": -31.95224,
+    "lng": 115.8614
+   }
+  ],
+  "NZ": [
+   {
+    "ar": "كرايستشرش",
+    "en": "Christchurch",
+    "lat": -43.53333,
+    "lng": 172.63333
+   },
+   {
+    "ar": "ويلينغتون",
+    "en": "Wellington",
+    "lat": -41.28664,
+    "lng": 174.77557
+   },
+   {
+    "ar": "هاميلتون",
+    "en": "Hamilton",
+    "lat": -37.78333,
+    "lng": 175.28333
+   }
+  ],
+  "RU": [
+   {
+    "ar": "سانت بطرسبرغ",
+    "en": "Saint Petersburg",
+    "lat": 59.93863,
+    "lng": 30.31413
+   },
+   {
+    "ar": "نوفوسيبيرسك",
+    "en": "Novosibirsk",
+    "lat": 55.02259,
+    "lng": 82.93175
+   },
+   {
+    "ar": "يكاترينبورغ",
+    "en": "Yekaterinburg",
+    "lat": 56.85733,
+    "lng": 60.61529
+   }
+  ],
+  "UA": [
+   {
+    "ar": "خاركيف",
+    "en": "Kharkiv",
+    "lat": 49.98177,
+    "lng": 36.25475
+   },
+   {
+    "ar": "لفيف",
+    "en": "Lviv",
+    "lat": 49.83826,
+    "lng": 24.02324
+   },
+   {
+    "ar": "دنبرو",
+    "en": "Dnipro",
+    "lat": 48.46664,
+    "lng": 35.04066
+   }
+  ],
+  "RO": [
+   {
+    "ar": "ياش",
+    "en": "Iaşi",
+    "lat": 47.16667,
+    "lng": 27.6
+   },
+   {
+    "ar": "كونستانتسا",
+    "en": "Constanţa",
+    "lat": 44.18073,
+    "lng": 28.63432
+   },
+   {
+    "ar": "كلوج نابوكا",
+    "en": "Cluj-Napoca",
+    "lat": 46.76667,
+    "lng": 23.6
+   }
+  ],
+  "PL": [
+   {
+    "ar": "كراكوف",
+    "en": "Kraków",
+    "lat": 50.06143,
+    "lng": 19.93658
+   },
+   {
+    "ar": "فروتسواف",
+    "en": "Wrocław",
+    "lat": 51.10286,
+    "lng": 17.03006
+   },
+   {
+    "ar": "وودج",
+    "en": "Łódź",
+    "lat": 51.77058,
+    "lng": 19.47395
+   }
+  ],
+  "KZ": [
+   {
+    "ar": "آستانا",
+    "en": "Astana",
+    "lat": 51.1801,
+    "lng": 71.44598
+   },
+   {
+    "ar": "شيمكنت",
+    "en": "Shymkent",
+    "lat": 42.30988,
+    "lng": 69.60042
+   },
+   {
+    "ar": "أكتوبي",
+    "en": "Aktobe",
+    "lat": 50.27969,
+    "lng": 57.20718
+   }
+  ]
+ }
+}

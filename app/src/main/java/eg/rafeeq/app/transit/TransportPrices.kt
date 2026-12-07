@@ -100,12 +100,20 @@ object TransportPrices {
         else picked.sortedBy { (it["startFrom"] as? Double) ?: 0.0 }
     }
 
+    /**
+     * A stored service class is drawn only when it names a real class. The "unspecified" sentinel and a blank are not
+     * classes, so neither is printed, and the separator is never left dangling when the class is the missing part.
+     */
+    private fun classText(raw: Any?): String =
+        T.strOr(raw).trim().takeIf { it.isNotEmpty() && it != TransitCommunity.SERVICE_CLASS_NONE }.orEmpty()
+
     /** Row heading: the train number with its type and class, or the operator with its class for a bus. */
     fun headLine(mode: String, r: JMap): String = if (mode == "train") {
         "قطار " + T.strOr(r["trainNumber"]) +
             T.strOr(r["trainTypeAr"]).takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty() +
-            T.strOr(r["serviceClassAr"]).takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
-    } else T.strOr(r["operator"]) + " · " + T.strOr(r["serviceClass"])
+            classText(r["serviceClassAr"]).takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
+    } else listOf(T.strOr(r["operator"]).trim(), classText(r["serviceClass"]))
+        .filter { it.isNotEmpty() }.joinToString(" · ")
 
     private fun place(name: String, station: String): String =
         name + station.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()

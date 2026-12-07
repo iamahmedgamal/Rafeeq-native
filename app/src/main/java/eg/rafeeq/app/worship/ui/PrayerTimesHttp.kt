@@ -10,7 +10,7 @@ import org.json.JSONObject
  * Live AlAdhan fetch over the shared Http seam (core/Services.kt). Same two months the legacy requests,
  * and the same rejections: a non-Egypt timezone in manual mode, or a calendar that mixes zones, is a failure.
  */
-class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean = false, private val lat: Double? = null, private val lng: Double? = null) : PrayerTimesSource {
+class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean = false, private val lat: Double? = null, private val lng: Double? = null, private val method: Int? = null) : PrayerTimesSource {
 
     override suspend fun month(city: String?, year: Int, month: Int): List<PrayerDay>? {
         val first = fetch(city, year, month) ?: return null
@@ -25,7 +25,7 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
     }
 
     private suspend fun fetch(city: String?, year: Int, month: Int): List<PrayerDay>? {
-        val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month) ?: return null
+        val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month, method) ?: return null
         // No signal, a dropped connection or a timeout is a missing month, not a crash: the screen already treats a
         // null month as "could not load" and keeps the cached times it has.
         val payload = try { http.getJson(url) } catch (e: Exception) { null } ?: return null

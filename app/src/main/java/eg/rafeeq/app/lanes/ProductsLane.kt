@@ -3,13 +3,12 @@ package eg.rafeeq.app.lanes
 import androidx.compose.runtime.Composable
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
-import eg.rafeeq.app.nav.Nav
-import eg.rafeeq.app.ui.kit.StubScreen
+import eg.rafeeq.app.products.ui.ProductsScreen
 
-/** Lane F. Owned by that lane only. Replace the body of Content; keep the object name and tabId. */
+/** Lane F: local product lookup and user-submitted suggestions. */
 object ProductsLane : LaneEntry {
     override val tabId = "products"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        StubScreen(tabId, nav) // STUB: not built yet
+        ProductsScreen(services, nav)
     }
 }

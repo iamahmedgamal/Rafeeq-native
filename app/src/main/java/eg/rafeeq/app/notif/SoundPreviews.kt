@@ -1,36 +1,44 @@
 package eg.rafeeq.app.notif
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import eg.rafeeq.app.R
+import android.media.Ringtone
+import android.media.RingtoneManager
+import android.os.Handler
+import android.os.Looper
 
-/** Plays the bundled prayer and tone mp3s for the notifications sheet's «اسمع» buttons. */
+/**
+ * Plays what the notifications sheet's «اسمع» buttons will actually alert with.
+ *
+ * There is no bundled adhan in this build: the prayer channels carry the phone's own notification sound, so
+ * the preview plays exactly that. A system tone has no completion callback, so the preview stops itself.
+ */
 class SoundPreviews(private val ctx: Context) {
-    private var player: MediaPlayer? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var tone: Ringtone? = null
 
     fun stop() {
-        try { player?.stop() } catch (e: Exception) { }
-        try { player?.release() } catch (e: Exception) { }
-        player = null
+        handler.removeCallbacksAndMessages(null)
+        try { tone?.stop() } catch (e: Exception) { }
+        tone = null
     }
 
-    private fun play(res: Int, onEnd: () -> Unit): Boolean = try {
+    /** Every prayer alerts with the same system tone now, so the prayer name does not change what is heard. */
+    fun prayer(prayer: String, onEnd: () -> Unit): Boolean = try {
         stop()
-        val mp = MediaPlayer()
-        mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-        ctx.resources.openRawResourceFd(res).use { fd ->
-            mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
-            mp.setOnCompletionListener { stop(); onEnd() }
-            mp.prepare(); mp.start()
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val ring = uri?.let { RingtoneManager.getRingtone(ctx, it) }
+        if (ring == null) false else {
+            ring.play()
+            tone = ring
+            handler.postDelayed({ stop(); onEnd() }, PREVIEW_MS)
+            true
         }
-        player = mp
-        true
-    } catch (e: Exception) { stop(); false }
-
-    fun prayer(prayer: String, onEnd: () -> Unit): Boolean {
-        val res = NotifChannels.PRAYERS.firstOrNull { it.first.first == prayer }?.second ?: R.raw.prayer_fajr
-        return play(res, onEnd)
+    } catch (e: Exception) {
+        stop()
+        false
     }
 
+    companion object {
+        const val PREVIEW_MS = 2500L
+    }
 }

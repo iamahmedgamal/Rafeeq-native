@@ -16,6 +16,10 @@ class MainActivity : ComponentActivity() {
     googlePicker?.deliver(r.data)
   }
   private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> pending?.complete(r.values.any { it }) }
+  private var pendingNotif: CompletableDeferred<Boolean>? = null
+  private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    pendingNotif?.complete(granted); pendingNotif = null
+  }
   override fun onCreate(b: Bundle?) {
     super.onCreate(b)
     val location = AndroidLocationProvider(applicationContext) {
@@ -23,12 +27,12 @@ class MainActivity : ComponentActivity() {
     }
     // The account picker exists only when the app has a Firebase config; without one the sign-in row hides itself.
     val picker: eg.rafeeq.app.core.GooglePicker = try {
-      if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) {
+      if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() && eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID.isNotBlank()) {
         val client = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(
           this,
           com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(
             com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN
-          ).requestIdToken(getString(R.string.default_web_client_id)).requestEmail().build()
+          ).requestIdToken(eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID).requestEmail().build()
         )
         eg.rafeeq.app.core.AndroidGooglePicker({ client.signInIntent }, { googleSignIn.launch(it) })
           .also { googlePicker = it }
@@ -44,19 +48,40 @@ class MainActivity : ComponentActivity() {
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
       appSettings = eg.rafeeq.app.core.AndroidAppSettings(applicationContext),
-      notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext),
+      // Android 13+ will not let the app post anything until the system prompt is answered. Without this the seam's
+      // request() had nothing to ask with, so a first-run user was recorded as having refused a prompt that was
+      // never shown, and prayer notifications stayed off. Below 33 there is nothing to ask: the gate then reads
+      // DENIED and offers the route to system settings.
+      notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext) {
+        if (android.os.Build.VERSION.SDK_INT < 33) false
+        else CompletableDeferred<Boolean>().also { pendingNotif = it; askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS) }.await()
+      },
       audio = eg.rafeeq.app.core.AndroidAudioEngine(applicationContext),
+      // The khatma reminder is the app's only repeating local notification. It had no implementation, so the control
+      // in WorshipScreen could only ever answer "not scheduled".
+      notifier = eg.rafeeq.app.core.AndroidDailyNotifier(applicationContext),
       // Firebase auth when the app has a config (google-services.json is gitignored, so a machine without it builds
       // with SignedOut instead of crashing). The account picker that produces the ID token is not wired yet.
       auth = run {
         try {
-          if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) {
+          if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() && eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID.isNotBlank()) {
             val fb = com.google.firebase.auth.FirebaseAuth.getInstance()
-            eg.rafeeq.app.core.FirebaseAuthState(fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), getString(R.string.default_web_client_id))
+            eg.rafeeq.app.core.FirebaseAuthState(fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID)
           } else eg.rafeeq.app.core.SignedOut
         } catch (e: Exception) { eg.rafeeq.app.core.SignedOut }
       }
     ) // OfflineHttp until live wiring is added
+    // The alarm window is seven days long, and it used to be rebuilt only on a reboot or a settings change. A launch
+    // is the moment that reliably happens, so a user who never reboots still hears the next prayer after day seven.
+    // Off the main thread: it reads the store, parses the cached calendar and sets up to thirty-five alarms.
+    Thread {
+      try {
+        eg.rafeeq.app.notif.NotifReplan.fromStore(applicationContext, services.store, System.currentTimeMillis())
+      } catch (e: Exception) { }
+    }.start()
+    // And the six-hourly floor under it: WorkManager's store survives a reboot and its scheduler retries, so a window
+    // eaten by a battery manager or a force-stop comes back without the user touching the app.
+    eg.rafeeq.app.notif.ReplanWork.ensure(applicationContext)
     setContent {
       val st = services.settings
       val unlocked = { _: String -> services.flags.pro } // Pro/reward grants are not wired yet: locked colour themes fall back to classic

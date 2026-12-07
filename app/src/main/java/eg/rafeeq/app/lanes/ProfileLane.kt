@@ -24,10 +24,10 @@ object ProfileLane : LaneEntry {
         var gErr by remember { mutableStateOf("") }
         val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
         var notifMsg by remember { mutableStateOf("") }
+        // One writer for the whole alarm window: NotifReplan rebuilds the prayer and the advice alarms together.
+        // Forced, because a setting the user just changed can leave the plan looking identical to the last one.
         val reschedule: (android.content.Context, AppServices, NotifPrefs) -> Unit = { c, svc, p ->
-            val days = eg.rafeeq.app.worship.ui.WorshipCache.calendar(svc.store).ifEmpty { listOfNotNull(eg.rafeeq.app.worship.ui.WorshipCache.snapshot(svc.store)) }
-            if (days.isNotEmpty()) eg.rafeeq.app.notif.PrayerScheduler.schedule(c, eg.rafeeq.app.notif.PrayerScheduler.plan(days, p, svc.clock().toEpochMilli()), p)
-            eg.rafeeq.app.notif.AdviceScheduler.schedule(c, eg.rafeeq.app.notif.AdviceScheduler.plan(eg.rafeeq.app.notif.SmartTemplates.DEFAULT, p, NotifPrefsStore.advicePolicy(svc.store), java.time.ZonedDateTime.now()), p)
+            eg.rafeeq.app.notif.NotifReplan.run(c, svc.store, p, svc.clock().toEpochMilli(), force = true)
         }
         var previewPlaying by remember { mutableStateOf(false) }
         val ctx = androidx.compose.ui.platform.LocalContext.current

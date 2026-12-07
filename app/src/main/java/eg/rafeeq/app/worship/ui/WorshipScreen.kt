@@ -5,6 +5,7 @@ import eg.rafeeq.app.ui.ltr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -68,6 +69,9 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
     var tab by remember { mutableStateOf("prayers") }
     // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
     var readerPage by remember { mutableStateOf<Int?>(null) }
+    // The page files and the store behind both mushaf screens: one instance for the tab and the reader.
+    val context = LocalContext.current
+    val mushaf = remember(services, context) { MushafOffline(context, services) }
     val p = LocalRafeeq.current
     Box(Modifier.fillMaxSize()) {
     ScreenScaffold("العبادات", nav) {
@@ -86,14 +90,24 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             "prayers" -> PrayersScreen(services)
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it })
+            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushaf)
             "listen" -> ListenScreen(services)
             else -> Text("", color = onInk())
         }
     }
     // Full screen over the tab: the reader owns the whole page while it is open.
     val rp = readerPage
-    if (rp != null) MushafReaderScreen(services, rp, audio = services.audio, onClose = { readerPage = null })
+    if (rp != null) MushafReaderScreen(
+        services,
+        rp,
+        pages = mushaf.images,
+        text = mushaf.texts,
+        audio = services.audio,
+        tafsir = mushaf,
+        ensurePage = { mushaf.ensurePage(it) },
+        ensureTafsir = { page, edition -> mushaf.ensureTafsir(page, edition) },
+        onClose = { readerPage = null }
+    )
     }
 }
 
@@ -120,15 +134,22 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     val autoMode = WorshipCache.cityPreference(KvWorship(services.store)).isEmpty()
     LaunchedEffect(autoMode) { if (autoMode && services.location.permitted) gpsFix = services.location.current() }
     val scope = rememberCoroutineScope()
-    val times: PrayerTimesSource = source ?: remember(services.http, gpsFix) {
-        val f = gpsFix
-        if (f != null) HttpPrayerTimesSource(services.http, true, f.lat, f.lng) else HttpPrayerTimesSource(services.http)
+    var cityKey by remember { mutableStateOf(WorshipCache.cityPreference(kv)) }
+    // The country pick rides on the web app's own keys, so a store carried over from the old app resumes on it.
+    var countryKey by remember { mutableStateOf(store.get(PrayerPicker.COUNTRY_KEY).orEmpty()) }
+    var countryCity by remember { mutableStateOf(store.get(PrayerPicker.COUNTRY_CITY_KEY).orEmpty()) }
+    // Which place the times are for, resolved exactly as the web's prayerLocation resolves it: a picked country
+    // brings its own method and coordinates, a device fix brings the fix and no method, an Egyptian governorate
+    // takes the city-name path. A country pick travels the coordinate path, so it never meets the Cairo-only check.
+    val place = PrayerPicker.resolve(countryKey, countryCity, cityKey, gpsFix)
+    val times: PrayerTimesSource = source ?: remember(services.http, place) {
+        if (place.byCoords) HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method)
+        else HttpPrayerTimesSource(services.http)
     }
     val p = LocalRafeeq.current
     var tick by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    var cityKey by remember { mutableStateOf(WorshipCache.cityPreference(kv)) }
     var snapshot by remember { mutableStateOf(WorshipCache.snapshot(store)) }
     var calendar by remember { mutableStateOf(WorshipCache.calendar(store)) }
     var log by remember { mutableStateOf(WorshipCache.prayerLog(store)) }
@@ -140,9 +161,10 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     // What the times are computed for (Worship.jsx:1262). Manual mode: the chosen city's name. GPS mode:
     // the reverse-geocoded device city, or «حسب موقع الجهاز» when that lookup finds nothing.
     var gov by remember { mutableStateOf("") }
-    LaunchedEffect(cityKey, gpsFix) {
+    LaunchedEffect(cityKey, countryKey, countryCity, gpsFix) {
         val fix = gpsFix
         gov = when {
+            countryKey.isNotEmpty() && countryKey != "EG" -> PrayerPicker.placeLabel(countryKey, countryCity, cityKey, false)
             cityKey.isNotBlank() -> PrayerCities.label(cityKey)
             fix != null -> eg.rafeeq.app.worship.DeviceCity.resolve(services.http, fix.lat, fix.lng)
             // No fix and no city: legacy leaves this blank (prayerCityLabel('') is ''), so the line is the
@@ -154,12 +176,24 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
     val now: Instant = remember(tick) { services.clock() }
 
+    val widgetContext = LocalContext.current
+    // The widget is fed from the same writer the cache uses, so it can never show a day the cache does not hold.
+    fun pushWidget(days: List<PrayerDay>, snap: PrayerDay?) {
+        eg.rafeeq.app.widget.PrayerWidgetPush.save(
+            widgetContext, days,
+            place = snap?.gov ?: gov,
+            method = snap?.methodName.orEmpty(),
+            dhikr = WorshipData.ADHKAR.map { it.text },
+        )
+    }
+
     suspend fun refresh() {
         refreshing = true
         failed = false
-        val today = LocalDate.ofInstant(now, PrayerCalendar.EGYPT)
+        val today = PrayerToday.today(now, place, snapshot?.timezone)
+        val window = PrayerMonthWindow.start(today)
         val days = try {
-            times.month(cityKey.ifBlank { null }, today.year, today.monthValue - 1)
+            times.month(place.city, window.year, window.monthValue)
         } catch (e: Exception) { null }
         refreshing = false
         if (days.isNullOrEmpty()) {
@@ -169,10 +203,16 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
             snapshot = (days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull())?.let { day ->
                 day.copy(gov = gov.ifBlank { PrayerCities.label(cityKey.ifBlank { null }) })
             }
-            snapshot?.let { kv.set(WorshipCache.SNAPSHOT_KEY, it.toJsonString()) }
+            WorshipCache.saveDays(kv, days, snapshot) { fresh, snap -> pushWidget(fresh, snap) }
+            // Fresh days are the only moment the alarm window can be rebuilt from real times rather than the cache
+            // it already held. Off the main thread: the planner reads the store and sets the alarms.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                eg.rafeeq.app.notif.NotifReplan.fromStore(widgetContext, kv, services.clock().toEpochMilli())
+            }
         }
     }
-    LaunchedEffect(Unit) { if (snapshot == null && calendar.isEmpty()) refresh() }
+    // A launch always fetches, cache or no cache: cached days are the offline fallback, not a reason to skip.
+    LaunchedEffect(Unit) { if (PrayerLaunch.fetches(calendar.size)) refresh() }
 
     val state = WorshipHelpers.getDatedPrayerState(snapshot, calendar, now)
     val todayLog = log[state.todayKey] ?: emptyMap()
@@ -209,36 +249,103 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         }
         Spacer(Modifier.height(10.dp))
 
-        // 1.2 city picker. Legacy is a <select> (Worship.jsx:1253, aria-label «مدينة مواقيت الصلاة») and so is this:
-        // twenty-odd cities as chips pushed the times down the card, and a select cuts no label.
-        var cityMenu by remember { mutableStateOf(false) }
-        val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
-        ExposedDropdownMenuBox(expanded = cityMenu, onExpandedChange = { cityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" }) {
+        // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
+        // a city select for a country that ships a city list, a plain note for one that does not, and the governorate
+        // select for Egypt alone. Same labels, same aria-labels, same order of options.
+        var countryMenu by remember { mutableStateOf(false) }
+        var countryCityMenu by remember { mutableStateOf(false) }
+        val countryOptions = remember { PrayerPicker.countryOptions() }
+        ExposedDropdownMenuBox(expanded = countryMenu, onExpandedChange = { countryMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "دولة مواقيت الصلاة" }) {
             OutlinedTextField(
-                value = cityOptions.firstOrNull { it.first == cityKey }?.second ?: "حسب موقعي",
+                value = countryOptions.firstOrNull { it.first == countryKey }?.second ?: countryOptions.first().second,
                 onValueChange = {}, readOnly = true,
                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
-            ExposedDropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
-                cityOptions.forEach { (key, chipLabel) ->
-                    DropdownMenuItem(text = { Text(chipLabel, fontSize = 13.sp) }, onClick = {
-                        cityMenu = false
-                        cityKey = key
-                        if (key.isEmpty()) {
+            ExposedDropdownMenu(expanded = countryMenu, onDismissRequest = { countryMenu = false }) {
+                countryOptions.forEach { (code, label) ->
+                    DropdownMenuItem(text = { Text(label, fontSize = 13.sp) }, onClick = {
+                        countryMenu = false
+                        countryKey = code
+                        countryCity = ""
+                        store.set(PrayerPicker.COUNTRY_KEY, code)
+                        store.set(PrayerPicker.COUNTRY_CITY_KEY, "")
+                        cityKey = ""
+                        if (code.isEmpty()) {
                             kv.set(WorshipCache.CITY_MODE_KEY, "auto")
                             kv.set(WorshipCache.CITY_KEY, "Cairo")
                             // Ask for location only now, when the person actually turns GPS mode on.
-                            scope.launch {
-                                if (services.location.requestPermission()) gpsFix = services.location.current()
-                            }
+                            scope.launch { if (services.location.requestPermission()) gpsFix = services.location.current() }
                         } else {
-                            kv.set(WorshipCache.CITY_MODE_KEY, "manual")
-                            kv.set(WorshipCache.CITY_KEY, key)
                             gpsFix = null
+                            // «country» is the web's own mode for a picked country; Egypt keeps the manual city mode.
+                            kv.set(WorshipCache.CITY_MODE_KEY, if (code == "EG") "manual" else "country")
+                            if (code == "EG") kv.set(WorshipCache.CITY_KEY, "Cairo")
                         }
                     })
+                }
+            }
+        }
+        if (PrayerPicker.showsCities(countryKey)) {
+            Spacer(Modifier.height(6.dp))
+            val countryCities = remember(countryKey) { PrayerPicker.cityOptions(countryKey) }
+            ExposedDropdownMenuBox(expanded = countryCityMenu, onExpandedChange = { countryCityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة جوه الدولة" }) {
+                OutlinedTextField(
+                    value = countryCities.firstOrNull { it.first == countryCity }?.second ?: countryCities.firstOrNull()?.second.orEmpty(),
+                    onValueChange = {}, readOnly = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryCityMenu) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                )
+                ExposedDropdownMenu(expanded = countryCityMenu, onDismissRequest = { countryCityMenu = false }) {
+                    countryCities.forEach { (cityAr, label) ->
+                        DropdownMenuItem(text = { Text(label, fontSize = 13.sp) }, onClick = {
+                            countryCityMenu = false
+                            countryCity = cityAr
+                            store.set(PrayerPicker.COUNTRY_CITY_KEY, cityAr)
+                        })
+                    }
+                }
+            }
+        }
+        if (PrayerPicker.showsNoCityListNote(countryKey)) {
+            Spacer(Modifier.height(6.dp))
+            MutedText("البلد دي معروضة بمدينتها الأكبر، مفيش قايمة مدن ليها.")
+        }
+        if (PrayerPicker.showsGovernorates(countryKey)) {
+            Spacer(Modifier.height(6.dp))
+            // The governorate select: legacy is a <select> (Worship.jsx:1253, aria-label «مدينة مواقيت الصلاة») and so
+            // is this. Twenty-odd cities as chips pushed the times down the card, and a select cuts no label.
+            var cityMenu by remember { mutableStateOf(false) }
+            val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
+            ExposedDropdownMenuBox(expanded = cityMenu, onExpandedChange = { cityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" }) {
+                OutlinedTextField(
+                    value = cityOptions.firstOrNull { it.first == cityKey }?.second ?: "حسب موقعي",
+                    onValueChange = {}, readOnly = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                )
+                ExposedDropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
+                    cityOptions.forEach { (key, chipLabel) ->
+                        DropdownMenuItem(text = { Text(chipLabel, fontSize = 13.sp) }, onClick = {
+                            cityMenu = false
+                            cityKey = key
+                            if (key.isEmpty()) {
+                                kv.set(WorshipCache.CITY_MODE_KEY, "auto")
+                                kv.set(WorshipCache.CITY_KEY, "Cairo")
+                                // Ask for location only now, when the person actually turns GPS mode on.
+                                scope.launch {
+                                    if (services.location.requestPermission()) gpsFix = services.location.current()
+                                }
+                            } else {
+                                kv.set(WorshipCache.CITY_MODE_KEY, "manual")
+                                kv.set(WorshipCache.CITY_KEY, key)
+                                gpsFix = null
+                            }
+                        })
+                    }
                 }
             }
         }
@@ -305,6 +412,10 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         LoadingState("جاري تحديث المواقيت...")
     } else if (failed && hasTimes) {
         ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = { refreshing = false; failed = false }, retryLabel = "جرّب تاني")
+    } else if (PrayerRefreshLine.showsNoTimesLine(failed, hasTimes)) {
+        // Nothing on screen to replace, so the person is told why the card is empty instead of being shown an
+        // empty card with no explanation.
+        ErrorStateCompact(PrayerRefreshLine.NO_TIMES, onRetry = { refreshing = false; failed = false }, retryLabel = PrayerRefreshLine.RETRY)
     }
 
     // 1.11 hijri + date
@@ -796,18 +907,6 @@ fun TasbihScreen(services: AppServices) {
 
 // ---------------------------------------------------------------- helpers
 
-/** Writes a cached day back in the legacy snapshot shape. */
-private fun PrayerDay.toJsonString(): String {
-    // TIMES_LIST, not PRAYER_KEYS: sunrise is cached too, or it vanishes on the next launch.
-    val timingsJson = PrayerCalendar.TIMES_LIST.mapNotNull { (k, _) -> timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
-    val tz = timezone?.let { "\"timezone\":\"$it\"," } ?: ""
-    // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
-    // line goes blank on the first launch after a cache restore.
-    val method = if (methodId != null) ",\"method\":{\"id\":$methodId,\"name\":\"$methodName\"}" else ""
-    return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"," +
-        "\"gov\":\"$gov\"$method}"
-}
-
 /** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */
 @androidx.compose.runtime.Composable
 private fun onInk(): androidx.compose.ui.graphics.Color {
@@ -821,3 +920,4 @@ private fun onAccent(): androidx.compose.ui.graphics.Color {
     val p = LocalRafeeq.current
     return if (LocalIsDark.current) p.brandLight else p.brand
 }
+
