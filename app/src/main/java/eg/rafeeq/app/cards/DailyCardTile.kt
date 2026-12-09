@@ -49,7 +49,7 @@ fun DailyCardTile(card: DailyCard) {
         Spacer(Modifier.size(4.dp, 40.dp).clip(RoundedCornerShape(50)).background(accent))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text("بطاقة اليوم", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+            Text("بطاقة اليوم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
             Text(card.title.take(24), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
             Text(card.body, fontSize = 12.sp, color = if (dark) Color(0xFFE2E8F0) else p.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)

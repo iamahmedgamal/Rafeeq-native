@@ -37,7 +37,12 @@ private val SUBS = listOf("metro" to "المترو", "community" to "الموا�
                 "intercity" -> IntercityTab(repo)
                 else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
             }
-            MutedText("مصادر البيانات: الهيئة القومية للأنفاق وسكك حديد مصر. الأسعار والمواعيد قد تتغير، راجع الجهة الرسمية.")
+            // Polish (2026-12-10): the source names lived here — sources live only in
+            // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
+            RfCard {
+                MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر. تفاصيل المصادر وطريقة التحقق في «مصادر المعلومات» في حسابي.")
+                RfButton("افتح مصادر المعلومات", onClick = { nav.open("profile", "sources") })
+            }
         }
     }
 }

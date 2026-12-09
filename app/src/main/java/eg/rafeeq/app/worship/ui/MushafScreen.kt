@@ -103,7 +103,10 @@ fun MushafScreen(
                     "دوس نفس الزرار وهيكمّل من حيث وقف — المحفوظ مش بيضيع."
             )
             Spacer(Modifier.height(10.dp))
-            RfButton("تحميل المصحف كاملاً", onClick = { busy = true })
+            // Polish (2026-12-10): this button used to set only busy = true with dlTotal = 0,
+            // so the loop ran zero pages and stopped — a dead control. It now starts the full
+            // 604-page download, exactly like the button in the download block below.
+            RfButton("تحميل المصحف كاملاً", onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
         }
         Spacer(Modifier.height(10.dp))
     }

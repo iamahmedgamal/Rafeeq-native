@@ -154,7 +154,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                         // No known total says nothing about a total: no zero, no dash, no guess.
                         expensesThisMonth?.let { Text("الشهر ده: $it", fontSize = 12.sp, color = sub, modifier = Modifier.padding(top = 2.dp)) }
                     }
-                    Row(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary.let { if (dark) p.brand else p.brand }).clickable { onOpen("expenses:add") }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { onOpen("expenses:add") }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.lucide_plus), null, tint = Color.White, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("سجّل مصروف", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)

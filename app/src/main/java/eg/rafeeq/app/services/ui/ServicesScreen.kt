@@ -102,7 +102,9 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(service.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(service.sourceTitle.ifBlank { service.source }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Polish (2026-12-10): the source title lived here — sources live only in
+                // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
+                if (service.office.isNotBlank()) Text(service.office, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val known = service.fees.count { it.price != null }
                 if (known > 0) Text("رسوم منشورة داخل الدليل", fontSize = 12.sp, color = p.brand, fontWeight = FontWeight.SemiBold)
             }

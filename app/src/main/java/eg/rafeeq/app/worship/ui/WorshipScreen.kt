@@ -460,11 +460,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
             "المواقيت دي محسوبة على: $placeNameEarly · $tzText. لو مسافر برة مصر، اختار «حسب موقعي» من القايمة فوق " +
                 "واسمح بصلاحية الموقع، والمواقيت هتتظبط على مكانك الحالي حسب طريقة البلد اللي انت فيها."
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "إرشادات دار الإفتاء للصلاة في السفر", fontSize = 12.sp, fontWeight = FontWeight.Bold,
-            color = onAccent(), modifier = Modifier.clickable { services.urlOpener.open("https://www.dar-alifta.org/ar/articles/details/4085/") }
-        )
+        // Polish (2026-12-10): the Dar Al-Ifta link lived here — it is listed in
+        // «مصادر المعلومات» in «حسابي» now; the guidance text stays.
     }
     // Item 13 (2026-12-09): the method stays on the screen, the source name does not — sources live only
     // in «مصادر المعلومات» in «حسابي».

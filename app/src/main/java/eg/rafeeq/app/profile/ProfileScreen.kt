@@ -216,7 +216,9 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
 }
 
 @Composable private fun StatCell(modifier: Modifier, label: String, top: @Composable () -> Unit) {
-    Column(modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { top(); Text(label, Modifier.padding(top = if (label == "المستوى") 4.dp else 0.dp), fontSize = 12.sp, color = Color(0xFF475569)) }
+    // Polish (2026-12-10): the label was a hard-coded light slate (0xFF475569) — unreadable
+    // on the dark card. It takes the profile muted token now, like every other label here.
+    Column(modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { top(); Text(label, Modifier.padding(top = if (label == "المستوى") 4.dp else 0.dp), fontSize = 12.sp, color = pfMuted()) }
 }
 
 @Composable private fun TierChip(id: String, label: String) {

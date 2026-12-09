@@ -870,9 +870,8 @@ private fun VaccineRowCard(
                 if (open) {
                     Text(evidence.summary, fontSize = 12.sp, color = ink)
                     Text(evidence.limit, fontSize = 12.sp, color = p.warning)
-                    // Item 13 (2026-12-09, review fix): no source titles/URLs here — sources live
-                    // only in «مصادر المعلومات» in «حسابي».
-                    MutedText(FamilyVaccineEvidence.checkedLine())
+                    // Polish (2026-12-10): the «تاريخ قراءة المصادر» line lived here too — the
+                    // reports themselves are listed in «مصادر المعلومات» in «حسابي» now.
                 }
             }
         }

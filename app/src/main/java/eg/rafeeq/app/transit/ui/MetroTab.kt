@@ -95,11 +95,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     SmallButton("حذف", { saved = saved.filter { x -> x["id"] != t["id"] }; store.set(SAVED_KEY, MiniJson.write(saved)) })
                 } } }
         }
-        val metroSource = repo.sources["metro"] as? JMap
-        if (metroSource != null && T.strOr(metroSource["verifiedAt"]).isNotEmpty()) {
-            Muted("بيانات " + T.strOr(metroSource["verifiedAt"]))
-            SourceDetails("التحقق والتفاصيل", metroSource, CatalogEvidence.sourceLine(metroSource))
-        }
+        // Polish (2026-12-10): the «التحقق والتفاصيل» disclosure lived here — sources live
+        // only in «مصادر المعلومات» in «حسابي», where the metro fares and subscription guide
+        // are listed. The freshness warning stays on the transit screen's own footer.
     }
     picker?.let { which ->
         StationPicker(repo, includeLine4, title = if (which == "from") "اختر محطة الركوب" else "اختر محطة النزول", onPick = { if (which == "from") from = it else to = it; picker = null }, onClose = { picker = null })

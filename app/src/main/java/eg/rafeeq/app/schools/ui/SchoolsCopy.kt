@@ -57,6 +57,9 @@ object SchoolsCopy {
     const val STAGE_ALL = "كل المراحل"
     const val TYPE_ALL = "كل أنواع المدارس"
     const val CARD_BUTTON = "معاينة بطاقة المدرسة"
+    // Polish (2026-12-10): the card's close button reused RESET ("الكل") — the filter label,
+    // not a close label. A card closes with «إغلاق».
+    const val CLOSE = "إغلاق"
     const val NEAREST = "أقرب مدرسة لي الآن"
     const val NEAREST_BUSY = "جاري التحديد..."
     const val NEAREST_DENIED = "مش قادرين نحدد موقعك دلوقتي."

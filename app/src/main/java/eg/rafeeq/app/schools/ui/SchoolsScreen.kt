@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -325,7 +326,7 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, o
                         RfButton("افتحها في الخرائط", { onOpenMaps(row) })
                     }
                 }
-                RfButton(SchoolsCopy.RESET, onClose)
+                RfButton(SchoolsCopy.CLOSE, onClose)
             }
             CardPhase.CLOSED -> Unit
         }
@@ -412,11 +413,17 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
 @Composable
 private fun PortalsBlock(ink: Color) {
     val p = LocalRafeeq.current
+    val uri = LocalUriHandler.current
     RfCard(Modifier.fillMaxWidth()) {
+        // Polish (2026-12-10): the portal URLs were dead text — shown, never tappable. Each
+        // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
         SchoolsFlows.portals.forEach { portal ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(portal.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                Text(portal.url, fontSize = 12.sp, color = p.brand)
+                Text("افتح ↗", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
             }
         }
     }
