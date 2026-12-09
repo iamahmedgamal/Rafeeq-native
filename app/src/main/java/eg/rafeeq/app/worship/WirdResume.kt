@@ -180,6 +180,13 @@ object WirdResumeReader {
         )
     }
 
+    /**
+     * Item 16 (2026-12-09): the one page «كمّل من هنا» must open — the saved resume page, or 0 when the
+     * person never read. Callers fall back to the stored last page, never to 1: page 1 is Al-Fatiha, and
+     * a reader who never opened the Mushaf must not be dropped at its start by a default.
+     */
+    fun wirdResumePage(store: WorshipStore?, now: Instant): Int = readWirdResume(store, now)?.page ?: 0
+
     /** Short label for the home card, e.g. «صفحة 42 · سورة البقرة». */
     fun wirdResumeLabel(resume: WirdResume?): String {
         if (resume == null || resume.page == 0) return ""

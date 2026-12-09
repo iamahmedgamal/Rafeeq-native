@@ -113,6 +113,12 @@ fun MushafScreen(
         // Worship.jsx:1127 - a small muted label, then the bold place, then what is on disk.
         MutedText("استكمال القراءة والتدبر")
         val r = resume
+        // Item 16 (2026-12-09): the resume button opens the saved resume page, or the stored last page when
+        // no resume record exists — never page 1 by default. The display label still names الفاتحة · صفحة 1
+        // when nothing was read yet, exactly as the web does.
+        val resumePage = WirdResumeReader.wirdResumePage(kv, now)
+        val lastPage = WirdResumeReader.clampPage(kv.get(WirdResumeReader.PAGE_KEY)).takeIf { it != 0 } ?: 1
+        val goPage = resumePage.takeIf { it != 0 } ?: lastPage
         val page = r?.page ?: 1
         // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
         // empty state, so neither do we.
@@ -122,15 +128,14 @@ fun MushafScreen(
         Spacer(Modifier.height(8.dp))
         // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            RfChip("التفسير الميسر", selected = false, onClick = { openPage(page) })
+            RfChip("التفسير الميسر", selected = false, onClick = { openPage(goPage) })
             RfChip(if (settingsOpen) "إخفاء الإعدادات" else "إعدادات والتحميل", selected = false, onClick = {
                 settingsOpen = !settingsOpen
             })
-            RfButton("كمّل من هنا", onClick = { openPage(page) })
+            RfButton("كمّل من هنا", onClick = { openPage(goPage) })
         }
-        // Worship.jsx:1139 - the source line sits inside the resume card.
-        Spacer(Modifier.height(8.dp))
-        MutedText("المصدر: مصحف المدينة المنورة برسم عثماني وتلاوة آية بآية من الصفحة الحالية + التفسير الميسر والجلالين.")
+        // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
+        // «مصادر المعلومات» in «حسابي» now.
         // Worship.jsx:1140-1147 - reciter select, page field and «فتح», only with the settings open.
         if (settingsOpen) {
             Spacer(Modifier.height(8.dp))

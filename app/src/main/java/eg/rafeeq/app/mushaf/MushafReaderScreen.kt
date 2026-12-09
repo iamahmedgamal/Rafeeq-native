@@ -110,7 +110,9 @@ fun MushafReaderScreen(
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
                     if (file != null && state.format == MushafPageFormat.PNG) {
-                        val bitmap = remember(file, settings.mode, brightness) {
+                        // Item 18 (2026-12-09): the matrix takes the live slider value, so the page dims
+                        // while dragging — the persisted value only lands on release.
+                        val bitmap = remember(file, settings.mode) {
                             BitmapFactory.decodeFile(file.path)
                         }
                         if (bitmap != null) {
@@ -120,7 +122,7 @@ fun MushafReaderScreen(
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize(),
                                 colorFilter = ColorFilter.colorMatrix(
-                                    settings.pageColorMatrix()
+                                    settings.pageColorMatrix(brightnessOverride = brightness.toInt())
                                         .toComposeColorMatrix()
                                 )
                             )
@@ -203,7 +205,7 @@ fun MushafReaderScreen(
                         MushafSettings.BRIGHTNESS_STEP - 1,
                     modifier = Modifier.weight(1f)
                 )
-                Text("${settings.brightness}٪")
+                Text("${brightness.toInt()}٪")
             }
             // Resume line: only when the person actually read something.
             val resume = settings.readResume()

@@ -466,12 +466,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
             color = onAccent(), modifier = Modifier.clickable { services.urlOpener.open("https://www.dar-alifta.org/ar/articles/details/4085/") }
         )
     }
-    RfDisclosure("مصدر المواقيت") {
-        MutedText(
-            "AlAdhan · طريقة ${methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }}. " +
-                "قارن المواقيت بأذان مسجدك المحلي."
-        )
-    }
+    // Item 13 (2026-12-09): the method stays on the screen, the source name does not — sources live only
+    // in «مصادر المعلومات» in «حسابي».
+    MutedText(
+        "المواقيت حسب طريقة ${methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }}. " +
+            "قارن المواقيت بأذان مسجدك المحلي."
+    )
 
     Spacer(Modifier.height(10.dp))
 

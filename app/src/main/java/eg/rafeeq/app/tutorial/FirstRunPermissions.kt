@@ -112,12 +112,14 @@ fun FirstRunPermissions(
     Column(
         // legacy scrolls inside the card (max-h-[85vh] overflow-y-auto); three rows and two buttons do not fit a
         // short phone, so the whole sheet scrolls rather than clipping the battery row
-        Modifier.fillMaxSize().background(scheme.background).verticalScroll(rememberScrollState()).padding(20.dp)
+        // Item 2 (2026-12-09): the first-run disclaimer reads smaller and takes less of the screen — tighter
+        // padding and a smaller title, mirroring the web's shrink (p-6 -> p-5, text-2xl -> text-xl).
+        Modifier.fillMaxSize().background(scheme.background).verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
         Column(
-            Modifier.fillMaxWidth().background(scheme.surface, RoundedCornerShape(24.dp)).padding(20.dp)
+            Modifier.fillMaxWidth().background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
         ) {
-            Text(PermsCopy.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
+            Text(PermsCopy.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
             Text(
                 PermsCopy.intro, fontSize = 12.sp, lineHeight = 20.sp, color = scheme.onSurface.copy(alpha = 0.65f),
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)

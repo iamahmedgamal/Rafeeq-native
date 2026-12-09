@@ -76,8 +76,8 @@ class MushafSettings(
      * 4x5 equivalent for all inputs) — verify on a real device against the
      * React render before calling the colours final.
      */
-    fun pageColorMatrix(appDark: Boolean = false): ColorMatrix {
-        val b = brightness / 100f
+    fun pageColorMatrix(appDark: Boolean = false, brightnessOverride: Int? = null): ColorMatrix {
+        val b = (brightnessOverride ?: brightness) / 100f
         return when (mode) {
             ReaderMode.DAY -> brightnessMatrix(b)
             ReaderMode.NIGHT -> {
