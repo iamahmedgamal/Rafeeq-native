@@ -3,6 +3,17 @@
 Read both sides on Dec 5 2026. Legacy blocks are Family.jsx 693 to 705 (first aid) and 707 to 719 (parenting Q&A).
 Kotlin is FirstAidTab in family/ui/FamilyScreen.kt from line 430, and the qa tab.
 
+> AMENDMENT 9 Dec 2026 (Phase 1 item 13 — Ahmed's sources rule): the source lines recorded
+> below (first-aid item 4, and the Q&A «plain source line» / «مصدر التعديل» link) are MOVED to
+> the «مصادر المعلومات» tab in Profile. Spec: `docs/lane-a-worship-checklist.md`, section
+> «Sources page (مصادر المعلومات)», rows S4 (first aid) and S5 (Q&A). What moves is the
+> citation only: the cards keep their safety content, and the Q&A card keeps the
+> «مُعدَّل يدويًا ولم يُؤكَّد بعد» warning (a safety warning, not a citation) and the
+> «مصدر التعديل» link text — but the link itself lives on the Sources page, not on the card.
+> The notes below are kept verbatim as the audit record; the decision above supersedes the
+> «recorded, not changed» stance on the source lines themselves. Spec change only — no app
+> code was touched in this amendment.
+
 ## First aid
 
 Already matching: the banner sentence verbatim (FIRST_AID_BANNER), the per-guide card, the title, the emergency
@@ -17,8 +28,10 @@ Closed in this pass (numbered rows, amber panel, rose pill):
 3. DONE. Each step is a row: the numeral in its own 18dp column on the start side (the right in RTL) in an LTR
    isolate, then the text. Step body is legacy's slate-600 in light (#475569, 7.58:1 on white) and slate-300 in dark
    (#CBD5E1, 10.28:1 on night-2). The 320dp renders show the numerals in the list position in both themes.
-4. RECORDED, NOT CHANGED. The source line uses the muted tone; legacy is a lighter slate. Since the muted tone moved to 7.0 for contrast,
-   this should stay as it is and the difference recorded, not reverted.
+4. RECORDED, NOT CHANGED (superseded 9 Dec 2026 — see the amendment at the top of this file).
+   The source line uses the muted tone; legacy is a lighter slate. Since the muted tone moved to 7.0 for contrast,
+   this should stay as it is and the difference recorded, not reverted. — The TONE note still stands; the LINE
+   itself moves to the Sources page (row S4), so «stay as it is» no longer applies to keeping it on the card.
 
 ## Parenting Q&A
 
@@ -57,7 +70,9 @@ recorded here with both quotes so the decision is made on the sentences rather t
 Closed: the unverified-edit sentence matches legacy word for word (FamilyText.qaEditLine against Family.jsx:716-717),
 the date inside it is wrapped in an isolate pair the way legacy wraps it in <bdi>, and the words "مصدر التعديل" are
 now the link inside the sentence rather than a URL printed under it (QaEditNotice in FamilyScreen.kt). The URL is
-never printed, as in legacy. The age pill is brand on the mint wash: 4.75:1 in both themes, which passes but with
+never printed, as in legacy. (Amendment 9 Dec 2026: the «مصدر التعديل» LINK moves to the Sources page, row S5 —
+the link text stays in the sentence, the URL itself lives there. The plain per-card source line moves too.)
+The age pill is brand on the mint wash: 4.75:1 in both themes, which passes but with
 little room, so it is on the same list as the first-aid pill - any change to its size or shade means the measurement
 is redone.
 

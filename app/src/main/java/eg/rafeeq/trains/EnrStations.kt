@@ -1,0 +1,171 @@
+package eg.rafeeq.trains
+
+/**
+ * ENR station catalogue — the 39 stations the official booking engine knows.
+ *
+ * Source: read from the official booking API on 8 December 2026
+ * (GET https://obs.enr.gov.eg/api/v1/serviceTripPoints/stations?type=0&prefix=enr&project=enr),
+ * copied from `~/workspace/rafeeq-phase1/src/data/enrStations.js`. Ids are copied
+ * character-for-character; they are 18-digit strings and must NEVER be parsed as
+ * numbers (JSON doubles round them — LUXOR's rounded value collides with IDFU and ISNA).
+ *
+ * A stop outside this list has no id, so the live seat check cannot ask about it
+ * and the screen must offer the official booking link instead ([SeatAvailability.UnlinkedStation]).
+ *
+ * «صعيد مصر» (UPPER EGYPT, id 985257658148595469) is a fare zone in the same API
+ * list, NOT a boarding station. It is deliberately kept out of this catalogue so
+ * it can never be offered as a from/to point.
+ *
+ * Coordinates: only 18 of the 39 have verified coordinates, taken from the React
+ * tree's nearest-station list (`data/transit.js` TRAIN_STATIONS, 22 major stations).
+ * The other 21 stations have `hasVerifiedCoordinates = false`: no map pin, no GPS
+ * distance, and the trip tracker falls back to schedule progress for them.
+ * Do NOT fill the missing 21 from memory — verify each against OpenStreetMap and
+ * flip the flag per station (see TRAINS_PLAN.md §6, "what still needs doing").
+ * Note also: Ismailia, Suez and Marsa Matrouh appear in the React nearest list
+ * but are NOT in this catalogue — the booking site does not offer them
+ * (verified in the React tree 2026-12-09: `used_in_obs=0`), so they cannot be
+ * a from/to for a live board.
+ */
+
+/** Arabic display names the app shows (ENR's own spellings differ: final ه for ة). */
+object EnrArabicNames {
+    private val display = mapOf(
+        "القاهره" to "القاهرة",
+        "الاسكندريه" to "الإسكندرية",
+        "المنصوره" to "المنصورة",
+        "الجيزه" to "الجيزة",
+        "المراغه" to "المراغة",
+        "كلابشه" to "كلابشة",
+        "اسوان" to "أسوان",
+        "اسيوط" to "أسيوط",
+        "الاقصر" to "الأقصر",
+    )
+    fun displayName(enrAr: String): String = display[enrAr] ?: enrAr
+}
+
+object EnrStations {
+
+    /** The 39 bookable stations, in the order ENR's API returned them. */
+    val ALL: List<EnrStation> = listOf(
+        EnrStation(ar = "ابوتشت", en = "ABU TISHT", id = "606535391364776023", code = "44311"),
+        EnrStation(ar = "ادفو", en = "IDFU", id = "606535391914229854", code = "45374"),
+        EnrStation(ar = "اسنا", en = "ISNA", id = "606535391914229842", code = "45169"),
+        EnrStation(ar = "اسوان", en = "ASWAN", id = "606535392467877956", code = "45829",
+            hasVerifiedCoordinates = true, latitude = 24.0928, longitude = 32.9011),
+        EnrStation(ar = "اسيوط", en = "ASYUT", id = "606535391364775989", code = "42671",
+            hasVerifiedCoordinates = true, latitude = 27.1811, longitude = 31.1869),
+        EnrStation(ar = "الاسكندريه", en = "ALEXANDRIA", id = "606535384603557938", code = "5818",
+            hasVerifiedCoordinates = true, latitude = 31.1928, longitude = 29.9061),
+        EnrStation(ar = "الاقصر", en = "LUXOR", id = "606535391914229829", code = "44919",
+            hasVerifiedCoordinates = true, latitude = 25.6967, longitude = 32.6446),
+        EnrStation(ar = "البلينا", en = "EL-BALYANA", id = "606535391364776019", code = "44259"),
+        EnrStation(ar = "الجيزه", en = "EL-GIZA", id = "606535390282645575", code = "40075",
+            hasVerifiedCoordinates = true, latitude = 30.0102, longitude = 31.2075),
+        EnrStation(ar = "الزقازيق", en = "EL-ZQAZYQ", id = "606535386352582723", code = "16253",
+            hasVerifiedCoordinates = true, latitude = 30.5844, longitude = 31.5036),
+        EnrStation(ar = "القاهره", en = "CAIRO", id = "606534187276566625", code = "108",
+            hasVerifiedCoordinates = true, latitude = 30.0632, longitude = 31.2468),
+        EnrStation(ar = "المراغه", en = "EL-MARAGHA", id = "606535391364776004", code = "43438"),
+        EnrStation(ar = "المنصوره", en = "EL-MNSOURA", id = "606535388638478397", code = "27401",
+            hasVerifiedCoordinates = true, latitude = 31.0419, longitude = 31.3833),
+        EnrStation(ar = "المنيا", en = "EL-MINIA", id = "606535390819516493", code = "41912",
+            hasVerifiedCoordinates = true, latitude = 28.0961, longitude = 30.7547),
+        EnrStation(ar = "ايتاي البارود", en = "ITAI EL-BARUD", id = "606535383991189587", code = "5470"),
+        EnrStation(ar = "بركه السبع", en = "BIRKAT EL-SABA", id = "606535383991189578", code = "5274"),
+        EnrStation(ar = "بنها", en = "BANHA", id = "606535383991189573", code = "5194",
+            hasVerifiedCoordinates = true, latitude = 30.4591, longitude = 31.1786),
+        EnrStation(ar = "بني سويف", en = "BENI SUEF", id = "606535390819516470", code = "41225",
+            hasVerifiedCoordinates = true, latitude = 29.0731, longitude = 31.0978),
+        EnrStation(ar = "بني مزار", en = "BANI MAZAR", id = "606535390819516484", code = "41645"),
+        EnrStation(ar = "بورسعيد", en = "PORT SAID", id = "606535386352582751", code = "16879",
+            hasVerifiedCoordinates = true, latitude = 31.2589, longitude = 32.2889),
+        EnrStation(ar = "جرجا", en = "GIRGA", id = "606535391364776015", code = "44160"),
+        EnrStation(ar = "دراو", en = "DARAW", id = "606535392467877946", code = "45678"),
+        EnrStation(ar = "دمنهور", en = "DAMNHOUR", id = "606535383991189592", code = "5578",
+            hasVerifiedCoordinates = true, latitude = 31.0364, longitude = 30.4686),
+        EnrStation(ar = "دمياط", en = "DAMIETTA", id = "606535388638478418", code = "27858",
+            hasVerifiedCoordinates = true, latitude = 31.4167, longitude = 31.8133),
+        EnrStation(ar = "سوهاج", en = "SOHAG", id = "606535391364776008", code = "43554",
+            hasVerifiedCoordinates = true, latitude = 26.5572, longitude = 31.6956),
+        EnrStation(ar = "سيدي جابر", en = "SIDI GABER", id = "606535383991189602", code = "5774",
+            hasVerifiedCoordinates = true, latitude = 31.2189, longitude = 29.9422),
+        EnrStation(ar = "طما", en = "TEMA", id = "606535391364775997", code = "43223"),
+        EnrStation(ar = "طنطا", en = "TANTA", id = "606535383991189582", code = "5354",
+            hasVerifiedCoordinates = true, latitude = 30.7828, longitude = 30.9961),
+        EnrStation(ar = "طهطا", en = "TAHTA", id = "606535391364776001", code = "43349"),
+        EnrStation(ar = "قنا", en = "QENA", id = "606535391914229815", code = "44704",
+            hasVerifiedCoordinates = true, latitude = 26.1581, longitude = 32.7189),
+        EnrStation(ar = "قوص", en = "QUS", id = "606535391914229822", code = "44848"),
+        EnrStation(ar = "قويسنا", en = "QUESNA", id = "606535383991189575", code = "5238"),
+        EnrStation(ar = "كفر الزيات", en = "KAFR EL-ZAIAT", id = "606535383991189585", code = "5416"),
+        EnrStation(ar = "كلابشه", en = "KLABSHA", id = "606535392467877941", code = "45561"),
+        EnrStation(ar = "كوم امبو", en = "KOM OMBO", id = "606535392467877944", code = "45641"),
+        EnrStation(ar = "ملوي", en = "MALLAWI", id = "606535390819516502", code = "42224"),
+        EnrStation(ar = "منيه القمح", en = "MNYH ALQMH", id = "606535386352582719", code = "16137"),
+        EnrStation(ar = "نجع حمادي", en = "NAG HAMMADI", id = "606535391364776027", code = "44437"),
+    )
+
+    private val aliases = mapOf(
+        "رمسيس" to "القاهره",
+        "مصر" to "القاهره",
+        "محطة مصر" to "القاهره",
+    )
+
+    /** ENR's own spelling normalisation, ported from `enrStationId()` in the React tree. */
+    fun normalise(value: String): String = value
+        .replace(Regex("[ً-ٰٟـ]"), "")
+        .replace(Regex("[أإآٱ]"), "ا")
+        .replace("ى", "ي")
+        .replace("ة", "ه")
+        .replace(Regex("[٠-٩۰-۹]")) { (it.value[0].code - if (it.value[0] < '۰') 0x660 else 0x6f0).toString() }
+        .replace(Regex("\\s+"), " ")
+        .trim()
+
+    private val byKey: Map<String, EnrStation> = ALL.flatMap { s ->
+        listOf(normalise(s.ar) to s, normalise(s.en) to s)
+    }.toMap()
+
+    private fun wordsOf(value: String): List<String> =
+        value.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
+    /**
+     * Resolve a user-typed or deep-linked station name to a bookable station.
+     * Whole-word runs only: «شبين القناطر» is not «قنا», so a key that only shows
+     * up inside a longer word is no match. Returns null when nothing matches —
+     * the caller must then show "station unknown" and leave the route alone,
+     * never answer for a different station.
+     */
+    fun findByName(name: String): EnrStation? {
+        val cleaned = normalise(name.replace(Regex("\\s*[(\\[].*?[)\\]]\\s*"), " "))
+        if (cleaned.isEmpty()) return null
+        byKey[cleaned]?.let { return it }
+        aliases[cleaned]?.let { byKey[normalise(it)] }?.let { return it }
+        val words = wordsOf(cleaned)
+        var best: Pair<String, EnrStation>? = null
+        for ((key, station) in byKey) {
+            val wanted = wordsOf(key)
+            if (wanted.isEmpty() || wanted.size > words.size) continue
+            val carries = (0..words.size - wanted.size).any { start ->
+                wanted.indices.all { i -> words[start + i] == wanted[i] }
+            }
+            if (carries && (best == null || key.length > best.first.length)) best = key to station
+        }
+        return best?.second
+    }
+
+    fun findById(id: String): EnrStation? = ALL.firstOrNull { it.id == id }
+
+    /** ENR class codes in the order a passenger reads them. */
+    val CLASS_ORDER: List<String> = listOf("PRIMUM VIP", "AC 1", "AC 2", "AC 3", "GA 2")
+
+    val CLASS_AR: Map<String, String> = mapOf(
+        "PRIMUM VIP" to "بريميوم VIP",
+        "AC 1" to "تكييف درجة أولى",
+        "AC 2" to "تكييف درجة تانية",
+        "AC 3" to "تكييف درجة تالتة",
+        "GA 2" to "درجة تانية عادية",
+    )
+
+    fun classAr(code: String): String = CLASS_AR[code] ?: code
+}

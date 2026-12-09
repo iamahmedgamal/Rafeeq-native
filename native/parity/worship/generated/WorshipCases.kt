@@ -1432,24 +1432,48 @@ object WorshipCases {
         listOf("556"),
         listOf("593"),
     )
-    val pngUrl = listOf(
+    val pngCandidates = listOf(
         listOf("1"),
-        listOf("38"),
-        listOf("75"),
-        listOf("112"),
-        listOf("149"),
-        listOf("186"),
-        listOf("223"),
-        listOf("260"),
-        listOf("297"),
-        listOf("334"),
-        listOf("371"),
-        listOf("408"),
-        listOf("445"),
-        listOf("482"),
-        listOf("519"),
-        listOf("556"),
-        listOf("593"),
+        listOf("42"),
+        listOf("604"),
+    )
+    val pngCandidates1024 = listOf(
+        listOf("1"),
+        listOf("42"),
+        listOf("604"),
+    )
+    val pngWidth = listOf(
+        listOf("node"),
+    )
+    val pngCacheKey = listOf(
+        listOf("1"),
+        listOf("604"),
+    )
+    val pngPageUrl = listOf(
+        listOf("1", "https://files.quran.app/hafs/madani/madani_1441/{width}/{page}.png"),
+        listOf("42", "https://files.quran.app/hafs/madani/madani_1441/{width}/{page}.png"),
+        listOf("604", "https://files.quran.app/hafs/madani/madani_1441/{width}/{page}.png"),
+        listOf("1", ""),
+        listOf("1", "null"),
+    )
+    val mushafImageSource = listOf(
+        listOf(),
+    )
+    val mushafFrameAspect = listOf(
+        listOf(),
+    )
+    val mushafInkBox = listOf(
+        listOf("<svg><path d=\"M10,20 c1,2 3,4 5,6 z\"/></svg>"),
+        listOf("<svg><path d=\"M0,0 L100,0 L100,50 L0,50 z\"/></svg>"),
+        listOf("<svg><path d=\"M10,10 A 5,5 0 0,1 20,20\"/></svg>"),
+        listOf("<svg></svg>"),
+        listOf(""),
+    )
+    val mushafUnionBox = listOf(
+        listOf("{\"x\":0,\"y\":0,\"w\":10,\"h\":10}", "{\"x\":5,\"y\":5,\"w\":10,\"h\":10}"),
+        listOf("null", "{\"x\":1,\"y\":2,\"w\":3,\"h\":4}"),
+        listOf("{\"x\":1,\"y\":2,\"w\":3,\"h\":4}", "null"),
+        listOf("null", "null"),
     )
     val firstSurahInSvg = listOf(
         listOf("<svg data-surah=\"2\" viewBox=\"0 0 10 10\"></svg>"),
@@ -1471,6 +1495,50 @@ object WorshipCases {
         listOf("<svg></svg>"),
         listOf("<svg>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"),
         listOf(""),
+    )
+    val reciters = listOf(
+        listOf(),
+    )
+    val surahAudioUrls = listOf(
+        listOf("ar.husary", "1"),
+        listOf("ar.husary", "114"),
+        listOf("ar.husary-muallim", "1"),
+        listOf("ar.husary-muallim", "114"),
+        listOf("ar.minshawi", "1"),
+        listOf("ar.minshawi", "114"),
+        listOf("ar.abdulbasit", "1"),
+        listOf("ar.abdulbasit", "114"),
+        listOf("ar.alafasy", "1"),
+        listOf("ar.alafasy", "114"),
+        listOf("ar.muaiqly", "1"),
+        listOf("ar.muaiqly", "114"),
+        listOf("ar.sudais", "1"),
+        listOf("ar.sudais", "114"),
+        listOf("ar.shuraym", "1"),
+        listOf("ar.shuraym", "114"),
+        listOf("ar.hudhaify", "1"),
+        listOf("ar.hudhaify", "114"),
+        listOf("ar.jibreel", "1"),
+        listOf("ar.jibreel", "114"),
+        listOf("ar.ayyoub", "1"),
+        listOf("ar.ayyoub", "114"),
+        listOf("ar.tablawi", "1"),
+        listOf("ar.tablawi", "114"),
+        listOf("ar.ghamdi", "1"),
+        listOf("ar.ghamdi", "114"),
+        listOf("ar.basfar", "1"),
+        listOf("ar.basfar", "114"),
+        listOf("ar.dussary", "1"),
+        listOf("ar.dussary", "114"),
+        listOf("ar.shaatree", "1"),
+        listOf("ar.shaatree", "114"),
+    )
+    val ayahAudioUrls = listOf(
+        listOf("ar.husary", "2", "152"),
+        listOf("ar.husary-muallim", "2", "152"),
+        listOf("ar.alafasy", "1", "1"),
+        listOf("ar.shuraym", "36", "1"),
+        listOf("ar.unknown", "2", "3"),
     )
     val dmy = listOf(
         listOf("2026-12-04"),
@@ -1526,6 +1594,41 @@ object WorshipCases {
         listOf("1440"),
         listOf("-5"),
     )
+    val arDate = listOf(
+        listOf("2026-12-09"),
+        listOf("09/12/2026"),
+        listOf("2026-13-01"),
+        listOf(""),
+        listOf("x"),
+    )
+    val arDateTime = listOf(
+        listOf("2026-12-09T08:02:00+02:00", "Africa/Cairo"),
+        listOf("2026-12-09T08:02:00Z", "Africa/Cairo"),
+    )
+    val arDateTimeNoTime = listOf(
+        listOf("2026-12-09T08:02:00+02:00", "Africa/Cairo"),
+        listOf("2026-12-09T08:02:00Z", "Africa/Cairo"),
+    )
+    val todayIso = listOf(
+        listOf("2026-12-09T10:00:00Z", "Africa/Cairo"),
+        listOf("2026-01-01T00:30:00Z", "Africa/Cairo"),
+    )
+    val dateFieldError = listOf(
+        listOf("04/12/2026", "{}"),
+        listOf("04/12/2026", "{\"min\":\"2026-01-01\"}"),
+        listOf("01/01/2020", "{\"min\":\"2026-01-01\"}"),
+        listOf("01/01/2030", "{\"max\":\"2026-12-31\"}"),
+        listOf("99/99/9999", "{}"),
+        listOf("04/12/20", "{}"),
+    )
+    val arTime = listOf(
+        listOf("14:30"),
+        listOf("02:05"),
+        listOf("23:59"),
+        listOf("24:00"),
+        listOf("abc"),
+        listOf(""),
+    )
     val khatmaStreak = listOf(
         listOf("{}", "2026-12-04"),
         listOf("{\"2026-12-04\":true}", "2026-12-04"),
@@ -1563,6 +1666,30 @@ object WorshipCases {
         listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":7,\\\"ayah\\\":3,\\\"surah\\\":2,\\\"at\\\":1790812800000}\",\"rafeeq_last_mushaf_page\":\"99\"}"),
         listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":0,\\\"ayah\\\":0}\"}"),
         listOf("{\"rafeeq_last_mushaf_page\":\"abc\",\"rafeeq_mushaf_bookmarks\":\"[3,\\\"x\\\",0]\"}"),
+    )
+    val wirdResumePage = listOf(
+        listOf("{}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"1\"}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"42\",\"rafeeq_last_mushaf_surah\":\"{\\\"num\\\":2,\\\"name\\\":\\\"البقرة\\\"}\"}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"1\",\"rafeeq_mushaf_bookmarks\":\"[1,5]\"}", "1796419800000"),
+        listOf("{\"rfq_wird_last_read\":\"{\\\"page\\\":50,\\\"surahNum\\\":2,\\\"surahName\\\":\\\"البقرة\\\",\\\"at\\\":123}\"}", "1796419800000"),
+        listOf("{\"rfq_wird_last_read\":\"not json\"}", "1796419800000"),
+        listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":7,\\\"ayah\\\":3,\\\"surah\\\":2,\\\"surahName\\\":\\\"البقرة\\\",\\\"mode\\\":\\\"surah\\\",\\\"reciter\\\":\\\"ar.alafasy\\\",\\\"at\\\":1796083200000}\"}", "1796419800000"),
+        listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":7,\\\"ayah\\\":3,\\\"surah\\\":2,\\\"at\\\":1790812800000}\",\"rafeeq_last_mushaf_page\":\"99\"}", "1796419800000"),
+        listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":0,\\\"ayah\\\":0}\"}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"abc\",\"rafeeq_mushaf_bookmarks\":\"[3,\\\"x\\\",0]\"}", "1796419800000"),
+    )
+    val wirdSurahLabel = listOf(
+        listOf("{}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"1\"}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"42\",\"rafeeq_last_mushaf_surah\":\"{\\\"num\\\":2,\\\"name\\\":\\\"البقرة\\\"}\"}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"1\",\"rafeeq_mushaf_bookmarks\":\"[1,5]\"}", "1796419800000"),
+        listOf("{\"rfq_wird_last_read\":\"{\\\"page\\\":50,\\\"surahNum\\\":2,\\\"surahName\\\":\\\"البقرة\\\",\\\"at\\\":123}\"}", "1796419800000"),
+        listOf("{\"rfq_wird_last_read\":\"not json\"}", "1796419800000"),
+        listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":7,\\\"ayah\\\":3,\\\"surah\\\":2,\\\"surahName\\\":\\\"البقرة\\\",\\\"mode\\\":\\\"surah\\\",\\\"reciter\\\":\\\"ar.alafasy\\\",\\\"at\\\":1796083200000}\"}", "1796419800000"),
+        listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":7,\\\"ayah\\\":3,\\\"surah\\\":2,\\\"at\\\":1790812800000}\",\"rafeeq_last_mushaf_page\":\"99\"}", "1796419800000"),
+        listOf("{\"rfq_quran_audio_resume\":\"{\\\"page\\\":0,\\\"ayah\\\":0}\"}", "1796419800000"),
+        listOf("{\"rafeeq_last_mushaf_page\":\"abc\",\"rafeeq_mushaf_bookmarks\":\"[3,\\\"x\\\",0]\"}", "1796419800000"),
     )
     val saveAudioResume = listOf(
         listOf("{\"page\":12,\"ayah\":4,\"surah\":3,\"surahName\":\"آل عمران\",\"mode\":\"surah\",\"reciter\":\"ar.husary\"}", "1796419800000"),

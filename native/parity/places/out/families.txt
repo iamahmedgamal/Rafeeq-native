@@ -1,0 +1,1 @@
+placeDirectMapUrl=8 placeMapUrl=8 placePinVerified=8 placeCoordinateStatus=8 directLinkDespiteUnverified=1 directLinkNullWithoutCoords=1 nearestPlace=1 nearestPlaceEmpty=1 nearestPlaceNoCoords=1 officesToggleLabel=4

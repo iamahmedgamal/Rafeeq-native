@@ -44,6 +44,7 @@ const wh = await mod('src/utils/worshipHelpers.js')
 const mc = await mod('src/utils/mushafCache.js')
 const df = await mod('src/utils/dateFormat.js')
 const cities = await mod('src/utils/prayerCities.js')
+const wd = await mod('src/data/worship.js')
 
 const cases = []
 const js = {}
@@ -219,7 +220,37 @@ for (const s of datedSets) {
 for (let p = 1; p <= 604; p++) add('surahForPage', [p], mc.surahForPage(p))
 for (let p = 1; p <= 604; p++) add('juzForPage', [p], mc.juzForPage(p))
 for (let p = 1; p <= 604; p += 37) add('svgUrl', [p], mc.mushafSvgUrl(p))
-for (let p = 1; p <= 604; p += 37) add('pngUrl', [p], mc.mushafPngUrl(p))
+// PNG path, probe-gated (Phase 1, 2.10.59): NO live PNG page URL is verified — the 2026-12-09
+// live check found files.quran.app 404, cdn.islamic.network 403, android.quran.com HTML.
+// Parity therefore pins the probe contract, never a URL: the candidate patterns (the probe,
+// not this list, decides whether any of them is ever used), the template substitution, the
+// width choice and the cache key. mushafPngUrl (cdn.islamic.network, 403) is deliberately
+// NOT cased here — casing it would re-enshrine a dead URL as an expectation.
+for (const p of [1, 42, 604]) add('pngCandidates', [p], j(mc.mushafPngPageCandidates(p)))
+for (const p of [1, 42, 604]) add('pngCandidates1024', [p], j(mc.mushafPngPageCandidates(p, 1024)))
+add('pngWidth', ['node'], mc.mushafPngWidth())
+for (const p of [1, 604]) add('pngCacheKey', [p], mc.mushafPngCacheKeyUrl(p))
+const PNG_TEMPLATE = 'https://files.quran.app/hafs/madani/madani_1441/{width}/{page}.png'
+for (const p of [1, 42, 604]) add('pngPageUrl', [p, PNG_TEMPLATE], mc.mushafPngPageUrl(p, PNG_TEMPLATE))
+add('pngPageUrl', ['1', ''], mc.mushafPngPageUrl(1, ''))
+add('pngPageUrl', ['1', 'null'], mc.mushafPngPageUrl(1, null))
+add('mushafImageSource', [], `${mc.MUSHAF_IMAGE_SOURCE.name}|${mc.MUSHAF_IMAGE_SOURCE.url}|${mc.MUSHAF_IMAGE_SOURCE.text}`)
+add('mushafFrameAspect', [], mc.MUSHAF_FRAME_ASPECT)
+const boxSig = b => b ? `${b.x}|${b.y}|${b.w}|${b.h}` : 'null'
+for (const svg of [
+  '<svg><path d="M10,20 c1,2 3,4 5,6 z"/></svg>',
+  '<svg><path d="M0,0 L100,0 L100,50 L0,50 z"/></svg>',
+  '<svg><path d="M10,10 A 5,5 0 0,1 20,20"/></svg>',
+  '<svg></svg>',
+  ''
+]) add('mushafInkBox', [svg], boxSig(mc.mushafInkBox(svg)))
+const box = (x, y, w, h) => ({ x, y, w, h })
+for (const [a, b] of [
+  [box(0, 0, 10, 10), box(5, 5, 10, 10)],
+  [null, box(1, 2, 3, 4)],
+  [box(1, 2, 3, 4), null],
+  [null, null]
+]) add('mushafUnionBox', [JSON.stringify(a), JSON.stringify(b)], boxSig(mc.mushafUnionBox(a, b)))
 for (const text of [
   '<svg data-surah="2" viewBox="0 0 10 10"></svg>',
   '<svg><g data-surah="114"></g></svg>',
@@ -237,6 +268,16 @@ for (const svg of ['<svg>' + 'x'.repeat(500) + '</svg>', '<svg></svg>', '<svg>' 
   add('isValidMushafSvg', [svg], mc.isValidMushafSvg(svg))
 }
 
+// ---------------------------------------------------------------- reciters (16, Phase 1)
+add('reciters', [], `${wd.RECITERS.length}|${wd.RECITERS.map(r => r.id).join(',')}`)
+for (const r of wd.RECITERS) {
+  add('surahAudioUrls', [r.id, 1], j(wd.surahAudioUrls(r.id, 1)))
+  add('surahAudioUrls', [r.id, 114], j(wd.surahAudioUrls(r.id, 114)))
+}
+for (const [rid, s, a] of [['ar.husary', 2, 152], ['ar.husary-muallim', 2, 152], ['ar.alafasy', 1, 1], ['ar.shuraym', 36, 1], ['ar.unknown', 2, 3]]) {
+  add('ayahAudioUrls', [rid, s, a], j(wd.buildEveryAyahUrls(rid, s, a)))
+}
+
 // ---------------------------------------------------------------- date format
 for (const v of ['2026-12-04', 'on 2026-12-04 and 2026-01-01', 'no date', '2026-12-04T10:00', '12026-12-04']) {
   add('dmy', [v], df.dmy(v))
@@ -250,6 +291,20 @@ for (const v of ['23-6-1448', '9-12-1447', '1-1-1448', '30-9-1448', 'x', '', '13
   add('hijriApiToWords', [v], df.hijriApiToWords(v))
 }
 for (const m of [0, 1, 59, 60, 61, 119, 120, 121, 1440, -5]) add('remainingAr', [m], df.remainingAr(m))
+// Phase 1 additions: dmyTime is gone (replaced by arDateTime, words not digits); weekdayAr /
+// hijriWords take an explicit zone (the phone's zone by default — pinned to Cairo here so the
+// expectation is reproducible); todayIso / dateFieldError / arDate / arTime are new.
+for (const v of ['2026-12-09', '09/12/2026', '2026-13-01', '', 'x']) add('arDate', [v], df.arDate(v))
+for (const v of ['2026-12-09T08:02:00+02:00', '2026-12-09T08:02:00Z']) {
+  add('arDateTime', [v, TZ], df.arDateTime(v, { timeZone: TZ }))
+  add('arDateTimeNoTime', [v, TZ], df.arDateTime(v, { time: false, timeZone: TZ }))
+}
+for (const v of ['2026-12-09T10:00:00Z', '2026-01-01T00:30:00Z']) add('todayIso', [v, TZ], df.todayIso(new Date(v), TZ))
+for (const [t, opts] of [
+  ['04/12/2026', {}], ['04/12/2026', { min: '2026-01-01' }], ['01/01/2020', { min: '2026-01-01' }],
+  ['01/01/2030', { max: '2026-12-31' }], ['99/99/9999', {}], ['04/12/20', {}]
+]) add('dateFieldError', [t, JSON.stringify(opts)], df.dateFieldError(t, opts))
+for (const v of ['14:30', '02:05', '23:59', '24:00', 'abc', '']) add('arTime', [v], df.arTime(v))
 
 // ---------------------------------------------------------------- khatma + tasbeeh
 // Copied verbatim from the inline logic in src/components/Worship.jsx (streak, pages per day).
@@ -300,6 +355,11 @@ for (const seed of wirdSeeds) {
   add('readWirdResume', [JSON.stringify(seed), nowMs],
     r ? `${r.page}|${r.surahNum}|${r.surahName}|${audioSig(r.audio)}|${r.bookmarked}|${r.at}|${wr.wirdResumeLabel(r)}` : 'null')
   add('readBookmarks', [JSON.stringify(seed)], j(wr.readBookmarks()))
+  // Phase 1 (item 16): wirdResumePage() is the single source of truth for the resume page —
+  // the button opens this, never lastPage (which defaults to 1 = Al-Fatiha). wirdSurahLabel
+  // is the surah-only line for the home card (the page number already sits in its badge).
+  add('wirdResumePage', [JSON.stringify(seed), nowMs], wr.wirdResumePage())
+  add('wirdSurahLabel', [JSON.stringify(seed), nowMs], r ? wr.wirdSurahLabel(r) : '')
 }
 const saveCases = [
   [{ page: 12, ayah: 4, surah: 3, surahName: 'آل عمران', mode: 'surah', reciter: 'ar.husary' }],
