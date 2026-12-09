@@ -23,6 +23,7 @@ object HomeModel {
         Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
         Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
         Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
+        Base("offices", "دليل المكاتب", "عناوين وتليفونات وأقرب مكتب", R.drawable.lucide_map_pin),
         Base("emergency", "النجدة", "أرقام ساخنة", R.drawable.lucide_siren),
         Base("abroad", "سفر وفلوس", "عملات ودهب وتأشيرات وسفارات", R.drawable.lucide_globe),
     )
@@ -40,12 +41,13 @@ object HomeModel {
         "card_bills_t" to "فواتيرك بكام؟", "card_bills_d" to "حاسبة الكهرباء والمياه والغاز",
         "card_vault_t" to "الخزنة", "card_vault_d" to "مستنداتك بأمان على جهازك",
         "card_schools_t" to "مدارس ولادك", "card_schools_d" to "بوابات ومواقع المدارس",
+        "card_offices_t" to "دليل المكاتب", "card_offices_d" to "عناوين وتليفونات وأقرب مكتب",
         "card_abroad_t" to "سفر وفلوس", "card_abroad_d" to "عملات ودهب وتأشيرات وسفارات",
         "card_emergency_t" to "النجدة", "card_emergency_d" to "أرقام ساخنة سريعة",
     )
 
-    private val DEFAULT_BASE = listOf("community", "expenses", "products", "services", "transit", "worship", "family", "bills", "vault", "schools", "goals", "emergency", "abroad")
-    private val DEFAULT_GROUP = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "products", "schools", "goals", "emergency", "abroad")
+    private val DEFAULT_BASE = listOf("community", "expenses", "products", "services", "transit", "worship", "family", "bills", "vault", "schools", "offices", "goals", "emergency", "abroad")
+    private val DEFAULT_GROUP = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals", "emergency", "abroad")
 
     data class Group(val title: String, val cards: List<HomeCard>)
 
