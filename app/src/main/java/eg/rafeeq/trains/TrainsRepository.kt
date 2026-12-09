@@ -85,6 +85,20 @@ interface TrainsRepository {
     /** Last week's trips + spending, from the on-device trip/expense log (weekly summary). */
     suspend fun lastWeekTripSummary(): WeekTripSummary
 
+    /**
+     * Log a trip the user followed, so the on-device trip log (and the weekly
+     * summary that reads it) has something in it. Called when the user follows
+     * a trip ([TrainsViewModel.followTrip]) and again when GPS tracking
+     * confirms the rider arrived at the alighting station
+     * ([TrainTrackingService]): the log upserts by label (route + train number
+     * + date), so the second call refreshes the entry instead of counting the
+     * trip twice. The label is also what the weekly summary groups by to find
+     * the most-used route. Cost is the cheapest class fare ENR returned for
+     * this train, or 0.0 when ENR returned no fare (0.0 = fare unknown, not
+     * free — the summary only ever sums fares that were actually read).
+     */
+    suspend fun logTrip(train: Train)
+
     /** The trip the user chose to follow (tracking service reads it; ViewModel sets it). */
     fun followedTrip(): SavedRoute?
     suspend fun setFollowedTrip(route: SavedRoute?)
@@ -324,6 +338,12 @@ class EnrTrainsRepository(
 
     override suspend fun lastWeekTripSummary(): WeekTripSummary = tripLog.lastWeekSummary()
 
+    override suspend fun logTrip(train: Train) {
+        val label = "${train.from.displayAr()} ← ${train.to.displayAr()} · قطار ${train.number} · ${train.date}"
+        val fare = train.classes.mapNotNull { it.fareEgp }.minOrNull() ?: 0.0
+        tripLog.logTrip(label, fare)
+    }
+
     override suspend fun lastDayBoardRead(): LastRead? = lastRead
 
     override suspend fun lastStationListRead(): Instant? = lastStationRead
@@ -362,7 +382,7 @@ fun diffBoards(previous: DayBoard, fresh: DayBoard): List<RouteChange> {
     return changes
 }
 
-/** On-device trip + expense log (the React tree keeps this in localStorage; native keeps it in Room). */
+/** On-device trip + expense log (the React tree keeps this in localStorage; native keeps it in the app's local key/value store — see [SharedPrefsTripLogStore], not Room: a cache-table bump + migration for one small user log would be the wrong trade). */
 interface TripLogStore {
     suspend fun lastWeekSummary(): WeekTripSummary
     suspend fun logTrip(labelAr: String, costEgp: Double)

@@ -34,8 +34,9 @@ import java.time.LocalDate
  * - [NoCrowdReportStore]: crowd reports need the Firestore collection
  *   + dashboard moderation workflow (TRAINS_PLAN.md §9); until then
  *   there are no confirmed reports, and submissions are refused.
- * - [NoTripLogStore]: the on-device trip log the weekly summary reads;
- *   empty until the app logs trips, so the summary worker stays silent.
+ * - [SharedPrefsTripLogStore]: the on-device trip log the weekly summary reads,
+ *   over the app's key/value store; trips are logged on follow and upserted on
+ *   GPS arrival at the destination, so the summary finally has trips to report.
  * - [SystemTrainsNotifier]: [TrainsNotifier] over NotificationManager
  *   with the module's own channels.
  * - [TrainsGraph]: the process-wide singleton graph (Room database,
@@ -43,14 +44,17 @@ import java.time.LocalDate
  *   their repository/notifier from here through
  *   `defaultRepository` / `defaultNotifier` in TrainsAutomations.kt,
  *   which used to throw.
+ * - [AlarmTrainReminderScheduler]: the exact-time reminder (AlarmManager
+ *   via the app's shared AlarmPlan), with the WorkManager nudge kept as the
+ *   reboot safety net — see TrainsAutomations.kt §2.
  * - [TrainsScreenHost]: mounts [TrainsScreen] with a [TrainsViewModel]
  *   built from the graph.
  *
  * NOT wired here: the periodic refresh / weekly summary workers are
  * only enqueued by `TrainsAutomations.scheduleAll()`, which MainActivity
- * calls on launch. The exact-time reminder upgrade
- * ([TrainReminderScheduler]) is not implemented — the WorkManager
- * 60-minute nudge is the default.
+ * calls on launch. The exact alarm is re-armed after a reboot by
+ * `TrainsAutomations.rearmExactReminderAfterBoot()`, called from the app's
+ * BootReceiver — the WorkManager nudge survives a reboot on its own.
  */
 
 /** [TrainsCacheSerialiser] over org.json (framework, no new dependency). */
@@ -291,13 +295,9 @@ object NoCrowdReportStore : CrowdReportStore {
     override suspend fun flag(reportId: String, uid: String, reason: String): Boolean = false
 }
 
-/** The on-device trip log is empty until the app logs trips; the weekly summary stays silent. */
-object NoTripLogStore : TripLogStore {
-    override suspend fun lastWeekSummary(): WeekTripSummary =
-        WeekTripSummary(tripCount = 0, totalSpentEgp = 0.0, mostUsedRouteAr = null)
-
-    override suspend fun logTrip(labelAr: String, costEgp: Double) {}
-}
+/** The on-device trip log: [SharedPrefsTripLogStore] over the app's key/value store. It used to be a no-op stub, so the weekly summary worker read an always-empty log and stayed silent; trips are now logged on follow (TrainsViewModel) and upserted on GPS arrival at the destination (TrainTrackingService). */
+private fun tripLogStore(context: Context): TripLogStore =
+    SharedPrefsTripLogStore(context.applicationContext)
 
 /** [TrainsNotifier] over NotificationManager, with the module's own channels. */
 class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
@@ -406,16 +406,20 @@ object TrainsGraph {
     fun repository(context: Context): TrainsRepository =
         repository ?: synchronized(this) {
             repository ?: EnrTrainsRepository(
-                EnrApi(), database(context), serialiser, fareBands(context), NoTripLogStore,
+                EnrApi(), database(context), serialiser, fareBands(context), tripLogStore(context),
             ).also { repository = it }
         }
+
+    /** Exact-time trip reminders (AlarmManager via the shared AlarmPlan; WorkManager stays the fallback). */
+    fun reminderScheduler(context: Context): TrainReminderScheduler =
+        AlarmTrainReminderScheduler(context.applicationContext)
 
     fun notifier(context: Context): TrainsNotifier =
         notifier ?: synchronized(this) {
             notifier ?: SystemTrainsNotifier(context.applicationContext).also { notifier = it }
         }
 
-    /** Sources-tab provider for Profile > «مصادر المعلومات» (no such tab exists yet — next step). */
+    /** Sources-tab provider for Profile > «مصادر المعلومات». Wired into the Sources sheet (ProfileHost). */
     fun sourcesProvider(context: Context): TrainsSourcesProvider =
         DefaultTrainsSourcesProvider(repository(context), fareBands(context))
 }

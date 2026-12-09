@@ -34,6 +34,9 @@ class BootReceiver : BroadcastReceiver() {
             }
             ReplanWork.ensure(app)
             ReplanWork.now(app)
+            // Exact trip reminders do not survive a reboot; the WorkManager nudge does, so a missed re-arm only
+            // costs exactness, never the reminder itself. No stored trip = nothing to re-arm; never throws.
+            eg.rafeeq.trains.TrainsAutomations.rearmExactReminderAfterBoot(app)
         } catch (e: Exception) { }
     }
 }

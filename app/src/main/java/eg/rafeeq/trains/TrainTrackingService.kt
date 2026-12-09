@@ -162,6 +162,15 @@ class TrainTrackingService : Service() {
                     notifier.notifyArrived(event.station.station?.displayAr() ?: "المحطة")
                     if (event.station.stationId == current.to.id) {
                         notifier.notifyArrived("وصلت ${current.to.displayAr()} — انتهت الرحلة")
+                        // Trip over, for real this time: the GPS says the rider is
+                        // at the alighting station. Upsert the trip-log entry the
+                        // follow already wrote (same label: route + number + date),
+                        // moving its timestamp to the completion time — never a
+                        // second entry for the same trip. NonCancellable: stopSelf()
+                        // below destroys this service and cancels its scope, and
+                        // the log write must still land. A failure to log must
+                        // never stop the service from stopping.
+                        scope.launch(kotlinx.coroutines.NonCancellable) { runCatching { repository.logTrip(current) } }
                         stopSelf() // alighting station reached: trip over, stop tracking
                     }
                 }

@@ -156,14 +156,27 @@ class TrainsViewModel(
         }
     }
 
-    /** Follow this trip: GPS tracking + a 60-minute reminder. Both are opt-in, per trip. */
+    /** Follow this trip: log it, GPS tracking + an exact-time reminder. Both are opt-in, per trip. */
     fun followTrip(train: Train, context: android.content.Context) {
         viewModelScope.launch {
             repository.setFollowedTrip(SavedRoute(train.from, train.to))
             repository.saveRoute(SavedRoute(train.from, train.to))
+            // The trip log is what the weekly summary reads: a followed trip is
+            // logged here, and GPS arrival at the destination (TrainTrackingService)
+            // upserts the same entry instead of counting it twice.
+            runCatching { repository.logTrip(train) }
             val departMs = runCatching {
                 java.time.OffsetDateTime.parse(train.departIso).toInstant().toEpochMilli()
             }.getOrNull() ?: return@launch
+            // Exact first: AlarmManager fires on time where the platform allows
+            // it (SCHEDULE_EXACT_ALARM, already in the manifest). The WorkManager
+            // nudge stays scheduled as the reboot safety net — exact alarms do
+            // not survive a reboot, WorkManager one-time work does — and the
+            // fired-guard in TrainsAutomations.kt makes sure only the first of
+            // the two ever notifies. When the exact grant is missing, the
+            // WorkManager nudge is the whole reminder (never a crash, never
+            // a silent exact-alarm throw).
+            runCatching { TrainsGraph.reminderScheduler(context).scheduleExactReminder(train, minutesBefore = 60) }
             TrainsAutomations.scheduleTripReminder(
                 context, train.from, train.to, train.date, train.number, departMs, minutesBefore = 60,
             )
@@ -181,5 +194,9 @@ class TrainsViewModel(
     fun unfollowTrip(context: android.content.Context) {
         viewModelScope.launch { repository.setFollowedTrip(null) }
         TrainTrackingService.stop(context)
+        // The reminder belongs to the followed trip: cancel the exact alarm and
+        // the WorkManager nudge together, or the user keeps being reminded
+        // about a trip they unfollowed. Never throws.
+        runCatching { TrainsAutomations.cancelTripReminder(context) }
     }
 }

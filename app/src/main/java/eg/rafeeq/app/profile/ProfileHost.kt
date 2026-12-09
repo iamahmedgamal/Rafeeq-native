@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.trains.TrainsGraph
+import eg.rafeeq.trains.TrainsSourcesProvider
 
 const val SITE_ORIGIN = "https://rafeeq-eg.pages.dev"
 
@@ -27,8 +30,19 @@ fun ProfileHost(
     alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
     /** The account screen's Pro card, for the themes sheet: a locked theme is where Pro is actually withheld. */
     themeProWall: (@Composable () -> Unit)? = null,
+    /**
+     * Live trains entries for the Sources sheet ([TrainsGraph.sourcesProvider]).
+     * Null = resolved here from the trains graph; a caller (preview / test) can
+     * inject its own. If resolving fails, the sheet falls back to its static
+     * trains paragraph — the section is never empty.
+     */
+    trainsSources: TrainsSourcesProvider? = null,
 ) {
     var sheet by remember { mutableStateOf(startSheet) }
+    val context = LocalContext.current
+    val resolvedTrainsSources = trainsSources ?: remember(context) {
+        runCatching { TrainsGraph.sourcesProvider(context) }.getOrNull()
+    }
     var delOpen by remember { mutableStateOf(false) }
     var themeMsg by remember { mutableStateOf("") }
     var upsell by remember { mutableStateOf(false) }
@@ -54,7 +68,7 @@ fun ProfileHost(
             proWall = themeProWall ?: {},
         )
     }
-    PfSheet(sheet == "sources", "مصادر المعلومات", { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl) }
+    PfSheet(sheet == "sources", "مصادر المعلومات", { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl, trainsSources = resolvedTrainsSources) }
     PfSheet(sheet == "official", "المصادر الرسمية", { sheet = null }) { OfficialSheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
     PfSheet(sheet == "privacy", "سياسة الخصوصية وحذف البيانات", { sheet = null }) { PrivacySheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
     // The outcome of a confirmed deletion request, stated as what actually happened: the device's data went, the

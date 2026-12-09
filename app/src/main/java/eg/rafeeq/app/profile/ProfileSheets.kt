@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,10 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.trains.SourceEntry
+import eg.rafeeq.trains.TrainsSourcesProvider
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /* Bodies of the sources, official and privacy sheets (App.jsx 744-765, OfficialSources.jsx). Play variant. */
 
@@ -47,8 +52,21 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 }
 
 @Composable
-fun SourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
+fun SourcesSheetBody(
+    onClose: () -> Unit,
+    openUrl: (String) -> Unit,
+    /** Live trains entries from [eg.rafeeq.trains.TrainsGraph.sourcesProvider] (ProfileHost resolves it). Null = the static trains paragraph below; the sheet never loses the section either way. */
+    trainsSources: TrainsSourcesProvider? = null,
+) {
     val link = link(); val c = body()
+    // Read dates in the Sources tab are Cairo wall-clock, like the rest of the app.
+    val readAtFormat = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.of("Africa/Cairo")) }
+    // Live trains entries, loaded once per provider. Null while loading (or when there is no
+    // provider): the static paragraph below is the fallback, so the sheet never shows a hole.
+    var trainsEntries by remember { mutableStateOf<List<SourceEntry>?>(null) }
+    LaunchedEffect(trainsSources) {
+        trainsEntries = trainsSources?.let { runCatching { it.collectSourceEntries() }.getOrNull() }
+    }
     @Composable fun L(t: String, u: String) = Text(t, Modifier.clickable { openUrl(u) }, fontSize = 12.sp, lineHeight = 28.sp, color = link, textDecoration = TextDecoration.Underline)
     @Composable fun S(title: String, body: String, linkText: String? = null, url: String? = null) = Column {
         Text(title, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
@@ -76,11 +94,31 @@ fun SourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             "مصدر الدليل: EgyptSchools.info — دليل المدارس المصرية. الدليل المدمج 954 مدرسة. تواريخ صفحات المصدر متفاوتة، والمصروفات والتفاصيل بتتغير — راجع المدرسة قبل ما تعتمد عليها. إحداثيات المدارس غير موثّقة بعد.",
             "EgyptSchools.info", "https://egyptschools.info"
         )
-        S(
-            "القطارات والمواصلات",
-            "المقاعد والأسعار وجدول اليوم من بوابة حجز السكة الحديد الرسمية (ENR). إحداثيات 18 من 39 محطة مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد. تقارير الركاب عن الزحام والمقاعد تقارير من المستخدمين بعد مراجعة، مش مصدر رسمي.",
-            "بوابة حجز السكة الحديد", "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
-        )
+        // Trains: live entries from the trains module when the provider is wired (TrainsGraph
+        // .sourcesProvider), with real read dates + URLs; the static paragraph is the fallback
+        // while loading or when no provider is available — the section is never empty.
+        val trainsEntriesNow = trainsEntries
+        if (trainsEntriesNow == null) {
+            S(
+                "القطارات والمواصلات",
+                "المقاعد والأسعار وجدول اليوم من بوابة حجز السكة الحديد الرسمية (ENR). إحداثيات 18 من 39 محطة مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد. تقارير الركاب عن الزحام والمقاعد تقارير من المستخدمين بعد مراجعة، مش مصدر رسمي.",
+                "بوابة حجز السكة الحديد", "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("القطارات والمواصلات", fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
+                trainsEntriesNow.forEach { e ->
+                    Column {
+                        Text(e.titleAr, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
+                        Text(e.detailAr, fontSize = 12.sp, lineHeight = 28.sp, color = c)
+                        e.readAt?.let { Text("آخر قراءة: ${readAtFormat.format(it)}", fontSize = 12.sp, lineHeight = 28.sp, color = c) }
+                        e.datasetCheckedAt?.let { Text("تاريخ بيانات المصدر: $it", fontSize = 12.sp, lineHeight = 28.sp, color = c) }
+                        if (e.isUserReport) Text("تقرير من المستخدمين بعد مراجعة — مش مصدر رسمي.", fontSize = 12.sp, lineHeight = 28.sp, color = c)
+                        e.url?.let { L("فتح المصدر", it) }
+                    }
+                }
+            }
+        }
         S(
             "الأسرة والصحة",
             "مواعيد التطعيمات من وزارة الصحة والسكان المصرية والمصل واللقاح (VACSERA). إرشادات الإسعافات الأولية العامة من وزارة الصحة المصرية ومنظمة الصحة العالمية — لا تُعد تشخيصًا طبيًا ولا تحدد جرعات أدوية. في الطوارئ اتصل بالإسعاف (123)."
