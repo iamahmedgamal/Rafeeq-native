@@ -12,6 +12,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
+import eg.rafeeq.app.transit.TransportPriceAssets
+import eg.rafeeq.app.transit.bus.BusWiring
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -419,9 +421,14 @@ object TrainsGraph {
             notifier ?: SystemTrainsNotifier(context.applicationContext).also { notifier = it }
         }
 
-    /** Sources-tab provider for Profile > «مصادر المعلومات». Wired into the Sources sheet (ProfileHost). */
+    /** Sources-tab provider for Profile > «مصادر المعلومات». Wired into the Sources sheet (ProfileHost). Includes the live bus entries (BusSourcesProvider) alongside the trains ones. */
     fun sourcesProvider(context: Context): TrainsSourcesProvider =
-        DefaultTrainsSourcesProvider(repository(context), fareBands(context))
+        DefaultTrainsSourcesProvider(
+            repository(context),
+            fareBands(context),
+            BusWiring.repository(context),
+            TransportPriceAssets.load(context),
+        )
 }
 
 /** Mounts the live trains tab (replaces the old static TrainsTab in TransitScreen). */

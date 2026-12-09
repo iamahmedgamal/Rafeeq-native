@@ -1,5 +1,8 @@
 package eg.rafeeq.trains
 
+import eg.rafeeq.app.transit.TransportPriceSource
+import eg.rafeeq.app.transit.bus.BusRepository
+import eg.rafeeq.app.transit.bus.BusSourcesProvider
 import java.time.Instant
 
 /**
@@ -19,9 +22,12 @@ import java.time.Instant
  *  - ENR day timetable (stop times): URL, last read time, date window.
  *  - ENR station list: URL, last read time.
  *  - Fare bands (metro / LRT / BRT): dashboard source URL + checked date + version.
- *  - Intercity buses: availability from the company site via their relay —
- *    endpoint not yet provided (see EnrApi.IntercityBusRelay), so the entry
- *    carries no URL and the availability reads Uncertain until it is.
+ *  - Intercity buses: live reads direct from GoBus, HighJet, SuperJet and
+ *    BlueBus (see [BusSourcesProvider]), plus honest handoff entries for
+ *    White Bus and the public-sector companies. No relay anywhere — the
+ *    relay existed only because the WebView needed CORS; native reads the
+ *    operators directly. (The stale relay stub in EnrApi.IntercityBusRelay
+ *    is still present as uncalled code until a real checkout removes it.)
  *  - Station coordinates used for "nearest station" + tracking: origin note
  *    (React nearest-station list; 18 of 39 ENR stations — the other 21 unverified).
  *  - Crowd reports: labelled as user reports, never as an official source.
@@ -52,6 +58,10 @@ interface TrainsSourcesProvider {
 class DefaultTrainsSourcesProvider(
     private val repository: TrainsRepository,
     private val fareBands: FareBandProvider,
+    /** Live bus repository (BusWiring); null keeps the provider trains-only. */
+    private val busRepository: BusRepository? = null,
+    /** Bundled snapshot reader for the bus snapshot-meta entry; null skips it. */
+    private val priceSource: TransportPriceSource? = null,
 ) : TrainsSourcesProvider {
     override suspend fun collectSourceEntries(): List<SourceEntry> {
         val entries = mutableListOf<SourceEntry>()
@@ -90,12 +100,11 @@ class DefaultTrainsSourcesProvider(
                 )
             }
         }
-        entries += SourceEntry(
-            titleAr = "أوتوبيسات بين المدن — التوافر",
-            detailAr = "من موقع الشركة عبر relay — رابط الـ relay لسه مش متوفّر، فالتوافر غير مؤكد لحد ما يتوصّل",
-            url = null,
-            readAt = null,
-        )
+        // Intercity buses — live entries from the bus module (direct reads,
+        // no relay). Absent only when no bus repository was wired in.
+        busRepository?.let { bus ->
+            entries += BusSourcesProvider(bus, priceSource).collectSourceEntries()
+        }
         entries += SourceEntry(
             titleAr = "إحداثيات محطات القطارات",
             detailAr = "18 من 39 محطة بإحداثيات مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد",
