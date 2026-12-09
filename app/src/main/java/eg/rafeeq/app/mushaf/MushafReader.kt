@@ -3,19 +3,26 @@ package eg.rafeeq.app.mushaf
 import java.io.File
 
 /**
- * Reader state machine: page loading, prefetch, long-press-ayah,
- * tap-ayah (when the ayahinfo DB exists), highlight following, and the
- * play/stop toggle. It owns no Android UI and no sound: it drives
+ * Reader state machine: page loading, prefetch, ayah hit-testing (when
+ * the ayahinfo DB exists), highlight following, and the play/stop toggle.
+ * It owns no Android UI and no sound: it drives
  * [MushafDownloader], [MushafAyahinfo], [MushafSettings] and
  * [MushafPlaybackController], and reports state the Compose screen mirrors.
+ * Gesture MEANING (select / seek / toggle chrome) lives in the Compose
+ * screen ([MushafReaderScreen]) — the reader only finds ayahs and plays
+ * them.
  *
  * Ported behaviour (file:line refs in MUSHAF_PLAN.md §7):
  *  - Page load + warm next page: Worship.jsx ~L430-460 (fetchAndCacheMushafPage
  *    for the page, then prefetch page+1 so swiping feels instant).
- *  - Long-press ayah → play from that ayah, 460 ms: Worship.jsx L1282-1290
- *    (startLongPressAyah) + L1416-1421 (touch/mouse handlers). In Compose
- *    this is detectTapGestures(onLongPress=…) — same 460 ms threshold is
- *    kept as [LONG_PRESS_MS] so the feel matches.
+ *  - Gestures follow the Quran reference app (Quran-3650 v3.6.5,
+ *    AyahTrackerPresenter.handleTouchEvent): long-press SELECTS an ayah
+ *    (or extends the selection to a range), tap moves the selection /
+ *    seeks while playing / toggles the chrome, double-tap clears the
+ *    selection — the mapping lives in [MushafReaderScreen]; this class
+ *    only hit-tests ([tapImageAt]) and plays ([playAyahAt]).
+ *    [LONG_PRESS_MS] (460 ms) is retained from Phase 1 for parity/tests;
+ *    the screen uses detectTapGestures' own long-press timeout.
  *  - "Play from the start of this page" button + single play/stop toggle:
  *    Worship.jsx L1548-1558 (explicit button; the image has no per-ayah tap
  *    zones without the ayahinfo DB) and L1559-1560 (one toggle button).
@@ -187,8 +194,9 @@ class MushafReader(
     }
 
     /**
-     * Long-press on an ayah (list row, or image tap point when the DB
-     * exists): start recitation from that ayah. This is the ONLY entry
+     * Start recitation from that ayah. Called from the selection actions
+     * row («استمع من هنا»), the tafsir sheet («استمع للآية»), the control
+     * strip, and the tap-to-seek path while playing. This is the ONLY entry
      * point that starts sound from the reader.
      */
     fun playAyahAt(index: Int) {
@@ -205,10 +213,12 @@ class MushafReader(
     }
 
     /**
-     * Tap on the page image at image-pixel coordinates ([xPx], [yPx]).
-     * Works only when the ayahinfo DB is available; without it the tap
-     * does nothing (the ayah list + explicit play button are the path).
-     * Returns the ayah that was hit, or null.
+     * Hit-test the page image at image-pixel coordinates ([xPx], [yPx]).
+     * Works only when the ayahinfo DB is available; without it the
+     * hit-test returns null (the ayah list + explicit play button are the
+     * path). Returns the ayah that was hit, or null. This only FINDS the
+     * ayah — the screen decides what a hit means (move the selection,
+     * seek while playing, nothing).
      */
     fun tapImageAt(xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? {
         if (!ayahinfo.isAvailable()) return null

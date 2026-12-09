@@ -1,11 +1,16 @@
 package eg.rafeeq.app.mushaf
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -40,6 +46,7 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
@@ -67,19 +74,80 @@ import androidx.compose.ui.unit.dp
  *    the mode by itself. The SVG path honours it through the same
  *    page colour matrix as the PNG path (see [SvgPageImage]).
  *  - The ayah list under the page is the no-DB path: every ayah is a row,
- *    long-press (460 ms, same as Phase 1) starts recitation from it, and
- *    the playing ayah is visibly marked. When the ayahinfo DB exists, the
- *    page image itself gains tap targets — tap an ayah on the page to play
- *    from it, the same path as long-pressing its row ([onPageImageTap]);
- *    the list stays as the precise, accessible alternative. Tapping a row
- *    (not long-pressing it) opens the tafsir sheet at that ayah. (Word
- *    highlights are live at the store — [MushafReader.highlightsForPage] —
- *    but no overlay draws them on the page yet; that is separate UI work.)
+ *    and the playing ayah is visibly marked. When the ayahinfo DB exists,
+ *    the page image itself gains gestures (see below); the list stays as
+ *    the precise, accessible alternative. (Word highlights are live at
+ *    the store — [MushafReader.highlightsForPage] — but no overlay draws
+ *    them on the page yet; that is separate UI work.)
  *  - Tafsir lives in a bottom sheet, ported from Worship.jsx: one card
  *    per ayah (surah · آية n, Uthmani text, tafsir text, "استمع للآية"),
  *    edition switcher (الميسر / الجلالين), prev/next-page buttons.
  *    No source line in the sheet — sources live only in the Profile
  *    «مصادر المعلومات» tab, which already lists both tafsir editions.
+ *
+ * GESTURES — copied from the Quran reference app (Quran-3650 v3.6.5,
+ * com.quran.labs.androidquran; verified in the APK bytecode AND the
+ * public v3.6.5 source, quran/quran_android tag v3.6.5, 2026-12-10):
+ *  - The Quran app's page layout (QuranImagePageLayout.PageGestureDetector)
+ *    reports SINGLE_TAP / LONG_PRESS / DOUBLE_TAP, and
+ *    AyahTrackerPresenter.handleTouchEvent dispatches them:
+ *      DOUBLE_TAP -> clear the ayah selection, nothing else.
+ *      LONG_PRESS -> select the ayah under the finger; if a selection
+ *        already exists, EXTEND it to a range (anchor = selection start,
+ *        hit = new end).
+ *      SINGLE_TAP with a selection -> MOVE the selection to the tapped
+ *        ayah (a miss does nothing, the selection stays).
+ *      SINGLE_TAP during an active recitation session (no selection) ->
+ *        SEEK the recitation to the tapped ayah.
+ *      SINGLE_TAP otherwise -> toggle the toolbars (top bar + bottom
+ *        audio bar show/hide).
+ *    Long-press does NOT play directly, and tap does NOT show tafsir —
+ *    the long-press SELECTS and shows the AyahToolBar menu (ayah_menu.xml:
+ *    bookmark, tag, share/copy, translation/tafsir, play from here,
+ *    recite from here); "Play from Here" is one menu action. The app's
+ *    own help text says the same: "press and hold on any ayah to get a
+ *    menu where you can choose to bookmark, tag, share or copy that ayah
+ *    to the clipboard, see the translation, or listen to its recitation."
+ *  - This screen copies that mapping, adapted to what the native reader
+ *    has:
+ *      Tap on the PNG page image: selection active -> move it to the hit
+ *        (miss = no-op); else playing -> seek to the hit (miss = no-op);
+ *        else -> toggle the chrome (top bar + ayah list + control strip
+ *        hide/show; the page grows to fill the screen). A tap in the
+ *        letterbox margin still toggles the chrome — in the Quran app
+ *        the whole screen is the page, so any tap toggles.
+ *      Long-press on the PNG page image: hit -> select that ayah, or
+ *        extend the existing selection to a range (anchor = current
+ *        selection start, hit = new end); miss = no-op. The selection
+ *        shows an actions row (استمع من هنا / تفسير / مشاركة / نسخ /
+ *        إلغاء التحديد) — the Quran app's menu actions the native app
+ *        can actually do. Bookmark/Tag are NOT faked: the native Mushaf
+ *        module has no bookmark/tag store, so those two menu items are
+ *        omitted, not stubbed. "Recite from here" is likewise omitted
+ *        (the Quran app itself hides it unless recitation mode is on).
+ *      Double-tap on the PNG page image: clear the selection.
+ *      Long-press on an ayah row in the list: select that ayah (the list
+ *        has no page coordinates, so no range extension from rows — a
+ *        second long-press on another row re-anchors the selection).
+ *        Tap on a row still opens the tafsir sheet at that ayah — the
+ *        native equivalent of the menu's Translation/Tafseer action.
+ *      The selection is cleared on a page turn (keyed on state.page).
+ *    Differences from the Quran app, honestly noted: the native reader
+ *    auto-fetches the ayahinfo DB from the archive, so there is no
+ *    "download required files" dialog when the coordinates are missing —
+ *    without the DB the hit-test returns null and the list + explicit
+ *    play button stay the path. The selected ayah(s) are marked in the
+ *    list (◆) — the screen draws no highlight overlay on the page
+ *    itself yet (word highlights are live at the store only).
+ *  - SVG path: still no page-image gesture (PNG only) — the ink-box
+ *    frame is computed inside SvgPageImage and never exposed, and the
+ *    SVG viewBox-to-PNG-pixel alignment with the ayahinfo DB is
+ *    unverified. SVG users keep the ayah list (long-press a row to
+ *    select, then the actions row).
+ *  - No-autoplay is unchanged: opening the reader never starts sound;
+ *    sound starts only from the actions row («استمع من هنا»), the
+ *    tafsir sheet («استمع للآية»), the control strip buttons, or a
+ *    tap-to-seek while already playing.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +159,7 @@ fun MushafReaderScreen(
     /** Null until the host wires a [MushafTafsirRepository]; the tafsir button hides then. */
     tafsir: MushafTafsirRepository? = null
 ) {
+    val context = LocalContext.current
     var brightness by remember(state.page) {
         mutableStateOf(settings.brightness.toFloat())
     }
@@ -102,21 +171,36 @@ fun MushafReaderScreen(
     var pageImageSize by remember { mutableStateOf(IntSize.Zero) }
     var tafsirOpen by remember { mutableStateOf(false) }
     var tafsirTargetIndex by remember { mutableStateOf(0) }
+    // Ayah selection (Quran app: AyahSelection.Ayah / AyahRange), as list
+    // indices into state.meta.ayahs. Null = no selection. Keyed on the
+    // page: a page turn clears it, so a stale range can never point at
+    // another page's ayahs.
+    var selection by remember(state.page) { mutableStateOf<IntRange?>(null) }
+    // Chrome = top bar + ayah list + control strip. The Quran app's tap
+    // toggles its toolbars; here the page grows to fill the screen when
+    // the chrome hides. The selection actions row is NOT chrome — it
+    // stays visible while a selection exists, so a long-press selection
+    // is always actionable.
+    var chromeVisible by remember { mutableStateOf(true) }
+    val ayahs = state.meta?.ayahs.orEmpty()
     Column(modifier = modifier.fillMaxSize()) {
-        // Top bar: where am I. One line, no clutter.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val meta = state.meta
-            Text(
-                text = meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
-                    ?: "سورة ${MushafConfig.surahForPage(state.page)}"
-            )
-            Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}")
+        // Top bar: where am I. One line, no clutter. Hidden with the
+        // chrome (tap the page to bring it back).
+        if (chromeVisible) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val meta = state.meta
+                Text(
+                    text = meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
+                        ?: "سورة ${MushafConfig.surahForPage(state.page)}"
+                )
+                Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}")
+            }
         }
 
         // The page itself.
@@ -150,29 +234,102 @@ fun MushafReaderScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .onSizeChanged { pageImageSize = it }
-                                    .pointerInput(bitmap, state.meta) {
-                                        // Tap an ayah on the page to play
-                                        // from it (2026-12-10): the
-                                        // ayahinfo DB is live, so the
-                                        // printed page is a tap target.
-                                        // detectTapGestures, not
-                                        // combinedClickable — the list rows
-                                        // use combinedClickable, but it
-                                        // carries no tap position and the
-                                        // hit-test needs the exact point.
-                                        // Keyed on (bitmap, state.meta) so
-                                        // the handler never runs with a
-                                        // stale page or ayah list.
-                                        detectTapGestures { offset ->
-                                            onPageImageTap(
-                                                offset = offset,
-                                                layoutSize = pageImageSize,
-                                                bitmapWidth = bitmap.width,
-                                                bitmapHeight = bitmap.height,
-                                                reader = reader,
-                                                ayahs = state.meta?.ayahs.orEmpty()
-                                            )
-                                        }
+                                    .pointerInput(bitmap, state.meta, state.isPlaying) {
+                                        // Quran-app gestures (2026-12-10,
+                                        // see the KDoc above): tap moves
+                                        // the selection / seeks while
+                                        // playing / toggles the chrome;
+                                        // long-press selects (or extends
+                                        // to a range); double-tap clears
+                                        // the selection. detectTapGestures,
+                                        // not combinedClickable — the
+                                        // hit-test needs the exact point,
+                                        // and combinedClickable carries
+                                        // no tap position. Keyed on
+                                        // (bitmap, state.meta,
+                                        // state.isPlaying) so the
+                                        // handler never runs with a stale
+                                        // page, ayah list, or playback
+                                        // state — the lambdas read the
+                                        // live selection/chrome state
+                                        // objects, but state.isPlaying
+                                        // is a snapshot value and would
+                                        // otherwise go stale after
+                                        // playback starts.
+                                        detectTapGestures(
+                                            onTap = { offset ->
+                                                val hitIndex = hitTestPageImage(
+                                                    offset = offset,
+                                                    layoutSize = pageImageSize,
+                                                    bitmapWidth = bitmap.width,
+                                                    bitmapHeight = bitmap.height,
+                                                    reader = reader,
+                                                    ayahs = state.meta?.ayahs.orEmpty()
+                                                )
+                                                when {
+                                                    selection != null -> {
+                                                        // Move the selection
+                                                        // to the tapped ayah;
+                                                        // a miss leaves the
+                                                        // selection exactly
+                                                        // where it was.
+                                                        if (hitIndex != null) {
+                                                            selection = hitIndex..hitIndex
+                                                        }
+                                                    }
+                                                    state.isPlaying -> {
+                                                        // Seek the recitation
+                                                        // to the tapped ayah;
+                                                        // a miss is a no-op.
+                                                        if (hitIndex != null) {
+                                                            reader.playAyahAt(hitIndex)
+                                                        }
+                                                    }
+                                                    else -> {
+                                                        // No selection, no
+                                                        // recitation: toggle
+                                                        // the chrome. Any tap
+                                                        // counts, including
+                                                        // the letterbox margin
+                                                        // — hitTestPageImage
+                                                        // returning null must
+                                                        // not block it.
+                                                        chromeVisible = !chromeVisible
+                                                    }
+                                                }
+                                            },
+                                            onLongPress = { offset ->
+                                                val hitIndex = hitTestPageImage(
+                                                    offset = offset,
+                                                    layoutSize = pageImageSize,
+                                                    bitmapWidth = bitmap.width,
+                                                    bitmapHeight = bitmap.height,
+                                                    reader = reader,
+                                                    ayahs = state.meta?.ayahs.orEmpty()
+                                                )
+                                                if (hitIndex != null) {
+                                                    selection = selection?.let { current ->
+                                                        val anchor = current.first
+                                                        minOf(anchor, hitIndex)..maxOf(
+                                                            anchor,
+                                                            hitIndex
+                                                        )
+                                                    } ?: (hitIndex..hitIndex)
+                                                }
+                                                // A long-press on empty
+                                                // space (or without the DB)
+                                                // is a no-op: nothing to
+                                                // select, and no "download
+                                                // files" dialog — the
+                                                // native auto-fetches the
+                                                // DB (see KDoc).
+                                            },
+                                            onDoubleTap = {
+                                                // Clear the selection,
+                                                // nothing else.
+                                                selection = null
+                                            }
+                                        )
                                     },
                                 colorFilter = ColorFilter.colorMatrix(
                                     settings.pageColorMatrix(brightnessOverride = brightness.toInt())
@@ -194,7 +351,8 @@ fun MushafReaderScreen(
                         // transform; and the SVG's viewBox-to-PNG-pixel
                         // alignment with the ayahinfo DB (1280x2071) is
                         // unverified (different source from the PNG).
-                        // SVG users keep the ayah list (long-press a row).
+                        // SVG users keep the ayah list (long-press a row
+                        // to select, then the actions row).
                         val svgText = remember(file) {
                             try {
                                 file.readText(Charsets.UTF_8)
@@ -220,33 +378,91 @@ fun MushafReaderScreen(
             }
         }
 
+        // Selection actions row: the Quran app's AyahToolBar menu, adapted
+        // (see KDoc). Shown whenever a selection exists — even with the
+        // chrome hidden. Bookmark/Tag omitted: no bookmark/tag store
+        // exists in the native Mushaf module, so they are not faked.
+        val selectionRange = selection
+        if (selectionRange != null && ayahs.isNotEmpty()) {
+            val first = selectionRange.first.coerceIn(ayahs.indices)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(onClick = { reader.playAyahAt(first) }) {
+                    Text("استمع من هنا")
+                }
+                if (tafsir != null) {
+                    OutlinedButton(
+                        onClick = {
+                            tafsirTargetIndex = first
+                            tafsirOpen = true
+                        }
+                    ) {
+                        Text("تفسير")
+                    }
+                }
+                OutlinedButton(
+                    onClick = { shareAyahs(context, ayahs, selectionRange) }
+                ) {
+                    Text("مشاركة")
+                }
+                OutlinedButton(
+                    onClick = { copyAyahs(context, ayahs, selectionRange) }
+                ) {
+                    Text("نسخ")
+                }
+                TextButton(onClick = { selection = null }) {
+                    Text("إلغاء التحديد")
+                }
+            }
+        }
+
         // Ayah list (the no-DB path, and the accessible path with a DB).
-        val ayahs = state.meta?.ayahs.orEmpty()
-        if (ayahs.isNotEmpty()) {
+        // Hidden with the chrome; tap the page to bring it back.
+        if (chromeVisible && ayahs.isNotEmpty()) {
             LazyColumn(modifier = Modifier.weight(1f)) {
                 itemsIndexed(ayahs) { index, ayah ->
+                    val isSelected = selectionRange != null && index in selectionRange
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
                                 onClick = {
                                     // Tap opens the tafsir sheet at this
-                                    // ayah; long-press still plays it.
+                                    // ayah — the native equivalent of
+                                    // the menu's Translation/Tafseer
+                                    // action.
                                     if (tafsir != null) {
                                         tafsirTargetIndex = index
                                         tafsirOpen = true
                                     }
                                 },
-                                onLongClick = { reader.playAyahAt(index) }
+                                onLongClick = {
+                                    // Long-press a row SELECTS it — the
+                                    // Quran app's long-press. A second
+                                    // long-press on another row
+                                    // re-anchors the selection (rows
+                                    // carry no page coordinates, so no
+                                    // range extension from the list;
+                                    // extend ranges by long-pressing on
+                                    // the page image instead).
+                                    selection = index..index
+                                }
                             )
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (index == state.activeAyahIndex && state.isPlaying) {
-                                "▶ ${ayah.text}"
-                            } else {
-                                ayah.text
+                            text = when {
+                                index == state.activeAyahIndex && state.isPlaying -> {
+                                    "▶ ${ayah.text}"
+                                }
+                                isSelected -> "◆ ${ayah.text}"
+                                else -> ayah.text
                             }
                         )
                         Text(text = "آية ${ayah.numberInSurah}")
@@ -256,65 +472,68 @@ fun MushafReaderScreen(
         }
 
         // Control strip: tafsir + one play/stop toggle + play-from-page-start.
-        Column(modifier = Modifier.padding(12.dp)) {
-            if (tafsir != null) {
-                OutlinedButton(
-                    onClick = {
-                        tafsirTargetIndex = state.activeAyahIndex
-                        tafsirOpen = true
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("تفسير آيات هذه الصفحة")
+        // Hidden with the chrome; tap the page to bring it back.
+        if (chromeVisible) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                if (tafsir != null) {
+                    OutlinedButton(
+                        onClick = {
+                            tafsirTargetIndex = state.activeAyahIndex
+                            tafsirOpen = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("تفسير آيات هذه الصفحة")
+                    }
                 }
-            }
-            if (!state.isPlaying && ayahs.isNotEmpty()) {
-                OutlinedButton(
-                    onClick = { reader.playFromPageStart() },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("تشغيل من أول هذه الصفحة")
+                if (!state.isPlaying && ayahs.isNotEmpty()) {
+                    OutlinedButton(
+                        onClick = { reader.playFromPageStart() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("تشغيل من أول هذه الصفحة")
+                    }
                 }
-            }
-            Button(
-                onClick = { reader.togglePlayback() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(if (state.isPlaying) "إيقاف التلاوة" else "استماع للتلاوة")
-            }
-            // Brightness: 50–100, step 5, % shown. Dims/restores the page
-            // inside the chosen mode only.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text("سطوع الصفحة")
-                Slider(
-                    value = brightness,
-                    onValueChange = { brightness = it },
-                    onValueChangeFinished = {
-                        settings.brightness =
-                            (brightness.toInt() / MushafSettings.BRIGHTNESS_STEP) *
-                                MushafSettings.BRIGHTNESS_STEP
-                    },
-                    valueRange = MushafSettings.BRIGHTNESS_MIN.toFloat()..
-                        MushafSettings.BRIGHTNESS_MAX.toFloat(),
-                    steps = (MushafSettings.BRIGHTNESS_MAX -
-                        MushafSettings.BRIGHTNESS_MIN) /
-                        MushafSettings.BRIGHTNESS_STEP - 1,
-                    modifier = Modifier.weight(1f)
-                )
-                Text("${brightness.toInt()}٪")
-            }
-            // Resume line: only when the person actually read something.
-            val resume = settings.readResume()
-            if (resume != null && resume.page != state.page) {
-                OutlinedButton(
-                    onClick = { reader.openPage(resume.page) },
+                Button(
+                    onClick = { reader.togglePlayback() },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("كمّل من هنا — صفحة ${resume.page}")
+                    Text(if (state.isPlaying) "إيقاف التلاوة" else "استماع للتلاوة")
+                }
+                // Brightness: 50–100, step 5, % shown. Dims/restores the page
+                // inside the chosen mode only.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("سطوع الصفحة")
+                    Slider(
+                        value = brightness,
+                        onValueChange = { brightness = it },
+                        onValueChangeFinished = {
+                            settings.brightness =
+                                (brightness.toInt() / MushafSettings.BRIGHTNESS_STEP) *
+                                    MushafSettings.BRIGHTNESS_STEP
+                        },
+                        valueRange = MushafSettings.BRIGHTNESS_MIN.toFloat()..
+                            MushafSettings.BRIGHTNESS_MAX.toFloat(),
+                        steps = (MushafSettings.BRIGHTNESS_MAX -
+                            MushafSettings.BRIGHTNESS_MIN) /
+                            MushafSettings.BRIGHTNESS_STEP - 1,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("${brightness.toInt()}٪")
+                }
+                // Resume line: only when the person actually read something.
+                val resume = settings.readResume()
+                if (resume != null && resume.page != state.page) {
+                    OutlinedButton(
+                        onClick = { reader.openPage(resume.page) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("كمّل من هنا — صفحة ${resume.page}")
+                    }
                 }
             }
         }
@@ -532,22 +751,20 @@ internal fun fitTapToBitmapPx(
 }
 
 /**
- * Tap on the PNG page image: hit-test the ayah under the finger and play
- * from it — exactly the path long-pressing the same ayah's row in the
- * list below takes ([MushafReader.playAyahAt]). [MushafReader.tapImageAt]
- * selects the ayah (activeAyahIndex, which the list's ▶ marker shows)
- * and returns the hit; this handler then starts recitation from it, so
- * the tap is visible instead of a silent selection — the screen draws no
- * highlight overlay on the page itself. No new selection UI is invented.
+ * Hit-test a point on the PNG page image: map the tap through
+ * [fitTapToBitmapPx], scale into the ayahinfo DB's native 1280x2071 space
+ * ([MushafConfig.ARCHIVE_IMAGE_WIDTH] / [MushafConfig.ARCHIVE_IMAGE_HEIGHT]),
+ * and ask [MushafReader.tapImageAt] for the ayah under the finger.
+ * Returns the ayah's index into [ayahs], or null on a miss, a tap before
+ * the page meta loads, or no DB on disk. This only FINDS the ayah — what
+ * a hit MEANS (move the selection, seek while playing, nothing) is the
+ * gesture handler's job, mirroring the Quran app, where the hit-test
+ * (getAyahForPosition) and the dispatch (handleTouchEvent) are separate.
  *
- * The bitmap px from [fitTapToBitmapPx] are scaled into the ayahinfo DB's
- * native 1280x2071 space ([MushafConfig.ARCHIVE_IMAGE_WIDTH] /
- * [MushafConfig.ARCHIVE_IMAGE_HEIGHT]) before the hit-test: archive pages
- * are 1280x2071 so the scale is 1.0 on the live path, but a
- * probe-verified per-page PNG at another width would otherwise hit-test
- * in the wrong space. A miss, a tap before the page meta loads, or no DB
- * on disk ([MushafReader.tapImageAt] returns null) is a silent no-op —
- * the ayah list + explicit play button stay the path then.
+ * The bitmap px are scaled into the DB space because archive pages are
+ * 1280x2071, so the scale is 1.0 on the live path — but a probe-verified
+ * per-page PNG at another width would otherwise hit-test in the wrong
+ * space.
  *
  * NOTE: the mapping is verified from code only — the Fit rect math above
  * is exact for the layout the screen declares, but tap-to-ayah accuracy
@@ -555,24 +772,72 @@ internal fun fitTapToBitmapPx(
  * confirmed by tapping real pages on a device before the gesture is
  * called done.
  */
-private fun onPageImageTap(
+private fun hitTestPageImage(
     offset: Offset,
     layoutSize: IntSize,
     bitmapWidth: Int,
     bitmapHeight: Int,
     reader: MushafReader,
     ayahs: List<MushafAyahinfo.PageAyah>
-) {
+): Int? {
     val bitmapPx = fitTapToBitmapPx(
         offset = offset,
         layoutWidth = layoutSize.width,
         layoutHeight = layoutSize.height,
         bitmapWidth = bitmapWidth,
         bitmapHeight = bitmapHeight
-    ) ?: return
+    ) ?: return null
     val xDb = bitmapPx.x * (MushafConfig.ARCHIVE_IMAGE_WIDTH.toFloat() / bitmapWidth)
     val yDb = bitmapPx.y * (MushafConfig.ARCHIVE_IMAGE_HEIGHT.toFloat() / bitmapHeight)
-    val hit = reader.tapImageAt(xDb, yDb) ?: return
-    val index = ayahs.indexOfFirst { it.sura == hit.sura && it.numberInSurah == hit.ayah }
-    if (index >= 0) reader.playAyahAt(index)
+    val hit = reader.tapImageAt(xDb, yDb) ?: return null
+    return ayahs.indexOfFirst { it.sura == hit.sura && it.numberInSurah == hit.ayah }
+        .takeIf { it >= 0 }
+}
+
+/**
+ * Text shared/copied for a selection: the ayah text(s), each followed by
+ * its surah + ayah number (the per-ayah surahNameAr comes from the page
+ * meta, so a range spanning two surahs still cites each ayah right).
+ * A range joins its ayahs with newlines. No link is appended — the
+ * Quran app's "share link" needs a quran.com-style URL the native app
+ * does not have, and inventing one would be worse than omitting it.
+ */
+private fun selectionShareText(
+    ayahs: List<MushafAyahinfo.PageAyah>,
+    range: IntRange
+): String {
+    return range
+        .filter { it in ayahs.indices }
+        .joinToString("\n") { i ->
+            val ayah = ayahs[i]
+            "${ayah.text}\n(سورة ${ayah.surahNameAr}، آية ${ayah.numberInSurah})"
+        }
+}
+
+/** Share the selected ayah(s) as plain text (ACTION_SEND chooser). */
+private fun shareAyahs(
+    context: Context,
+    ayahs: List<MushafAyahinfo.PageAyah>,
+    range: IntRange
+) {
+    val text = selectionShareText(ayahs, range)
+    if (text.isEmpty()) return
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(sendIntent, "مشاركة الآية"))
+}
+
+/** Copy the selected ayah(s) as plain text to the clipboard. */
+private fun copyAyahs(
+    context: Context,
+    ayahs: List<MushafAyahinfo.PageAyah>,
+    range: IntRange
+) {
+    val text = selectionShareText(ayahs, range)
+    if (text.isEmpty()) return
+    val clipboard =
+        context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText("آية", text))
 }
