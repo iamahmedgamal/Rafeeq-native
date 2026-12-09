@@ -69,9 +69,10 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
     var tab by remember { mutableStateOf("prayers") }
     // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
     var readerPage by remember { mutableStateOf<Int?>(null) }
-    // The page files and the store behind both mushaf screens: one instance for the tab and the reader.
+    // The new Mushaf module's graph: one instance for the tab and the reader. Its download
+    // adapter backs the MushafScreen download block, and its reader is the overlay below.
     val context = LocalContext.current
-    val mushaf = remember(services, context) { MushafOffline(context, services) }
+    val mushafModule = remember(services, context) { eg.rafeeq.app.mushaf.MushafModule.create(context, services) }
     val p = LocalRafeeq.current
     Box(Modifier.fillMaxSize()) {
     ScreenScaffold("العبادات", nav) {
@@ -90,22 +91,18 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             "prayers" -> PrayersScreen(services)
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushaf)
+            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache)
             "listen" -> ListenScreen(services)
             else -> Text("", color = onInk())
         }
     }
     // Full screen over the tab: the reader owns the whole page while it is open.
+    // The new Mushaf module's reader (SVG downloads, 16 reciters, long-press play,
+    // single play/stop toggle). The old worship/ui reader is no longer mounted.
     val rp = readerPage
-    if (rp != null) MushafReaderScreen(
-        services,
-        rp,
-        pages = mushaf.images,
-        text = mushaf.texts,
-        audio = services.audio,
-        tafsir = mushaf,
-        ensurePage = { mushaf.ensurePage(it) },
-        ensureTafsir = { page, edition -> mushaf.ensureTafsir(page, edition) },
+    if (rp != null) eg.rafeeq.app.mushaf.MushafReaderHost(
+        module = mushafModule,
+        startPage = rp,
         onClose = { readerPage = null }
     )
     }

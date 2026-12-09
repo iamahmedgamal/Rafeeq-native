@@ -1,4 +1,4 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("com.google.devtools.ksp") }
 
 // The web client id lives in google-services.json, which is gitignored, so a clean checkout has to compile
 // without it: read the OAuth client out of the file when it is present, and hand the app an empty string when
@@ -57,6 +57,13 @@ dependencies {
   // The six-hourly floor under the alarm window. 2.9.1 is the newest line that builds against compileSdk 34
   // (its aar-metadata says minCompileSdk=34); 2.10.0 and later require compileSdk 35.
   implementation("androidx.work:work-runtime-ktx:2.9.1")
+  // Trains module: Room cache (day boards, timetables, stations, fare bands, crowd reports) + the
+  // FusedLocationProviderClient the trip-tracking service uses + viewModelScope for its ViewModel.
+  implementation("androidx.room:room-runtime:2.6.1")
+  implementation("androidx.room:room-ktx:2.6.1")
+  ksp("androidx.room:room-compiler:2.6.1")
+  implementation("com.google.android.gms:play-services-location:21.3.0")
+  implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.2")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without

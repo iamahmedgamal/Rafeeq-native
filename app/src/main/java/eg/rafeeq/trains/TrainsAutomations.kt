@@ -243,9 +243,11 @@ interface TrainReminderScheduler {
     fun scheduleExactReminder(train: Train, minutesBefore: Long): Boolean
 }
 
-// Placeholders the coordinator replaces with the app's real graph (DI / manual wiring).
+// Wired by TrainsWiring.kt (TrainsGraph): the process-wide Room
+// repository and the NotificationManager notifier. These used to throw;
+// the workers and the tracking service call them as defaults.
 internal fun defaultRepository(context: Context): TrainsRepository =
-    throw IllegalStateException("Wire TrainsRepository in the app's DI graph; see TRAINS_PLAN.md §6")
+    TrainsGraph.repository(context)
 
 internal fun defaultNotifier(context: Context): TrainsNotifier =
-    throw IllegalStateException("Wire TrainsNotifier (NotificationManager channels) in the app's DI graph")
+    TrainsGraph.notifier(context)

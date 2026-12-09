@@ -133,41 +133,49 @@ class MushafReader(
         format = null
         activeAyahIndex = 0
         emit()
-        val probe = source.probePng()
-        val result = downloader.fetchPage(p, probe)
-        if (result.file != null) {
-            pageFile = result.file
-            format = result.format
-            pageState = PageState.READY
-        } else {
-            pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
-            else PageState.ERROR
-        }
-        meta = try {
-            fetchPageMeta(p)
-        } catch (_: Exception) {
-            null
-        }
-        meta?.let {
-            settings.markRead(p, it.firstSurah, it.firstSurahNameAr)
-        }
-        emit()
-        // Warm the next page so swiping feels instant (Phase 1 L454).
-        if (p < MushafConfig.TOTAL_PAGES) {
-            Thread {
-                try {
-                    downloader.fetchPage(p + 1, probe)
-                } catch (_: Exception) {
-                }
-            }.start()
-        }
-        if (autoplay) {
-            // Only reachable from the playing-queue path: start the new
-            // page's first ayah because the queue ran out, not because the
-            // user opened a page. Kept explicit so a future reader cannot
-            // turn "open page" into "start audio" by accident.
-            playAyahAt(0)
-        }
+        // The load below does blocking network I/O (PNG probe, page
+        // download, page-meta fetch), and the Compose screen calls this
+        // from click handlers on the main thread — so it runs on a worker
+        // thread and reports back through emit(), the same raw-Thread
+        // style as the prefetch below. Never call this on the main thread
+        // expecting the page to be loaded when it returns.
+        Thread {
+            val probe = source.probePng()
+            val result = downloader.fetchPage(p, probe)
+            if (result.file != null) {
+                pageFile = result.file
+                format = result.format
+                pageState = PageState.READY
+            } else {
+                pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
+                else PageState.ERROR
+            }
+            meta = try {
+                fetchPageMeta(p)
+            } catch (_: Exception) {
+                null
+            }
+            meta?.let {
+                settings.markRead(p, it.firstSurah, it.firstSurahNameAr)
+            }
+            emit()
+            // Warm the next page so swiping feels instant (Phase 1 L454).
+            if (p < MushafConfig.TOTAL_PAGES) {
+                Thread {
+                    try {
+                        downloader.fetchPage(p + 1, probe)
+                    } catch (_: Exception) {
+                    }
+                }.start()
+            }
+            if (autoplay) {
+                // Only reachable from the playing-queue path: start the new
+                // page's first ayah because the queue ran out, not because the
+                // user opened a page. Kept explicit so a future reader cannot
+                // turn "open page" into "start audio" by accident.
+                playAyahAt(0)
+            }
+        }.start()
     }
 
     fun nextPage() {

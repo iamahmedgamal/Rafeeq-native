@@ -154,7 +154,14 @@ class TrainsViewModel(
             TrainsAutomations.scheduleTripReminder(
                 context, train.from, train.to, train.date, train.number, departMs, minutesBefore = 60,
             )
-            TrainTrackingService.start(context, train)
+            // The tracking service is a foreground location service: it must
+            // never start without fine location (its own header rule). No
+            // permission means schedule view only — the reminder above still
+            // fires, tracking simply never starts.
+            val granted = context.checkSelfPermission(
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted) TrainTrackingService.start(context, train)
         }
     }
 

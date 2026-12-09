@@ -96,6 +96,8 @@ class MainActivity : ComponentActivity() {
     // And the six-hourly floor under it: WorkManager's store survives a reboot and its scheduler retries, so a window
     // eaten by a battery manager or a force-stop comes back without the user touching the app.
     eg.rafeeq.app.notif.ReplanWork.ensure(applicationContext)
+    // The trains module's daily refresh (saved routes only, Wi-Fi only) + weekly summary.
+    eg.rafeeq.trains.TrainsAutomations.scheduleAll(applicationContext)
     setContent {
       val st = services.settings
       // A locked colour theme has to render for a Pro account, so this reads the live answer from the account rather

@@ -27,7 +27,9 @@ private val SUBS = listOf("metro" to "المترو", "community" to "الموا�
             LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> TChip(l, sub == k) { sub = k } } }
             when (sub) {
                 "metro" -> MetroTab(repo, services.store)
-                "trains" -> TrainsTab(repo)
+                // The live trains tab (ENR day board + seats + timetable) from the trains module.
+                // The old static TrainsTab is no longer mounted.
+                "trains" -> eg.rafeeq.trains.TrainsScreenHost()
                 "buses" -> BusesTab(repo)
                 "community" -> HubsTab(repo, transitCommunity)
                 "brt" -> BrtTab(repo, services.store)
