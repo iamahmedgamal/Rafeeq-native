@@ -39,7 +39,8 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
  * inside a source disclosure: a user reading a price can see which day it was read without opening anything.
  *
  * `initiallyOpen`, `initialFrom` and `initialTo` are the render entry points (Paparazzi cannot tap), the same kind the
- * community card uses for its add form.
+ * community card uses for its add form. `initialBusDate` is the same for the bus day picker: null means no day
+ * picked, which is the first set, exactly like the live default.
  */
 @Composable
 fun TransportPricesPanel(
@@ -47,7 +48,8 @@ fun TransportPricesPanel(
     source: TransportPriceSource? = null,
     initiallyOpen: Boolean = false,
     initialFrom: String = "",
-    initialTo: String = ""
+    initialTo: String = "",
+    initialBusDate: String? = null
 ) {
     val ctx = LocalContext.current
     // The failure copy already said «جرّب تاني» with nothing to press, so the retry it promises is now real.
@@ -61,8 +63,10 @@ fun TransportPricesPanel(
     }
     Border {
         Column(Modifier.fillMaxWidth().padding(10.dp)) {
-            RfDisclosure(TransportPrices.title(kind, index.travelDate), initiallyOpen = initiallyOpen) {
-                TransportPricesBody(kind, index, src, initialFrom, initialTo)
+            // The title is dated by this kind's own set: the kept scalar pair is the first BUS set, so the trains
+            // panel must never be labelled with it.
+            RfDisclosure(TransportPrices.title(kind, index.datesFor(kind).travelDate), initiallyOpen = initiallyOpen) {
+                TransportPricesBody(kind, index, src, initialFrom, initialTo, initialBusDate)
             }
         }
     }
@@ -75,15 +79,19 @@ fun TransportPricesBody(
     index: TransportPrices.Index,
     source: TransportPriceSource,
     initialFrom: String = "",
-    initialTo: String = ""
+    initialTo: String = "",
+    initialBusDate: String? = null
 ) {
     val mode = TransportPrices.modeOf(kind)
+    // The bus travel day. Null means no day picked, which is the first set — the index's own order, like React.
+    var busDate by remember(mode, initialBusDate) { mutableStateOf(initialBusDate) }
+    val origins = index.origins(mode, busDate)
     var from by remember(mode, initialFrom) { mutableStateOf(initialFrom) }
     var to by remember(mode, initialTo) { mutableStateOf(initialTo) }
     var limit by remember(mode) { mutableStateOf(TransportPrices.PAGE) }
-    val entry = index.origins(mode).firstOrNull { it.origin == from }
+    val entry = origins.firstOrNull { it.origin == from }
     var rowsReload by remember { mutableStateOf(0) }
-    val loaded = remember(mode, from, source, rowsReload) {
+    val loaded = remember(mode, busDate, from, source, rowsReload) {
         if (entry == null) null else runCatching { source.rows(mode, entry.file) }
     }
     TransportPricesView(
@@ -94,7 +102,10 @@ fun TransportPricesBody(
         limit = limit,
         onFrom = { from = it; to = ""; limit = TransportPrices.PAGE },
         onTo = { to = it; limit = TransportPrices.PAGE },
-        onMore = { limit += TransportPrices.PAGE }
+        onMore = { limit += TransportPrices.PAGE },
+        busDate = busDate,
+        // A new day has other origins, so the picked origin/destination cannot carry over.
+        onBusDate = { busDate = it; from = ""; to = ""; limit = TransportPrices.PAGE }
     )
 }
 
@@ -112,16 +123,27 @@ fun TransportPricesView(
     limit: Int = TransportPrices.PAGE,
     onFrom: (String) -> Unit = {},
     onTo: (String) -> Unit = {},
-    onMore: () -> Unit = {}
+    onMore: () -> Unit = {},
+    busDate: String? = null,
+    onBusDate: (String?) -> Unit = {}
 ) {
     val mode = TransportPrices.modeOf(kind)
-    val origins = index.origins(mode)
+    val origins = index.origins(mode, busDate)
     val entry = origins.firstOrNull { it.origin == from }
     val shown = TransportPrices.shown(rows, to, mode)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Item 13 (2026-12-09): no source links on this panel — sources live only in «مصادر المعلومات».
         // The sample note (freshness warning) stays.
-        Amber(TransportPrices.sampleNote(kind, index.travelDate, index.fetchedAt))
+        // Dated by this kind's own set, so a set read across two days prints its range, never one day.
+        Amber(TransportPrices.sampleNote(kind, index.datesFor(kind)))
+        // The bus day picker. Null (nothing picked) is the first set; trains carry one set, so they get no picker.
+        val busDates = index.busDates()
+        if (mode == "bus" && busDates.size > 1) {
+            SelectField(
+                busDates, busDate.orEmpty(), { onBusDate(it) },
+                { if (it.isEmpty()) "يوم السفر" else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(
                 origins.map { it.origin }, from, onFrom,
@@ -129,8 +151,9 @@ fun TransportPricesView(
             )
             // Legacy renders the destination picker disabled until an origin is picked; a disabled dropdown in this
             // kit would still open, so it appears once there is something to choose from.
+            // The new index carries no per-origin destinations, so the list is derived from the loaded rows.
             if (from.isNotEmpty()) SelectField(
-                entry?.destinations ?: emptyList(), to, onTo,
+                TransportPrices.destinations(rows), to, onTo,
                 { if (it.isEmpty()) TransportPrices.TO else it }, Modifier.weight(1f)
             )
         }

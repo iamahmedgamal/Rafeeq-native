@@ -1,7 +1,6 @@
 package eg.rafeeq.app.transit
 
 import android.content.Context
-import java.util.zip.GZIPInputStream
 
 /**
  * Where the dated-price panel reads its snapshot from. Production reads the bundled assets; the shot test reads the
@@ -16,8 +15,12 @@ interface TransportPriceSource {
 }
 
 /**
- * The bundled snapshot: the index (~4 kB gzipped) and one chunk per origin, stored gzipped under assets. The JSON is
- * 16.8 MB uncompressed and 0.62 MB gzipped, which is why it ships compressed rather than as raw assets.
+ * The bundled snapshot: the index and one chunk per origin, stored as plain JSON under assets (binaries cannot go
+ * through the snapshot-push route, so the snapshot ships uncompressed; the stale .gz files still sit in the repo
+ * as dead files until a real git checkout removes them — this reader never opens them).
+ * Sizes from the React release-candidate snapshot (2026-12-09): index 52,281 B; bus 2,506,841 B in 305 files;
+ * train 17,375,706 B in 39 files; 19,934,828 B in total. Chunk file names are unique across the four bus date sets,
+ * so the "$mode/$file" memory key below cannot serve one set's rows under another set's date line.
  *
  * Chunks are parsed once and kept in memory. Legacy also persisted the last four chunks to localStorage so a repeat
  * lookup worked offline; a bundled asset is already offline and instant, so the port keeps only the memory cache and
@@ -44,9 +47,8 @@ class TransportPriceAssets private constructor(private val ctx: Context) : Trans
         return parsed
     }
 
-    private fun text(asset: String): String = ctx.assets.open(asset).use { raw ->
-        GZIPInputStream(raw).bufferedReader(Charsets.UTF_8).use { it.readText() }
-    }
+    private fun text(asset: String): String =
+        ctx.assets.open(asset).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
     companion object {
         /** Legacy kept its own unbounded Map plus four localStorage entries; six is enough for a session's lookups. */

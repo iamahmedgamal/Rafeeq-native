@@ -4,10 +4,14 @@ package eg.rafeeq.app.transit
  * Port of components/TransportPrices.jsx: the dated "starting price" panel legacy mounts at the bottom of the trains
  * and intercity tabs.
  *
- * The data is a snapshot of one travel day, not a live fare. The index carries meta.travelDate and meta.fetchedAt,
- * every row repeats both dates, and RoutePrice refuses to print a price without them, so the panel can never show a
- * number without also saying which day it covers and which day it was read. Nothing here upgrades a sample to a
- * fixed fare or hides an unconfirmed one.
+ * The data is a snapshot of sampled travel days, not a live fare. Buses carry one set per travel date
+ * (`buses.dates` + `buses.sets[date]`); trains carry one set. Every row repeats its own travel and read dates, and
+ * RoutePrice refuses to print a price without them, so the panel can never show a number without also saying which
+ * day it covers and which day it was read. Nothing here upgrades a sample to a fixed fare or hides an unconfirmed one.
+ *
+ * The two kinds are dated by their own sets: the bus pair must never label trains (the old scalar pair was the bus
+ * pair only). `Index.datesFor(kind)` is the one place that decides; the kept `travelDate`/`fetchedAt` fields are the
+ * first bus set's pair, for the existing panel, until it switches to `datesFor(kind)` with a bus-day picker.
  *
  * Pure: no Android types, so the fixture compares it with the legacy component case by case.
  */
@@ -15,13 +19,46 @@ object TransportPrices {
     /** Legacy PAGE: rows shown before «اعرض أكتر». */
     const val PAGE = 30
 
-    const val INDEX_ASSET = "data/transportPrices.index.json.gz"
-    fun chunkAsset(mode: String, file: String) = "data/transportPrices/$mode/$file.gz"
+    const val INDEX_ASSET = "data/transportPrices.index.json"
+    fun chunkAsset(mode: String, file: String) = "data/transportPrices/$mode/$file"
 
     data class Origin(val origin: String, val file: String, val rows: Int, val destinations: List<String>)
 
-    data class Index(val travelDate: String, val fetchedAt: String, val trains: List<Origin>, val buses: List<Origin>) {
+    /** The read dates one section may claim: a set read across two days carries a range, not one day. */
+    data class Dates(val travelDate: String, val fetchedAt: String, val fetchedFrom: String = "", val fetchedTo: String = "") {
+        fun readFrom(): String = fetchedFrom.ifEmpty { fetchedAt }
+        fun readTo(): String = fetchedTo.ifEmpty { fetchedAt }
+        fun singleReadDay(): Boolean = readFrom().isEmpty() || readFrom() == readTo()
+    }
+
+    /** One bus travel day's set, in the index's own order. */
+    data class BusSet(val date: String, val travelDate: String, val fetchedAt: String, val fetchedFrom: String, val fetchedTo: String, val total: Int, val origins: List<Origin>)
+
+    data class Index(
+        val travelDate: String,
+        val fetchedAt: String,
+        val trains: List<Origin>,
+        val buses: List<Origin>,
+        /** One set per bus travel date, in the index's own order; empty on a legacy single-set index. */
+        val busSets: List<BusSet> = emptyList(),
+        /** The trains' own dates; never the bus pair. */
+        val trainsDates: Dates = Dates("", ""),
+        /** The first bus set's dates (with its read range); the same pair `travelDate`/`fetchedAt` carry. */
+        val busesDates: Dates = Dates("", "")
+    ) {
         fun origins(mode: String): List<Origin> = if (mode == "train") trains else buses
+
+        /** The origins for one bus travel date; a date the index does not carry yields no origins, never another day's. */
+        fun origins(mode: String, busDate: String?): List<Origin> {
+            if (mode == "train" || busDate.isNullOrEmpty()) return origins(mode)
+            return busSets.firstOrNull { it.date == busDate }?.origins ?: emptyList()
+        }
+
+        /** The dates one kind may claim. Trains never fall back to the bus pair. */
+        fun datesFor(kind: String): Dates = if (kind == "train") trainsDates else busesDates
+
+        /** The travel dates the bus picker offers, in the index's own order. */
+        fun busDates(): List<String> = busSets.map { it.date }
     }
 
     /** Legacy `kind==='train'?'train':'bus'`. */
@@ -43,14 +80,59 @@ object TransportPrices {
     fun index(root: Any?): Index? {
         val r = root as? JMap ?: return null
         val meta = r["meta"] as? JMap ?: return null
+        val sets = meta["sets"] as? JMap
+        val busesObj = r["buses"] as? JMap ?: return null
+        val trainsObj = r["trains"] as? JMap ?: return null
+        val trainOrigins = originsOf(trainsObj["origins"])
+        val busSetsRaw = busesObj["sets"] as? JMap
+        if (busSetsRaw != null) {
+            // Multi-set shape (current snapshot): one bus set per travel date, in `buses.dates` order.
+            val dates = (busesObj["dates"] as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+            val busSets = dates.mapNotNull { d ->
+                val s = busSetsRaw[d] as? JMap ?: return@mapNotNull null
+                val sd = setDates(s)
+                if (sd.travelDate.isEmpty()) return@mapNotNull null
+                BusSet(d, sd.travelDate, sd.fetchedAt, sd.fetchedFrom, sd.fetchedTo, (s["total"] as? Double)?.toInt() ?: 0, originsOf(s["origins"]))
+            }
+            if (busSets.isEmpty() && trainOrigins.isEmpty()) return null
+            val firstBus = busSets.firstOrNull()
+            val busesDates = firstBus?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }
+                ?: setDates(sets?.get("buses")).takeIf { it.travelDate.isNotEmpty() }
+                ?: Dates(T.strOr(meta["travelDateBuses"]), T.strOr(meta["fetchedAtBuses"]))
+            val trainsDates = setDates(sets?.get("trains")).takeIf { it.travelDate.isNotEmpty() }
+                ?: Dates(T.strOr(meta["travelDateTrains"]), T.strOr(meta["fetchedAtTrains"]))
+            val travelDate = busesDates.travelDate.ifEmpty { trainsDates.travelDate }
+            val fetchedAt = busesDates.fetchedAt.ifEmpty { trainsDates.fetchedAt }
+            if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
+            return Index(travelDate, fetchedAt, trainOrigins, firstBus?.origins ?: emptyList(), busSets, trainsDates, busesDates)
+        }
+        // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.
         val travelDate = T.strOr(meta["travelDate"])
         val fetchedAt = T.strOr(meta["fetchedAt"])
         if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
-        return Index(
-            travelDate, fetchedAt,
-            originsOf((r["trains"] as? JMap)?.get("origins")),
-            originsOf((r["buses"] as? JMap)?.get("origins"))
-        )
+        val dates = Dates(travelDate, fetchedAt)
+        return Index(travelDate, fetchedAt, trainOrigins, originsOf(busesObj["origins"]), emptyList(), dates, dates)
+    }
+
+    /** One set's dates, from the set itself; a set read across two days carries fetchedFrom/fetchedTo. */
+    private fun setDates(v: Any?): Dates {
+        val m = v as? JMap ?: return Dates("", "")
+        return Dates(T.strOr(m["travelDate"]), T.strOr(m["fetchedAt"]), T.strOr(m["fetchedFrom"]), T.strOr(m["fetchedTo"]))
+    }
+
+    /**
+     * Destinations from the loaded rows, not from the index: the current index carries no per-origin destination
+     * list, so the picker reads the rows it describes — one copy of the list cannot drift from its rows.
+     * Mirrors legacy's `tos` (distinct, sorted).
+     */
+    fun destinations(rows: List<JMap>?): List<String> {
+        if (rows == null) return emptyList()
+        val seen = LinkedHashSet<String>()
+        for (row in rows) {
+            val d = T.strOr(row["destinationAr"]).ifEmpty { T.strOr(row["destination"]) }.trim()
+            if (d.isNotEmpty()) seen.add(d)
+        }
+        return seen.sorted()
     }
 
     /**
@@ -60,6 +142,14 @@ object TransportPrices {
     fun title(kind: String, travelDate: String): String =
         (if (kind == "train") "أسعار قطارات ليوم " else "أسعار أتوبيسات جو باص وسوبر جيت ليوم ") +
             DateFormat.dmy(travelDate) + " (عينة)"
+
+    /** The amber line for one kind's own dates; a set read across two days prints the range, never one day. */
+    fun sampleNote(kind: String, dates: Dates): String {
+        val read = if (dates.singleReadDay()) "اتقرا يوم " + DateFormat.dmy(dates.readFrom())
+            else "اتقرا من " + DateFormat.dmy(dates.readFrom()) + " إلى " + DateFormat.dmy(dates.readTo())
+        return "أقل سعر ظاهر لرحلات يوم " + DateFormat.dmy(dates.travelDate) + " فقط، " + read +
+            ". مش سعر ثابت، وأيام تانية ممكن تفرق. " + coverage(kind)
+    }
 
     /** The amber line: the day the sample covers, the day it was read, and what it does not cover. */
     fun sampleNote(kind: String, travelDate: String, fetchedAt: String): String =
