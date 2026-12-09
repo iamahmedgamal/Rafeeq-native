@@ -39,7 +39,7 @@ data class HomeCard(val id: String, val title: String, val desc: String, @Drawab
 fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(healthFeatures).first().cards
 
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, wird: WirdResume? = null, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, wird: WirdResume? = null, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -59,7 +59,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { HomeAppBar(unreadInbox = unreadInbox, onBell = onBell, unreadSupport = unreadSupport, onSupport = onSupport) },
+        topBar = { HomeAppBar(unreadInbox = unreadInbox, onBell = onBell, unreadSupport = unreadSupport, onSupport = onSupport, onHome = { onOpen("home") }) },
         bottomBar = { RafeeqTabBar(tabs = legacyTabs(healthFeatures), selected = "home", onSelect = onTab) }
     ) { pad ->
         Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = (172.dp - pad.calculateBottomPadding()).coerceAtLeast(12.dp)), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -75,11 +75,11 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // Both of the hero's taps were wired to nothing: the times block, which even says «اضغط لعرض مواقيت الصلاة»,
             // and each today row, which carries the lane it belongs to ("family" for the vaccine and the medicine,
             // "services" for the trip) and a chevron promising a screen.
-            PrayerHero(prayer, prayerPlace, rows = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip), // HEALTH_FEATURES gates the vaccine and medicine rows (HomeHub.jsx:226,231)
+            PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, rows = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip), // HEALTH_FEATURES gates the vaccine and medicine rows (HomeHub.jsx:226,231)
                  showPrayer = worshipActive, onClick = { onOpen("worship") }, onRow = { onOpen(it) })
             // The chip shows the dollar rate, which is the abroad lane's own number, so it opens that lane. It used to
             // be a tappable chip wired to nothing.
-            WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") })
+            WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
 
             // «اسأل مجرب» carries the community's own purple, not a brand-to-nile gradient: the card belongs
             // to one lane and the lane has a colour.

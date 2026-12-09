@@ -28,14 +28,14 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
-/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 40dp round button. No Pro badge: Pro identity lives in «حسابي» only. */
+/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 40dp round button. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
 @Composable
-fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}) {
+fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onHome: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val iconTint = if (dark) Color(0xFFE4ECEA) else p.nile
     Row(Modifier.fillMaxWidth().background(if (dark) p.night else p.paper).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onHome).semantics { contentDescription = "الرئيسية" }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = "شعار رفيق", modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
             Column {
                 Text("رفيق", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)

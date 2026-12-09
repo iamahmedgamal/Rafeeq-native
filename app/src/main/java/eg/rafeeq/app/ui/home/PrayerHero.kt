@@ -48,10 +48,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       if (showPrayer) Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text((if (next != null) "الصلاة الجاية" else "مواقيت الصلاة") + (if (!place.isNullOrBlank()) " · $place" else ""), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = onWashSub)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (fastingTitle != null) Text(fastingTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brassInk, modifier = Modifier.clip(RoundedCornerShape(50)).background(brass.copy(alpha = .2f)).padding(horizontal = 8.dp, vertical = 2.dp))
-                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onWashSub, modifier = Modifier.size(14.dp))
-            }
+            Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onWashSub, modifier = Modifier.size(14.dp))
         }
         if (next != null) {
             val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360 // min-[360px] breakpoint
@@ -76,6 +73,9 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(brass))
                 }
             }
+            // Item 5 (2026-12-09): what is next after the prayer — tomorrow's fast, Ramadan, the white days —
+            // reads on its own line under the progress bar, not as a chip in the header.
+            if (fastingTitle != null) Text(fastingTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brassInk, modifier = Modifier.padding(top = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         } else Text("اضغط لعرض مواقيت الصلاة", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = onWash, modifier = Modifier.padding(top = 4.dp))
       }
       if (rows.any) Column(Modifier.fillMaxWidth().background(if (dark) p.night.copy(alpha = .35f) else Color.White.copy(alpha = .55f))) {

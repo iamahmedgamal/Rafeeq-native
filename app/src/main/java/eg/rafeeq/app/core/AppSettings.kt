@@ -11,7 +11,9 @@ class AppSettings(private val store: KeyValueStore) {
         val MODES = setOf("light", "dark", "amoled", "system")
         val HAPTIC = setOf("off", "light", "medium", "heavy")
     }
-    var mode by mutableStateOf(store.get("theme")?.takeIf { it in MODES } ?: "system"); private set
+    // Item 1 (2026-12-09): the app opens light by default. A saved choice is still respected; "system"
+    // only applies when the user picks it in «حسابي».
+    var mode by mutableStateOf(store.get("theme")?.takeIf { it in MODES } ?: "light"); private set
     var appTheme by mutableStateOf(store.get("rfq_app_theme") ?: "classic"); private set
     var haptic by mutableStateOf(store.get("rfq_haptic_level")?.takeIf { it in HAPTIC } ?: "light"); private set
     fun chooseMode(v: String) { mode = v; store.set("theme", v) }
