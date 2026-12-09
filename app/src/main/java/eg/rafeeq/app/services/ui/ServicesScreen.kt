@@ -160,8 +160,9 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
             if (service.fees.isNotEmpty()) item {
                 SectionTitle("الرسوم المنشورة")
                 RfCard {
-                    service.fees.forEach { fee -> FeeLine(fee, service.sourceTitle.ifBlank { service.source }) }
-                    Text("الرسوم المعروضة مرتبطة بالمصدر وتاريخه؛ راجع المصدر قبل التقديم.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), lineHeight = 19.sp)
+                    service.fees.forEach { fee -> FeeLine(fee) }
+                    // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
+                    Text("الرسوم المعروضة استرشادية؛ المصدر ووقت التحديث في صفحة «مصادر المعلومات» في حسابي.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), lineHeight = 19.sp)
                 }
             }
             if (service.note.isNotBlank()) item {
@@ -169,14 +170,13 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 RfCard { Text(service.note, fontSize = 12.sp, lineHeight = 20.sp) }
             }
             item {
+                // Item 13 (2026-12-09): no source card on this screen — sources live only in
+                // «مصادر المعلومات» in «حسابي».
                 RfCard {
-                    Text("المصدر", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text(service.sourceTitle.ifBlank { service.source }, fontSize = 12.sp, lineHeight = 19.sp)
-                    if (service.checkedAt.isNotBlank()) Text("آخر مراجعة مسجلة: ${service.checkedAt}", fontSize = 12.sp, color = p.brand)
-                    if (service.sourceUrl.startsWith("https://") || service.sourceUrl.startsWith("http://")) {
-                        Spacer(Modifier.height(8.dp))
-                        RfButton("افتح المصدر الرسمي", onClick = { services.urlOpener.open(service.sourceUrl) })
-                    }
+                    Text("المصدر ووقت التحديث", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("مصادر الخدمة دي ووقت تحديثها في صفحة «مصادر المعلومات» في حسابي.", fontSize = 12.sp, lineHeight = 19.sp)
+                    Spacer(Modifier.height(8.dp))
+                    RfButton("افتح مصادر المعلومات", onClick = { nav.open("profile", "sources") })
                 }
             }
             item { Spacer(Modifier.height(16.dp)) }
@@ -185,7 +185,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
 }
 
 @Composable
-private fun FeeLine(fee: ServiceFee, sourceName: String) {
+private fun FeeLine(fee: ServiceFee) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
@@ -196,9 +196,10 @@ private fun FeeLine(fee: ServiceFee, sourceName: String) {
         }
         when (fee.state) {
             "undated" -> Text("صفحة بلا تاريخ", fontSize = 12.sp, color = if (dark) Color(0xFFFFD28A) else Color(0xFF8A5A00))
-            "unconfirmed" -> Text("القيمة مش منشورة في صفحة $sourceName", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
-            "not_published" -> Text("السعر مش منشور في صفحة $sourceName", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
-            "missing" -> Text("صفحة $sourceName مش بتعرض قيمة للبند ده", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
+            // Item 13 (2026-12-09): the fee state stays, the source name does not.
+            "unconfirmed" -> Text("القيمة مش منشورة في صفحة المصدر", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
+            "not_published" -> Text("السعر مش منشور في صفحة المصدر", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
+            "missing" -> Text("صفحة المصدر مش بتعرض قيمة للبند ده", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
     }

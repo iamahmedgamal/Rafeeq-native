@@ -57,18 +57,18 @@ object CatalogEvidence {
      * and the ENR sample dates, so the port takes the same two records rather than hard-coding the sentence.
      */
     fun railSourceParagraph(rail: JMap, sample: JMap?): String {
-        val source = T.strOr(rail["source"])
         val note = T.strOr(rail["note"])
         val observedOn = DateFormat.dmy(T.strOr(sample?.get("observedOn")))
         val tripDate = DateFormat.dmy(T.strOr(sample?.get("tripDate")))
-        return "المصدر: $source. الأسعار والمواعيد في القائمة مش متراجعة كلها: القطارات اللي عليها «عينة أسعار» بس اتطابقت مع موقع الحجز يوم $observedOn لرحلة $tripDate، وباقي الأسعار والمواعيد محتاجة تأكيد. $note"
+        // Item 13 (2026-12-09): no source name here — only the freshness warning.
+        return "الأسعار والمواعيد في القائمة مش متراجعة كلها: القطارات اللي عليها «عينة أسعار» بس اتطابقت مع موقع الحجز يوم $observedOn لرحلة $tripDate، وباقي الأسعار والمواعيد محتاجة تأكيد. $note"
     }
 
     /** The metro and rail source paragraphs under «المصدر والتفاصيل». */
     fun sourceLine(source: JMap): String {
-        val name = T.strOr(source["source"])
         val verifiedAt = T.strOr(source["verifiedAt"])
         val note = T.strOr(source["note"])
-        return "المصدر: $name · تاريخ مذكور في الدليل: $verifiedAt. $note"
+        // Item 13 (2026-12-09): no source name here — only the directory date and the note.
+        return "تاريخ مذكور في الدليل: $verifiedAt. $note"
     }
 }

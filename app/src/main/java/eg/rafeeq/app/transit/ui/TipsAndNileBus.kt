@@ -26,7 +26,8 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
             @Suppress("UNCHECKED_CAST") (t["steps"] as List<JMap>).forEachIndexed { i, s -> Muted("${i + 1}. ${MODE[s.s("mode")] ?: s.s("mode")}: ${s.s("detail")}") }
             if (T.truthy(t["caveats"])) Amber(t.s("caveats"))
             Muted((CONF[t.s("confidence")] ?: t.s("confidence")) + " · آخر مراجعة " + DateFormat.dmy(t.s("checkedAt")))
-            @Suppress("UNCHECKED_CAST") (t["evidence"] as List<JMap>).filter { it.s("url").startsWith("https://") }.forEach { e -> SmallButton("المصدر", { uri.openUri(e.s("url")) }) }
+            // Item 13 (2026-12-09): the per-tip source buttons are gone — sources live only in
+            // «مصادر المعلومات». The tip text and its confidence stay.
         } }
         if (rows.isEmpty()) Muted("مفيش نصيحة مسجلة للمشوار ده لسه.")
     }
@@ -35,7 +36,6 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
 /** Port of NileBusCard.jsx. */
 @Composable fun NileBusCard(repo: TransitRepo) {
     @Suppress("UNCHECKED_CAST") val n = repo.extra["NILE_BUS"] as JMap
-    val uri = LocalUriHandler.current
     RfCard {
         Bold(n.s("mode"), 14); Muted(n.s("note"))
         @Suppress("UNCHECKED_CAST") Muted("المراسي: " + (n["landings"] as List<JMap>).joinToString(" · ") { it.s("name") + (if (T.truthy(it["detail"])) " (${it.s("detail")})" else "") })
@@ -44,7 +44,8 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
             Muted("الانطلاق: ${r.s("departs")}")
             if (T.truthy(r["returns"])) Muted("العودة: ${r.s("returns")}")
             Muted("المدة: ${r.s("duration")}")
-            @Suppress("UNCHECKED_CAST") (r["sources"] as List<String>).forEachIndexed { i, u -> SmallButton("مصدر ${i + 1}", { uri.openUri(u) }) }
+            // Item 13 (2026-12-09): the per-route source buttons are gone — sources live only in
+            // «مصادر المعلومات». The route, the review date and the caveats stay.
         } }
         Amber(n.s("caveats")); Muted("آخر مراجعة " + DateFormat.dmy(n.s("verifiedAt")))
     }

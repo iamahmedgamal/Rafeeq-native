@@ -70,8 +70,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Muted(b.s("route"))
                 if (b["contentEdit"] == null && T.truthy(b["sourceDocumentDate"]))
                     EvidenceLine(linkedMapOf<String, Any?>("source" to b["source"], "verifiedAt" to b["sourceDocumentDate"]))
-                val fareSourceNote = T.strOr(b["fareSourceNote"])
-                if (fareSourceNote.isNotEmpty()) RfDisclosure("عن المصدر") { Muted(fareSourceNote) }
+                // Item 13 (2026-12-09): the fare's source note is gone — sources live only in
+                // «مصادر المعلومات». The verification state of the fare itself stays on the line above.
                 if (T.truthy(b["note"])) Muted(b.s("note"))
                 if (b["contentEdit"] != null) ManualEntryNote(b, "تعديل يدوي غير مؤكد", " المصدر القديم مش تأكيد للمسار الجديد.")
                 if (T.truthy(b["unconfirmed"]) && b["contentEdit"] == null) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من التشغيل قبل التحرك.")

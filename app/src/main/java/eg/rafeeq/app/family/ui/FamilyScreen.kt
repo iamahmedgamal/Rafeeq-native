@@ -554,12 +554,12 @@ private fun QaTab(ink: Color, opener: eg.rafeeq.app.core.UrlOpener) {
                 Text(row.q, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                 Text(row.a, fontSize = 12.sp, color = ink)
                 // Family.jsx:716: an unverified edit says so, and never borrows the original source's name.
-                // The words "مصدر التعديل" are the link, inside the sentence, as in the legacy - the URL is
-                // never printed. With no opener the sentence still reads the same, just without the link.
+                // Item 13 (2026-12-09): the edit's source link is gone too — sources live only in
+                // «مصادر المعلومات». The sentence still says the edit is unconfirmed, without the link.
                 if (FamilyGuidesEdit.isUnconfirmed(row)) {
-                    QaEditNotice(row.edit?.sourceDate ?: "", FamilyGuidesEdit.sourceUrl(row), p.warning, opener)
+                    QaEditNotice(row.edit?.sourceDate ?: "", null, p.warning, opener)
                 } else {
-                    MutedText("المصدر: " + row.source)
+                    // Item 13 (2026-12-09): no source line on this card.
                 }
             }
         }
@@ -622,7 +622,7 @@ private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
                         Text(step, fontSize = 12.sp, lineHeight = 20.sp, color = stepInk, modifier = Modifier.weight(1f))
                     }
                 }
-                MutedText("المصدر: " + guide.source)
+                // Item 13 (2026-12-09): the first-aid source line is gone — it lives in «مصادر المعلومات».
             }
         }
     }
@@ -663,8 +663,8 @@ internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.r
     )
 }
 
-/** Family.jsx:694, verbatim. */
-private const val FIRST_AID_BANNER = "إرشادات إسعافات أولية عامة من وزارة الصحة المصرية ومنظمة الصحة العالمية (تعمل أوفلاين) — لا تُعد تشخيصاً طبياً ولا تحدد جرعات أدوية. في الطوارئ اتصل بالإسعاف (123)."
+/** Family.jsx:694, verbatim except the attribution, which lives in «مصادر المعلومات» (item 13, 2026-12-09). */
+private const val FIRST_AID_BANNER = "إرشادات إسعافات أولية عامة (تعمل أوفلاين) — لا تُعد تشخيصاً طبياً ولا تحدد جرعات أدوية. في الطوارئ اتصل بالإسعاف (123)."
 
 /** Family.jsx:322. Its own composable so a render can show the confirm without driving the screen. */
 @Composable
@@ -827,7 +827,7 @@ private fun VaccinesTab(
                 }
             }
         }
-        MutedText(FamilyText.VAC_FOOTER)
+        // Item 13 (2026-12-09): the vaccine source footer is gone — sources live in «مصادر المعلومات».
     }
 }
 

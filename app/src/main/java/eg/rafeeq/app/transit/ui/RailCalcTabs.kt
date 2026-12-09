@@ -11,7 +11,6 @@ import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
-import java.net.URLEncoder
 
 private const val LOG_KEY = "rfq_transit_expense_log"
 private fun JMap.s(k: String) = T.strOr(this[k])
@@ -29,7 +28,6 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     var from by remember { mutableStateOf(stations.first()) }; var to by remember { mutableStateOf(stations.getOrElse(11) { stations.last() }) }
     val solved = repo.data.solveBrtRoute(from, to)
     val shown = TransitModel.filterBrt(stations, q)
-    val uri = LocalUriHandler.current
     val brt = repo.brt
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
@@ -53,8 +51,10 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
         RfCard { shown.forEachIndexed { idx, s ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Body("${idx + 1}. $s", 12, bold = true, modifier = Modifier.weight(1f))
-                SmallButton("موقعها ↗", { uri.openUri("https://www.google.com/maps/search/?api=1&query=" + URLEncoder.encode("محطة الأتوبيس الترددي $s الدائري القاهرة", "UTF-8")) }) } } }
-        Muted("المصدر: ${brt.s("source")} · التعريفة المسجلة تحتاج مراجعة دورية قبل اعتمادها كسعر حالي.")
+            } } }
+        // Item 21 (2026-12-09): BRT stations are bare names with no coordinates — the name-search maps button
+        // is gone, like every other name-search in the app. Item 13: no source name here either.
+        Muted("التعريفة المسجلة تحتاج مراجعة دورية قبل اعتمادها كسعر حالي.")
     }
 }
 

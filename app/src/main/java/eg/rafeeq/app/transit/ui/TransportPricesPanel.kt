@@ -1,10 +1,8 @@
 package eg.rafeeq.app.transit.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,10 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,21 +114,12 @@ fun TransportPricesView(
     onMore: () -> Unit = {}
 ) {
     val mode = TransportPrices.modeOf(kind)
-    val uri = LocalUriHandler.current
     val origins = index.origins(mode)
     val entry = origins.firstOrNull { it.origin == from }
     val shown = TransportPrices.shown(rows, to, mode)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Muted("المصدر:")
-            TransportPrices.sources(kind).forEach { (label, url) ->
-                Text(
-                    label, Modifier.clickable { uri.openUri(url) }, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    color = LocalRafeeq.current.brand, textDecoration = TextDecoration.Underline
-                )
-            }
-            Muted(TransportPrices.SOURCES_TAIL)
-        }
+        // Item 13 (2026-12-09): no source links on this panel — sources live only in «مصادر المعلومات».
+        // The sample note (freshness warning) stays.
         Amber(TransportPrices.sampleNote(kind, index.travelDate, index.fetchedAt))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(

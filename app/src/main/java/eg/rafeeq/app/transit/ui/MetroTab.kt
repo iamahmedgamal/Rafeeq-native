@@ -98,7 +98,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         val metroSource = repo.sources["metro"] as? JMap
         if (metroSource != null && T.strOr(metroSource["verifiedAt"]).isNotEmpty()) {
             Muted("بيانات " + T.strOr(metroSource["verifiedAt"]))
-            SourceDetails("المصدر والتفاصيل", metroSource, CatalogEvidence.sourceLine(metroSource))
+            SourceDetails("التحقق والتفاصيل", metroSource, CatalogEvidence.sourceLine(metroSource))
         }
     }
     picker?.let { which ->

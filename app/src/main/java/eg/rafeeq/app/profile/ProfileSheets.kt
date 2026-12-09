@@ -50,18 +50,51 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 fun SourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
     val link = link(); val c = body()
     @Composable fun L(t: String, u: String) = Text(t, Modifier.clickable { openUrl(u) }, fontSize = 12.sp, lineHeight = 28.sp, color = link, textDecoration = TextDecoration.Underline)
+    @Composable fun S(title: String, body: String, linkText: String? = null, url: String? = null) = Column {
+        Text(title, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
+        Text(body, fontSize = 12.sp, lineHeight = 28.sp, color = c)
+        if (linkText != null && url != null) L(linkText, url)
+    }
+    // Item 13 (2026-12-09): this page is the ONLY place sources live in the app. No screen, card or row
+    // anywhere else carries a source line — every section below is the full attribution for its area.
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("رفيق مبادرة مستقلة، لا يمثل جهة حكومية أو بنكًا. دي مصادر قسم الأسعار، وباقي الأقسام تعرض المراجع الخاصة بها عند الحاجة.", fontSize = 12.sp, lineHeight = 28.sp, color = c)
-        Column {
-            Text("أسعار العملات", fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
-            Text("جنيه: أسعار البنك المركزي وأسعار البنوك المعروضة. المصدر ووقت التحديث يظهران بجوار البيانات، والأسعار استرشادية.", fontSize = 12.sp, lineHeight = 28.sp, color = c)
-            L("جنيه، أسعار العملات", "https://geneh.app/en/rates")
-        }
-        Column {
-            Text("أسعار الدهب المحلي", fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
-            Text("دليلك، بنقل سعر بيع آي صاغة للمشتري لعيارات18 و21 و24 والجنيه الدهب. ليس متوسط السوق ولا أفضل سعر مضمون. السعر لا يشمل المصنعية والدمغة، وقد يختلف عند التاجر. لا نستبدله بسعر عالمي محوّل.", fontSize = 12.sp, lineHeight = 28.sp, color = c)
-            L("دليلك، بيانات الأسعار", "https://getdaleelak.com/ar/api")
-        }
+        Text("رفيق مبادرة مستقلة، لا يمثل جهة حكومية أو بنكًا. كل مصادر التطبيق في الصفحة دي وبس — مفيش مصدر مكتوب جنب أي بيانات في أي صفحة تانية.", fontSize = 12.sp, lineHeight = 28.sp, color = c)
+        S(
+            "مواقيت الصلاة",
+            "مواقيت الصلاة من AlAdhan، حسب طريقة الهيئة المصرية العامة للمساحة داخل مصر. قارن المواقيت بأذان مسجدك المحلي.",
+            "AlAdhan — واجهة مواقيت الصلاة", "https://aladhan.com/prayer-times-api"
+        )
+        S(
+            "صور صفحات المصحف",
+            "صور صفحات مصحف المدينة المنورة (طبعة 1441هـ) من مشروع quran.com-images — مجمع الملك فهد لطباعة المصحف الشريف.",
+            "quran.com-images على GitHub", "https://github.com/quran/quran.com-images"
+        )
+        S(
+            "دليل المدارس",
+            // Item 25 (2026-12-09): the merged directory holds 954 schools; the bundled rows carry no read
+            // date, and the source pages' own dates vary — fees and details are indicative, confirm with the school.
+            "مصدر الدليل: EgyptSchools.info — دليل المدارس المصرية. الدليل المدمج 954 مدرسة. تواريخ صفحات المصدر متفاوتة، والمصروفات والتفاصيل بتتغير — راجع المدرسة قبل ما تعتمد عليها. إحداثيات المدارس غير موثّقة بعد.",
+            "EgyptSchools.info", "https://egyptschools.info"
+        )
+        S(
+            "القطارات والمواصلات",
+            "المقاعد والأسعار وجدول اليوم من بوابة حجز السكة الحديد الرسمية (ENR). إحداثيات 18 من 39 محطة مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد. تقارير الركاب عن الزحام والمقاعد تقارير من المستخدمين بعد مراجعة، مش مصدر رسمي.",
+            "بوابة حجز السكة الحديد", "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
+        )
+        S(
+            "الأسرة والصحة",
+            "مواعيد التطعيمات من وزارة الصحة والسكان المصرية والمصل واللقاح (VACSERA). إرشادات الإسعافات الأولية العامة من وزارة الصحة المصرية ومنظمة الصحة العالمية — لا تُعد تشخيصًا طبيًا ولا تحدد جرعات أدوية. في الطوارئ اتصل بالإسعاف (123)."
+        )
+        S(
+            "أسعار العملات",
+            "جنيه: أسعار البنك المركزي وأسعار البنوك المعروضة. المصدر ووقت التحديث في الصفحة دي، والأسعار استرشادية.",
+            "جنيه، أسعار العملات", "https://geneh.app/en/rates"
+        )
+        S(
+            "أسعار الدهب المحلي",
+            "دليلك، بنقل سعر بيع آي صاغة للمشتري لعيارات18 و21 و24 والجنيه الدهب. ليس متوسط السوق ولا أفضل سعر مضمون. السعر لا يشمل المصنعية والدمغة، وقد يختلف عند التاجر. لا نستبدله بسعر عالمي محوّل.",
+            "دليلك، بيانات الأسعار", "https://getdaleelak.com/ar/api"
+        )
         Text("وقت التحديث هو وقت بيانات المصدر، مش وقت فتحك للتطبيق. السعر للمعلومة فقط، وليس توصية بالشراء أو البيع. اتأكد من البنك أو التاجر قبل أي معاملة.", fontSize = 12.sp, lineHeight = 28.sp, color = c)
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text("رجوع لحسابي", fontSize = 14.sp, color = Color.White) }
     }

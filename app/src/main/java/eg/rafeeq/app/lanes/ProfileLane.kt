@@ -125,6 +125,7 @@ object ProfileLane : LaneEntry {
         }
         ProfileHost(
             actions = profileActions,
+            startSheet = route,
             user = user, themeMode = s.mode, onThemeMode = s::chooseMode, hapticLevel = s.haptic, onHaptic = s::chooseHaptic,
             appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = proNow,
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
