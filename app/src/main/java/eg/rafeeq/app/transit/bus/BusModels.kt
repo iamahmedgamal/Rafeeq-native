@@ -1,0 +1,226 @@
+package eg.rafeeq.app.transit.bus
+
+import eg.rafeeq.trains.BusAvailability
+import java.time.LocalDate
+
+/**
+ * Intercity-bus models — direct-from-device live board (GoBus + High Jet)
+ * plus honest handoffs for the operators with no public API.
+ *
+ * Sources of truth (do not re-derive from memory):
+ * - Endpoints + shapes: React `server/_liveBus.js` (release-candidate
+ *   162406f7), ported as-is in [BusNormalizers]. The live checks behind the
+ *   port are in the task handoff (travel date 2026-12-11, no auth, no key).
+ * - Availability truth (Instinct, 2026-12-09, applied as-is — same rule as
+ *   trains): a count of 0 means really sold out; a trip MISSING from the
+ *   answer means "uncertain", never sold out; seat counts are NEVER cached.
+ * - Ahmed's sources rule (2026-12-09 19:40 EET): no source name, URL or
+ *   "last read" line on any screen. Provenance travels in the data layer
+ *   ([BusRepository.lastReads]) for Profile > «مصادر المعلومات» only
+ *   ([BusSources]). The ONE exception, per Instinct answer 4, is the
+ *   price-date line under a price card (source date + our reading date, or
+ *   "غير مذكور" when the source states no date) — rendered only for the
+ *   bundled-snapshot fallback rows, which carry both dates.
+ *
+ * Provider seam: SuperJet and Blue Bus went LIVE via the Distribusion
+ * white-label search (research handover 2026-12-10, verified live the
+ * same night — see DistribusionApi.kt). The only handoffs left are
+ * White Bus and the public-sector companies. If Distribusion ever
+ * gates the endpoint (401/403), those two providers fall back to
+ * their handoff cards — that fallback is built into the repository,
+ * not bolted on. Booking/payment itself stays a deep-link to the
+ * operator's own site, out of scope.
+ * (No key, no token, no secret anywhere here: the retailerPartnerNumber
+ * is a public permanent retailer id, not a credential.)
+ */
+
+/** Live operator (read straight from the company's own API) or handoff (book on the company's site). */
+enum class BusOperatorKind { LIVE, HANDOFF }
+
+object BusOperatorIds {
+    const val GOBUS = "gobus"
+    const val HIGHJET = "highjet"
+    const val SUPERJET = "superjet"
+    const val BLUEBUS = "bluebus"
+    const val WHITEBUS = "whitebus"
+    const val PUBLIC_SECTOR = "public-sector"
+}
+
+/**
+ * One operator as the board knows it. For a HANDOFF operator [bookingUrl]
+ * is the company's own booking site and [handoffReasonAr] is the honest
+ * reason the app shows no live numbers for it — never a made-up count.
+ * [dialNumber] is set only for the public-sector entry (tel:5900).
+ */
+data class BusOperatorDescriptor(
+    val id: String,
+    val nameAr: String,
+    val kind: BusOperatorKind,
+    /** The company's own site (booking page for handoffs, home page for live operators). Null when the operator has no booking site (public-sector: phone only). */
+    val siteUrl: String?,
+    /** Booking deep-link for a handoff operator; live operators build theirs per trip (see BusApi). */
+    val bookingUrl: String? = null,
+    val handoffReasonAr: String? = null,
+    val dialNumber: String? = null,
+)
+
+/** One place (station / stop) the operator itself publishes. Read LIVE every time — never hard-coded. */
+data class BusPlace(
+    val id: String,          // operator's own code, as a string ("8", "18", "EGCAI", …)
+    val name: String,        // operator's own Arabic name (English fallback when it publishes none)
+    val region: String?,     // GoBus region grouping; null for High Jet stops and Distribusion cities
+    val operator: String,
+    /** Port of the JS `sells` flag: the operator shows this place on the web at all. */
+    val sells: Boolean,
+    /** The two flags the JS normalizer merges into [sells], kept separate so pickers can filter per direction. */
+    val sellsFrom: Boolean,
+    val sellsTo: Boolean,
+    /** Distribusion stations only: the operator's own English station name, street address, coordinates, city code. */
+    val nameEn: String? = null,
+    val address: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val cityCode: String? = null,
+)
+
+/** One stop of a High Jet route, in the order the operator publishes it. No times: the operator publishes none. */
+data class BusRouteStop(
+    val name: String,
+    val canBoard: Boolean,
+    val canAlight: Boolean,
+)
+
+data class BusRoute(
+    val id: Long?,
+    val name: String,
+    val stops: List<BusRouteStop>,
+    val operator: String,
+)
+
+/** Live trip, or a bundled-snapshot row ([originKind] == SNAPSHOT). */
+enum class BusTripOrigin { LIVE, SNAPSHOT }
+
+data class BusTrip(
+    val id: String,                 // "gobus:<TripData_Id>:<TripSubData_Id>" / "highjet:<id>" / "snapshot:<row id>"
+    val operator: String,
+    /** GoBus seat-map keys; null for High Jet (no seat map) and for snapshot rows. */
+    val tripDataId: Long? = null,
+    val tripSubDataId: Long? = null,
+    val routeId: Long? = null,      // High Jet route, when the operator carries one
+    /** "yyyy-MM-ddTHH:mm:ss" wall clock. Null for snapshot rows: the snapshot carries no departure times. */
+    val departAt: String? = null,
+    val arriveAt: String? = null,
+    val durationMin: Int? = null,
+    /** Operator's own class name. ALWAYS null for High Jet: it publishes no class name — never guessed. */
+    val className: String? = null,
+    val fromName: String,
+    val toName: String,
+    /** Live: the operator's exact fare. Snapshot: the lowest price seen that day — a starting price, never a fixed fare. */
+    val fareEgp: Double? = null,
+    val fareRoundTripEgp: Double? = null,
+    /** Seats remaining the operator returned for THIS trip/sector/date. Null = the operator did not carry a count. */
+    val seatsLeft: Int? = null,
+    val seatsTotal: Int? = null,
+    val bookable: Boolean,
+    /** Distribusion only: `booked_out` from the connection — true = really sold out, false = available. Null for GoBus/HighJet/snapshot (their availability comes from the seat count). */
+    val bookedOut: Boolean? = null,
+    /** Distribusion only: the cheapest fare class code (`cheapest_fare_class_code`, e.g. "FARE-1"). */
+    val fareClassCode: String? = null,
+    val originKind: BusTripOrigin = BusTripOrigin.LIVE,
+    /** Snapshot rows only: the day the sample covers + the day it was read (Instinct answer 4). */
+    val snapshotTravelDate: String? = null,
+    val snapshotFetchedAt: String? = null,
+    /** Snapshot rows only: the dated starting-price line, worded by RoutePrice (never invented). */
+    val priceNoteAr: String? = null,
+) {
+    /** "HH:mm" departure, or null when the trip carries no departure time (snapshot rows). */
+    fun departHhMm(): String? = departAt?.takeIf { it.length >= 16 }?.substring(11, 16)
+    /** "HH:mm" arrival, or null. */
+    fun arriveHhMm(): String? = arriveAt?.takeIf { it.length >= 16 }?.substring(11, 16)
+    /** True when the arrival falls on the day after the departure (labelled "(اليوم التالي)" on the card). */
+    fun arrivesNextDay(): Boolean {
+        val d = departAt?.take(10) ?: return false
+        val a = arriveAt?.take(10) ?: return false
+        return a > d
+    }
+}
+
+/** One seat on a GoBus seat map. `taken`: true = booked, false = free, null = unknown (never counted as free). */
+data class BusSeat(
+    val no: Int,
+    val row: Int?,
+    val col: Int?,
+    val priceEgp: Double?,
+    val taken: Boolean?,
+)
+
+data class BusSeatMap(
+    val seats: List<BusSeat>,
+    val total: Int,
+    val free: Int,
+    val taken: Int,
+    val unknown: Int,
+    val readAtMillis: Long,
+    val sourceUrl: String,
+)
+
+/** Availability of one bus trip — the same three states as trains, and the same rule: missing ≠ sold out. */
+fun BusTrip.availability(): BusAvailability = when {
+    // Distribusion: booked_out is the verdict. SuperJet's connection total is always null, so a false
+    // booked_out means Available with NO count — the count is never invented (see DistribusionNormalizers).
+    bookedOut == true -> BusAvailability.SoldOut
+    bookedOut == false && seatsLeft == null -> BusAvailability.Available(null)
+    seatsLeft != null -> if (seatsLeft == 0) BusAvailability.SoldOut else BusAvailability.Available(seatsLeft)
+    else -> BusAvailability.Uncertain("no seat count in the answer")
+}
+
+fun BusAvailability.labelAr(): String = when (this) {
+    is BusAvailability.Available -> "متاح"
+    BusAvailability.SoldOut -> "نفدت"
+    is BusAvailability.Uncertain -> "غير مؤكد"
+}
+
+// ── Validation — port of the guards at the top of server/_liveBus.js ─────────
+
+private val ISO_DATE_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+private val STATION_CODE_REGEX = Regex("^\\d{1,6}$")
+private val TRIP_ID_REGEX = Regex("^\\d{1,12}$")
+
+/** Strict ISO date (real calendar date, not just the shape). */
+fun isIsoDate(value: String?): Boolean {
+    if (value == null || !ISO_DATE_REGEX.matches(value)) return false
+    return runCatching { LocalDate.parse(value).toString() == value }.getOrDefault(false)
+}
+
+/** A station code is 1–6 digits, as a string. Empty / anything else is rejected BEFORE any request. */
+fun stationCodeOf(value: Any?): String {
+    val s = jsString(value).trim()
+    return if (STATION_CODE_REGEX.matches(s)) s else ""
+}
+
+/** A GoBus trip id is 1–12 digits (longer than a station code — its own check, as in the JS). */
+fun tripIdOf(value: Any?): String {
+    val s = jsString(value).trim()
+    return if (TRIP_ID_REGEX.matches(s)) s else ""
+}
+
+/** "2026-12-11" → "11/12/2026" (the GoBus tripDate shape). "" when the date is not ISO. */
+fun dmyOf(iso: String?): String =
+    if (isIsoDate(iso)) "${iso!!.substring(8, 10)}/${iso.substring(5, 7)}/${iso.substring(0, 4)}" else ""
+
+/** JS `String(value ?? '')` for a MiniJson value (numbers print without a fraction when integral). */
+fun jsString(value: Any?): String = when (value) {
+    null -> ""
+    is Double -> if (value == kotlin.math.floor(value) && kotlin.math.abs(value) < 1e15) value.toLong().toString() else value.toString()
+    else -> value.toString()
+}
+
+/** JS `String(value ?? '').trim()`, with missing keys reading as "" (never "null"/"undefined" on screen). */
+fun jsText(value: Any?): String = jsString(value).trim()
+
+/** The raw id text JS template interpolation would print ("undefined" when the key is missing). Kept for trip ids only. */
+fun jsRawId(value: Any?): String = when (value) {
+    null -> "undefined"
+    is Double -> if (value == kotlin.math.floor(value) && kotlin.math.abs(value) < 1e15) value.toLong().toString() else value.toString()
+    else -> value.toString()
+}

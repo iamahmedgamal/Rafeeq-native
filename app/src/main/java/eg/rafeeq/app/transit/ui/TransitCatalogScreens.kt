@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.*
+import eg.rafeeq.app.transit.bus.BusBoardHost
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.RfDisclosure
@@ -16,7 +17,7 @@ import eg.rafeeq.app.ui.kit.RfDisclosure
 private fun JMap.s(k: String) = T.strOr(this[k])
 private fun httpsOk(u: String) = u.startsWith("https://")
 
-/** Legacy sub='intercity': the Super Jet sample, the directory and the dated price panel. The share card is NOT ported. */
+/** Legacy sub='intercity': the live bus board first (GoBus / High Jet / SuperJet / BlueBus, direct from the operators), then the Super Jet sample, the directory and the dated price panel. The share card is NOT ported. */
 @Composable fun IntercityTab(repo: TransitRepo, todayCairoIso: String = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()) {
     val all = repo.intercity
     val opts = remember(all) { TransitModel.intercityOptions(all) }
@@ -32,6 +33,10 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             SelectField(opts.companies, company, { company = it }, { if (it == "الكل") "الشركة: الكل" else it })
             SearchField(q, { q = it }, "ابحث باسم مدينة أو شركة...")
         }
+        // Live intercity board (bus module): direct reads from GoBus, High Jet, SuperJet and BlueBus,
+        // plus honest handoff cards for White Bus and the public-sector companies. The sample card,
+        // the directory and the dated price panel below stay as they were.
+        BusBoardHost()
         SuperJetSampleCard(repo, todayCairoIso)
         idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(it.s("company"), 14); SoftPill(it.s("badge")) }
