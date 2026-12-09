@@ -1,0 +1,102 @@
+[
+ {
+  "id": "gobus-129-15-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Taba Heights",
+  "destination": "Giza",
+  "originAr": "طابا هايتس",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "طابا هايتس",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "earliestDeparture": "16:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=129&to=15&tripDate=12%2F12%2F2026",
+  "startFrom": 810,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-129-40-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Taba Heights",
+  "destination": "Dahab",
+  "originAr": "طابا هايتس",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "طابا هايتس",
+   "دهب"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "16:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=129&to=40&tripDate=12%2F12%2F2026",
+  "startFrom": 245,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-129-8-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Taba Heights",
+  "destination": "Tahrir",
+  "originAr": "طابا هايتس",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "طابا هايتس",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "earliestDeparture": "16:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=129&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 810,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-129-51-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Taba Heights",
+  "destination": "Sharm Gobus Station",
+  "originAr": "طابا هايتس",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "طابا هايتس",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "16:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=129&to=51&tripDate=12%2F12%2F2026",
+  "startFrom": 280,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-129-27-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Taba Heights",
+  "destination": "NasrCity Station",
+  "originAr": "طابا هايتس",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "طابا هايتس",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "earliestDeparture": "16:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=129&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 810,
+  "departureCount": 1
+ }
+]

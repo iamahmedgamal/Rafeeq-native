@@ -1,0 +1,32 @@
+[
+ {
+  "id": "highbus-elbaliana-elbaliana-cairo-ahmed-helmi-x-2026-12-07-68191c",
+  "operator": "HighBus",
+  "origin": "ElBaliana / ElBaliana",
+  "originAr": "البلينا",
+  "destination": "Cairo / Ahmed Helmi",
+  "destinationAr": "احمد حلمي",
+  "serviceClass": "مميز-بدون حمام",
+  "startFrom": 360.0,
+  "departureCount": 1,
+  "earliestDeparture": "09:30 pm",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://highbus-eg.com/en/one-way/trips?tripType=oneway&city_from_id=14&city_to_id=6&station_from_id=22&station_to_id=12&go_date=2026-12-07&seats=1"
+ },
+ {
+  "id": "horus-x-x-smart-2026-12-07-8e3aaa",
+  "operator": "Horus",
+  "origin": "البلينا",
+  "originAr": "البلينا",
+  "destination": "القاهرة",
+  "destinationAr": "القاهرة",
+  "serviceClass": "Smart",
+  "startFrom": 390.0,
+  "departureCount": 1,
+  "earliestDeparture": "11:45 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://horustrans.com/BookingSearch?from=114&to=1&travelDate=2026-12-07&travelBackDate="
+ }
+]

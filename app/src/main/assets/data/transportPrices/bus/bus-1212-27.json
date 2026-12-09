@@ -1,0 +1,102 @@
+[
+ {
+  "id": "gobus-85-146-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Ramsis",
+  "destination": "Asiut - Hellaly",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "رمسيس",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-85-146-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Ramsis",
+  "destination": "Asiut - Hellaly",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "رمسيس",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=12%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-85-378-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Ramsis",
+  "destination": "Port Said Downtown",
+  "originAr": "رمسيس",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "رمسيس",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=378&tripDate=12%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-85-64-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Ramsis",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "رمسيس",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "رمسيس",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=64&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-85-145-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Ramsis",
+  "destination": "Miamy",
+  "originAr": "رمسيس",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "رمسيس",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=145&tripDate=12%2F12%2F2026",
+  "startFrom": 365,
+  "departureCount": 3
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "highbus-edfou-edfou-hurghada-hurghada-x-2026-12-07-2b4397",
+  "operator": "HighBus",
+  "origin": "Edfou / Edfou",
+  "originAr": "ادفو",
+  "destination": "Hurghada / Hurghada",
+  "destinationAr": "الغردقه",
+  "serviceClass": "مميز-بدون حمام",
+  "startFrom": 460.0,
+  "departureCount": 1,
+  "earliestDeparture": "09:00 pm",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://highbus-eg.com/en/one-way/trips?tripType=oneway&city_from_id=18&city_to_id=7&station_from_id=24&station_to_id=16&go_date=2026-12-07&seats=1"
+ },
+ {
+  "id": "highbus-edfou-edfou-safaga-safaga-x-2026-12-07-0146c6",
+  "operator": "HighBus",
+  "origin": "Edfou / Edfou",
+  "originAr": "ادفو",
+  "destination": "Safaga / Safaga",
+  "destinationAr": "سفاجا",
+  "serviceClass": "مميز-بدون حمام",
+  "startFrom": 460.0,
+  "departureCount": 1,
+  "earliestDeparture": "09:00 pm",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://highbus-eg.com/en/one-way/trips?tripType=oneway&city_from_id=18&city_to_id=8&station_from_id=24&station_to_id=17&go_date=2026-12-07&seats=1"
+ }
+]

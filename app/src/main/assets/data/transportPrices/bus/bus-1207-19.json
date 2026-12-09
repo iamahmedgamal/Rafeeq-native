@@ -1,0 +1,72 @@
+[
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-c35736",
+  "operator": "On Time Bus",
+  "origin": "الغردقة-الموقف / الغردقة",
+  "originAr": "الغردقة-الموقف",
+  "destination": "الزعفرانة / الزعفرانة",
+  "destinationAr": "الزعفرانة",
+  "startFrom": 200.0,
+  "departureCount": 1,
+  "earliestDeparture": "01:00 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=210&stTo=205&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-d6365a",
+  "operator": "On Time Bus",
+  "origin": "الغردقة-الموقف / الغردقة",
+  "originAr": "الغردقة-الموقف",
+  "destination": "العتبة / القاهرة",
+  "destinationAr": "العتبة",
+  "startFrom": 320.0,
+  "departureCount": 1,
+  "earliestDeparture": "01:00 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=210&stTo=101&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-eb460a",
+  "operator": "On Time Bus",
+  "origin": "الغردقة-الموقف / الغردقة",
+  "originAr": "الغردقة-الموقف",
+  "destination": "رأس غارب / رأس غارب",
+  "destinationAr": "رأس غارب",
+  "startFrom": 180.0,
+  "departureCount": 1,
+  "earliestDeparture": "01:00 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=210&stTo=207&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-3e9edc",
+  "operator": "On Time Bus",
+  "origin": "الغردقة-الموقف / الغردقة",
+  "originAr": "الغردقة-الموقف",
+  "destination": "رمسيس (المجمع الخدمي) / القاهرة",
+  "destinationAr": "رمسيس (المجمع الخدمي)",
+  "startFrom": 320.0,
+  "departureCount": 1,
+  "earliestDeparture": "01:00 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=210&stTo=108&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-2945ea",
+  "operator": "On Time Bus",
+  "origin": "الغردقة-الموقف / الغردقة",
+  "originAr": "الغردقة-الموقف",
+  "destination": "مدينة نصر / القاهرة",
+  "destinationAr": "مدينة نصر",
+  "startFrom": 320.0,
+  "departureCount": 1,
+  "earliestDeparture": "01:00 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=210&stTo=102&findDate=07-12-2026&radio=one"
+ }
+]

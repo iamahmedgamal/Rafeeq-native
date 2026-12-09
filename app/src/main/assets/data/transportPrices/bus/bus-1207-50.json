@@ -1,0 +1,58 @@
+[
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-45cd8b",
+  "operator": "Express El Wadi",
+  "origin": "موط",
+  "originAr": "موط",
+  "destination": "أسيوط المعلمين",
+  "destinationAr": "أسيوط المعلمين",
+  "startFrom": 280.0,
+  "departureCount": 1,
+  "earliestDeparture": "06:00 صباحاً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=12&to=6&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-51c6fd",
+  "operator": "Express El Wadi",
+  "origin": "موط",
+  "originAr": "موط",
+  "destination": "الترجمان",
+  "destinationAr": "الترجمان",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=12&to=2&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-3c9400",
+  "operator": "Express El Wadi",
+  "origin": "موط",
+  "originAr": "موط",
+  "destination": "الخارجة",
+  "destinationAr": "الخارجة",
+  "startFrom": 160.0,
+  "departureCount": 1,
+  "earliestDeparture": "05:30 فجراً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=12&to=8&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-d187fb",
+  "operator": "Express El Wadi",
+  "origin": "موط",
+  "originAr": "موط",
+  "destination": "السيدة زينب",
+  "destinationAr": "السيدة زينب",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=12&to=3&date=2026-12-07&pax=0"
+ }
+]

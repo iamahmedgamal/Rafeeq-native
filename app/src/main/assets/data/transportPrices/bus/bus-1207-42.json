@@ -1,0 +1,44 @@
+[
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-2db484",
+  "operator": "On Time Bus",
+  "origin": "قفط / قفط",
+  "originAr": "قفط",
+  "destination": "الجيزة / الجيزة",
+  "destinationAr": "الجيزة",
+  "startFrom": 350.0,
+  "departureCount": 1,
+  "earliestDeparture": "22:30 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=153&stTo=105&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-4d0c7a",
+  "operator": "On Time Bus",
+  "origin": "قفط / قفط",
+  "originAr": "قفط",
+  "destination": "العتبة / القاهرة",
+  "destinationAr": "العتبة",
+  "startFrom": 350.0,
+  "departureCount": 1,
+  "earliestDeparture": "22:30 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=153&stTo=101&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-c7ecfd",
+  "operator": "On Time Bus",
+  "origin": "قفط / قفط",
+  "originAr": "قفط",
+  "destination": "مدينة نصر / القاهرة",
+  "destinationAr": "مدينة نصر",
+  "startFrom": 350.0,
+  "departureCount": 1,
+  "earliestDeparture": "22:30 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=153&stTo=102&findDate=07-12-2026&radio=one"
+ }
+]

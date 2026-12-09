@@ -1,0 +1,382 @@
+[
+ {
+  "id": "gobus-378-87-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-378-15-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Giza",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "10:45",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=15&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-378-98-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Sixth of october",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=98&tripDate=12%2F12%2F2026",
+  "startFrom": 270,
+  "departureCount": 11
+ },
+ {
+  "id": "gobus-378-1-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Hurghada",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "الغردقة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=1&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-378-76-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Kolaly",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "القللى",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "القللى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "10:45",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=76&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-378-61-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Almaza",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=61&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-378-626-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Gesr Al Suez",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "جسر السويس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "10:45",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=626&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-378-40-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Dahab",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "دهب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=40&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-378-85-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Ramsis",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "رمسيس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "05:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=85&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-378-64-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 240,
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=64&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-378-8-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Tahrir",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 6
+ },
+ {
+  "id": "gobus-378-59-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Arabsat - Nabq",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "عرب سات - نبق",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "عرب سات - نبق"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "01:45",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=59&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-378-7-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "El Gouna",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "قرية الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=7&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-378-51-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Sharm Gobus Station",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "01:45",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=51&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-378-27-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "NasrCity Station",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 9
+ },
+ {
+  "id": "gobus-378-42-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "ElRehab",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "مدينة الرحاب",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "مدينة الرحاب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=42&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-378-43-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Madinaty",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "مدينتي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=43&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 15
+ },
+ {
+  "id": "gobus-378-9-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Nady El sekka",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=9&tripDate=12%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-378-145-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said Downtown",
+  "destination": "Miamy",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 240,
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=145&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 3
+ }
+]

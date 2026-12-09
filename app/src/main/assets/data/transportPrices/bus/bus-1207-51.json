@@ -1,0 +1,16 @@
+[
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-431b71",
+  "operator": "Express El Wadi",
+  "origin": "نادى السكة",
+  "originAr": "نادى السكة",
+  "destination": "الخارجة",
+  "destinationAr": "الخارجة",
+  "startFrom": 500.0,
+  "departureCount": 1,
+  "earliestDeparture": "10:30 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=15&to=8&date=2026-12-07&pax=0"
+ }
+]

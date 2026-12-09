@@ -1,0 +1,222 @@
+[
+ {
+  "id": "gobus-146-15-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Giza",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=15&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "06:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-146-15-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Giza",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=15&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "15:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-146-1-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Hurghada",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "الغردقة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 300,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "04:00",
+  "departureCount": 6
+ },
+ {
+  "id": "gobus-146-76-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Kolaly",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "القللى",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "القللى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=76&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "08:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-146-85-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Ramsis",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "رمسيس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=85&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "01:30",
+  "departureCount": 8
+ },
+ {
+  "id": "gobus-146-85-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Ramsis",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "رمسيس"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=85&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "03:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-146-10-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Safaga",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "سفاجا"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=10&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "04:00",
+  "departureCount": 6
+ },
+ {
+  "id": "gobus-146-8-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Tahrir",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "01:30",
+  "departureCount": 11
+ },
+ {
+  "id": "gobus-146-8-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Tahrir",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "03:15",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-146-9-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Nady El sekka",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=9&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "01:30",
+  "departureCount": 11
+ },
+ {
+  "id": "gobus-146-9-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Asiut - Hellaly",
+  "destination": "Nady El sekka",
+  "originAr": "اسيوط الهلالي",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "اسيوط الهلالي",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=146&To=9&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "03:15",
+  "departureCount": 2
+ }
+]

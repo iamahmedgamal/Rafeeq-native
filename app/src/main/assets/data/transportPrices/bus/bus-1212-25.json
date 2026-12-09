@@ -1,0 +1,662 @@
+[
+ {
+  "id": "gobus-40-87-Business Class DD-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "دهب",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "دهب",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 600,
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 950,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-87-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "دهب",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "دهب",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 600,
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-87-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "دهب",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "دهب",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-87-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "دهب",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "دهب",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 600,
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 680,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-15-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Giza",
+  "originAr": "دهب",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "دهب",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 600,
+  "earliestDeparture": "18:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=15&tripDate=12%2F12%2F2026",
+  "startFrom": 680,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-3-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Royssat",
+  "originAr": "دهب",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "دهب",
+   "الرويسات"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "19:01",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=3&tripDate=12%2F12%2F2026",
+  "startFrom": 200,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-40-98-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Sixth of october",
+  "originAr": "دهب",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "دهب",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=98&tripDate=12%2F12%2F2026",
+  "startFrom": 640,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-635-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "الكيلو 21",
+  "originAr": "دهب",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "دهب",
+   "الكيلو 21"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "earliestDeparture": "19:01",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=635&tripDate=12%2F12%2F2026",
+  "startFrom": 850,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-61-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Almaza",
+  "originAr": "دهب",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "دهب",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=61&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 14
+ },
+ {
+  "id": "gobus-40-61-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Almaza",
+  "originAr": "دهب",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "دهب",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 600,
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=61&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-378-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Port Said Downtown",
+  "originAr": "دهب",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "دهب",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=378&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-47-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Ras Sedr",
+  "originAr": "دهب",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "دهب",
+   "راس سدر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "07:31",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=47&tripDate=12%2F12%2F2026",
+  "startFrom": 450,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-40-670-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Stoda",
+  "originAr": "دهب",
+  "destinationAr": "ستودا",
+  "stopsAr": [
+   "دهب",
+   "ستودا"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "12:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=670&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-129-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Taba Heights",
+  "originAr": "دهب",
+  "destinationAr": "طابا هايتس",
+  "stopsAr": [
+   "دهب",
+   "طابا هايتس"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "07:55",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=129&tripDate=12%2F12%2F2026",
+  "startFrom": 245,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-8-Business Class DD-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Tahrir",
+  "originAr": "دهب",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "دهب",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 600,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 950,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-40-8-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Tahrir",
+  "originAr": "دهب",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "دهب",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 600,
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-40-8-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Tahrir",
+  "originAr": "دهب",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "دهب",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 14
+ },
+ {
+  "id": "gobus-40-8-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Tahrir",
+  "originAr": "دهب",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "دهب",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 600,
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-8-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Tahrir",
+  "originAr": "دهب",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "دهب",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 600,
+  "earliestDeparture": "07:31",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 680,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-40-18-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Moharam BK",
+  "originAr": "دهب",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "دهب",
+   "محرم بك"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 660,
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=18&tripDate=12%2F12%2F2026",
+  "startFrom": 1300,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-18-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Moharam BK",
+  "originAr": "دهب",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "دهب",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "earliestDeparture": "19:01",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=18&tripDate=12%2F12%2F2026",
+  "startFrom": 850,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-51-Business Class DD-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Sharm Gobus Station",
+  "originAr": "دهب",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "دهب",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 360,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=51&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-40-51-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Sharm Gobus Station",
+  "originAr": "دهب",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "دهب",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 360,
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=51&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-40-51-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Sharm Gobus Station",
+  "originAr": "دهب",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "دهب",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "07:31",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=51&tripDate=12%2F12%2F2026",
+  "startFrom": 200,
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-40-27-Business Class DD-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "NasrCity Station",
+  "originAr": "دهب",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "دهب",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 600,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 950,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-40-27-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "NasrCity Station",
+  "originAr": "دهب",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "دهب",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 600,
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-40-27-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "NasrCity Station",
+  "originAr": "دهب",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "دهب",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 600,
+  "earliestDeparture": "07:31",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 680,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-40-42-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "ElRehab",
+  "originAr": "دهب",
+  "destinationAr": "مدينة الرحاب",
+  "stopsAr": [
+   "دهب",
+   "مدينة الرحاب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=42&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-43-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Madinaty",
+  "originAr": "دهب",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "دهب",
+   "مدينتي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=43&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-40-43-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Madinaty",
+  "originAr": "دهب",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "دهب",
+   "مدينتي"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 600,
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=43&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-9-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Nady El sekka",
+  "originAr": "دهب",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "دهب",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=9&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 14
+ },
+ {
+  "id": "gobus-40-9-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Nady El sekka",
+  "originAr": "دهب",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "دهب",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 600,
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=9&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-40-106-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Dahab",
+  "destination": "Nuweiba",
+  "originAr": "دهب",
+  "destinationAr": "نويبع",
+  "stopsAr": [
+   "دهب",
+   "نويبع"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "07:55",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=106&tripDate=12%2F12%2F2026",
+  "startFrom": 175,
+  "departureCount": 1
+ }
+]

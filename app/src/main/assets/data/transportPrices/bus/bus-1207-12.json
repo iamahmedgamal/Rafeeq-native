@@ -1,0 +1,58 @@
+[
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-900bee",
+  "operator": "On Time Bus",
+  "origin": "الخارجة البساتين / الخارجة",
+  "originAr": "الخارجة البساتين",
+  "destination": "اسيوط (المعلمين) / اسيوط",
+  "destinationAr": "اسيوط (المعلمين)",
+  "startFrom": 150.0,
+  "departureCount": 1,
+  "earliestDeparture": "10:30 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=161&stTo=121&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-d993de",
+  "operator": "On Time Bus",
+  "origin": "الخارجة البساتين / الخارجة",
+  "originAr": "الخارجة البساتين",
+  "destination": "العتبة / القاهرة",
+  "destinationAr": "العتبة",
+  "startFrom": 350.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:30 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=161&stTo=101&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-499981",
+  "operator": "On Time Bus",
+  "origin": "الخارجة البساتين / الخارجة",
+  "originAr": "الخارجة البساتين",
+  "destination": "رمسيس (المجمع الخدمي) / القاهرة",
+  "destinationAr": "رمسيس (المجمع الخدمي)",
+  "startFrom": 350.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:30 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=161&stTo=108&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-1fce27",
+  "operator": "On Time Bus",
+  "origin": "الخارجة البساتين / الخارجة",
+  "originAr": "الخارجة البساتين",
+  "destination": "مدينة نصر / القاهرة",
+  "destinationAr": "مدينة نصر",
+  "startFrom": 350.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:30 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=161&stTo=102&findDate=07-12-2026&radio=one"
+ }
+]
