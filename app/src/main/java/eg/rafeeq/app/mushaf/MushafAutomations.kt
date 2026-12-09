@@ -56,9 +56,13 @@ package eg.rafeeq.app.mushaf
  *  - The PNG page-image automation (prefetching printed PNG pages) is
  *    BLOCKED on the unverified files.quran.app URL — the prefetcher only
  *    handles the verified SVG pages until a PNG pattern verifies.
- *  - Per-ayah tap targets / word highlights in the reader are BLOCKED on
- *    the unverified ayahinfo DB URL — no automation can create
- *    coordinates that do not exist.
+ *  - Per-ayah tap targets in the reader are LIVE since 2026-12-10, not
+ *    blocked: the ayahinfo DB rides inside the pages archive and the tap
+ *    gesture is wired in [MushafReaderScreen] / [MushafReader.tapImageAt]
+ *    — no automation can (or needs to) create coordinates that now exist.
+ *    Word highlights are live at the store ([MushafAyahinfo] /
+ *    [MushafReader.highlightsForPage]) but no overlay draws them on the
+ *    page yet — that is UI work, not a data blocker.
  *  - Exact prayer-time alarms on Android 12+ need the user to grant
  *    SCHEDULE_EXACT_ALARM (a system settings toggle, not a Play policy
  *    problem). If denied, alarms fall back to inexact windows — the

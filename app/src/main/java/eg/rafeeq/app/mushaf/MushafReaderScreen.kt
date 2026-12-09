@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,10 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
 /**
@@ -64,9 +69,12 @@ import androidx.compose.ui.unit.dp
  *  - The ayah list under the page is the no-DB path: every ayah is a row,
  *    long-press (460 ms, same as Phase 1) starts recitation from it, and
  *    the playing ayah is visibly marked. When the ayahinfo DB exists, the
- *    same rows gain image tap targets and word highlights; the list stays
- *    as the precise, accessible alternative. Tapping a row (not
- *    long-pressing it) opens the tafsir sheet at that ayah.
+ *    page image itself gains tap targets — tap an ayah on the page to play
+ *    from it, the same path as long-pressing its row ([onPageImageTap]);
+ *    the list stays as the precise, accessible alternative. Tapping a row
+ *    (not long-pressing it) opens the tafsir sheet at that ayah. (Word
+ *    highlights are live at the store — [MushafReader.highlightsForPage] —
+ *    but no overlay draws them on the page yet; that is separate UI work.)
  *  - Tafsir lives in a bottom sheet, ported from Worship.jsx: one card
  *    per ayah (surah · آية n, Uthmani text, tafsir text, "استمع للآية"),
  *    edition switcher (الميسر / الجلالين), prev/next-page buttons.
@@ -86,6 +94,12 @@ fun MushafReaderScreen(
     var brightness by remember(state.page) {
         mutableStateOf(settings.brightness.toFloat())
     }
+    // Layout size of the page image, in px (onSizeChanged on the Image
+    // below). The tap gesture maps through it — the page is letterboxed
+    // inside it (ContentScale.Fit), so the raw tap offset is never an
+    // image pixel. Plain remember, not keyed on the page: the size is
+    // layout, not content, and onSizeChanged re-fires on any layout change.
+    var pageImageSize by remember { mutableStateOf(IntSize.Zero) }
     var tafsirOpen by remember { mutableStateOf(false) }
     var tafsirTargetIndex by remember { mutableStateOf(0) }
     Column(modifier = modifier.fillMaxSize()) {
@@ -133,7 +147,33 @@ fun MushafReaderScreen(
                                 bitmap = bitmap.asImageBitmap(),
                                 contentDescription = "صفحة ${state.page} من المصحف",
                                 contentScale = ContentScale.Fit,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .onSizeChanged { pageImageSize = it }
+                                    .pointerInput(bitmap, state.meta) {
+                                        // Tap an ayah on the page to play
+                                        // from it (2026-12-10): the
+                                        // ayahinfo DB is live, so the
+                                        // printed page is a tap target.
+                                        // detectTapGestures, not
+                                        // combinedClickable — the list rows
+                                        // use combinedClickable, but it
+                                        // carries no tap position and the
+                                        // hit-test needs the exact point.
+                                        // Keyed on (bitmap, state.meta) so
+                                        // the handler never runs with a
+                                        // stale page or ayah list.
+                                        detectTapGestures { offset ->
+                                            onPageImageTap(
+                                                offset = offset,
+                                                layoutSize = pageImageSize,
+                                                bitmapWidth = bitmap.width,
+                                                bitmapHeight = bitmap.height,
+                                                reader = reader,
+                                                ayahs = state.meta?.ayahs.orEmpty()
+                                            )
+                                        }
+                                    },
                                 colorFilter = ColorFilter.colorMatrix(
                                     settings.pageColorMatrix(brightnessOverride = brightness.toInt())
                                         .toComposeColorMatrix()
@@ -146,6 +186,15 @@ fun MushafReaderScreen(
                         // SVG page: drawn natively by SvgPageImage (parsed
                         // paths on a Canvas — no WebView). The cached file
                         // is ~200 KB of text; read once per page file.
+                        // No tap gesture here (PNG only, 2026-12-10):
+                        // SvgPageImage fits the per-page ink-box frame —
+                        // not the full page — into the Canvas, and the
+                        // frame is computed inside the renderer and never
+                        // exposed, so the screen cannot invert the
+                        // transform; and the SVG's viewBox-to-PNG-pixel
+                        // alignment with the ayahinfo DB (1280x2071) is
+                        // unverified (different source from the PNG).
+                        // SVG users keep the ayah list (long-press a row).
                         val svgText = remember(file) {
                             try {
                                 file.readText(Charsets.UTF_8)
@@ -448,4 +497,82 @@ private fun TafsirSheet(
 private fun android.graphics.ColorMatrix.toComposeColorMatrix(): ColorMatrix {
     val values = this.values
     return ColorMatrix(values)
+}
+
+/**
+ * Pure ContentScale.Fit mapping: a tap offset in the image composable's
+ * layout coordinates → the tapped point in bitmap-pixel coordinates.
+ * The bitmap is drawn centred inside the layout at Fit scale, so the
+ * displayed page is a centred rect smaller than the layout whenever the
+ * aspects differ; a tap in the letterbox margin is OUTSIDE the page and
+ * returns null — never clamped into a wrong ayah. Pure (and internal)
+ * so the math is unit-testable without Compose.
+ */
+internal fun fitTapToBitmapPx(
+    offset: Offset,
+    layoutWidth: Int,
+    layoutHeight: Int,
+    bitmapWidth: Int,
+    bitmapHeight: Int
+): Offset? {
+    if (layoutWidth <= 0 || layoutHeight <= 0) return null
+    if (bitmapWidth <= 0 || bitmapHeight <= 0) return null
+    val scale = minOf(
+        layoutWidth.toFloat() / bitmapWidth,
+        layoutHeight.toFloat() / bitmapHeight
+    )
+    val drawnWidth = bitmapWidth * scale
+    val drawnHeight = bitmapHeight * scale
+    val left = (layoutWidth - drawnWidth) / 2f
+    val top = (layoutHeight - drawnHeight) / 2f
+    val xInPage = offset.x - left
+    val yInPage = offset.y - top
+    if (xInPage < 0f || yInPage < 0f || xInPage > drawnWidth || yInPage > drawnHeight) return null
+    return Offset(xInPage / scale, yInPage / scale)
+}
+
+/**
+ * Tap on the PNG page image: hit-test the ayah under the finger and play
+ * from it — exactly the path long-pressing the same ayah's row in the
+ * list below takes ([MushafReader.playAyahAt]). [MushafReader.tapImageAt]
+ * selects the ayah (activeAyahIndex, which the list's ▶ marker shows)
+ * and returns the hit; this handler then starts recitation from it, so
+ * the tap is visible instead of a silent selection — the screen draws no
+ * highlight overlay on the page itself. No new selection UI is invented.
+ *
+ * The bitmap px from [fitTapToBitmapPx] are scaled into the ayahinfo DB's
+ * native 1280x2071 space ([MushafConfig.ARCHIVE_IMAGE_WIDTH] /
+ * [MushafConfig.ARCHIVE_IMAGE_HEIGHT]) before the hit-test: archive pages
+ * are 1280x2071 so the scale is 1.0 on the live path, but a
+ * probe-verified per-page PNG at another width would otherwise hit-test
+ * in the wrong space. A miss, a tap before the page meta loads, or no DB
+ * on disk ([MushafReader.tapImageAt] returns null) is a silent no-op —
+ * the ayah list + explicit play button stay the path then.
+ *
+ * NOTE: the mapping is verified from code only — the Fit rect math above
+ * is exact for the layout the screen declares, but tap-to-ayah accuracy
+ * (right ayah, no off-by-one-line drift, letterbox taps ignored) must be
+ * confirmed by tapping real pages on a device before the gesture is
+ * called done.
+ */
+private fun onPageImageTap(
+    offset: Offset,
+    layoutSize: IntSize,
+    bitmapWidth: Int,
+    bitmapHeight: Int,
+    reader: MushafReader,
+    ayahs: List<MushafAyahinfo.PageAyah>
+) {
+    val bitmapPx = fitTapToBitmapPx(
+        offset = offset,
+        layoutWidth = layoutSize.width,
+        layoutHeight = layoutSize.height,
+        bitmapWidth = bitmapWidth,
+        bitmapHeight = bitmapHeight
+    ) ?: return
+    val xDb = bitmapPx.x * (MushafConfig.ARCHIVE_IMAGE_WIDTH.toFloat() / bitmapWidth)
+    val yDb = bitmapPx.y * (MushafConfig.ARCHIVE_IMAGE_HEIGHT.toFloat() / bitmapHeight)
+    val hit = reader.tapImageAt(xDb, yDb) ?: return
+    val index = ayahs.indexOfFirst { it.sura == hit.sura && it.numberInSurah == hit.ayah }
+    if (index >= 0) reader.playAyahAt(index)
 }
