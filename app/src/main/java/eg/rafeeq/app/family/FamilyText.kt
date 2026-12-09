@@ -64,7 +64,8 @@ object FamilyText {
     const val VAC_SUPPLEMENT_NOTE = "مكمّل مش تطعيم، ومش داخل في «تحديد السابقة»."
     const val VAC_NOTE_MANDATORY = "ملاحظة / مكتب الصحة / رقم التشغيلة"
     const val VAC_NOTE_OPTIONAL = "ملاحظة / فرع فاكسيرا"
-    const val VAC_FOOTER = "المصدر: وزارة الصحة والسكان المصرية والمصل واللقاح (VACSERA) · تُراجع المواعيد والأسعار مع مكتب الصحة."
+    // Item 13 (2026-12-09): the vaccine source footer lived here; it is removed — sources live only in
+    // «مصادر المعلومات».
 
     /** Family.jsx:494-521: the medicine form, label by label. */
     const val MED_ADD = "إضافة دواء أو مكمل"

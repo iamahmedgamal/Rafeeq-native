@@ -629,8 +629,8 @@ private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
 }
 
 /**
- * Family.jsx:716. The unverified-edit sentence, with the words "مصدر التعديل" as the link inside it - the URL
- * is never printed. With no opener the sentence reads the same and the words are simply not a link.
+ * Family.jsx:716. The unverified-edit sentence. Item 13 (2026-12-09): the words "مصدر التعديل" are
+ * plain text now — the edit's source link is gone; sources live only in «مصادر المعلومات».
  */
 @Composable
 internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.rafeeq.app.core.UrlOpener) {
