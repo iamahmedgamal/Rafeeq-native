@@ -1,0 +1,1922 @@
+[
+ {
+  "id": "gobus-8-36-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "04:15",
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-8-36-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "02:30",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-36-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 600,
+  "earliestDeparture": "14:45",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-146-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Asiut - Hellaly",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=146&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "00:45",
+  "departureCount": 11
+ },
+ {
+  "id": "gobus-8-146-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Asiut - Hellaly",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=146&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "09:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-57-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Luxor",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الاقصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 575,
+  "earliestDeparture": "00:28",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-57-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Luxor",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الاقصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "13:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-57-Elite Business Class V-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Luxor",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الاقصر"
+  ],
+  "serviceClass": "Elite Business Class V",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "17:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-57-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Luxor",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الاقصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "22:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-57-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Luxor",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الاقصر"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1100,
+  "earliestDeparture": "01:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-3-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Royssat",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "08:31",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-3-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Royssat",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "00:15",
+  "departureCount": 12
+ },
+ {
+  "id": "gobus-8-3-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Royssat",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "02:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-3-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Royssat",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 800,
+  "earliestDeparture": "21:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-3-Aero First Class-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Royssat",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "Aero First Class",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "04:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-3-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Royssat",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 900,
+  "earliestDeparture": "01:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-10099-GoMiniPlus-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "الضبعة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=10099&tripDate=07%2F12%2F2026",
+  "startFrom": 490,
+  "earliestDeparture": "02:10",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-10099-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "الضبعة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=10099&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "00:25",
+  "departureCount": 10
+ },
+ {
+  "id": "gobus-8-1-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Hurghada",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "01:45",
+  "departureCount": 10
+ },
+ {
+  "id": "gobus-8-1-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Hurghada",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "02:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-1-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Hurghada",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "01:15",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-1-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Hurghada",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "02:15",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-1-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Hurghada",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "02:30",
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-8-1-Aero First Class-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Hurghada",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "Aero First Class",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "02:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-24-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Al Quseir",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "القصير",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "القصير"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=24&tripDate=07%2F12%2F2026",
+  "startFrom": 645,
+  "earliestDeparture": "23:59",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-24-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Al Quseir",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "القصير",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "القصير"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=24&tripDate=07%2F12%2F2026",
+  "startFrom": 715,
+  "earliestDeparture": "01:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-635-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "الكيلو 21",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الكيلو 21"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=635&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "00:50",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-104-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El-Minya",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "المنيا"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=104&tripDate=07%2F12%2F2026",
+  "startFrom": 250,
+  "earliestDeparture": "21:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-104-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El-Minya",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "المنيا"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=104&tripDate=07%2F12%2F2026",
+  "startFrom": 300,
+  "earliestDeparture": "04:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-26-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Porto El Sokhna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=26&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "08:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-26-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Porto El Sokhna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=26&tripDate=07%2F12%2F2026",
+  "startFrom": 375,
+  "earliestDeparture": "09:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-245-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Porto South Beach",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "بورتو ساوث بيتش",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "بورتو ساوث بيتش"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=245&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-245-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Porto South Beach",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "بورتو ساوث بيتش",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "بورتو ساوث بيتش"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=245&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "09:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-78-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Port Said",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "بورسعيد",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "بورسعيد"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=78&tripDate=07%2F12%2F2026",
+  "startFrom": 240,
+  "earliestDeparture": "07:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-378-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Port Said Downtown",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=378&tripDate=07%2F12%2F2026",
+  "startFrom": 290,
+  "earliestDeparture": "06:00",
+  "departureCount": 6
+ },
+ {
+  "id": "gobus-8-366-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Tavira_ Ras Sedr",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "تافيرا_ راس سدر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "تافيرا_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=366&tripDate=07%2F12%2F2026",
+  "startFrom": 430,
+  "earliestDeparture": "08:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-188-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Grand Ocean",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "جراند اوشن",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "جراند اوشن"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=188&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-188-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Grand Ocean",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "جراند اوشن",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "جراند اوشن"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=188&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "09:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-100-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Domyat",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "دمياط",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "دمياط"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=100&tripDate=07%2F12%2F2026",
+  "startFrom": 300,
+  "earliestDeparture": "00:29",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-40-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Dahab",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "دهب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 620,
+  "earliestDeparture": "00:30",
+  "departureCount": 14
+ },
+ {
+  "id": "gobus-8-40-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Dahab",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "دهب"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 620,
+  "earliestDeparture": "10:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-40-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Dahab",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "دهب"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 680,
+  "earliestDeparture": "01:50",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-40-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Dahab",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "دهب"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 950,
+  "earliestDeparture": "13:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-40-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Dahab",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "دهب"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "00:35",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-47-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Ras Sedr",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "راس سدر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=47&tripDate=07%2F12%2F2026",
+  "startFrom": 300,
+  "earliestDeparture": "08:31",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-47-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Ras Sedr",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=47&tripDate=07%2F12%2F2026",
+  "startFrom": 410,
+  "earliestDeparture": "08:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-10-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Safaga",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سفاجا"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=10&tripDate=07%2F12%2F2026",
+  "startFrom": 520,
+  "earliestDeparture": "23:59",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-10-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Safaga",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سفاجا"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=10&tripDate=07%2F12%2F2026",
+  "startFrom": 695,
+  "earliestDeparture": "01:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-22-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sahl Hashesh",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سهل حشيش",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سهل حشيش"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=22&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "01:45",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-22-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sahl Hashesh",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سهل حشيش",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سهل حشيش"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=22&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "04:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-202-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Soma Bay",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سوما باي",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سوما باي"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=202&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "01:45",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-202-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Soma Bay",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سوما باي",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سوما باي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=202&tripDate=07%2F12%2F2026",
+  "startFrom": 710,
+  "earliestDeparture": "04:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-64-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=64&tripDate=07%2F12%2F2026",
+  "startFrom": 340,
+  "earliestDeparture": "08:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-64-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=64&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "02:00",
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-8-129-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Taba Heights",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "طابا هايتس",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "طابا هايتس"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=129&tripDate=07%2F12%2F2026",
+  "startFrom": 755,
+  "earliestDeparture": "20:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-59-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Arabsat - Nabq",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "عرب سات - نبق",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "عرب سات - نبق"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=59&tripDate=07%2F12%2F2026",
+  "startFrom": 660,
+  "earliestDeparture": "00:15",
+  "departureCount": 12
+ },
+ {
+  "id": "gobus-8-7-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El Gouna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "03:30",
+  "departureCount": 6
+ },
+ {
+  "id": "gobus-8-7-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El Gouna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قرية الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "02:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-7-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El Gouna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "01:15",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-7-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El Gouna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "02:15",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-7-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El Gouna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "14:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-7-Aero First Class-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El Gouna",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Aero First Class",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "02:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-63-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Qena",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قنا"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "00:28",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-63-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Qena",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قنا"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 835,
+  "earliestDeparture": "13:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-63-Elite Business Class V-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Qena",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قنا"
+  ],
+  "serviceClass": "Elite Business Class V",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 835,
+  "earliestDeparture": "17:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-63-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Qena",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قنا"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 835,
+  "earliestDeparture": "22:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-63-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Qena",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "قنا"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "01:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-164-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Cancun",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "كانكون",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "كانكون"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=164&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-164-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Cancun",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "كانكون",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "كانكون"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=164&tripDate=07%2F12%2F2026",
+  "startFrom": 395,
+  "earliestDeparture": "09:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-367-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Lahaisenda_ Ras Sedr",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "لاهاسيندا_ راس سدر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "لاهاسيندا_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=367&tripDate=07%2F12%2F2026",
+  "startFrom": 430,
+  "earliestDeparture": "08:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-1164-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Mountain View 1 (Dayra Camp)",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "ماونتن فيو 1 (دايره كامب)",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "ماونتن فيو 1 (دايره كامب)"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1164&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-1164-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Mountain View 1 (Dayra Camp)",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "ماونتن فيو 1 (دايره كامب)",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "ماونتن فيو 1 (دايره كامب)"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=1164&tripDate=07%2F12%2F2026",
+  "startFrom": 405,
+  "earliestDeparture": "09:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-18-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Moharam BK",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=18&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "00:50",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-8-18-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Moharam BK",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محرم بك"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=18&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "04:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-18-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Moharam BK",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محرم بك"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=18&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "06:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-51-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sharm Gobus Station",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "01:50",
+  "departureCount": 8
+ },
+ {
+  "id": "gobus-8-51-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sharm Gobus Station",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "00:15",
+  "departureCount": 12
+ },
+ {
+  "id": "gobus-8-51-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sharm Gobus Station",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "02:30",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-51-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sharm Gobus Station",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 800,
+  "earliestDeparture": "00:35",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-51-Aero First Class-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sharm Gobus Station",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Aero First Class",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "04:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-51-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Sharm Gobus Station",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 900,
+  "earliestDeparture": "01:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-23-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Marsa Allam",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مرسى علم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مرسى علم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=23&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "23:59",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-23-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Marsa Allam",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مرسى علم",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مرسى علم"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 660,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=23&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "01:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-68-GoMiniPlus-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Marsa Matrouh",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مرسى مطروح",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مرسى مطروح"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=68&tripDate=07%2F12%2F2026",
+  "startFrom": 490,
+  "earliestDeparture": "02:10",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-8-68-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Marsa Matrouh",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مرسى مطروح",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مرسى مطروح"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=68&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "00:25",
+  "departureCount": 10
+ },
+ {
+  "id": "gobus-8-197-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Matarma Bay_ Ras Sedr",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مطارما باي_ راس سدر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مطارما باي_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=197&tripDate=07%2F12%2F2026",
+  "startFrom": 415,
+  "earliestDeparture": "08:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-21-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Makadi",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مكادى",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مكادى"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=21&tripDate=07%2F12%2F2026",
+  "startFrom": 600,
+  "earliestDeparture": "01:45",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-21-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Makadi",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مكادى",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مكادى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=21&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "04:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-606-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El-Ahyaa",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مكتب الأحياء",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مكتب الأحياء"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=606&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "23:59",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-606-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "El-Ahyaa",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مكتب الأحياء",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مكتب الأحياء"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=606&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "02:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-105-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Mallawy",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "ملوي"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=105&tripDate=07%2F12%2F2026",
+  "startFrom": 275,
+  "earliestDeparture": "21:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-105-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Mallawy",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "ملوي"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=105&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "04:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-145-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Miamy",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=145&tripDate=07%2F12%2F2026",
+  "startFrom": 355,
+  "earliestDeparture": "08:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-8-145-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Miamy",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=145&tripDate=07%2F12%2F2026",
+  "startFrom": 365,
+  "earliestDeparture": "02:00",
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-8-611-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Nozha Beach",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "نزهة بيتش _ راس سدر",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "نزهة بيتش _ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=611&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "08:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-8-106-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Tahrir",
+  "destination": "Nuweiba",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "نويبع",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "نويبع"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=8&To=106&tripDate=07%2F12%2F2026",
+  "startFrom": 800,
+  "earliestDeparture": "20:15",
+  "departureCount": 1
+ }
+]

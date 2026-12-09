@@ -1,0 +1,402 @@
+[
+ {
+  "id": "gobus-43-3-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Royssat",
+  "originAr": "مدينتي",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "مدينتي",
+   "الرويسات"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "01:50",
+  "departureCount": 10
+ },
+ {
+  "id": "gobus-43-1-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Hurghada",
+  "originAr": "مدينتي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "مدينتي",
+   "الغردقة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "00:10",
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-43-30-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Mansoura",
+  "originAr": "مدينتي",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينتي",
+   "المنصورة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=30&tripDate=07%2F12%2F2026",
+  "startFrom": 270,
+  "earliestDeparture": "18:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-30-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Mansoura",
+  "originAr": "مدينتي",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينتي",
+   "المنصورة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=30&tripDate=07%2F12%2F2026",
+  "startFrom": 270,
+  "earliestDeparture": "07:15",
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-43-378-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Port Said Downtown",
+  "originAr": "مدينتي",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "مدينتي",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=378&tripDate=07%2F12%2F2026",
+  "startFrom": 330,
+  "earliestDeparture": "00:40",
+  "departureCount": 15
+ },
+ {
+  "id": "gobus-43-366-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Tavira_ Ras Sedr",
+  "originAr": "مدينتي",
+  "destinationAr": "تافيرا_ راس سدر",
+  "stopsAr": [
+   "مدينتي",
+   "تافيرا_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=366&tripDate=07%2F12%2F2026",
+  "startFrom": 430,
+  "earliestDeparture": "10:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-40-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Dahab",
+  "originAr": "مدينتي",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "مدينتي",
+   "دهب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 620,
+  "earliestDeparture": "00:45",
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-43-40-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Dahab",
+  "originAr": "مدينتي",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "مدينتي",
+   "دهب"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 620,
+  "earliestDeparture": "11:45",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-47-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Ras Sedr",
+  "originAr": "مدينتي",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "مدينتي",
+   "راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=47&tripDate=07%2F12%2F2026",
+  "startFrom": 410,
+  "earliestDeparture": "10:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-22-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Sahl Hashesh",
+  "originAr": "مدينتي",
+  "destinationAr": "سهل حشيش",
+  "stopsAr": [
+   "مدينتي",
+   "سهل حشيش"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=22&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "05:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-202-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Soma Bay",
+  "originAr": "مدينتي",
+  "destinationAr": "سوما باي",
+  "stopsAr": [
+   "مدينتي",
+   "سوما باي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=202&tripDate=07%2F12%2F2026",
+  "startFrom": 710,
+  "earliestDeparture": "05:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-64-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "مدينتي",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "مدينتي",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=64&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "05:30",
+  "departureCount": 14
+ },
+ {
+  "id": "gobus-43-59-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Arabsat - Nabq",
+  "originAr": "مدينتي",
+  "destinationAr": "عرب سات - نبق",
+  "stopsAr": [
+   "مدينتي",
+   "عرب سات - نبق"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=59&tripDate=07%2F12%2F2026",
+  "startFrom": 660,
+  "earliestDeparture": "01:50",
+  "departureCount": 10
+ },
+ {
+  "id": "gobus-43-7-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "El Gouna",
+  "originAr": "مدينتي",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "مدينتي",
+   "قرية الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "00:10",
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-43-367-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Lahaisenda_ Ras Sedr",
+  "originAr": "مدينتي",
+  "destinationAr": "لاهاسيندا_ راس سدر",
+  "stopsAr": [
+   "مدينتي",
+   "لاهاسيندا_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=367&tripDate=07%2F12%2F2026",
+  "startFrom": 430,
+  "earliestDeparture": "10:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-51-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Sharm Gobus Station",
+  "originAr": "مدينتي",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "مدينتي",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "01:50",
+  "departureCount": 10
+ },
+ {
+  "id": "gobus-43-197-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Matarma Bay_ Ras Sedr",
+  "originAr": "مدينتي",
+  "destinationAr": "مطارما باي_ راس سدر",
+  "stopsAr": [
+   "مدينتي",
+   "مطارما باي_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=197&tripDate=07%2F12%2F2026",
+  "startFrom": 415,
+  "earliestDeparture": "10:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-21-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Makadi",
+  "originAr": "مدينتي",
+  "destinationAr": "مكادى",
+  "stopsAr": [
+   "مدينتي",
+   "مكادى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=21&tripDate=07%2F12%2F2026",
+  "startFrom": 700,
+  "earliestDeparture": "05:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-43-145-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Miamy",
+  "originAr": "مدينتي",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "مدينتي",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=145&tripDate=07%2F12%2F2026",
+  "startFrom": 425,
+  "earliestDeparture": "05:30",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-43-611-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Madinaty",
+  "destination": "Nozha Beach",
+  "originAr": "مدينتي",
+  "destinationAr": "نزهة بيتش _ راس سدر",
+  "stopsAr": [
+   "مدينتي",
+   "نزهة بيتش _ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=43&To=611&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "10:00",
+  "departureCount": 1
+ }
+]

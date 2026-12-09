@@ -1,0 +1,21 @@
+[
+ {
+  "id": "superjet-EGALEALE-EGPSDBPS-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Alexandria Moharam Bek",
+  "destination": "Port Said Bus Station",
+  "originAr": "الإسكندرية",
+  "destinationAr": "بورسعيد",
+  "stopsAr": [
+   "الإسكندرية",
+   "بورسعيد"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGPSD&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGALE&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 323.56,
+  "departureCount": 8
+ }
+]
