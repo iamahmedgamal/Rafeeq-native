@@ -18,28 +18,32 @@ import java.io.File
  * SVG path. That is the correct behaviour, not a bug: a guessed URL must
  * never be presented as the printed page.
  *
- * INSTINCT UPDATE 2026-12-09 (applied as-is, via Ahmed) — BYTE-RANGE
- * ARCHIVE, URL STILL NEEDED: the page-by-page Mushaf link 404s for
- * Instinct too. The working source on their side is a SINGLE pages archive
- * read by byte-range — 79,693,437 bytes total, verified on a real device
- * returning 206 with the correct range — NOT an image per page. The
- * archive URL itself was NOT provided and was NOT found anywhere searched
- * (local Phase 1 tree, React repo code search for "79693437" and
- * byte-range/archive terms: 0 results, and the "integration" branch ref
- * did not resolve; this repo holds only the unrelated 466 MB .ai ZIP).
- * So the archive path is documented here and in [MushafConfig] but NOT
- * wired: [MushafConfig.PAGES_ARCHIVE_URL] is null, [archiveAvailable]
- * returns false, and the reader keeps the verified SVG path. When Instinct
- * provides the URL (and the per-page byte-offset table, which is also not
- * in any repo), the archive becomes a new source in this class: HEAD the
- * archive, require Content-Length == 79,693,437, Range-GET each page
- * expecting 206, validate PNG magic — [MushafHttpClient] already supports
- * Range requests. Until then, do not guess a URL.
+ * BYTE-RANGE ARCHIVE — WIRED 2026-12-10 (Instinct via Ahmed):
+ * the page-by-page Mushaf link 404s for Instinct too. The working source
+ * on their side is a SINGLE pages archive read by byte-range — 79,693,437
+ * bytes total, verified on a real device returning 206 with the correct
+ * range — NOT an image per page. The archive URL
+ * ([MushafConfig.PAGES_ARCHIVE_URL]) and the per-page byte-offset table
+ * (bundled asset `data/mushaf-page-offsets.json`, 619 entries) are now
+ * in the repo, and [MushafArchive] implements the fetch: HEAD the archive,
+ * require Content-Length == 79,693,437, Range-GET each page expecting
+ * 206, raw-deflate inflate, CRC32 + PNG-magic validation. Archive PNGs
+ * land in the same `.png` cache entry as a probe-verified per-page PNG.
+ * The SVG path stays the live fallback: any page the archive cannot
+ * serve still loads from SVG, never fails the reader.
+ *
+ * The per-page PNG CDN probe below is UNCHANGED and still gated: it
+ * probes the (dead) per-page candidates, and a verified probe is still
+ * the only way the per-page CDN path may be used. The archive path does
+ * not go through the probe — it has its own verification (HEAD size +
+ * 206 + CRC + magic) and its own availability check ([archiveAvailable]).
  */
 class MushafPageSource(
     private val http: MushafHttp,
     private val store: MushafFileStore,
-    private val screenWidthPx: Int
+    private val screenWidthPx: Int,
+    /** Null when the offsets asset could not be loaded — archive off, SVG only. */
+    private val archive: MushafArchive? = null
 ) {
     /** Result of the one-per-process PNG probe. */
     sealed interface PngProbeResult {
@@ -59,13 +63,25 @@ class MushafPageSource(
     val pngWidth: Int = MushafConfig.pngWidthForScreenWidthPx(screenWidthPx)
 
     /**
-     * Whether the byte-range pages archive is usable yet.
-     * False until Instinct provides the archive URL — see the class doc and
-     * [MushafConfig.PAGES_ARCHIVE_URL]. The archive path must check this
-     * before any Range request; a null URL must never be turned into a
-     * guessed one.
+     * Whether the byte-range pages archive is usable: a [MushafArchive]
+     * was built (offsets asset parsed and matching [MushafConfig]) and
+     * the archive URL is set. False keeps the reader on the SVG path;
+     * a null URL or a missing asset must never be turned into a guessed
+     * one. The archive fetch itself re-verifies the archive (HEAD size)
+     * on first use — this flag is only the "wired at all" gate.
      */
-    fun archiveAvailable(): Boolean = MushafConfig.hasPagesArchive()
+    fun archiveAvailable(): Boolean =
+        archive != null && MushafConfig.hasPagesArchive()
+
+    /**
+     * Fetches one page PNG from the byte-range archive, or null when no
+     * archive is wired. A [MushafArchive.PageFetch.Failed] is a normal
+     * result (no network, CRC mismatch, …) — the caller falls back to
+     * the probe-PNG branch, then SVG. A fetched page is a verified PNG
+     * stored as the page's `.png` cache entry.
+     */
+    fun fetchArchivePage(page: Int): MushafArchive.PageFetch? =
+        archive?.fetchPage(page)
 
     /**
      * Probes the PNG candidates for page 1 (small range request, 8 bytes
@@ -126,19 +142,15 @@ class MushafPageSource(
 
     /**
      * Resolves the local file a page should be read from / written to.
-     * PNG wins only when the probe verified it; otherwise SVG. A page is
-     * never stored under the wrong extension: a PNG file and an SVG file for
-     * the same page are different cache entries, and [MushafCache] validates
-     * each by its own magic before serving it.
-     *
-     * NOTE (Instinct archive, 2026-12-09): when the byte-range archive URL
-     * arrives, pages fetched from the archive are PNGs too and belong in
-     * the same .png cache entry as a verified per-page PNG — this function
-     * needs no change for that; only the fetch side gains an archive
-     * branch (Range GET, expect 206, PNG-magic validation).
+     * PNG wins when the probe verified the per-page CDN OR when the
+     * byte-range archive is available (archive pages are PNGs and belong
+     * in the same .png cache entry); otherwise SVG. A page is never
+     * stored under the wrong extension: a PNG file and an SVG file for
+     * the same page are different cache entries, and [MushafCache]
+     * validates each by its own magic before serving it.
      */
     fun localFile(page: Int, probe: PngProbeResult): File =
-        if (probe is PngProbeResult.Verified) {
+        if (probe is PngProbeResult.Verified || archiveAvailable()) {
             store.pageFile(page, MushafPageFormat.PNG)
         } else {
             store.pageFile(page, MushafPageFormat.SVG)

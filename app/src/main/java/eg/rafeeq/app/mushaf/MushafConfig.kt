@@ -17,24 +17,20 @@ package eg.rafeeq.app.mushaf
  *    all 404), cdn.islamic.network page PNGs (403), android.quran.com (200 but
  *    an HTML catch-all, not a PNG), dm.qurancomplex.gov.sa (404).
  *
- * INSTINCT UPDATE 2026-12-09 (applied as-is, via Ahmed):
- *  - The page-by-page Mushaf link 404s for Instinct too. The working source
- *    on their side is a SINGLE pages archive read by byte-range:
- *    79,693,437 bytes total, verified on a real device returning 206 with
- *    the correct range — NOT an image per page.
- *  - The archive URL itself was NOT provided. It is not in the React repo,
- *    not in the Phase 1 tree, and not anywhere in this repo: the only
- *    archive.org URL here is the 466 MB .ai ZIP above, which is a different
- *    file (466,430,736 bytes of Illustrator sources, not page images).
- *    Until Instinct supplies the archive URL, the byte-range archive path
- *    is NOT wired: [PAGES_ARCHIVE_URL] is null, the SVG path above stays
- *    the live path, and no URL is guessed. See [PAGES_ARCHIVE_TOTAL_BYTES]
- *    and the notes in [MushafPageSource] / [MushafDownloader].
- *  - ayahinfo is confirmed NOT available: not with Instinct, not in the
- *    repo. No DB URL exists. Tap-on-image highlights and word highlighting
- *    are BLOCKED — see [MushafAyahinfo] and [ayahinfoCandidates]. The
- *    AlQuran Cloud ayah-list fallback is the live path for "play from this
- *    ayah".
+ * INSTINCT UPDATE 2026-12-09 (applied as-is, via Ahmed), RESOLVED
+ * 2026-12-10: the page-by-page Mushaf link 404s for Instinct too. The
+ * working source on their side is a SINGLE pages archive read by
+ * byte-range: 79,693,437 bytes total, verified on a real device
+ * returning 206 with the correct range — NOT an image per page. The
+ * archive URL is now set ([PAGES_ARCHIVE_URL]) and the per-page
+ * byte-offset table is bundled as asset
+ * `data/mushaf-page-offsets.json` (619 entries) — see [MushafArchive].
+ *  - ayahinfo: the DB IS inside the same archive
+ *    (`databases/ayahinfo_1280.db`) — see the ayahinfo section below.
+ *    BUT its schema does NOT match the store's queries, so the DB
+ *    download stays gated until a `glyphs`-table adapter is written.
+ *    The AlQuran Cloud ayah-list fallback remains the live path for
+ *    "play from this ayah".
  *
  * Rule enforced by [MushafPageSource]: a PNG/DB URL pattern is NEVER used
  * unless [MushafPageSource.probePng] has returned real PNG bytes for it in
@@ -147,59 +143,74 @@ object MushafConfig {
     fun pngEditionZipUrl(width: Int): String =
         "https://files.quran.app/hafs/madani/zips/${PNG_EDITION}_$width.zip"
 
-    // ---- Single pages archive, byte-range (URL STILL NEEDED — Instinct) ----
+    // ---- Single pages archive, byte-range (WIRED 2026-12-10) ------------
     /**
-     * Instinct, 2026-12-09 (via Ahmed): the working Mushaf page source on
-     * their side is a SINGLE pages archive read by byte-range — NOT an
-     * image per page (that link 404s for them too). Verified on a real
-     * device: the archive answers 206 with the correct range, total size
-     * 79,693,437 bytes.
+     * Instinct, 2026-12-09 (via Ahmed), URL supplied 2026-12-10: the
+     * working Mushaf page source on their side is a SINGLE pages archive
+     * read by byte-range — NOT an image per page (that link 404s for them
+     * too). Verified live by the parent agent 2026-12-10: HEAD 200,
+     * accept-ranges: bytes, content-type application/zip, last-modified
+     * 20 Oct 2024, total 79,693,437 bytes; a range request returns 206.
+     * Page 1 and the ayahinfo DB were also fetched + inflated + CRC-
+     * checked once in this session (page 1: 1280x2071 PNG, CRC ok;
+     * DB: SQLite magic, CRC ok — see [MushafAyahinfo] for its schema).
      *
-     * The archive URL was NOT provided, and it was NOT found anywhere
-     * searched on 2026-12-09: not in the local Phase 1 tree
-     * (~/workspace/rafeeq-phase1/src/utils/mushafCache.js), not in the
-     * React repo (GitHub code search for "79693437" and for byte-range /
-     * archive terms in iamahmedgamal/Rafeeq: 0 results; the "integration"
-     * branch ref did not resolve), and not in this repo — the only
-     * archive.org URL here is the 466 MB .ai ZIP below, a different file.
-     * DO NOT guess a URL: a wrong archive URL would silently serve the
-     * wrong pages. When Instinct provides the real URL, set
-     * [PAGES_ARCHIVE_URL] to it (one line) and wire the archive path in
-     * [MushafPageSource] / [MushafDownloader]:
+     * Wiring ([MushafArchive], [MushafPageSource], [MushafDownloader]):
      *  - HEAD the archive first and require Content-Length to equal
      *    [PAGES_ARCHIVE_TOTAL_BYTES] (79,693,437); a different total
      *    means a different archive — refuse it.
      *  - Fetch each page with an HTTP Range request ([MushafHttpClient]
      *    already supports rangeStart/rangeEnd) and require status 206.
-     *  - Validate the returned bytes with PNG magic before storing, the
-     *    same rule as the PNG path today.
+     *  - Offsets come ONLY from the bundled asset
+     *    `data/mushaf-page-offsets.json` (619 entries, parsed by
+     *    [MushafArchiveTable]) — never computed by multiplication:
+     *    pages are not in numeric order in the archive.
+     *  - Inflate the raw-deflate payload, verify CRC32 + PNG magic,
+     *    store as the page's .png entry.
      *  - Keep the SVG path above as the fallback: a page the archive
      *    cannot serve must still load from SVG, never fail the reader.
-     * The page-offset table inside the archive (which byte range holds
-     * which page) is also still needed from Instinct — it is not in any
-     * repo either — so the archive path cannot be built from the URL
-     * alone.
      */
     const val PAGES_ARCHIVE_TOTAL_BYTES: Long = 79693437L
 
-    /** The byte-range pages archive URL — null until Instinct provides it. */
-    val PAGES_ARCHIVE_URL: String? = null
+    /** The byte-range pages archive URL (files.quran.app, hafs/madani). */
+    const val PAGES_ARCHIVE_URL: String =
+        "https://files.quran.app/hafs/madani/zips/images_1280.zip"
 
     /** True once [PAGES_ARCHIVE_URL] is set to a real URL. */
-    fun hasPagesArchive(): Boolean = PAGES_ARCHIVE_URL != null
+    fun hasPagesArchive(): Boolean = PAGES_ARCHIVE_URL.isNotEmpty()
 
-    // ---- Ayahinfo coordinate DB (BLOCKED — confirmed unavailable) -----------
+    /** Width (px) of every page image in the archive — and of its ayahinfo DB coordinates. */
+    const val ARCHIVE_IMAGE_WIDTH: Int = 1280
+
+    /** Height (px) of every page image in the archive. */
+    const val ARCHIVE_IMAGE_HEIGHT: Int = 2071
+
+    /** The ayahinfo DB entry inside the pages archive (by exact ZIP name). */
+    const val AYAHINFO_ARCHIVE_ENTRY: String = "databases/ayahinfo_1280.db"
+
+    // ---- Ayahinfo coordinate DB (INSIDE THE ARCHIVE — SCHEMA MISMATCH) --
     /**
-     * BLOCKED (Instinct, 2026-12-09, via Ahmed): ayahinfo is confirmed NOT
-     * available — not with Instinct, not in the repo. No DB URL exists, so
-     * tap-on-image ayah highlights and word highlighting cannot be switched
-     * on from any URL. The candidate patterns below are retained ONLY as a
-     * record of what was probed and 404'd on 2026-12-09 (including the
-     * width-named files); [MushafAyahinfo.downloadDb] returns Unverified
-     * without a network call and must stay that way until a DB is supplied
-     * by some other route (e.g. bundled with the app or hosted by Ahmed).
-     * Until then the module runs on the AlQuran Cloud fallback (ayah list
-     * per page, no coordinates) — see [MushafAyahinfo.AyahListFallback].
+     * RESOLVED WHERE IT LIVES, BLOCKED ON SCHEMA (2026-12-10): the DB
+     * is inside the pages archive — `databases/ayahinfo_1280.db`,
+     * start 76,348,289, stored 2,228,770 bytes, CRC32 1f2e33f0,
+     * uncompressed 5,926,912 — fetched by the same byte-range +
+     * inflate pipeline ([MushafArchive.fetchAyahinfoDb], CRC + SQLite
+     * magic verified). This contradicts the 2026-12-09 note below
+     * ("ayahinfo is not with them"): the archive itself carries it.
+     *
+     * BUT the DB's schema is NOT what [MushafAyahinfo.SqliteAyahinfoStore]
+     * queries (see that file for the exact tables/columns): the real DB
+     * has exactly ONE table, `glyphs`, with per-glyph boxes — no
+     * `ayah_highlights`, `ayah_glyphs`, `ayah_markers` or `sura_headers`
+     * tables at all. So the download stays gated ([MushafAyahinfo]
+     * flag path) until a `glyphs`-table adapter is written; flipping
+     * the flag today would only make the store return empty lists.
+     * The candidate per-page URLs below are retained ONLY as a record
+     * of what was probed and 404'd on 2026-12-09 — the archive route
+     * is the only live route, and it is schema-gated, not URL-gated.
+     * Until the adapter lands, the module runs on the AlQuran Cloud
+     * fallback (ayah list per page, no coordinates) — see
+     * [MushafAyahinfo.AyahListFallback].
      */
     fun ayahinfoCandidates(width: Int): List<String> = listOf(
         "https://files.quran.app/hafs/madani/databases/ayahinfo/ayahinfo_$width.db",

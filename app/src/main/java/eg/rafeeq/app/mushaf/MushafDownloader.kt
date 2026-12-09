@@ -22,25 +22,19 @@ import java.io.FileOutputStream
  *    missing or fails validation is re-fetched (up to [attempts]); a page
  *    that is already valid is never re-downloaded.
  *
- * INSTINCT UPDATE 2026-12-09 (applied as-is, via Ahmed) — BYTE-RANGE
- * ARCHIVE, URL STILL NEEDED: the page-by-page Mushaf link 404s for
- * Instinct too. The working source on their side is a SINGLE pages archive
- * read by byte-range — 79,693,437 bytes total, verified on a real device
- * returning 206 with the correct range — NOT an image per page. The
- * archive URL itself was NOT provided and was NOT found anywhere searched
- * (local Phase 1 tree, React repo code search for "79693437" and
- * byte-range/archive terms: 0 results; this repo holds only the unrelated
- * 466 MB .ai ZIP). So NO archive code is wired here: the SVG path below
- * stays the live path, [MushafConfig.PAGES_ARCHIVE_URL] is null, and no
- * URL is guessed. When Instinct provides the URL (plus the per-page
- * byte-offset table, also not in any repo), the archive path belongs in
- * this class, next to [fetchPage]: HEAD the archive, require
- * Content-Length == [MushafConfig.PAGES_ARCHIVE_TOTAL_BYTES], Range-GET
- * each page expecting 206, validate PNG magic via [MushafCache.isValidPng],
- * store as the page's .png entry — and the SVG branch below stays as the
- * fallback for any page the archive cannot serve. Do NOT confuse this
- * archive with the files.quran.app ZIPs in [downloadEditionZip] (404) or
- * the 466 MB .ai ZIP (desktop conversion only).
+ * BYTE-RANGE ARCHIVE — WIRED 2026-12-10 (Instinct via Ahmed):
+ * the archive URL and the per-page byte-offset table are now in the
+ * repo ([MushafConfig.PAGES_ARCHIVE_URL], asset
+ * `data/mushaf-page-offsets.json`), and [MushafArchive] implements the
+ * fetch. [fetchPage] tries the archive FIRST (after the disk cache):
+ * HEAD the archive, require Content-Length == 79,693,437, Range-GET
+ * each page expecting 206, raw-deflate inflate, CRC32 + PNG-magic
+ * validation, stored as the page's .png entry. Any archive failure
+ * falls through to the probe-verified per-page PNG branch, then to the
+ * live SVG path below — the SVG branch stays as the fallback for any
+ * page the archive cannot serve. Do NOT confuse this archive with the
+ * files.quran.app ZIPs in [downloadEditionZip] (404) or the 466 MB .ai
+ * ZIP (desktop conversion only).
  *
  * Automation hook (Ahmed, 2026-12-09 19:41 EET — free automations welcome):
  * [repairMissing] is written to be called from a periodic background worker
@@ -72,11 +66,33 @@ class MushafDownloader(
         val failedPages: List<Int>
     )
 
-    /** Downloads one page (PNG if the probe verified it, else SVG). */
+    /**
+     * Downloads one page. Order: disk cache -> byte-range archive PNG
+     * (when wired) -> probe-verified per-page PNG -> live SVG. Any
+     * archive failure falls through silently to the next source; only
+     * the SVG branch failing too means the page is unavailable.
+     */
     fun fetchPage(page: Int, probe: MushafPageSource.PngProbeResult): FetchResult {
         require(page in 1..MushafConfig.TOTAL_PAGES) { "page out of range: $page" }
         cache.cachedPage(page)?.let {
             return FetchResult(page, it.format, it.file, fromCache = true)
+        }
+        // Byte-range archive PNG first (wired 2026-12-10): a verified
+        // 1280x2071 printed page. A Failed result falls through — the
+        // archive is a source, not a gate; SVG below still serves.
+        when (val archived = source.fetchArchivePage(page)) {
+            is MushafArchive.PageFetch.Ready -> {
+                if (cache.isValidPng(archived.file)) {
+                    return FetchResult(page, MushafPageFormat.PNG, archived.file, fromCache = false)
+                }
+                archived.file.delete()
+            }
+            is MushafArchive.PageFetch.Failed -> {
+                // Fall through to the probe-PNG branch, then SVG.
+            }
+            null -> {
+                // No archive wired — probe-PNG branch, then SVG.
+            }
         }
         // PNG first, only on a verified probe — exactly the Phase 1 rule.
         val pngUrl = source.pngPageUrl(page, probe)
@@ -88,9 +104,7 @@ class MushafDownloader(
             pngFile.delete()
         }
         // Live SVG path (verified 2026-12-09): raw GitHub first, jsDelivr second.
-        // NOTE: this stays the live path until Instinct's byte-range archive
-        // URL arrives (see class doc) — the archive then slots in above,
-        // between the probe-verified PNG branch and this SVG fallback.
+        // This stays the fallback for any page the archive cannot serve.
         val svgFile = store.pageFile(page, MushafPageFormat.SVG)
         for (url in listOf(source.svgPageFallbackUrl(page), source.svgPageUrl(page))) {
             if (downloadToFile(url, svgFile) && cache.isValidSvg(svgFile)) {

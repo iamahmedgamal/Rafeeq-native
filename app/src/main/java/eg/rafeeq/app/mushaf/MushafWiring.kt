@@ -192,6 +192,14 @@ class MushafModule private constructor(
     val tafsir: MushafTafsirRepository,
     /** The download-block adapter for the old MushafScreen (see above). */
     val downloadCache: eg.rafeeq.app.worship.ui.MushafCache,
+    /**
+     * The byte-range pages archive (null when the offsets asset could not
+     * be loaded — the reader then runs on SVG only). Exposed so a future
+     * settings action can call [MushafArchive.fetchAyahinfoDb] once the
+     * `glyphs`-table adapter lands (see [MushafAyahinfo]); nothing calls
+     * it today.
+     */
+    val archive: MushafArchive?,
 ) {
     companion object {
         fun create(context: Context, services: AppServices): MushafModule {
@@ -200,14 +208,34 @@ class MushafModule private constructor(
             val diskStore = MushafDiskStore(File(appContext.filesDir, "mushaf"))
             val keyValue = SharedPrefsMushafKeyValue(services.store)
             val settings = MushafSettings(keyValue)
+            // Byte-range pages archive (wired 2026-12-10): the offsets
+            // table is a bundled asset; a missing/unparseable asset (or a
+            // table that fails MushafArchiveTable's checks) means no
+            // archive — the reader keeps the verified SVG path, never a
+            // guessed offset. The table is parsed once here, not per page.
+            val archive: MushafArchive? = try {
+                val json = appContext.assets.open("data/mushaf-page-offsets.json")
+                    .bufferedReader(Charsets.UTF_8).use { it.readText() }
+                MushafArchiveTable.parse(json)?.let { MushafArchive(http, diskStore, it) }
+            } catch (_: Exception) {
+                null
+            }
             val source = MushafPageSource(
                 http, diskStore, appContext.resources.displayMetrics.widthPixels,
+                archive,
             )
             val cache = MushafCache(diskStore)
             val downloader = MushafDownloader(http, source, cache, diskStore)
-            // The ayahinfo coordinate DB has no verified download URL yet, so
-            // this store reports unavailable until a DB file exists; the reader
-            // then uses the ayah list (AlQuran Cloud) with no image tap zones.
+            // The ayahinfo coordinate DB is fetchable from the archive, but
+            // its schema (single `glyphs` table) is not what the store
+            // queries — see MushafAyahinfo. So the store below is still
+            // inert (no file on disk -> unavailable) and the reader uses
+            // the ayah list (AlQuran Cloud) with no image tap zones.
+            // When the `glyphs` adapter lands, fetch the DB with
+            // archive?.fetchAyahinfoDb() into
+            // ayahinfoFile(ARCHIVE_IMAGE_WIDTH) (1280, the DB's native
+            // width — NOT the 1260 below) and build the store over that
+            // file; until then this construction stays exactly as-is.
             val ayahinfo = MushafAyahinfo.SqliteAyahinfoStore(
                 diskStore.ayahinfoFile(MushafConfig.PNG_DEFAULT_WIDTH),
             )
@@ -225,6 +253,7 @@ class MushafModule private constructor(
                 reader = reader,
                 tafsir = tafsir,
                 downloadCache = MushafModuleCacheAdapter(downloader, source, cache),
+                archive = archive,
             )
         }
     }

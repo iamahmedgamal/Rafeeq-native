@@ -7,34 +7,58 @@ import android.database.sqlite.SQLiteDatabase
  * word highlighting possible. The page image alone cannot do it — the
  * coordinates live in a separate ayahinfo database.
  *
- * Table shapes (verbatim from the reference app's DEX SQL, see
+ * Table shapes the [SqliteAyahinfoStore] below queries (verbatim from
+ * the reference app's DEX SQL, see
  * ~/workspace/rafeeq-review/apk-quran/quran-apk-analysis.md §a):
  *  - ayah_glyphs:     page, line, sura, ayah, glyph_position, left, right, glyph_type ('word')
  *  - ayah_highlights: page, sura, ayah, line, left, right
  *  - ayah_markers:    page, sura, ayah, line, code_point, center_x, center_y
  *  - sura_headers:    page, sura, line, center_x, center_y
  *
- * LIVE STATE (probed 2026-12-09): NO ayahinfo DB URL is verified. Every
- * pattern tried under files.quran.app returned 404, including the
- * width-named files (ayahinfo_1024.db / _1260 / _1280 / _1920) and the
- * plain ayahinfo.db names. So the DB half of this file is written,
- * probe-gated, and OFF by default — and the module ships with a fallback
- * that needs no coordinates at all (see [AyahListFallback]).
+ * REAL ARCHIVE DB SCHEMA — MISMATCH (determined 2026-12-10 by fetching
+ * the DB's byte range from the pages archive, inflating it and opening
+ * it with SQLite: CRC32 ok, SQLite magic ok). The real
+ * `databases/ayahinfo_1280.db` has exactly ONE table:
+ *  - glyphs: glyph_id INT, page_number INT, line_number INT,
+ *    sura_number INT, ayah_number INT, position INT, min_x INT,
+ *    max_x INT, min_y INT, max_y INT — 88,246 rows, all 604 pages,
+ *    x in [23, 1256], y in [28, 2031] (i.e. 1280x2071 image px),
+ *    6,236 distinct (page, sura, ayah); indexes sura_ayah_idx,
+ *    page_idx. No other tables, no views.
+ * NONE of the four tables above exists in the real DB, and no column
+ * is named page/sura/ayah/left/right/glyph_position/glyph_type.
+ * Consequence: [SqliteAyahinfoStore] pointed at the real DB would
+ * return empty lists for everything (each rawQuery throws on the
+ * missing table and is caught -> emptyList). Do NOT flip the flag
+ * below until a `glyphs`-table adapter is written — the mapping is
+ * spelled out in the comment on [ayahinfoBlocked], and no data is
+ * faked or re-shaped in the meantime. The `glyphs` table is strictly
+ * richer than the expected schema (full per-glyph boxes incl. min_y /
+ * max_y), so the adapter is a query rewrite, not new data.
+ * NOTE: the expected four-table schema came from the reference Quran
+ * APK's own database (DEX SQL), not from quran.com — the quran.com
+ * ayahinfo DB simply has a different, single-table schema.
  *
- * BLOCKED — Instinct, 2026-12-09 (via Ahmed), confirmed as-is: ayahinfo
- * is NOT available. Not with Instinct, not in the repo — no DB URL exists
- * anywhere. Tap-on-image ayah highlights and word-by-word highlighting
- * are therefore BLOCKED, not merely unverified: [downloadDb] returns
- * [DbDownload.Unverified] immediately, without a network call, so the app
- * never hits the confirmed-dead candidate URLs. The probe + SQLite code
- * below is kept (not deleted) so the feature can be switched on the day a
- * DB is supplied by another route — e.g. bundled with the app or hosted
- * by Ahmed — by flipping [ayahinfoBlocked] and adding the real URL to
- * [MushafConfig.ayahinfoCandidates]. Until then the reader must be fully
- * usable WITHOUT the DB (see the design rule below), and any UI that
- * offers tap-on-image highlighting must stay hidden/disabled: the
+ * LIVE STATE (2026-12-10): the ayahinfo DB EXISTS and is fetchable —
+ * it lives inside the pages archive (`databases/ayahinfo_1280.db`,
+ * fetched by [MushafArchive.fetchAyahinfoDb] with CRC + SQLite-magic
+ * verification). What is BLOCKED is using it: its schema is a single
+ * `glyphs` table (see above), not the four tables
+ * [SqliteAyahinfoStore] queries — so tap-on-image ayah highlights and
+ * word-by-word highlighting are still BLOCKED, on schema, not on
+ * availability. [downloadDb] still returns [DbDownload.Unverified]
+ * without a network call (flag path, see [ayahinfoBlocked]), and the
+ * module ships with the AlQuran Cloud fallback ([AyahListFallback]).
+ *
+ * BLOCKED — schema, 2026-12-10 (supersedes the 2026-12-09 "not
+ * available anywhere" note: the DB was in the archive all along, which
+ * contradicts Instinct's "ayahinfo is not with them" — the archive
+ * itself carries it). Until a `glyphs` adapter exists, the reader must
+ * be fully usable WITHOUT the DB (see the design rule below), and any UI
+ * that offers tap-on-image highlighting must stay hidden/disabled: the
  * hit-test path ([AyahinfoStore.hitTest]) can only answer when a DB file
- * is actually on disk, and no DB can be downloaded today.
+ * is actually on disk AND the store can read its schema, and neither is
+ * true today.
  *
  * Design rule, matching Phase 1 (Worship.jsx: "the image view gets its own
  * explicit button" because "the ayahinfo coordinate DB is not downloadable
@@ -48,13 +72,39 @@ import android.database.sqlite.SQLiteDatabase
 object MushafAyahinfo {
 
     /**
-     * BLOCKED (Instinct, 2026-12-09): ayahinfo is confirmed unavailable —
-     * no DB URL exists. While this is true, [downloadDb] refuses to run
-     * and the tap-highlight path has no data source. Deliberately a plain
-     * `val`, not a `const`, so the disabled probe body below stays
-     * compilable, reachable code rather than flagged dead code. Flip to
-     * false only when a real, verified DB URL is added to
-     * [MushafConfig.ayahinfoCandidates].
+     * BLOCKED ON SCHEMA (2026-12-10): the DB bytes are fetchable from the
+     * pages archive ([MushafArchive.fetchAyahinfoDb]), but the DB's schema
+     * is a single `glyphs` table while [SqliteAyahinfoStore] queries four
+     * tables that do not exist in it (`ayah_highlights`, `ayah_glyphs`,
+     * `ayah_markers`, `sura_headers` — see the file doc for the exact
+     * real columns). While this is true, [downloadDb] refuses to run
+     * and the tap-highlight path has no usable data source. Deliberately
+     * a plain `val`, not a `const`, so the disabled probe body below stays
+     * compilable, reachable code rather than flagged dead code.
+     *
+     * DO NOT flip this to false by only fetching the DB: the store would
+     * silently return empty lists. Flip it only together with a
+     * `glyphs`-table adapter for [SqliteAyahinfoStore] (or a new store
+     * over the real schema) AND a fetch via [MushafArchive.fetchAyahinfoDb]
+     * into `ayahinfoFile(ARCHIVE_IMAGE_WIDTH)` (1280 — the DB's native
+     * width; the current wiring builds the store over 1260, see
+     * [MushafWiring]). The adapter mapping, verified against the real
+     * rows (88,246 glyphs, all 604 pages):
+     *  - highlightsForPage: GROUP BY (sura_number, ayah_number,
+     *    line_number) over `glyphs` WHERE page_number = ?;
+     *    LineBox(line = line_number, left = MIN(min_x),
+     *    right = MAX(max_x)).
+     *  - glyphsForPage: SELECT sura_number, ayah_number, line_number,
+     *    position, min_x, max_x WHERE page_number = ? ORDER BY
+     *    sura_number, ayah_number, position; AyahGlyph.left = min_x,
+     *    right = max_x (min_y/max_y available for a tighter hit-test).
+     *  - hitTest: a point is inside an ayah when min_x <= x <= max_x
+     *    AND min_y <= y <= max_y for one of its glyphs — strictly
+     *    better than the current horizontal-only test, because the real
+     *    table carries the vertical span too.
+     *  - No equivalent of `ayah_markers` / `sura_headers` exists in
+     *    this DB: any feature reading those tables stays unavailable
+     *    (nothing to adapt from — do not invent rows for them).
      */
     private val ayahinfoBlocked: Boolean = true
 
@@ -96,11 +146,15 @@ object MushafAyahinfo {
      * bound to the width the DB was built for; the caller must pass the
      * matching image width when converting to screen coordinates.
      *
-     * NOTE (BLOCKED, Instinct 2026-12-09): this class is inert today — no
-     * DB file can be downloaded, so no instance of it can become
-     * available. It is kept intact for the day a DB is supplied; do not
-     * wire it into the reader UI until then. Callers must use
-     * [NoAyahinfoStore] and the [AyahListFallback] below.
+     * NOTE (BLOCKED ON SCHEMA, 2026-12-10): this class is inert today
+     * for two stacked reasons — no DB file can be downloaded through
+     * [downloadDb], AND the real archive DB's schema (single `glyphs`
+     * table) does not contain the four tables queried here, so even a
+     * downloaded file would yield empty lists (missing-table exceptions
+     * are caught per query and return emptyList). It is kept intact for
+     * the day a `glyphs` adapter is written (mapping in the comment on
+     * [ayahinfoBlocked]); do not wire it into the reader UI until then.
+     * Callers must use [NoAyahinfoStore] and the [AyahListFallback] below.
      */
     class SqliteAyahinfoStore(private val dbFile: java.io.File) : AyahinfoStore {
         private fun open(): SQLiteDatabase? = try {
@@ -201,18 +255,25 @@ object MushafAyahinfo {
      * pattern to [MushafConfig.ayahinfoCandidates] — one line — and this
      * function enables itself.
      *
-     * BLOCKED (Instinct, 2026-12-09): ayahinfo is confirmed NOT available
-     * anywhere — not with Instinct, not in the repo. The candidates are
-     * confirmed dead, not merely unprobed, so this function now returns
-     * [DbDownload.Unverified] immediately, WITHOUT a network call. The
-     * probe body below is retained (disabled by [ayahinfoBlocked]) so the
-     * download path can be restored the day a real DB URL exists; do not
-     * re-enable it by guessing a URL.
+     * BLOCKED ON SCHEMA (2026-12-10): the DB is fetchable from the pages
+     * archive ([MushafArchive.fetchAyahinfoDb] — same byte-range +
+     * inflate pipeline, CRC + SQLite magic verified), but its schema is
+     * a single `glyphs` table, not the four tables [SqliteAyahinfoStore]
+     * queries (see the file doc for the exact mismatch). So this function
+     * still returns [DbDownload.Unverified] immediately, WITHOUT a network
+     * call — fetching the bytes today would only land a file the store
+     * cannot read. The probe body below is retained (disabled by
+     * [ayahinfoBlocked]) so the per-URL download path can be restored
+     * the day it is needed; the archive route does NOT go through this
+     * function — it goes through [MushafArchive.fetchAyahinfoDb], and
+     * both routes stay closed until the `glyphs` adapter exists.
      */
     fun downloadDb(http: MushafHttp, store: MushafFileStore, width: Int): DbDownload {
         val candidates = MushafConfig.ayahinfoCandidates(width)
         if (ayahinfoBlocked) {
-            // BLOCKED: no ayahinfo DB URL exists (Instinct 2026-12-09).
+            // BLOCKED ON SCHEMA (2026-12-10): the DB bytes are fetchable
+            // from the pages archive, but its single-`glyphs`-table schema
+            // is not what SqliteAyahinfoStore queries (see the file doc).
             // Return Unverified without touching the network — the
             // candidates are known-dead 404s, and a download attempt
             // would only waste a request and pretend the feature is near.
