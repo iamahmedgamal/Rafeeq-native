@@ -194,13 +194,53 @@ class MushafModule private constructor(
     val downloadCache: eg.rafeeq.app.worship.ui.MushafCache,
     /**
      * The byte-range pages archive (null when the offsets asset could not
-     * be loaded — the reader then runs on SVG only). Exposed so a future
-     * settings action can call [MushafArchive.fetchAyahinfoDb] once the
-     * `glyphs`-table adapter lands (see [MushafAyahinfo]); nothing calls
-     * it today.
+     * be loaded — the reader then runs on SVG only). Exposed so the
+     * reader host can call [ensureAyahinfoDb] (which fetches the
+     * coordinate DB from it) and so a future settings action can
+     * re-trigger that fetch.
      */
     val archive: MushafArchive?,
+    /**
+     * The file the ayahinfo coordinate DB lives in —
+     * `ayahinfoFile(ARCHIVE_IMAGE_WIDTH)` (1280, the DB's native
+     * width). The reader's store is built over this same file (see
+     * [create]), so once [ensureAyahinfoDb] lands the bytes the store
+     * becomes available with no re-wiring.
+     */
+    private val ayahinfoFile: File,
 ) {
+    /**
+     * True once this module has attempted the ayahinfo fetch (success
+     * or failure). One attempt per module lifetime: a failed fetch
+     * (offline, archive unreachable) is not retried on every page
+     * open — the next app launch builds a fresh module and retries.
+     * The file check below still runs first, so a DB that is already
+     * on disk (the common case after the first successful fetch)
+     * never triggers a fetch at all.
+     */
+    @Volatile
+    private var ayahinfoFetchAttempted = false
+
+    /**
+     * Fetches the ayahinfo coordinate DB from the pages archive into
+     * [ayahinfoFile] when it is not already on disk. BLOCKING (HEAD +
+     * Range GET, ~2.2 MB stored) — call only off the main thread;
+     * [MushafReaderHost] calls it before opening the page, so the
+     * opened page's snapshot already sees the store as available.
+     * Returns null when nothing was fetched (file already on disk, no
+     * archive, or an attempt already happened for this module), else
+     * the archive's [MushafArchive.DbFetch]. A failure leaves the
+     * reader on the ayah-list fallback — the DB upgrades precision,
+     * it never gates the feature.
+     */
+    fun ensureAyahinfoDb(): MushafArchive.DbFetch? {
+        if (ayahinfoFetchAttempted) return null
+        if (ayahinfoFile.isFile && ayahinfoFile.length() > 0) return null
+        val archive = archive ?: return null
+        ayahinfoFetchAttempted = true
+        return archive.fetchAyahinfoDb()
+    }
+
     companion object {
         fun create(context: Context, services: AppServices): MushafModule {
             val appContext = context.applicationContext
@@ -226,18 +266,19 @@ class MushafModule private constructor(
             )
             val cache = MushafCache(diskStore)
             val downloader = MushafDownloader(http, source, cache, diskStore)
-            // The ayahinfo coordinate DB is fetchable from the archive, but
-            // its schema (single `glyphs` table) is not what the store
-            // queries — see MushafAyahinfo. So the store below is still
-            // inert (no file on disk -> unavailable) and the reader uses
-            // the ayah list (AlQuran Cloud) with no image tap zones.
-            // When the `glyphs` adapter lands, fetch the DB with
-            // archive?.fetchAyahinfoDb() into
-            // ayahinfoFile(ARCHIVE_IMAGE_WIDTH) (1280, the DB's native
-            // width — NOT the 1260 below) and build the store over that
-            // file; until then this construction stays exactly as-is.
+            // The ayahinfo coordinate DB (`glyphs` adapter, 2026-12-10):
+            // the store is built over ayahinfoFile(ARCHIVE_IMAGE_WIDTH)
+            // (1280, the DB's native width — NOT the 1260 the store used
+            // to be built over), and the bytes are fetched from the
+            // pages archive by ensureAyahinfoDb() when the reader opens
+            // (see MushafReaderHost) — NOT here: create() runs on the
+            // main thread (remember{} in WorshipScreen) and the fetch is
+            // network. Until the file lands, the store reports
+            // unavailable and the reader uses the ayah list (AlQuran
+            // Cloud) with no image tap zones; once it lands, the same
+            // store (same file) becomes available with no re-wiring.
             val ayahinfo = MushafAyahinfo.SqliteAyahinfoStore(
-                diskStore.ayahinfoFile(MushafConfig.PNG_DEFAULT_WIDTH),
+                diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH),
             )
             val engine = MediaPlayerMushafAudioEngine()
             val playback = MushafPlaybackController(engine)
@@ -254,6 +295,7 @@ class MushafModule private constructor(
                 tafsir = tafsir,
                 downloadCache = MushafModuleCacheAdapter(downloader, source, cache),
                 archive = archive,
+                ayahinfoFile = diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH),
             )
         }
     }
@@ -285,7 +327,15 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         }
     }
     LaunchedEffect(startPage) {
-        withContext(Dispatchers.IO) { reader.openPage(startPage) }
+        withContext(Dispatchers.IO) {
+            // Fetch the ayahinfo DB first (no-op when it is already on
+            // disk): the fetch is blocking network, so it runs here on
+            // IO, never in MushafModule.create() (main thread). Fetching
+            // before openPage means the opened page's snapshot already
+            // reports highlights as available when the DB landed.
+            module.ensureAyahinfoDb()
+            reader.openPage(startPage)
+        }
     }
     BackHandler {
         reader.stopPlayback()

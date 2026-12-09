@@ -7,17 +7,19 @@ import android.database.sqlite.SQLiteDatabase
  * word highlighting possible. The page image alone cannot do it — the
  * coordinates live in a separate ayahinfo database.
  *
- * Table shapes the [SqliteAyahinfoStore] below queries (verbatim from
- * the reference app's DEX SQL, see
- * ~/workspace/rafeeq-review/apk-quran/quran-apk-analysis.md §a):
+ * Table shapes the [SqliteAyahinfoStore] USED to query (verbatim
+ * from the reference app's DEX SQL, see
+ * ~/workspace/rafeeq-review/apk-quran/quran-apk-analysis.md §a) —
+ * superseded 2026-12-10 by the real single-table schema below:
  *  - ayah_glyphs:     page, line, sura, ayah, glyph_position, left, right, glyph_type ('word')
  *  - ayah_highlights: page, sura, ayah, line, left, right
  *  - ayah_markers:    page, sura, ayah, line, code_point, center_x, center_y
  *  - sura_headers:    page, sura, line, center_x, center_y
  *
- * REAL ARCHIVE DB SCHEMA — MISMATCH (determined 2026-12-10 by fetching
- * the DB's byte range from the pages archive, inflating it and opening
- * it with SQLite: CRC32 ok, SQLite magic ok). The real
+ * REAL ARCHIVE DB SCHEMA (determined 2026-12-10 by fetching the
+ * DB's byte range from the pages archive, inflating it and opening
+ * it with SQLite: CRC32 ok, SQLite magic ok; re-verified 2026-12-10
+ * by the adapter author with the same fetch). The real
  * `databases/ayahinfo_1280.db` has exactly ONE table:
  *  - glyphs: glyph_id INT, page_number INT, line_number INT,
  *    sura_number INT, ayah_number INT, position INT, min_x INT,
@@ -25,40 +27,48 @@ import android.database.sqlite.SQLiteDatabase
  *    x in [23, 1256], y in [28, 2031] (i.e. 1280x2071 image px),
  *    6,236 distinct (page, sura, ayah); indexes sura_ayah_idx,
  *    page_idx. No other tables, no views.
- * NONE of the four tables above exists in the real DB, and no column
- * is named page/sura/ayah/left/right/glyph_position/glyph_type.
- * Consequence: [SqliteAyahinfoStore] pointed at the real DB would
- * return empty lists for everything (each rawQuery throws on the
- * missing table and is caught -> emptyList). Do NOT flip the flag
- * below until a `glyphs`-table adapter is written — the mapping is
- * spelled out in the comment on [ayahinfoBlocked], and no data is
- * faked or re-shaped in the meantime. The `glyphs` table is strictly
- * richer than the expected schema (full per-glyph boxes incl. min_y /
- * max_y), so the adapter is a query rewrite, not new data.
+ * NONE of the four tables listed above exists in the real DB, and no
+ * column is named page/sura/ayah/left/right/glyph_position/glyph_type.
+ * The `glyphs` table is strictly richer than the expected schema
+ * (full per-glyph boxes incl. min_y / max_y), so the adapter below is
+ * a query rewrite, not new data — see [SqliteAyahinfoStore].
+ *
+ * ADAPTED 2026-12-10: [SqliteAyahinfoStore] now queries the real
+ * `glyphs` table (highlights via GROUP BY + MIN/MAX, glyphs via
+ * SELECT, hit-test on the glyph boxes incl. the vertical span). The
+ * DB is fetched from the pages archive by
+ * [MushafArchive.fetchAyahinfoDb] into `ayahinfoFile(1280)` — see
+ * [MushafWiring] — and [ayahinfoBlocked] is false. Tap-on-image ayah
+ * highlights and word-by-word highlighting are live whenever the
+ * file is on disk; without it the reader still works from the ayah
+ * list ([AyahListFallback]).
+ *
+ * QUIRK FOUND IN THE REAL ROWS (2026-12-10, verified against the
+ * fetched DB): 2,678 glyphs have min_x > max_x (by 1–38 px; never
+ * min_y > max_y, no NULLs anywhere, no sura/ayah 0 rows). They are
+ * narrow glyphs whose x edges are recorded inverted, not bad rows —
+ * 2,438 (page, sura, ayah, line) groups consist of a single such
+ * glyph. The adapter therefore reads every box through
+ * MIN(min_x, max_x) / MAX(min_x, max_x) (and the same for y), so a
+ * degenerate row still yields a correct box instead of left > right.
+ * `position` is unique per (page, sura, ayah) across lines (it
+ * continues across a line break, never restarts), so glyphs order by
+ * sura, ayah, position is reading order; 4,700 ayahs span more than
+ * one line. Neighbouring word boxes on a line overlap slightly in x
+ * (2,589 adjacent pairs), so [AyahinfoStore.hitTest] breaks ties by
+ * nearest glyph centre.
+ *
+ * NO EQUIVALENT — NOT INVENTED: `ayah_markers` / `sura_headers`
+ * have no counterpart in the real DB, and no code path in the app
+ * ever read those two tables (the store interface exposes no
+ * marker/header query — only highlights, glyphs and hit-test), so
+ * nothing is stubbed or faked for them. A feature that needs
+ * markers or surah-header coordinates stays unavailable until a
+ * source for them exists.
+ *
  * NOTE: the expected four-table schema came from the reference Quran
  * APK's own database (DEX SQL), not from quran.com — the quran.com
  * ayahinfo DB simply has a different, single-table schema.
- *
- * LIVE STATE (2026-12-10): the ayahinfo DB EXISTS and is fetchable —
- * it lives inside the pages archive (`databases/ayahinfo_1280.db`,
- * fetched by [MushafArchive.fetchAyahinfoDb] with CRC + SQLite-magic
- * verification). What is BLOCKED is using it: its schema is a single
- * `glyphs` table (see above), not the four tables
- * [SqliteAyahinfoStore] queries — so tap-on-image ayah highlights and
- * word-by-word highlighting are still BLOCKED, on schema, not on
- * availability. [downloadDb] still returns [DbDownload.Unverified]
- * without a network call (flag path, see [ayahinfoBlocked]), and the
- * module ships with the AlQuran Cloud fallback ([AyahListFallback]).
- *
- * BLOCKED — schema, 2026-12-10 (supersedes the 2026-12-09 "not
- * available anywhere" note: the DB was in the archive all along, which
- * contradicts Instinct's "ayahinfo is not with them" — the archive
- * itself carries it). Until a `glyphs` adapter exists, the reader must
- * be fully usable WITHOUT the DB (see the design rule below), and any UI
- * that offers tap-on-image highlighting must stay hidden/disabled: the
- * hit-test path ([AyahinfoStore.hitTest]) can only answer when a DB file
- * is actually on disk AND the store can read its schema, and neither is
- * true today.
  *
  * Design rule, matching Phase 1 (Worship.jsx: "the image view gets its own
  * explicit button" because "the ayahinfo coordinate DB is not downloadable
@@ -72,41 +82,22 @@ import android.database.sqlite.SQLiteDatabase
 object MushafAyahinfo {
 
     /**
-     * BLOCKED ON SCHEMA (2026-12-10): the DB bytes are fetchable from the
-     * pages archive ([MushafArchive.fetchAyahinfoDb]), but the DB's schema
-     * is a single `glyphs` table while [SqliteAyahinfoStore] queries four
-     * tables that do not exist in it (`ayah_highlights`, `ayah_glyphs`,
-     * `ayah_markers`, `sura_headers` — see the file doc for the exact
-     * real columns). While this is true, [downloadDb] refuses to run
-     * and the tap-highlight path has no usable data source. Deliberately
-     * a plain `val`, not a `const`, so the disabled probe body below stays
-     * compilable, reachable code rather than flagged dead code.
-     *
-     * DO NOT flip this to false by only fetching the DB: the store would
-     * silently return empty lists. Flip it only together with a
-     * `glyphs`-table adapter for [SqliteAyahinfoStore] (or a new store
-     * over the real schema) AND a fetch via [MushafArchive.fetchAyahinfoDb]
-     * into `ayahinfoFile(ARCHIVE_IMAGE_WIDTH)` (1280 — the DB's native
-     * width; the current wiring builds the store over 1260, see
-     * [MushafWiring]). The adapter mapping, verified against the real
-     * rows (88,246 glyphs, all 604 pages):
-     *  - highlightsForPage: GROUP BY (sura_number, ayah_number,
-     *    line_number) over `glyphs` WHERE page_number = ?;
-     *    LineBox(line = line_number, left = MIN(min_x),
-     *    right = MAX(max_x)).
-     *  - glyphsForPage: SELECT sura_number, ayah_number, line_number,
-     *    position, min_x, max_x WHERE page_number = ? ORDER BY
-     *    sura_number, ayah_number, position; AyahGlyph.left = min_x,
-     *    right = max_x (min_y/max_y available for a tighter hit-test).
-     *  - hitTest: a point is inside an ayah when min_x <= x <= max_x
-     *    AND min_y <= y <= max_y for one of its glyphs — strictly
-     *    better than the current horizontal-only test, because the real
-     *    table carries the vertical span too.
-     *  - No equivalent of `ayah_markers` / `sura_headers` exists in
-     *    this DB: any feature reading those tables stays unavailable
-     *    (nothing to adapt from — do not invent rows for them).
+     * UNBLOCKED 2026-12-10, together with the `glyphs`-table adapter
+     * in [SqliteAyahinfoStore] and the archive fetch wired in
+     * [MushafWiring] ([MushafArchive.fetchAyahinfoDb] into
+     * `ayahinfoFile(ARCHIVE_IMAGE_WIDTH)` = 1280, the DB's native
+     * width). History: true while the store queried four tables that
+     * do not exist in the real DB (see the file doc) — flipping it
+     * then would have silently returned empty lists. The flag gates
+     * only the per-URL probe path in [downloadDb]: that path is now a
+     * fallback for a directly-hosted DB, and its candidates are still
+     * known-dead 404s, so it still returns [DbDownload.Unverified]
+     * in practice; the canonical fetch is the archive route, which
+     * does NOT go through this flag. Deliberately a plain `val`, not
+     * a `const`, so the probe body below stays compilable, reachable
+     * code rather than flagged dead code.
      */
-    private val ayahinfoBlocked: Boolean = true
+    private val ayahinfoBlocked: Boolean = false
 
     /** One ayah's highlight boxes on a page, in image-pixel coordinates. */
     data class AyahHighlight(
@@ -146,15 +137,43 @@ object MushafAyahinfo {
      * bound to the width the DB was built for; the caller must pass the
      * matching image width when converting to screen coordinates.
      *
-     * NOTE (BLOCKED ON SCHEMA, 2026-12-10): this class is inert today
-     * for two stacked reasons — no DB file can be downloaded through
-     * [downloadDb], AND the real archive DB's schema (single `glyphs`
-     * table) does not contain the four tables queried here, so even a
-     * downloaded file would yield empty lists (missing-table exceptions
-     * are caught per query and return emptyList). It is kept intact for
-     * the day a `glyphs` adapter is written (mapping in the comment on
-     * [ayahinfoBlocked]); do not wire it into the reader UI until then.
-     * Callers must use [NoAyahinfoStore] and the [AyahListFallback] below.
+     * ADAPTER (2026-12-10): the real archive DB has exactly one table,
+     * `glyphs` (glyph_id, page_number, line_number, sura_number,
+     * ayah_number, position, min_x, max_x, min_y, max_y) — see the file
+     * doc. The queries below are written against that table:
+     *  - highlightsForPage: GROUP BY (sura_number, ayah_number,
+     *    line_number) over `glyphs` WHERE page_number = ?;
+     *    LineBox(line = line_number, left = MIN(min_x),
+     *    right = MAX(max_x)).
+     *  - glyphsForPage: SELECT sura_number, ayah_number, line_number,
+     *    position, min_x, max_x WHERE page_number = ? ORDER BY
+     *    sura_number, ayah_number, position; AyahGlyph.left = min_x,
+     *    right = max_x. `position` runs across a line break, so this
+     *    is reading order. min_y/max_y are in the table and are used
+     *    by [hitTest]; [AyahGlyph] keeps its left/right shape, and a
+     *    future word overlay can read the vertical span from the
+     *    table when it needs it.
+     *  - hitTest: a point is inside an ayah when it falls inside one
+     *    of its glyph boxes — min_x <= x <= max_x AND
+     *    min_y <= y <= max_y — strictly better than the old
+     *    horizontal-only test, because the real table carries the
+     *    vertical span too. Neighbouring word boxes overlap slightly,
+     *    so ties go to the nearest glyph centre; a tap in a gap
+     *    between words on a line falls back to that line's box.
+     * Every box is read through MIN(min_x, max_x) / MAX(min_x,
+     * max_x) (and the same for y): 2,678 real rows have min_x >
+     * max_x by 1–38 px (see the file doc) and would otherwise yield
+     * a left > right box.
+     * `ayah_markers` / `sura_headers` have NO equivalent in this DB
+     * and no query here pretends otherwise — nothing is invented for
+     * them, and no code path reads them (the store interface never
+     * exposed a marker/header query).
+     *
+     * [isAvailable] also checks the `glyphs` table exists, so a stray
+     * file (e.g. a DB of another schema) never reports available.
+     * Callers must still use [NoAyahinfoStore] / [AyahListFallback]
+     * when no file is on disk — the reader is fully usable without
+     * the DB; the DB only upgrades precision.
      */
     class SqliteAyahinfoStore(private val dbFile: java.io.File) : AyahinfoStore {
         private fun open(): SQLiteDatabase? = try {
@@ -166,14 +185,37 @@ object MushafAyahinfo {
             null
         }
 
-        override fun isAvailable(): Boolean = dbFile.isFile && dbFile.length() > 0
+        /** The file is on disk, non-empty, and holds the `glyphs` table. */
+        override fun isAvailable(): Boolean {
+            if (!dbFile.isFile || dbFile.length() <= 0) return false
+            val db = open() ?: return false
+            try {
+                db.rawQuery(
+                    "SELECT COUNT(*) FROM sqlite_master " +
+                        "WHERE type = 'table' AND name = 'glyphs'",
+                    null
+                ).use { c ->
+                    return c.moveToFirst() && c.getInt(0) > 0
+                }
+            } catch (_: Exception) {
+                return false
+            } finally {
+                try { db.close() } catch (_: Exception) { }
+            }
+        }
 
         override fun highlightsForPage(page: Int): List<AyahHighlight> {
             val db = open() ?: return emptyList()
             try {
+                // One box per (ayah, line): the glyphs' horizontal span.
+                // MIN/MAX of the normalised edges — see the class doc for
+                // why min_x/max_x are not read raw (2,678 inverted rows).
                 db.rawQuery(
-                    "SELECT sura, ayah, line, left, right FROM ayah_highlights " +
-                        "WHERE page = ? ORDER BY sura, ayah, line",
+                    "SELECT sura_number, ayah_number, line_number, " +
+                        "MIN(MIN(min_x, max_x)), MAX(MAX(min_x, max_x)) " +
+                        "FROM glyphs WHERE page_number = ? " +
+                        "GROUP BY sura_number, ayah_number, line_number " +
+                        "ORDER BY sura_number, ayah_number, line_number",
                     arrayOf(page.toString())
                 ).use { c ->
                     val grouped = linkedMapOf<Pair<Int, Int>, MutableList<AyahHighlight.LineBox>>()
@@ -201,8 +243,10 @@ object MushafAyahinfo {
             val db = open() ?: return emptyList()
             try {
                 db.rawQuery(
-                    "SELECT sura, ayah, line, glyph_position, left, right FROM ayah_glyphs " +
-                        "WHERE page = ? AND glyph_type = 'word' ORDER BY sura, ayah, glyph_position",
+                    "SELECT sura_number, ayah_number, line_number, position, " +
+                        "MIN(min_x, max_x), MAX(min_x, max_x) " +
+                        "FROM glyphs WHERE page_number = ? " +
+                        "ORDER BY sura_number, ayah_number, position",
                     arrayOf(page.toString())
                 ).use { c ->
                     val out = mutableListOf<AyahGlyph>()
@@ -222,20 +266,80 @@ object MushafAyahinfo {
         }
 
         override fun hitTest(page: Int, xPx: Float, yPx: Float): AyahHit? {
-            // A point is inside an ayah when it falls between the left/right
-            // of one of its highlight lines. Line (vertical) is not filtered
-            // here: highlight rows carry no top/bottom, so the tightest
-            // correct test with this schema is the horizontal span; the
-            // caller narrows by line using glyphs when word precision exists.
-            val hits = highlightsForPage(page)
-            for (h in hits) {
-                for (line in h.lines) {
-                    if (xPx >= line.left && xPx <= line.right) {
-                        return AyahHit(sura = h.sura, ayah = h.ayah)
+            // Stage 1 — glyph boxes: the point is inside an ayah when it
+            // falls inside one of its glyphs (horizontal AND vertical
+            // span). Boxes are normalised first (see the class doc);
+            // neighbouring word boxes overlap slightly, so when the
+            // point sits in more than one glyph the nearest glyph
+            // centre wins — that is the word the finger is actually on,
+            // including at an ayah boundary mid-line.
+            val db = open() ?: return null
+            try {
+                db.rawQuery(
+                    "SELECT sura_number, ayah_number, " +
+                        "MIN(min_x, max_x), MAX(min_x, max_x), " +
+                        "MIN(min_y, max_y), MAX(min_y, max_y) " +
+                        "FROM glyphs WHERE page_number = ? " +
+                        "AND MIN(min_x, max_x) <= ? AND MAX(min_x, max_x) >= ? " +
+                        "AND MIN(min_y, max_y) <= ? AND MAX(min_y, max_y) >= ?",
+                    arrayOf(
+                        page.toString(), xPx.toString(), xPx.toString(),
+                        yPx.toString(), yPx.toString()
+                    )
+                ).use { c ->
+                    var best: AyahHit? = null
+                    var bestDist = Float.MAX_VALUE
+                    while (c.moveToNext()) {
+                        val dx = (c.getFloat(2) + c.getFloat(3)) / 2f - xPx
+                        val dy = (c.getFloat(4) + c.getFloat(5)) / 2f - yPx
+                        val d = dx * dx + dy * dy
+                        if (d < bestDist) {
+                            bestDist = d
+                            best = AyahHit(sura = c.getInt(0), ayah = c.getInt(1))
+                        }
                     }
+                    if (best != null) return best
                 }
+                // Stage 2 — line boxes: a tap in a gap between words on
+                // a line is still a tap on that line's ayah. The line's
+                // box is its glyphs' full span (horizontal + vertical),
+                // grouped the same way as highlightsForPage; nearest
+                // centre wins again. Without this stage, taps landing
+                // between words would miss where the old highlight-based
+                // test used to hit.
+                db.rawQuery(
+                    "SELECT sura_number, ayah_number, " +
+                        "MIN(MIN(min_x, max_x)), MAX(MAX(min_x, max_x)), " +
+                        "MIN(MIN(min_y, max_y)), MAX(MAX(min_y, max_y)) " +
+                        "FROM glyphs WHERE page_number = ? " +
+                        "GROUP BY sura_number, ayah_number, line_number " +
+                        "HAVING MIN(MIN(min_x, max_x)) <= ? " +
+                        "AND MAX(MAX(min_x, max_x)) >= ? " +
+                        "AND MIN(MIN(min_y, max_y)) <= ? " +
+                        "AND MAX(MAX(min_y, max_y)) >= ?",
+                    arrayOf(
+                        page.toString(), xPx.toString(), xPx.toString(),
+                        yPx.toString(), yPx.toString()
+                    )
+                ).use { c ->
+                    var best: AyahHit? = null
+                    var bestDist = Float.MAX_VALUE
+                    while (c.moveToNext()) {
+                        val dx = (c.getFloat(2) + c.getFloat(3)) / 2f - xPx
+                        val dy = (c.getFloat(4) + c.getFloat(5)) / 2f - yPx
+                        val d = dx * dx + dy * dy
+                        if (d < bestDist) {
+                            bestDist = d
+                            best = AyahHit(sura = c.getInt(0), ayah = c.getInt(1))
+                        }
+                    }
+                    return best
+                }
+            } catch (_: Exception) {
+                return null
+            } finally {
+                try { db.close() } catch (_: Exception) { }
             }
-            return null
         }
     }
 
@@ -248,35 +352,29 @@ object MushafAyahinfo {
     }
 
     /**
-     * Downloads the ayahinfo DB for [width] — but ONLY after a probe proves
-     * a candidate: HEAD/GET must return 2xx with a SQLite magic header.
-     * Today every candidate 404s, so this returns [DbDownload.Unverified]
-     * and downloads nothing. To switch on a verified URL later, add its
-     * pattern to [MushafConfig.ayahinfoCandidates] — one line — and this
-     * function enables itself.
+     * Downloads the ayahinfo DB for [width] from a directly-hosted URL —
+     * but ONLY after a probe proves a candidate: HEAD/GET must return
+     * 2xx with a SQLite magic header.
      *
-     * BLOCKED ON SCHEMA (2026-12-10): the DB is fetchable from the pages
-     * archive ([MushafArchive.fetchAyahinfoDb] — same byte-range +
-     * inflate pipeline, CRC + SQLite magic verified), but its schema is
-     * a single `glyphs` table, not the four tables [SqliteAyahinfoStore]
-     * queries (see the file doc for the exact mismatch). So this function
-     * still returns [DbDownload.Unverified] immediately, WITHOUT a network
-     * call — fetching the bytes today would only land a file the store
-     * cannot read. The probe body below is retained (disabled by
-     * [ayahinfoBlocked]) so the per-URL download path can be restored
-     * the day it is needed; the archive route does NOT go through this
-     * function — it goes through [MushafArchive.fetchAyahinfoDb], and
-     * both routes stay closed until the `glyphs` adapter exists.
+     * UNBLOCKED 2026-12-10 (was: refused outright while the store
+     * queried tables the real DB does not have — see the file doc).
+     * In practice this path still returns [DbDownload.Unverified]:
+     * every candidate in [MushafConfig.ayahinfoCandidates] is a
+     * known-dead 404, and the canonical fetch is now the pages
+     * archive ([MushafArchive.fetchAyahinfoDb], wired in
+     * [MushafWiring]), which does NOT go through this function. This
+     * function is kept as the fallback for the day a DB is hosted
+     * directly — add its pattern to [MushafConfig.ayahinfoCandidates]
+     * and it enables itself. To switch on a verified URL later, add
+     * its pattern to [MushafConfig.ayahinfoCandidates] — one line.
      */
     fun downloadDb(http: MushafHttp, store: MushafFileStore, width: Int): DbDownload {
         val candidates = MushafConfig.ayahinfoCandidates(width)
         if (ayahinfoBlocked) {
-            // BLOCKED ON SCHEMA (2026-12-10): the DB bytes are fetchable
-            // from the pages archive, but its single-`glyphs`-table schema
-            // is not what SqliteAyahinfoStore queries (see the file doc).
-            // Return Unverified without touching the network — the
-            // candidates are known-dead 404s, and a download attempt
-            // would only waste a request and pretend the feature is near.
+            // Dormant since 2026-12-10 (flag flipped with the `glyphs`
+            // adapter): the per-URL path is closed while the archive
+            // route is canonical. Kept so the probe body below stays
+            // compilable, reachable code rather than flagged dead code.
             return DbDownload.Unverified(candidates)
         }
         for (url in candidates) {
