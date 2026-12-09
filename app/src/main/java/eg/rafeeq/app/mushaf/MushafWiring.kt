@@ -188,6 +188,8 @@ private class MushafModuleCacheAdapter(
 class MushafModule private constructor(
     val settings: MushafSettings,
     val reader: MushafReader,
+    /** Tafsir repository for the reader sheet (same http/store/page-meta as the reader). */
+    val tafsir: MushafTafsirRepository,
     /** The download-block adapter for the old MushafScreen (see above). */
     val downloadCache: eg.rafeeq.app.worship.ui.MushafCache,
 ) {
@@ -196,7 +198,8 @@ class MushafModule private constructor(
             val appContext = context.applicationContext
             val http = MushafHttpClient()
             val diskStore = MushafDiskStore(File(appContext.filesDir, "mushaf"))
-            val settings = MushafSettings(SharedPrefsMushafKeyValue(services.store))
+            val keyValue = SharedPrefsMushafKeyValue(services.store)
+            val settings = MushafSettings(keyValue)
             val source = MushafPageSource(
                 http, diskStore, appContext.resources.displayMetrics.widthPixels,
             )
@@ -214,9 +217,13 @@ class MushafModule private constructor(
             val reader = MushafReader(downloader, source, cache, settings, ayahinfo, playback) { page ->
                 MushafAyahinfo.fetchPageMeta(http, page)
             }
+            val tafsir = MushafTafsirRepository(http, keyValue) { page ->
+                MushafAyahinfo.fetchPageMeta(http, page)
+            }
             return MushafModule(
                 settings = settings,
                 reader = reader,
+                tafsir = tafsir,
                 downloadCache = MushafModuleCacheAdapter(downloader, source, cache),
             )
         }
@@ -257,7 +264,7 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     }
     val current = state
     if (current != null) {
-        MushafReaderScreen(reader = reader, settings = module.settings, state = current)
+        MushafReaderScreen(reader = reader, settings = module.settings, state = current, tafsir = module.tafsir)
     } else {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("جارٍ تحميل المصحف…")
