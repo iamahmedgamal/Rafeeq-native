@@ -1,8 +1,10 @@
 package eg.rafeeq.trains
 
 /**
- * Fare bands: station-count zones with the band shown, source + date recorded
- * for the Sources tab ONLY (Ahmed's rule — no source line or date on trains screens).
+ * Fare bands: station-count zones with the band shown; source names/URLs are
+ * recorded for the Sources tab ONLY (Ahmed's rule). The price-date line
+ * (source date + read date) IS shown under the fare card per Instinct
+ * 2026-12-09 answer 4 — dates are freshness labels, not citations.
  *
  * HARD RULE: fares are NEVER hard-coded in the bundle. No fare number appears
  * anywhere in this module's code. A [FareBandSet] arrives only from one of:
@@ -88,3 +90,4 @@ class RoomFareBandProvider(
 interface FareBandRemoteSource {
     suspend fun fetchPublishedSets(): List<FareBandSet>
 }
+

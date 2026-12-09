@@ -19,6 +19,9 @@ import java.time.Instant
  *  - ENR day timetable (stop times): URL, last read time, date window.
  *  - ENR station list: URL, last read time.
  *  - Fare bands (metro / LRT / BRT): dashboard source URL + checked date + version.
+ *  - Intercity buses: availability from the company site via their relay —
+ *    endpoint not yet provided (see EnrApi.IntercityBusRelay), so the entry
+ *    carries no URL and the availability reads Uncertain until it is.
  *  - Station coordinates used for "nearest station" + tracking: origin note
  *    (React nearest-station list; 18 of 39 ENR stations — the other 21 unverified).
  *  - Crowd reports: labelled as user reports, never as an official source.
@@ -87,6 +90,12 @@ class DefaultTrainsSourcesProvider(
                 )
             }
         }
+        entries += SourceEntry(
+            titleAr = "أوتوبيسات بين المدن — التوافر",
+            detailAr = "من موقع الشركة عبر relay — رابط الـ relay لسه مش متوفّر، فالتوافر غير مؤكد لحد ما يتوصّل",
+            url = null,
+            readAt = null,
+        )
         entries += SourceEntry(
             titleAr = "إحداثيات محطات القطارات",
             detailAr = "18 من 39 محطة بإحداثيات مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد",

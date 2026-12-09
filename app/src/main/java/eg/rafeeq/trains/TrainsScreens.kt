@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -73,15 +74,23 @@ import java.time.format.DateTimeFormatter
  *   have the native tree locally, so the kit tokens here are plain Material 3;
  *   the structure (one card per state, title + body + one action) is what must
  *   survive the swap.
- * - SOURCES RULE: no source line, no read date, no "آخر تحديث" anywhere on
- *   these screens. The only outbound action is the "الحجز الرسمي" button
- *   (how the user buys a ticket, not a citation). All attribution lives in
- *   Profile > مصادر المعلومات ([TrainsSourcesProvider]).
+ * - SOURCES RULE (revised 2026-12-09 per Instinct, answer 4 — this also
+ *   decides the open D1 in TRAINS_PLAN.md §8): no source NAME, URL or link
+ *   anywhere on these screens — attribution lives in Profile >
+ *   مصادر المعلومات ([TrainsSourcesProvider]). The ONE exception is the
+ *   price-date line under a price card: the SOURCE date + OUR reading date,
+ *   or "غير مذكور" when the source states no date. Dates are freshness
+ *   labels, not citations — never a source name or URL. The only outbound
+ *   action is the "الحجز الرسمي" button (how the user buys a ticket).
  *
  * What the screens deliberately do NOT do:
- * - No live map of the train: there is no ENR vehicle-position feed, so no
- *   map pretends to show one. Tracking shows the RIDER's progress (GPS or
- *   schedule estimate, labelled as such) and the next station — nothing more.
+ * - No live map of the train and no vehicle location on a map, ever:
+ *   Instinct confirmed 2026-12-09 there is no live GPS and no GTFS-Realtime
+ *   on ENR's side either, so no map pretends to show one. Tracking shows the
+ *   RIDER's own progress (phone GPS or schedule estimate, labelled as such)
+ *   and the next station — nothing more. The rider's own-phone GPS trip
+ *   tracking is untouched by this rule: it is the user's location, not a
+ *   vehicle location.
  * - No seat map: ENR publishes seats-remaining per class, not a map. The card
  *   shows counts + a crowd badge from confirmed rider reports (labelled
  *   "تقرير ركاب"، never as official data).
@@ -101,6 +110,11 @@ private fun isNextDay(train: Train): Boolean {
     val arr = runCatching { OffsetDateTime.parse(train.arriveIso).toLocalDate() }.getOrNull()
     return dep != null && arr != null && arr > dep
 }
+
+private val DMY_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+/** Instant → dd/MM/yyyy in Cairo time, for price-date lines (Instinct answer 4). */
+private fun dmy(instant: Instant): String = instant.atZone(CAIRO_ZONE).format(DMY_FORMAT)
 
 private fun openUrl(context: Context, url: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
@@ -143,6 +157,10 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             is TrainsUiState.Live -> {
                 if (s.cachedNote != null) item { StateCard(title = "نسخة محفوظة", body = s.cachedNote) }
                 item { DayBoardHeader(board = s.board) }
+                // availableOnly hides sold-out trains (totalSeats == 0 for every
+                // class). A train missing from the answer is not in onSale at all:
+                // it is Uncertain, shown under the timetable heading, never
+                // filtered or labelled as sold out.
                 val shown = s.board.onSale.filter { train ->
                     (selectedClass.isEmpty() || train.classes.any { it.code == selectedClass }) &&
                         (!availableOnly || train.totalSeats > 0)
@@ -355,12 +373,19 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         Text(EnrStations.classAr(row.code), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(
                             (if (row.fareEgp != null) "${row.fareEgp.toInt()} ج.م" else "السعر على الموقع") +
-                                " · " + if (row.seatsRemaining == 0) "نفدت" else seatCountAr(row.seatsRemaining),
+                                " · " + classSeatAr(row),
                             fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         )
                     }
                 }
             }
+            // Instinct 2026-12-09, answer 4: the SOURCE date under the price,
+            // plus our reading date. The live booking API states no fare date,
+            // so the source date renders "غير مذكور" — never guessed.
+            Text(
+                "تاريخ المصدر: ${train.source.datasetCheckedAt?.takeIf { it.isNotBlank() } ?: "غير مذكور"} · اتقرا يوم ${dmy(train.source.readAt)}",
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             OutlinedButton(
                 onClick = { stopsOpen = !stopsOpen; viewModel.loadStops(train) },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -403,17 +428,37 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 )
             }
             seatChecks[key]?.let { answer ->
+                // Sold out and uncertain are rendered distinctly, per class:
+                // "نفدت" ONLY for a returned count of 0; "غير مؤكد" whenever
+                // the train is missing from the answer or the check failed.
                 when (answer) {
                     is SeatAvailability.Known -> Column {
+                        if (answer.classes.all { it.seatsRemaining == 0 }) {
+                            Text(
+                                "نفدت — مفيش مقاعد في الدرجات دي للقطار ده على الخط والتاريخ ده.",
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                            )
+                        }
                         answer.classes.forEach { row ->
                             Text(
-                                "${EnrStations.classAr(row.code)}: ${seatCountAr(row.seatsRemaining)}",
+                                "${EnrStations.classAr(row.code)}: ${classSeatAr(row)}",
                                 fontSize = 12.sp, fontWeight = FontWeight.Bold,
                             )
                         }
                         Text("المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز.", fontSize = 12.sp)
                     }
-                    else -> Text("التوافر مش متأكد — راجع الحجز الرسمي.", fontSize = 12.sp)
+                    is SeatAvailability.NotFound -> Text(
+                        "غير مؤكد — القطار ده مش موجود في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت. راجع الحجز الرسمي.",
+                        fontSize = 12.sp,
+                    )
+                    is SeatAvailability.UnlinkedStation -> Text(
+                        "غير مؤكد — المحطة دي مش من المحطات المربوطة بالحجز الرسمي، فمش بنقدر نسأل عن مقاعد القطار ده.",
+                        fontSize = 12.sp,
+                    )
+                    is SeatAvailability.Unknown -> Text(
+                        "غير مؤكد — معرفناش نقرا التوافر دلوقتي (${answer.reason}). مفيش رقم بنعرضه — راجع الحجز الرسمي.",
+                        fontSize = 12.sp,
+                    )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -448,11 +493,15 @@ fun TimetableOnlyCard(train: Train) {
                 Text("قطار ${train.number}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Text("مش معروض للبيع دلوقتي", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "التوافر غير مؤكد — غيابه من رد الحجز مش معناه إن التذاكر نفدت.",
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
-/** Fare card: band shown, price shown — source + date recorded for the Sources tab only. */
+/** Fare card: band shown, price shown — plus the price-date line (Instinct 2026-12-09, answer 4). Source names/URLs stay in the Sources tab. */
 @Composable
 fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
     Card(shape = CARD_SHAPE, modifier = Modifier.fillMaxWidth()) {
@@ -465,6 +514,13 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
                 else -> {
                     Text("$stationCount محطة — ${band.priceEgp.toInt()} ج.م", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                     band.ticketLabelAr?.let { Text(it, fontSize = 12.sp) }
+                    // Instinct 2026-12-09, answer 4: source date + our reading
+                    // date under the price. datasetCheckedAt is the fare page's
+                    // own stated update (e.g. "يونيو 2026"); "غير مذكور" when absent.
+                    Text(
+                        "تاريخ المصدر: ${bandSet.source.datasetCheckedAt?.takeIf { it.isNotBlank() } ?: "غير مذكور"} · اتقرا يوم ${dmy(bandSet.source.readAt)}",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -521,8 +577,21 @@ private fun durationAr(minutes: Int): String {
 }
 
 private fun seatCountAr(seats: Int): String = when (seats) {
-    0 -> "مفيش مقاعد"
+    0 -> "نفدت"
     1 -> "مقعد واحد"
     2 -> "مقعدان"
     else -> "$seats مقعد"
+}
+
+/**
+ * One class row's seat label. Sold out reads "نفدت" and only ever for a
+ * returned count of 0; a class with no row in the answer is never rendered
+ * as sold out (see [Train.classAvailability] — it is "غير مؤكد").
+ */
+private fun classSeatAr(row: TrainClassAvailability): String = when (row.availability()) {
+    ClassAvailability.AVAILABLE -> seatCountAr(row.seatsRemaining)
+    ClassAvailability.SOLD_OUT -> "نفدت"
+    // Unreachable for a row the API returned (availability() only returns
+    // AVAILABLE / SOLD_OUT); kept so the three states stay exhaustive.
+    ClassAvailability.UNCERTAIN -> "غير مؤكد"
 }

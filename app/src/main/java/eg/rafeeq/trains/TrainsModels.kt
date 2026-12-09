@@ -16,21 +16,29 @@ package eg.rafeeq.trains
  * - An empty API answer is NOT "no trains" and NOT "sold out". It is [DayBoard.Empty].
  * - Every value the app shows still carries its [SourceAttribution] IN THE DATA
  *   LAYER (for audit + for the Profile > «مصادر المعلومات» tab), but trains
- *   screens NEVER render a source line or a source date (Ahmed's rule,
- *   2026-12-09 19:40 EET): no "المصدر: …", no "آخر قراءة …", no "آخر تحديث …"
- *   on any trains/transit screen. All attribution lives only in the Sources tab
- *   (see TrainsSources.kt). A stale-data warning on a trains screen is date-free
- *   ("نسخة محفوظة — قد تكون قديمة") — whether even a bare freshness date may
- *   appear on the fare card is an OPEN DECISION for Ahmed, recorded in
- *   TRAINS_PLAN.md §8 (decision D1), not decided here.
+ *   screens NEVER render a source NAME or URL (Ahmed's rule, 2026-12-09 19:40
+ *   EET): no "المصدر: …" with a name or link on any trains/transit screen.
+ *   All attribution lives only in the Sources tab (see TrainsSources.kt).
+ *   The ONE exception, decided by Instinct 2026-12-09 (answer 4, closing the
+ *   open D1 in TRAINS_PLAN.md §8): the price-date line under a price card —
+ *   the SOURCE date + OUR reading date, or "غير مذكور" when the source states
+ *   no date. A stale-data warning on a trains screen stays date-free
+ *   ("نسخة محفوظة — قد تكون قديمة").
  *
- * What this module does NOT have (no free source exists — see TRAINS_PLAN.md §3):
- * - No real-time GPS position of the train from ENR. There is no public ENR
- *   GTFS-Realtime feed. [LivePosition] below is the PHONE's own GPS during a trip
- *   the user is riding (see TripTracker), plus a schedule-derived estimate that is
- *   always labelled as an estimate.
+ * Availability truth (Instinct, 2026-12-09, applied as-is — see the
+ * [SeatAvailability] / [ClassAvailability] states below):
+ * - NO live GPS and NO GTFS-Realtime on ENR's side either. Seat availability
+ *   is read directly from the ENR booking API, with no token, counted per
+ *   class separately and per exact sector asked about (from→to). A count of
+ *   0 for a class/sector means really sold out; a train MISSING from the
+ *   answer means "uncertain", NEVER sold out.
+ * - No map and no vehicle location on a map, ever.
  * - No live seat map (per-coach / per-seat). ENR only publishes seats-remaining
  *   per class per segment.
+ * - [LivePosition] below is the PHONE's own GPS during a trip the user is
+ *   riding (see TripTracker), plus a schedule-derived estimate that is always
+ *   labelled as an estimate. That is the rider's own location, not a vehicle
+ *   location, and it is untouched by the Instinct trains answer.
  */
 
 import java.time.Instant
@@ -120,7 +128,11 @@ sealed interface SeatAvailability {
         val source: SourceAttribution,
     ) : SeatAvailability
 
-    /** The API answered, but this train is not in it. NOT "sold out". */
+    /**
+     * The API answered, but this train is not in it for this sector/date.
+     * This IS the Uncertain state: NOT "sold out", NOT "no trains". The UI
+     * must render it as "غير مؤكد" (see [SeatAvailability.toAvailabilityState]).
+     */
     data class NotFound(val readAt: Instant, val source: SourceAttribution) : SeatAvailability
 
     /** A station outside the 39 the booking engine knows — the check cannot even be asked. */
@@ -128,6 +140,76 @@ sealed interface SeatAvailability {
 
     /** Network error, HTTP error, or an answer whose shape failed validation. No number is shown. */
     data class Unknown(val readAt: Instant, val reason: String) : SeatAvailability
+}
+
+// ── Availability states (Instinct, 2026-12-09 — applied as-is) ───────────────
+
+/**
+ * The three availability states. They are DISTINCT by construction and must
+ * never be conflated anywhere in logic or UI:
+ * - [ClassAvailability.AVAILABLE]: the API returned this class for this
+ *   train/sector/date with a count > 0.
+ * - [ClassAvailability.SOLD_OUT]: the API returned this class for this
+ *   train/sector/date with a count of exactly 0. Zero means really sold out.
+ * - [ClassAvailability.UNCERTAIN]: the train (or this class) is MISSING from
+ *   the API answer, or the check failed. Missing is NEVER sold out.
+ */
+enum class ClassAvailability { AVAILABLE, SOLD_OUT, UNCERTAIN }
+
+/** Per-class state of a row the API actually returned: count > 0, else sold out. */
+fun TrainClassAvailability.availability(): ClassAvailability =
+    if (seatsRemaining > 0) ClassAvailability.AVAILABLE else ClassAvailability.SOLD_OUT
+
+/** State of one class on one train. A class with no row in the answer is UNCERTAIN. */
+fun Train.classAvailability(code: String): ClassAvailability =
+    classes.find { it.code == code }?.availability() ?: ClassAvailability.UNCERTAIN
+
+/** Whole-train availability state: Available / SoldOut / Uncertain. */
+sealed interface AvailabilityState {
+    data class Available(val classes: List<TrainClassAvailability>) : AvailabilityState
+    data object SoldOut : AvailabilityState
+    data object Uncertain : AvailabilityState
+}
+
+/**
+ * Whole-train state. A timetable-only train (not on sale, no class rows) is
+ * Uncertain — its absence from the sales answer says nothing about sell-out.
+ */
+fun Train.availabilityState(): AvailabilityState {
+    if (!onSale || classes.isEmpty()) return AvailabilityState.Uncertain
+    if (classes.all { it.seatsRemaining == 0 }) return AvailabilityState.SoldOut
+    return AvailabilityState.Available(classes)
+}
+
+/**
+ * A seat-check answer as a whole-train state. NotFound / Unknown /
+ * UnlinkedStation are ALL Uncertain — never SoldOut.
+ */
+fun SeatAvailability.toAvailabilityState(): AvailabilityState = when (this) {
+    is SeatAvailability.Known ->
+        if (classes.all { it.seatsRemaining == 0 }) AvailabilityState.SoldOut
+        else AvailabilityState.Available(classes)
+    else -> AvailabilityState.Uncertain
+}
+
+fun ClassAvailability.labelAr(): String = when (this) {
+    ClassAvailability.AVAILABLE -> "متاح"
+    ClassAvailability.SOLD_OUT -> "نفدت"
+    ClassAvailability.UNCERTAIN -> "غير مؤكد"
+}
+
+// ── Intercity buses ───────────────────────────────────────────────────────────
+
+/**
+ * Availability of one intercity-bus trip, from the bus company's own site via
+ * their relay (see EnrApi.fetchBusAvailability). Same three states as trains:
+ * a missing / failed answer is Uncertain, never sold out. Until the relay
+ * endpoint is supplied, every bus check returns [BusAvailability.Uncertain].
+ */
+sealed interface BusAvailability {
+    data class Available(val seatsRemaining: Int?) : BusAvailability
+    data object SoldOut : BusAvailability
+    data class Uncertain(val reason: String) : BusAvailability
 }
 
 // ── Live position (PHONE GPS + schedule estimate — never presented as ENR data) ─
@@ -174,8 +256,9 @@ sealed interface TripUpdate {
 /**
  * One fare band. Values are NEVER hard-coded in the bundle: a [FareBandSet] is
  * published by the Rafeeq dashboard (or Remote Config / Firestore), cached in Room,
- * and recorded with its source + date FOR THE SOURCES TAB ONLY (Ahmed's rule:
- * no source line or source date on trains screens — see TrainsModels.kt header).
+ * and recorded with its source + date. The price-date line (source date + read
+ * date) IS rendered under the fare card per Instinct 2026-12-09 answer 4, while
+ * source names/URLs stay in the Sources tab only.
  * When no band set is cached, the fare section shows "fare unavailable", never a
  * stale or invented number.
  *
@@ -194,14 +277,16 @@ data class FareBand(
 data class FareBandSet(
     val network: String,                // e.g. "metro", "lrt", "brt"
     val bands: List<FareBand>,
-    val source: SourceAttribution,      // source URL + checked date — recorded for the Sources tab, never rendered here
+    val source: SourceAttribution,      // source URL + checked date — the URL stays in the Sources tab; the dates render under price cards per Instinct answer 4
     val version: Int,
 )
 
 /**
  * Provenance, recorded in the data layer for audit and for the Profile >
- * «مصادر المعلومات» tab ONLY. Trains/transit screens must never render this
- * (no source line, no read date — Ahmed's rule 2026-12-09). See TrainsSources.kt.
+ * «مصادر المعلومات» tab. Trains/transit screens must never render the source
+ * NAME or URL (Ahmed's rule 2026-12-09); the price-date line (source date +
+ * read date) IS rendered under price cards per Instinct 2026-12-09 answer 4.
+ * See TrainsSources.kt.
  */
 data class SourceAttribution(
     /** Short label, e.g. "الحجز الرسمي — السكة الحديد". */
@@ -221,8 +306,9 @@ data class SourceAttribution(
  * native kit style (loading shimmer / empty / error cards — see TrainsScreens.kt).
  * `Live` may still carry a `cachedNote` when the rows on screen are from the Room
  * cache because the network just failed: cached rows are shown WITH a date-free
- * staleness chip ("نسخة محفوظة"), never silently as fresh — and never with a date
- * on this screen (dates live in the Sources tab only).
+ * staleness chip ("نسخة محفوظة"), never silently as fresh. (The chip itself
+ * stays date-free; price-date lines under price cards are separate — Instinct
+ * answer 4.)
  */
 sealed interface TrainsUiState {
     data object Idle : TrainsUiState

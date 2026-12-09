@@ -42,8 +42,12 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (T.truthy(it["catalogBatch"])) Amber("نص مسار من استيراد إداري مراجع، مش تأكيد جدول دائم أو سعر أو مقاعد.")
                 val fare = if (T.truthy(it["fareVerifiedAt"])) it.s("fare") else "السعر الحالي غير موثق — راجع موقع الشركة"
                 Muted("$fare")
+                // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date.
+                // No structured source date exists for these rows, so it renders «غير مذكور» — never
+                // guessed; the reading date is the row's fareVerifiedAt.
+                if (T.truthy(it["fareVerifiedAt"])) Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(it.s("fareVerifiedAt")))
                 Muted((if (T.truthy(it["scheduleVerifiedAt"])) "الموعد المسجّل" else "موعد غير مؤكد (اتأكد من الشركة)") + ": " + it.s("schedule").ifEmpty { "راجع الشركة" })
-                RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l) }
+                RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l); Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(it.s("priceFetchedAt"))) }
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
                 if (T.truthy(it["unconfirmed"])) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من الشركة قبل التحرك.")
                 @Suppress("UNCHECKED_CAST") superJetNoteText((repo.extra["SUPERJET_APP_NOTES"] as JMap)[it.s("id")] as? JMap, (repo.extra["SUPERJET_SAMPLE_24"] as JMap)["meta"] as JMap)?.let { t -> Inner { Muted(t) } }
@@ -67,6 +71,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     Bold(b.s("no"), 12)
                     val fare = if (!T.truthy(T.trim(T.strOr(b["fare"])))) "السعر غير منشور" else if (T.truthy(b["fareVerifiedAt"])) b.s("fare") else "الأجرة غير موثقة حالياً"
                     SoftPill((b.s("type").ifEmpty { "نقل جماعي" }) + " · " + fare) }
+                // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date
+                // (the row's fareVerifiedAt). No structured source date exists, so «غير مذكور».
+                if (T.truthy(b["fareVerifiedAt"]) && T.truthy(T.trim(T.strOr(b["fare"])))) Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(b.s("fareVerifiedAt")))
                 Muted(b.s("route"))
                 if (b["contentEdit"] == null && T.truthy(b["sourceDocumentDate"]))
                     EvidenceLine(linkedMapOf<String, Any?>("source" to b["source"], "verifiedAt" to b["sourceDocumentDate"]))
@@ -107,6 +114,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Muted(if (T.truthy(h["fareVerifiedAt"])) "الأجرة: ${h.s("fare")}" else "الأجرة غير موثقة حالياً", Modifier.weight(1f))
                 if (T.truthy(h["lat"]) && T.truthy(h["lng"])) SmallButton("الاتجاهات ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
             }
+            // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date
+            // (the row's fareVerifiedAt). No structured source date exists, so «غير مذكور».
+            if (T.truthy(h["fareVerifiedAt"])) Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(h.s("fareVerifiedAt")))
             val ver = h["verification"] as? Map<*, *>
             if (T.truthy(h["unconfirmed"]) && ver?.get("status") != "official") Amber("بيانات الموقف غير مؤكدة رسمياً — اتأكد من تشغيل الخطوط قبل التحرك.")
             if (T.truthy(h["note"])) Muted(h.s("note"))

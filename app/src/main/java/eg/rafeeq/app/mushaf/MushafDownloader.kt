@@ -22,6 +22,26 @@ import java.io.FileOutputStream
  *    missing or fails validation is re-fetched (up to [attempts]); a page
  *    that is already valid is never re-downloaded.
  *
+ * INSTINCT UPDATE 2026-12-09 (applied as-is, via Ahmed) — BYTE-RANGE
+ * ARCHIVE, URL STILL NEEDED: the page-by-page Mushaf link 404s for
+ * Instinct too. The working source on their side is a SINGLE pages archive
+ * read by byte-range — 79,693,437 bytes total, verified on a real device
+ * returning 206 with the correct range — NOT an image per page. The
+ * archive URL itself was NOT provided and was NOT found anywhere searched
+ * (local Phase 1 tree, React repo code search for "79693437" and
+ * byte-range/archive terms: 0 results; this repo holds only the unrelated
+ * 466 MB .ai ZIP). So NO archive code is wired here: the SVG path below
+ * stays the live path, [MushafConfig.PAGES_ARCHIVE_URL] is null, and no
+ * URL is guessed. When Instinct provides the URL (plus the per-page
+ * byte-offset table, also not in any repo), the archive path belongs in
+ * this class, next to [fetchPage]: HEAD the archive, require
+ * Content-Length == [MushafConfig.PAGES_ARCHIVE_TOTAL_BYTES], Range-GET
+ * each page expecting 206, validate PNG magic via [MushafCache.isValidPng],
+ * store as the page's .png entry — and the SVG branch below stays as the
+ * fallback for any page the archive cannot serve. Do NOT confuse this
+ * archive with the files.quran.app ZIPs in [downloadEditionZip] (404) or
+ * the 466 MB .ai ZIP (desktop conversion only).
+ *
  * Automation hook (Ahmed, 2026-12-09 19:41 EET — free automations welcome):
  * [repairMissing] is written to be called from a periodic background worker
  * (e.g. WorkManager, free AndroidX, Play-safe) on Wi-Fi while charging:
@@ -68,6 +88,9 @@ class MushafDownloader(
             pngFile.delete()
         }
         // Live SVG path (verified 2026-12-09): raw GitHub first, jsDelivr second.
+        // NOTE: this stays the live path until Instinct's byte-range archive
+        // URL arrives (see class doc) — the archive then slots in above,
+        // between the probe-verified PNG branch and this SVG fallback.
         val svgFile = store.pageFile(page, MushafPageFormat.SVG)
         for (url in listOf(source.svgPageFallbackUrl(page), source.svgPageUrl(page))) {
             if (downloadToFile(url, svgFile) && cache.isValidSvg(svgFile)) {
@@ -163,6 +186,14 @@ class MushafDownloader(
      * lists 604 page entries). Kept as the one-line switch for that day:
      * implement the unzip + per-page validation here, and the per-page
      * [fetchPage] path above automatically becomes the repair worker.
+     *
+     * NOTE (Instinct archive, 2026-12-09): this function is about the
+     * files.quran.app per-edition ZIPs — it is NOT the byte-range pages
+     * archive. Instinct's archive (79,693,437 bytes, Range GET, expect
+     * 206) is a different file whose URL is still needed from Instinct;
+     * when it arrives it gets its own fetch path in [fetchPage] (see the
+     * class doc), not a ZIP download here — a byte-range archive is read
+     * page by page, never downloaded whole.
      */
     fun downloadEditionZip(width: Int): ZipResult {
         val url = MushafConfig.pngEditionZipUrl(width)

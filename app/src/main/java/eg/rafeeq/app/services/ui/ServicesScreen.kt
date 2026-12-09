@@ -169,6 +169,9 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
             }
             // A case with no papers of its own shows its notice and nothing else (under-15 national ID:
             // no card is issued before 15 — the birth certificate is the document).
+            // Instinct 2026-12-09, answer 3: hide «ضيف لمشاويري» while this notice-only state shows.
+            // Native has no trips button on this screen at all (no trip basket is ported), so there is
+            // nothing to hide here — if one is ever added, gate it on this same state.
             if (pickedCase != null && pickedCase.notice != null && pickedCase.hideDocs) item {
                 RfCard { Text(pickedCase.notice, fontSize = 13.sp, lineHeight = 22.sp) }
             }
@@ -211,12 +214,14 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 }
                             }
                             Spacer(Modifier.height(8.dp))
-                            FeeLine(service.fees[typeIdx.coerceIn(service.fees.indices)])
+                            FeeLine(service.fees[typeIdx.coerceIn(service.fees.indices)], service.feesReadAt ?: service.checkedAt, service.sourceDate)
                         } else {
-                            service.fees.forEach { fee -> FeeLine(fee) }
+                            service.fees.forEach { fee -> FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate) }
                         }
                         // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
-                        Text("الرسوم المعروضة استرشادية؛ المصدر ووقت التحديث في صفحة «مصادر المعلومات» في حسابي.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), lineHeight = 19.sp)
+                        // Instinct 2026-12-09, answer 4: the DATES now show under each fee line above — the
+                        // source date plus our reading date — while the source itself stays in «مصادر المعلومات».
+                        Text("الرسوم المعروضة استرشادية؛ تفاصيل المصدر في صفحة «مصادر المعلومات» في حسابي.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), lineHeight = 19.sp)
                     }
                 }
             }
@@ -245,8 +250,14 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     }
 }
 
+/** ISO yyyy-MM-dd to dd/MM/yyyy; anything else is shown as-is, never re-guessed. */
+private fun dmy(iso: String): String {
+    val m = Regex("^(\\d{4})-(\\d{2})-(\\d{2})$").matchEntire(iso.trim())
+    return if (m != null) "${m.groupValues[3]}/${m.groupValues[2]}/${m.groupValues[1]}" else iso
+}
+
 @Composable
-private fun FeeLine(fee: ServiceFee) {
+private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
@@ -262,6 +273,14 @@ private fun FeeLine(fee: ServiceFee) {
             "not_published" -> Text("السعر مش منشور في صفحة المصدر", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
             "missing" -> Text("صفحة المصدر مش بتعرض قيمة للبند ده", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
         }
+        // Instinct 2026-12-09, answer 4: the SOURCE date under the price, plus our reading date.
+        // No date is ever guessed: a source that states no date renders «غير مذكور», and a missing
+        // reading date renders the same. The per-fee date wins; the service-level date is the fallback.
+        // The «undated» amber tag above stays — it is a real warning.
+        Text(
+            "تاريخ المصدر: ${(fee.sourceDate ?: serviceSourceDate)?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"} · اتقرا يوم ${readAt?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"}",
+            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f)
+        )
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
     }
 }

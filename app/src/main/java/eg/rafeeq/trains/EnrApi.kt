@@ -40,8 +40,15 @@ import java.time.format.DateTimeFormatter
  * always keeps the last good board in Room + the official booking ACTION on
  * screen (a "book officially" button is how the user buys a ticket, not a source
  * citation; its full attribution entry lives in the Sources tab — TrainsSources.kt).
- * If ENR ever publishes a documented API / GTFS feed, swap [EnrHttp] only —
- * the repository and UI do not know these URLs.
+ * Availability truth (Instinct, 2026-12-09, applied as-is): NO live GPS and NO
+ * GTFS-Realtime on ENR's side either. Seat availability is read DIRECTLY from
+ * the booking API above, with no token, counted per class separately and per
+ * exact sector asked about (from→to). A count of 0 for a class/sector means
+ * really sold out; a train MISSING from the answer means "uncertain", NEVER
+ * sold out ([SeatAvailability.NotFound] is the Uncertain state — see
+ * TrainsModels.kt). There is no map and no vehicle location on a map.
+ * If ENR ever publishes a documented API, swap [EnrHttp] only — the
+ * repository and UI do not know these URLs.
  *
  * Zero new dependencies: [HttpURLConnection] + `org.json` (bundled on Android).
  * If Rafeeq-native already uses OkHttp/Retrofit, the coordinator may replace
@@ -67,6 +74,20 @@ object EnrEndpoints {
     }
 
     private fun enc(v: String) = URLEncoder.encode(v, Charsets.UTF_8.name())
+}
+
+/**
+ * Intercity-bus relay config (Instinct, 2026-12-09: bus availability comes
+ * from the bus company's own site, via their relay).
+ *
+ * BLOCKED: no relay endpoint has been provided anywhere — no relay config
+ * exists in this file, in TrainsSources.kt, or anywhere else in the trains
+ * module (searched 2026-12-09). [ENDPOINT_URL] stays null until Instinct /
+ * Ahmed supplies the relay URL AND its response shape. Do NOT invent a URL
+ * here: a guessed relay would silently answer for the wrong company/site.
+ */
+object IntercityBusRelay {
+    val ENDPOINT_URL: String? = null
 }
 
 /** Minimal HTTP seam so the client is testable without a network and swappable later. */
@@ -226,6 +247,22 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
         }.getOrDefault(emptyMap())
     }
 
+    /**
+     * Intercity-bus availability: from the bus company's own site, via their
+     * relay (see [IntercityBusRelay]). Until the relay endpoint + its response
+     * shape are supplied, this always returns [BusAvailability.Uncertain] and
+     * the UI must show "غير مؤكد" — never an available / sold-out claim.
+     */
+    suspend fun fetchBusAvailability(
+        operator: String, from: String, to: String, date: LocalDate, tripId: String?,
+    ): BusAvailability {
+        IntercityBusRelay.ENDPOINT_URL
+            ?: return BusAvailability.Uncertain("relay endpoint not provided yet")
+        // Endpoint known but the relay's request/response shape is not: do not
+        // guess a call shape. Treat as uncertain until the contract is shared.
+        return BusAvailability.Uncertain("relay response shape not wired yet")
+    }
+
     // ── Pure parsing (unit-testable without a network) ────────────────────────
 
     fun parseDayBoard(
@@ -324,7 +361,9 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
         val coaches = step.optJSONObject("train")?.optJSONArray("servicePoints")
             ?: return SeatAvailability.Unknown(readAt, "unexpected shape")
         if ((step.optJSONObject("train")?.optString("name") ?: "").trim() != trainNumber.trim()) {
-            return SeatAvailability.Unknown(readAt, "train mismatch")
+            // The answer came back, but THIS train is not in it for this
+            // sector/date: that is Uncertain (NotFound), never sold out.
+            return SeatAvailability.NotFound(readAt, source)
         }
         if (!answerStationMatches(step.optJSONObject("from"), step.optLenient("fromId"), from) ||
             !answerStationMatches(step.optJSONObject("to"), step.optLenient("toId"), to)

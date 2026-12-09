@@ -17,6 +17,25 @@ package eg.rafeeq.app.mushaf
  *    all 404), cdn.islamic.network page PNGs (403), android.quran.com (200 but
  *    an HTML catch-all, not a PNG), dm.qurancomplex.gov.sa (404).
  *
+ * INSTINCT UPDATE 2026-12-09 (applied as-is, via Ahmed):
+ *  - The page-by-page Mushaf link 404s for Instinct too. The working source
+ *    on their side is a SINGLE pages archive read by byte-range:
+ *    79,693,437 bytes total, verified on a real device returning 206 with
+ *    the correct range — NOT an image per page.
+ *  - The archive URL itself was NOT provided. It is not in the React repo,
+ *    not in the Phase 1 tree, and not anywhere in this repo: the only
+ *    archive.org URL here is the 466 MB .ai ZIP above, which is a different
+ *    file (466,430,736 bytes of Illustrator sources, not page images).
+ *    Until Instinct supplies the archive URL, the byte-range archive path
+ *    is NOT wired: [PAGES_ARCHIVE_URL] is null, the SVG path above stays
+ *    the live path, and no URL is guessed. See [PAGES_ARCHIVE_TOTAL_BYTES]
+ *    and the notes in [MushafPageSource] / [MushafDownloader].
+ *  - ayahinfo is confirmed NOT available: not with Instinct, not in the
+ *    repo. No DB URL exists. Tap-on-image highlights and word highlighting
+ *    are BLOCKED — see [MushafAyahinfo] and [ayahinfoCandidates]. The
+ *    AlQuran Cloud ayah-list fallback is the live path for "play from this
+ *    ayah".
+ *
  * Rule enforced by [MushafPageSource]: a PNG/DB URL pattern is NEVER used
  * unless [MushafPageSource.probePng] has returned real PNG bytes for it in
  * this process (content-type image/png + PNG magic). The candidate lists
@@ -128,14 +147,59 @@ object MushafConfig {
     fun pngEditionZipUrl(width: Int): String =
         "https://files.quran.app/hafs/madani/zips/${PNG_EDITION}_$width.zip"
 
-    // ---- Ayahinfo coordinate DB (NOT VERIFIED — probe-gated) ----------------
+    // ---- Single pages archive, byte-range (URL STILL NEEDED — Instinct) ----
     /**
-     * Candidate ayahinfo DB URLs, one per PNG width (the reference app ships
-     * one DB per image width: ayahinfo_1024.db, ayahinfo_1260.db, ...).
-     * Every pattern probed on 2026-12-09 returned 404, including the
-     * width-named files. [MushafAyahinfo] downloads nothing until a probe
-     * proves a pattern; until then it runs on the AlQuran Cloud fallback
-     * (ayah list per page, no coordinates).
+     * Instinct, 2026-12-09 (via Ahmed): the working Mushaf page source on
+     * their side is a SINGLE pages archive read by byte-range — NOT an
+     * image per page (that link 404s for them too). Verified on a real
+     * device: the archive answers 206 with the correct range, total size
+     * 79,693,437 bytes.
+     *
+     * The archive URL was NOT provided, and it was NOT found anywhere
+     * searched on 2026-12-09: not in the local Phase 1 tree
+     * (~/workspace/rafeeq-phase1/src/utils/mushafCache.js), not in the
+     * React repo (GitHub code search for "79693437" and for byte-range /
+     * archive terms in iamahmedgamal/Rafeeq: 0 results; the "integration"
+     * branch ref did not resolve), and not in this repo — the only
+     * archive.org URL here is the 466 MB .ai ZIP below, a different file.
+     * DO NOT guess a URL: a wrong archive URL would silently serve the
+     * wrong pages. When Instinct provides the real URL, set
+     * [PAGES_ARCHIVE_URL] to it (one line) and wire the archive path in
+     * [MushafPageSource] / [MushafDownloader]:
+     *  - HEAD the archive first and require Content-Length to equal
+     *    [PAGES_ARCHIVE_TOTAL_BYTES] (79,693,437); a different total
+     *    means a different archive — refuse it.
+     *  - Fetch each page with an HTTP Range request ([MushafHttpClient]
+     *    already supports rangeStart/rangeEnd) and require status 206.
+     *  - Validate the returned bytes with PNG magic before storing, the
+     *    same rule as the PNG path today.
+     *  - Keep the SVG path above as the fallback: a page the archive
+     *    cannot serve must still load from SVG, never fail the reader.
+     * The page-offset table inside the archive (which byte range holds
+     * which page) is also still needed from Instinct — it is not in any
+     * repo either — so the archive path cannot be built from the URL
+     * alone.
+     */
+    const val PAGES_ARCHIVE_TOTAL_BYTES: Long = 79693437L
+
+    /** The byte-range pages archive URL — null until Instinct provides it. */
+    val PAGES_ARCHIVE_URL: String? = null
+
+    /** True once [PAGES_ARCHIVE_URL] is set to a real URL. */
+    fun hasPagesArchive(): Boolean = PAGES_ARCHIVE_URL != null
+
+    // ---- Ayahinfo coordinate DB (BLOCKED — confirmed unavailable) -----------
+    /**
+     * BLOCKED (Instinct, 2026-12-09, via Ahmed): ayahinfo is confirmed NOT
+     * available — not with Instinct, not in the repo. No DB URL exists, so
+     * tap-on-image ayah highlights and word highlighting cannot be switched
+     * on from any URL. The candidate patterns below are retained ONLY as a
+     * record of what was probed and 404'd on 2026-12-09 (including the
+     * width-named files); [MushafAyahinfo.downloadDb] returns Unverified
+     * without a network call and must stay that way until a DB is supplied
+     * by some other route (e.g. bundled with the app or hosted by Ahmed).
+     * Until then the module runs on the AlQuran Cloud fallback (ayah list
+     * per page, no coordinates) — see [MushafAyahinfo.AyahListFallback].
      */
     fun ayahinfoCandidates(width: Int): List<String> = listOf(
         "https://files.quran.app/hafs/madani/databases/ayahinfo/ayahinfo_$width.db",
@@ -155,6 +219,8 @@ object MushafConfig {
      * It is the source for a one-off desktop conversion (Illustrator /
      * Inkscape) into per-page PNG/SVG that the app could then host — see
      * MUSHAF_PLAN.md §5. Do not point the in-app downloader at it.
+     * NOTE: this is NOT Instinct's 79,693,437-byte pages archive — different
+     * file, different size, different purpose.
      */
     const val PRINT_1441_AI_ZIP_URL: String =
         "https://archive.org/download/MushafMadinaHafsGreen1441/1441-AI-hafs.zip"

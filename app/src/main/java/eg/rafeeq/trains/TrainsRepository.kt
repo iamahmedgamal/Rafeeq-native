@@ -7,8 +7,15 @@ import java.time.LocalDate
 
 /**
  * Repository seam. The ViewModel and the workers talk ONLY to this interface —
- * never to [EnrApi] directly — so the data source can be swapped (documented ENR
- * API / GTFS feed, if one ever appears) without touching UI or automations.
+ * never to [EnrApi] directly — so the data source can be swapped without
+ * touching UI or automations.
+ *
+ * Availability truth (Instinct, 2026-12-09, applied as-is): no live GPS and no
+ * GTFS-Realtime on ENR's side either, so there is no vehicle-position feed to
+ * swap in — ever. Seats come from the ENR booking API directly, no token, per
+ * class per exact sector; 0 = sold out, missing train = Uncertain (never sold
+ * out). Intercity-bus availability comes from the company site via their relay
+ * — endpoint not yet provided (see [EnrApi.fetchBusAvailability]).
  *
  * Freshness rules (ported from the React tree):
  * - Seat/fare reads are NEVER cached as fresh: every board read is a new network
@@ -43,10 +50,24 @@ interface TrainsRepository {
     /** Compare a fresh board with the cached one: fare/time/train changes only (never seats). */
     suspend fun diffAgainstPrevious(route: SavedRoute, fresh: DayBoard): List<RouteChange>
 
-    /** Live seat check for one train / segment / date. Never cached, never polled. */
+    /**
+     * Live seat check for one train / segment / date. Never cached, never polled.
+     * [SeatAvailability.NotFound] means the train is missing from the answer and
+     * is therefore Uncertain — never sold out. Only a [SeatAvailability.Known]
+     * answer whose classes all read 0 is sold out.
+     */
     suspend fun seatAvailability(
         from: EnrStation, to: EnrStation, trainNumber: String, date: LocalDate,
     ): SeatAvailability
+
+    /**
+     * Intercity-bus availability for one trip, from the company site via their
+     * relay. BLOCKED until the relay endpoint is supplied: returns
+     * [BusAvailability.Uncertain] until then (see [EnrApi.fetchBusAvailability]).
+     */
+    suspend fun busAvailability(
+        operator: String, from: String, to: String, date: LocalDate, tripId: String?,
+    ): BusAvailability
 
     /** Stop list for one train, matched from the day timetable (unique match only). */
     suspend fun trainStops(train: Train): List<TrainStop>?
@@ -287,6 +308,10 @@ class EnrTrainsRepository(
         from: EnrStation, to: EnrStation, trainNumber: String, date: LocalDate,
     ): SeatAvailability = api.fetchSeats(from, to, trainNumber, date)
 
+    override suspend fun busAvailability(
+        operator: String, from: String, to: String, date: LocalDate, tripId: String?,
+    ): BusAvailability = api.fetchBusAvailability(operator, from, to, date, tripId)
+
     override suspend fun trainStops(train: Train): List<TrainStop>? {
         val timetable = timetableFor(train.date)
         val trips = (timetable as? TimetableResult.Ok)?.trips ?: return null
@@ -328,6 +353,9 @@ fun diffBoards(previous: DayBoard, fresh: DayBoard): List<RouteChange> {
     }
     for ((key, train) in prevByNo) {
         if (key !in freshByNo) {
+            // "No longer listed" is NOT "sold out": a train missing from the
+            // fresh answer is Uncertain — it may be off sale, not yet on sale,
+            // or unreadable. Never report it as sold out.
             changes += RouteChange(RouteChange.Kind.TRAIN_REMOVED, train.number, "قطار ${train.number} مبقاش معروض للبيع")
         }
     }

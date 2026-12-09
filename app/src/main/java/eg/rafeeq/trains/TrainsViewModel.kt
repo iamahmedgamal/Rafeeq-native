@@ -21,6 +21,14 @@ import java.time.LocalDate
  *   timer: a count nobody asked for is a count that is already old.
  * - No source line or source date is ever put into a UI state: provenance
  *   travels in the models for the Sources tab only (Ahmed's rule).
+ * - Availability states (Instinct, 2026-12-09, applied as-is): seat checks
+ *   return Available / SoldOut / Uncertain as distinct states — a train
+ *   missing from the ENR answer is Uncertain ([SeatAvailability.NotFound]),
+ *   never sold out; only a returned count of 0 is sold out. No live GPS and
+ *   no GTFS-Realtime exist on ENR's side either, so there is no map and no
+ *   vehicle location anywhere in this tab; tracking is the rider's own phone
+ *   GPS only (see [followTrip]). Intercity-bus availability is wired at the
+ *   repository / API seam but BLOCKED on the relay endpoint (not provided).
  * - The default route is Cairo → Alexandria, today — the same default the
  *   React tab opens on.
  */
@@ -114,7 +122,12 @@ class TrainsViewModel(
         }
     }
 
-    /** "Check seats now" for one train card. Asks the live API once; never cached. */
+    /**
+     * "Check seats now" for one train card. Asks the live API once; never
+     * cached. A [SeatAvailability.NotFound] answer is Uncertain ("غير مؤكد"),
+     * never sold out — only a Known answer with a 0 count is "نفدت"
+     * (rendered distinctly in TrainsScreens.kt).
+     */
     fun checkSeats(train: Train) {
         val key = "${train.number}|${train.departIso}"
         if (_seatCheckBusy.value.contains(key)) return

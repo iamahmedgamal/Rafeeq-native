@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.RoutePrice
 import eg.rafeeq.app.transit.TransportPriceAssets
@@ -155,7 +156,15 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                     )
                 }
             }
-            Amber(RoutePrice.routePriceLabel(r))
+            val priceLabel = RoutePrice.routePriceLabel(r)
+            if (priceLabel.isNotEmpty()) {
+                Amber(priceLabel)
+                // Instinct 2026-12-09, answer 4: the SOURCE date under the price, plus our reading
+                // date. The snapshot carries no operator-stated fare date, so the source date is
+                // «غير مذكور» — never guessed. The read date is the row's own priceFetchedAt, the
+                // same date the label above already states; the panel note repeats both dates too.
+                Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy((r["priceFetchedAt"] as? String).orEmpty()))
+            }
         }
     }
 }

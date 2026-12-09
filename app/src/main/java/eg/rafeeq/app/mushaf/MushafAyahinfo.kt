@@ -21,6 +21,21 @@ import android.database.sqlite.SQLiteDatabase
  * probe-gated, and OFF by default — and the module ships with a fallback
  * that needs no coordinates at all (see [AyahListFallback]).
  *
+ * BLOCKED — Instinct, 2026-12-09 (via Ahmed), confirmed as-is: ayahinfo
+ * is NOT available. Not with Instinct, not in the repo — no DB URL exists
+ * anywhere. Tap-on-image ayah highlights and word-by-word highlighting
+ * are therefore BLOCKED, not merely unverified: [downloadDb] returns
+ * [DbDownload.Unverified] immediately, without a network call, so the app
+ * never hits the confirmed-dead candidate URLs. The probe + SQLite code
+ * below is kept (not deleted) so the feature can be switched on the day a
+ * DB is supplied by another route — e.g. bundled with the app or hosted
+ * by Ahmed — by flipping [ayahinfoBlocked] and adding the real URL to
+ * [MushafConfig.ayahinfoCandidates]. Until then the reader must be fully
+ * usable WITHOUT the DB (see the design rule below), and any UI that
+ * offers tap-on-image highlighting must stay hidden/disabled: the
+ * hit-test path ([AyahinfoStore.hitTest]) can only answer when a DB file
+ * is actually on disk, and no DB can be downloaded today.
+ *
  * Design rule, matching Phase 1 (Worship.jsx: "the image view gets its own
  * explicit button" because "the ayahinfo coordinate DB is not downloadable
  * from a verified URL"): the reader must be fully usable WITHOUT the DB.
@@ -31,6 +46,17 @@ import android.database.sqlite.SQLiteDatabase
  * it never gates the feature.
  */
 object MushafAyahinfo {
+
+    /**
+     * BLOCKED (Instinct, 2026-12-09): ayahinfo is confirmed unavailable —
+     * no DB URL exists. While this is true, [downloadDb] refuses to run
+     * and the tap-highlight path has no data source. Deliberately a plain
+     * `val`, not a `const`, so the disabled probe body below stays
+     * compilable, reachable code rather than flagged dead code. Flip to
+     * false only when a real, verified DB URL is added to
+     * [MushafConfig.ayahinfoCandidates].
+     */
+    private val ayahinfoBlocked: Boolean = true
 
     /** One ayah's highlight boxes on a page, in image-pixel coordinates. */
     data class AyahHighlight(
@@ -69,6 +95,12 @@ object MushafAyahinfo {
      * dependency. Coordinates are stored per image width, so the store is
      * bound to the width the DB was built for; the caller must pass the
      * matching image width when converting to screen coordinates.
+     *
+     * NOTE (BLOCKED, Instinct 2026-12-09): this class is inert today — no
+     * DB file can be downloaded, so no instance of it can become
+     * available. It is kept intact for the day a DB is supplied; do not
+     * wire it into the reader UI until then. Callers must use
+     * [NoAyahinfoStore] and the [AyahListFallback] below.
      */
     class SqliteAyahinfoStore(private val dbFile: java.io.File) : AyahinfoStore {
         private fun open(): SQLiteDatabase? = try {
@@ -168,9 +200,24 @@ object MushafAyahinfo {
      * and downloads nothing. To switch on a verified URL later, add its
      * pattern to [MushafConfig.ayahinfoCandidates] — one line — and this
      * function enables itself.
+     *
+     * BLOCKED (Instinct, 2026-12-09): ayahinfo is confirmed NOT available
+     * anywhere — not with Instinct, not in the repo. The candidates are
+     * confirmed dead, not merely unprobed, so this function now returns
+     * [DbDownload.Unverified] immediately, WITHOUT a network call. The
+     * probe body below is retained (disabled by [ayahinfoBlocked]) so the
+     * download path can be restored the day a real DB URL exists; do not
+     * re-enable it by guessing a URL.
      */
     fun downloadDb(http: MushafHttp, store: MushafFileStore, width: Int): DbDownload {
         val candidates = MushafConfig.ayahinfoCandidates(width)
+        if (ayahinfoBlocked) {
+            // BLOCKED: no ayahinfo DB URL exists (Instinct 2026-12-09).
+            // Return Unverified without touching the network — the
+            // candidates are known-dead 404s, and a download attempt
+            // would only waste a request and pretend the feature is near.
+            return DbDownload.Unverified(candidates)
+        }
         for (url in candidates) {
             try {
                 val res = http.get(url, rangeStart = 0, rangeEnd = 15, timeoutMs = 10_000)

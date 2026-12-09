@@ -4,7 +4,14 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class ServiceFee(val label: String, val price: String?, val state: String)
+/**
+ * Instinct 2026-12-09, answer 4: a price shows its SOURCE date plus our reading date. The bundled
+ * data carries neither per fee yet, so [sourceDate] is nullable and the UI renders «غير مذكور»
+ * when it is absent — never a guessed date. [GovernmentService.sourceDate] / [feesReadAt] are the
+ * per-service equivalents (React services.js carries both); the asset on this branch has neither,
+ * so both read null until the data is refreshed.
+ */
+data class ServiceFee(val label: String, val price: String?, val state: String, val sourceDate: String? = null)
 data class GovernmentService(
     val id: String,
     val name: String,
@@ -17,7 +24,9 @@ data class GovernmentService(
     val documents: List<String>,
     val steps: List<String>,
     val fees: List<ServiceFee>,
-    val note: String
+    val note: String,
+    val sourceDate: String? = null,
+    val feesReadAt: String? = null
 )
 
 /** Reads the complete, bundled catalogue. No network request and no fabricated fallback records. */
@@ -39,7 +48,10 @@ object ServiceCatalog {
                         val price = fee.optString("price").takeIf {
                             it.isNotBlank() && it != "غير مؤكد" && state != "unconfirmed"
                         }
-                        add(ServiceFee(fee.optString("label"), price, state))
+                        add(ServiceFee(
+                            fee.optString("label"), price, state,
+                            fee.optString("sourceDate").takeIf { it.isNotBlank() }
+                        ))
                     }
                 }
                 add(GovernmentService(
@@ -47,7 +59,9 @@ object ServiceCatalog {
                     sourceTitle = item.optString("sourceTitle"), sourceUrl = item.optString("sourceUrl"),
                     checkedAt = item.optString("checkedAt"), online = item.optString("online"),
                     office = item.optString("office"), documents = strings(item.optJSONArray("docs")),
-                    steps = strings(item.optJSONArray("steps")), fees = fees, note = item.optString("note")
+                    steps = strings(item.optJSONArray("steps")), fees = fees, note = item.optString("note"),
+                    sourceDate = item.optString("sourceDate").takeIf { it.isNotBlank() },
+                    feesReadAt = item.optString("feesReadAt").takeIf { it.isNotBlank() }
                 ))
             }
         }

@@ -50,7 +50,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 if (legTimes.isNotEmpty())
                     Body((if (leg.scheduled) "المواعيد المجدولة" else "مواعيد استرشادية من الدليل") + ": " + legTimes.joinToString(" · "))
                 if (T.truthy(t["unconfirmed"])) Amber("بيانات القطار غير مؤكدة رسمياً — اتأكد من موقع الحجز الرسمي لتاريخ رحلتك.")
-                RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it) }
+                RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it); Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(t.s("priceFetchedAt"))) }
                 if (T.truthy(t["sampleDate"])) Amber("عينة مواعيد وأسعار ليوم ${DateFormat.dmy(t.s("sampleDate"))} من موقع الحجز الرسمي (اتقرا ${DateFormat.dmy(t.s("checkedAt"))}). المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز.")
                 var open by remember { mutableStateOf(false) }
                 SmallButton(if (open) "المحطات والمواعيد ▲" else "المحطات والمواعيد ▼", { open = !open })
@@ -74,7 +74,9 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                     EvidenceLine(linkedMapOf<String, Any?>("sourceUrl" to T.strOr(t["scheduleSource"]).ifEmpty { "https://obs.enr.gov.eg/" }, "verifiedAt" to t["scheduleVerifiedAt"]))
                 }
                 val sample = repo.enr.sampleFor(t, trains)
-                if (sample == null && T.truthy(t["priceVerifiedAt"])) Bold("السعر المنشور: ${t.s("price")}", 12)
+                // Instinct 2026-12-09, answer 4: the SOURCE date under the published price, plus our
+                // reading date (the row's priceVerifiedAt). No structured source date exists, so «غير مذكور».
+                if (sample == null && T.truthy(t["priceVerifiedAt"])) { Bold("السعر المنشور: ${t.s("price")}", 12); Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(t.s("priceVerifiedAt"))) }
                 else if (sample == null) { Bold("السعر الحالي غير موثق — راجع منصة الحجز الرسمية قبل السفر", 12); repo.enr.note(t).takeIf { it.isNotEmpty() }?.let { Amber(it) } }
                 else Inner {
                     Bold("عينة أسعار من موقع الحجز الرسمي", 12)
