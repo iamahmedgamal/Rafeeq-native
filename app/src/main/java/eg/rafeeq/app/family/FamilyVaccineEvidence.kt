@@ -23,7 +23,7 @@ object FamilyVaccineEvidence {
     const val CHECKED_AT = "2026-11-26"
 
     /** The disclosure's two fixed lines; the title and the date are the only variables. */
-    const val SUMMARY_PREFIX = "المصدر الطبي والحدود · "
+    const val SUMMARY_PREFIX = "المعلومات الطبية والحدود · "
     fun checkedLine(date: String = CHECKED_AT): String =
         "تاريخ قراءة المصادر: $date. تقارير تقييم منتجات، مش جدول قومي للتطعيمات الاختيارية ولا تأكيد سعر أو مخزون."
 

@@ -870,7 +870,8 @@ private fun VaccineRowCard(
                 if (open) {
                     Text(evidence.summary, fontSize = 12.sp, color = ink)
                     Text(evidence.limit, fontSize = 12.sp, color = p.warning)
-                    evidence.sources.forEach { source -> MutedText(source.title + " · " + source.url) }
+                    // Item 13 (2026-12-09, review fix): no source titles/URLs here — sources live
+                    // only in «مصادر المعلومات» in «حسابي».
                     MutedText(FamilyVaccineEvidence.checkedLine())
                 }
             }
