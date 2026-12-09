@@ -28,10 +28,12 @@ data class Filters(
 }
 
 data class Wizard(
-    val flowId: String = SchoolsFlows.all.first().id,
+    // Item 19 (2026-12-09): no default flow — the case comes first. Steps and docs render only after
+    // the user picks a case; until then the wizard shows the picker and a hint.
+    val flowId: String? = null,
     val checked: Set<String> = emptySet()
 ) {
-    val flow: SchoolsFlows.Flow get() = SchoolsFlows.byId(flowId)
+    val flow: SchoolsFlows.Flow? get() = flowId?.let { SchoolsFlows.byId(it) }
     fun toggle(flowId: String, index: Int, label: String): Wizard {
         val key = SchoolsFlows.docKey(flowId, index, label)
         return copy(checked = if (checked.contains(key)) checked - key else checked + key)

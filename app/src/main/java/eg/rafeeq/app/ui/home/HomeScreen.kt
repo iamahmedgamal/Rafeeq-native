@@ -39,7 +39,7 @@ data class HomeCard(val id: String, val title: String, val desc: String, @Drawab
 fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(healthFeatures).first().cards
 
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, wird: WirdResume? = null, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, wird: WirdResume? = null, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -80,6 +80,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // The chip shows the dollar rate, which is the abroad lane's own number, so it opens that lane. It used to
             // be a tappable chip wired to nothing.
             WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
+
+            // Item 10 (2026-12-09): the daily card is a dua, an ayah or advice — never a service or fee
+            // card. Title + body only; no source line on the tile.
+            if (dailyCard != null && !edit) DailyCardTile(dailyCard)
 
             // «اسأل مجرب» carries the community's own purple, not a brand-to-nile gradient: the card belongs
             // to one lane and the lane has a colour.

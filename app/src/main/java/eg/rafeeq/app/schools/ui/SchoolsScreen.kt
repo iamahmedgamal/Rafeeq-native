@@ -78,6 +78,13 @@ fun SchoolsScreen(
         onCloseCard = { ui = ui.cardClosed() },
         onRetryCard = { retryCard() },
         onRetryCache = { retryCache() },
+        // Item 21 (2026-12-09): a direct maps link at the school's real coordinates — never a name search.
+        // Schools without coordinates get no button at all.
+        onOpenMaps = { row ->
+            if (row.lat != null && row.lng != null) services.urlOpener.open(
+                "https://www.google.com/maps/dir/?api=1&destination=${row.lat},${row.lng}"
+            )
+        },
         onNearest = {
             ui = ui.nearestBusy()
             scope.launch {
@@ -114,6 +121,7 @@ fun SchoolsScaffold(
     onRetryCard: () -> Unit,
     onRetryCache: () -> Unit,
     onNearest: () -> Unit,
+    onOpenMaps: (School) -> Unit = {},
     onToggleDoc: (String, Int, String) -> Unit,
     onFlow: (String) -> Unit
 ) {
@@ -128,7 +136,7 @@ fun SchoolsScaffold(
             Section.WIZARD -> WizardBlock(ui, onFlow, onToggleDoc, ink, soft)
             Section.PORTALS -> PortalsBlock(ink)
             Section.DIR -> DirectoryBlock(
-                ui, onRefresh, onAppend, onFilters, onNextPage, onOpenCard, onCloseCard, onRetryCard, onRetryCache, onNearest, ink, soft
+                ui, onRefresh, onAppend, onFilters, onNextPage, onOpenCard, onCloseCard, onRetryCard, onRetryCache, onNearest, onOpenMaps, ink, soft
             )
         }
         MutedText(SchoolsCopy.FOOTNOTE)
@@ -163,6 +171,7 @@ private fun DirectoryBlock(
     onRetryCard: () -> Unit,
     onRetryCache: () -> Unit,
     onNearest: () -> Unit,
+    onOpenMaps: (School) -> Unit = {},
     ink: Color,
     soft: Color
 ) {
@@ -186,7 +195,7 @@ private fun DirectoryBlock(
         }
 
         // Nearest-school control: states 17-19.
-        NearestBlock(ui, onNearest, ink, soft)
+        NearestBlock(ui, onNearest, onOpenMaps, ink, soft)
 
         OutlinedTextField(
             value = ui.filters.query,
@@ -225,7 +234,7 @@ private fun DirectoryBlock(
         }
 
         // Card: states 13, 14, 15.
-        if (ui.card != CardPhase.CLOSED) CardBlock(ui, onCloseCard, onRetryCard, ink, soft)
+        if (ui.card != CardPhase.CLOSED) CardBlock(ui, onCloseCard, onRetryCard, onOpenMaps, ink, soft)
 
         // Paging: states 7, 8, 9, 10.
         when {
@@ -288,7 +297,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
 }
 
 @Composable
-private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, ink: Color, soft: Color) {
+private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, onOpenMaps: (School) -> Unit = {}, ink: Color, soft: Color) {
     RfCard(Modifier.fillMaxWidth()) {
         when (ui.card) {
             // State 13 shows which row is loading, not just a spinner on a nameless card.
@@ -308,6 +317,13 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, i
                     if (row.address.isNotBlank()) MutedText(SchoolsCopy.cardAddress(row.address))
                     if (row.fees.isNotBlank()) MutedText(SchoolsCopy.cardFees(row.fees))
                     if (row.phone.isNotBlank()) MutedText(SchoolsCopy.cardPhone(row.phone))
+                    // Item 21 (2026-12-09): a direct maps link at the real coordinates. The coordinates are
+                    // unverified, so the note says to confirm the address first; without coordinates there
+                    // is no button at all.
+                    if (row.lat != null && row.lng != null) {
+                        MutedText("إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح.")
+                        RfButton("افتحها في الخرائط", { onOpenMaps(row) })
+                    }
                 }
                 RfButton(SchoolsCopy.RESET, onClose)
             }
@@ -317,7 +333,7 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, i
 }
 
 @Composable
-private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, ink: Color, soft: Color) {
+private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (School) -> Unit = {}, ink: Color, soft: Color) {
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RfButton(
@@ -333,6 +349,8 @@ private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, ink: Color, soft:
                     Text(SchoolsCopy.nearestResult(row.name, formatKm(ui.nearestKm)), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
+                    // Item 21 (2026-12-09): the nearest school opens its maps link directly.
+                    if (row.lat != null && row.lng != null) RfButton("افتحها في الخرائط", { onOpenMaps(row) })
                 }
             }
             NearestPhase.DENIED, NearestPhase.EMPTY -> MutedText(ui.nearestMessage ?: SchoolsCopy.NEAREST_DENIED)
@@ -360,10 +378,12 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-                SchoolsFlows.all.forEach { f -> RfChip(f.label, f.id == flow.id, { onFlow(f.id) }) }
+                SchoolsFlows.all.forEach { f -> RfChip(f.label, f.id == flow?.id, { onFlow(f.id) }) }
             }
+            // Item 19 (2026-12-09): no case picked yet — the steps and papers stay hidden behind the hint.
+            if (flow == null) MutedText("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك.")
         }
-        RfCard(Modifier.fillMaxWidth()) {
+        if (flow != null) RfCard(Modifier.fillMaxWidth()) {
             Text(flow.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
             MutedText(flow.age)
             SectionTitle(SchoolsCopy.STEPS_HEADING)

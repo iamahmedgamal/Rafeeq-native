@@ -21,11 +21,14 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.services.GovernmentService
+import eg.rafeeq.app.services.ServiceCaseFlows
 import eg.rafeeq.app.services.ServiceCatalog
 import eg.rafeeq.app.services.ServiceFee
+import eg.rafeeq.app.services.VARIANTS_NOTE
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -110,8 +113,19 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun ServiceDetail(service: GovernmentService, services: AppServices, nav: Nav) {
     val p = LocalRafeeq.current
+    // Item 19 (2026-12-09): case first, then type, then checklist. The docs/steps/fees stay hidden until
+    // a case is picked; a case with a `goto` navigates to its target service instead.
+    val flow = ServiceCaseFlows.flowFor(service.id)
+    var caseId by remember(service.id) { mutableStateOf<String?>(null) }
+    var typeIdx by remember(service.id) { mutableStateOf(0) }
+    val pickedCase = flow?.cases?.firstOrNull { it.id == caseId }
+    val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+    val casePicked = flow == null || pickedCase != null
+    val docs = if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
+    val steps = if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("رجوع", Modifier.clickable { nav.back() }, color = p.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -131,43 +145,90 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     }
                 }
             }
-            if (service.documents.isNotEmpty()) item {
-                SectionTitle("الأوراق المطلوبة")
+            // Item 19 (2026-12-09): the case picker comes first. Until a case is picked, the papers,
+            // steps and fees stay hidden — the base lists mix the cases together.
+            if (flow != null) item {
+                SectionTitle("اختار حالتك")
                 RfCard {
-                    service.documents.forEachIndexed { index, doc ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
-                            Text("${index + 1}.", color = p.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Spacer(Modifier.width(8.dp))
-                            Text(doc, fontSize = 12.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        flow.cases.forEach { c ->
+                            RfChip(c.label, selected = c.id == caseId, onClick = {
+                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+                                if (v?.goto != null) nav.push("service:${v.goto}")
+                                else { caseId = c.id; typeIdx = 0 }
+                            })
                         }
                     }
+                    if (pickedCase == null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك.", fontSize = 12.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(VARIANTS_NOTE, fontSize = 12.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
                 }
             }
-            if (service.steps.isNotEmpty()) item {
-                SectionTitle("تعمل إيه؟")
-                RfCard {
-                    service.steps.forEachIndexed { index, step ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                            Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-                                Text("${index + 1}", color = p.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            // A case with no papers of its own shows its notice and nothing else (under-15 national ID:
+            // no card is issued before 15 — the birth certificate is the document).
+            if (pickedCase != null && pickedCase.notice != null && pickedCase.hideDocs) item {
+                RfCard { Text(pickedCase.notice, fontSize = 13.sp, lineHeight = 22.sp) }
+            }
+            if (casePicked && !(pickedCase != null && pickedCase.hideDocs)) {
+                if (docs.isNotEmpty()) item {
+                    SectionTitle("الأوراق المطلوبة")
+                    RfCard {
+                        docs.forEachIndexed { index, doc ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
+                                Text("${index + 1}.", color = p.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(doc, fontSize = 12.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
                             }
-                            Spacer(Modifier.width(9.dp))
-                            Text(step, fontSize = 12.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
                         }
                     }
                 }
-            }
-            if (service.fees.isNotEmpty()) item {
-                SectionTitle("الرسوم المنشورة")
-                RfCard {
-                    service.fees.forEach { fee -> FeeLine(fee) }
-                    // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
-                    Text("الرسوم المعروضة استرشادية؛ المصدر ووقت التحديث في صفحة «مصادر المعلومات» في حسابي.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), lineHeight = 19.sp)
+                if (steps.isNotEmpty()) item {
+                    SectionTitle("تعمل إيه؟")
+                    RfCard {
+                        steps.forEachIndexed { index, step ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+                                Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                                    Text("${index + 1}", color = p.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(Modifier.width(9.dp))
+                                Text(step, fontSize = 12.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+                if (service.fees.isNotEmpty()) item {
+                    SectionTitle("الرسوم المنشورة")
+                    RfCard {
+                        // The type step is the fee-options step: with several fee rows the user picks a type
+                        // first and sees its price; with one row there is no type to pick.
+                        if (service.fees.size > 1) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                service.fees.forEachIndexed { i, fee ->
+                                    RfChip(fee.label, selected = i == typeIdx, onClick = { typeIdx = i })
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            FeeLine(service.fees[typeIdx.coerceIn(service.fees.indices)])
+                        } else {
+                            service.fees.forEach { fee -> FeeLine(fee) }
+                        }
+                        // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
+                        Text("الرسوم المعروضة استرشادية؛ المصدر ووقت التحديث في صفحة «مصادر المعلومات» في حسابي.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), lineHeight = 19.sp)
+                    }
                 }
             }
-            if (service.note.isNotBlank()) item {
+            if (casePicked && (variant?.note?.isNotBlank() == true || service.note.isNotBlank())) item {
                 SectionTitle("ملاحظات مهمة")
-                RfCard { Text(service.note, fontSize = 12.sp, lineHeight = 20.sp) }
+                RfCard {
+                    if (variant?.note?.isNotBlank() == true) Text(variant.note, fontSize = 12.sp, lineHeight = 20.sp)
+                    if (service.note.isNotBlank()) {
+                        if (variant?.note?.isNotBlank() == true) Spacer(Modifier.height(8.dp))
+                        Text(service.note, fontSize = 12.sp, lineHeight = 20.sp)
+                    }
+                }
             }
             item {
                 // Item 13 (2026-12-09): no source card on this screen — sources live only in

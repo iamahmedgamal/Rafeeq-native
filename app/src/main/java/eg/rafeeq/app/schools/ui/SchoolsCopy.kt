@@ -30,7 +30,7 @@ object SchoolsCopy {
     fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
     fun cardAddress(address: String): String = "العنوان: $address"
     fun cardFees(fees: String): String = "مصروفات استرشادية: $fees · راجع المدرسة"
-    fun cardPhone(phone: String): String = "التليفون: $phone"
+    fun cardPhone(phone: String): String = "التليفون: $phone (غير مؤكد)"
     fun syncStamp(time: String): String = "· آخر تحديث $time"
 
     /** "<type> · <area>", either part dropped when empty. */
@@ -41,8 +41,10 @@ object SchoolsCopy {
     fun count(n: Int): String = "$n ${SchoolsLogic.schoolUnit(n)}"
 
     // ---- lines the spec does not list, legacy verbatim --------------------
-    const val LOADING = "جاري تحميل مدارس egyptschools.info من التطبيق."
-    const val SOURCE_FAILED = "مدارس egyptschools.info ما اتحمّلتش."
+    // Item 13 (2026-12-09): the directory's source name does not belong on these state lines — it lives
+    // in «مصادر المعلومات».
+    const val LOADING = "جاري تحميل دليل المدارس من التطبيق."
+    const val SOURCE_FAILED = "دليل المدارس ما اتحمّلتش."
     const val SOURCE_FAILED_HINT = "تحديث دليل المدارس ما اكتملش. المعروض من الدليل الأساسي وآخر بيانات اتحملت، وممكن ما يشملش أحدث التعديلات. ده مش تأكيد إن مفيش مدارس أو تعديلات."
     const val SOURCE_READY = "اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مدرسة أو مصروفاتها."
     const val NO_RESULTS = "مفيش مدارس مطابقة للبحث ده."

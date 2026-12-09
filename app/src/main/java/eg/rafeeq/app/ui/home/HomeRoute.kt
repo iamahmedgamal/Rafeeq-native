@@ -25,6 +25,11 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val fastingTitle = remember(prayerSnapshot, now.epochSecond / 60) {
         eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(prayerSnapshot?.hijri ?: "", now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT)?.title
     }
+    // Item 10 (2026-12-09): the card of the day, computed from the Cairo calendar day alone.
+    val dailyCard = remember(now.epochSecond / 86400) {
+        val cairoDay = java.time.LocalDate.ofInstant(now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT).toString()
+        eg.rafeeq.app.cards.DailyCardDeck.cardForDay(cairoDay)
+    }
     val prayerPlace = remember(prayerSnapshot) {
         prayerSnapshot?.gov?.takeIf { it.isNotBlank() }
             ?: eg.rafeeq.app.worship.PrayerCities.label(eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)).ifBlank { null })
@@ -64,7 +69,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     var tourStep by remember { mutableStateOf(-1) }
     HomeScreen(
         wird = wird,
-        prayer = prayerState, prayerPlace = prayerPlace, fastingTitle = fastingTitle,
+        prayer = prayerState, prayerPlace = prayerPlace, fastingTitle = fastingTitle, dailyCard = dailyCard,
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
         expensesThisMonth = expenses,
         now = java.util.Date.from(now),
