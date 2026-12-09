@@ -69,6 +69,20 @@ object ServiceCatalog {
 
     private fun strings(array: JSONArray?): List<String> = buildList {
         if (array == null) return@buildList
-        for (i in 0 until array.length()) array.optString(i).takeIf { it.isNotBlank() }?.let(::add)
+        for (i in 0 until array.length()) {
+            when (val v = array.opt(i)) {
+                is String -> v.takeIf { it.isNotBlank() }?.let(::add)
+                is JSONObject -> {
+                    // Docs with per-condition citations (id-card, birth-cert, criminal-record,
+                    // marriage-doc, traffic-fines) are objects, not strings: optString() returns
+                    // "" for them, which silently emptied the whole papers list for those
+                    // services. Render "condition: text" so the condition survives.
+                    val text = v.optString("text").takeIf { it.isNotBlank() } ?: continue
+                    val cond = v.optString("if").takeIf { it.isNotBlank() }
+                    add(if (cond != null) "$cond: $text" else text)
+                }
+                else -> Unit
+            }
+        }
     }
 }
