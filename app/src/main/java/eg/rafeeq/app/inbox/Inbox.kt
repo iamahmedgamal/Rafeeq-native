@@ -16,11 +16,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.cardSurface
+import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.mutedText
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -121,22 +124,22 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
-    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
-    val bodyColor = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = if (dark) p.night2 else Color.White, shadowElevation = 1.dp) {
+    val sub = p.mutedText
+    val bodyColor = p.mutedText
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = p.cardSurface, shadowElevation = 1.dp) {
         Column(Modifier.padding(16.dp)) {
-            Text("رسائل وإشعارات من رفيق", Modifier.padding(bottom = 12.dp), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text("رسائل وإشعارات من رفيق", Modifier.padding(bottom = 12.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = ink)
             if (msgs.isNotEmpty()) {
                 msgs.forEachIndexed { i, m ->
-                    if (i > 0) HorizontalDivider(color = if (dark) p.nightLine else Color(0xFFE2E8F0))
+                    if (i > 0) HorizontalDivider(color = p.dividerLine)
                     Row(Modifier.fillMaxWidth().let { if (m.actionable) it.clickable { onOpenMsg(m) } else it }
                         .padding(horizontal = if (m.actionable) 8.dp else 4.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Text(m.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-                            Text(m.body, Modifier.padding(top = 2.dp), fontSize = 12.sp, lineHeight = 20.sp, color = bodyColor)
+                            Text(m.title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                            Text(m.body, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = bodyColor)
                             val meta = listOf(InboxAgo.label(m.tsSeconds, nowSeconds, zone), InboxHint.forMsg(m))
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
-                            Text(meta, Modifier.padding(top = 2.dp), fontSize = 12.sp, color = sub)
+                            Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = sub)
                         }
                         if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brand)
                     }
@@ -149,10 +152,10 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                     Text(
                         if (broken) "الإشعارات المحفوظة على الجهاز مش قابلة للقراءة. مش معناها إن مفيش رسائل، معناها إننا مش قادرين نقراها."
                         else "مفيش رسائل أو إشعارات دلوقتي.",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                     )
                     // max-w-[36ch] at 12sp: 36 * ~0.55em ≈ 19.8em ≈ 238dp.
-                    Text("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك.", fontSize = 12.sp, lineHeight = 20.sp, color = sub, modifier = Modifier.widthIn(max = 238.dp))
+                    Text("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub, modifier = Modifier.widthIn(max = 238.dp))
                 }
             }
         }

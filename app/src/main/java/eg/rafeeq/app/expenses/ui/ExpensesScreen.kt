@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -79,9 +81,11 @@ private fun CatIcon(id: String, size: Int = 16) {
     Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(size.dp))
 }
 
-/** Lane E: مصروفاتك. Fast manual logging, local only, separate from the bills calculator (src/components/Expenses.jsx). */
+/** Lane E: مصروفاتك. Fast manual logging, local only, separate from the bills calculator (src/components/Expenses.jsx).
+ * @param startAdd open on the add form itself (home «سجّل مصروف»): the amount field is focused and the
+ *  history/budget sections are hidden, so this is the form, not the log screen. */
 @Composable
-fun ExpensesScreen(services: AppServices, nav: Nav) {
+fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
     val kv = remember { KvExpenses(services.store) }
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -94,19 +98,21 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
     var rows by remember { mutableStateOf(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(rowsState)) }
     val rowsUnreadable = rowsState is eg.rafeeq.app.storage.Stored.Broken
     var customCats by remember { mutableStateOf(CustomCategories.read(kv.get(CustomCategories.KEY))) }
-    var newCatText by remember { mutableStateOf("") }
+    var newCatText by rememberSaveable { mutableStateOf("") }
     var startDay by remember { mutableStateOf(ExpensesLog.loadStartDay(kv)) }
-    var amount by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("food") }
-    var note by remember { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("food") }
+    var note by rememberSaveable { mutableStateOf("") }
     var dateIso by remember { mutableStateOf(todayKey) }
     var dateText by remember { mutableStateOf(WorshipDateFormat.isoToDmy(todayKey)) }
-    var editingId by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf("") }
-    var saved by remember { mutableStateOf("") }
-    var settings by remember { mutableStateOf(false) }
-    var confirmId by remember { mutableStateOf("") }
+    var editingId by rememberSaveable { mutableStateOf("") }
+    var error by rememberSaveable { mutableStateOf("") }
+    var saved by rememberSaveable { mutableStateOf("") }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var confirmId by rememberSaveable { mutableStateOf("") }
     var shown by remember { mutableStateOf(SHOW_STEP) }
+    val amountFocus = remember { FocusRequester() }
+    LaunchedEffect(startAdd) { if (startAdd) amountFocus.requestFocus() }
 
     val period = ExpensesLog.periodFor(todayKey, startDay)
     val sum = ExpensesLog.summarize(rows, period, todayKey)
@@ -211,7 +217,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             OutlinedTextField(
                 value = amount,
                 onValueChange = { amount = it; error = "" },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
                 singleLine = true,
                 placeholder = { Text("0", fontSize = 18.sp) }
             )
@@ -299,7 +305,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             }
         }
 
-        if (sum.cats.isNotEmpty()) {
+        if (!startAdd && sum.cats.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             RfCard {
                 SectionTitle("راحت فين؟")
@@ -323,6 +329,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             }
         }
 
+        if (!startAdd) {
         Spacer(Modifier.height(10.dp))
         RfCard {
             SectionTitle("آخر المصروفات")
@@ -385,7 +392,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
                 if (sum.rows.size > shown) RfButton("عرض أكتر", onClick = { shown += SHOW_STEP })
             }
         }
+        }
 
+        if (!startAdd) {
         Spacer(Modifier.height(10.dp))
         BudgetPanel(
             services = services,
@@ -393,6 +402,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav) {
             onAdd = { entry -> persist(listOf(entry) + rows) },
             onDelete = { id -> persist(rows.filter { it.id != id }) }
         )
+        }
 
         Spacer(Modifier.height(10.dp))
         MutedText("المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت.")

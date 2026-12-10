@@ -26,5 +26,4 @@ object EmergencyLane : LaneEntry {
         )
     }
 
-    override fun hidesAskFab(route: String?) = true
 }

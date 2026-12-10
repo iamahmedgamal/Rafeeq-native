@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.config.LiveConfig
 import eg.rafeeq.app.config.applyLiveCards
@@ -24,6 +26,7 @@ object HomeModel {
         Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
         Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
         Base("offices", "دليل المكاتب", "عناوين وتليفونات وأقرب مكتب", R.drawable.lucide_map_pin),
+        Base("goals", "أهدافك", "وفّر وحقّق هدفك", R.drawable.lucide_target),
         Base("emergency", "النجدة", "أرقام ساخنة", R.drawable.lucide_siren),
         Base("abroad", "سفر وفلوس", "عملات ودهب وتأشيرات وسفارات", R.drawable.lucide_globe),
     )
@@ -44,10 +47,35 @@ object HomeModel {
         "card_offices_t" to "دليل المكاتب", "card_offices_d" to "عناوين وتليفونات وأقرب مكتب",
         "card_abroad_t" to "سفر وفلوس", "card_abroad_d" to "عملات ودهب وتأشيرات وسفارات",
         "card_emergency_t" to "النجدة", "card_emergency_d" to "أرقام ساخنة سريعة",
+        "card_goals_t" to "أهدافك", "card_goals_d" to "وفّر لهدفك وتابع تقدّمك",
     )
 
-    private val DEFAULT_BASE = listOf("community", "expenses", "products", "services", "transit", "worship", "family", "bills", "vault", "schools", "offices", "goals", "emergency", "abroad")
-    private val DEFAULT_GROUP = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals", "emergency", "abroad")
+    /** One default order for the home (Instinct item 6): the two lists disagreed, so the order a user saw
+     * depended on which code path built it. This is the order users actually saw before the merge. */
+    private val DEFAULT_ORDER = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals", "emergency", "abroad")
+
+    /** One grid system for the home, view mode and edit mode alike: 2 columns, the first 4 cards big,
+     * the rest small. Sizes live here once; EditGrid.kt and HomeScreen.kt both read them. */
+    object HomeGrid {
+        const val COLUMNS = 2
+        const val BIG_COUNT = 4
+        val spacing = 12.dp
+        val bigIconTile = 44.dp
+        val bigIcon = 28.dp
+        val bigMinHeight = 96.dp
+        val smallIconTile = 32.dp
+        val smallIcon = 15.dp
+        val smallMinHeight = 56.dp
+    }
+
+    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 56dp circle sitting
+     * 84dp above the bottom) plus a 32dp gap, so the last row clears the FAB. */
+    object HomeLayout {
+        val fabSize = 56.dp
+        val fabBottomOffset = 84.dp
+        val fabClearanceGap = 32.dp
+        val bottomClearance: Dp get() = fabBottomOffset + fabSize + fabClearanceGap
+    }
 
     data class Group(val title: String, val cards: List<HomeCard>)
 
@@ -77,11 +105,11 @@ object HomeModel {
         val byId = base.associateBy { it.id }
         val hasLive = !live?.cards.isNullOrEmpty()
         val liveItems: List<HomeCard> by lazy { applyLiveCards(base, { it.id }, live, false).map { card(it.card, it.liveTitle, it.liveDescription) } }
-        val baseItems = (if (hasLive) liveItems else DEFAULT_BASE.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }).filter { it.id !in disabledTabs }
+        val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }).filter { it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {
             userOrder != null -> "ترتيبي" to (userOrder.mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
             hasLive -> "أقسام رفيق" to liveItems
-            else -> "" to DEFAULT_GROUP.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }
+            else -> "" to DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }
         }
         return listOf(Group(grp.first, grp.second.filter { it.id !in disabledTabs }))
     }

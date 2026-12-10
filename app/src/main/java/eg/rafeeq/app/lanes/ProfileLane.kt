@@ -20,10 +20,10 @@ object ProfileLane : LaneEntry {
         val remote = remember(prefs) { NotifPrefsStore.remoteAudioConfig(services.store) }
         // State, not a one-time read: the card has to flip the moment a sign-in lands.
         var au by remember { mutableStateOf(services.auth.user) }
-        var gBusy by remember { mutableStateOf(false) }
-        var gErr by remember { mutableStateOf("") }
+        var gBusy by rememberSaveable { mutableStateOf(false) }
+        var gErr by rememberSaveable { mutableStateOf("") }
         val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
-        var notifMsg by remember { mutableStateOf("") }
+        var notifMsg by rememberSaveable { mutableStateOf("") }
         // What a confirmed deletion request actually did. Null until one is confirmed.
         var delOutcome by remember { mutableStateOf<DeleteOutcome?>(null) }
         // One writer for the whole alarm window: NotifReplan rebuilds the prayer and the advice alarms together.
@@ -45,14 +45,14 @@ object ProfileLane : LaneEntry {
             }
         }
         val exactGranted = remember { eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) }
-        var previewPlaying by remember { mutableStateOf(false) }
+        var previewPlaying by rememberSaveable { mutableStateOf(false) }
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val sounds = remember { eg.rafeeq.app.notif.SoundPreviews(ctx) }
         val notifActions = remember { eg.rafeeq.app.notif.AndroidNotifActions(ctx, { prefs }, sounds, { previewPlaying = it }, { notifMsg = it }) }
         // The recorded-adhan choice lives under its own key (rfq_adhan_sound_v1) — the one notification setting
         // that travels to the account. The picker offers only recordings actually bundled in this build.
         var adhanChoice by remember { mutableStateOf(AdhanSounds.loadChoice(services.store)) }
-        var adhanPreviewId by remember { mutableStateOf<String?>(null) }
+        var adhanPreviewId by rememberSaveable { mutableStateOf<String?>(null) }
         val rawExists: (String) -> Boolean = remember { { name: String -> ctx.resources.getIdentifier(name, "raw", ctx.packageName) != 0 } }
         // Android 13+ needs the runtime notification permission before the test notification can post.
         val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
@@ -82,7 +82,7 @@ object ProfileLane : LaneEntry {
                 override fun stopAdhan() { adhanPreviewId = null; notifActions.stopAdhan() }
             }
         }
-        var proOpen by remember { mutableStateOf(false) }
+        var proOpen by rememberSaveable { mutableStateOf(false) }
         // Pro comes from the account, not from a build flag: the owner activates an account from the dashboard and
         // this reads that back. The answer is false until the first read lands, which is the same as "not checked
         // yet" and never a wrong yes.
@@ -93,9 +93,9 @@ object ProfileLane : LaneEntry {
         LaunchedEffect(proOpen) { if (proOpen) proReq.load() }
         // 1.7 support portal. ProfileScreen's «تواصل معانا» row only appears when a handler is passed, and until
         // now none was: the row was invisible rather than broken.
-        var supportOpen by remember { mutableStateOf(false) }
-        var editBusy by remember { mutableStateOf(false) }
-        var editMsg by remember { mutableStateOf("") }
+        var supportOpen by rememberSaveable { mutableStateOf(false) }
+        var editBusy by rememberSaveable { mutableStateOf(false) }
+        var editMsg by rememberSaveable { mutableStateOf("") }
         val scope = rememberCoroutineScope()
         val urlOpener = eg.rafeeq.app.core.rememberUrlOpener()
         val profileActions = object : ProfileActions {
@@ -144,6 +144,7 @@ object ProfileLane : LaneEntry {
             return
         }
         ProfileHost(
+            nav = nav,
             actions = profileActions,
             startSheet = route,
             user = user, themeMode = s.mode, onThemeMode = s::chooseMode, hapticLevel = s.haptic, onHaptic = s::chooseHaptic,

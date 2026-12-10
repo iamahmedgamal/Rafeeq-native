@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,6 +27,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -37,9 +39,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.ltr
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.worship.AudioEngine
 import eg.rafeeq.app.worship.TafsirItem
 import eg.rafeeq.app.worship.AyahQueue
@@ -92,13 +96,68 @@ enum class ReaderMode(val key: String, val label: String) {
     }
 }
 
-/** Paper, ink and frame per mode - the exact colours legacy uses (Worship.jsx:892, :966). */
-private data class ReaderPalette(val bg: Color, val ink: Color, val pageBg: Color, val frame: Color, val chrome: Color)
+/** Paper, ink and frame per mode - the exact colours legacy uses (Worship.jsx:892, :966).
+ *
+ * The reader has three modes of its own (day / sepia / night) that do not follow the app theme,
+ * so its colours live here as named fields, not as app-theme roles: a role that switches on the
+ * app theme would read wrong the moment the reader's night mode meets a light app theme.
+ * Every colour in this file flows through one of these fields - no inline hex at a use site -
+ * and the field names say what the colour is for, exactly like the app's own Palettes.kt.
+ * The one hex left in the file is the tafsir sheet's dim scrim (Color(0x8C000000)), a scrim,
+ * not an identity colour - the same call the shared screens make for their scrims.
+ */
+private data class ReaderPalette(
+    val bg: Color, val ink: Color, val pageBg: Color, val frame: Color, val chrome: Color,
+    /** The filled teal: active chips, the play button, the retry button, the recited-ayah wash. */
+    val accent: Color,
+    /** The teal as text: the same teal on paper, a light mint on the night page. */
+    val accentText: Color,
+    /** The surah title in the top chrome. */
+    val title: Color,
+    /** The tafsir sheet's title (the app's Nile on paper, light mint at night). */
+    val sheetTitle: Color,
+    /** Secondary text on the chrome: the back button. */
+    val muted: Color,
+    /** Secondary text inside sheets (slate on paper, white 60% at night). */
+    val mutedSoft: Color,
+    /** The not-downloaded hint (slate on paper, white 70% at night). */
+    val hint: Color,
+    /** Long prose inside sheets (slate-700 on paper, slate-300 at night). */
+    val bodyMuted: Color,
+    /** The faintest text: the tafsir source line. */
+    val faint: Color,
+    /** The bookmark star when set. */
+    val gold: Color,
+    /** The audio-error line (amber-700 on paper, amber-300 at night). */
+    val warning: Color,
+    /** A sheet's surface (white on paper, deep teal at night). */
+    val panel: Color,
+    /** A card inside a sheet (porcelain on paper, darker teal at night). */
+    val panelAlt: Color
+)
 
 private fun palette(mode: ReaderMode) = when (mode) {
-    ReaderMode.DAY -> ReaderPalette(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFFFFFDF9), Color(0xFFFFE9B8), Color(0xFFFFFFFF))
-    ReaderMode.SEPIA -> ReaderPalette(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFFFBF3E4), Color(0x80B98A45), Color(0xFFF5E9D3))
-    ReaderMode.NIGHT -> ReaderPalette(Color(0xFF091A1D), Color(0xFFE8F0EE), Color(0xFF0D2226), Color(0x1AFFFFFF), Color(0xFF091A1D))
+    ReaderMode.DAY -> ReaderPalette(
+        bg = Color(0xFFFFFDF7), ink = Color(0xFF1A1A1A), pageBg = Color(0xFFFFFDF9), frame = Color(0xFFFFE9B8), chrome = Color(0xFFFFFFFF),
+        accent = Color(0xFF0E7C66), accentText = Color(0xFF0E7C66), title = Color(0xFF123B33), sheetTitle = Color(0xFF123F46),
+        muted = Color(0xFF334155), mutedSoft = Color(0xFF64748B), hint = Color(0xFF64748B), bodyMuted = Color(0xFF334155),
+        faint = Color(0xFF94A3B8), gold = Color(0xFF8A6A22), warning = Color(0xFFB45309),
+        panel = Color.White, panelAlt = Color(0xFFF4F7F6)
+    )
+    ReaderMode.SEPIA -> ReaderPalette(
+        bg = Color(0xFFF5E9D3), ink = Color(0xFF2B1E12), pageBg = Color(0xFFFBF3E4), frame = Color(0x80B98A45), chrome = Color(0xFFF5E9D3),
+        accent = Color(0xFF0E7C66), accentText = Color(0xFF0E7C66), title = Color(0xFF123B33), sheetTitle = Color(0xFF123F46),
+        muted = Color(0xFF334155), mutedSoft = Color(0xFF64748B), hint = Color(0xFF64748B), bodyMuted = Color(0xFF334155),
+        faint = Color(0xFF94A3B8), gold = Color(0xFF8A6A22), warning = Color(0xFFB45309),
+        panel = Color.White, panelAlt = Color(0xFFF4F7F6)
+    )
+    ReaderMode.NIGHT -> ReaderPalette(
+        bg = Color(0xFF091A1D), ink = Color(0xFFE8F0EE), pageBg = Color(0xFF0D2226), frame = Color(0x1AFFFFFF), chrome = Color(0xFF091A1D),
+        accent = Color(0xFF0E7C66), accentText = Color(0xFF9BE8C9), title = Color(0xFF9BE8C9), sheetTitle = Color(0xFF9BE8C9),
+        muted = Color.White, mutedSoft = Color(0x99FFFFFF), hint = Color(0xB3FFFFFF), bodyMuted = Color(0xFFCBD5E1),
+        faint = Color(0x80FFFFFF), gold = Color(0xFF8A6A22), warning = Color(0xFFFCD34D),
+        panel = Color(0xFF0F292D), panelAlt = Color(0xFF132226)
+    )
 }
 
 /**
@@ -136,13 +195,13 @@ fun MushafReaderScreen(
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { audio.stop() } }
     val kv = remember { KvWorship(services.store) }
     val now = services.clock()
-    var page by remember { mutableStateOf(startPage.coerceIn(1, MushafIndex.TOTAL_PAGES)) }
+    var page by rememberSaveable { mutableStateOf(startPage.coerceIn(1, MushafIndex.TOTAL_PAGES)) }
     var mode by remember { mutableStateOf(ReaderMode.of(kv.get(MODE_KEY))) }
-    var controls by remember { mutableStateOf(true) }
+    var controls by rememberSaveable { mutableStateOf(true) }
     var bookmarks by remember { mutableStateOf(WirdResumeReader.readBookmarks(kv)) }
-    var retry by remember { mutableStateOf(0) }
+    var retry by rememberSaveable { mutableStateOf(0) }
     // «آيات الصفحة» shows the text instead of the sheet (Worship.jsx:931). Only offered when the page has text.
-    var textMode by remember { mutableStateOf(false) }
+    var textMode by rememberSaveable { mutableStateOf(false) }
     val pal = palette(mode)
 
     fun turn(delta: Int) {
@@ -159,7 +218,7 @@ fun MushafReaderScreen(
     val isBookmarked = bookmarks.contains(page)
     // The page is read from the device first; when it is not there the reader asks for it and reads again, so
     // a page opened from a bookmark fetches itself instead of sitting on an empty sheet (Worship.jsx:972).
-    var epoch by remember { mutableStateOf(0) }
+    var epoch by rememberSaveable { mutableStateOf(0) }
     LaunchedEffect(page, retry) {
         ensurePage(page)
         epoch += 1
@@ -169,21 +228,21 @@ fun MushafReaderScreen(
     // With no sheet on disk the text is the page, exactly as legacy falls back (Worship.jsx:972); the
     // toggle only exists when there is a sheet to go back to.
     val showText = MushafReaderView.showsText(pageText != null, image != null, textMode)
-    var reciter by remember { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
+    var reciter by rememberSaveable { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
     // Worship.jsx:172 - "page" recites ayah by ayah, "surah" plays the whole surah of the current page.
-    var playMode by remember { mutableStateOf(kv.get("rafeeq_quran_play_mode") ?: "page") }
-    var reciterMenu by remember { mutableStateOf(false) }
+    var playMode by rememberSaveable { mutableStateOf(kv.get("rafeeq_quran_play_mode") ?: "page") }
+    var reciterMenu by rememberSaveable { mutableStateOf(false) }
     val queue = remember(page, reciter, pageText) { AyahQueue.of(pageText, reciter) }
-    var playing by remember { mutableStateOf(startPlaying) }
+    var playing by rememberSaveable { mutableStateOf(startPlaying) }
     // Set when the reciter changes mid-recitation: the queue is rebuilt for the new reciter first, then the
     // effect below restarts from the same ayah. Without it the pill showed the new name while the old voice played.
-    var restartOnReciter by remember { mutableStateOf(false) }
-    var currentIdx by remember { mutableStateOf(0) }
-    var audioErr by remember { mutableStateOf("") }
+    var restartOnReciter by rememberSaveable { mutableStateOf(false) }
+    var currentIdx by rememberSaveable { mutableStateOf(0) }
+    var audioErr by rememberSaveable { mutableStateOf("") }
     // Set when the last ayah of a page ends: turn the page and start its first ayah (Worship.jsx:519-528).
-    var pendingAuto by remember { mutableStateOf(false) }
-    var tafsirOpen by remember { mutableStateOf(openTafsirOnStart) }
-    var edition by remember { mutableStateOf(kv.get("rafeeq_tafsir_ed") ?: WorshipData.TAFSIR_EDITIONS.first().id) }
+    var pendingAuto by rememberSaveable { mutableStateOf(false) }
+    var tafsirOpen by rememberSaveable { mutableStateOf(openTafsirOnStart) }
+    var edition by rememberSaveable { mutableStateOf(kv.get("rafeeq_tafsir_ed") ?: WorshipData.TAFSIR_EDITIONS.first().id) }
     LaunchedEffect(page, edition, tafsirOpen) {
         if (tafsirOpen) {
             ensureTafsir(page, edition)
@@ -331,16 +390,16 @@ fun MushafReaderScreen(
             ) {
                 Text(
                     "رجوع",
-                    fontSize = 12.sp,
+                    fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.Bold,
-                    color = if (mode == ReaderMode.NIGHT) Color.White else Color(0xFF334155),
+                    color = pal.muted,
                     modifier = Modifier.clickable { onClose() }.padding(horizontal = 6.dp, vertical = 2.dp)
                 )
                 Text(
                     "$surahName · ص ${ltr("$page")} · ج ${ltr("$juz")}",
-                    fontSize = 12.sp,
+                    fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF123B33),
+                    color = pal.title,
                     textAlign = TextAlign.Center,
                     // Surah name, page and juz in the width left between two buttons: at 12sp that needs a
                     // second line rather than a lost character at 320dp.
@@ -349,30 +408,30 @@ fun MushafReaderScreen(
                 )
                 Text(
                     "التفسير",
-                    fontSize = 12.sp,
+                    fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF0E7C66),
+                    color = pal.accentText,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                        .border(1.dp, if (mode == ReaderMode.NIGHT) Color(0x4D9BE8C9) else Color(0x4D0E7C66), RoundedCornerShape(8.dp))
+                        .border(1.dp, pal.accentText.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                         .clickable { tafsirOpen = true }.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
                 Spacer(Modifier.width(6.dp))
                 if (pageText != null && image != null) {
                     Text(
                         if (textMode) "صورة المصحف" else "آيات الصفحة",
-                        fontSize = 12.sp,
+                        fontSize = RafeeqType.caption,
                         fontWeight = FontWeight.ExtraBold,
                         color = if (textMode) Color.White else pal.ink,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                            .background(if (textMode) Color(0xFF0E7C66) else Color.Transparent)
-                            .border(1.dp, if (textMode) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(8.dp))
+                            .background(if (textMode) pal.accent else Color.Transparent)
+                            .border(1.dp, if (textMode) pal.accent else pal.frame, RoundedCornerShape(8.dp))
                             .clickable { textMode = !textMode }.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                     Spacer(Modifier.width(6.dp))
                 }
                 Text(
                     mode.label,
-                    fontSize = 12.sp,
+                    fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.Bold,
                     color = pal.ink,
                     modifier = Modifier.semantics { contentDescription = "وضع القراءة"; role = androidx.compose.ui.semantics.Role.Button }
@@ -384,14 +443,14 @@ fun MushafReaderScreen(
                         }.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
                 Spacer(Modifier.width(6.dp))
-                Text(
-                    if (isBookmarked) "★" else "☆",
-                    fontSize = 15.sp,
-                    color = if (isBookmarked) Color(0xFF8A6A22) else pal.ink,
-                    modifier = Modifier.semantics { contentDescription = "علامة مرجعية"; role = androidx.compose.ui.semantics.Role.Button }
+                Icon(
+                    painterResource(R.drawable.lucide_star),
+                    contentDescription = "علامة مرجعية",
+                    tint = if (isBookmarked) pal.gold else pal.ink,
+                    modifier = Modifier.semantics { role = androidx.compose.ui.semantics.Role.Button }
                         .clip(RoundedCornerShape(8.dp)).border(1.dp, pal.frame, RoundedCornerShape(8.dp))
                         .clickable { bookmarks = WirdResumeReader.toggleBookmark(kv, page) }
-                        .padding(horizontal = 7.dp, vertical = 1.dp)
+                        .padding(horizontal = 7.dp, vertical = 1.dp).size(20.dp)
                 )
             }
         }
@@ -399,8 +458,6 @@ fun MushafReaderScreen(
         // The recitation strip (Worship.jsx:1044-1096): the ayah picker and play mode, previous / reciter /
         // next, and the one big play button.
         if (controls) {
-            val inkOn = pal.ink == Color(0xFFE8F0EE)
-            val brand = if (inkOn) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
             fun togglePlay() {
                 if (playing) { audio.pause(); playing = false; return }
                 if (playMode == "page" && queue.isNotEmpty()) playAt(currentIdx.coerceIn(0, queue.size - 1)) else playSurahMode()
@@ -408,12 +465,12 @@ fun MushafReaderScreen(
             @Composable
             fun Pill(label: String, modifier: Modifier = Modifier, wrap: Boolean = false, active: Boolean = false, onClick: () -> Unit) {
                 Text(
-                    label, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                     color = if (active) Color.White else pal.ink, maxLines = if (wrap) 2 else 1, textAlign = TextAlign.Center,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = modifier.clip(RoundedCornerShape(8.dp))
-                        .background(if (active) Color(0xFF0E7C66) else Color.Transparent)
-                        .border(1.dp, if (active) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(8.dp))
+                        .background(if (active) pal.accent else Color.Transparent)
+                        .border(1.dp, if (active) pal.accent else pal.frame, RoundedCornerShape(8.dp))
                         .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
@@ -427,20 +484,20 @@ fun MushafReaderScreen(
                     // Main 10:38 - the select is gone, so the label carries the surah name it used to name.
                     val surahNow = (queue.getOrNull(currentIdx) ?: queue[0]).surahName
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("تلاوة آية: $surahNow", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                        Text("تلاوة آية: $surahNow", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.ink)
                         Spacer(Modifier.width(6.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                            items(queue.size) { i ->
+                            items(queue.size, key = { queue[it].n }) { i ->
                                 val a = queue[i]
                                 val on = playing && playMode == "page" && i == currentIdx
                                 Text(
                                     "﴿${ltr("${a.n}")}﴾",
-                                    fontSize = 12.sp,
+                                    fontSize = RafeeqType.caption,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (on) Color.White else pal.ink,
                                     modifier = Modifier.clip(RoundedCornerShape(50))
-                                        .background(if (on) Color(0xFF0E7C66) else Color.Transparent)
-                                        .border(1.dp, if (on) Color(0xFF0E7C66) else pal.frame, RoundedCornerShape(50))
+                                        .background(if (on) pal.accent else Color.Transparent)
+                                        .border(1.dp, if (on) pal.accent else pal.frame, RoundedCornerShape(50))
                                         .clickable { playMode = "page"; playAt(i) }
                                         .padding(horizontal = 7.dp, vertical = 2.dp)
                                 )
@@ -452,7 +509,7 @@ fun MushafReaderScreen(
                         if (!playing) {
                             Text(
                                 "اختر آية من الصفحة للاستماع المباشر:",
-                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = brand, maxLines = 2,
+                                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.accentText, maxLines = 2,
                                 modifier = Modifier.weight(1f)
                             )
                         } else Spacer(Modifier.weight(1f))
@@ -475,7 +532,7 @@ fun MushafReaderScreen(
                     androidx.compose.material3.DropdownMenu(expanded = reciterMenu, onDismissRequest = { reciterMenu = false }) {
                         WorshipData.RECITERS.forEach { r ->
                             androidx.compose.material3.DropdownMenuItem(
-                                text = { Text(r.name, fontSize = 13.sp) },
+                                text = { Text(r.name, fontSize = RafeeqType.body) },
                                 onClick = {
                                     reciterMenu = false
                                     reciter = r.id
@@ -491,14 +548,14 @@ fun MushafReaderScreen(
                     Pill("التالية", Modifier.weight(1f).alpha(if (page >= MushafIndex.TOTAL_PAGES) 0.4f else 1f)) { turn(1) }
                 }
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E7C66))
+                    Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(pal.accent)
                         .clickable { togglePlay() }.padding(horizontal = 16.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(if (playing) "إيقاف التلاوة" else "استماع للتلاوة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    Text(if (playing) "إيقاف التلاوة" else "استماع للتلاوة", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
                 if (audioErr.isNotEmpty()) {
-                    Text(audioErr, fontSize = 12.sp, color = if (inkOn) Color(0xFFFCD34D) else Color(0xFFB45309))
+                    Text(audioErr, fontSize = RafeeqType.caption, color = pal.warning)
                 }
             }
         }
@@ -513,32 +570,32 @@ fun MushafReaderScreen(
                 Column(
                     Modifier.fillMaxWidth().fillMaxHeight(0.8f)
                         .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                        .background(if (mode == ReaderMode.NIGHT) Color(0xFF0F292D) else Color.White)
+                        .background(pal.panel)
                         .clickable(enabled = false) {}
                         .padding(14.dp)
                 ) {
                     Text(
                         "تفسير آيات صفحة ${ltr("$page")} ($surahName)",
-                        fontSize = 14.sp,
+                        fontSize = RafeeqType.body,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF123F46)
+                        color = pal.sheetTitle
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         "اضغط على أي آية للاستماع لتلاوتها مباشرة بصوت القارئ المختار",
-                        fontSize = 12.sp,
-                        color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
+                        fontSize = RafeeqType.caption,
+                        color = pal.mutedSoft
                     )
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         WorshipData.TAFSIR_EDITIONS.forEach { ed ->
                             Text(
                                 ed.name,
-                                fontSize = 12.sp,
+                                fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = if (edition == ed.id) Color.White else pal.ink,
                                 modifier = Modifier.clip(RoundedCornerShape(10.dp))
-                                    .background(if (edition == ed.id) Color(0xFF0E7C66) else Color.Transparent)
+                                    .background(if (edition == ed.id) pal.accent else Color.Transparent)
                                     .border(1.dp, pal.frame, RoundedCornerShape(10.dp))
                                     .clickable {
                                         edition = ed.id
@@ -551,30 +608,30 @@ fun MushafReaderScreen(
                     if (tafsirItems.isEmpty()) {
                         Text(
                             "تعذر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً.",
-                            fontSize = 12.sp,
-                            color = if (mode == ReaderMode.NIGHT) Color(0x99FFFFFF) else Color(0xFF64748B)
+                            fontSize = RafeeqType.caption,
+                            color = pal.mutedSoft
                         )
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-                            items(tafsirItems) { item ->
+                            items(tafsirItems, key = { "${it.sura}:${it.n}" }) { item ->
                                 Column(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                        .background(if (mode == ReaderMode.NIGHT) Color(0xFF132226) else Color(0xFFF4F7F6))
+                                        .background(pal.panelAlt)
                                         .padding(10.dp)
                                 ) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(
                                             "${item.surahName} · آية ${ltr("${item.n}")}",
-                                            fontSize = 12.sp,
+                                            fontSize = RafeeqType.caption,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (mode == ReaderMode.NIGHT) Color(0xFF9BE8C9) else Color(0xFF0E7C66)
+                                            color = pal.accentText
                                         )
                                         Text(
                                             "استمع للآية",
-                                            fontSize = 12.sp,
+                                            fontSize = RafeeqType.caption,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White,
-                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E7C66))
+                                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(pal.accent)
                                                 .clickable {
                                                     val idx = queue.indexOfFirst { it.n == item.n && it.surah == item.sura }
                                                     if (idx >= 0) playAt(idx)
@@ -583,14 +640,14 @@ fun MushafReaderScreen(
                                     }
                                     if (item.uthmani.isNotEmpty()) {
                                         Spacer(Modifier.height(4.dp))
-                                        Text(item.uthmani, fontSize = 15.sp, lineHeight = 30.sp, color = pal.ink)
+                                        Text(item.uthmani, fontSize = RafeeqType.title, lineHeight = 30.sp, color = pal.ink)
                                     }
                                     Spacer(Modifier.height(4.dp))
                                     Text(
                                         item.tafsir,
-                                        fontSize = 12.sp,
-                                        lineHeight = 22.sp,
-                                        color = if (mode == ReaderMode.NIGHT) Color(0xFFCBD5E1) else Color(0xFF334155)
+                                        fontSize = RafeeqType.caption,
+                                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                        color = pal.bodyMuted
                                     )
                                 }
                             }
@@ -599,8 +656,8 @@ fun MushafReaderScreen(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "المصدر: مجمع الملك فهد لطباعة المصحف الشريف عبر AlQuran Cloud API",
-                        fontSize = 12.sp,
-                        color = if (mode == ReaderMode.NIGHT) Color(0x80FFFFFF) else Color(0xFF94A3B8)
+                        fontSize = RafeeqType.caption,
+                        color = pal.faint
                     )
                 }
             }
@@ -660,7 +717,7 @@ private fun AyahSheet(
             if (playing && currentIdx in ranges.indices) {
                 addStyle(
                     SpanStyle(
-                        background = Color(0xFF0E7C66).copy(alpha = if (night) 0.30f else 0.2f),
+                        background = pal.accent.copy(alpha = if (night) 0.30f else 0.2f),
                         color = pal.ink,
                         fontWeight = FontWeight.Bold
                     ),
@@ -684,9 +741,9 @@ private fun AyahSheet(
             ) {
                 Text(
                     "${page1.surahName} (اضغط مطولاً على أي آية لتشغيل تلاوتها)",
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink
+                    fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.ink
                 )
-                Text("ص ${ltr("$page")}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                Text("ص ${ltr("$page")}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.ink)
             }
             Spacer(Modifier.height(10.dp))
             // Legacy draws each ayah number in a small ring after the verse, as inline content. This
@@ -694,7 +751,7 @@ private fun AyahSheet(
             // ayah marker around the number instead. Reported, not hidden.
             Text(
                 annotated,
-                fontSize = 18.sp,
+                fontSize = RafeeqType.heading,
                 lineHeight = 40.sp,
                 color = pal.ink,
                 onTextLayout = { layoutResult = it },
@@ -747,21 +804,21 @@ private fun NotDownloaded(pal: ReaderPalette, onRetry: () -> Unit) {
                 .background(pal.pageBg).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("تعذر تحميل الصفحة بدون إنترنت", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.ink, textAlign = TextAlign.Center)
+            Text("تعذر تحميل الصفحة بدون إنترنت", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pal.ink, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
             Text(
                 "تأكد من الاتصال بالإنترنت أو نزّل الصفحات من قائمة المصحف.",
-                fontSize = 12.sp,
-                color = if (pal.ink == Color(0xFFE8F0EE)) Color(0xB3FFFFFF) else Color(0xFF64748B),
+                fontSize = RafeeqType.caption,
+                color = pal.hint,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(10.dp))
             Text(
                 "إعادة المحاولة",
-                fontSize = 12.sp,
+                fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF0E7C66))
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(pal.accent)
                     .clickable { onRetry() }.padding(horizontal = 14.dp, vertical = 7.dp)
             )
         }

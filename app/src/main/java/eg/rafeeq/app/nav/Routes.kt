@@ -11,8 +11,6 @@ interface LaneEntry {
     val tabId: String
     /** `route` is null for the lane root, otherwise a lane-defined sub-route. */
     @Composable fun Content(services: AppServices, nav: Nav, route: String?)
-    /** Ask FAB hidden on these lane routes (worship, vault, emergency per legacy). */
-    fun hidesAskFab(route: String?): Boolean = false
 }
 
 object Routes {

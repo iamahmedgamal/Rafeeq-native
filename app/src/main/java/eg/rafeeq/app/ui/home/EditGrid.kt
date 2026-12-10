@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,10 +25,70 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.mutedText
+
+/**
+ * The home's one grid system (Instinct item 3): view mode (HomeScreen) and edit mode (below) render the
+ * same tiles from the same sizes in HomeModel.HomeGrid — 2 columns, the first 4 cards big, the rest small.
+ * A card's tile never changes shape between the two modes; edit mode only adds the check badge and dragging.
+ */
+
+/** View-mode grid: the same tiles as edit mode, tappable, no badge, no drag. */
+@Composable
+fun HomeCardGrid(cards: List<HomeCard>, big: Boolean, onOpen: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(HomeModel.HomeGrid.spacing)) {
+        cards.chunked(HomeModel.HomeGrid.COLUMNS).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(HomeModel.HomeGrid.spacing)) {
+                row.forEach { c ->
+                    HomeGridTile(c, big, onOpen, Modifier.weight(1f).fillMaxHeight())
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeGridTile(c: HomeCard, big: Boolean, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Surface(
+        onClick = { onOpen(c.id) }, shape = RoundedCornerShape(18.dp),
+        color = if (dark) p.night2 else Color.White,
+        border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = modifier
+    ) {
+        HomeGridTileContent(c, big, showCheck = false)
+    }
+}
+
+/** One tile body, shared by view and edit mode. Big: icon tile on top, then title + desc. Small: icon at the side, then title + desc. */
+@Composable
+fun HomeGridTileContent(c: HomeCard, big: Boolean, showCheck: Boolean) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val g = HomeModel.HomeGrid
+    if (big) Column(Modifier.padding(12.dp).heightIn(min = g.bigMinHeight), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            Box(Modifier.size(g.bigIconTile).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
+                Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(g.bigIcon))
+            }
+            if (showCheck) CheckBadge()
+        }
+        CardText(c)
+    } else Row(Modifier.padding(10.dp).heightIn(min = g.smallMinHeight), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.Top) { // legacy: icon and badge share one shrink-0 span, so the badge sits next to the icon
+            Box(Modifier.size(g.smallIconTile).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash), contentAlignment = Alignment.Center) {
+                Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(g.smallIcon))
+            }
+            if (showCheck) CheckBadge()
+        }
+        Box(Modifier.weight(1f)) { CardText(c) }
+    }
+}
 
 /**
  * HomeHub.jsx:310-325 edit-mode grid: 2 columns, first 4 are big (min 96dp, icon tile 44/28), the rest small rows (min 56dp, tile 32/15).
@@ -41,15 +102,16 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     val haptic = LocalHapticFeedback.current
     val centers = remember { mutableStateMapOf<String, Offset>() }
     var dragId by remember { mutableStateOf(previewDragId) }
-    var to by remember { mutableStateOf<Int?>(null) }
+    var to by rememberSaveable { mutableStateOf<Int?>(null) }
     var pointer by remember { mutableStateOf(Offset.Zero) }
     val ids = cards.map { it.id }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        cards.chunked(2).forEachIndexed { rowIdx, row ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val g = HomeModel.HomeGrid
+    Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
+        cards.chunked(g.COLUMNS).forEachIndexed { rowIdx, row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
                 row.forEachIndexed { colIdx, c ->
-                    val idx = rowIdx * 2 + colIdx
-                    val big = idx < 4
+                    val idx = rowIdx * g.COLUMNS + colIdx
+                    val big = idx < g.BIG_COUNT
                     val isTarget = dragId != null && to == idx && dragId != c.id
                     val shape = RoundedCornerShape(18.dp)
                     Box(
@@ -70,23 +132,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                 )
                             }
                     ) {
-                        if (big) Column(Modifier.padding(12.dp).heightIn(min = 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
-                                    Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(28.dp))
-                                }
-                                CheckBadge()
-                            }
-                            CardText(c)
-                        } else Row(Modifier.padding(10.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(verticalAlignment = Alignment.Top) { // legacy: icon and badge share one shrink-0 span, so the badge sits next to the icon
-                                Box(Modifier.size(32.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                                    Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(15.dp))
-                                }
-                                CheckBadge()
-                            }
-                            Box(Modifier.weight(1f)) { CardText(c) }
-                        }
+                        HomeGridTileContent(c, big, showCheck = true)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -106,7 +152,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     val dark = LocalIsDark.current
     val p = LocalRafeeq.current
     Column {
-        Text(c.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, lineHeight = 19.sp)
-        if (c.desc.isNotEmpty()) Text(c.desc, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569), lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(c.title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+        if (c.desc.isNotEmpty()) Text(c.desc, fontSize = RafeeqType.caption, color = p.mutedText, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.padding(top = 2.dp))
     }
 }

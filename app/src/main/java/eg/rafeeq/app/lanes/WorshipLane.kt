@@ -14,7 +14,6 @@ object WorshipLane : LaneEntry {
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
         WorshipScreen(services, nav)
     }
-    override fun hidesAskFab(route: String?) = true // legacy hides the Ask button here
 }
 
 /**

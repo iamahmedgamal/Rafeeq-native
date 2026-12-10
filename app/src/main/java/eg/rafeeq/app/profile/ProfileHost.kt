@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.trains.TrainsGraph
 import eg.rafeeq.trains.TrainsSourcesProvider
@@ -40,19 +41,22 @@ fun ProfileHost(
      * trains paragraph — the section is never empty.
      */
     trainsSources: TrainsSourcesProvider? = null,
+    /** The host's Nav, passed through to [ProfileScreen] so it renders in the shared
+     *  [ScreenScaffold] frame (title «حسابي», home logo, back). Null keeps the old frame. */
+    nav: Nav? = null,
 ) {
-    var sheet by remember { mutableStateOf(startSheet) }
+    var sheet by rememberSaveable { mutableStateOf(startSheet) }
     val context = LocalContext.current
     val resolvedTrainsSources = trainsSources ?: remember(context) {
         runCatching { TrainsGraph.sourcesProvider(context) }.getOrNull()
     }
-    var delOpen by remember { mutableStateOf(false) }
-    var themeMsg by remember { mutableStateOf("") }
-    var upsell by remember { mutableStateOf(false) }
+    var delOpen by rememberSaveable { mutableStateOf(false) }
+    var themeMsg by rememberSaveable { mutableStateOf("") }
+    var upsell by rememberSaveable { mutableStateOf(false) }
     val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
     ProfileScreen(user, themeMode, onThemeMode, hapticLevel, onHaptic, themeName, prayersOn, silentAdhan, versionName, buildNo,
         unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true },
-        gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive)
+        gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive, nav = nav)
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة", { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
             alarmNote = alarmNote, onFixAlarms = onFixAlarms,

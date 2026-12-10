@@ -12,7 +12,10 @@ import eg.rafeeq.app.expenses.ui.ExpensesScreen
 object ExpensesLane : LaneEntry {
     override val tabId = "expenses"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        ExpensesScreen(services, nav)
+        // "add" (from the home «سجّل مصروف» button, via AppHost's "expenses:add" split) opens the
+        // expense form itself, not the log: ExpensesScreen hides its history/budget sections and
+        // focuses the amount field. Any other route (including null) opens the full expenses screen.
+        ExpensesScreen(services, nav, startAdd = route == "add")
     }
 }
 

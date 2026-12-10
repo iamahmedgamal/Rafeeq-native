@@ -14,5 +14,4 @@ object VaultLane : LaneEntry {
         val docs = androidx.compose.runtime.remember { eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(ctx.filesDir, "vault_docs.json")) }
         VaultScreen(services, nav, docs, backupIo = eg.rafeeq.app.vault.rememberVaultBackupIo(), pdfIo = eg.rafeeq.app.vault.rememberVaultPdfIo(), picker = eg.rafeeq.app.vault.rememberVaultImagePicker())
     }
-    override fun hidesAskFab(route: String?) = true // legacy hides the Ask button here
 }

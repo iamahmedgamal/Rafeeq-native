@@ -12,9 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -46,6 +43,7 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.Alexandria
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.worship.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -393,7 +391,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         }
         // Worship.jsx:1267 - the lookup failed after the tap.
         if (gpsEnableError.isNotEmpty()) {
-            Text(gpsEnableError, fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFFB91C1C), modifier = Modifier.padding(bottom = 8.dp))
+            Text(gpsEnableError, fontSize = 12.sp, color = p.failure, modifier = Modifier.padding(bottom = 8.dp))
         }
         if (panels.notificationsRefused) {
             RfAmberNote(
