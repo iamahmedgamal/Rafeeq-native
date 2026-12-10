@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,7 +46,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.onSizeChanged
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -149,7 +150,7 @@ import androidx.compose.ui.unit.dp
  *    tafsir sheet («استمع للآية»), the control strip buttons, or a
  *    tap-to-seek while already playing.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MushafReaderScreen(
     reader: MushafReader,
@@ -714,7 +715,7 @@ private fun TafsirSheet(
 
 /** Converts android.graphics.ColorMatrix to the Compose ColorMatrix. */
 private fun android.graphics.ColorMatrix.toComposeColorMatrix(): ColorMatrix {
-    val values = this.values
+    val values = this.array
     return ColorMatrix(values)
 }
 

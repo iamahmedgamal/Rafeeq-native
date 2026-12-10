@@ -102,16 +102,14 @@ object MushafAutomations {
      * Which per-ayah audio files the silent prep should fetch for the
      * current surah: one URL per ayah (primary host; mirrors are tried
      * at play time, not prefetched — prefetching both doubles the data).
-     * Muallim (per-surah-only) returns a single surah file instead.
+     * No reciter is per-surah-only any more ([MushafReciters]: the muallim
+     * has per-ayah files too), so every reciter prefetches per-ayah.
      */
     fun surahAudioToPrefetch(
         reciter: MushafReciters.Reciter,
         surah: Int,
         ayahCount: Int
     ): List<String> {
-        if (reciter.perSurahOnly) {
-            return MushafReciters.surahAudioUrls(reciter, surah).take(1)
-        }
         if (ayahCount < 1) return emptyList()
         return (1..ayahCount).map { ayah ->
             MushafReciters.ayahAudioUrls(reciter, surah, ayah).first()

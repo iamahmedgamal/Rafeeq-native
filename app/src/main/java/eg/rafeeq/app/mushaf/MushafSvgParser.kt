@@ -451,13 +451,13 @@ object MushafSvgParser {
             val rX = minOf(rx, w / 2f); val rY = minOf(ry, h / 2f)
             p.moveTo(x + rX, y)
             p.lineTo(x + w - rX, y)
-            p.quadraticTo(x + w, y, x + w, y + rY)
+            p.quadraticBezierTo(x + w, y, x + w, y + rY)
             p.lineTo(x + w, y + h - rY)
-            p.quadraticTo(x + w, y + h, x + w - rX, y + h)
+            p.quadraticBezierTo(x + w, y + h, x + w - rX, y + h)
             p.lineTo(x + rX, y + h)
-            p.quadraticTo(x, y + h, x, y + h - rY)
+            p.quadraticBezierTo(x, y + h, x, y + h - rY)
             p.lineTo(x, y + rY)
-            p.quadraticTo(x, y, x + rX, y)
+            p.quadraticBezierTo(x, y, x + rX, y)
             p.close()
         } else {
             p.moveTo(x, y)
@@ -638,7 +638,7 @@ internal object SvgPathData {
                         } else {
                             Quadruple(x1, y1, x2, y2)
                         }
-                        p.quadraticTo(ax1, ay1, ax2, ay2)
+                        p.quadraticBezierTo(ax1, ay1, ax2, ay2)
                         prevQuadX = ax1; prevQuadY = ay1; prevWasQuad = true
                         prevWasCubic = false
                         cx = ax2; cy = ay2
@@ -650,7 +650,7 @@ internal object SvgPathData {
                         val c1x = if (prevWasQuad) 2f * cx - prevQuadX else cx
                         val c1y = if (prevWasQuad) 2f * cy - prevQuadY else cy
                         val (ax, ay) = if (cmd == 't') Pair(cx + x, cy + y) else Pair(x, y)
-                        p.quadraticTo(c1x, c1y, ax, ay)
+                        p.quadraticBezierTo(c1x, c1y, ax, ay)
                         prevQuadX = c1x; prevQuadY = c1y; prevWasQuad = true
                         prevWasCubic = false
                         cx = ax; cy = ay

@@ -70,7 +70,7 @@ fun SvgPageImage(
     // dragging — the persisted value only lands on release (same rule as
     // the PNG branch in MushafReaderScreen).
     val matrixValues = remember(settings.mode, brightness) {
-        settings.pageColorMatrix(brightnessOverride = brightness).values
+        settings.pageColorMatrix(brightnessOverride = brightness).array
     }
     val fillColors = remember(document, matrixValues) {
         document.ops.map { transformArgbWithMatrix(matrixValues, it.fillArgb) }
