@@ -86,6 +86,10 @@ dependencies {
   ksp("androidx.room:room-compiler:2.6.1")
   implementation("com.google.android.gms:play-services-location:21.3.0")
   implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.2")
+  // lifecycle-viewmodel-compose provides androidx.lifecycle.viewmodel.compose.viewModel(),
+  // used by transit/bus/BusWiring.kt and trains/TrainsWiring.kt (both failed with
+  // "Unresolved reference: compose" on that import because this artifact was missing).
+  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without

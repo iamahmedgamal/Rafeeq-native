@@ -442,7 +442,7 @@ class AlarmTrainReminderScheduler(private val context: Context) : TrainReminderS
         fun requestCode(trainNumber: String, date: LocalDate): Int =
             "trip-reminder:$trainNumber:$date".hashCode()
 
-        fun pendingFor(context: Context, stored: StoredTripReminder): PendingIntent? {
+        internal fun pendingFor(context: Context, stored: StoredTripReminder): PendingIntent? {
             return try {
                 val intent = Intent(context, TrainReminderReceiver::class.java).apply {
                     putExtra(TrainsAutomations.KEY_ROUTE, "${stored.fromId}|${stored.toId}")

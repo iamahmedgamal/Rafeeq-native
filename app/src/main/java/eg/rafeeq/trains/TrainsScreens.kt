@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
@@ -250,6 +251,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
 }
 
 /** One route + one day. The only place from/to/date are set on this tab. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrainsSearchCard(
     from: EnrStation?, to: EnrStation?, date: LocalDate,

@@ -409,7 +409,8 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
             val clean = mutableListOf<TimetablePoint>()
             var readable = true
             for (j in 0 until points.length()) {
-                val p = points.optJSONObject(j) ?: run { readable = false; break }
+                val p = points.optJSONObject(j)
+                if (p == null) { readable = false; break }
                 val id = p.optLenient("id")?.toString() ?: ""
                 val run = nonNegativeInt(p.optLenient("t"))
                 val stand = nonNegativeInt(p.optLenient("st"))
@@ -481,8 +482,8 @@ fun timetableRouteTrips(trips: List<TimetableTrip>, fromId: String, toId: String
         val to = EnrStations.findById(toId) ?: continue
         out += Train(
             number = trip.number, typeAr = null, from = from, to = to,
-            date = LocalDate.parse(cairoStamp(board.departIso).take(10)),
-            departIso = board.departIso, arriveIso = alight.arriveIso,
+            date = LocalDate.parse(cairoStamp(board.departIso!!).take(10)),
+            departIso = board.departIso!!, arriveIso = alight.arriveIso!!,
             durationMin = ((arriveMs - departMs) / 60_000).toInt(),
             classes = emptyList(), totalSeats = 0, onSale = false,
             stops = times.subList(start, end + 1),

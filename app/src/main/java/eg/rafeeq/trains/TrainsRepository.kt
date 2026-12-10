@@ -133,8 +133,6 @@ class EnrTrainsRepository(
     // Pre-refresh board snapshots for change diffing (see refreshDayBoard()).
     private val preRefreshSnapshot = mutableMapOf<String, DayBoard>()
 
-    override fun savedRoutes(): Flow<List<SavedRoute>> = savedRoutesFlow
-
     override suspend fun saveRoute(route: SavedRoute) {
         savedRoutesFlow.value = (savedRoutesFlow.value + route).distinct()
     }
