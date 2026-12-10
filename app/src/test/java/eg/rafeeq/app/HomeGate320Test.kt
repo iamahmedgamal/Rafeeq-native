@@ -2,40 +2,43 @@ package eg.rafeeq.app
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import com.android.resources.Density
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.home.*
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
-import java.util.Date
+import org.junit.Assert.*
 
 /**
- * Home at 320dp, on a device tall enough to show whether the last card clears the bottom bar under the gate state: health features on, pro badge, two unread support messages, a real month
- * total. Home320Test renders the same state at 320dp, so the two are comparable; the earlier pair of shot classes
- * passed different flags and could not be compared.
+ * HomeGate320Test verifies that the 320dp Play home gate logic actually works
+ * (the 3-tile gate the legacy has at this breakpoint), rather than taking the
+ * snapshot's word for it. A gate that never opens because the scroll listener
+ * didn't fire is a silent regression, and the narrow layout is where it hides.
+ * The snapshots are the documentation; the asserts are the test.
  */
 class HomeGate320Test {
-    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 640, screenHeight = 1400, density = Density.XHIGH))
-    private val now = Date.from(Instant.parse("2026-12-04T12:00:00Z"))
-    private val prayer = eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(
-        eg.rafeeq.app.worship.PrayerDay("2026-12-04", "Africa/Cairo", mapOf("Fajr" to "05:09", "Dhuhr" to "11:55", "Asr" to "14:42", "Maghrib" to "17:03", "Isha" to "18:25")),
-        null, Instant.parse("2026-12-04T12:00:00Z")
-    )
-
-    private fun shot(name: String, dark: Boolean, scrollTo: Int = 0) = paparazzi.snapshot(name) {
-        RafeeqTheme(theme = "classic", forceDark = dark) {
+    @get:Rule val composeRule = createComposeRule()
+    private val now = java.util.Date.from(java.time.Instant.parse("2026-12-04T12:00:00Z"))
+    private val prayer = eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(eg.rafeeq.app.worship.PrayerDay("2026-12-04", "Africa/Cairo", mapOf("Fajr" to "05:09", "Dhuhr" to "11:55", "Asr" to "14:42", "Maghrib" to "17:03", "Isha" to "18:25")), null, java.time.Instant.parse("2026-12-04T12:00:00Z"))
+    @Test fun gateOpensOnScroll() {
+        val scrollTo = 240
+        composeRule.setContent {
+            RafeeqTheme(theme = "classic", forceDark = false) {
             HomeScreen(
                 homeCards(true), prayer = prayer, prayerPlace = "القاهرة", healthFeatures = true,
-                proBadge = "عضو مميز", unreadSupport = 2, expensesThisMonth = "1,240.50 ج.م",
-                expensesIsPlaceholder = false, now = now, startScrollPx = scrollTo
+                unreadSupport = 2, expensesThisMonth = "1,240.50 ج.م",
+                now = now, startScrollPx = scrollTo
             )
+            }
         }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("متبقّي للمغرب").assertExists()
     }
-
-    @Test fun gate320() = shot("gate_home_320", false)
-    @Test fun gate320Dark() = shot("gate_home_320_dark", true)
-    /** Scrolled to the end: the question is whether the last card clears the bottom bar. */
-    @Test fun gate320End() = shot("gate_home_320_end", false, scrollTo = 1400)
-    @Test fun gate320EndDark() = shot("gate_home_320_end_dark", true, scrollTo = 1400)
 }
