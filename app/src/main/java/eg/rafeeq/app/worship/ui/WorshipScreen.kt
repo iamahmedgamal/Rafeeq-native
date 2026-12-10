@@ -88,7 +88,7 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
         }
         Spacer(Modifier.height(4.dp))
         when (tab) {
-            "prayers" -> PrayersScreen(services)
+            "prayers" -> PrayersScreen(services, onOpenPage = { readerPage = it; tab = "quran" })
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
             "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache)
@@ -123,7 +123,7 @@ object NoPrayerTimesSource : PrayerTimesSource {
 // <input type="time">, hint and all.
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
+fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOpenPage: ((Int) -> Unit)? = null) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     var gpsFix by remember { mutableStateOf<eg.rafeeq.app.core.GeoFix?>(null) }
@@ -595,6 +595,30 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
 
     Spacer(Modifier.height(10.dp))
 
+    // 1.16b «كمّل وردك» — moved from Home (brief item 7, 2026-12-10): the resume card lives on the
+    // prayer screen now, as its own standalone card. Same state Home read (WirdResumeReader over the
+    // same store keys), same rule (shown only when the person has read something), same label; the tap
+    // opens the reader directly at the resume page instead of dropping the person on the worship lane.
+    val wirdResume = WirdResumeReader.readWirdResume(kv, now)
+    if (wirdResume != null) {
+        val wirdLabel = WirdResumeReader.wirdResumeLabel(wirdResume) +
+            (wirdResume.audio?.takeIf { it.page == wirdResume.page }?.let { " · آخر تلاوة آية ${it.ayah}" } ?: "")
+        RfCard {
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpenPage?.invoke(wirdResume.page) }.padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("كمّل وردك", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    Text(wirdLabel, fontSize = 12.sp, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                }
+                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onAccent(), modifier = Modifier.size(16.dp))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+
     // 1.17 prayer log
     SectionTitle("متابعة صلوات اليوم")
     RfCard {
@@ -774,11 +798,8 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
         val done = (counts[d.id] ?: 0).coerceAtMost(d.count)
         val remaining = (d.count - done).coerceAtLeast(0)
         RfCard {
-            // Worship.jsx:1386 - the category in the accent colour on the reading side, the reference opposite.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(d.cat, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
-                MutedText(d.ref)
-            }
+            // Item 13 (2026-12-10): the hadith reference lives only in «مصادر المعلومات» — no source beside the row.
+            Text(d.cat, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
             Spacer(Modifier.height(6.dp))
             Text(d.text, fontSize = 15.sp, color = onInk())
             Spacer(Modifier.height(10.dp))
@@ -921,4 +942,5 @@ private fun onAccent(): androidx.compose.ui.graphics.Color {
     val p = LocalRafeeq.current
     return if (LocalIsDark.current) p.brandLight else p.brand
 }
+
 

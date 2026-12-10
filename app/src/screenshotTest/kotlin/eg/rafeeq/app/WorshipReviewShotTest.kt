@@ -18,6 +18,7 @@ import eg.rafeeq.app.ui.theme.RafeeqTheme
 import eg.rafeeq.app.worship.PageAyah
 import eg.rafeeq.app.worship.TafsirItem
 import eg.rafeeq.app.worship.ui.MushafCache
+import eg.rafeeq.app.worship.ui.NoMushafCache
 import eg.rafeeq.app.worship.ui.MushafPageSource
 import eg.rafeeq.app.worship.ui.MushafPageText
 import eg.rafeeq.app.worship.ui.MushafReaderScreen
@@ -151,7 +152,9 @@ class WorshipReviewShotTest {
 
     @Test fun reviewMushafEmpty() = both("review_mushaf_empty_320") {
         eg.rafeeq.app.ui.kit.ScreenScaffold("العبادات", eg.rafeeq.app.nav.NavState()) {
-            eg.rafeeq.app.worship.ui.MushafScreen(AppServices(store = MemoryStore()))
+            // The empty-cache state, deliberately: the screen takes its cache from the caller now, and
+            // this shot is the nothing-cached banner, so the empty double is passed explicitly.
+            eg.rafeeq.app.worship.ui.MushafScreen(AppServices(store = MemoryStore()), cache = NoMushafCache)
         }
     }
 
@@ -213,3 +216,4 @@ class WorshipReviewShotTest {
         )
     }
 }
+

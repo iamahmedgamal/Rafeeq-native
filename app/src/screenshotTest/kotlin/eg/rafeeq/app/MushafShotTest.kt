@@ -11,6 +11,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.storage.MemoryStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import eg.rafeeq.app.worship.ui.MushafScreen
+import eg.rafeeq.app.worship.ui.NoMushafCache
 import org.junit.Rule
 import org.junit.Test
 
@@ -28,7 +29,10 @@ class MushafShotTest {
     /** Hosted exactly as the app hosts it (ScreenScaffold's scrolling column) - a bare Surface stacks the cards. */
     @Test fun mushaf320() = both("mushaf_320") {
         eg.rafeeq.app.ui.kit.ScreenScaffold("العبادات", eg.rafeeq.app.nav.NavState()) {
-            MushafScreen(AppServices(store = MemoryStore()))
+            // The empty-cache state, deliberately: the screen takes its cache from the caller now, and
+            // this shot is the nothing-cached banner, so the empty double is passed explicitly.
+            MushafScreen(AppServices(store = MemoryStore()), cache = NoMushafCache)
         }
     }
 }
+
