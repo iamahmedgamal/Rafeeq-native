@@ -26,7 +26,12 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.worship.*
 
-/** Page files and the offline store. The live implementation writes and reads the page images; until it exists nothing is cached. */
+/** Page files and the offline store. The seam the download block talks to; in production the caller
+ * passes [eg.rafeeq.app.mushaf.MushafModule.downloadCache], the adapter over the Mushaf module's real
+ * disk cache (archive PNG / verified SVG, validated per page). There is deliberately NO empty default:
+ * a screen that can download must be handed a cache, so the path a user reaches always reads the real
+ * cache after the first download. [NoMushafCache] exists only as an explicit test double for the
+ * nothing-cached state. */
 interface MushafCache {
     fun cachedPages(): Int
     fun isCached(page: Int): Boolean
@@ -47,7 +52,7 @@ object NoMushafCache : MushafCache {
 fun MushafScreen(
     services: AppServices,
     onOpenPage: ((Int) -> Unit)? = null,
-    cache: MushafCache = NoMushafCache,
+    cache: MushafCache,
     /** Render-test seams: the settings open, a surah typed in the search, a download part-way (done, total, failed). */
     startSettingsOpen: Boolean = false,
     startQuery: String = "",
@@ -302,3 +307,4 @@ private fun onAccent(): androidx.compose.ui.graphics.Color {
     val p = LocalRafeeq.current
     return if (LocalIsDark.current) p.brandLight else p.brand
 }
+

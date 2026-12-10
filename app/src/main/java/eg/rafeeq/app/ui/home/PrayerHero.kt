@@ -1,7 +1,6 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -105,28 +104,4 @@ data class NextMed(val name: String, val dose: String)
 data class NextTrip(val name: String?)
 data class TodayRows(val vaccine: NextVaccine? = null, val med: NextMed? = null, val trip: NextTrip? = null) {
     val any get() = vaccine != null || med != null || trip != null
-}
-
-/** utils/wirdResume.js wirdResumeLabel: cleanText(surahName, 40), and the audio ayah only when the resume audio is on this page. */
-fun wirdResumeLabel(page: Int, surahName: String?, audioAyah: Int? = null, audioPage: Int? = null): String {
-    if (page <= 0) return ""
-    val surah = (surahName ?: "").replace(Regex("\\s+"), " ").trim().take(40)
-    return (if (surah.isNotEmpty()) "صفحة $page · سورة $surah" else "صفحة $page") +
-        (if (audioAyah != null && audioPage == page) " · آخر تلاوة آية $audioAyah" else "")
-}
-
-/** HomeHub.jsx:264-268 «كمّل وردك» row. Label is wirdResumeLabel (+ audio ayah when same page). */
-@Composable
-fun WirdResumeCard(page: Int, surahName: String?, audioAyah: Int? = null, audioPage: Int? = null, onClick: () -> Unit = {}) {
-    val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(16.dp)
-    val label = wirdResumeLabel(page, surahName, audioAyah, audioPage)
-    Row(Modifier.fillMaxWidth().clip(shape).background(if (dark) p.night2 else Color.White).border(androidx.compose.foundation.BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Column(Modifier.weight(1f)) {
-            Text("كمّل وردك", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
-            Text(label, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        }
-        Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
-    }
 }

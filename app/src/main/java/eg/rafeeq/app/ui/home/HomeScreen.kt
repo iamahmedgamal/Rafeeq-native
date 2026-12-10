@@ -39,7 +39,7 @@ data class HomeCard(val id: String, val title: String, val desc: String, @Drawab
 fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(healthFeatures).first().cards
 
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, wird: WirdResume? = null, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -98,9 +98,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     Text("اسأل سؤالك دلوقتي", color = p.nile, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
-            // «كمّل وردك» is a promise to take you back to the reading, so it opens the worship lane, where the mushaf
-            // resumes at the saved page. The card was clickable with an empty handler before this.
-            if (wird != null && !edit) WirdResumeCard(wird.page, wird.surahName, wird.audioAyah, wird.audioPage, onClick = { onOpen("worship") })
             if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it.isNotEmpty() && it !in disabledTabs }, onOpen)
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -195,8 +192,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     }
 }
 
-data class WirdResume(val page: Int, val surahName: String?, val audioAyah: Int? = null, val audioPage: Int? = null)
-
 /** HomeHub.jsx:270-272. Shown whenever the live banner has text (showOnSite is for the website). With a usable target the text is a 44dp button. */
 @Composable
 fun LiveBannerCard(text: String, target: String?, onOpen: (String) -> Unit) {
@@ -208,3 +203,4 @@ fun LiveBannerCard(text: String, target: String?, onOpen: (String) -> Unit) {
         else Text(text, fontSize = 14.sp, color = if (dark) Color.White else p.ink)
     }
 }
+
