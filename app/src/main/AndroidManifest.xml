@@ -11,6 +11,9 @@
   <!-- Foreground trip tracking (trains module, TrainTrackingService): location type, Android 14+. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+  <!-- Recorded adhan playback (RafeeqAdhanService): mediaPlayback type, Android 14+. Without it the service
+       cannot start in the foreground on targetSdk 34. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
   <application android:label="رفيق" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
@@ -21,6 +24,13 @@
     </receiver>
     <!-- Live trip tracking (trains module). Fully qualified: the module's package is eg.rafeeq.trains, not eg.rafeeq.app. -->
     <service android:name="eg.rafeeq.trains.TrainTrackingService" android:foregroundServiceType="location" android:exported="false"/>
+    <!-- Recorded adhan playback: foreground service, mediaPlayback type (Android 14+ requires the type here and
+         the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission above). The playing notification carries the stop action. -->
+    <service android:name=".notif.RafeeqAdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+    <!-- Exact-time adhan alarm: AlarmManager fires this receiver; inside the 15-minute grace it starts the service,
+         otherwise it posts the plain prayer notification. No intent filter — the PendingIntent is explicit, so
+         nothing outside the app can fire it. -->
+    <receiver android:name=".notif.AdhanAlarmReceiver" android:exported="false"/>
     <!-- Exact-time trip reminder (trains module): AlarmManager fires this receiver; the WorkManager nudge stays
          scheduled alongside it as the reboot safety net, and the fired-guard keeps the two from notifying twice.
          No intent filter — the PendingIntent is explicit, so nothing outside the app can fire it. -->

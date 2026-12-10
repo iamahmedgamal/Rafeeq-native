@@ -25,6 +25,13 @@ object NotifChannels {
     )
     val SILENT_CHANNEL = "rafeeq_adhan_silent_v3"
 
+    /**
+     * The foreground-service notification while a recorded adhan (and the dua after it) is playing: the visible
+     * row with the «إيقاف» action. IMPORTANCE_LOW on purpose — the adhan itself is the sound, this row must not
+     * make one of its own — and no vibration. One channel, no vibration variants: a playing row never vibrates.
+     */
+    val ADHAN_PLAYING_CHANNEL = "rafeeq_adhan_playing_v1"
+
     /** Only the phone's own default tone: the custom tones were removed by the user's ruling on 5 Dec. */
     val TONES = listOf(
         Triple("default", "النغمة الافتراضية للموبايل", "rafeeq_family_default_v2"),
@@ -41,6 +48,12 @@ object NotifChannels {
     fun ensure(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        // The playing row for a recorded adhan: low importance, no sound, no vibration — the adhan is the sound.
+        nm.createNotificationChannel(NotificationChannel(ADHAN_PLAYING_CHANNEL, "الأذان قيد التشغيل", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "إشعار الأذان أثناء تشغيله، مع زر إيقاف"
+            setSound(null, null)
+            enableVibration(false)
+        })
         for (vib in listOf(true, false)) {
             val sfx = if (vib) "" else " (بدون هزاز)"
             nm.createNotificationChannel(NotificationChannel(withVibSuffix(SILENT_CHANNEL, vib), "تنبيهات الصلاة الصامتة$sfx", NotificationManager.IMPORTANCE_HIGH).apply {

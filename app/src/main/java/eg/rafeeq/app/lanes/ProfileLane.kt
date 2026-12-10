@@ -184,7 +184,10 @@ object ProfileLane : LaneEntry {
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
             adhanChoice = adhanChoice,
-            onAdhanChange = { adhanChoice = it; AdhanSounds.saveChoice(services.store, it) },
+            // Saving the choice alone used to leave the old alarms in place until the next launch, boot, or
+            // six-hourly replan: the recording only took effect days later. A choice change is a notification
+            // setting change, so it rebuilds the window now, forced, like every other setting in this sheet.
+            onAdhanChange = { adhanChoice = it; AdhanSounds.saveChoice(services.store, it); reschedule(ctx, services, prefs) },
             adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },

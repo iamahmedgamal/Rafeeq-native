@@ -1,6 +1,7 @@
 package eg.rafeeq.app.notif
 
 import android.content.Context
+import eg.rafeeq.app.profile.AdhanSounds
 import eg.rafeeq.app.profile.NotifPrefs
 import eg.rafeeq.app.profile.NotifPrefsStore
 import eg.rafeeq.app.storage.KeyValueStore
@@ -16,7 +17,12 @@ import java.time.ZonedDateTime
  *    setting would otherwise hear nothing after the seventh day;
  *  - a successful calendar refresh (WorshipScreen), the only moment there are real fresh days to plan from;
  *  - the user changing a notification setting (ProfileLane), forced, because the plan can look identical.
+ *    The recorded-adhan choice is a notification setting in this sense too: changing it forces a rebuild,
+ *    or the new recording would only take effect at the next launch or boot.
  *
+ * The adhan choice rides this same rebuild: [run] loads it from its own key (`rfq_adhan_sound_v1`) and hands
+ * it to [PrayerScheduler.plan] with the raw-resource lookup, so the adhan alarms are rebuilt by every trigger
+ * above — boot included — with no second scheduler to keep in step.
  * Runs are serialised on one lock, so a cancel from one caller can never land between the cancel and the sets of
  * another, and [ReplanGuard] drops a run that would set exactly what is already set.
  */
@@ -32,7 +38,12 @@ object NotifReplan {
             // No cached day means there is nothing truthful to schedule. Whatever is already set stays set: an empty
             // cache is not a reason to cancel alarms the user is relying on.
             if (days.isEmpty()) { ScheduleState.save(store, ScheduleState.S.NO_DAYS); return false }
-            val prayers = PrayerScheduler.plan(days, prefs, nowMillis)
+            // The recorded-adhan choice lives under its own key on purpose; it is read here, at the one place
+            // that rebuilds the window, so a changed choice is a changed plan on the next run. The lookup is the
+            // picker's rule (a recording listed but not bundled is not offered — and not scheduled either).
+            val adhanChoice = AdhanSounds.loadChoice(store)
+            val rawExists: (String) -> Boolean = { name -> ctx.resources.getIdentifier(name, "raw", ctx.packageName) != 0 }
+            val prayers = PrayerScheduler.plan(days, prefs, nowMillis, adhanChoice = adhanChoice, rawExists = rawExists)
             // A plan with nothing in the future is a failure to schedule, not a success with an empty list: it cancels
             // the old alarms and sets none, so the state is recorded and the notification settings say it out loud.
             val state = ScheduleState.of(days.size, prayers.size)
