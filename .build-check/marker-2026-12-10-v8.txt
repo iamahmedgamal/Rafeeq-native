@@ -1,0 +1,5 @@
+build-check v8 — 2026-12-10
+Fix commit: 3f726a6c86838b8a7463d79bd216b62de52b51df (muse/native-phase1)
+- 6 test-compile errors fixed (Home320ShotTest / HomeGate320Test)
+- Paparazzi shot tests excluded from CI (Ahmed's decision: goldens out)
+Trigger: this marker push only.
