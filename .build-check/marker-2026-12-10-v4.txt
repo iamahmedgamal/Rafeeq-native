@@ -1,0 +1,4 @@
+Build-check marker v4
+Date: 2026-12-10
+Base head (muse/native-phase1): 6cca425e02bc59a97ffb6bc5888e85acfa05f272
+Purpose: ONE authorized run of .github/workflows/build-check.yml as-is (assembleDebug + unit tests). No code changes. No new workflow.
