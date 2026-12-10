@@ -65,14 +65,14 @@ object MushafReciters {
     val ALL: List<Reciter> = listOf(
         Reciter(
             id = "ar.husary", nameAr = "محمود خليل الحصري",
-            surahBase = "https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree",,
-            surahMirror = "https://cdn.mp3quran.net/audio/mahmoud-husary/r1"
+            surahBase = "https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree",
+            surahMirror = "https://cdn.mp3quran.net/audio/mahmoud-husary/r1",
             everyAyahFolder = "Husary_128kbps"
         ),
         Reciter(
             id = "ar.shaatree", nameAr = "أبو بكر الشاطري",
-            surahBase = "https://download.quranicaudio.com/quran/abu_bakr_ash-shaatree",,
-            surahMirror = "https://cdn.mp3quran.net/audio/abubakr-shatri/r1"
+            surahBase = "https://download.quranicaudio.com/quran/abu_bakr_ash-shaatree",
+            surahMirror = "https://cdn.mp3quran.net/audio/abubakr-shatri/r1",
             everyAyahFolder = "Abu_Bakr_Ash-Shaatree_128kbps"
         ),
         Reciter(
@@ -132,8 +132,8 @@ object MushafReciters {
         ),
         Reciter(
             id = "ar.abdulbasit", nameAr = "عبد الباسط عبد الصمد - مرتل",
-            surahBase = "https://download.quranicaudio.com/quran/abdul_basit_murattal",,
-            surahMirror = "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3"
+            surahBase = "https://download.quranicaudio.com/quran/abdul_basit_murattal",
+            surahMirror = "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3",
             everyAyahFolder = "Abdul_Basit_Murattal_192kbps"
         ),
         Reciter(
@@ -143,8 +143,8 @@ object MushafReciters {
         ),
         Reciter(
             id = "ar.sudais", nameAr = "عبدالرحمن السديس",
-            surahBase = "https://download.quranicaudio.com/quran/abdurrahmaan_as-sudays",,
-            surahMirror = "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1"
+            surahBase = "https://download.quranicaudio.com/quran/abdurrahmaan_as-sudays",
+            surahMirror = "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1",
             everyAyahFolder = "Abdurrahmaan_As-Sudais_192kbps"
         ),
         Reciter(
@@ -184,8 +184,8 @@ object MushafReciters {
         ),
         Reciter(
             id = "ar.muaiqly", nameAr = "ماهر المعيقلي",
-            surahBase = "https://download.quranicaudio.com/quran/maher_256",,
-            surahMirror = "https://cdn.mp3quran.net/audio/maher-muaiqly/r1"
+            surahBase = "https://download.quranicaudio.com/quran/maher_256",
+            surahMirror = "https://cdn.mp3quran.net/audio/maher-muaiqly/r1",
             everyAyahFolder = "MaherAlMuaiqly128kbps"
         ),
         Reciter(
@@ -205,8 +205,8 @@ object MushafReciters {
         ),
         Reciter(
             id = "ar.minshawi", nameAr = "محمد صديق المنشاوي",
-            surahBase = "https://download.quranicaudio.com/quran/muhammad_siddeeq_al-minshaawee",,
-            surahMirror = "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1"
+            surahBase = "https://download.quranicaudio.com/quran/muhammad_siddeeq_al-minshaawee",
+            surahMirror = "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1",
             everyAyahFolder = "Minshawy_Murattal_128kbps"
         ),
         Reciter(
@@ -236,8 +236,8 @@ object MushafReciters {
         ),
         Reciter(
             id = "ar.alafasy", nameAr = "مشاري راشد العفاسي",
-            surahBase = "https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee",,
-            surahMirror = "https://cdn.mp3quran.net/audio/mishary-alafasy/r1"
+            surahBase = "https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee",
+            surahMirror = "https://cdn.mp3quran.net/audio/mishary-alafasy/r1",
             everyAyahFolder = "Alafasy_128kbps"
         ),
         Reciter(
@@ -257,8 +257,8 @@ object MushafReciters {
         ),
         Reciter(
             id = "ar.dussary", nameAr = "ياسر الدوسري",
-            surahBase = "https://download.quranicaudio.com/quran/yasser_ad-dussary",,
-            surahMirror = "https://cdn.mp3quran.net/audio/yasser-dosari/r1"
+            surahBase = "https://download.quranicaudio.com/quran/yasser_ad-dussary",
+            surahMirror = "https://cdn.mp3quran.net/audio/yasser-dosari/r1",
             everyAyahFolder = "Yasser_Ad-Dussary_128kbps"
         ),
         Reciter(
