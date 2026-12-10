@@ -1,0 +1,2 @@
+CI trigger — brief batches head 48527f68, 2026-12-10 13:27 EET.
+Branch build-check/brief-2026-12-10-v2 exists only to fire the build-check workflow on the new head.
