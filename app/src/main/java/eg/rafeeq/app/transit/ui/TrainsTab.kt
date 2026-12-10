@@ -13,7 +13,7 @@ import eg.rafeeq.app.ui.kit.RfChip
 
 private fun JMap.s(k: String) = T.strOr(this[k])
 
-/** Legacy sub='trains': EnrDatedSamples, the dated price panel, the source disclosure. Share card, remote train notes and nearest are NOT ported. */
+/** Legacy sub='trains': EnrDatedSamples and the dated price panel. Share card, remote train notes and nearest are NOT ported. The source disclosure was removed (item 13, 2026-12-10) — sources live only in «مصادر المعلومات». */
 @Composable fun TrainsTab(repo: TransitRepo) {
     val periods = listOf("all" to "الكل", "dawn" to "فجراً", "morning" to "صباحاً", "afternoon" to "بعد الظهر", "night" to "مساءً")
     var period by remember { mutableStateOf("all") }; var cls by remember { mutableStateOf("all") }
@@ -88,7 +88,6 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         if (railSource != null) {
             val verifiedAt = T.strOr(railSource["verifiedAt"])
             if (verifiedAt.isNotEmpty()) Muted(CatalogEvidence.railDataDate(verifiedAt))
-            SourceDetails("المصدر والتفاصيل", railSource, CatalogEvidence.railSourceParagraph(railSource, repo.extra["ENR_SAMPLE"] as? JMap))
         }
         TransportPricesPanel("train")
     }

@@ -5,10 +5,11 @@
 // 40 dua + 50 advice + 24 ayah = 114 cards, 0 fee/doc cards, an ayah every 5th card.
 // (The old deck was generated from service data — fee rows and paper checklists — so a
 // daily card could show government paperwork. That generation is gone entirely.)
-// NOTE (honest, from the Phase 1 report): the 40 dua texts were composed from memory in
-// that session and were NOT verified against an external source — Ahmed must spot-check
-// them against his reference before shipping. This harness pins the deck exactly as it
-// ships in 2.10.59; it does not bless the wording.
+// NOTE (2026-12-10 duas audit, «تدقيق الأدعية والأذكار في رفيق» §6): the 40 dua texts
+// were audited — 2 incomplete texts completed (§3), 6 weak/munkar replaced with the audit's
+// alternatives (§4, same ids), dua-hamm-hazan unified on the Bukhari 6369 text — and every
+// dua source is now book + number + sunnah.com link (§2). This harness pins the deck
+// exactly as it ships; it does not bless the wording.
 // This script writes:
 //   native/parity/daily-cards/out/js.json          expectations, id -> string
 //   native/parity/daily-cards/generated/DailyCardCases.kt   the same inputs as Kotlin literals
@@ -52,8 +53,9 @@ add('deckUniqueIds', [], new Set(DAILY_CARD_DECK.map(c => c.id)).size)
 add('deckUniqueTitles', [], new Set(DAILY_CARD_DECK.map(c => c.title)).size)
 add('deckAllHaveBody', [], DAILY_CARD_DECK.every(c => typeof c.body === 'string' && c.body.length > 0))
 add('deckAllHaveSource', [], DAILY_CARD_DECK.every(c => typeof c.source === 'string' && c.source.length > 0))
-// Dua/advice cards point at their public page on the Rafeeq site; ayah cards at quran.com.
-add('duaSourcesOnSite', [], byKind('dua').every(c => c.source.startsWith('https://rafeeq-eg.pages.dev/?card=dua-')))
+// Dua cards carry book + number + sunnah.com link (audit 2026-12-10 §2); advice cards
+// still point at their public page on the Rafeeq site; ayah cards at quran.com.
+add('duaSourcesHaveSunnahLink', [], byKind('dua').every(c => c.source.includes('https://sunnah.com/')))
 add('adviceSourcesOnSite', [], byKind('advice').every(c => c.source.startsWith('https://rafeeq-eg.pages.dev/?card=advice-')))
 add('ayahSourcesOnQuranCom', [], byKind('devotional').every(c => c.source.startsWith('https://quran.com/')))
 // No card shows a source line inside the card image itself (item 12): the deck carries the

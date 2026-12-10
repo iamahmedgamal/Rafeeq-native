@@ -93,10 +93,17 @@ fun SourcesSheetBody(
             "quran.com-images على GitHub", "https://github.com/quran/quran.com-images"
         )
         S(
+            "الأذكار والأدعية",
+            // Item 13 (2026-12-10): the hadith reference used to sit beside every dhikr row and inside the shared
+            // dhikr card image; it lives here now, as the full attribution for the area — the refs in
+            // WorshipData are the Quran (البقرة: 255، 201) and the collections named below.
+            "الأذكار والأدعية في التطبيق من القرآن الكريم (آية الكرسي — البقرة: 255) وصحيح البخاري وصحيح مسلم وسنن أبي داود والترمذي والنسائي وابن ماجه ومسند أحمد والمستدرك للحاكم والمعجم للطبراني وصحيح ابن حبان."
+        )
+        S(
             "دليل المدارس",
-            // Item 25 (2026-12-09): the merged directory holds 954 schools; the bundled rows carry no read
+            // Item 25 (2026-12-09, corrected 2026-12-10): the merged directory holds 1287 schools; the bundled rows carry no read
             // date, and the source pages' own dates vary — fees and details are indicative, confirm with the school.
-            "مصدر الدليل: EgyptSchools.info — دليل المدارس المصرية. الدليل المدمج 954 مدرسة. تواريخ صفحات المصدر متفاوتة، والمصروفات والتفاصيل بتتغير — راجع المدرسة قبل ما تعتمد عليها. إحداثيات المدارس غير موثّقة بعد.",
+            "مصدر الدليل: EgyptSchools.info — دليل المدارس المصرية. الدليل المدمج 1287 مدرسة. تواريخ صفحات المصدر متفاوتة، والمصروفات والتفاصيل بتتغير — راجع المدرسة قبل ما تعتمد عليها. إحداثيات المدارس غير موثّقة بعد.",
             "EgyptSchools.info", "https://egyptschools.info"
         )
         // Trains: live entries from the trains module when the provider is wired (TrainsGraph

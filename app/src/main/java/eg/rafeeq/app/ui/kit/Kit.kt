@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.kit
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -205,6 +206,15 @@ import eg.rafeeq.app.ui.theme.selectedText
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (nav.canGoBack) IconButton(onClick = { nav.back() }) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
             Text(title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            // Item 7 (2026-12-10): the logo sits at the far end of every shared-scaffold header and returns
+            // home, like the home top bar — so there is a way home from worship, schools, offices and community.
+            Spacer(Modifier.weight(1f))
+            val dark = LocalIsDark.current; val p = LocalRafeeq.current
+            Image(
+                painterResource(R.drawable.ic_rafeeq_logo),
+                contentDescription = "الرئيسية",
+                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)).clickable { nav.open("home") }
+            )
         }
         Column(
             Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 16.dp),

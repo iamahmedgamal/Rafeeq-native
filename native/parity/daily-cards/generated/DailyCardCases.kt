@@ -32,7 +32,7 @@ object DailyCardCases {
     val deckAllHaveSource = listOf(
         listOf(),
     )
-    val duaSourcesOnSite = listOf(
+    val duaSourcesHaveSunnahLink = listOf(
         listOf(),
     )
     val adviceSourcesOnSite = listOf(

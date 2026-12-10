@@ -120,17 +120,6 @@ object DhikrCardImage {
         body.draw(canvas)
         canvas.restore()
 
-        // Reference and count under the block, kept clear of the footer band.
-        val source = attribution(spec.ref, spec.count)
-        if (source.isNotEmpty()) {
-            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = INK; textSize = 22f; textAlign = Paint.Align.CENTER
-                this.typeface = Typeface.create(typeface, Typeface.NORMAL)
-            }
-            val y = minOf(HEIGHT - 134f, top + bodyHeight + 33f)
-            canvas.drawText(source, WIDTH / 2f, y, p)
-        }
-
         // The hairline, then the brand line: mark at the right, host at the left.
         val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = ACCENT; alpha = (0.48f * 255).toInt(); strokeWidth = 2f
