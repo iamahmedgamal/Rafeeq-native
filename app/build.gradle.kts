@@ -62,75 +62,49 @@ android {
   aaptOptions { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.gz" }
   if (withPaparazzi) sourceSets.getByName("test").java.srcDir("src/screenshotTest/kotlin")
 }
-
-// Paparazzi golden screenshot tests are OUT of CI by Ahmed's decision (2026-12-10): the design is still
-// changing, so the golden PNGs are stale by definition and any run comparing against them fails on pixels,
-// not code. The shot sources are therefore excluded from the test source set unless -Ppaparazzi=true is
-// passed (local recording/verification later); logic tests stay and keep running in CI. Both excludes are
-// needed: the java-side exclude alone does not filter .kt files for KotlinCompile — the Kotlin plugin
-// reads its own kotlin source set, so the kotlin-side exclude is the one that matters.
-val shotExcludes = listOf(
-  "**/*ShotTest.kt",
-  "**/*Shots.kt",
-  "**/HomeGate320Test.kt",
-  "**/HomeGate411Test.kt",
-  "**/Inbox320Test.kt",
-  "**/InboxTest.kt",
-  "**/PlayVariantTest.kt",
-  "**/SchoolsRender320Test.kt",
-  "**/SchoolsRender411Test.kt",
-  "**/TourTest.kt",
-  "**/TutorialTest.kt",
-  "**/ZoomTest.kt"
-)
-if (!withPaparazzi) {
-  android.sourceSets.getByName("test").java.exclude(*shotExcludes.toTypedArray())
-  kotlin {
-    sourceSets {
-      getByName("test") {
-        kotlin.exclude(*shotExcludes.toTypedArray())
-      }
-    }
-  }
-}
-
 dependencies {
   // Run #24: the ~50 Paparazzi shot files live in src/test, so every testDebugUnitTest compiles them
   // while the Paparazzi library was never on the test classpath. 1.3.4 matches this module
   // (Kotlin 1.9.24, compileSdk 34); the plugin is already declared at the same version in the
   // root build file.
   testImplementation("app.cash.paparazzi:paparazzi:1.3.4")
-  implementation("androidx.core:core-ktx:1.12.0")
-  implementation("androidx.activity:activity-compose:1.8.2")
-  implementation("androidx.compose.ui:ui:1.5.4")
-  implementation("androidx.compose.ui:ui-graphics:1.5.4")
-  implementation("androidx.compose.ui:ui-tooling-preview:1.5.4")
-  implementation("androidx.compose.material3:material3:1.2.1")
-  implementation("androidx.lifecycle:lifecycle-runtime-compose:2.7.0")
-  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
-  implementation("androidx.navigation:navigation-compose:2.7.6")
-  implementation("androidx.datastore:datastore-preferences:1.1.1")
+  testImplementation("androidx.compose.ui:ui-tooling-preview")
+  debugImplementation("androidx.compose.ui:ui-tooling")
+  testImplementation("junit:junit:4.13.2")
+  testImplementation("org.json:json:20240303")
+  implementation(platform("androidx.compose:compose-bom:2024.06.00"))
+  implementation("androidx.compose.material3:material3")
+  implementation("androidx.compose.ui:ui")
+  implementation("androidx.activity:activity-compose:1.9.0")
+  // Firestore for the support portal. The google-services plugin is applied below only when the config file is
+  // present, so the build stays green on a machine without it while the dependencies are already resolved.
+  implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
+  implementation("com.google.firebase:firebase-firestore-ktx")
+  implementation("com.google.firebase:firebase-auth-ktx")
+  // FCM token only (sync/FcmTokenSync.kt): a plain Maven artifact through the bom, so a clean
+  // checkout without google-services.json still compiles — the google-services plugin above
+  // is already conditional, and the token code guards on FirebaseApp presence at runtime.
+  implementation("com.google.firebase:firebase-messaging-ktx")
+  implementation("com.google.android.gms:play-services-auth:21.2.0")
+  // The six-hourly floor under the alarm window. 2.9.1 is the newest line that builds against compileSdk 34
+  // (its aar-metadata says minCompileSdk=34); 2.10.0 and later require compileSdk 35.
+  implementation("androidx.work:work-runtime-ktx:2.9.1")
+  // Trains module: Room cache (day boards, timetables, stations, fare bands, crowd reports) + the
+  // FusedLocationProviderClient the trip-tracking service uses + viewModelScope for its ViewModel.
   implementation("androidx.room:room-runtime:2.6.1")
   implementation("androidx.room:room-ktx:2.6.1")
-  implementation("androidx.security:security-crypto:1.1.0-alpha06")
-  implementation("com.google.code.gson:gson:2.10.1")
-  implementation("com.google.firebase:firebase-auth:22.3.0")
-  implementation("com.google.firebase:firebase-firestore:24.10.0")
-  implementation("com.google.firebase:firebase-messaging:23.4.0")
-  implementation("com.google.firebase:firebase-crashlytics:18.6.0")
-  implementation("com.google.firebase:firebase-analytics:21.5.0")
-  implementation("com.google.firebase:firebase-appcheck-playintegrity:17.1.2")
-  implementation("com.google.firebase:firebase-appcheck-debug:17.1.2")
-  implementation("com.google.android.gms:play-services-location:21.0.1")
-  implementation("com.google.android.gms:play-services-auth:20.7.0")
-  implementation("com.google.code.gson:gson:2.10.1")
-  implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
-  implementation("io.coil-kt:coil-compose:2.5.0")
-  implementation("androidx.compose.ui:ui-text-google-fonts:1.5.4")
   ksp("androidx.room:room-compiler:2.6.1")
-  debugImplementation("androidx.compose.ui:ui-tooling:1.5.4")
-  debugImplementation("androidx.compose.ui:ui-test-manifest:1.5.4")
-  testImplementation("junit:junit:4.13.2")
-  testImplementation("androidx.compose.ui:ui-test-junit4:1.5.4")
-  testImplementation("org.json:json:20230618")
+  implementation("com.google.android.gms:play-services-location:21.3.0")
+  implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.2")
+  // lifecycle-viewmodel-compose provides androidx.lifecycle.viewmodel.compose.viewModel(),
+  // used by transit/bus/BusWiring.kt and trains/TrainsWiring.kt (both failed with
+  // "Unresolved reference: compose" on that import because this artifact was missing).
+  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
 }
+
+// google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
+// it fails the build, so it is applied only when the file is there.
+if (googleServicesFile.exists()) { apply(plugin = "com.google.gms.google-services") }
+
+tasks.withType<Test> { maxHeapSize = "600m" }
+
