@@ -235,7 +235,7 @@ object HamzaFix {
         "الايواء" to "الإيواء"
     )
 
-    private val PREFIXES = listOf('و', 'ف', 'ب', 'ل', 'ك')
+    private val PREFIXES = listOf("و", "ف", "ب", "ل", "ك")
 
     /**
      * Fixes one word, keeping a one-letter proclitic prefix (و/ف/ب/ل/ك, and a
@@ -275,3 +275,4 @@ object HamzaFix {
         return WORD_REGEX.replace(text) { fixWord(it.groupValues[1]) }
     }
 }
+

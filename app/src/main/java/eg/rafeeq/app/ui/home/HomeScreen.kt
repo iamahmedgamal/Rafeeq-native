@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.cards.DailyCardTile
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
@@ -203,4 +204,5 @@ fun LiveBannerCard(text: String, target: String?, onOpen: (String) -> Unit) {
         else Text(text, fontSize = 14.sp, color = if (dark) Color.White else p.ink)
     }
 }
+
 

@@ -179,7 +179,7 @@ fun OfficesScreen(
 
                 when {
                     OfficesLogic.hasMore(filtered, visible) -> {
-                        RfButton(OfficesCopy.nearestRemaining(OfficesLogic.remaining(filtered, visible))) { visible = OfficesLogic.nextVisibleCount(visible) }
+                        RfButton(OfficesCopy.nearestRemaining(OfficesLogic.remaining(filtered, visible)), { visible = OfficesLogic.nextVisibleCount(visible) })
                     }
                     filtered.isNotEmpty() -> MutedText(OfficesCopy.PAGING_END)
                 }
@@ -294,3 +294,4 @@ private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> 
         RfButton(OfficesCopy.CLOSE, onClose)
     }
 }
+
