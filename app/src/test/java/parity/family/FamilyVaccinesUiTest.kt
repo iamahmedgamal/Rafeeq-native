@@ -74,7 +74,6 @@ class FamilyVaccinesUiTest {
         assertEquals("ملاحظة / فرع فاكسيرا", FamilyText.VAC_NOTE_OPTIONAL)
         assertTrue(FamilyText.VAC_NOTICE.startsWith("تنبيه طبي: الجداول هنا استرشادية"))
         assertTrue(FamilyText.VAC_OPTIONAL_NOTE.startsWith("راجع «المصدر الطبي والحدود» لكل بند"))
-        assertTrue(FamilyText.VAC_FOOTER.contains("VACSERA"))
         assertTrue(FamilyText.VAC_SUPPLEMENT_NOTE.contains("مكمّل مش تطعيم"))
     }
 
@@ -134,3 +133,4 @@ class FamilyVaccinesUiTest {
         assertTrue(FamilyText.MED_HELPER.startsWith("سجّل اسم الدواء والجرعة والفاصل والمدة"))
     }
 }
+

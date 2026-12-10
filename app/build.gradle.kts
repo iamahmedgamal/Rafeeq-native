@@ -33,8 +33,9 @@ if (providers.gradleProperty("requireGoogleServices").orNull?.toBoolean() == tru
 }
 
 // Paparazzi renders screenshots through its own bundled layoutlib, and 1.3.4 was built against AGP 8.3.2 while
-// this module runs AGP 8.5.2. The shots live in src/screenshotTest/kotlin and join the test source set only when
-// -Ppaparazzi=true is passed, so the build that ships never loads the plugin or compiles a shot.
+// this module runs AGP 8.5.2. The plugin itself loads only when -Ppaparazzi=true is passed, but the shots
+// live in src/test (not src/screenshotTest), so they compile on every test run — the Paparazzi library
+// below is therefore an unconditional test dependency, not a flagged one.
 val withPaparazzi = providers.gradleProperty("paparazzi").orNull?.toBoolean() == true
 if (withPaparazzi) {
   apply(plugin = "app.cash.paparazzi")
@@ -62,6 +63,11 @@ android {
   if (withPaparazzi) sourceSets.getByName("test").java.srcDir("src/screenshotTest/kotlin")
 }
 dependencies {
+  // Run #24: the ~50 Paparazzi shot files live in src/test, so every testDebugUnitTest compiles them
+  // while the Paparazzi library was never on the test classpath. 1.3.4 matches this module
+  // (Kotlin 1.9.24, compileSdk 34); the plugin is already declared at the same version in the
+  // root build file.
+  testImplementation("app.cash.paparazzi:paparazzi:1.3.4")
   testImplementation("androidx.compose.ui:ui-tooling-preview")
   debugImplementation("androidx.compose.ui:ui-tooling")
   testImplementation("junit:junit:4.13.2")
@@ -101,3 +107,4 @@ dependencies {
 if (googleServicesFile.exists()) { apply(plugin = "com.google.gms.google-services") }
 
 tasks.withType<Test> { maxHeapSize = "600m" }
+
