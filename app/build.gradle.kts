@@ -54,6 +54,11 @@ android {
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
+  // Temporary workaround until the orphaned transportPrices *.json.gz files are deleted
+  // via a real checkout (snapshot-push cannot delete): the .json twins already carry the
+  // data and the index references no .gz file, so AAPT ignores them and the duplicate-
+  // resources merge error (CI run #16) goes away. Delete the .gz files properly later.
+  aaptOptions { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.gz" }
   if (withPaparazzi) sourceSets.getByName("test").java.srcDir("src/screenshotTest/kotlin")
 }
 dependencies {
