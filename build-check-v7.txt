@@ -1,0 +1,1 @@
+build-check v7 trigger — Paparazzi test classpath + stale test references fix (head 6d9510a1). Marker only, no code.
