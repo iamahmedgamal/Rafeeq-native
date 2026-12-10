@@ -62,6 +62,38 @@ android {
   aaptOptions { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.gz" }
   if (withPaparazzi) sourceSets.getByName("test").java.srcDir("src/screenshotTest/kotlin")
 }
+// Paparazzi golden screenshot tests are OUT of CI by Ahmed's decision: the design is still
+// changing, so the golden PNGs are stale by definition and any run comparing against them fails on pixels,
+// not code. The shot sources are therefore excluded from the test source set unless -Ppaparazzi=true is
+// passed (local recording/verification later); logic tests stay and keep running in CI. Both excludes are
+// needed: the java-side exclude alone does not filter .kt files for KotlinCompile — the Kotlin plugin
+// reads its own kotlin source set, so the kotlin-side exclude is the one that matters.
+// Patterns verified by reading every test file at head c19a2879: each *ShotTest/*Shots file and the
+// 10 named files below import app.cash.paparazzi / use paparazzi.snapshot; zero logic tests match.
+val shotExcludes = listOf(
+  "**/*ShotTest.kt",
+  "**/*Shots.kt",
+  "**/HomeGate320Test.kt",
+  "**/HomeGate411Test.kt",
+  "**/Inbox320Test.kt",
+  "**/InboxTest.kt",
+  "**/PlayVariantTest.kt",
+  "**/SchoolsRender320Test.kt",
+  "**/SchoolsRender411Test.kt",
+  "**/TourTest.kt",
+  "**/TutorialTest.kt",
+  "**/ZoomTest.kt"
+)
+if (!withPaparazzi) {
+  android.sourceSets.getByName("test").java.exclude(*shotExcludes.toTypedArray())
+  kotlin {
+    sourceSets {
+      getByName("test") {
+        kotlin.exclude(*shotExcludes.toTypedArray())
+      }
+    }
+  }
+}
 dependencies {
   // Run #24: the ~50 Paparazzi shot files live in src/test, so every testDebugUnitTest compiles them
   // while the Paparazzi library was never on the test classpath. 1.3.4 matches this module
