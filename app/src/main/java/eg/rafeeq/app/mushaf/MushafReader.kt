@@ -92,6 +92,21 @@ class MushafReader(
 
     init {
         playback.addListener(playbackListener)
+        // dec10 autoAdvancePage (Worship.jsx): when the last ayah of a page
+        // ends while the reader is playing page-by-page, the reader turns to
+        // the next page and starts its first ayah. This is a continuation of
+        // playback the user started, not a fresh start — and it only fires
+        // while the play session that exhausted is still current, so a stop
+        // pressed while the next page loads silences it.
+        playback.onQueueExhausted = { last ->
+            val m = meta
+            val lastAyah = m?.ayahs?.lastOrNull()
+            if (last != null && lastAyah != null && page < MushafConfig.TOTAL_PAGES &&
+                last.page == page && last.sura == lastAyah.sura && last.ayah == lastAyah.numberInSurah
+            ) {
+                openPage(page + 1, autoplay = true, autoplaySession = playback.session)
+            }
+        }
     }
 
     fun addListener(l: Listener) {
@@ -126,9 +141,11 @@ class MushafReader(
      * the next page in the background. [autoplay] exists only for the
      * internal "continue to the next page while playing" step — the UI
      * never passes true on open, and playback across a page turn is
-     * continued by the queue, not by re-triggering play here.
+     * continued by the queue, not by re-triggering play here. [autoplaySession]
+     * is the play session that asked for the advance; the first ayah only
+     * starts while that session is still current (a stop in between wins).
      */
-    fun openPage(newPage: Int, autoplay: Boolean = false) {
+    fun openPage(newPage: Int, autoplay: Boolean = false, autoplaySession: Long = -1) {
         val p = newPage.coerceIn(1, MushafConfig.TOTAL_PAGES)
         // Leaving a page stops nothing by itself; the service keeps playing
         // only when the queue says so. But a plain page turn while the
@@ -179,8 +196,10 @@ class MushafReader(
                 // Only reachable from the playing-queue path: start the new
                 // page's first ayah because the queue ran out, not because the
                 // user opened a page. Kept explicit so a future reader cannot
-                // turn "open page" into "start audio" by accident.
-                playAyahAt(0)
+                // turn "open page" into "start audio" by accident — and only
+                // while the session that asked for the advance is still
+                // current: a stop pressed while this page was loading wins.
+                if (autoplaySession < 0 || playback.session == autoplaySession) playAyahAt(0)
             }
         }.start()
     }

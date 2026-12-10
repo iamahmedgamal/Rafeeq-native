@@ -13,6 +13,28 @@ internal object T {
     fun truthy(v: Any?) = !(v == null || v == false || v == "" || v == 0.0 || (v is Double && v.isNaN()))
     fun str(v: Any?): String = when (v) { null -> "undefined"; is Double -> if (v == floor(v) && abs(v) < 1e15) v.toLong().toString() else v.toString(); else -> v.toString() }
     fun strOr(v: Any?): String = if (truthy(v)) str(v) else ""
+    /**
+     * catalogBrowse.js hasCatalogCoordinates: a coordinate pair is usable for
+     * a directions link ONLY when both are finite numbers inside range
+     * (lat ±90, lng ±180). A merely truthy value — a non-numeric string, a
+     * NaN, a latitude of 200 — builds a broken URL, so the button must not
+     * render. This is a numeric-validity check, not a verification flag:
+     * verified coordinates are decided elsewhere (dec10 0d45a4d4).
+     */
+    fun hasCatalogCoordinates(lat: Any?, lng: Any?): Boolean {
+        // A missing half is not a coordinate: number(null) is 0.0, so the
+        // absence has to be caught before the numeric check.
+        if (lat == null || lng == null) return false
+        if (lat is String && trim(lat).isEmpty()) return false
+        if (lng is String && trim(lng).isEmpty()) return false
+        val la = number(lat)
+        val ln = number(lng)
+        if (!la.isFinite() || !ln.isFinite()) return false
+        if (la !in -90.0..90.0 || ln !in -180.0..180.0) return false
+        // (0, 0) is the Gulf of Guinea, never an Egyptian station: a row
+        // that parsed to zero on both halves carries no real coordinate.
+        return !(la == 0.0 && ln == 0.0)
+    }
     fun round(x: Double) = floor(x + 0.5)
     fun number(v: Any?): Double = when (v) { null -> 0.0; is Double -> v; is Boolean -> if (v) 1.0 else 0.0; is String -> { val t = trim(v); if (t.isEmpty()) 0.0 else t.toDoubleOrNull() ?: Double.NaN }; else -> Double.NaN }
 }

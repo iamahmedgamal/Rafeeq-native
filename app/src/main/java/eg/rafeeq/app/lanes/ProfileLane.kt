@@ -49,6 +49,11 @@ object ProfileLane : LaneEntry {
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val sounds = remember { eg.rafeeq.app.notif.SoundPreviews(ctx) }
         val notifActions = remember { eg.rafeeq.app.notif.AndroidNotifActions(ctx, { prefs }, sounds, { previewPlaying = it }, { notifMsg = it }) }
+        // The recorded-adhan choice lives under its own key (rfq_adhan_sound_v1) — the one notification setting
+        // that travels to the account. The picker offers only recordings actually bundled in this build.
+        var adhanChoice by remember { mutableStateOf(AdhanSounds.loadChoice(services.store)) }
+        var adhanPreviewId by remember { mutableStateOf<String?>(null) }
+        val rawExists: (String) -> Boolean = remember { { name: String -> ctx.resources.getIdentifier(name, "raw", ctx.packageName) != 0 } }
         // Android 13+ needs the runtime notification permission before the test notification can post.
         val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) notifActions.testNotification()
@@ -60,6 +65,21 @@ object ProfileLane : LaneEntry {
                         ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
                     if (needs) askNotif.launch("android.permission.POST_NOTIFICATIONS") else notifActions.testNotification()
                 }
+                // One sound at a time: starting a recorded preview stops the voice announcement, and starting
+                // the voice announcement clears the recorded row's «إيقاف» — otherwise a row would claim to be
+                // playing after its sound was stopped by the other preview.
+                override fun previewAdhanSound(id: String) {
+                    previewPlaying = false
+                    val sound = AdhanSounds.soundById(id) ?: return
+                    adhanPreviewId = id
+                    if (!sounds.recorded(sound.rawName) { adhanPreviewId = null }) adhanPreviewId = null
+                }
+                override fun stopAdhanSound() {
+                    sounds.stop()
+                    adhanPreviewId = null
+                }
+                override fun previewAdhan() { adhanPreviewId = null; notifActions.previewAdhan() }
+                override fun stopAdhan() { adhanPreviewId = null; notifActions.stopAdhan() }
             }
         }
         var proOpen by remember { mutableStateOf(false) }
@@ -163,6 +183,9 @@ object ProfileLane : LaneEntry {
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
+            adhanChoice = adhanChoice,
+            onAdhanChange = { adhanChoice = it; AdhanSounds.saveChoice(services.store, it) },
+            adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
             signInBusy = gBusy, signInError = gErr, rewardsLive = services.flags.rewardsLive,

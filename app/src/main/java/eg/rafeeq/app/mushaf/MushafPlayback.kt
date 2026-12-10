@@ -24,10 +24,40 @@ package eg.rafeeq.app.mushaf
  */
 class MushafPlaybackController(
     private val engine: MushafAudioEngine,
-    private val reciters: List<MushafReciters.Reciter> = MushafReciters.ALL_16
+    private val reciters: List<MushafReciters.Reciter> = MushafReciters.ALL
 ) {
     /** Single play/stop toggle state — one button, one truth. */
     enum class State { IDLE, LOADING, PLAYING, PAUSED }
+
+    /**
+     * What the playing queue is: one page the reader started from an ayah
+     * ([playFromAyah]), or a whole surah ([playSurah]). Null when nothing is
+     * playing. The reader auto-advances to the next page ONLY in PAGE mode —
+     * a surah queue already spans its pages, and a stopped queue advances
+     * nowhere. See [onQueueExhausted].
+     */
+    enum class PlayingMode { PAGE, SURAH }
+
+    var playingMode: PlayingMode? = null
+        private set
+
+    /**
+     * Fired ONLY when a queue runs out on its own ([onTrackEnded] with no
+     * next track) — never from [stop], [pause], or a failed start. The
+     * reader uses it to continue to the next page in PAGE mode; that is a
+     * continuation of playback the user started, not a fresh start, so it
+     * does not break the no-autoplay rule.
+     */
+    var onQueueExhausted: ((lastTrack: Track?) -> Unit)? = null
+
+    /**
+     * Counts play/stop generations. The reader captures it when the queue
+     * exhausts and the next page's autoplay only fires while the count is
+     * unchanged — so a stop pressed while the next page is still loading
+     * cannot be followed by sound the user did not ask for.
+     */
+    var session: Long = 0
+        private set
 
     data class Track(
         val url: String,
@@ -82,6 +112,10 @@ class MushafPlaybackController(
         val reciter = MushafReciters.byId(reciterId) ?: MushafReciters.default()
         if (pageAyahs.isEmpty()) return false
         val start = startIndex.coerceIn(0, pageAyahs.size - 1)
+        // A reciter with no EveryAyah folder has no ayah URLs at all (dec10
+        // rule: the chosen voice, or nothing — never another reciter's file,
+        // never the whole-surah file in place of an ayah). Nothing to play.
+        if (MushafReciters.ayahAudioUrls(reciter, pageAyahs[start].sura, pageAyahs[start].numberInSurah).isEmpty()) return false
         val queue = pageAyahs.drop(start).map { ayah ->
             val urls = MushafReciters.ayahAudioUrls(reciter, ayah.sura, ayah.numberInSurah)
             Track(
@@ -93,6 +127,7 @@ class MushafPlaybackController(
                 page = page
             )
         }
+        playingMode = PlayingMode.PAGE
         return playQueue(queue, reciter)
     }
 
@@ -100,6 +135,8 @@ class MushafPlaybackController(
     fun playSurah(reciterId: String, surah: Int, ayahCount: Int, page: Int): Boolean {
         val reciter = MushafReciters.byId(reciterId) ?: MushafReciters.default()
         if (ayahCount < 1) return false
+        // Same no-folder rule as playFromAyah: no ayah URLs, nothing to play.
+        if (MushafReciters.ayahAudioUrls(reciter, surah, 1).isEmpty()) return false
         val queue = (1..ayahCount).map { ayah ->
             val urls = MushafReciters.ayahAudioUrls(reciter, surah, ayah)
             Track(
@@ -109,6 +146,7 @@ class MushafPlaybackController(
                 sura = surah, ayah = ayah, page = page
             )
         }
+        playingMode = PlayingMode.SURAH
         return playQueue(queue, reciter)
     }
 
@@ -128,6 +166,9 @@ class MushafPlaybackController(
         if (!ok) {
             currentTrack = null
             currentQueue = emptyList()
+            playingMode = null
+        } else {
+            session++
         }
         emit()
         return ok
@@ -153,10 +194,19 @@ class MushafPlaybackController(
         val idx = currentQueue.indexOfFirst { it.url == currentTrack?.url }
         val next = currentQueue.getOrNull(idx + 1)
         if (next == null) {
+            // The queue ran out on its own: idle, and tell the reader — it
+            // may continue to the next page in PAGE mode. A stop never fires
+            // this: stop() clears the queue without calling here.
+            val last = currentTrack
+            val mode = playingMode
             state = State.IDLE
             currentTrack = null
             currentQueue = emptyList()
+            playingMode = null
             emit()
+            if (mode == PlayingMode.PAGE) {
+                try { onQueueExhausted?.invoke(last) } catch (_: Exception) { }
+            }
             return
         }
         currentTrack = next
@@ -197,6 +247,8 @@ class MushafPlaybackController(
         state = State.IDLE
         currentTrack = null
         currentQueue = emptyList()
+        playingMode = null
+        session++
         emit()
     }
 

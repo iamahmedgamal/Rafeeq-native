@@ -117,7 +117,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             @Suppress("UNCHECKED_CAST") Muted("الخطوط: " + (h["routes"] as List<String>).joinToString(" · "))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Muted(if (T.truthy(h["fareVerifiedAt"])) "الأجرة: ${h.s("fare")}" else "الأجرة غير موثقة حالياً", Modifier.weight(1f))
-                if (T.truthy(h["lat"]) && T.truthy(h["lng"])) SmallButton("الاتجاهات ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
+                if (T.hasCatalogCoordinates(h["lat"], h["lng"])) SmallButton("الاتجاهات ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
             }
             // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date
             // (the row's fareVerifiedAt). No structured source date exists, so «غير مذكور».

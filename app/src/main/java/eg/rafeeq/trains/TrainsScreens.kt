@@ -4,30 +4,29 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +40,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.ui.kit.EmptyState
+import eg.rafeeq.app.ui.kit.ErrorState
+import eg.rafeeq.app.ui.kit.LoadingState
+import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.util.FailureText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -61,19 +69,17 @@ import java.time.format.DateTimeFormatter
  *   scans times first — the layout admits it.
  * - One card = one train. No nested cards inside cards; dividers, not boxes,
  *   separate the class rows. Timetable-only trains (not on sale) are visually
- *   quieter — dashed border, smaller times — under their own heading, so a
- *   "not on sale" train can never be mistaken for a bookable one.
+ *   quieter — smaller times, muted note — under their own heading, so a
+ *   "not on sale" train can never be mistaken for a bookable one. (The kit
+ *   has no dashed border, so the old dashed outline is gone with the swap.)
  * - Touch targets ≥ 48dp on every button and chip (the React tree's `min-h-11`
  *   rule, ported). Chips wrap; nothing clips at 320dp wide.
  * - Arabic-first: station names in standard spelling (القاهرة، الإسكندرية),
  *   Latin digits for times (HH:mm) and train numbers, "ج.م" after fares.
  *   Times are Cairo wall-clock; a next-day arrival is labelled "(اليوم التالي)".
- * - States are bordered cards, per the native repo's kit convention (loading
- *   shimmer / empty / error as bordered cards): [StateCard] is the seam — the
- *   coordinator swaps it for the kit's real StateViews when merging. I did NOT
- *   have the native tree locally, so the kit tokens here are plain Material 3;
- *   the structure (one card per state, title + body + one action) is what must
- *   survive the swap.
+ * - States are the kit's StateViews (LoadingState / EmptyState / ErrorState),
+ *   one card per state, title + body + one action. The old local StateCard /
+ *   LoadingCard seam is gone — the kit is live here now (dec10 catch-up).
  * - SOURCES RULE (revised 2026-12-09 per Instinct, answer 4 — this also
  *   decides the open D1 in TRAINS_PLAN.md §8): no source NAME, URL or link
  *   anywhere on these screens — attribution lives in Profile >
@@ -98,7 +104,6 @@ import java.time.format.DateTimeFormatter
  *   "الأجرة غير متاحة حاليًا" instead of showing a number.
  */
 
-private val CARD_SHAPE = RoundedCornerShape(16.dp)
 private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
 
 private fun timeOf(iso: String): String = runCatching {
@@ -152,11 +157,20 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             }
         }
         when (val s = state) {
-            TrainsUiState.Idle -> item { StateCard(title = "دور على قطار", body = "اختار محطة القيام ومحطة النزول ويوم السفر.") }
-            TrainsUiState.Loading -> item { LoadingCard() }
+            TrainsUiState.Idle -> item { EmptyState(title = "دور على قطار", hint = "اختار محطة القيام ومحطة النزول ويوم السفر.") }
+            TrainsUiState.Loading -> item { LoadingState(label = "بنجيب رحلات اليوم من جدول السكة الحديد…") }
             is TrainsUiState.Live -> {
-                if (s.cachedNote != null) item { StateCard(title = "نسخة محفوظة", body = s.cachedNote) }
+                if (s.cachedNote != null) item { RfCard { MutedText(s.cachedNote) } }
                 item { DayBoardHeader(board = s.board) }
+                // The available-only filter lives in the ViewModel but had no
+                // toggle anywhere in the UI; it sits here, under the header.
+                item {
+                    RfChip(
+                        text = "المتاح بس",
+                        selected = availableOnly,
+                        onClick = { viewModel.setAvailableOnly(!availableOnly) },
+                    )
+                }
                 // availableOnly hides sold-out trains (totalSeats == 0 for every
                 // class). A train missing from the answer is not in onSale at all:
                 // it is Uncertain, shown under the timetable heading, never
@@ -166,7 +180,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                         (!availableOnly || train.totalSeats > 0)
                 }
                 if (shown.isEmpty() && s.board.onSale.isNotEmpty()) {
-                    item { StateCard(title = "مفيش قطار بالاختيارات دي", body = "جرّب تشيل الفلتر أو تغيّر الدرجة.") }
+                    item { EmptyState(title = "مفيش قطار بالاختيارات دي", hint = "جرّب تشيل الفلتر أو تغيّر الدرجة.") }
                 }
                 items(shown, key = { "${it.number}|${it.departIso}" }) { train ->
                     TrainCard(train = train, viewModel = viewModel)
@@ -179,45 +193,52 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 }
                 if (s.board.skippedUnreconciled > 0) {
                     item {
-                        StateCard(
-                            title = "ملاحظة",
-                            body = "${s.board.skippedUnreconciled} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.",
-                        )
+                        RfCard {
+                            MutedText("${s.board.skippedUnreconciled} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.")
+                        }
                     }
                 }
                 item {
-                    OutlinedButton(
+                    RfButtonSecondary(
+                        text = "الحجز الرسمي للخط والتاريخ ده",
                         onClick = {
                             openUrl(context, EnrEndpoints.bookingLink(s.board.from, s.board.to, s.board.date))
                         },
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                    ) { Text("الحجز الرسمي للخط والتاريخ ده", fontWeight = FontWeight.Bold) }
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
             is TrainsUiState.Empty -> item {
-                StateCard(title = "مفيش قطارات معروضة للبيع", body = s.messageAr) {
-                    OutlinedButton(
-                        onClick = { openUrl(context, s.bookingUrl) },
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                    ) { Text("افتح الحجز الرسمي", fontWeight = FontWeight.Bold) }
-                }
+                EmptyState(
+                    title = "مفيش قطارات معروضة للبيع",
+                    hint = s.messageAr,
+                    action = {
+                        RfButtonSecondary(
+                            text = "افتح الحجز الرسمي",
+                            onClick = { openUrl(context, s.bookingUrl) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
+                )
             }
             is TrainsUiState.Failed -> {
                 item {
-                    StateCard(title = "التوافر مش متأكد", body = s.messageAr) {
-                        Button(
-                            onClick = { viewModel.loadBoard() },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                        ) { Text("جرّب تاني", fontWeight = FontWeight.Bold) }
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = { openUrl(context, s.bookingUrl) },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                        ) { Text("افتح الحجز الرسمي", fontWeight = FontWeight.Bold) }
-                    }
+                    ErrorState(
+                        message = "التوافر مش متأكد",
+                        description = s.messageAr,
+                        onRetry = { viewModel.loadBoard() },
+                        retryLabel = "جرّب تاني",
+                    )
+                }
+                item {
+                    RfButtonSecondary(
+                        text = "افتح الحجز الرسمي",
+                        onClick = { openUrl(context, s.bookingUrl) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 s.cachedBoard?.let { board ->
-                    item { StateCard(title = "نسخة محفوظة", body = "دي آخر نسخة محفوظة من جدول اليوم — قد تكون قديمة.") }
+                    item { RfCard { MutedText("دي آخر نسخة محفوظة من جدول اليوم — قد تكون قديمة.") } }
                     items(board.onSale, key = { "${it.number}|${it.departIso}" }) { train ->
                         TrainCard(train = train, viewModel = viewModel)
                     }
@@ -235,32 +256,78 @@ fun TrainsSearchCard(
     onRouteChange: (EnrStation?, EnrStation?, LocalDate) -> Unit,
     onSwap: () -> Unit,
 ) {
-    Card(shape = CARD_SHAPE, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    RfCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("دور على قطار", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
             StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) })
             StationPickerRow(label = "محطة النزول", station = to, onPick = { onRouteChange(from, it, date) })
             TextButton(onClick = onSwap, modifier = Modifier.height(48.dp)) {
                 Text("بدّل المحطتين", fontWeight = FontWeight.Bold)
             }
-            Text("يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}", fontSize = 12.sp)
-            // NOTE: the date picker itself is the native kit's DatePicker — the coordinator
-            // wires it here (onDateChange -> onRouteChange(from, to, next)). Past dates are rejected.
-            Button(
+            // The travel date is a real picker now, not display-only text:
+            // Material 3 DatePickerDialog, past dates rejected (the
+            // repository refuses them too, but the picker must never offer
+            // a date the board cannot answer for).
+            TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(48.dp)) {
+                Text("يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}", fontWeight = FontWeight.Bold)
+            }
+            RfButton(
+                text = "اعرض القطارات",
                 onClick = { onRouteChange(from, to, date) },
                 enabled = from != null && to != null && from.id != to?.id,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("اعرض القطارات", fontWeight = FontWeight.Bold) }
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
+    }
+    if (showDatePicker) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = date.atStartOfDay(CAIRO_ZONE).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val d = Instant.ofEpochMilli(utcTimeMillis).atZone(CAIRO_ZONE).toLocalDate()
+                    return !d.isBefore(LocalDate.now(CAIRO_ZONE))
+                }
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { ms ->
+                        onRouteChange(from, to, Instant.ofEpochMilli(ms).atZone(CAIRO_ZONE).toLocalDate())
+                    }
+                    showDatePicker = false
+                }) { Text("اختار", fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("إلغاء", fontWeight = FontWeight.Bold) }
+            },
+        ) { DatePicker(state = pickerState) }
     }
 }
 
 @Composable
 fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -> Unit) {
-    // SEAM: replace with the native kit's station bottom-sheet picker (search over
-    // EnrStations.ALL, Arabic + English, normalised matching via EnrStations.findByName).
-    // A station the booking engine does not know must never appear here.
+    // A real search field over all 39 bookable stations: normalised contains
+    // on the Arabic and English names, with an exact findByName match first.
+    // The old shape showed the first 8 stations and a note telling the
+    // person to type — with no field to type in.
     var expanded by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val matches = remember(query) {
+        if (query.isBlank()) EnrStations.ALL
+        else {
+            val normalized = EnrStations.normalise(query)
+            val exact = EnrStations.findByName(query)
+            val contains = EnrStations.ALL.filter {
+                EnrStations.normalise(it.ar).contains(normalized) ||
+                    it.en.lowercase().contains(query.trim().lowercase())
+            }
+            (listOfNotNull(exact) + contains).distinct()
+        }
+    }
+    val shown = matches.take(8)
     Column {
         Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box(
@@ -273,34 +340,48 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         }
         if (expanded) {
             Column(Modifier.padding(top = 4.dp)) {
-                EnrStations.ALL.take(8).forEach { candidate ->
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("اكتب اسم المحطة...", fontSize = 14.sp) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                shown.forEach { candidate ->
                     Text(
                         candidate.displayAr(), fontSize = 14.sp,
                         modifier = Modifier.fillMaxWidth().height(48.dp)
-                            .clickable { onPick(candidate); expanded = false }
+                            .clickable { onPick(candidate); expanded = false; query = "" }
                             .padding(horizontal = 12.dp, vertical = 12.dp),
                     )
                 }
-                Text(
-                    "اكتب اسم المحطة للبحث في كل المحطات الـ 39 — القائمة الكاملة في شيت البحث.",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                )
+                if (matches.isEmpty()) {
+                    Text(
+                        "مفيش محطة بالاسم ده في الحجز الرسمي.",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                } else if (matches.size > shown.size) {
+                    Text(
+                        "${matches.size - shown.size} محطة كمان — كمّل الكتابة عشان تضيّق النتيجة.",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ClassChips(classes: List<String>, selected: String, onSelect: (String) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = selected.isEmpty(), onClick = { onSelect("") }, label = { Text("الكل") })
+    // A wrapping row: the old non-wrapping Row clipped on a 320dp screen
+    // despite the file's own "nothing clips at 320dp" claim.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        RfChip(text = "الكل", selected = selected.isEmpty(), onClick = { onSelect("") })
         classes.forEach { code ->
-            FilterChip(
-                selected = selected == code,
-                onClick = { onSelect(code) },
-                label = { Text(EnrStations.classAr(code)) },
-            )
+            RfChip(text = EnrStations.classAr(code), selected = selected == code, onClick = { onSelect(code) })
         }
     }
 }
@@ -339,8 +420,8 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
     val crowd = crowdMap[key]
     val badge = crowd?.let { crowdingBadge(it) }
 
-    Card(shape = CARD_SHAPE, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    RfCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(timeOf(train.departIso), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                 Text(" ← ", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -386,10 +467,11 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 "تاريخ المصدر: ${train.source.datasetCheckedAt?.takeIf { it.isNotBlank() } ?: "غير مذكور"} · اتقرا يوم ${dmy(train.source.readAt)}",
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(
+            RfButtonSecondary(
+                text = if (stopsOpen) "اقفل المحطات" else "محطات القطار ومواعيدها",
                 onClick = { stopsOpen = !stopsOpen; viewModel.loadStops(train) },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text(if (stopsOpen) "اقفل المحطات" else "محطات القطار ومواعيدها", fontWeight = FontWeight.Bold) }
+                modifier = Modifier.fillMaxWidth(),
+            )
             if (stopsOpen) {
                 val stops = stopsMap[key]
                 when {
@@ -417,16 +499,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     }
                 }
             }
-            OutlinedButton(
+            RfButtonSecondary(
+                text = if (seatBusy.contains(key)) "بنسأل الحجز الرسمي…" else "اتأكد من المقاعد دلوقتي",
                 onClick = { viewModel.checkSeats(train) },
                 enabled = !seatBusy.contains(key),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                Text(
-                    if (seatBusy.contains(key)) "بنسأل الحجز الرسمي…" else "اتأكد من المقاعد دلوقتي",
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+                modifier = Modifier.fillMaxWidth(),
+            )
             seatChecks[key]?.let { answer ->
                 // Sold out and uncertain are rendered distinctly, per class:
                 // "نفدت" ONLY for a returned count of 0; "غير مؤكد" whenever
@@ -456,35 +534,36 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         fontSize = 12.sp,
                     )
                     is SeatAvailability.Unknown -> Text(
-                        "غير مؤكد — معرفناش نقرا التوافر دلوقتي (${answer.reason}). مفيش رقم بنعرضه — راجع الحجز الرسمي.",
+                        // The raw reason is an English code ("no response",
+                        // "bad json") — failureText turns it into the Arabic
+                        // sentence the user can act on, or keeps an Arabic
+                        // server message as it is.
+                        "غير مؤكد — ${FailureText.failureText(answer.reason, "ar", "معرفناش نقرا التوافر دلوقتي.")} مفيش رقم بنعرضه — راجع الحجز الرسمي.",
                         fontSize = 12.sp,
                     )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
+                RfButtonSecondary(
+                    text = "تتبّع رحلتي",
                     onClick = { viewModel.followTrip(train, context) },
-                    modifier = Modifier.weight(1f).height(48.dp),
-                ) { Text("تتبّع رحلتي", fontWeight = FontWeight.Bold) }
-                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                )
+                RfButtonSecondary(
+                    text = "بلّغ عن الزحام",
                     onClick = { viewModel.loadCrowd(train) },
-                    modifier = Modifier.weight(1f).height(48.dp),
-                ) { Text("بلّغ عن الزحام", fontWeight = FontWeight.Bold) }
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
 }
 
-/** Timetable-only train: quieter card, dashed border, no price, no seats — ever. */
+/** Timetable-only train: quieter card, no price, no seats — ever. */
 @Composable
 fun TimetableOnlyCard(train: Train) {
-    Card(
-        shape = CARD_SHAPE,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CARD_SHAPE),
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    RfCard {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(timeOf(train.departIso), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Text(" ← ", fontSize = 14.sp)
@@ -504,8 +583,8 @@ fun TimetableOnlyCard(train: Train) {
 /** Fare card: band shown, price shown — plus the price-date line (Instinct 2026-12-09, answer 4). Source names/URLs stay in the Sources tab. */
 @Composable
 fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
-    Card(shape = CARD_SHAPE, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    RfCard {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("الأجرة", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
             val band = bandSet?.bands?.firstOrNull { stationCount <= it.maxStations }
             when {
@@ -522,48 +601,6 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            }
-        }
-    }
-}
-
-// ── Kit seam: bordered state cards (swap for the native kit's StateViews) ────
-
-@Composable
-fun StateCard(title: String, body: String, actions: @Composable (() -> Unit)? = null) {
-    Card(
-        shape = CARD_SHAPE,
-        modifier = Modifier.fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CARD_SHAPE),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-            Text(body, fontSize = 12.sp)
-            actions?.invoke()
-        }
-    }
-}
-
-@Composable
-fun LoadingCard() {
-    Card(
-        shape = CARD_SHAPE,
-        modifier = Modifier.fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CARD_SHAPE),
-    ) {
-        Column(
-            Modifier.padding(16.dp).fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            CircularProgressIndicator(Modifier.size(28.dp))
-            Text("بنجيب رحلات اليوم من جدول السكة الحديد…", fontSize = 12.sp)
-            // Shimmer rows (kit shimmer replaces these boxes on merge).
-            repeat(3) {
-                Box(
-                    Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                )
             }
         }
     }

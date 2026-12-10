@@ -22,6 +22,7 @@ import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.util.HamzaFix
 
 private const val SAVED_KEY = "rfq_metro_saved"
 private const val RECENT_KEY = "rfq_metro_recent"
@@ -121,7 +122,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }
             LazyColumn(Modifier.weight(1f, fill = false)) {
                 items(list) { s -> Row(Modifier.fillMaxWidth().clickable { onPick(T.strOr(s["name"])) }.padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Bold(T.strOr(s["name"]), 12); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { (s["lines"] as List<*>).forEach { Dot(lineColorOf(it as? String)) } } } }
+                    Bold(HamzaFix.fixHamza(T.strOr(s["name"])) ?: T.strOr(s["name"]), 12); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { (s["lines"] as List<*>).forEach { Dot(lineColorOf(it as? String)) } } } }
                 if (list.isEmpty()) item { Muted("لا توجد محطة بهذا الاسم.") }
             }
         }
@@ -134,7 +135,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
     val hasInter = legs.any { it.stations.size > 2 }; val planned = legs.any { it.line == "line4" }
     RfCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Muted("ملخص مشوارك"); SoftPill(if (route.interchanges.isNotEmpty()) "${route.interchanges.size} تبديل" else "مباشر بدون تبديل") }
-        Muted("من محطة"); Bold(route.from, 16); Muted("إلى محطة"); Bold(route.to, 16)
+        Muted("من محطة"); Bold(HamzaFix.fixHamza(route.from) ?: route.from, 16); Muted("إلى محطة"); Bold(HamzaFix.fixHamza(route.to) ?: route.to, 16)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf("التذكرة المسجلة" to "${route.fare} ج.م", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Muted(l); Bold(v, 16) } }
         }
@@ -153,12 +154,12 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 leg.stations.forEachIndexed { si, name ->
                     val edge = si == 0 || si == leg.stations.size - 1
                     if (!expanded && !edge) { if (si == 1) Muted("${leg.stations.size - 2} محطات بينية") }
-                    else Body(name, 12, bold = edge)
+                    else Body(HamzaFix.fixHamza(name) ?: name, 12, bold = edge)
                 }
             }
         }
         listOf("اتجاه محطة الركوب" to route.from, "اتجاه محطة النزول" to route.to).forEach { (l, n) ->
-            repo.metroStations.firstOrNull { it["name"] == n }?.let { s -> if (s["lat"] is Double && s["lng"] is Double) SmallButton(l, { uri("https://www.google.com/maps/dir/?api=1&destination=${s["lat"]},${s["lng"]}") }) }
+            repo.metroStations.firstOrNull { it["name"] == n }?.let { s -> if (T.hasCatalogCoordinates(s["lat"], s["lng"])) SmallButton(l, { uri("https://www.google.com/maps/dir/?api=1&destination=${s["lat"]},${s["lng"]}") }) }
         }
     }
 }

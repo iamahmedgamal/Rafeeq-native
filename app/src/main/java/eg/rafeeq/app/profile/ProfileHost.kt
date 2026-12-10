@@ -28,6 +28,9 @@ fun ProfileHost(
     signInBusy: Boolean = false, signInError: String = "", rewardsLive: Boolean = false,
     deleteOutcome: DeleteOutcome? = null, onDismissDeleteOutcome: () -> Unit = {},
     alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
+    /** The recorded-adhan choice (own key `rfq_adhan_sound_v1`), its saver, the id currently previewing, and the raw-resource lookup that hides rows whose recording is not bundled. */
+    adhanChoice: AdhanChoice = AdhanChoice(), onAdhanChange: (AdhanChoice) -> Unit = {},
+    adhanPreviewId: String? = null, rawExists: (String) -> Boolean = { false },
     /** The account screen's Pro card, for the themes sheet: a locked theme is where Pro is actually withheld. */
     themeProWall: (@Composable () -> Unit)? = null,
     /**
@@ -52,7 +55,8 @@ fun ProfileHost(
         gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive)
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة", { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
-            alarmNote = alarmNote, onFixAlarms = onFixAlarms)
+            alarmNote = alarmNote, onFixAlarms = onFixAlarms,
+            adhanChoice = adhanChoice, onAdhanChange = onAdhanChange, adhanPreviewId = adhanPreviewId, rawExists = rawExists)
     }
     if (editInitial != null) PfSheet(sheet == "edit", "تعديل البروفايل", { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile) }
     PfSheet(sheet == "themes", "ثيمات الألوان", { sheet = null }) {

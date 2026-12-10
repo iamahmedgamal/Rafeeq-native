@@ -1,6 +1,7 @@
 package eg.rafeeq.app.offices.ui
 
 import eg.rafeeq.app.offices.OfficesLogic
+import eg.rafeeq.app.util.HamzaFix
 
 /**
  * Every string the Offices screen shows, in one place, so the wording diff against the legacy
@@ -31,8 +32,18 @@ object OfficesCopy {
     const val OFFICIAL_BADGE = "مصدر رسمي"
     const val MULTI_SOURCE_BADGE = "أكتر من مصدر"
 
-    /** The directory-wide honesty line: 0 of 5,422 coordinates verified, none of them a map pin. */
-    const val VERIFIED_LINE = "الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح."
+    /** The directory-wide honesty line: 970 of the 978 official coordinates verified (2026-11-30); the 4,444 directory rows carry no coordinates at all. */
+    const val VERIFIED_LINE = "الإحداثيات موثّقة لـ 970 مكتب رسمي من 978 — أكّد العنوان قبل ما تروح."
+
+    /** Dynamic form of [VERIFIED_LINE], from the rows actually loaded. */
+    fun verifiedLine(verified: Int, withCoords: Int, date: String): String =
+        if (verified <= 0) "الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح."
+        else "الإحداثيات موثّقة لـ $verified مكتب رسمي من $withCoords ${if (date.isNotBlank()) "(اتوثقت يوم $date) " else ""}— أكّد العنوان قبل ما تروح."
+
+    /** The line under a card whose coordinates are verified, with the verification date. */
+    fun verifiedCoordsLine(date: String): String =
+        if (date.isNotBlank()) "إحداثيات موثّقة (اتوثقت يوم $date) — أكّد العنوان قبل ما تروح."
+        else "إحداثيات موثّقة — أكّد العنوان قبل ما تروح."
     const val NO_COORDS_LINE = "مفيش موقع على الخريطة — قائمة بدون خريطة."
     const val UNVERIFIED_COORDS_LINE = "إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح."
     const val OPEN_MAPS = "افتحها في الخرائط"
@@ -53,9 +64,9 @@ object OfficesCopy {
     fun cardPhone(phone: String): String = "تليفون: $phone"
     fun cardNote(note: String): String = "ملاحظة: $note"
 
-    /** "<category label> · <governorate/area>", either part dropped when empty. */
+    /** "<category label> · <governorate/area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
     fun subtitle(cat: String, group: String, area: String): String =
-        listOf(OfficesLogic.catLabel(cat), group, area).filter { it.isNotBlank() }.joinToString(" · ")
+        listOf(OfficesLogic.catLabel(cat), HamzaFix.fixHamza(group) ?: group, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The counting forms: 1 = مكتب, 2 = مكتبين, 3-10 = مكاتب, 11+ = مكتب. */
     fun count(n: Int): String = "$n ${OfficesLogic.officeUnit(n)}"

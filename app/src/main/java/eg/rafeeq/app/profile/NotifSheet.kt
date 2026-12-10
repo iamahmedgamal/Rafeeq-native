@@ -60,6 +60,9 @@ object NotifCopy {
 interface NotifActions {
     fun previewAdhan() {}
     fun stopAdhan() {}
+    /** Starts a 10-second preview of one recorded adhan sound (by catalogue id). */
+    fun previewAdhanSound(id: String) {}
+    fun stopAdhanSound() {}
     fun previewTone(id: String) {}
     fun openNotifSettings() {}
     fun testNotification() {}
@@ -70,6 +73,37 @@ object NoNotifActions : NotifActions
 
 @Composable private fun label(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
+
+/** 178 seconds reads "2:58" — the catalogue duration beside a recording's name. */
+private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+
+/**
+ * One row of the recorded-adhan picker: the name and duration, a preview
+ * control (10 seconds, with a stop — the React AdhanPicker rule), and a
+ * check on the chosen row. [onPick] null means the row is not a choice
+ * (the after-adhan dua, which plays after the adhan, never as one).
+ */
+@Composable private fun AdhanPickRow(label: String, note: String, selected: Boolean, previewing: Boolean, onPreview: (() -> Unit)?, onPick: (() -> Unit)?) {
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (onPick != null) Modifier.clickable { onPick() } else Modifier)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (selected) Text("✓", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
+            Column {
+                Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                Text(note, fontSize = 11.sp, color = pfMuted())
+            }
+        }
+        if (onPreview != null) Text(
+            if (previewing) "إيقاف" else "اسمع", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            color = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onPreview() }.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
+}
 
 /** Small three-way pill used inside the prayer and advice rows. */
 @Composable private fun miniSeg(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>) {
@@ -131,6 +165,9 @@ fun NotifSheetBody(
     prefs: NotifPrefs, policy: AdvicePolicy, remote: JSONObject?, message: String, previewPlaying: Boolean, testBusy: Boolean,
     onChange: (NotifPrefs) -> Unit, actions: NotifActions = NoNotifActions, isNative: Boolean = true,
     alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
+    /** The recorded-adhan choice (own key `rfq_adhan_sound_v1`), its saver, the id currently previewing, and the raw-resource lookup that hides rows whose recording is not bundled. */
+    adhanChoice: AdhanChoice = AdhanChoice(), onAdhanChange: (AdhanChoice) -> Unit = {},
+    adhanPreviewId: String? = null, rawExists: (String) -> Boolean = { false },
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     var timeEdit by remember { mutableStateOf<String?>(null) }
@@ -220,6 +257,71 @@ fun NotifSheetBody(
                     Icon(painterResource(R.drawable.lucide_volume_2), null, Modifier.size(14.dp), tint = pfInk())
                     Spacer(Modifier.width(6.dp))
                     Text(if (previewPlaying) "إيقاف" else "اسمع", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
+                }
+            }
+            // Recorded adhan (AdhanPicker.jsx, dec10 37ab3776): one recording for
+            // every prayer, or a different one per prayer. The first row is the
+            // app's own voice announcement — the default, because an adhan is
+            // opt-in and no update switches a recording on by itself. A row is
+            // offered ONLY when its recording is actually bundled in this build
+            // (the React HEAD-probe rule, via a raw-resource lookup here).
+            if (prefs.adhanStyle != "silent") {
+                val available = AdhanSounds.availableSounds(rawExists)
+                val afterDua = AdhanSounds.availableAfterDua(rawExists)
+                Column(Modifier.padding(top = 12.dp)) {
+                    label("تسجيل الأذان", Modifier.padding(bottom = 8.dp))
+                    card {
+                        AdhanPickRow(
+                            label = "التنبيه الصوتي باسم الصلاة", note = "الافتراضي",
+                            selected = adhanChoice.sound == AdhanSounds.ADHAN_NONE,
+                            previewing = false, onPreview = null,
+                            onPick = { actions.haptic(); onAdhanChange(adhanChoice.copy(sound = AdhanSounds.ADHAN_NONE)) }
+                        )
+                        if (available.isEmpty()) {
+                            HorizontalDivider(color = pfLine())
+                            Text("مفيش تسجيلات أذان متاحة في النسخة دي — التنبيه الصوتي باسم الصلاة هو اللي شغّال.",
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 12.sp, color = pfMuted())
+                        }
+                        available.forEach { sound ->
+                            HorizontalDivider(color = pfLine())
+                            AdhanPickRow(
+                                label = sound.label, note = formatAdhanSeconds(sound.seconds),
+                                selected = adhanChoice.sound == sound.id,
+                                previewing = adhanPreviewId == sound.id,
+                                onPreview = { if (adhanPreviewId == sound.id) actions.stopAdhanSound() else actions.previewAdhanSound(sound.id) },
+                                onPick = { actions.haptic(); onAdhanChange(adhanChoice.copy(sound = sound.id)) }
+                            )
+                        }
+                        if (afterDua != null) {
+                            HorizontalDivider(color = pfLine())
+                            AdhanPickRow(
+                                label = afterDua.label, note = formatAdhanSeconds(afterDua.seconds) + " · يُسمَع بعد الأذان",
+                                selected = false, previewing = adhanPreviewId == afterDua.id,
+                                onPreview = { if (adhanPreviewId == afterDua.id) actions.stopAdhanSound() else actions.previewAdhanSound(afterDua.id) },
+                                onPick = null
+                            )
+                        }
+                    }
+                    // Per-prayer distribution: "Same as all" unless this prayer has
+                    // its own recording. Only sounds that apply to the prayer are offered.
+                    if (adhanChoice.sound != AdhanSounds.ADHAN_NONE && available.isNotEmpty()) {
+                        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            PRAYER_ROWS.forEach { (k, lbl) ->
+                                val applying = available.filter { AdhanSounds.appliesTo(it, k) }
+                                if (applying.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(lbl, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                                    miniSeg(adhanChoice.perPrayer[k] ?: "same", { v ->
+                                        actions.haptic()
+                                        val per = adhanChoice.perPrayer.toMutableMap()
+                                        if (v == "same") per.remove(k) else per[k] = v
+                                        onAdhanChange(adhanChoice.copy(perPrayer = per))
+                                    }, listOf(Triple("same", "نفس الكل", null)) + applying.map { Triple(it.id, it.shortLabel, null) })
+                                }
+                            }
+                        }
+                    }
+                    Text("الأذان اختيار — التنبيه الصوتي باسم الصلاة هو الافتراضي، ومفيش تحديث هيشغّل تسجيل لوحده.",
+                        Modifier.fillMaxWidth().padding(top = 8.dp), fontSize = 12.sp, color = pfMuted())
                 }
             }
         }

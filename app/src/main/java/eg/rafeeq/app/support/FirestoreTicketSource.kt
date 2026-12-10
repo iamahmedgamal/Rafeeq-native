@@ -3,6 +3,7 @@ package eg.rafeeq.app.support
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import eg.rafeeq.app.util.FailureText
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -28,7 +29,7 @@ class FirestoreTicketSource(
             val items = snap.documents.map { TicketDoc.toTicket(it.id, it.data.orEmpty()) }
                 .sortedByDescending { maxOf(it.updatedMs, it.tsMs) }
             TicketLoad.Loaded(items)
-        } catch (e: Exception) { TicketLoad.Failed(TicketStore.LOAD_ERROR) }
+        } catch (e: Exception) { TicketLoad.Failed(FailureText.failureText(e, "ar", TicketStore.LOAD_ERROR)) }
     }
 
     override suspend fun create(ticket: LocalTicket, uid: String?, meta: DeviceMeta?): TicketLoad {
@@ -40,7 +41,7 @@ class FirestoreTicketSource(
             doc["updatedAt"] = FieldValue.serverTimestamp()
             firestore.collection(TicketDoc.COLLECTION).add(doc).await()
             load()
-        } catch (e: Exception) { TicketLoad.Failed(TicketStore.LOAD_ERROR) }
+        } catch (e: Exception) { TicketLoad.Failed(FailureText.failureText(e, "ar", TicketStore.LOAD_ERROR)) }
     }
 
     override suspend fun reply(ticketId: String, text: String, nowMs: Long): TicketLoad {
@@ -57,6 +58,6 @@ class FirestoreTicketSource(
             batch.update(ref, mapOf("status" to "open", "lastBy" to "user", "updatedAt" to FieldValue.serverTimestamp()))
             batch.commit().await()
             load()
-        } catch (e: Exception) { TicketLoad.Failed(TicketStore.LOAD_ERROR) }
+        } catch (e: Exception) { TicketLoad.Failed(FailureText.failureText(e, "ar", TicketStore.LOAD_ERROR)) }
     }
 }

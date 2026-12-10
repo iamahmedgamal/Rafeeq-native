@@ -29,12 +29,18 @@ data class OfficeSource(
 )
 
 /**
- * One directory row. `coordinatesVerified` is false on every shipped row and `coordinateSource`
- * is the "غير موثّق" stamp: even the official-place rows carry coordinates the app has never
- * verified against a real source (legacy places.js stamp, 9 Dec 2026, item 21). A row earns
- * `coordinatesVerified = true` only with a real source (coordinateSource + source URL + date);
- * until then the UI must say the coordinates are unverified and the user must confirm the
- * address before going. Nothing here invents a coordinate: directory rows carry null lat/lng.
+ * One directory row. `coordinatesVerified` is true on the 970 official rows
+ * the dec10 import verified (verified 2026-11-30 against the official source
+ * URL — see the asset header `officialCoordinatesVerifiedAt`); the other 8
+ * official rows and all 4,444 directory rows carry no verified coordinates.
+ * The asset ships the verification compactly: `coordinateSource` is dropped
+ * on verified rows (the reader derives it from `sourceUrl`), the date lives
+ * once in the header, and the directory note lives once in the header
+ * (`directoryCoordinatesNote` = "المصدر الرسمي مش بينشر إحداثي"). A row earns
+ * `coordinatesVerified = true` only with a real source (coordinateSource +
+ * source URL + date); until then the UI must say the coordinates are
+ * unverified and the user must confirm the address before going. Nothing here
+ * invents a coordinate: directory rows carry null lat/lng.
  *
  * Sources are kept for the Profile «مصادر المعلومات» tab only. Per Ahmed's rule, the offices
  * screen itself never renders source titles or URLs inline — only the official/more-than-one-source
@@ -56,6 +62,10 @@ data class Office(
     val lng: Double? = null,
     val coordinatesVerified: Boolean = false,
     val coordinateSource: String = "",
+    /** The date the coordinates were verified ("" when unverified). Derived from the asset header when absent per row. */
+    val coordinateVerifiedAt: String = "",
+    /** The directory-wide note for rows without coordinates ("" when the row has coordinates). Derived from the asset header when absent per row. */
+    val coordinatesNote: String = "",
     val sources: List<OfficeSource> = emptyList(),
     val sourceUrl: String = "",
     val sectors: List<String> = emptyList(),
@@ -176,6 +186,11 @@ class BundledOfficesSource(private val readAsset: () -> String?) : OfficesSource
         cached?.let { return it }
         val text = readAsset() ?: error("offices asset is missing")
         val root = OfficesJson.asObject(OfficesJson.parse(text)) ?: error("offices asset is not an object")
+        // Header-level verification facts (dec10 import): the directory note
+        // and the official verification date live once in the header, not on
+        // every row — the reader derives the per-row values from them.
+        val directoryNote = root["directoryCoordinatesNote"] as? String ?: ""
+        val officialVerifiedAt = root["officialCoordinatesVerifiedAt"] as? String ?: ""
         val list = OfficesJson.asArray(root["rows"]) ?: emptyList()
         val parsed = list.mapNotNull { item ->
             val o = OfficesJson.asObject(item) ?: return@mapNotNull null
@@ -199,6 +214,9 @@ class BundledOfficesSource(private val readAsset: () -> String?) : OfficesSource
                 val url = o["sourceUrl"] as? String ?: ""
                 if (url.isNotBlank()) listOf(OfficeSource(url = url, kind = "official")) else emptyList()
             }
+            val verified = o["coordinatesVerified"] as? Boolean ?: false
+            val sourceUrl = o["sourceUrl"] as? String ?: ""
+            val hasCoords = (o["lat"] as? Number) != null && (o["lng"] as? Number) != null
             Office(
                 id = id, name = name,
                 cat = o["cat"] as? String ?: "", group = o["group"] as? String ?: "",
@@ -208,9 +226,20 @@ class BundledOfficesSource(private val readAsset: () -> String?) : OfficesSource
                 hidden = o["hidden"] as? Boolean ?: false,
                 note = o["note"] as? String ?: "",
                 lat = (o["lat"] as? Number)?.toDouble(), lng = (o["lng"] as? Number)?.toDouble(),
-                coordinatesVerified = o["coordinatesVerified"] as? Boolean ?: false,
-                coordinateSource = o["coordinateSource"] as? String ?: "",
-                sources = sources, sourceUrl = o["sourceUrl"] as? String ?: "",
+                coordinatesVerified = verified,
+                // Verified rows carry no per-row coordinateSource in the
+                // asset: the source IS the official sourceUrl. Unverified
+                // rows keep their explicit stamp when present.
+                coordinateSource = (o["coordinateSource"] as? String ?: "").ifEmpty {
+                    if (verified && sourceUrl.isNotBlank()) sourceUrl else ""
+                },
+                coordinateVerifiedAt = (o["coordinateVerifiedAt"] as? String ?: "").ifEmpty {
+                    if (verified) officialVerifiedAt else ""
+                },
+                coordinatesNote = (o["coordinatesNote"] as? String ?: "").ifEmpty {
+                    if (!hasCoords) directoryNote else ""
+                },
+                sources = sources, sourceUrl = sourceUrl,
                 sectors = (OfficesJson.asArray(o["sectors"]) ?: emptyList()).mapNotNull { it as? String },
                 phonesAll = (OfficesJson.asArray(o["phonesAll"]) ?: emptyList()).mapNotNull { it as? String },
                 addresses = (OfficesJson.asArray(o["addresses"]) ?: emptyList()).mapNotNull { it as? String }

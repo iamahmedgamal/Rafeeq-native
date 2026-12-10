@@ -226,29 +226,71 @@ object WorshipData {
         Dhikr("r_qunoot", "الرقية والأدعية النبوية", 1, "دعاء قنوت الوتر — أبو داود والترمذي والنسائي", "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، إِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ.")
     )
 
+    // dec10 (src/data/worship.js RECITERS): the same 39 rows as MushafReciters.ALL.
+    // This mirror is unreferenced by the live screens (MushafReciters is the live
+    // registry); it is kept in sync so it cannot rot with wrong data.
     val RECITERS = listOf(
-        Reciter("ar.husary", "محمود خليل الحصري (مرتل — مناسب للتعليم)"),
-        Reciter("ar.minshawi", "محمد صديق المنشاوي (مرتل)"),
-        Reciter("ar.abdulbasit", "عبد الباسط عبد الصمد (مرتل)"),
-        Reciter("ar.alafasy", "مشاري راشد العفاسي (مرتل)"),
-        Reciter("ar.muaiqly", "ماهر المعيقلي (مرتل)"),
-        Reciter("ar.sudais", "عبد الرحمن السديس (مرتل)"),
-        Reciter("ar.dussary", "ياسر الدوسري (مرتل)"),
-        Reciter("ar.shaatree", "أبو بكر الشاطري (مرتل)")
+        Reciter("ar.husary", "محمود خليل الحصري"),
+        Reciter("ar.shaatree", "أبو بكر الشاطري"),
+        Reciter("ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net", "أحمد بن علي العجمي"),
+        Reciter("ar.ayman-sowaid-64kbps", "أيمن سويد"),
+        Reciter("ar.khaalid-abdullaah-al-qahtaanee-192kbps", "خالد القحطاني"),
+        Reciter("ar.khalefa-al-tunaiji-64kbps", "خليفة الطنيجي"),
+        Reciter("ar.ghamadi-40kbps", "سعد الغامدي"),
+        Reciter("ar.shuraym", "سعود الشريم"),
+        Reciter("ar.sahl-yassin-128kbps", "سهل ياسين"),
+        Reciter("ar.parhizgar-48kbps", "شهريار پرهيزكار"),
+        Reciter("ar.salah-al-budair-128kbps", "صلاح البدير"),
+        Reciter("ar.salaah-abdulrahman-bukhatir-128kbps", "صلاح بوخاطر"),
+        Reciter("ar.abdul-basit-mujawwad-128kbps", "عبد الباسط عبد الصمد - مجود"),
+        Reciter("ar.abdulbasit", "عبد الباسط عبد الصمد - مرتل"),
+        Reciter("ar.muhsin-al-qasim-192kbps", "عبد المحسن القاسم"),
+        Reciter("ar.sudais", "عبدالرحمن السديس"),
+        Reciter("ar.abdullah-basfar-192kbps", "عبدالله بصفر"),
+        Reciter("ar.ali-jaber-64kbps", "عبدالله علي جابر - ستديو"),
+        Reciter("ar.abdullaah-3awwaad-al-juhaynee-128kbps", "عبدالله عواد الجهني"),
+        Reciter("ar.aziz-alili-128kbps", "عزيز عليلي"),
+        Reciter("ar.hudhaify-128kbps", "علي عبدالرحمن الحذيفي"),
+        Reciter("ar.fares-abbad-64kbps", "فارس عباد"),
+        Reciter("ar.karim-mansoori-40kbps", "كريم منصوري"),
+        Reciter("ar.muaiqly", "ماهر المعيقلي"),
+        Reciter("ar.muhammad-ayyoub-128kbps", "محمد أيوب"),
+        Reciter("ar.mohammad-al-tablaway-128kbps", "محمد الطبلاوي"),
+        Reciter("ar.muhammad-jibreel-128kbps", "محمد جبريل"),
+        Reciter("ar.minshawi", "محمد صديق المنشاوي"),
+        Reciter("ar.minshawy-teacher-128kbps", "محمد صديق المنشاوي (معلم)"),
+        Reciter("ar.minshawy-mujawwad-192kbps", "محمد صديق المنشاوي - مجود"),
+        Reciter("ar.muhammad-abdulkareem-128kbps", "محمد عبدالكريم"),
+        Reciter("ar.husary-128kbps-mujawwad", "محمود خليل الحصري (مجوّد)"),
+        Reciter("ar.husary-muallim-128kbps", "محمود خليل الحصري (معلم)"),
+        Reciter("ar.alafasy", "مشاري راشد العفاسي"),
+        Reciter("ar.mustafa-ismail-48kbps", "مصطفى إسماعيل"),
+        Reciter("ar.nabil-rifa3i-48kbps", "نبيل الرفاعي"),
+        Reciter("ar.hani-rifai-192kbps", "هاني الرفاعي"),
+        Reciter("ar.dussary", "ياسر الدوسري"),
+        Reciter("ar.yaser-salamah-128kbps", "ياسر سلامة")
     )
 
-    val RECITER_URLS = mapOf("ar.husary" to "https://server13.mp3quran.net/husr", "ar.minshawi" to "https://server10.mp3quran.net/minsh", "ar.abdulbasit" to "https://server7.mp3quran.net/basit", "ar.alafasy" to "https://server8.mp3quran.net/afs", "ar.muaiqly" to "https://server12.mp3quran.net/maher", "ar.sudais" to "https://server11.mp3quran.net/sds", "ar.dussary" to "https://server11.mp3quran.net/yasser", "ar.shaatree" to "https://server11.mp3quran.net/shatri")
+    // dec10 RECITER_URLS: the quranicaudio gapless base per reciter, 32 entries —
+    // the 7 reciters without a whole-surah file have no entry here, exactly as in
+    // React (surahAudioUrls returns empty for them).
+    val RECITER_URLS = mapOf("ar.husary" to "https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree", "ar.shaatree" to "https://download.quranicaudio.com/quran/abu_bakr_ash-shaatree", "ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net" to "https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy", "ar.khaalid-abdullaah-al-qahtaanee-192kbps" to "https://download.quranicaudio.com/quran/khaalid_al-qahtaanee", "ar.ghamadi-40kbps" to "https://download.quranicaudio.com/quran/sa3d_al-ghaamidi/complete", "ar.shuraym" to "https://download.quranicaudio.com/quran/sa3ood_al-shuraym", "ar.sahl-yassin-128kbps" to "https://download.quranicaudio.com/quran/sahl_yaaseen", "ar.salah-al-budair-128kbps" to "https://download.quranicaudio.com/quran/salahbudair", "ar.salaah-abdulrahman-bukhatir-128kbps" to "https://download.quranicaudio.com/quran/salaah_bukhaatir", "ar.abdul-basit-mujawwad-128kbps" to "https://download.quranicaudio.com/quran/abdulbaset_mujawwad", "ar.abdulbasit" to "https://download.quranicaudio.com/quran/abdul_basit_murattal", "ar.muhsin-al-qasim-192kbps" to "https://download.quranicaudio.com/quran/abdul_muhsin_alqasim", "ar.sudais" to "https://download.quranicaudio.com/quran/abdurrahmaan_as-sudays", "ar.abdullah-basfar-192kbps" to "https://download.quranicaudio.com/quran/abdullaah_basfar", "ar.ali-jaber-64kbps" to "https://download.quranicaudio.com/quran/abdullaah_alee_jaabir_studio", "ar.abdullaah-3awwaad-al-juhaynee-128kbps" to "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee", "ar.aziz-alili-128kbps" to "https://download.quranicaudio.com/quran/aziz_alili", "ar.hudhaify-128kbps" to "https://download.quranicaudio.com/quran/huthayfi", "ar.fares-abbad-64kbps" to "https://download.quranicaudio.com/quran/fares", "ar.muaiqly" to "https://download.quranicaudio.com/quran/maher_256", "ar.muhammad-ayyoub-128kbps" to "https://download.quranicaudio.com/quran/muhammad_ayyoob", "ar.mohammad-al-tablaway-128kbps" to "https://download.quranicaudio.com/quran/mohammad_altablawi", "ar.muhammad-jibreel-128kbps" to "https://download.quranicaudio.com/quran/muhammad_jibreel/complete", "ar.minshawi" to "https://download.quranicaudio.com/quran/muhammad_siddeeq_al-minshaawee", "ar.minshawy-mujawwad-192kbps" to "https://download.quranicaudio.com/quran/minshawi_mujawwad", "ar.muhammad-abdulkareem-128kbps" to "https://download.quranicaudio.com/quran/muhammad_abdulkareem", "ar.husary-muallim-128kbps" to "https://download.quranicaudio.com/quran/husary_muallim", "ar.alafasy" to "https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee", "ar.mustafa-ismail-48kbps" to "https://download.quranicaudio.com/quran/mostafa_ismaeel", "ar.nabil-rifa3i-48kbps" to "https://download.quranicaudio.com/quran/nabil_rifa3i", "ar.hani-rifai-192kbps" to "https://download.quranicaudio.com/quran/rifai", "ar.dussary" to "https://download.quranicaudio.com/quran/yasser_ad-dussary")
 
     val TAFSIR_EDITIONS = listOf(
         TafsirEdition("ar.muyassar", "التفسير الميسر (مجمع الملك فهد)", "مجمع الملك فهد لطباعة المصحف الشريف"),
         TafsirEdition("ar.jalalayn", "تفسير الجلالين (المحلي والسيوطي)", "تفسير الجلالين — AlQuran Cloud")
     )
 
-    /** EveryAyah CDN urls for one ayah, primary then mirror (buildEveryAyahUrls in the legacy data file). */
+    /**
+     * EveryAyah CDN urls for one ayah, primary then mirror (buildEveryAyahUrls in
+     * the legacy data file). dec10 rule: an unknown reciter — or one with no
+     * EveryAyah folder — returns an EMPTY list, never a fallback to another
+     * reciter's voice. (The old Husary fallback is gone with the 16-row table.)
+     */
     fun buildEveryAyahUrls(reciterId: String, surah: Int, ayah: Int): List<String> {
-        // data/worship.js:51-59: an unknown reciter falls back to الحصري, the surah is clamped to 1..114,
-        // the ayah to at least 1, and the file is <sss><aaa>.mp3 - the extension is part of the name.
-        val folder = EVERYAYAH_FOLDERS[reciterId] ?: EVERYAYAH_FOLDERS.getValue("ar.husary")
+        // data/worship.js: the surah is clamped to 1..114, the ayah to at least 1,
+        // and the file is <sss><aaa>.mp3 - the extension is part of the name.
+        val folder = EVERYAYAH_FOLDERS[reciterId] ?: return emptyList()
         val s = surah.coerceIn(1, 114).toString().padStart(3, '0')
         val a = ayah.coerceAtLeast(1).toString().padStart(3, '0')
         val code = "$s$a.mp3"
@@ -258,5 +300,5 @@ object WorshipData {
         )
     }
 
-    val EVERYAYAH_FOLDERS = mapOf("ar.husary" to "Husary_128kbps", "ar.minshawi" to "Minshawy_Murattal_128kbps", "ar.abdulbasit" to "Abdul_Basit_Murattal_192kbps", "ar.alafasy" to "Alafasy_128kbps", "ar.muaiqly" to "Maher_AlMuaiqly_64kbps", "ar.sudais" to "Abdurrahmaan_As-Sudais_192kbps", "ar.dussary" to "Yasser_Ad-Dussary_128kbps", "ar.shaatree" to "Abu_Bakr_Ash-Shaatree_128kbps")
+    val EVERYAYAH_FOLDERS = mapOf("ar.husary" to "Husary_128kbps", "ar.shaatree" to "Abu_Bakr_Ash-Shaatree_128kbps", "ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net" to "Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net", "ar.ayman-sowaid-64kbps" to "Ayman_Sowaid_64kbps", "ar.khaalid-abdullaah-al-qahtaanee-192kbps" to "Khaalid_Abdullaah_al-Qahtaanee_192kbps", "ar.khalefa-al-tunaiji-64kbps" to "khalefa_al_tunaiji_64kbps", "ar.ghamadi-40kbps" to "Ghamadi_40kbps", "ar.shuraym" to "Saood_ash-Shuraym_128kbps", "ar.sahl-yassin-128kbps" to "Sahl_Yassin_128kbps", "ar.parhizgar-48kbps" to "Parhizgar_48kbps", "ar.salah-al-budair-128kbps" to "Salah_Al_Budair_128kbps", "ar.salaah-abdulrahman-bukhatir-128kbps" to "Salaah_AbdulRahman_Bukhatir_128kbps", "ar.abdul-basit-mujawwad-128kbps" to "Abdul_Basit_Mujawwad_128kbps", "ar.abdulbasit" to "Abdul_Basit_Murattal_192kbps", "ar.muhsin-al-qasim-192kbps" to "Muhsin_Al_Qasim_192kbps", "ar.sudais" to "Abdurrahmaan_As-Sudais_192kbps", "ar.abdullah-basfar-192kbps" to "Abdullah_Basfar_192kbps", "ar.ali-jaber-64kbps" to "Ali_Jaber_64kbps", "ar.abdullaah-3awwaad-al-juhaynee-128kbps" to "Abdullaah_3awwaad_Al-Juhaynee_128kbps", "ar.aziz-alili-128kbps" to "aziz_alili_128kbps", "ar.hudhaify-128kbps" to "Hudhaify_128kbps", "ar.fares-abbad-64kbps" to "Fares_Abbad_64kbps", "ar.karim-mansoori-40kbps" to "Karim_Mansoori_40kbps", "ar.muaiqly" to "MaherAlMuaiqly128kbps", "ar.muhammad-ayyoub-128kbps" to "Muhammad_Ayyoub_128kbps", "ar.mohammad-al-tablaway-128kbps" to "Mohammad_al_Tablaway_128kbps", "ar.muhammad-jibreel-128kbps" to "Muhammad_Jibreel_128kbps", "ar.minshawi" to "Minshawy_Murattal_128kbps", "ar.minshawy-teacher-128kbps" to "Minshawy_Teacher_128kbps", "ar.minshawy-mujawwad-192kbps" to "Minshawy_Mujawwad_192kbps", "ar.muhammad-abdulkareem-128kbps" to "Muhammad_AbdulKareem_128kbps", "ar.husary-128kbps-mujawwad" to "Husary_128kbps_Mujawwad", "ar.husary-muallim-128kbps" to "Husary_Muallim_128kbps", "ar.alafasy" to "Alafasy_128kbps", "ar.mustafa-ismail-48kbps" to "Mustafa_Ismail_48kbps", "ar.nabil-rifa3i-48kbps" to "Nabil_Rifa3i_48kbps", "ar.hani-rifai-192kbps" to "Hani_Rifai_192kbps", "ar.dussary" to "Yasser_Ad-Dussary_128kbps", "ar.yaser-salamah-128kbps" to "Yaser_Salamah_128kbps")
 }

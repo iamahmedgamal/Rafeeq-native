@@ -41,6 +41,7 @@ package eg.rafeeq.trains
  *   location, and it is untouched by the Instinct trains answer.
  */
 
+import eg.rafeeq.app.util.HamzaFix
 import java.time.Instant
 import java.time.LocalDate
 
@@ -59,7 +60,7 @@ data class EnrStation(
 )
 
 /** Standard Arabic spelling the app shows everywhere (ENR spells some names its own way). */
-fun EnrStation.displayAr(): String = EnrArabicNames.displayName(ar)
+fun EnrStation.displayAr(): String = HamzaFix.fixHamza(EnrArabicNames.displayName(ar)) ?: EnrArabicNames.displayName(ar)
 
 // ── Trains ────────────────────────────────────────────────────────────────────
 
@@ -201,10 +202,14 @@ fun ClassAvailability.labelAr(): String = when (this) {
 // ── Intercity buses ───────────────────────────────────────────────────────────
 
 /**
- * Availability of one intercity-bus trip, from the bus company's own site via
- * their relay (see EnrApi.fetchBusAvailability). Same three states as trains:
- * a missing / failed answer is Uncertain, never sold out. Until the relay
- * endpoint is supplied, every bus check returns [BusAvailability.Uncertain].
+ * Availability of one intercity-bus trip, read direct from the operator —
+ * GoBus and HighJet from their own public APIs, SuperJet and BlueBus from
+ * the Distribusion white-label search API (no key, public retailer numbers);
+ * no relay anywhere (the relay existed only because GoBus/HighJet send no
+ * CORS header, which is fatal for a WebView and irrelevant for native
+ * OkHttp). Same three states as trains: a missing / failed answer is
+ * Uncertain, never sold out. White Bus has no API and the public-sector
+ * companies are a handoff, not a live check.
  */
 sealed interface BusAvailability {
     data class Available(val seatsRemaining: Int?) : BusAvailability

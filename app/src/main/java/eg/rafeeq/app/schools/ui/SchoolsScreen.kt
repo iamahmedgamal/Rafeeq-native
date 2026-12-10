@@ -29,6 +29,7 @@ import eg.rafeeq.app.schools.SchoolsSource
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
 
 /**
@@ -285,7 +286,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
                 val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                 if (subtitle.isNotBlank()) MutedText(subtitle)
             }
@@ -304,14 +305,14 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, o
             // State 13 shows which row is loading, not just a spinner on a nameless card.
             CardPhase.BUSY -> {
                 val name = ui.rows.firstOrNull { it.id == ui.cardId }?.name
-                if (name != null) Text(name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                if (name != null) Text(HamzaFix.fixHamza(name) ?: name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                 LoadingState()
             }
             CardPhase.FAILED -> ErrorState(SchoolsCopy.CARD_FAILED, onRetry, SchoolsCopy.RETRY)
             CardPhase.LOADED -> {
                 val row = ui.cardRow
                 if (row != null) {
-                    Text(row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
                     SectionTitle(SchoolsCopy.CARD_SECTION)
@@ -347,7 +348,7 @@ private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (Scho
             NearestPhase.RESULT -> {
                 val row = ui.rows.firstOrNull { it.id == ui.nearestId }
                 if (row != null) {
-                    Text(SchoolsCopy.nearestResult(row.name, formatKm(ui.nearestKm)), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(SchoolsCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, formatKm(ui.nearestKm)), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
                     // Item 21 (2026-12-09): the nearest school opens its maps link directly.
@@ -422,7 +423,7 @@ private fun PortalsBlock(ink: Color) {
                 Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(portal.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                 Text("افتح ↗", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
             }
         }

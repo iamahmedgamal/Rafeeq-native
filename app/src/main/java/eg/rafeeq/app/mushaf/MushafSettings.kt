@@ -6,8 +6,10 @@ import android.graphics.ColorMatrix
  * Mushaf reader settings: brightness, reading mode, resume position,
  * bookmarks. Persisted in [MushafKeyValue] under the same keys Phase 1
  * used in localStorage, so a user moving from the React build keeps their
- * place (keys: rafeeq_mushaf_brightness, rafeeq_mushaf_mode,
+ * place (keys: rafeeq_mushaf_bright, rafeeq_mushaf_mode,
  * rafeeq_last_mushaf_page, rafeeq_last_mushaf_surah, rafeeq_mushaf_bookmarks).
+ * The brightness key changed on dec10 (Worship.jsx: the old
+ * `rafeeq_mushaf_brightness` is still read once as a fallback and migrated).
  *
  * Port of the settings in ~/workspace/rafeeq-phase1/src/components/Worship.jsx
  * (mushafBrightness/setBrightness/pageImgFilter, readerMode, lastPage,
@@ -26,7 +28,10 @@ class MushafSettings(
     enum class ReaderMode { DAY, SEPIA, NIGHT }
 
     companion object {
-        const val KEY_BRIGHTNESS = "rafeeq_mushaf_brightness"
+        /** dec10 key (Worship.jsx lines 154–162): brightness 60–130%, step 5. */
+        const val KEY_BRIGHTNESS = "rafeeq_mushaf_bright"
+        /** The pre-dec10 key, read once as a fallback and migrated. */
+        const val KEY_BRIGHTNESS_LEGACY = "rafeeq_mushaf_brightness"
         const val KEY_MODE = "rafeeq_mushaf_mode"
         const val KEY_LAST_PAGE = "rafeeq_last_mushaf_page"
         const val KEY_LAST_SURAH = "rafeeq_last_mushaf_surah"
@@ -34,17 +39,28 @@ class MushafSettings(
         const val KEY_READ = "rafeeq_wird_read"
         const val KEY_AUDIO_RESUME = "rafeeq_audio_resume"
 
-        const val BRIGHTNESS_MIN = 50
-        const val BRIGHTNESS_MAX = 100
+        const val BRIGHTNESS_MIN = 60
+        const val BRIGHTNESS_MAX = 130
         const val BRIGHTNESS_DEFAULT = 100
         const val BRIGHTNESS_STEP = 5
     }
 
-    // ---- Brightness (50–100%, persisted, step 5) ---------------------------
+    // ---- Brightness (60–130%, persisted, step 5) ---------------------------
+    // dec10 (Worship.jsx 154–162): the range is 60–130% — the page can be
+    // brightened past 100% in a dark room, and never dimmed below 60%.
+    // A value stored under the old key (50–100%) is read once, coerced into
+    // 60–130, and re-saved under the new key, so nobody's brightness jumps.
     var brightness: Int
         get() {
-            val n = store.get(KEY_BRIGHTNESS)?.toIntOrNull() ?: BRIGHTNESS_DEFAULT
-            return n.coerceIn(BRIGHTNESS_MIN, BRIGHTNESS_MAX)
+            val stored = store.get(KEY_BRIGHTNESS)?.toIntOrNull()
+            if (stored != null) return stored.coerceIn(BRIGHTNESS_MIN, BRIGHTNESS_MAX)
+            val legacy = store.get(KEY_BRIGHTNESS_LEGACY)?.toIntOrNull()
+            if (legacy != null) {
+                val migrated = legacy.coerceIn(BRIGHTNESS_MIN, BRIGHTNESS_MAX)
+                store.set(KEY_BRIGHTNESS, migrated.toString())
+                return migrated
+            }
+            return BRIGHTNESS_DEFAULT
         }
         set(value) {
             val n = value.coerceIn(BRIGHTNESS_MIN, BRIGHTNESS_MAX)

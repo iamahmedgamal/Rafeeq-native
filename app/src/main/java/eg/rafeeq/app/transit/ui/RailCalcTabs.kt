@@ -11,6 +11,7 @@ import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.util.HamzaFix
 
 private const val LOG_KEY = "rfq_transit_expense_log"
 private fun JMap.s(k: String) = T.strOr(this[k])
@@ -82,11 +83,11 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
         }
         nets.forEach { n -> RfCard {
             @Suppress("UNCHECKED_CAST") val st = n["stations"] as List<JMap>
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(n.s("name"), 14); SoftPill("${st.size} محطة") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14); SoftPill("${st.size} محطة") }
             SoftPill(n.s("fares"))
             if (T.truthy(n["hours"])) Muted(n.s("hours"))
-            st.forEach { s -> val has = s["lat"] is Double && s["lng"] is Double
-                if (has) SmallButton("📍 ${s.s("name")}", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }) else Body("📍 ${s.s("name")}", 12, bold = true) }
+            st.forEach { s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])
+                if (has) SmallButton("📍 ${HamzaFix.fixHamza(s.s("name")) ?: s.s("name")}", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }) else Body("📍 ${HamzaFix.fixHamza(s.s("name")) ?: s.s("name")}", 12, bold = true) }
         } }
     }
 }

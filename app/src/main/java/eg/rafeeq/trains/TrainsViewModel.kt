@@ -28,7 +28,10 @@ import java.time.LocalDate
  *   no GTFS-Realtime exist on ENR's side either, so there is no map and no
  *   vehicle location anywhere in this tab; tracking is the rider's own phone
  *   GPS only (see [followTrip]). Intercity-bus availability is wired at the
- *   repository / API seam but BLOCKED on the relay endpoint (not provided).
+ *   repository / API seam. Intercity-bus availability is live direct from the
+ *   operators now (GoBus / HighJet / SuperJet / BlueBus, no relay — solved
+ *   2026-12-10); White Bus has no API and the public-sector companies are a
+ *   handoff.
  * - The default route is Cairo → Alexandria, today — the same default the
  *   React tab opens on.
  */

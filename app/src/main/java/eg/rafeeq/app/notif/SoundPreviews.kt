@@ -9,17 +9,25 @@ import android.os.Looper
 /**
  * Plays what the notifications sheet's «اسمع» buttons will actually alert with.
  *
- * There is no bundled adhan in this build: the prayer channels carry the phone's own notification sound, so
- * the preview plays exactly that. A system tone has no completion callback, so the preview stops itself.
+ * The prayer channels carry the phone's own notification sound, so the voice-announcement preview plays exactly
+ * that. A system tone has no completion callback, so the preview stops itself.
+ *
+ * A recorded adhan plays only when its file is actually bundled in this build: the raw-resource lookup returns 0
+ * when it is absent, and the preview reports that rather than claiming a missing file. The preview is cut to 10
+ * seconds, like the React AdhanPicker, with a stop control on the row.
  */
 class SoundPreviews(private val ctx: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private var tone: Ringtone? = null
+    private var media: android.media.MediaPlayer? = null
 
     fun stop() {
         handler.removeCallbacksAndMessages(null)
         try { tone?.stop() } catch (e: Exception) { }
         tone = null
+        try { media?.stop() } catch (e: Exception) { }
+        try { media?.release() } catch (e: Exception) { }
+        media = null
     }
 
     /** Every prayer alerts with the same system tone now, so the prayer name does not change what is heard. */
@@ -38,7 +46,28 @@ class SoundPreviews(private val ctx: Context) {
         false
     }
 
+    /**
+     * A 10-second preview of one recorded adhan sound, by its bundled raw-resource name (without the extension).
+     * Returns false — and plays nothing — when the recording is not bundled in this build.
+     */
+    fun recorded(rawName: String, onEnd: () -> Unit): Boolean = try {
+        stop()
+        val resId = ctx.resources.getIdentifier(rawName, "raw", ctx.packageName)
+        if (resId == 0) return false
+        val player = android.media.MediaPlayer.create(ctx, resId) ?: return false
+        media = player
+        player.setOnCompletionListener { stop(); onEnd() }
+        player.start()
+        handler.postDelayed({ stop(); onEnd() }, PREVIEW_ADHAN_MS)
+        true
+    } catch (e: Exception) {
+        stop()
+        false
+    }
+
     companion object {
         const val PREVIEW_MS = 2500L
+        /** The React AdhanPicker cuts a recording's preview to 10 seconds, with a stop control. */
+        const val PREVIEW_ADHAN_MS = 10_000L
     }
 }

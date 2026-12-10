@@ -24,6 +24,7 @@ import eg.rafeeq.app.offices.OfficesSource
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
 
 /**
@@ -108,8 +109,13 @@ fun OfficesScreen(
     val ink = if (dark) p.paper else p.ink
 
     ScreenScaffold(OfficesCopy.TITLE, nav) {
-        // The directory-wide honesty line: no coordinate in this directory is verified.
-        MutedText(OfficesCopy.VERIFIED_LINE)
+        // The directory-wide honesty line, from the rows actually loaded:
+        // 970 of 978 official coordinates verified (2026-11-30); the 4,444
+        // directory rows carry no coordinates at all.
+        val verifiedCount = remember(rows) { rows.count { it.coordinatesVerified } }
+        val withCoordsCount = remember(rows) { rows.count { it.hasCoordinates } }
+        val verifiedDate = remember(rows) { rows.firstOrNull { it.coordinatesVerified }?.coordinateVerifiedAt ?: "" }
+        MutedText(OfficesCopy.verifiedLine(verifiedCount, withCoordsCount, verifiedDate))
 
         when (phase) {
             Phase.LOADING -> LoadingState(OfficesCopy.LOADING)
@@ -212,13 +218,18 @@ private fun NearestBlock(
                 val row = rows.firstOrNull { it.id == nearestId }
                 if (row != null) {
                     Text(
-                        OfficesCopy.nearestResult(row.name, OfficesLogic.formatKm(nearestKm)),
+                        OfficesCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, OfficesLogic.formatKm(nearestKm)),
                         fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
                     )
                     val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
-                    // The nearest office always has coordinates, and they are unverified.
-                    MutedText(OfficesCopy.UNVERIFIED_COORDS_LINE)
+                    // The nearest office always has coordinates; they are
+                    // verified on 970 of the 978 official rows, unverified
+                    // on the rest — the line says which.
+                    MutedText(
+                        if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
+                        else OfficesCopy.UNVERIFIED_COORDS_LINE
+                    )
                     if (row.hasCoordinates) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
                 }
             }
@@ -237,7 +248,7 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
                 val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
                 if (subtitle.isNotBlank()) MutedText(subtitle)
                 if (row.address.isNotBlank()) MutedText(row.address)
@@ -259,7 +270,7 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
 @Composable
 private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> Unit, ink: Color) {
     RfCard(Modifier.fillMaxWidth()) {
-        Text(row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+        Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
         val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
         if (subtitle.isNotBlank()) MutedText(subtitle)
         SectionTitle(OfficesCopy.CARD_SECTION)
@@ -268,10 +279,14 @@ private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> 
         if (row.phone.isNotBlank()) MutedText(OfficesCopy.cardPhone(row.phone))
         if (row.note.isNotBlank()) MutedText(OfficesCopy.cardNote(row.note))
         // Coordinates: a direct maps link at the real coordinates when the row has them, and the
-        // unverified label with it — never a name search, never a pin presented as verified.
+        // verification line with it — verified rows say so with the date, unverified rows say
+        // so plainly. Never a name search, never a pin presented as verified.
         // Rows without coordinates get the no-map line and no button at all.
         if (row.hasCoordinates) {
-            MutedText(OfficesCopy.UNVERIFIED_COORDS_LINE)
+            MutedText(
+                if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
+                else OfficesCopy.UNVERIFIED_COORDS_LINE
+            )
             RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
         } else {
             MutedText(OfficesCopy.NO_COORDS_LINE)
