@@ -27,8 +27,8 @@ class HomeGate411Test {
         RafeeqTheme(theme = "classic", forceDark = dark) {
             HomeScreen(
                 homeCards(true), prayer = prayer, prayerPlace = "القاهرة", healthFeatures = true,
-                proBadge = "عضو مميز", unreadSupport = 2, expensesThisMonth = "1,240.50 ج.م",
-                expensesIsPlaceholder = false, now = now
+                unreadSupport = 2, expensesThisMonth = "1,240.50 ج.م",
+                now = now
             )
         }
     }
