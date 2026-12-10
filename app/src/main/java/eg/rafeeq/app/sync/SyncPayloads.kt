@@ -70,7 +70,7 @@ object SyncPayloads {
     }
 
     /** The payload for [docId] from the local stores, or null when the group is empty. */
-    fun build(docId: String, store: KeyValueStore, vaultDocs: VaultDocuments?): String? = when (docId) {
+    fun build(docId: String, store: KeyValueStore, vaultDocs: VaultDocuments?): String? { return when (docId) {
         SyncDocs.VAULT -> {
             val docs = vaultDocs ?: return null
             VaultSync.snapshotPayload(store, docs)?.payload
@@ -84,6 +84,7 @@ object SyncPayloads {
         SyncDocs.GOALS -> keysPayload(store, goalsKeys(store))
         SyncDocs.SETTINGS -> keysPayload(store, SETTINGS_KEYS)
         else -> null
+    }
     }
 
     private fun goalsKeys(store: KeyValueStore): Set<String> {
@@ -109,7 +110,7 @@ object SyncPayloads {
      * The caller runs this inside the silenced block, so applying a download never
      * marks the document dirty and never echoes back up.
      */
-    fun apply(docId: String, payload: String, store: KeyValueStore, vaultDocs: VaultDocuments?): Boolean = when (docId) {
+    fun apply(docId: String, payload: String, store: KeyValueStore, vaultDocs: VaultDocuments?): Boolean { return when (docId) {
         SyncDocs.VAULT -> {
             val docs = vaultDocs ?: return false
             VaultSync.applyPayload(payload, store, docs).ok
@@ -137,5 +138,6 @@ object SyncPayloads {
             true
         }
         else -> false
+    }
     }
 }

@@ -1087,6 +1087,7 @@ private fun GrowthTab(
  */
 @Composable
 private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink: Color) {
+    val p = LocalRafeeq.current
     val points = FamilyRecords.weightChart(entries)
     if (points.size < 2) return
     val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = line)

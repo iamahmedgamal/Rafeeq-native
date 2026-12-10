@@ -62,7 +62,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     ScreenScaffold("دليل المنتجات", nav, scroll = false) {
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = RafeeqSpacing.lg, top = RafeeqSpacing.md, bottom = RafeeqSpacing.xl),
+            contentPadding = PaddingValues(start = RafeeqSpacing.lg, top = RafeeqSpacing.md, end = RafeeqSpacing.lg, bottom = RafeeqSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
