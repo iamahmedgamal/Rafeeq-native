@@ -18,7 +18,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.BudgetTotals
@@ -30,6 +29,10 @@ import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
 
 /** Legacy storage keys, all from BudgetPanel.jsx. */
 private const val LIMIT_KEY = "rfq_monthly_budget_limit"
@@ -67,10 +70,10 @@ fun BudgetPanel(
     val month = BudgetTotals.budgetPeriod(now)
     var limitText by remember { mutableStateOf(kv.get(LIMIT_KEY)?.trim('"') ?: "") }
     var alertOn by remember { mutableStateOf(kv.get(ALERT_KEY) == "1") }
-    var visibleEntries by remember { mutableStateOf(8) }
-    var smartText by remember { mutableStateOf("") }
-    var voiceBusy by remember { mutableStateOf(false) }
-    var voiceMsg by remember { mutableStateOf("") }
+    var visibleEntries by rememberSaveable { mutableStateOf(8) }
+    var smartText by rememberSaveable { mutableStateOf("") }
+    var voiceBusy by rememberSaveable { mutableStateOf(false) }
+    var voiceMsg by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     /** BudgetPanel.jsx:37-52 — parse the typed or dictated sentence into an expense. */
@@ -120,9 +123,9 @@ fun BudgetPanel(
             onValueChange = { smartText = it.take(200) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("مثال: 150 جنيه بنزين، أو الصق رسالة خصم البنك / إنستا باي...", fontSize = 13.sp) }
+            placeholder = { Text("مثال: 150 جنيه بنزين، أو الصق رسالة خصم البنك / إنستا باي...", fontSize = RafeeqType.body) }
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(RafeeqSpacing.sm))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (services.voice.available()) {
                 RfButton(
@@ -149,14 +152,14 @@ fun BudgetPanel(
         }
         if (voiceMsg.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
-            Text(voiceMsg, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+            Text(voiceMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
         }
     }
     Spacer(Modifier.height(10.dp))
     RfCard {
         SectionTitle("الميزانية الشهرية والحركات")
         MutedText("الحركات بتتحفظ على الجهاز ده.")
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(RafeeqSpacing.sm))
         MutedText("هدف الميزانية")
         OutlinedTextField(
             value = limitText,
@@ -166,29 +169,29 @@ fun BudgetPanel(
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("0", fontSize = 16.sp) }
+            placeholder = { Text("0", fontSize = RafeeqType.title) }
         )
         Spacer(Modifier.height(6.dp))
         MutedText("الشهر: ${ExpensesLog.fmtMonth(month)}")
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(RafeeqSpacing.sm))
         Text(
             "المصروف الفعلي · ${ExpensesLog.fmtMoney(spent)} ج.م",
-            fontSize = 13.sp,
+            fontSize = RafeeqType.body,
             fontWeight = FontWeight.Bold,
-            color = onInk()
+            color = p.onCardText
         )
         if (remaining != null) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(RafeeqSpacing.xs))
             Text(
                 if (remaining >= 0) "متبقي من الميزانية: ${ExpensesLog.fmtMoney(remaining)} ج.م"
                 else "تجاوزت الميزانية بـ ${ExpensesLog.fmtMoney(Math.abs(remaining))} ج.م",
-                fontSize = 12.sp,
+                fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,
-                color = if (remaining >= 0) onAccent() else p.danger
+                color = if (remaining >= 0) p.brandText else p.danger
             )
         }
         if (budget.income > 0) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(RafeeqSpacing.xs))
             MutedText("الدخل المسجل · ${ExpensesLog.fmtMoney(budget.income)} ج.م")
         }
         Row(
@@ -205,7 +208,7 @@ fun BudgetPanel(
             MutedText("ورّيني تنبيه الميزانية هنا")
         }
         if (pct != null) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(RafeeqSpacing.sm))
             Box(
                 Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
                     .semantics { contentDescription = "المصروف من الميزانية" }
@@ -222,10 +225,10 @@ fun BudgetPanel(
                 )
             }
             if (alertOn && pct >= 80) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(RafeeqSpacing.xs))
                 Text(
                     "المصروف المسجل وصل لـ80٪ أو أكتر من الميزانية.",
-                    fontSize = 12.sp,
+                    fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.Bold,
                     color = p.warning
                 )
@@ -258,25 +261,25 @@ fun BudgetPanel(
     Spacer(Modifier.height(10.dp))
     RfCard {
         SectionTitle("ميزانية البيت والفواتير الشهرية الموحدة")
-        Text("تقدير الشهر مع الفواتير: $estimate ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+        Text("تقدير الشهر مع الفواتير: $estimate ج.م", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
         if (utilities == 0.0) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(RafeeqSpacing.xs))
             MutedText("لسه مسجلتش فواتير الشهر ده. سجّل قراءة العداد عشان البطاقة تطلع بأرقامك.")
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             Column(Modifier.weight(1f)) {
                 MutedText("كهرباء + مياه + غاز")
                 // No recorded bills reads as «لسه مش مسجلة», never as 0 ج.م, which would look like a real total.
-                if (utilities > 0.0) Text("${Math.round(utilities)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onInk())
-                else Text("لسه مش مسجلة", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onInk())
+                if (utilities > 0.0) Text("${Math.round(utilities)} ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+                else Text("لسه مش مسجلة", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
             }
             Column(Modifier.weight(1f)) {
                 MutedText("مصاريف المشاوير المسجلة")
-                Text("${ExpensesLog.fmtMoney(budget.transit)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = onAccent())
+                Text("${ExpensesLog.fmtMoney(budget.transit)} ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brandText)
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(RafeeqSpacing.sm))
         // Stacked on purpose: at 320dp two money fields side by side leave each one too narrow to read.
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(Modifier.fillMaxWidth()) {
@@ -290,7 +293,7 @@ fun BudgetPanel(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("0", fontSize = 14.sp) }
+                    placeholder = { Text("0", fontSize = RafeeqType.body) }
                 )
             }
             Column(Modifier.fillMaxWidth()) {
@@ -304,13 +307,13 @@ fun BudgetPanel(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("0", fontSize = 14.sp) }
+                    placeholder = { Text("0", fontSize = RafeeqType.body) }
                 )
             }
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText("المصاريف اليومية المسجلة · ${ExpensesLog.fmtMoney(smartTotal)} ج.م")
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(RafeeqSpacing.sm))
         RfButton(
             text = "+ حفظ إجمالي هذا الشهر في السجل",
             onClick = {
@@ -330,7 +333,7 @@ fun BudgetPanel(
             }
         )
         for (item in history.mapNotNull { Json.asObject(it) }) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(RafeeqSpacing.xs))
             val total = (item["total"] as? Number)?.toDouble() ?: 0.0
             MutedText("${item["month"] as? String ?: ""} · ${Math.round(total)} ج.م")
         }
@@ -352,14 +355,14 @@ fun BudgetPanel(
                     Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(label, fontSize = 13.sp, color = onInk(), modifier = Modifier.weight(1f))
+                    Text(label, fontSize = RafeeqType.body, color = p.onCardText, modifier = Modifier.weight(1f))
                     Text(
                         (if (kind == "income") "+" else "−") + ExpensesLog.fmtMoney(amount) + " ج.م",
-                        fontSize = 13.sp,
+                        fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
-                        color = onInk()
+                        color = p.onCardText
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(RafeeqSpacing.sm))
                     Icon(
                         painterResource(R.drawable.lucide_x),
                         contentDescription = "حذف الحركة",
@@ -380,15 +383,3 @@ fun BudgetPanel(
     }
 }
 
-/** Text colour that reads on both themes. */
-@Composable
-private fun onInk(): androidx.compose.ui.graphics.Color {
-    val p = LocalRafeeq.current
-    return if (LocalIsDark.current) p.paper else p.ink
-}
-
-@Composable
-private fun onAccent(): androidx.compose.ui.graphics.Color {
-    val p = LocalRafeeq.current
-    return if (LocalIsDark.current) p.brandLight else p.brand
-}

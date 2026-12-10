@@ -11,15 +11,19 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.action
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.goldText
 
 /**
  * 1.7 support portal, the half that needs no server: the new-ticket form with legacy's own validation, and the
@@ -43,41 +47,43 @@ fun SupportScreen(
 ) {
     val store = services.store
     val ticketSource: TicketSource = source ?: remember(store) { LocalTicketSource(store) }
-    var load by remember { mutableStateOf<TicketLoad?>(null) }
-    var revision by remember { mutableStateOf(0) }
+    var load by rememberSaveable { mutableStateOf<TicketLoad?>(null) }
+    var revision by rememberSaveable { mutableStateOf(0) }
     LaunchedEffect(ticketSource, revision) { load = null; load = ticketSource.load() }
     val tickets = (load as? TicketLoad.Loaded)?.items.orEmpty()
     var newOpen by remember { mutableStateOf(startNew) }
     var kind by remember { mutableStateOf(TicketRules.DEFAULT_KIND) }
     var name by remember { mutableStateOf(services.auth.user?.name.orEmpty()) }
     var email by remember { mutableStateOf(services.auth.user?.email.orEmpty()) }
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     var error by remember {
         mutableStateOf(if (startSubmitted) TicketRules.validate(name, email, text).orEmpty() else "")
     }
-    var savedNote by remember { mutableStateOf("") }
-    var kindMenu by remember { mutableStateOf(false) }
+    var savedNote by rememberSaveable { mutableStateOf("") }
+    var kindMenu by rememberSaveable { mutableStateOf(false) }
     var sel by remember { mutableStateOf(startTicket) }
-    var draft by remember { mutableStateOf("") }
-    var replyNote by remember { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf("") }
+    var replyNote by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        if (onBack != null) {
-            TextButton(onClick = onBack) { Text("رجوع", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.height(4.dp))
-        }
+    // The body is one lambda so both frames render exactly the same content.
+    // With an onBack the screen takes the shared ScreenScaffold frame
+    // («تواصل معانا», back, home logo) and its own «رجوع» button and card
+    // title go away — they would duplicate the frame. Without one (embedded)
+    // it keeps the old scrolling column and its card title, with no back
+    // button of its own, exactly as before.
+    val body: @Composable ColumnScope.() -> Unit = {
         RfCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("تواصل معانا", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    if (onBack == null) Text("تواصل معانا", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                     MutedText("اقتراح، مشكلة، أو سؤال؟ ابعت وهنرد عليك هنا في المحادثة.")
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(RafeeqSpacing.sm))
                 Button(onClick = { newOpen = !newOpen; error = ""; savedNote = "" }, shape = RoundedCornerShape(12.dp)) {
-                    Text(if (newOpen) "إلغاء" else "رسالة جديدة", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(if (newOpen) "إلغاء" else "رسالة جديدة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -87,10 +93,10 @@ fun SupportScreen(
             Spacer(Modifier.height(10.dp))
             RfCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text("رجوع", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text("رجوع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
-                    Text(TicketRules.heading("suggestion", cur.kind, cur.kind), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                    Spacer(Modifier.width(8.dp))
+                    Text(TicketRules.heading("suggestion", cur.kind, cur.kind), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    Spacer(Modifier.width(RafeeqSpacing.sm))
                     StatusBadge(cur)
                 }
                 Spacer(Modifier.height(6.dp))
@@ -104,23 +110,23 @@ fun SupportScreen(
                                     RoundedCornerShape(14.dp)
                                 ).padding(horizontal = 10.dp, vertical = 7.dp)
                             ) {
-                                Text(m.text, fontSize = 13.sp, color = if (m.by == "staff") scheme.onSurface else scheme.onPrimary)
+                                Text(m.text, fontSize = RafeeqType.body, color = if (m.by == "staff") scheme.onSurface else scheme.onPrimary)
                             }
-                            Text(if (m.by == "staff") "فريق رفيق" else "أنت", fontSize = 12.sp, color = scheme.onSurfaceVariant)
+                            Text(if (m.by == "staff") "فريق رفيق" else "أنت", fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(RafeeqSpacing.sm))
                 if (!TicketRules.canReply(cur.status)) {
                     MutedText(TicketRules.CLOSED_NOTE)
                 } else {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = draft, onValueChange = { if (it.length <= 900) draft = it }, singleLine = true,
-                            placeholder = { Text("اكتب رسالتك...", fontSize = 13.sp) },
-                            modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = 13.sp)
+                            placeholder = { Text("اكتب رسالتك...", fontSize = RafeeqType.body) },
+                            modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(RafeeqSpacing.sm))
                         Button(
                             onClick = {
                                 if (draft.isNotBlank()) scope.launch {
@@ -130,7 +136,7 @@ fun SupportScreen(
                                 }
                             },
                             enabled = draft.isNotBlank(), shape = RoundedCornerShape(12.dp)
-                        ) { Text("إرسال", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        ) { Text("إرسال", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
                     }
                     if (replyNote.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
@@ -150,35 +156,35 @@ fun SupportScreen(
                     OutlinedTextField(
                         value = kind, onValueChange = {}, readOnly = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = kindMenu) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor(), textStyle = LocalTextStyle.current.copy(fontSize = 13.sp)
+                        modifier = Modifier.fillMaxWidth().menuAnchor(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                     )
                     ExposedDropdownMenu(expanded = kindMenu, onDismissRequest = { kindMenu = false }) {
                         TicketRules.KINDS.forEach { k ->
-                            DropdownMenuItem(text = { Text(k, fontSize = 13.sp) }, onClick = { kindMenu = false; kind = k })
+                            DropdownMenuItem(text = { Text(k, fontSize = RafeeqType.body) }, onClick = { kindMenu = false; kind = k })
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
-                    placeholder = { Text("اسمك", fontSize = 13.sp) },
-                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 13.sp)
+                    placeholder = { Text("اسمك", fontSize = RafeeqType.body) },
+                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = email, onValueChange = { email = it }, singleLine = true,
-                    placeholder = { Text("البريد الإلكتروني", fontSize = 13.sp) },
-                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                    placeholder = { Text("البريد الإلكتروني", fontSize = RafeeqType.body) },
+                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = text, onValueChange = { if (it.length <= 900) text = it }, minLines = 4,
-                    placeholder = { Text("اكتب رسالتك...", fontSize = 13.sp) },
-                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 13.sp)
+                    placeholder = { Text("اكتب رسالتك...", fontSize = RafeeqType.body) },
+                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                 )
                 Spacer(Modifier.height(10.dp))
                 if (error.isNotEmpty()) {
-                    Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = scheme.error)
+                    Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = scheme.error)
                     Spacer(Modifier.height(6.dp))
                 }
                 Button(
@@ -202,16 +208,16 @@ fun SupportScreen(
                         }
                     },
                     shape = RoundedCornerShape(12.dp)
-                ) { Text("إرسال", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                ) { Text("إرسال", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
             }
         }
 
         if (showList && savedNote.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
-            Text(savedNote, fontSize = 12.sp, color = scheme.onSurfaceVariant)
+            Text(savedNote, fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(RafeeqSpacing.md))
         if (showList) SectionTitle("تذاكرك")
 
         if (!showList) {
@@ -220,15 +226,15 @@ fun SupportScreen(
             RfCard { MutedText("جاري تحميل سجل المحادثات…") }
         } else if (load is TicketLoad.Failed) {
             RfCard {
-                Text((load as TicketLoad.Failed).message, fontSize = 12.sp, color = scheme.error)
+                Text((load as TicketLoad.Failed).message, fontSize = RafeeqType.caption, color = scheme.error)
                 Spacer(Modifier.height(6.dp))
-                TextButton(onClick = { revision++ }) { Text("حاول تاني", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                TextButton(onClick = { revision++ }) { Text("حاول تاني", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
             }
         } else if (tickets.isEmpty()) {
             RfCard {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("لسه مفيش محادثات.", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                    Spacer(Modifier.height(4.dp))
+                    Text("لسه مفيش محادثات.", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    Spacer(Modifier.height(RafeeqSpacing.xs))
                     MutedText("اضغط «رسالة جديدة» وابعتلنا أي حاجة على بالك.")
                 }
             }
@@ -239,41 +245,44 @@ fun SupportScreen(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 TicketRules.heading("suggestion", t.kind, t.kind),
-                                fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface
+                                fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                t.text, fontSize = 12.sp, color = scheme.onSurfaceVariant,
+                                t.text, fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant,
                                 maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(RafeeqSpacing.sm))
                         StatusBadge(t)
                     }
                 }
             }
         }
     }
+    if (onBack != null) ScreenScaffold("تواصل معانا", onBack = onBack) { body() }
+    else Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(RafeeqSpacing.lg)) { body() }
 }
 
 /** The badge vocabulary. A local ticket gets its own state, because nothing has reached the team yet. */
 @Composable
 fun StatusBadge(t: LocalTicket) {
+    val p = LocalRafeeq.current
     val meta = if (t.localOnly) null else TicketRules.statusMeta(t.status)
     val label = if (t.localOnly) "محفوظة على الجهاز" else meta!!.label
     val tone = when (if (t.localOnly) TicketTone.NEUTRAL else meta!!.tone) {
-        TicketTone.GOLD -> Color(0xFFB45309)
-        TicketTone.EMERALD -> Color(0xFF047857)
+        TicketTone.GOLD -> p.goldText
+        TicketTone.EMERALD -> p.action
         TicketTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val bg = when (if (t.localOnly) TicketTone.NEUTRAL else meta!!.tone) {
-        TicketTone.GOLD -> Color(0x1FB45309)
-        TicketTone.EMERALD -> Color(0x1F047857)
+        TicketTone.GOLD -> p.goldText.copy(alpha = 0.12f)
+        TicketTone.EMERALD -> p.action.copy(alpha = 0.12f)
         TicketTone.NEUTRAL -> MaterialTheme.colorScheme.surfaceVariant
     }
     Box(
-        Modifier.background(bg, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 3.dp)
+        Modifier.background(bg, RoundedCornerShape(10.dp)).padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp)
     ) {
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tone)
+        Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = tone)
     }
 }

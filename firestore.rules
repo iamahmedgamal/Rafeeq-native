@@ -1,6 +1,7 @@
 rules_version = '2';
 
-// Firestore rules for the Rafeeq community lane (Instinct native brief, item 4).
+// Firestore rules for the Rafeeq community lane (Instinct native brief, item 4)
+// plus the user-data sync lane (Instinct review, item 2: users/{uid}/sync/*).
 //
 // DANGER — READ BEFORE DEPLOYING: this file covers ONLY the community lane
 // (communityPosts + comments, users + bookmarks, communityReports). It is a NEW
@@ -87,6 +88,26 @@ service cloud.firestore {
       match /bookmarks/{postId} {
         allow read, write: if isOwner(uid);
       }
+    }
+
+    // User-data sync (Instinct review, item 2): one document per data group under
+    // users/{uid}/sync/{docId}. Owner-only read/write/delete; the envelope shape is
+    // enforced (v == 1, updatedAt millis, payload a string under the 1 MiB document
+    // limit) and docId must be one of the ids SyncDocs.kt writes. Nothing here is
+    // readable by anyone else — not even the vault ciphertext. The users/{uid}
+    // document rule above does NOT cascade to this subcollection: subcollections
+    // need their own match, and this is it.
+    // Deploying still needs a real checkout / the Firebase console
+    // (`firebase deploy --only firestore:rules`).
+    match /users/{uid}/sync/{docId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && docId in ['vault', 'expenses', 'family', 'goals', 'settings', 'homeOrder', 'meta']
+        && request.resource.data.keys().hasAll(['v', 'updatedAt', 'payload'])
+        && request.resource.data.v == 1
+        && request.resource.data.updatedAt is int
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 900000;
     }
 
     match /communityReports/{reportId} {

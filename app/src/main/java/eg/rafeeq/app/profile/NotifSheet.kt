@@ -19,13 +19,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.selectedOnFill
 import eg.rafeeq.app.ui.theme.selectedText
 import org.json.JSONObject
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.subtleText
 
 /* Notification sheet (App.jsx 643-730). Device work (audio preview, settings intent, test notification) is behind NotifActions. */
 
@@ -72,7 +75,7 @@ interface NotifActions {
 object NoNotifActions : NotifActions
 
 @Composable private fun label(text: String, modifier: Modifier = Modifier) =
-    Text(text, modifier, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
+    Text(text, modifier, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
 
 /** 178 seconds reads "2:58" — the catalogue duration beside a recording's name. */
 private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
@@ -87,20 +90,20 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
     Row(
         Modifier.fillMaxWidth()
             .then(if (onPick != null) Modifier.clickable { onPick() } else Modifier)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (selected) Text("✓", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
+            if (selected) Icon(painterResource(R.drawable.lucide_check), contentDescription = "مختار", modifier = Modifier.size(14.dp), tint = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
             Column {
-                Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pfInk())
-                Text(note, fontSize = 11.sp, color = pfMuted())
+                Text(label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pfInk())
+                Text(note, fontSize = RafeeqType.caption, color = pfMuted())
             }
         }
         if (onPreview != null) Text(
-            if (previewing) "إيقاف" else "اسمع", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            if (previewing) "إيقاف" else "اسمع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
             color = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText,
-            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onPreview() }.padding(horizontal = 8.dp, vertical = 4.dp)
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onPreview() }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs)
         )
     }
 }
@@ -110,13 +113,13 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // A state is a tint, an action is a fill: the chosen segment takes the selected family on a quiet track, so a
     // row of these reads as five settings rather than five buttons.
-    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.line.copy(alpha = 0.45f)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.line.copy(alpha = 0.45f)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
         options.forEach { (k, l, ic) ->
             val sel = value == k
-            Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(horizontal = 8.dp, vertical = 4.dp),
+            Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically) {
-                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(12.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569))); Spacer(Modifier.width(4.dp)) }
-                Text(l, fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFF94A3B8) else Color(0xFF475569)), maxLines = 1)
+                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(12.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else p.mutedText); Spacer(Modifier.width(RafeeqSpacing.xs)) }
+                Text(l, fontSize = RafeeqType.caption, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else p.mutedText, maxLines = 1)
             }
         }
     }
@@ -129,7 +132,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
 @Composable private fun TimeField(value: String, onClick: () -> Unit) {
     val dark = LocalIsDark.current
     Surface(shape = RoundedCornerShape(8.dp), color = if (dark) LocalRafeeq.current.night else Color.White, border = BorderStroke(1.dp, pfLine())) {
-        Text(value, Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+        Text(value, Modifier.clickable(onClick = onClick).padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
             color = pfInk(), style = TextStyle(textDirection = TextDirection.Ltr), textAlign = TextAlign.Center)
     }
 }
@@ -140,14 +143,14 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
     val ok = Regex("^([01]\\d|2[0-3])$").matches(hh) && Regex("^[0-5]\\d$").matches(mm)
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(20.dp), color = pfCard()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pfInk())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+                Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pfInk())
+                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(hh, { hh = it.filter(Char::isDigit).take(2) }, Modifier.width(72.dp), singleLine = true, textStyle = TextStyle(textDirection = TextDirection.Ltr))
-                    Text(":", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                    Text(":", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
                     OutlinedTextField(mm, { mm = it.filter(Char::isDigit).take(2) }, Modifier.width(72.dp), singleLine = true, textStyle = TextStyle(textDirection = TextDirection.Ltr))
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     TextButton({ onDismiss() }, Modifier.weight(1f)) { Text("إلغاء", color = pfMuted(), fontWeight = FontWeight.Bold) }
                     Button({ onDone("$hh:$mm") }, Modifier.weight(1f), enabled = ok, colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand)) { Text("حفظ", fontWeight = FontWeight.Bold) }
                 }
@@ -170,31 +173,31 @@ fun NotifSheetBody(
     adhanPreviewId: String? = null, rawExists: (String) -> Boolean = { false },
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    var timeEdit by remember { mutableStateOf<String?>(null) }
-    var openSmart by remember { mutableStateOf<String?>(null) }
-    var undoPrefs by remember { mutableStateOf<NotifPrefs?>(null) }
-    var undoMessage by remember { mutableStateOf("") }
+    var timeEdit by rememberSaveable { mutableStateOf<String?>(null) }
+    var openSmart by rememberSaveable { mutableStateOf<String?>(null) }
+    var undoPrefs by rememberSaveable { mutableStateOf<NotifPrefs?>(null) }
+    var undoMessage by rememberSaveable { mutableStateOf("") }
     // The undo line is a few seconds, not a dialog: quiet control, loud confirmation, then it goes.
     LaunchedEffect(undoPrefs) { if (undoPrefs != null) { kotlinx.coroutines.delay(6000); undoPrefs = null } }
     val mutedText = pfMuted()
     val disabledTones = remember(remote) { remote?.optJSONArray("disabledTones")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList() }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.lg)) {
         // Said here because this is where the switches are: an alarm that arrives late, or one that was never set,
         // looks identical to a working one from the outside.
         if (alarmNote.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (dark) p.night else p.paper)
                     .then(if (onFixAlarms != null) Modifier.clickable { actions.haptic(); onFixAlarms() } else Modifier)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(painterResource(R.drawable.lucide_alarm_clock), null, Modifier.size(14.dp), tint = mutedText)
-                Text(alarmNote, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfInk())
+                Text(alarmNote, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfInk())
             }
         }
         Column {
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 label("كل صلاة")
                 // A quiet tonal chip, not a red one: muting is reversible, and red is destructive and failure now.
                 // It also states the condition instead of firing one way, so it never argues with the five rows
@@ -208,8 +211,8 @@ fun NotifSheetBody(
                             undoMessage = if (audible) "اتكتمت كل الصلوات." else "اتشغّلت كل الصلوات."
                             onChange(if (audible) prefs.withAllPrayersOff() else prefs.withAllPrayersOn())
                         }
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        .padding(horizontal = 10.dp, vertical = RafeeqSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)
                 ) {
                     Icon(
                         painterResource(if (audible) R.drawable.lucide_bell_off else R.drawable.lucide_volume_2),
@@ -217,14 +220,14 @@ fun NotifSheetBody(
                     )
                     Text(
                         if (audible) "كتم الكل" else "تشغيل الكل",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1
                     )
                 }
             }
             card {
                 PRAYER_ROWS.forEachIndexed { i, (k, lbl) ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(lbl, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                    Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(lbl, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pfInk())
                         miniSeg(prefs.prayers[k] ?: "adhan", { m -> actions.haptic(); onChange(prefs.withPrayer(k, m)) }, PRAYER_MODE_OPTIONS.map { Triple(it.first, it.second, null) })
                     }
                     if (i != PRAYER_ROWS.lastIndex) HorizontalDivider(color = pfLine())
@@ -233,12 +236,12 @@ fun NotifSheetBody(
             // One line of confirmation with an undo: the control is quiet, the confirmation is not.
             undoPrefs?.let { before ->
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(undoMessage, fontSize = 12.sp, color = mutedText)
+                    Text(undoMessage, fontSize = RafeeqType.caption, color = mutedText)
                     Text(
-                        "تراجع", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.selectedText,
+                        "تراجع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.selectedText,
                         textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                         modifier = Modifier.clickable { actions.haptic(); onChange(before); undoPrefs = null }
                     )
@@ -247,16 +250,16 @@ fun NotifSheetBody(
         }
 
         Column {
-            label("نمط التنبيه", Modifier.padding(bottom = 8.dp))
+            label("نمط التنبيه", Modifier.padding(bottom = RafeeqSpacing.sm))
             // The preview belongs inside the control it previews. A pill beside the track is the same defect as a
             // pill on the heading, one size smaller, so «اسمع» is the track's trailing segment: after a hairline,
             // in plain ink, never in the selected fill, because it is a thing to press and not a state.
             PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) }) {
-                Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { if (previewPlaying) actions.stopAdhan() else actions.previewAdhan() }.padding(horizontal = 10.dp, vertical = 8.dp),
+                Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { if (previewPlaying) actions.stopAdhan() else actions.previewAdhan() }.padding(horizontal = 10.dp, vertical = RafeeqSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_volume_2), null, Modifier.size(14.dp), tint = pfInk())
                     Spacer(Modifier.width(6.dp))
-                    Text(if (previewPlaying) "إيقاف" else "اسمع", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
+                    Text(if (previewPlaying) "إيقاف" else "اسمع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
                 }
             }
             // Recorded adhan (AdhanPicker.jsx, dec10 37ab3776): one recording for
@@ -268,8 +271,8 @@ fun NotifSheetBody(
             if (prefs.adhanStyle != "silent") {
                 val available = AdhanSounds.availableSounds(rawExists)
                 val afterDua = AdhanSounds.availableAfterDua(rawExists)
-                Column(Modifier.padding(top = 12.dp)) {
-                    label("تسجيل الأذان", Modifier.padding(bottom = 8.dp))
+                Column(Modifier.padding(top = RafeeqSpacing.md)) {
+                    label("تسجيل الأذان", Modifier.padding(bottom = RafeeqSpacing.sm))
                     card {
                         AdhanPickRow(
                             label = "التنبيه الصوتي باسم الصلاة", note = "الافتراضي",
@@ -280,7 +283,7 @@ fun NotifSheetBody(
                         if (available.isEmpty()) {
                             HorizontalDivider(color = pfLine())
                             Text("مفيش تسجيلات أذان متاحة في النسخة دي — التنبيه الصوتي باسم الصلاة هو اللي شغّال.",
-                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 12.sp, color = pfMuted())
+                                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = pfMuted())
                         }
                         available.forEach { sound ->
                             HorizontalDivider(color = pfLine())
@@ -309,7 +312,7 @@ fun NotifSheetBody(
                             PRAYER_ROWS.forEach { (k, lbl) ->
                                 val applying = available.filter { AdhanSounds.appliesTo(it, k) }
                                 if (applying.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text(lbl, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                                    Text(lbl, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
                                     miniSeg(adhanChoice.perPrayer[k] ?: "same", { v ->
                                         actions.haptic()
                                         val per = adhanChoice.perPrayer.toMutableMap()
@@ -321,14 +324,14 @@ fun NotifSheetBody(
                         }
                     }
                     Text("الأذان اختيار — التنبيه الصوتي باسم الصلاة هو الافتراضي، ومفيش تحديث هيشغّل تسجيل لوحده.",
-                        Modifier.fillMaxWidth().padding(top = 8.dp), fontSize = 12.sp, color = pfMuted())
+                        Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = pfMuted())
                 }
             }
         }
 
 
         Column {
-            label("هزاز الإشعارات", Modifier.padding(bottom = 8.dp))
+            label("هزاز الإشعارات", Modifier.padding(bottom = RafeeqSpacing.sm))
             PfSegment(if (prefs.vibration) "on" else "off", { v -> actions.haptic(); onChange(prefs.copy(vibration = v == "on")) }, listOf(Triple("on", "مفعّل", null), Triple("off", "بدون هزاز", null)))
         }
 
@@ -337,7 +340,7 @@ fun NotifSheetBody(
             // One line per reminder with its state as a word, and the three-way control opens on the line you tap.
             // The old shape repeated a segmented control on every row, so the sheet was a wall of pills and you could
             // not tell at a glance which reminders were on - the state was drawn, never stated.
-            label("النصائح والتذكيرات الاختيارية", Modifier.padding(bottom = 8.dp))
+            label("النصائح والتذكيرات الاختيارية", Modifier.padding(bottom = RafeeqSpacing.sm))
             card {
                 SMART_CAT_ROWS.forEachIndexed { i, (key, lbl, sub) ->
                     val value = prefs.smart[key] ?: "off"
@@ -345,19 +348,19 @@ fun NotifSheetBody(
                     Column(
                         Modifier.fillMaxWidth()
                             .clickable { actions.haptic(); openSmart = if (open) null else key }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = RafeeqSpacing.md, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text(lbl, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfInk())
-                                Text(sub, fontSize = 12.sp, color = mutedText)
+                            Column(Modifier.weight(1f).padding(end = RafeeqSpacing.sm)) {
+                                Text(lbl, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
+                                Text(sub, fontSize = RafeeqType.caption, color = mutedText)
                             }
                             // The state, in words, with the chevron that says the control is behind this line.
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                 Text(
                                     SMART_MODE_OPTIONS.firstOrNull { it.first == value }?.second ?: value,
-                                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                    fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                                     color = if (value == "off") mutedText else (if (dark) p.brandLight else p.brand)
                                 )
                                 Icon(
@@ -378,22 +381,22 @@ fun NotifSheetBody(
                 "مواقيت الصلاة وتذكيراتك اللي ضبطتها بنفسك بتوصل دايماً. " + if (policy.enabled)
                     "النصائح والتذكيرات الاختيارية بتتوقف في ساعات الهدوء، وبحد أقصى ${policy.maxPerDay} في اليوم."
                 else "النصائح الاختيارية موقوفة حالياً من إعدادات رفيق.",
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 12.sp, lineHeight = 20.sp, color = mutedText,
+                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText,
             )
         }
 
         Column {
-            label("ساعات الهدوء للنصائح", Modifier.padding(bottom = 8.dp))
+            label("ساعات الهدوء للنصائح", Modifier.padding(bottom = RafeeqSpacing.sm))
             PfSegment(if (prefs.quietHours.enabled == false) "off" else "on", { v -> actions.haptic(); onChange(prefs.withQuietEnabled(v == "on")) }, listOf(Triple("on", "مفعّلة", null), Triple("off", "مقفولة", null)))
             if (prefs.quietHours.enabled != false) {
                 val qh = prefs.quietHours
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("من", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+                        Text("من", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.subtleText else p.mutedText)
                         TimeField(qh.from ?: "23:00") { timeEdit = "from" }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("لحد", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+                        Text("لحد", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.subtleText else p.mutedText)
                         TimeField(qh.to ?: "06:30") { timeEdit = "to" }
                     }
                 }
@@ -402,31 +405,31 @@ fun NotifSheetBody(
 
         if (isNative) {
             Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.night else p.paper) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم تنبيه الصلاة زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل).", fontSize = 12.sp, lineHeight = 20.sp, color = mutedText)
-                    Box(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).background(p.brand).clickable { actions.openNotifSettings() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        Text("افتح إعدادات الإشعارات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm)) {
+                    Text("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم تنبيه الصلاة زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل).", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText)
+                    Box(Modifier.padding(top = RafeeqSpacing.sm).clip(RoundedCornerShape(8.dp)).background(p.brand).clickable { actions.openNotifSettings() }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp)) {
+                        Text("افتح إعدادات الإشعارات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }
         }
 
         Column {
-            label("تذكيرات الوثائق والخدمات اللي ضبطتها", Modifier.padding(bottom = 8.dp))
+            label("تذكيرات الوثائق والخدمات اللي ضبطتها", Modifier.padding(bottom = RafeeqSpacing.sm))
             PfSegment(if (prefs.family && prefs.general) "on" else "off", { v -> actions.haptic(); onChange(prefs.withReminderToggles(v == "on")) }, listOf(Triple("on", "شغّالة", null), Triple("off", "متوقفة", null)))
         }
 
         Column {
-            label("تنبيه قبل انتهاء الاشتراك (اختياري)", Modifier.padding(bottom = 8.dp))
+            label("تنبيه قبل انتهاء الاشتراك (اختياري)", Modifier.padding(bottom = RafeeqSpacing.sm))
             PfSegment(if (prefs.renewalReminders) "on" else "off", { v -> actions.haptic(); onChange(prefs.copy(renewalReminders = v == "on")) }, listOf(Triple("on", "شغّال", null), Triple("off", "متوقف", null)))
         }
 
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (testBusy) it else it.clickable { actions.testNotification() } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-            Text(if (testBusy) "جاري الاختبار..." else "جرّب تنبيه الصلاة بعد 5 ثواني", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (testBusy) Color.White.copy(alpha = 0.6f) else Color.White)
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (testBusy) it else it.clickable { actions.testNotification() } }.padding(vertical = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
+            Text(if (testBusy) "جاري الاختبار..." else "جرّب تنبيه الصلاة بعد 5 ثواني", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) Color.White.copy(alpha = 0.6f) else Color.White)
         }
         if (message.isNotEmpty()) {
             Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.7f)) {
-                Text(message, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
+                Text(message, Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
             }
         }
     }

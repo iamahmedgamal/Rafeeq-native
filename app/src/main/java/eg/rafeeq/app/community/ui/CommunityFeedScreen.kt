@@ -22,7 +22,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
@@ -33,6 +32,13 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.subtleText
 
 private const val BLOCKED_KEY = "rfq_blocked_uids"
 private fun readBlocked(store: KeyValueStore): Set<String> =
@@ -42,14 +48,24 @@ private fun writeBlocked(store: KeyValueStore, ids: Set<String>) { store.set(BLO
 private fun JMap.s(k: String) = Js.str(this[k]).let { if (this[k] == null) "" else it }
 private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 else it }
 
+/** Arabic count word: 1 -> the singular alone, 2 -> the dual, 3-10 -> the plural with the number,
+ *  11+ -> the singular with the number. Numbers are Western digits (Locale.ENGLISH below does the same
+ *  for the date). So 5 minutes is «منذ 5 دقائق», never «من 5 دقيقة». */
+private fun arabicCount(n: Int, one: String, two: String, few: String): String = when (n) {
+    1 -> one
+    2 -> two
+    in 3..10 -> "$n $few"
+    else -> "$n $one"
+}
+
 /** Relative time, port of CommunityTime (Arabic). `nowMs` is injected for tests; created/edited are epoch millis or null. */
 fun communityRelTime(thenMs: Double, nowMs: Double): String {
-    val mins = maxOf(0.0, Math.round((nowMs - thenMs) / 60000.0).toDouble()).toInt()
+    val mins = maxOf(0, Math.round((nowMs - thenMs) / 60000.0).toInt())
     return when {
         mins < 1 -> "دلوقتي"
-        mins < 60 -> "من $mins دقيقة"
-        mins < 1440 -> "من ${mins / 60} ساعة"
-        mins < 10080 -> "من ${mins / 1440} يوم"
+        mins < 60 -> "منذ " + arabicCount(mins, "دقيقة", "دقيقتين", "دقائق")
+        mins < 1440 -> "منذ " + arabicCount(mins / 60, "ساعة", "ساعتين", "ساعات")
+        mins < 10080 -> "منذ " + arabicCount(mins / 1440, "يوم", "يومين", "أيام")
         else -> java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong()))
     }
 }
@@ -67,10 +83,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     // answer, and it was being handed a literal false.
     val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
     var posts by remember { mutableStateOf<List<JMap>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }; var more by remember { mutableStateOf(false) }; var error by remember { mutableStateOf("") }
-    var room by remember { mutableStateOf("all") }; var sort by remember { mutableStateOf("latest") }
-    var showNew by remember { mutableStateOf(false) }; var msg by remember { mutableStateOf("") }
-    var reload by remember { mutableStateOf(0) }; var afterId by remember { mutableStateOf<String?>(null) }
+    var loading by rememberSaveable { mutableStateOf(false) }; var more by rememberSaveable { mutableStateOf(false) }; var error by rememberSaveable { mutableStateOf("") }
+    var room by rememberSaveable { mutableStateOf("all") }; var sort by rememberSaveable { mutableStateOf("latest") }
+    var showNew by rememberSaveable { mutableStateOf(false) }; var msg by rememberSaveable { mutableStateOf("") }
+    var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(reload) {
         loading = true; error = ""
         val page = repo.loadFeed(afterId)
@@ -83,29 +99,29 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     val scope = rememberCoroutineScope()
     var openPostId by remember { mutableStateOf(initialOpenPostId) }
     var commentsByPost by remember { mutableStateOf<Map<String, List<JMap>>>(emptyMap()) }
-    var commentsLoading by remember { mutableStateOf(false) }
-    var commentsError by remember { mutableStateOf("") }
+    var commentsLoading by rememberSaveable { mutableStateOf(false) }
+    var commentsError by rememberSaveable { mutableStateOf("") }
     var commentVotes by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
-    var profileUid by remember { mutableStateOf<String?>(null) }
-    var profile by remember { mutableStateOf<JMap?>(null) }
-    var reportTarget by remember { mutableStateOf<ReportTarget?>(null) }
+    var profileUid by rememberSaveable { mutableStateOf<String?>(null) }
+    var profile by rememberSaveable { mutableStateOf<JMap?>(null) }
+    var reportTarget by rememberSaveable { mutableStateOf<ReportTarget?>(null) }
     var reportReason by remember { mutableStateOf(REPORT_REASONS.first().first) }
-    var reportSending by remember { mutableStateOf(false) }
-    var reportError by remember { mutableStateOf("") }
-    var editingId by remember { mutableStateOf<String?>(null) }
-    var editTitle by remember { mutableStateOf("") }
-    var editBody by remember { mutableStateOf("") }
-    var editBusy by remember { mutableStateOf(false) }
-    var editError by remember { mutableStateOf("") }
-    var deleteTarget by remember { mutableStateOf<DeleteTarget?>(null) }
-    var deleting by remember { mutableStateOf(false) }
-    var deleteError by remember { mutableStateOf("") }
-    var savedMode by remember { mutableStateOf(false) }
+    var reportSending by rememberSaveable { mutableStateOf(false) }
+    var reportError by rememberSaveable { mutableStateOf("") }
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editTitle by rememberSaveable { mutableStateOf("") }
+    var editBody by rememberSaveable { mutableStateOf("") }
+    var editBusy by rememberSaveable { mutableStateOf(false) }
+    var editError by rememberSaveable { mutableStateOf("") }
+    var deleteTarget by rememberSaveable { mutableStateOf<DeleteTarget?>(null) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    var deleteError by rememberSaveable { mutableStateOf("") }
+    var savedMode by rememberSaveable { mutableStateOf(false) }
     var savedPosts by remember { mutableStateOf<List<JMap>>(emptyList()) }
-    var savedLoading by remember { mutableStateOf(false) }
-    var savedError by remember { mutableStateOf("") }
-    var savedMore by remember { mutableStateOf(false) }
-    var savedAfterId by remember { mutableStateOf<String?>(null) }
+    var savedLoading by rememberSaveable { mutableStateOf(false) }
+    var savedError by rememberSaveable { mutableStateOf("") }
+    var savedMore by rememberSaveable { mutableStateOf(false) }
+    var savedAfterId by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarks by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     fun loadComments(postId: String) {
@@ -219,8 +235,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
 
     Box(Modifier.fillMaxSize()) {
     ScreenScaffold("المجتمع", nav) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            LazyRow(contentPadding = PaddingValues(horizontal = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 item { CChip("الكل", room == "all") { room = "all" } }
                 items(CommunityData.ROOMS) { r -> CChip(r.label, room == r.id) { room = r.id } }
             }
@@ -230,7 +246,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 Spacer(Modifier.weight(1f)); CChip("تحديث", false) { afterId = null; reload++ }
             }
             RfButton(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك...", { showNew = !showNew })
-            if (msg.isNotEmpty()) Text(msg, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF78350F))
+            if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.goldText)
             if (showNew) PostComposer(repo, health, proNow, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msg = it })
             val shown = if (savedMode) savedPosts.filter { it.s("uid") !in blockedUids } else visible
             val shownLoading = if (savedMode) savedLoading else loading
@@ -278,14 +294,14 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         if (deleteTarget != null) {
             val prompt = DeletePrompt.build(deleteTarget!!.targetType, deleteTarget!!.preview)
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { if (!deleting) deleteTarget = null }, contentAlignment = Alignment.Center) {
-                Box(Modifier.padding(24.dp)) {
+                Box(Modifier.padding(RafeeqSpacing.xl)) {
                     ConfirmSheet(prompt, deleting, deleteError, onConfirm = { confirmDelete() }, onCancel = { if (!deleting) deleteTarget = null })
                 }
             }
         }
         if (reportTarget != null) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { if (!reportSending) reportTarget = null }, contentAlignment = Alignment.Center) {
-                Box(Modifier.padding(24.dp)) {
+                Box(Modifier.padding(RafeeqSpacing.xl)) {
                     ReportSheet(
                         reason = reportReason, sending = reportSending, error = reportError,
                         canBlock = reportTarget?.targetUid != null,
@@ -297,7 +313,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
         if (profileUid != null) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { profileUid = null; profile = null }, contentAlignment = Alignment.Center) {
-                Box(Modifier.padding(24.dp)) { ProfileSheet(profile, health) { profileUid = null; profile = null } }
+                Box(Modifier.padding(RafeeqSpacing.xl)) { ProfileSheet(profile, health) { profileUid = null; profile = null } }
             }
         }
     }
@@ -326,51 +342,51 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
-                Text(p.s("authorName"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
+                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = 12.sp, color = Color(0xFF94A3B8))
-                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
-                    if (p["pinned"] == true) Text("مثبت", fontSize = 12.sp, color = Color(0xFF92400E))
-                    if (p["locked"] == true) Text("مغلق", fontSize = 12.sp, color = Color(0xFF334155))
+                    if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText)
+                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", Modifier.weight(1f, fill = false), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                    if (p["pinned"] == true) Text("مثبت", fontSize = RafeeqType.caption, color = pal.goldText)
+                    if (p["locked"] == true) Text("مغلق", fontSize = RafeeqType.caption, color = pal.onCardText)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF475569)) }
-                    p["editedAtMs"]?.let { Text("اتعدّل " + communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF475569)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText) }
+                    p["editedAtMs"]?.let { Text("اتعدّل " + communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText) }
                 }
             }
         }
-        Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand)
+        Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
         if (editing) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(editTitle, onEditTitle, Modifier.fillMaxWidth(), singleLine = true, enabled = !editBusy,
-                    placeholder = { Text("العنوان (اختياري)", fontSize = 12.sp) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp))
+                    placeholder = { Text("العنوان (اختياري)", fontSize = RafeeqType.caption) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption))
                 OutlinedTextField(editBody, onEditBody, Modifier.fillMaxWidth(), enabled = !editBusy, minLines = 3,
-                    placeholder = { Text("اكتب المشاركة", fontSize = 12.sp) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp))
-                if (editError.isNotEmpty()) Text(editError, fontSize = 12.sp, color = Color(0xFFB91C1C))
+                    placeholder = { Text("اكتب المشاركة", fontSize = RafeeqType.caption) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption))
+                if (editError.isNotEmpty()) Text(editError, fontSize = RafeeqType.caption, color = pal.failure)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("حفظ", Modifier.clip(RoundedCornerShape(12.dp)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text("إلغاء", Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else pal.nile)
+                    Text("حفظ", Modifier.clip(RoundedCornerShape(12.dp)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("إلغاء", Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else pal.nile)
                 }
             }
         } else {
-            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
+            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
             val parts = Usernames.mentions(p.s("body")).parts
             Text(buildAnnotatedString { parts.forEach { part -> if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brand, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) } else append(part.text) } },
-                fontSize = 12.sp, lineHeight = 24.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("👍 ${p.n("likesCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF475569))
-            Row(Modifier.clickable(onClick = onToggleComments), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("💬 ${p.n("commentsCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF475569))
-                Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand)
+        Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically) {
+            Text("👍 ${p.n("likesCount").toInt()}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
+            Row(Modifier.clickable(onClick = onToggleComments), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                Text("💬 ${p.n("commentsCount").toInt()}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
+                Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
             }
             Spacer(Modifier.weight(1f))
-            Text(if (bookmarked) "🔖 محفوظة" else "🔖 احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else Color(0xFF94A3B8))
-            if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand)
-            if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFBE123C))
-            Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8))
+            Text(if (bookmarked) "🔖 محفوظة" else "🔖 احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText)
+            if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
+            if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.failure)
+            Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
         }
         if (expanded) {
             if (commentsLoading) LoadingState()
@@ -394,7 +410,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (if (dark) p.night2 else Color.White),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
-        Text(text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+        Text(text, Modifier.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
             color = if (selected || dark) Color.White else p.nile)
     }
 }

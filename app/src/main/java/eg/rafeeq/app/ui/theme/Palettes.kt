@@ -5,7 +5,27 @@ import androidx.compose.ui.graphics.Color
 
 data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color,
     /** Light-surface text tokens; [forDark] swaps in the dark ones. */
-    val danger: Color = Color(0xFFB91C1C), val dangerSoft: Color = Color(0xFFDC2626), val warning: Color = Color(0xFFB45309)
+    val danger: Color = Color(0xFFB91C1C), val dangerSoft: Color = Color(0xFFDC2626), val warning: Color = Color(0xFFB45309),
+    /**
+     * Dark-correct neutrals (Instinct items 4–5). Every one of these has a
+     * light value and a [forDark] value, so a role built on them reads on
+     * both themes without an `if (dark)` at the call site:
+     *  - [muted] / [subtle]  secondary and tertiary text (slate-600/500 light, slate-400/300 dark).
+     *  - [card] / [onCard]   a card surface and the text on it (white/ink light, night2/paper dark).
+     *  - [divider]           hairlines (line light, nightLine dark).
+     *  - [goldDeep] / [goldWash]  the gold status tone (amber-700/amber-50 light, amber-300/deep-brown dark).
+     *  - [accentText]        the brand as text (brand light, mint dark — brand alone is too dark on night).
+     */
+    val muted: Color = Color(0xFF475569), val subtle: Color = Color(0xFF64748B),
+    val card: Color = Color.White, val onCard: Color = ink, val divider: Color = line,
+    val goldDeep: Color = Color(0xFFB45309), val goldWash: Color = Color(0xFFFEF3C7),
+    /** The rose scale for error surfaces (Ask Rafeeq's failed-answer bubble): wash / deep text / hairline. */
+    val failureWash: Color = Color(0xFFFFF1F2), val failureDeep: Color = Color(0xFF881337), val failureLine: Color = Color(0xFFFECDD3),
+    /** The emergency-call fill (Family's dial pill, legacy rose-600). One colour in every theme, like brass:
+     * white text on it is 4.73:1 on light and dark alike, so [forDark] does not swap it. It is not the
+     * failure role — a call is an urgent action, not a failure — and not [dangerSoft] either. */
+    val emergency: Color = Color(0xFFE11D48),
+    val accentText: Color = brand
 ) {
     /**
      * The same palette with the dark-surface text tokens. The legacy carried one Tailwind value each with no dark
@@ -15,7 +35,18 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
     fun forDark(): RafeeqPalette = copy(
         danger = Color(0xFFFCA5A5),   // red-300
         dangerSoft = Color(0xFFFCA5A5),
-        warning = Color(0xFFFCD34D)   // amber-300
+        warning = Color(0xFFFCD34D),   // amber-300
+        muted = Color(0xFF94A3B8),   // slate-400
+        subtle = Color(0xFFCBD5E1),   // slate-300
+        card = night2,
+        onCard = paper,
+        divider = nightLine,
+        goldDeep = Color(0xFFFCD34D),   // amber-300
+        goldWash = Color(0xFF2A1F0B),
+        failureWash = Color(0xFF4C0519),   // rose-950
+        failureDeep = Color(0xFFFECDD3),   // rose-100
+        failureLine = Color(0xFF881337),   // rose-900
+        accentText = mint
     )
 }
 

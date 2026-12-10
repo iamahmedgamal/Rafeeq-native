@@ -7,6 +7,8 @@ import eg.rafeeq.app.core.AndroidLocationProvider
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.AppHost
 import eg.rafeeq.app.storage.PrefsStore
+import eg.rafeeq.app.sync.SyncBootstrap
+import eg.rafeeq.app.sync.SyncingKeyValueStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.CompletableDeferred
 class MainActivity : ComponentActivity() {
@@ -38,9 +40,12 @@ class MainActivity : ComponentActivity() {
           .also { googlePicker = it }
       } else eg.rafeeq.app.core.NoGooglePicker
     } catch (e: Exception) { eg.rafeeq.app.core.NoGooglePicker }
+    // The store every lane reads and writes goes through this wrapper, so a local write can
+    // mark its sync document dirty without touching any lane (see SyncingKeyValueStore).
+    val syncStore = SyncingKeyValueStore(PrefsStore(applicationContext))
     val services = AppServices(
       googlePicker = picker,
-      store = PrefsStore(applicationContext),
+      store = syncStore,
       // The live network seam: the same Pages deployment the web app talks to. Without it every backend call in the
       // app falls through to its offline branch, which is why the Ask Rafeeq sheet had no engine.
       http = eg.rafeeq.app.core.AndroidHttp(),
@@ -85,6 +90,22 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) { eg.rafeeq.app.core.NoEntitlements }
       }
     ) // OfflineHttp until live wiring is added
+    // User-data sync (Instinct review, item 2): offline-first Firestore backup under
+    // users/{uid}/sync/*, local stores staying the source of truth. Runs in the
+    // background and never blocks launch; without a Firebase config the backend is
+    // a no-op, and the legacy one-shot import runs here too (no-op until a dump
+    // producer exists — see sync/LegacyRestore.kt). The vault documents live in
+    // the same file VaultLane reads (filesDir/vault_docs.json).
+    SyncBootstrap.ensure(
+      applicationContext, services, syncStore,
+      firestore = try {
+        if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) com.google.firebase.firestore.FirebaseFirestore.getInstance() else null
+      } catch (e: Exception) { null },
+      auth = try {
+        if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) com.google.firebase.auth.FirebaseAuth.getInstance() else null
+      } catch (e: Exception) { null },
+      vaultDocs = eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(applicationContext.filesDir, "vault_docs.json"))
+    )
     // The alarm window is seven days long, and it used to be rebuilt only on a reboot or a settings change. A launch
     // is the moment that reliably happens, so a user who never reboots still hears the next prayer after day seven.
     // Off the main thread: it reads the store, parses the cached calendar and sets up to thirty-five alarms.
@@ -109,5 +130,11 @@ class MainActivity : ComponentActivity() {
         eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services) }
       }
     }
+  }
+  override fun onResume() {
+    super.onResume()
+    // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
+    // picks up a restore after a sign-in that happened after launch.
+    SyncBootstrap.maybeSyncOnResume()
   }
 }

@@ -75,6 +75,10 @@ dependencies {
   implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
   implementation("com.google.firebase:firebase-firestore-ktx")
   implementation("com.google.firebase:firebase-auth-ktx")
+  // FCM token only (sync/FcmTokenSync.kt): a plain Maven artifact through the bom, so a clean
+  // checkout without google-services.json still compiles — the google-services plugin above
+  // is already conditional, and the token code guards on FirebaseApp presence at runtime.
+  implementation("com.google.firebase:firebase-messaging-ktx")
   implementation("com.google.android.gms:play-services-auth:21.2.0")
   // The six-hourly floor under the alarm window. 2.9.1 is the newest line that builds against compileSdk 34
   // (its aar-metadata says minCompileSdk=34); 2.10.0 and later require compileSdk 35.

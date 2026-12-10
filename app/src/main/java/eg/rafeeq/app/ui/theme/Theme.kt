@@ -40,11 +40,19 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
     )
     val base = Typography()
     fun TextStyle.f() = copy(fontFamily = Alexandria)
+    // One type scale (RafeeqType: 12/14/16/20/28) with Arabic line height
+    // 1.5x throughout, so Alexandria never collides with itself. A bare
+    // Text() (bodyLarge) is 16sp/24sp; small print (bodySmall/labelSmall)
+    // is 12sp/18sp — never below Ahmed's 12sp minimum.
     val typo = Typography(
-        headlineMedium = base.headlineMedium.f(), titleLarge = base.titleLarge.f(), titleMedium = base.titleMedium.f(),
-        bodyLarge = base.bodyLarge.f(), bodyMedium = base.bodyMedium.f(),
-        bodySmall = base.bodySmall.f().copy(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp)),
-        labelLarge = base.labelLarge.f(), labelSmall = base.labelSmall.f().copy(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp))
+        headlineMedium = base.headlineMedium.f().copy(fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display)),
+        titleLarge = base.titleLarge.f().copy(fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading)),
+        titleMedium = base.titleMedium.f().copy(fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)),
+        bodyLarge = base.bodyLarge.f().copy(fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)),
+        bodyMedium = base.bodyMedium.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
+        bodySmall = base.bodySmall.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
+        labelLarge = base.labelLarge.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
+        labelSmall = base.labelSmall.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
     )
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         CompositionLocalProvider(LocalRafeeq provides p, LocalIsDark provides dark) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }

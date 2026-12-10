@@ -77,6 +77,14 @@ import eg.rafeeq.app.ui.home.SearchField
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqPalette
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.emergency
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.subtleText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -130,13 +138,13 @@ fun FamilyScreen(
     }
     // The state above is built once, so a later answer from the account has to be carried into it.
     LaunchedEffect(proNow) { if (ui.pro != proNow) ui = ui.copy(pro = proNow) }
-    var notice by remember { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
-    var editId by remember { mutableStateOf<String?>(null) }
-    var deleteId by remember { mutableStateOf<String?>(null) }
-    var roleOpen by remember { mutableStateOf(false) }
-    var addOpen by remember { mutableStateOf(false) }
-    var confirmPast by remember { mutableStateOf(false) }
+    var notice by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var editId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    var roleOpen by rememberSaveable { mutableStateOf(false) }
+    var addOpen by rememberSaveable { mutableStateOf(false) }
+    var confirmPast by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun commit(next: FamilyUi) {
@@ -170,7 +178,7 @@ fun FamilyScreen(
             else emptyList()
             RfCard(Modifier.fillMaxWidth()) {
                 if (memberHits.isEmpty() && sectionHits.isEmpty() && medHits.isEmpty() && vaccineHits.isEmpty()) {
-                    MutedText("ملقيناش حاجة اسمها «" + q + "» في بيتك. جرّب اسم فرد من أسرتك أو اسم قسم أو اسم دوا أو تطعيم.")
+                    MutedText(String.format("ملقيناش حاجة اسمها «%s» في بيتك. جرّب اسم فرد من أسرتك أو اسم قسم أو اسم دوا أو تطعيم.", ltr(q)))
                 }
                 if (memberHits.isNotEmpty()) {
                     MutedText("أفراد")
@@ -189,12 +197,12 @@ fun FamilyScreen(
                     }
                 }
                 if (medHits.isNotEmpty()) {
-                    MutedText("أدوية " + ui.active.name)
+                    MutedText(String.format("أدوية %s", ltr(ui.active.name)))
                     medHits.take(8).forEach { med ->
                         Text(
-                            med.name + (if (med.dose.isNotBlank()) " · " + med.dose else ""),
+                            String.format("%s%s", med.name, if (med.dose.isNotBlank()) " · " + ltr(med.dose) else ""),
                             Modifier.fillMaxWidth().clickable { commit(ui.selectTab(FamilyTab.MEDS)); query = "" }.padding(vertical = 6.dp),
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                         )
                     }
                 }
@@ -204,7 +212,7 @@ fun FamilyScreen(
                         Text(
                             row.name,
                             Modifier.fillMaxWidth().clickable { commit(ui.selectTab(FamilyTab.VACCINES)); query = "" }.padding(vertical = 6.dp),
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                         )
                     }
                 }
@@ -213,7 +221,7 @@ fun FamilyScreen(
         if (notice.isNotBlank()) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.brand).padding(10.dp)
-            ) { Text(notice, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+            ) { Text(notice, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White) }
         }
 
         // Member switcher (Family.jsx:360-372).
@@ -302,7 +310,7 @@ fun FamilyScreen(
         // Family.jsx:341: choose the child the free plan keeps editable.
         if (!ui.pro && ui.children.size > FamilyPolicy.DEFAULTS.freeChildren) {
             RfCard(Modifier.fillMaxWidth()) {
-                Text(FamilyText.freeChildPrompt(FamilyPolicy.DEFAULTS.freeChildren), fontSize = 12.sp, color = ink)
+                Text(FamilyText.freeChildPrompt(FamilyPolicy.DEFAULTS.freeChildren), fontSize = RafeeqType.caption, color = ink)
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ui.children.forEach { child ->
                         val free = ui.activeFree.contains(child.id)
@@ -468,10 +476,10 @@ fun FamilyScreen(
 private fun DoseLogCard(ui: FamilyUi, ink: Color, onRecord: (FamilyMed, String, String) -> Unit) {
     val p = LocalRafeeq.current
     val meds = ui.meds.filter { it.memberId == ui.active.id && !it.stopped }
-    var medId by remember { mutableStateOf("") }
-    var dose by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var warning by remember { mutableStateOf<FamilySafety.DuplicateCheck?>(null) }
+    var medId by rememberSaveable { mutableStateOf("") }
+    var dose by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
+    var warning by rememberSaveable { mutableStateOf<FamilySafety.DuplicateCheck?>(null) }
     val selected = meds.firstOrNull { it.id == medId } ?: meds.firstOrNull()
     val fmt = remember { DateTimeFormatter.ofPattern("dd/MM HH:mm", Locale.forLanguageTag("ar-EG")) }
 
@@ -489,7 +497,7 @@ private fun DoseLogCard(ui: FamilyUi, ink: Color, onRecord: (FamilyMed, String, 
     }
 
     RfCard(Modifier.fillMaxWidth()) {
-        Text("سجل جرعات البيت", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+        Text("سجل جرعات البيت", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
         MutedText("الجرعات اللي بتتسجل هنا بتتحفظ على موبايلك بس، ومش بتتبعت لأي حد.")
         if (meds.isEmpty()) {
             MutedText("مفيش دوا متسجل للفرد ده. ضيف الدوا الأول من «الأدوية والجرعات».")
@@ -503,15 +511,15 @@ private fun DoseLogCard(ui: FamilyUi, ink: Color, onRecord: (FamilyMed, String, 
                     }
                 }
             }
-            OutlinedTextField(dose, { dose = it }, label = { Text("الجرعة اللي اتاخدت فعلًا", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(dose, { dose = it }, label = { Text("الجرعة اللي اتاخدت فعلًا", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (اختياري)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             RfButton("سجل الجرعة", { save(false) }, enabled = ui.editable)
         }
         if (ui.memberDoses.isNotEmpty()) {
             MutedText("آخر الجرعات")
             ui.memberDoses.take(6).forEach { entry ->
                 val when_ = runCatching { Instant.parse(entry.at).atZone(ZoneId.systemDefault()).format(fmt) }.getOrDefault("")
-                Text(entry.medName + " — " + entry.dose, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(entry.medName + " — " + entry.dose, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                 MutedText(when_ + if (entry.note.isNotBlank()) " · " + entry.note else "")
             }
         } else {
@@ -540,7 +548,7 @@ private fun QaTab(ink: Color, opener: eg.rafeeq.app.core.UrlOpener) {
     var age by remember { mutableStateOf(FamilyGuides.QA_AGES.first()) }
     val rows = FamilyGuidesFilter.filterQa(age = age)
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         // Family.jsx:713: the age chips, then the rows the chosen chip keeps.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FamilyGuides.QA_AGES.forEach { chip -> RfChip(chip, chip == age) { age = chip } }
@@ -548,11 +556,11 @@ private fun QaTab(ink: Color, opener: eg.rafeeq.app.core.UrlOpener) {
         rows.forEach { row ->
             RfCard(Modifier.fillMaxWidth()) {
                 Text(
-                    row.age, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(p.mintWash).padding(horizontal = 8.dp, vertical = 2.dp)
+                    row.age, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(p.mintWash).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp)
                 )
-                Text(row.q, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-                Text(row.a, fontSize = 12.sp, color = ink)
+                Text(row.q, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                Text(row.a, fontSize = RafeeqType.caption, color = ink)
                 // Family.jsx:716: an unverified edit says so, and never borrows the original source's name.
                 // Item 13 (2026-12-09): the edit's source link is gone too — sources live only in
                 // «مصادر المعلومات». The sentence still says the edit is unconfirmed, without the link.
@@ -573,41 +581,45 @@ private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
     val scope = rememberCoroutineScope()
     // Legacy amber panel: border-amber-300/70 on bg-amber-50 with amber-950 text, and amber-600/40 on
     // amber-950/30 with amber-100 text in dark. The mark sits with the text, as in the legacy.
-    val bannerBg = if (dark) Color(0x4D451A03) else Color(0xFFFFFBEB)
-    val bannerLine = if (dark) Color(0x66D97706) else Color(0xB3FCD34D)
-    val bannerInk = if (dark) Color(0xFFFEF3C7) else Color(0xFF451A03)
-    // Legacy's step body: slate-600 in light, slate-300 in dark (not the muted token, which is slate-400 in dark).
-    val stepInk = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
+    // Colours are the gold roles now (goldSurface / goldText, goldText at the legacy alphas for the
+    // border), so the panel stays amber in both themes instead of a fixed light wash in dark mode.
+    val bannerBg = p.goldSurface
+    val bannerLine = p.goldText.copy(alpha = if (dark) 0.4f else 0.7f)
+    val bannerInk = p.goldText
+    // Legacy's step body: slate-600 in light, slate-300 in dark — the muted token in light and the
+    // subtle token in dark, which hold exactly those two values.
+    val stepInk = if (dark) p.subtleText else p.mutedText
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bannerBg)
                 .border(1.dp, bannerLine, RoundedCornerShape(16.dp)).padding(10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = bannerInk)
-            Text(FIRST_AID_BANNER, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = bannerInk, lineHeight = 20.sp)
+            Text(FIRST_AID_BANNER, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = bannerInk, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
         }
         FamilyGuides.FIRST_AID.forEach { guide ->
             RfCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(guide.title, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = ink, modifier = Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    Text(guide.title, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = ink, modifier = Modifier.weight(1f))
                     val label = "طوارئ " + guide.emergencyPhone
                     // The number is always visible. It is a button only when a call can actually be placed.
                     if (dialer.available()) {
-                        // Legacy's rose-600 pill with white text and a phone mark; white on rose-600 is 4.73:1.
+                        // Emergency-call pill (the legacy rose-600) with white text and a phone mark;
+                        // white on the emergency role is 4.73:1. It is not the failure role: a call is not a failure.
                         Row(
-                            Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFE11D48))
+                            Modifier.clip(RoundedCornerShape(12.dp)).background(p.emergency)
                                 .clickable { scope.launch { dialer.dial(guide.emergencyPhone) } }
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)
                         ) {
                             Icon(painterResource(R.drawable.lucide_phone), null, Modifier.size(14.dp), tint = Color.White)
-                            Text(ltr(label), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(ltr(label), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     } else {
-                        Text(ltr(label), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger)
+                        Text(ltr(label), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger)
                     }
                 }
                 // A real numbered row: the numeral keeps the list position on the right in RTL and never
@@ -616,10 +628,10 @@ private fun FirstAidTab(ink: Color, dialer: FamilyDialer) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             ltr((index + 1).toString() + "."),
-                            fontSize = 12.sp, color = stepInk,
+                            fontSize = RafeeqType.caption, color = stepInk,
                             modifier = Modifier.width(18.dp), textAlign = TextAlign.Start
                         )
-                        Text(step, fontSize = 12.sp, lineHeight = 20.sp, color = stepInk, modifier = Modifier.weight(1f))
+                        Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = stepInk, modifier = Modifier.weight(1f))
                     }
                 }
                 // Item 13 (2026-12-09): the first-aid source line is gone — it lives in «مصادر المعلومات».
@@ -648,9 +660,9 @@ internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.r
             }
         }
     }
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var layout by rememberSaveable { mutableStateOf<TextLayoutResult?>(null) }
     Text(
-        annotated, fontSize = 12.sp, lineHeight = 18.sp, color = color,
+        annotated, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = color,
         onTextLayout = { layout = it },
         modifier = Modifier.pointerInput(url) {
             detectTapGestures { position ->
@@ -670,7 +682,7 @@ private const val FIRST_AID_BANNER = "إرشادات إسعافات أولية �
 @Composable
 internal fun DeleteMemberConfirm(name: String, ink: Color, onConfirm: () -> Unit, onCancel: () -> Unit) {
     RfCard(Modifier.fillMaxWidth()) {
-        Text(FamilyText.DELETE_TITLE, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+        Text(FamilyText.DELETE_TITLE, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
         MutedText(FamilyText.deleteMessage(name))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             RfButton(FamilyText.CONFIRM, onConfirm)
@@ -684,19 +696,19 @@ internal fun DeleteMemberConfirm(name: String, ink: Color, onConfirm: () -> Unit
 internal fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, String, String, String) -> Unit) {
     var name by remember(initial?.id) { mutableStateOf(initial?.name ?: "") }
     var relation by remember(initial?.id) { mutableStateOf(initial?.relation ?: "طفل") }
-    var custom by remember(initial?.id) { mutableStateOf("") }
+    var custom by rememberSaveable(initial?.id) { mutableStateOf("") }
     var birth by remember(initial?.id) { mutableStateOf(initial?.birthDate ?: "") }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedTextField(name, { name = it }, label = { Text("اللقب العائلي (مثال: الطفل الثاني)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    Column(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(name, { name = it }, label = { Text("اللقب العائلي (مثال: الطفل الثاني)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FamilyLogic.RELATIONS.forEach { option ->
                 RfChip(FamilyLogic.relationLabel(option), relation == option) { relation = option }
             }
         }
         if (FamilyLogic.takesCustomRelation(relation)) {
-            OutlinedTextField(custom, { custom = it }, label = { Text("اكتب الصفة (مثلاً: جدي، أختي)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(custom, { custom = it }, label = { Text("اكتب الصفة (مثلاً: جدي، أختي)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
-        OutlinedTextField(birth, { birth = it }, label = { Text("تاريخ الميلاد (سنة-شهر-يوم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(birth, { birth = it }, label = { Text("تاريخ الميلاد (سنة-شهر-يوم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         RfButton(if (initial != null) "حفظ التعديل" else "حفظ", {
             if (name.isNotBlank()) onSave(name.trim(), relation, custom.trim(), birth.trim())
         }, enabled = name.isNotBlank())
@@ -727,7 +739,7 @@ private fun VaccinesTab(
     val past = ui.pastItems(today, stages)
     val ageLabel = FamilyLogic.calcAge(ui.active.birthDate, today).label
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         if (next != null) {
             // White on the brass measures 1.77:1. Dark ink on the same brass is 9.6:1, so the card keeps
             // its colour and changes its text. This stays a literal on purpose: brass is one colour in every
@@ -736,15 +748,15 @@ private fun VaccinesTab(
             val onBrass = Color(0xFF091D20)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.brass).padding(14.dp)) {
                 Row(Modifier.fillMaxWidth()) {
-                    Text("موعد التطعيم الجاي · ${ui.active.name}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onBrass, modifier = Modifier.weight(1f))
-                    Text(next.stage.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onBrass)
+                    Text("موعد التطعيم الجاي · ${ui.active.name}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onBrass, modifier = Modifier.weight(1f))
+                    Text(next.stage.label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onBrass)
                 }
                 Text(
                     if (next.overdue) "متأخر ${next.days} يوم" else if (next.days == 0) "اليوم!" else "باقي ${next.days} يوم",
-                    fontSize = 20.sp, fontWeight = FontWeight.Bold, color = onBrass
+                    fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = onBrass
                 )
                 if (!next.overdue && next.missedStage != null) {
-                    Text("فاتك تطعيم ${next.missedStage.label} من ${next.missed} يوم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onBrass)
+                    Text("فاتك تطعيم ${next.missedStage.label} من ${next.missed} يوم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onBrass)
                 }
             }
         }
@@ -754,13 +766,13 @@ private fun VaccinesTab(
             // button gets its own row.
             FlowRow(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)
             ) {
                 // In RTL the bidi algorithm swaps the numbers around the slash, so a child with nothing
                 // ticked rendered as "18 / 0" and read as eighteen doses given. The isolate keeps the order.
                 // "0 / 18" reads backwards in Arabic, so the count is words: how many, and how many done.
-                Text(vaccineCountLabel(done, total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(vaccineCountLabel(done, total), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                 MutedText(ageLabel)
             }
             // Family.jsx:429, verbatim. This label is the control the optional-vaccine note names as
@@ -797,12 +809,12 @@ private fun VaccinesTab(
         val old = FamilyVaccines.legacyRecordsFor(ui.active.vaccines)
         if (old.isNotEmpty()) {
             RfCard(Modifier.fillMaxWidth()) {
-                Text(FamilyText.VAC_OLD_TITLE, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(FamilyText.VAC_OLD_TITLE, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                 old.forEach { record ->
                     Column(Modifier.fillMaxWidth()) {
-                        Text(record.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                        Text(record.name, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                         MutedText(record.age + " · " + FamilyText.VAC_OLD_HINT)
-                        Text(record.note + " " + FamilyText.VAC_OLD_REVIEW, fontSize = 12.sp, color = ink)
+                        Text(record.note + " " + FamilyText.VAC_OLD_REVIEW, fontSize = RafeeqType.caption, color = ink)
                     }
                 }
             }
@@ -810,16 +822,16 @@ private fun VaccinesTab(
 
         stages.forEach { stage ->
             RfCard(Modifier.fillMaxWidth()) {
-                Text(stage.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-                Text(FamilyText.VAC_NOTICE, fontSize = 12.sp, color = ink)
+                Text(stage.label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                Text(FamilyText.VAC_NOTICE, fontSize = RafeeqType.caption, color = ink)
                 if (vacFilter != FamilyVaccines.FILTER_OPTIONAL) {
-                    Text(FamilyText.VAC_MANDATORY_BADGE, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                    Text(FamilyText.VAC_MANDATORY_BADGE, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
                     stage.mandatory.forEach { row ->
                         VaccineRowCard(ui, row, false, FamilyText.VAC_NOTE_MANDATORY, ink, onToggle, onDate, onNote)
                     }
                 }
                 if (vacFilter != FamilyVaccines.FILTER_MANDATORY && stage.optional.isNotEmpty()) {
-                    Text(FamilyText.VAC_OPTIONAL_BADGE, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(FamilyText.VAC_OPTIONAL_BADGE, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                     MutedText(FamilyText.VAC_OPTIONAL_NOTE)
                     stage.optional.forEach { row ->
                         VaccineRowCard(ui, row, true, FamilyText.VAC_NOTE_OPTIONAL, ink, onToggle, onDate, onNote)
@@ -847,29 +859,29 @@ private fun VaccineRowCard(
     val checked = ui.active.vaccines.contains(row.id)
     Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Row(Modifier.fillMaxWidth().clickable(enabled = ui.editable) { onToggle(row.id) }, verticalAlignment = Alignment.CenterVertically) {
-            Text(if (checked) "☑" else "☐", fontSize = 15.sp, color = if (checked) p.brand else ink)
+            Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else ink)
             Spacer(Modifier.width(6.dp))
             Text(
                 if (stripDose) FamilyVaccines.displayName(row.name) else row.name,
-                fontSize = 12.sp, color = ink, modifier = Modifier.weight(1f)
+                fontSize = RafeeqType.caption, color = ink, modifier = Modifier.weight(1f)
             )
         }
         if (row.method.isNotBlank()) MutedText(row.method)
         if (row.place.isNotBlank()) MutedText(row.place)
-        if (row.supplement) Text(FamilyText.VAC_SUPPLEMENT_NOTE, fontSize = 12.sp, color = ink)
+        if (row.supplement) Text(FamilyText.VAC_SUPPLEMENT_NOTE, fontSize = RafeeqType.caption, color = ink)
         // Family.jsx:483: the product evidence sits under the optional rows only, closed until asked for.
         if (stripDose) {
             val evidence = FamilyVaccineEvidence.forVaccine(row.id)
             if (evidence != null) {
-                var open by remember { mutableStateOf(false) }
+                var open by rememberSaveable { mutableStateOf(false) }
                 Text(
                     FamilyVaccineEvidence.SUMMARY_PREFIX + evidence.title,
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink,
+                    fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink,
                     modifier = Modifier.clickable { open = !open }
                 )
                 if (open) {
-                    Text(evidence.summary, fontSize = 12.sp, color = ink)
-                    Text(evidence.limit, fontSize = 12.sp, color = p.warning)
+                    Text(evidence.summary, fontSize = RafeeqType.caption, color = ink)
+                    Text(evidence.limit, fontSize = RafeeqType.caption, color = p.warning)
                     // Polish (2026-12-10): the «تاريخ قراءة المصادر» line lived here too — the
                     // reports themselves are listed in «مصادر المعلومات» in «حسابي» now.
                 }
@@ -879,7 +891,7 @@ private fun VaccineRowCard(
             OutlinedTextField(
                 value = ui.active.vacMeta[row.id]?.get("date") ?: "",
                 onValueChange = { onDate(row.id, it) },
-                label = { Text("تاريخ أخذ التطعيم", fontSize = 12.sp) },
+                label = { Text("تاريخ أخذ التطعيم", fontSize = RafeeqType.caption) },
                 singleLine = true,
                 enabled = ui.editable,
                 modifier = Modifier.fillMaxWidth()
@@ -887,7 +899,7 @@ private fun VaccineRowCard(
             OutlinedTextField(
                 value = ui.active.vacMeta[row.id]?.get("note") ?: "",
                 onValueChange = { onNote(row.id, it) },
-                label = { Text(notePlaceholder, fontSize = 12.sp) },
+                label = { Text(notePlaceholder, fontSize = RafeeqType.caption) },
                 singleLine = true,
                 enabled = ui.editable,
                 modifier = Modifier.fillMaxWidth()
@@ -907,21 +919,21 @@ private fun FeverTab(
     onClear: () -> Unit
 ) {
     val p = LocalRafeeq.current
-    var temp by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var remindHours by remember { mutableStateOf(0) }
-    var remindOpen by remember { mutableStateOf(false) }
+    var temp by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
+    var remindHours by rememberSaveable { mutableStateOf(0) }
+    var remindOpen by rememberSaveable { mutableStateOf(false) }
     // Family.jsx:605 calls dmyTime with year:false, so the timeline shows the day and month and the time,
     // never the weekday.
     val fmt = remember { DateTimeFormatter.ofPattern("dd/MM HH:mm") }
     val timeline = ui.timeline()
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         RfCard(Modifier.fillMaxWidth()) {
-            Text("تسجيل درجة الحرارة (${ui.active.name})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+            Text("تسجيل درجة الحرارة (${ui.active.name})", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             MutedText("سجل قراءات الحرارة مع جرعات الأدوية في خط زمني موحد لمتابعتها مع الطبيب (للحفظ فقط دون تشخيص).")
-            OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة بالمئوية، مثال 38.2", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (مثال: كمادات فاترة / خمول)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(temp, { temp = it }, label = { Text("درجة الحرارة بالمئوية، مثال 38.2", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة (مثال: كمادات فاترة / خمول)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("37.0", "37.5", "38.0", "38.5", "39.0").forEach { quick ->
                     RfChip("$quick°C", temp == quick) { temp = quick }
@@ -940,7 +952,7 @@ private fun FeverTab(
                 ExposedDropdownMenu(expanded = remindOpen, onDismissRequest = { remindOpen = false }) {
                     listOf(0, 2, 4, 6).forEach { hours ->
                         DropdownMenuItem(
-                            text = { Text(FamilyText.remindLabel(hours), fontSize = 12.sp) },
+                            text = { Text(FamilyText.remindLabel(hours), fontSize = RafeeqType.caption) },
                             onClick = { remindHours = hours; remindOpen = false }
                         )
                     }
@@ -953,57 +965,57 @@ private fun FeverTab(
         }
         RfCard(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("الخط الزمني الموحد للحرارة والجرعات (${timeline.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                Text("الخط الزمني الموحد للحرارة والجرعات (${timeline.size})", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                 if (ui.memberFevers.isNotEmpty() && ui.editable) {
                     Text(
-                        "مسح قراءات الحرارة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onClear() }.padding(horizontal = 6.dp, vertical = 4.dp)
+                        "مسح قراءات الحرارة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onClear() }.padding(horizontal = 6.dp, vertical = RafeeqSpacing.xs)
                     )
                 }
             }
             // The empty line is body text on the screen surface, where the muted slate measures 4.41 in light;
             // it uses the same darker meta tone as the row lines (7.0 light, 6.8 dark).
-            if (timeline.isEmpty()) Text(FamilyText.FEVER_EMPTY, fontSize = 12.sp, color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569))
+            if (timeline.isEmpty()) Text(FamilyText.FEVER_EMPTY, fontSize = RafeeqType.caption, color = p.mutedText)
             timeline.forEach { event ->
                 // The row tint follows the theme. Legacy's mint wash is a light surface, and in dark mode it
                 // stayed light under white text: white on #E4F2EE is about 1.2 to 1, which is what made the
                 // timeline read washed out there.
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(if (LocalIsDark.current) p.night else p.mintWash).padding(8.dp)
+                        .background(if (LocalIsDark.current) p.night else p.mintWash).padding(RafeeqSpacing.sm)
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         val fever = event.kind == "fever"
                         Box(
                             Modifier
                                 .clip(RoundedCornerShape(50))
-                                .background(if (fever) Color(0xFFFEF3C7) else p.brand.copy(alpha = 0.15f))
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                .background(if (fever) p.goldSurface else p.brand.copy(alpha = 0.15f))
+                                .padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp)
                         ) {
                             Text(
                                 if (fever) "حرارة" else "جرعة دواء",
-                                fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                                 // Brand teal on the tinted chip measures 3.9 to 1 on the light wash, under the 4.5 line for
                                 // 12sp text, so the light theme uses the darker nile ink on the same chip (8.2 to 1).
-                                color = if (fever) Color(0xFF78350F) else if (LocalIsDark.current) p.mint else p.nile
+                                color = if (fever) p.goldText else if (LocalIsDark.current) p.mint else p.nile
                             )
                         }
                         Spacer(Modifier.width(6.dp))
-                        Text(event.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                        Text(event.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                         // Family.jsx:606: only a fever reading can be deleted here, a dose cannot.
                         if (fever && ui.editable) {
                             Text(
-                                "حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
-                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(event.id) }.padding(horizontal = 6.dp, vertical = 4.dp)
+                                "حذف", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(event.id) }.padding(horizontal = 6.dp, vertical = RafeeqSpacing.xs)
                             )
                         }
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         // MutedText's slate measures 4.1 to 1 on the light wash, so the row's meta line uses a
                         // darker slate there (6.4 to 1) and the standard muted tone on the dark row (6.8 to 1).
-                        val meta = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569)
-                        if (event.sub.isNotBlank()) Text(event.sub, fontSize = 12.sp, color = meta, modifier = Modifier.weight(1f))
-                        Text(ltr(event.at.atZone(zone).format(fmt)), fontSize = 12.sp, color = meta)
+                        val meta = p.mutedText
+                        if (event.sub.isNotBlank()) Text(event.sub, fontSize = RafeeqType.caption, color = meta, modifier = Modifier.weight(1f))
+                        Text(ltr(event.at.atZone(zone).format(fmt)), fontSize = RafeeqType.caption, color = meta)
                     }
                 }
             }
@@ -1021,17 +1033,17 @@ private fun GrowthTab(
 ) {
     val p = LocalRafeeq.current
     var date by remember { mutableStateOf(today.toString()) }
-    var weight by remember { mutableStateOf("") }
-    var height by remember { mutableStateOf("") }
-    var head by remember { mutableStateOf("") }
+    var weight by rememberSaveable { mutableStateOf("") }
+    var height by rememberSaveable { mutableStateOf("") }
+    var head by rememberSaveable { mutableStateOf("") }
     val series = FamilyRecords.growthSeries(ui.memberGrowth)
     val who = ui.whoRef(today)
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         if (ui.memberGrowth.isNotEmpty()) {
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("منحنى تطور الوزن (${ui.active.name})", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    Text("منحنى تطور الوزن (${ui.active.name})", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                     val newest = ui.memberGrowth.first()
                     MutedText(if (newest.w > 0) "${newest.w} كجم (${Math.round(newest.w * 1000)} جم)" else "")
                 }
@@ -1046,9 +1058,9 @@ private fun GrowthTab(
             MutedText("النطاق الاسترشادي لعمر الطفل (WHO): " + "الوزن " + ltr("${who.wMin} - ${who.wMax}") + " كجم · الطول " + ltr("${who.hMin} - ${who.hMax}") + " سم")
         }
         RfCard(Modifier.fillMaxWidth()) {
-            OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(weight, { weight = it }, label = { Text("الوزن (كجم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(height, { height = it }, label = { Text("الطول (سم)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(weight, { weight = it }, label = { Text("الوزن (كجم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(height, { height = it }, label = { Text("الطول (سم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             RfButton("تسجيل القياس", {
                 onAdd(date, weight, height, head)
                 weight = ""; height = ""; head = ""
@@ -1057,7 +1069,7 @@ private fun GrowthTab(
         ui.memberGrowth.forEach { entry ->
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(entry.date, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    Text(entry.date, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                     MutedText("الوزن: ${entry.w} كجم · الطول: ${entry.h} سم")
                 }
             }
@@ -1076,8 +1088,8 @@ private fun GrowthTab(
 private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink: Color) {
     val points = FamilyRecords.weightChart(entries)
     if (points.size < 2) return
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = line)
-    val dateStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, color = Color(0xFF94A3B8))
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = line)
+    val dateStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, color = p.mutedText)
 
     // The canvas has its own coordinates and always puts the oldest measurement on the left, so the two label
     // rows are laid out left to right as well. In the screen's RTL direction they would otherwise be mirrored
@@ -1098,6 +1110,8 @@ private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink
             val dx = (size.width - 300f * scale) / 2f
             for ((unitY, dashed) in listOf(22f to true, 50f to true, 78f to false)) {
                 drawLine(
+                    // Chart gridlines, intentionally theme-independent: the pale slate lines have to stay
+                    // visible on the dark card too, and a theme divider token would vanish there.
                     color = if (dashed) Color(0xFFE2E8F0) else Color(0xFFCBD5E1),
                     start = Offset(dx + 15f * scale, unitY * scale),
                     end = Offset(dx + 285f * scale, unitY * scale),
@@ -1142,17 +1156,17 @@ private fun LabsTab(
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    var name by remember { mutableStateOf("") }
-    var value by remember { mutableStateOf("") }
-    var min by remember { mutableStateOf("") }
-    var max by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var value by rememberSaveable { mutableStateOf("") }
+    var min by rememberSaveable { mutableStateOf("") }
+    var max by rememberSaveable { mutableStateOf("") }
     var date by remember { mutableStateOf(today.toString()) }
-    var center by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var photo by remember { mutableStateOf("") }
-    var preview by remember { mutableStateOf<String?>(null) }
-    var centerOpen by remember { mutableStateOf(false) }
-    var photoFull by remember { mutableStateOf(false) }
+    var center by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
+    var photo by rememberSaveable { mutableStateOf("") }
+    var preview by rememberSaveable { mutableStateOf<String?>(null) }
+    var centerOpen by rememberSaveable { mutableStateOf(false) }
+    var photoFull by rememberSaveable { mutableStateOf(false) }
     // The labs list is one stored string, so a photo that would overrun the budget is refused here and said out
     // loud, instead of being dropped silently or failing the save later.
     val pick = rememberLabPhotoPicker { url ->
@@ -1160,18 +1174,18 @@ private fun LabsTab(
     }
     // Family.jsx:185 builds the datalist from every lab center already recorded, across members.
     val suggestions = ui.knownLabs.filter { center.isBlank() || it.contains(center.trim(), ignoreCase = true) }
-    val meta = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
+    val meta = p.mutedText
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         RfCard(Modifier.fillMaxWidth()) {
-            Text("تسجيل نتيجة تحليل (للحفظ فقط — استشر طبيبك لتفسير النتائج)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-            OutlinedTextField(name, { name = it }, label = { Text("اسم التحليل (مثال: CBC / Hb / CRP)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value, { value = it }, label = { Text("النتيجة كما في التقرير", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Text("تسجيل نتيجة تحليل (للحفظ فقط — استشر طبيبك لتفسير النتائج)", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+            OutlinedTextField(name, { name = it }, label = { Text("اسم التحليل (مثال: CBC / Hb / CRP)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value, { value = it }, label = { Text("النتيجة كما في التقرير", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(min, { min = it }, label = { Text("أقل معدل طبيعي (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.weight(1f))
-                OutlinedTextField(max, { max = it }, label = { Text("أعلى معدل طبيعي (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(min, { min = it }, label = { Text("أقل معدل طبيعي (اختياري)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(max, { max = it }, label = { Text("أعلى معدل طبيعي (اختياري)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.weight(1f))
             }
-            OutlinedTextField(date, { date = it }, label = { Text("تاريخ التحليل", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(date, { date = it }, label = { Text("تاريخ التحليل", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             ExposedDropdownMenuBox(
                 expanded = centerOpen && suggestions.isNotEmpty(),
                 onExpandedChange = { if (suggestions.isNotEmpty()) centerOpen = it }
@@ -1179,62 +1193,62 @@ private fun LabsTab(
                 OutlinedTextField(
                     center,
                     { center = it; centerOpen = true },
-                    label = { Text("اسم المعمل (اختياري — يُحفظ للإكمال التلقائي)", fontSize = 12.sp) },
+                    label = { Text("اسم المعمل (اختياري — يُحفظ للإكمال التلقائي)", fontSize = RafeeqType.caption) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().menuAnchor()
                 )
                 ExposedDropdownMenu(expanded = centerOpen && suggestions.isNotEmpty(), onDismissRequest = { centerOpen = false }) {
                     suggestions.forEach { s ->
-                        DropdownMenuItem(text = { Text(s, fontSize = 12.sp) }, onClick = { center = s; centerOpen = false })
+                        DropdownMenuItem(text = { Text(s, fontSize = RafeeqType.caption) }, onClick = { center = s; centerOpen = false })
                     }
                 }
             }
-            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة الطبيب (اختياري)", fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(note, { note = it }, label = { Text("ملاحظة الطبيب (اختياري)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Box(
                     Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper)
-                        .clickable { pick() }.padding(horizontal = 10.dp, vertical = 8.dp)
+                        .clickable { pick() }.padding(horizontal = 10.dp, vertical = RafeeqSpacing.sm)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.lucide_camera), null, Modifier.size(14.dp), tint = if (dark) p.brandLight else p.brand)
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(Modifier.width(RafeeqSpacing.xs))
                         Text(
                             if (photo.isNotBlank()) "تم إرفاق صورة التقرير ✓" else "إرفاق صورة التقرير محلياً (اختياري)",
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brandLight else p.brand
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.brandLight else p.brand
                         )
                     }
                 }
                 if (photo.isNotBlank()) {
                     LabPhotoThumb(photo, if (dark) p.nightLine else p.line, if (dark) p.night else p.paper, 36) { preview = photo }
                     Text(
-                        "إزالة الصورة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { photo = "" }.padding(4.dp)
+                        "إزالة الصورة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { photo = "" }.padding(RafeeqSpacing.xs)
                     )
                 }
             }
-            if (photoFull) Text(FamilyText.LABS_PHOTO_FULL, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger)
+            if (photoFull) Text(FamilyText.LABS_PHOTO_FULL, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger)
             RfButton("حفظ النتيجة في السجل", {
                 onAdd(name, value, min, max, date, center, note, photo)
                 name = ""; value = ""; min = ""; max = ""; center = ""; note = ""; photo = ""
             }, enabled = ui.editable && name.isNotBlank() && value.isNotBlank())
         }
-        if (ui.memberLabs.isEmpty()) Text(FamilyText.LABS_EMPTY, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+        if (ui.memberLabs.isEmpty()) Text(FamilyText.LABS_EMPTY, fontSize = RafeeqType.caption, color = p.mutedText)
         ui.memberLabs.forEach { lab ->
             val flag = FamilyRecords.labFlag(lab)
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     if (lab.photo.isNotBlank()) {
                         LabPhotoThumb(lab.photo, if (dark) p.nightLine else p.line, if (dark) p.night else p.paper) { preview = lab.photo }
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(RafeeqSpacing.sm))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)
                         ) {
-                            Text("${lab.name}: ${lab.value}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                            Text("${lab.name}: ${lab.value}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                             if (flag.isNotBlank()) {
-                                MedChip(flag, if (dark) Color(0x66451A03) else Color(0xFFFEF3C7), if (dark) Color(0xFFFEF3C7) else Color(0xFF78350F))
+                                MedChip(flag, p.goldSurface, p.goldText)
                             }
                             if (lab.center.isNotBlank()) LabCenterChip(lab.center, dark, p)
                         }
@@ -1247,11 +1261,11 @@ private fun LabsTab(
                             else -> ""
                         }
                         val range = if (printedRef.isNotEmpty()) " · المرجع المطبوع: $printedRef" else ""
-                        Text(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "", fontSize = 12.sp, color = meta)
+                        Text(lab.date + range + if (lab.note.isNotBlank()) " · ${lab.note}" else "", fontSize = RafeeqType.caption, color = meta)
                     }
                     Text(
-                        "حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = ui.editable) { onRemove(lab.id) }.padding(horizontal = 6.dp, vertical = 4.dp)
+                        "حذف", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = ui.editable) { onRemove(lab.id) }.padding(horizontal = 6.dp, vertical = RafeeqSpacing.xs)
                     )
                 }
             }
@@ -1264,12 +1278,12 @@ private fun LabsTab(
 @Composable
 private fun LabCenterChip(center: String, dark: Boolean, p: RafeeqPalette) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(if (dark) p.night else p.paper).padding(horizontal = 8.dp, vertical = 2.dp),
+        Modifier.clip(RoundedCornerShape(50)).background(if (dark) p.night else p.paper).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(painterResource(R.drawable.lucide_flask_conical), null, Modifier.size(11.dp), tint = if (dark) Color(0xFFCBD5E1) else p.nile)
+        Icon(painterResource(R.drawable.lucide_flask_conical), null, Modifier.size(11.dp), tint = if (dark) p.subtleText else p.nile)
         Spacer(Modifier.width(3.dp))
-        Text(center, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCBD5E1) else p.nile)
+        Text(center, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.subtleText else p.nile)
     }
 }
 
@@ -1277,9 +1291,9 @@ private fun LabCenterChip(center: String, dark: Boolean, p: RafeeqPalette) {
 @Composable
 private fun MedChip(text: String, background: Color, foreground: Color) {
     Box(
-        Modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = 8.dp, vertical = 2.dp)
+        Modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp)
     ) {
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = foreground)
+        Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = foreground)
     }
 }
 
@@ -1295,31 +1309,31 @@ private fun MedsTab(
     onToggleStopped: (String) -> Unit
 ) {
     val p = LocalRafeeq.current
-    var name by remember { mutableStateOf("") }
-    var dose by remember { mutableStateOf("") }
-    var hours by remember { mutableStateOf("") }
-    var days by remember { mutableStateOf("") }
-    var ongoing by remember { mutableStateOf(false) }
-    var doctor by remember { mutableStateOf("") }
-    var diag by remember { mutableStateOf("") }
-    var formOpen by remember { mutableStateOf(false) }
-    var optionsOpen by remember { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var dose by rememberSaveable { mutableStateOf("") }
+    var hours by rememberSaveable { mutableStateOf("") }
+    var days by rememberSaveable { mutableStateOf("") }
+    var ongoing by rememberSaveable { mutableStateOf(false) }
+    var doctor by rememberSaveable { mutableStateOf("") }
+    var diag by rememberSaveable { mutableStateOf("") }
+    var formOpen by rememberSaveable { mutableStateOf(false) }
+    var optionsOpen by rememberSaveable { mutableStateOf(false) }
     // The first reminder is the parent's own instruction, so it starts at now and is theirs to move.
     var start by remember { mutableStateOf(java.time.LocalDateTime.now().withSecond(0).withNano(0).toString().take(16)) }
     val mine = ui.meds.filter { it.memberId == ui.active.id }
     val fmt = remember { DateTimeFormatter.ofPattern("EEE HH:mm", Locale.forLanguageTag("ar-EG")) }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         mine.forEach { med ->
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${med.name} — ${med.dose}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    Text("${med.name} — ${med.dose}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                     // Legacy's delete is a small trash icon in the corner. This build has no icon dependency, so
                     // the word stands in, at the icon's weight rather than as a filled button.
                     if (ui.editable) {
                         Text(
-                            "حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.danger,
-                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(med.id) }.padding(horizontal = 8.dp, vertical = 6.dp)
+                            "حذف", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onRemove(med.id) }.padding(horizontal = RafeeqSpacing.sm, vertical = 6.dp)
                         )
                     }
                 }
@@ -1328,7 +1342,7 @@ private fun MedsTab(
                 FlowRow(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)
                 ) {
                     if (med.ongoing) {
                         MedChip(
@@ -1336,8 +1350,8 @@ private fun MedsTab(
                             p.brand.copy(alpha = 0.15f), if (LocalIsDark.current) p.mint else p.brand
                         )
                     }
-                    if (med.doctor.isNotBlank()) MedChip("د. " + med.doctor, p.paper, if (LocalIsDark.current) Color(0xFFCBD5E1) else p.nile)
-                    if (med.diag.isNotBlank()) MedChip(med.diag, Color(0xFFFEF3C7), Color(0xFF78350F))
+                    if (med.doctor.isNotBlank()) MedChip(String.format("د. %s", ltr(med.doctor)), p.paper, if (LocalIsDark.current) p.subtleText else p.nile)
+                    if (med.diag.isNotBlank()) MedChip(med.diag, p.goldSurface, p.goldText)
                 }
                 MutedText(
                     if (med.ongoing) FamilyText.medOngoingLine(med.hrs, med.taken)
@@ -1357,9 +1371,9 @@ private fun MedsTab(
                 ) {
                     Text(
                         FamilyText.dailyDosesLine(med.ongoing, daily.day, med.days),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                     )
-                    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+                    Row(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs, Alignment.End)) {
                         repeat(daily.perDay) { index ->
                             val done = index < daily.takenToday || (!med.ongoing && med.taken >= med.total)
                             Box(
@@ -1375,14 +1389,14 @@ private fun MedsTab(
                                     .clickable(enabled = !done && !med.stopped && ui.editable) { onRegisterDose(med.id) },
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (done) Text("✓", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                if (done) Icon(painterResource(R.drawable.lucide_check), contentDescription = "تم", Modifier.size(14.dp), tint = Color.White)
                             }
                         }
                     }
                 }
                 val pct = if (med.ongoing) 100 else if (med.total <= 0) 0 else minOf(100, Math.round(med.taken * 100f / med.total))
                 Box(
-                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(if (LocalIsDark.current) Color(0xFF334155) else Color(0xFFE2E8F0))
+                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(p.dividerLine)
                 ) {
                     Box(Modifier.fillMaxWidth(pct / 100f).height(8.dp).clip(RoundedCornerShape(50)).background(p.brand))
                 }
@@ -1406,25 +1420,25 @@ private fun MedsTab(
         if (formOpen) {
             RfCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(FamilyText.MED_ADD, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                    Text(FamilyText.MED_ADD, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                     RfButton(FamilyText.MED_HIDE, { formOpen = false })
                 }
                 MutedText(FamilyText.MED_HELPER)
-                OutlinedTextField(name, { name = it }, label = { Text(FamilyText.MED_NAME_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_NAME_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(dose, { dose = it }, label = { Text(FamilyText.MED_DOSE_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_DOSE_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(hours, { hours = it }, label = { Text(FamilyText.MED_HRS_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_HRS_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(FamilyText.MED_NAME_LABEL, fontSize = RafeeqType.caption) }, placeholder = { Text(FamilyText.MED_NAME_PH, fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(dose, { dose = it }, label = { Text(FamilyText.MED_DOSE_LABEL, fontSize = RafeeqType.caption) }, placeholder = { Text(FamilyText.MED_DOSE_PH, fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(hours, { hours = it }, label = { Text(FamilyText.MED_HRS_LABEL, fontSize = RafeeqType.caption) }, placeholder = { Text(FamilyText.MED_HRS_PH, fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (!ongoing) {
-                    OutlinedTextField(days, { days = it }, label = { Text(FamilyText.MED_DAYS_LABEL, fontSize = 12.sp) }, placeholder = { Text(FamilyText.MED_DAYS_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(days, { days = it }, label = { Text(FamilyText.MED_DAYS_LABEL, fontSize = RafeeqType.caption) }, placeholder = { Text(FamilyText.MED_DAYS_PH, fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
-                OutlinedTextField(start, { start = it }, label = { Text(FamilyText.MED_START_LABEL, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(start, { start = it }, label = { Text(FamilyText.MED_START_LABEL, fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 MutedText(FamilyText.MED_OPTIONS, Modifier.clickable { optionsOpen = !optionsOpen })
                 if (optionsOpen) {
-                    OutlinedTextField(doctor, { doctor = it }, label = { Text(FamilyText.MED_DOCTOR_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(diag, { diag = it }, label = { Text(FamilyText.MED_DIAG_PH, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(doctor, { doctor = it }, label = { Text(FamilyText.MED_DOCTOR_PH, fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(diag, { diag = it }, label = { Text(FamilyText.MED_DIAG_PH, fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth().clickable { ongoing = !ongoing }, verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (ongoing) "☑" else "☐", fontSize = 15.sp, color = if (ongoing) p.brand else ink)
+                        Text(if (ongoing) "☑" else "☐", fontSize = RafeeqType.title, color = if (ongoing) p.brand else ink)
                         Spacer(Modifier.width(6.dp))
-                        Text(FamilyText.MED_ONGOING, fontSize = 12.sp, color = ink)
+                        Text(FamilyText.MED_ONGOING, fontSize = RafeeqType.caption, color = ink)
                     }
                 }
                 RfButton(FamilyText.MED_SAVE, {

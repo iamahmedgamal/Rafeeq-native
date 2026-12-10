@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.ui.theme.RafeeqType
 
 /**
  * Compose reader screen for the Mushaf.
@@ -170,8 +172,8 @@ fun MushafReaderScreen(
     // image pixel. Plain remember, not keyed on the page: the size is
     // layout, not content, and onSizeChanged re-fires on any layout change.
     var pageImageSize by remember { mutableStateOf(IntSize.Zero) }
-    var tafsirOpen by remember { mutableStateOf(false) }
-    var tafsirTargetIndex by remember { mutableStateOf(0) }
+    var tafsirOpen by rememberSaveable { mutableStateOf(false) }
+    var tafsirTargetIndex by rememberSaveable { mutableStateOf(0) }
     // Ayah selection (Quran app: AyahSelection.Ayah / AyahRange), as list
     // indices into state.meta.ayahs. Null = no selection. Keyed on the
     // page: a page turn clears it, so a stale range can never point at
@@ -182,7 +184,7 @@ fun MushafReaderScreen(
     // the chrome hides. The selection actions row is NOT chrome — it
     // stays visible while a selection exists, so a long-press selection
     // is always actionable.
-    var chromeVisible by remember { mutableStateOf(true) }
+    var chromeVisible by rememberSaveable { mutableStateOf(true) }
     val ayahs = state.meta?.ayahs.orEmpty()
     Column(modifier = modifier.fillMaxSize()) {
         // Top bar: where am I. One line, no clutter. Hidden with the
@@ -198,9 +200,10 @@ fun MushafReaderScreen(
                 val meta = state.meta
                 Text(
                     text = meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
-                        ?: "سورة ${MushafConfig.surahForPage(state.page)}"
+                        ?: "سورة ${MushafConfig.surahForPage(state.page)}",
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                 )
-                Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}")
+                Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
             }
         }
 
@@ -212,12 +215,14 @@ fun MushafReaderScreen(
             contentAlignment = Alignment.Center
         ) {
             when (state.pageState) {
-                MushafReader.PageState.LOADING -> Text("جارٍ تحميل الصفحة…")
+                MushafReader.PageState.LOADING -> Text("جارٍ تحميل الصفحة…", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                 MushafReader.PageState.OFFLINE_EMPTY -> Text(
-                    "لا توجد صفحات محفوظة بعد. حمّل المصحف أول مرة من الإنترنت."
+                    "لا توجد صفحات محفوظة بعد. حمّل المصحف أول مرة من الإنترنت.",
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                 )
                 MushafReader.PageState.ERROR -> Text(
-                    "تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى."
+                    "تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى.",
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                 )
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -338,7 +343,7 @@ fun MushafReaderScreen(
                                 )
                             )
                         } else {
-                            Text("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً.")
+                            Text("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً.", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                         }
                     } else if (file != null && state.format == MushafPageFormat.SVG) {
                         // SVG page: drawn natively by SvgPageImage (parsed
@@ -370,10 +375,10 @@ fun MushafReaderScreen(
                                 contentDescription = "صفحة ${state.page} من المصحف"
                             )
                         } else {
-                            Text("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً.")
+                            Text("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً.", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                         }
                     } else {
-                        Text("صفحة ${state.page} — جارٍ تجهيز العرض…")
+                        Text("صفحة ${state.page} — جارٍ تجهيز العرض…", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
             }
@@ -464,9 +469,12 @@ fun MushafReaderScreen(
                                 }
                                 isSelected -> "◆ ${ayah.text}"
                                 else -> ayah.text
-                            }
+                            },
+                            // Quran text: title size with 1.5x line height, so the
+                            // Uthmani line never collides with itself.
+                            fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)
                         )
-                        Text(text = "آية ${ayah.numberInSurah}")
+                        Text(text = "آية ${ayah.numberInSurah}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }
             }
@@ -508,7 +516,7 @@ fun MushafReaderScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("سطوع الصفحة")
+                    Text("سطوع الصفحة", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     Slider(
                         value = brightness,
                         onValueChange = { brightness = it },
@@ -524,7 +532,7 @@ fun MushafReaderScreen(
                             MushafSettings.BRIGHTNESS_STEP - 1,
                         modifier = Modifier.weight(1f)
                     )
-                    Text("${brightness.toInt()}٪")
+                    Text("${brightness.toInt()}٪", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 }
                 // Resume line: only when the person actually read something.
                 val resume = settings.readResume()
@@ -609,14 +617,15 @@ private fun TafsirSheet(
             ) {
                 val surahName = state.meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
                     ?: "سورة ${MushafConfig.surahForPage(state.page)}"
-                Text("تفسير آيات صفحة ${state.page} ($surahName)")
+                Text("تفسير آيات صفحة ${state.page} ($surahName)", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                 TextButton(onClick = onDismiss) {
                     Text("إغلاق")
                 }
             }
             Text(
                 text = "اضغط على أي آية للاستماع لتلاوتها مباشرة بصوت القارئ المختار",
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 8.dp),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -660,13 +669,15 @@ private fun TafsirSheet(
                 MushafTafsirRepository.State.Loading -> {
                     Text(
                         text = "جاري تحميل تفسير الصفحة ${state.page}...",
-                        modifier = Modifier.padding(vertical = 32.dp)
+                        modifier = Modifier.padding(vertical = 32.dp),
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
                 }
                 MushafTafsirRepository.State.Error -> {
                     Text(
                         text = "تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً.",
-                        modifier = Modifier.padding(vertical = 24.dp)
+                        modifier = Modifier.padding(vertical = 24.dp),
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
                 }
                 is MushafTafsirRepository.State.Ready -> {
@@ -687,7 +698,7 @@ private fun TafsirSheet(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("${item.surahNameAr} · آية ${item.numberInSurah}")
+                                    Text("${item.surahNameAr} · آية ${item.numberInSurah}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                                     val ayahIndex = state.meta?.ayahs?.indexOfFirst {
                                         it.sura == item.sura &&
                                             it.numberInSurah == item.numberInSurah
@@ -701,9 +712,9 @@ private fun TafsirSheet(
                                     }
                                 }
                                 if (item.uthmaniText.isNotEmpty()) {
-                                    Text(item.uthmaniText)
+                                    Text(item.uthmaniText, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title))
                                 }
-                                Text(item.tafsirText)
+                                Text(item.tafsirText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                             }
                         }
                     }

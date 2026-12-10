@@ -22,12 +22,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedText
 
@@ -37,20 +44,22 @@ import eg.rafeeq.app.ui.theme.selectedText
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val shape = RoundedCornerShape(18.dp)
     val m = modifier.fillMaxWidth().clip(shape).background(if (dark) p.night2 else Color.White, shape).let { if (onClick != null) it.clickable(onClick = onClick) else it }
-    Surface(color = Color.Transparent, border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape = shape) { Column(m.padding(12.dp), content = content) }
+    Surface(color = Color.Transparent, border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape = shape) { Column(m.padding(RafeeqSpacing.md), content = content) }
 }
 
 @Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Text(text, modifier = modifier.fillMaxWidth(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
-    Text(text, modifier = modifier, fontSize = size.sp, color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569))
+    // size is a scale step: 11/12 -> caption, 13/14 -> body, 15/16 -> title, 18/20 -> heading.
+    val scaled = when (size) { 11 -> RafeeqType.caption; 13, 14 -> RafeeqType.body; 15, 16 -> RafeeqType.title; 18, 20 -> RafeeqType.heading; else -> RafeeqType.caption }
+    Text(text, modifier = modifier, fontSize = scaled, lineHeight = RafeeqType.lineHeight(scaled), color = LocalRafeeq.current.mutedText)
 }
 
 /** Primary button: bg-brand, white text, min 44dp (rf-tap). */
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = Color.White)) { Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = Color.White)) { Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -67,7 +76,7 @@ import eg.rafeeq.app.ui.theme.selectedText
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, p.line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
-    ) { Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
 }
 
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
@@ -79,7 +88,7 @@ import eg.rafeeq.app.ui.theme.selectedText
     val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) Color.White else p.nile)
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
-        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
+        Text(text, Modifier.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp), fontSize = RafeeqType.caption, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
     }
 }
 
@@ -90,7 +99,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable fun LoadingState(label: String? = null, skeletons: Boolean = true) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Row(
             Modifier.fillMaxWidth()
                 .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
@@ -102,11 +111,11 @@ import eg.rafeeq.app.ui.theme.selectedText
             // legacy draws Loader2 with a spin animation; a still frame has no animation, so the glyph is the honest
             // thing to photograph, and on the phone the spinner is the same icon turning
             Icon(painterResource(R.drawable.lucide_loader_2), null, tint = p.brand, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(label ?: "جاري التحميل...", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF64748B))
+            Spacer(Modifier.width(RafeeqSpacing.sm))
+            Text(label ?: "جاري التحميل...", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
         }
         if (skeletons) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                 SkeletonBlock(Modifier.weight(1f).height(96.dp))
                 SkeletonBlock(Modifier.weight(1f).height(96.dp))
             }
@@ -132,18 +141,18 @@ import eg.rafeeq.app.ui.theme.selectedText
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Column(
-        Modifier.fillMaxWidth().padding(16.dp)
+        Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
             .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
             .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(24.dp))
-            .padding(24.dp),
+            .padding(RafeeqSpacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
         Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.brand, modifier = Modifier.size(24.dp))
-        Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = if (dark) Color(0xFFF1F5F9) else p.ink)
+        Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (hint != null) Text(
-            hint, fontSize = 12.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
-            color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B), modifier = Modifier.widthIn(max = 320.dp)
+            hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,
+            color = p.mutedText, modifier = Modifier.widthIn(max = 320.dp)
         )
         action?.invoke()
     }
@@ -155,13 +164,13 @@ import eg.rafeeq.app.ui.theme.selectedText
  */
 @Composable fun ErrorStateCompact(message: String, onRetry: (() -> Unit)? = null, retryLabel: String = "جرّب تاني") {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // The message takes what it needs and wraps, so the retry button sits next to it instead of
         // at the far edge with a gap between them.
-        Text(message, fontSize = 13.sp, modifier = Modifier.weight(1f, fill = false))
+        Text(message, fontSize = RafeeqType.body, modifier = Modifier.weight(1f, fill = false))
         if (onRetry != null) RfButton(retryLabel, onRetry)
     }
 }
@@ -175,20 +184,20 @@ import eg.rafeeq.app.ui.theme.selectedText
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val coral = Color(0xFFF87171)
+    val coral = p.failure
     Column(
-        Modifier.fillMaxWidth().padding(16.dp)
+        Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
             .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
             .border(1.dp, coral.copy(alpha = if (dark) 0.3f else 0.4f), RoundedCornerShape(24.dp))
-            .padding(24.dp),
+            .padding(RafeeqSpacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
         Icon(painterResource(R.drawable.lucide_alert_circle), null, tint = coral, modifier = Modifier.size(24.dp))
-        Text(message, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = if (dark) Color(0xFFF1F5F9) else p.ink)
+        Text(message, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (description != null) Text(
-            description, fontSize = 12.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
-            color = if (dark) Color(0xFF94A3B8) else Color(0xFF64748B), modifier = Modifier.widthIn(max = 320.dp)
+            description, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,
+            color = p.mutedText, modifier = Modifier.widthIn(max = 320.dp)
         )
         if (onRetry != null) RfButton(retryLabel, onRetry)
     }
@@ -199,13 +208,19 @@ import eg.rafeeq.app.ui.theme.selectedText
  * The screen frame: a back arrow and the title, then the lane's content. The content column scrolls here, once, so
  * lanes do not wrap their own Column in verticalScroll. A screen that owns its scrolling (a LazyColumn, or a
  * full-bleed map) passes scroll = false.
+ *
+ * Back comes from [nav] when it can go back, otherwise from [onBack] (screens such as Support, which are
+ * handed a plain back callback instead of a Nav). [nav] is nullable so a tab root (Profile) can use the
+ * same frame with no back arrow at all — only the title and the home logo. Existing callers passing a
+ * non-null Nav are unaffected.
  */
-@Composable fun ScreenScaffold(title: String, nav: Nav, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+@Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (nav.canGoBack) IconButton(onClick = { nav.back() }) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
+            if (goBack != null) IconButton(onClick = goBack) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
+            Text(title, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
             // Item 7 (2026-12-10): the logo sits at the far end of every shared-scaffold header and returns
             // home, like the home top bar — so there is a way home from worship, schools, offices and community.
             Spacer(Modifier.weight(1f))
@@ -213,12 +228,12 @@ import eg.rafeeq.app.ui.theme.selectedText
             Image(
                 painterResource(R.drawable.ic_rafeeq_logo),
                 contentDescription = "الرئيسية",
-                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)).clickable { nav.open("home") }
+                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)).clickable { nav?.open("home") }
             )
         }
         Column(
-            Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp), content = content
+            Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = RafeeqSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
     }
     }
@@ -243,27 +258,27 @@ import eg.rafeeq.app.ui.theme.selectedText
             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { openState.value = !openState.value }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
+            Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
             androidx.compose.material3.Icon(
                 painterResource(R.drawable.lucide_arrow_down), contentDescription = null,
                 modifier = Modifier.size(14.dp).rotate(if (open) 180f else 0f),
                 tint = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
             )
         }
-        if (open) { Spacer(Modifier.height(4.dp)); body() }
+        if (open) { Spacer(Modifier.height(RafeeqSpacing.xs)); body() }
     }
 }
 
 /** The amber advisory legacy uses for a blocked permission: a sentence, then the action that fixes it. */
 @Composable fun RfAmberNote(message: String, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
-    val dark = LocalIsDark.current
+    val p = LocalRafeeq.current
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(if (dark) Color(0xFF2A1F0B) else Color(0xFFFFF7E6))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .background(p.goldSurface)
+            .padding(horizontal = RafeeqSpacing.md, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
-        Text(message, fontSize = 12.sp, lineHeight = 18.sp, color = if (dark) Color(0xFFFDE68A) else Color(0xFF92400E))
+        Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.goldText)
         if (actionLabel != null && onAction != null) RfButton(actionLabel, onAction)
     }
 }

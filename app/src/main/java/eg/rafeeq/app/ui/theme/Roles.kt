@@ -38,8 +38,40 @@ val RafeeqPalette.destructive: Color get() = danger
 /** Anything that failed: message text, icon, outline, and a retry that follows a failure. */
 val RafeeqPalette.failure: Color get() = dangerSoft
 
+/** The emergency-call fill (Family's dial pill). An urgent action, not a failure and not a delete. */
+val RafeeqPalette.emergency: Color get() = emergency
+
 /** Time pressure, not failure. */
 val RafeeqPalette.warningTime: Color get() = warning
 
 /** Pro identity: the Pro edge and the Pro badge. The crown is the ambassador rank mark and appears only there. */
 val RafeeqPalette.premium: Color get() = brass
+
+/**
+ * Dark-correct neutrals (Instinct items 4–5). Each is a palette field with
+ * a [RafeeqPalette.forDark] value, so the same call reads on both themes:
+ *  - [mutedText] / [subtleText]  secondary / tertiary text. The old code
+ *    wrote Color(0xFF475569) / Color(0xFF94A3B8) / Color(0xFF64748B) /
+ *    Color(0xFFCBD5E1) inline at every call site, half of them wrong in one theme.
+ *  - [cardSurface] / [onCardText]  a card and the text on it.
+ *  - [dividerLine]  hairlines (line on paper, nightLine on night).
+ *  - [goldText] / [goldSurface]  the gold status tone: ticket badges, the
+ *    amber note, the expert tier. Never purple, never a bare hex.
+ *  - [brandText]  the brand as text (brand on paper, mint on night).
+ *  - [actionSoft]  a quiet wash of the action colour (selected-chip fill is
+ *    [selectedFill]; this is for icon tiles and other non-state washes).
+ */
+val RafeeqPalette.mutedText: Color get() = muted
+val RafeeqPalette.subtleText: Color get() = subtle
+val RafeeqPalette.cardSurface: Color get() = card
+val RafeeqPalette.onCardText: Color get() = onCard
+val RafeeqPalette.dividerLine: Color get() = divider
+val RafeeqPalette.goldText: Color get() = goldDeep
+val RafeeqPalette.goldSurface: Color get() = goldWash
+val RafeeqPalette.brandText: Color get() = accentText
+val RafeeqPalette.actionSoft: Color get() = mintWash
+
+/** The rose scale for error surfaces: a failed-answer bubble's wash, its deep text and its hairline. */
+val RafeeqPalette.failureSurface: Color get() = failureWash
+val RafeeqPalette.failureText: Color get() = failureDeep
+val RafeeqPalette.failureBorder: Color get() = failureLine
