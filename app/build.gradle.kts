@@ -3,7 +3,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The web client id lives in google-services.json, which is gitignored, so a clean checkout has to compile
 // without it: read the OAuth client out of the file when it is present, and hand the app an empty string when
 // it is not. MainActivity then stays on SignedOut instead of pointing at a string resource that only the
-// google-services plugin can generate.
+// google-services plugin can generate. CI is the exception: the workflows pass -PrequireGoogleServices=true,
+// and the gate below fails the build loudly when the file is absent there, so CI never silently ships a build
+// whose Google sign-in cannot work.
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
   @Suppress("UNCHECKED_CAST")
@@ -15,6 +17,20 @@ val webClientId: String = if (googleServicesFile.exists()) {
     .firstOrNull { client -> (client["client_type"] as? Number)?.toInt() == 3 }
     ?.get("client_id") as? String ?: ""
 } else ""
+
+// Fail loudly in CI when the config file is absent, instead of silently producing a build whose Google
+// sign-in stays SignedOut. The gate only fires when -PrequireGoogleServices=true is passed (the workflows
+// pass it); a plain local build keeps the empty-string fallback above and still compiles on a clean
+// checkout. Deviation from the brief's letter, on purpose: the brief asks for the file to be present, and
+// a hard failure on every machine would break clean checkouts. CI is where a crippled build must be
+// impossible; local is where it must still compile.
+if (providers.gradleProperty("requireGoogleServices").orNull?.toBoolean() == true && !googleServicesFile.exists()) {
+  throw org.gradle.api.GradleException(
+    "google-services.json is missing from app/ but -PrequireGoogleServices=true was passed. " +
+    "CI must inject it from the GOOGLE_SERVICES_JSON secret before building; refusing to " +
+    "produce a build whose Google sign-in can never work."
+  )
+}
 
 // Paparazzi renders screenshots through its own bundled layoutlib, and 1.3.4 was built against AGP 8.3.2 while
 // this module runs AGP 8.5.2. The shots live in src/screenshotTest/kotlin and join the test source set only when
@@ -28,9 +44,10 @@ android {
   namespace = "eg.rafeeq.app"
   compileSdk = 34
   defaultConfig {
-    // The version the store already carries: an update has to install over 2.10.56, and this build is the
-    // approved 2.10.58 / 400. It is read from here everywhere it is shown (profile line, support metadata).
-    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 34; versionCode = 400; versionName = "2.10.58"
+    // The version the store already carries: the latest published build is 427 (on Ahmed's phone,
+    // 2026-12-10), so this build is the approved 2.10.59 / 428 and installs over it. It is read from
+    // here everywhere it is shown (profile line, support metadata).
+    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 34; versionCode = 428; versionName = "2.10.59"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
   buildFeatures { compose = true; buildConfig = true }
