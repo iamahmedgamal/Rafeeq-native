@@ -1,0 +1,2 @@
+CI trigger — fixes for run #16 failures, head 61d15649, 2026-12-10 ~15:16 EET.
+Branch build-check/brief-2026-12-10-v3 exists only to fire the build-check workflow on the new head.
