@@ -166,7 +166,7 @@ fun NotifSheetBody(
     onChange: (NotifPrefs) -> Unit, actions: NotifActions = NoNotifActions, isNative: Boolean = true,
     alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
     /** The recorded-adhan choice (own key `rfq_adhan_sound_v1`), its saver, the id currently previewing, and the raw-resource lookup that hides rows whose recording is not bundled. */
-    adhanChoice: AdhanChoice = AdhanChoice(), onAdhanChange: (AdhanChoice) -> Unit = {},
+    adhanChoice: AdhanSounds.AdhanChoice = AdhanSounds.AdhanChoice(), onAdhanChange: (AdhanSounds.AdhanChoice) -> Unit = {},
     adhanPreviewId: String? = null, rawExists: (String) -> Boolean = { false },
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
@@ -437,4 +437,5 @@ fun NotifSheetBody(
             onDismiss = { timeEdit = null })
     }
 }
+
 

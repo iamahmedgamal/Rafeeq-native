@@ -1,7 +1,7 @@
 package eg.rafeeq.app.core
 
 import eg.rafeeq.app.notif.ScheduleState
-import eg.rafeeq.app.profile.NotifPrefs
+import eg.rafeeq.app.profile.NotifPrefsStore
 import eg.rafeeq.app.storage.KeyValueStore
 
 /**
@@ -29,9 +29,9 @@ object SessionWipe {
 
     /** Device flags, not account data: the next person keeps their notification setup and is not walked through onboarding again. */
     private val KEEP_EXACT: Set<String> = setOf(
-        NotifPrefs.KEY,
-        NotifPrefs.REMOTE_AUDIO_KEY,
-        NotifPrefs.MIGRATION_KEY,
+        NotifPrefsStore.KEY,
+        NotifPrefsStore.REMOTE_AUDIO_KEY,
+        NotifPrefsStore.MIGRATION_KEY,
         ScheduleState.KEY,
         "rfq_perms_done",
         "tour_done",
@@ -55,3 +55,4 @@ object SessionWipe {
         return removed
     }
 }
+

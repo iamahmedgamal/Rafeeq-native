@@ -4,7 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import eg.rafeeq.app.profile.AdhanChoice
+import eg.rafeeq.app.profile.AdhanSounds.AdhanChoice
 import eg.rafeeq.app.profile.AdhanSounds
 import eg.rafeeq.app.profile.NotifPrefs
 import eg.rafeeq.app.worship.PrayerCalendar
@@ -103,3 +103,4 @@ object PrayerScheduler {
         }
     }
 }
+

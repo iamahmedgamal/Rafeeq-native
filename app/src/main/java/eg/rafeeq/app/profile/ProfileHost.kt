@@ -29,7 +29,7 @@ fun ProfileHost(
     deleteOutcome: DeleteOutcome? = null, onDismissDeleteOutcome: () -> Unit = {},
     alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
     /** The recorded-adhan choice (own key `rfq_adhan_sound_v1`), its saver, the id currently previewing, and the raw-resource lookup that hides rows whose recording is not bundled. */
-    adhanChoice: AdhanChoice = AdhanChoice(), onAdhanChange: (AdhanChoice) -> Unit = {},
+    adhanChoice: AdhanSounds.AdhanChoice = AdhanSounds.AdhanChoice(), onAdhanChange: (AdhanSounds.AdhanChoice) -> Unit = {},
     adhanPreviewId: String? = null, rawExists: (String) -> Boolean = { false },
     /** The account screen's Pro card, for the themes sheet: a locked theme is where Pro is actually withheld. */
     themeProWall: (@Composable () -> Unit)? = null,
@@ -100,3 +100,4 @@ fun ProfileHost(
     ConfirmModal(delOpen, "حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.",
         { delOpen = false; onDeleteConfirmed() }, { delOpen = false }, confirmText = "تأكيد طلب الحذف", danger = true)
 }
+

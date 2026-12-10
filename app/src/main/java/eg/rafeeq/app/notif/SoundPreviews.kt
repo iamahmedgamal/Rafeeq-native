@@ -50,19 +50,21 @@ class SoundPreviews(private val ctx: Context) {
      * A 10-second preview of one recorded adhan sound, by its bundled raw-resource name (without the extension).
      * Returns false — and plays nothing — when the recording is not bundled in this build.
      */
-    fun recorded(rawName: String, onEnd: () -> Unit): Boolean = try {
-        stop()
-        val resId = ctx.resources.getIdentifier(rawName, "raw", ctx.packageName)
-        if (resId == 0) return false
-        val player = android.media.MediaPlayer.create(ctx, resId) ?: return false
-        media = player
-        player.setOnCompletionListener { stop(); onEnd() }
-        player.start()
-        handler.postDelayed({ stop(); onEnd() }, PREVIEW_ADHAN_MS)
-        true
-    } catch (e: Exception) {
-        stop()
-        false
+    fun recorded(rawName: String, onEnd: () -> Unit): Boolean {
+        return try {
+            stop()
+            val resId = ctx.resources.getIdentifier(rawName, "raw", ctx.packageName)
+            if (resId == 0) return false
+            val player = android.media.MediaPlayer.create(ctx, resId) ?: return false
+            media = player
+            player.setOnCompletionListener { stop(); onEnd() }
+            player.start()
+            handler.postDelayed({ stop(); onEnd() }, PREVIEW_ADHAN_MS)
+            true
+        } catch (e: Exception) {
+            stop()
+            false
+        }
     }
 
     companion object {
@@ -71,3 +73,4 @@ class SoundPreviews(private val ctx: Context) {
         const val PREVIEW_ADHAN_MS = 10_000L
     }
 }
+
