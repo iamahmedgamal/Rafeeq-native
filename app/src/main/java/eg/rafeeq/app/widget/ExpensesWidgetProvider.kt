@@ -1,0 +1,75 @@
+package eg.rafeeq.app.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.widget.RemoteViews
+import eg.rafeeq.app.R
+import eg.rafeeq.app.expenses.ExpensesLog
+import eg.rafeeq.app.lanes.KvExpenses
+import eg.rafeeq.app.storage.PrefsStore
+import eg.rafeeq.app.sync.SyncingKeyValueStore
+import java.time.Instant
+
+/**
+ * Expenses home-screen widget: period total + today, and a + button that opens
+ * the quick-add popup ([ExpenseQuickAddActivity]) without opening the app.
+ * Reads through the same store and logic as the expenses screen, so the
+ * widget can never show a total the app does not hold.
+ */
+class ExpensesWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        for (id in ids) render(context, manager, id)
+    }
+
+    companion object {
+        private const val REQUEST_ADD = 9912
+        private const val REQUEST_OPEN = 9913
+
+        fun refreshAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context) ?: return
+            val ids = manager.getAppWidgetIds(ComponentName(context, ExpensesWidgetProvider::class.java))
+            if (ids == null) return
+            for (id in ids) render(context, manager, id)
+        }
+
+        private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_expenses)
+            val data = try {
+                val kv = KvExpenses(SyncingKeyValueStore(PrefsStore(context.applicationContext)))
+                ExpensesLog.expensesWidgetData(kv, Instant.now())
+            } catch (error: Exception) {
+                emptyMap()
+            }
+            views.setTextViewText(R.id.widget_exp_title, "مصروفاتك")
+            views.setTextViewText(R.id.widget_exp_main, data["expMain"] ?: "افتح رفيق عشان تبدأ")
+            views.setTextViewText(R.id.widget_exp_sub, data["expSub"] ?: "")
+            views.setTextViewText(R.id.widget_exp_today, data["expToday"] ?: "")
+
+            val addIntent = Intent(context, ExpenseQuickAddActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            views.setOnClickPendingIntent(
+                R.id.widget_exp_add,
+                PendingIntent.getActivity(
+                    context, REQUEST_ADD, addIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            if (launch != null) {
+                views.setOnClickPendingIntent(
+                    R.id.widget_exp_root,
+                    PendingIntent.getActivity(
+                        context, REQUEST_OPEN, launch,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                )
+            }
+            manager.updateAppWidget(widgetId, views)
+        }
+    }
+}

@@ -8,7 +8,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import android.graphics.Typeface
@@ -174,22 +173,13 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, state.nextTime)
                     views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                    if (Build.VERSION.SDK_INT >= 24) {
-                        views.setChronometerCountDown(R.id.widget_countdown, true)
-                        views.setChronometer(
-                            R.id.widget_countdown,
-                            SystemClock.elapsedRealtime() + (state.nextAtMillis - now).coerceAtLeast(0L),
-                            "بعد %s",
-                            true
-                        )
-                    } else {
-                        views.setChronometer(
-                            R.id.widget_countdown,
-                            SystemClock.elapsedRealtime(),
-                            PrayerWidgetLogic.countdownLabel(state.nextAtMillis - now),
-                            false
-                        )
-                    }
+                    // Ahmed: no seconds anywhere in the widget. The countdown is a static
+                    // minute label (Western digits, one source: PrayerCountdown) refreshed
+                    // on the minute boundary by scheduleNext, never a ticking chronometer.
+                    views.setTextViewText(
+                        R.id.widget_countdown,
+                        PrayerCountdown.label(state.nextAtMillis - now)
+                    )
                     if (state.polar) {
                         views.setViewVisibility(R.id.widget_note, View.VISIBLE)
                         views.setTextViewText(R.id.widget_note, "الشمس مش بتشرق ولا بتغيب النهاردة")
@@ -235,9 +225,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         }
 
         /**
-         * One alarm, at the next prayer or the next local midnight in the place's own zone, whichever is
-         * first. The countdown itself is drawn by the system clock, so a late alarm never shows a wrong
-         * number.
+         * One alarm: next minute boundary (countdown label), next prayer, or next local midnight
+         * in the place's own zone, whichever is first.
          */
         private fun scheduleNext(context: Context, snapshot: WidgetSnapshot, state: WidgetState, now: Long) {
             val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
@@ -250,7 +239,12 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val zone = if (zoneId.isEmpty()) TimeZone.getDefault() else TimeZone.getTimeZone(zoneId)
             val midnight = nextMidnight(zone, now)
             val at = when (state) {
-                is WidgetState.Ready -> minOf(state.nextAtMillis + 1_000L, midnight)
+                // Minute boundary: the static countdown label changes once a minute.
+                is WidgetState.Ready -> minOf(
+                    state.nextAtMillis + 1_000L,
+                    midnight,
+                    PrayerCountdown.nextMinuteBoundary(now)
+                )
                 else -> minOf(now + STALE_RECHECK_MILLIS, midnight)
             }
             try {
