@@ -323,11 +323,11 @@ fun BusBoardScreen(vm: BusViewModel) {
                                     Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
                                 }
                                 Spacer(Modifier.weight(1f))
-                                if (from != null) {
+                                from?.let { f ->
                                     TextButton(
                                         onClick = {
-                                            val coords = from.coordinates()
-                                            openPlaceDirections(context, from.displayName, coords?.first, coords?.second)
+                                            val coords = f.coordinates()
+                                            openPlaceDirections(context, f.displayName, coords?.first, coords?.second)
                                         },
                                         modifier = Modifier.height(48.dp),
                                     ) {
@@ -342,13 +342,13 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 vm = vm,
                                 onPick = { vm.selectTo(it) },
                             )
-                            if (to != null) {
+                            to?.let { t ->
                                 Row {
                                     Spacer(Modifier.weight(1f))
                                     TextButton(
                                         onClick = {
-                                            val coords = to.coordinates()
-                                            openPlaceDirections(context, to.displayName, coords?.first, coords?.second)
+                                            val coords = t.coordinates()
+                                            openPlaceDirections(context, t.displayName, coords?.first, coords?.second)
                                         },
                                         modifier = Modifier.height(48.dp),
                                     ) {
