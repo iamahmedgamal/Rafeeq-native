@@ -1,8 +1,11 @@
 package parity.worship
 
 import org.json.JSONObject
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
+import org.junit.BeforeClass
 import org.junit.Test
+import java.util.TimeZone
 
 /**
  * The gate for lane A logic: the legacy JS result for every case (app/src/test/resources/worship/js.json,
@@ -10,6 +13,27 @@ import org.junit.Test
  * port computes now. A behaviour change without a matching legacy change fails here.
  */
 class WorshipParityTest {
+
+    companion object {
+        private var originalZone: TimeZone? = null
+
+        // nextPrayer/intervalProgress read the wall clock via ZoneId.systemDefault();
+        // js.json was generated in Africa/Cairo, CI runs UTC. Pin the zone so the
+        // gate compares logic, not the machine's timezone.
+        @BeforeClass
+        @JvmStatic
+        fun pinZone() {
+            originalZone = TimeZone.getDefault()
+            TimeZone.setDefault(TimeZone.getTimeZone("Africa/Cairo"))
+        }
+
+        @AfterClass
+        @JvmStatic
+        fun restoreZone() {
+            originalZone?.let { TimeZone.setDefault(it) }
+        }
+    }
+
     private fun legacy(): JSONObject =
         JSONObject(javaClass.getResourceAsStream("/worship/js.json")!!.bufferedReader().readText())
 
