@@ -25,6 +25,69 @@ object MiniJson {
         }
     }
 
+
+    /** Serialises Map/List/String/Number/Boolean/null (and nested) to JSON text. */
+    fun write(value: Any?): String {
+        val sb = StringBuilder()
+        writeInto(sb, value)
+        return sb.toString()
+    }
+
+    private fun writeInto(sb: StringBuilder, value: Any?) {
+        when (value) {
+            null -> sb.append("null")
+            is String -> writeString(sb, value)
+            is Boolean -> sb.append(if (value) "true" else "false")
+            is Number -> {
+                val d = value.toDouble()
+                if (d.isNaN() || d.isInfinite()) sb.append("null")
+                else if (d == d.toLong().toDouble()) sb.append(d.toLong().toString())
+                else sb.append(d.toString())
+            }
+            is Map<*, *> -> {
+                sb.append('{')
+                var first = true
+                for ((k, v) in value) {
+                    if (!first) sb.append(',')
+                    first = false
+                    writeString(sb, k.toString())
+                    sb.append(':')
+                    writeInto(sb, v)
+                }
+                sb.append('}')
+            }
+            is Iterable<*> -> {
+                sb.append('[')
+                var first = true
+                for (v in value) {
+                    if (!first) sb.append(',')
+                    first = false
+                    writeInto(sb, v)
+                }
+                sb.append(']')
+            }
+            is Array<*> -> writeInto(sb, value.toList())
+            else -> writeString(sb, value.toString())
+        }
+    }
+
+    private fun writeString(sb: StringBuilder, s: String) {
+        sb.append('"')
+        for (c in s) {
+            when (c) {
+                '"' -> sb.append("\\\"")
+                '\\' -> sb.append("\\\\")
+                '\n' -> sb.append("\\n")
+                '\r' -> sb.append("\\r")
+                '\t' -> sb.append("\\t")
+                '\b' -> sb.append("\\b")
+                '\u000C' -> sb.append("\\f")
+                else -> if (c < ' ') sb.append(String.format("\\u%04x", c.code)) else sb.append(c)
+            }
+        }
+        sb.append('"')
+    }
+
     private class Parser(private val s: String) {
         private var i = 0
         fun atEnd(): Boolean = i >= s.length
