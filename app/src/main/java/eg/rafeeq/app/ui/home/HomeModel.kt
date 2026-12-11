@@ -22,7 +22,7 @@ object HomeModel {
         Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
         Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
     ) + (if (health) listOf(
-        Base("family", "بيتك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_house),
+        Base("family", "بيتك", "البيت والعيلة", R.drawable.lucide_house),
         // Emergency is a tab of the family/health section (EmergencyLane renders FamilyScreen),
         // so it gates on the same health flag: unconditional, it was a dead tile in the Play build.
         Base("emergency", "النجدة", "أرقام ساخنة", R.drawable.lucide_siren),
@@ -39,7 +39,7 @@ object HomeModel {
     private fun i18n(health: Boolean): Map<String, String> = mapOf(
         "card_services_t" to "خلّص ورقك", "card_services_d" to "الأوراق والرسوم وأقرب مكتب",
         "card_transit_t" to "أروح إزاي؟", "card_transit_d" to "مترو، ترددي، وقطارات",
-        "card_family_t" to "بيتك", "card_family_d" to (if (health) "تطعيمات، أدوية، ونمو" else "البيت والعيلة والصحة اليومية"),
+        "card_family_t" to "بيتك", "card_family_d" to "البيت والعيلة",
         "card_worship_t" to "صلاتك ومصحفك", "card_worship_d" to "مصحف أوفلاين، مواقيت، وأذكار",
         "card_community_t" to "اسأل مجرب", "card_community_d" to "تجارب الناس ونصائح حقيقية",
         "card_products_t" to "بدّل منتجك", "card_products_d" to "ابحث بالاسم أو الباركود وراجع المصادر المتاحة",

@@ -35,17 +35,12 @@ object SyncPayloads {
         "rfq_budget_categories"
     )
 
+    // Medical keys (meds/fevers/growth/labs/vitals/doses/infant) deliberately NOT synced:
+    // medical features removed; existing local data stays dormant on device, never deleted silently.
     private val FAMILY_KEYS = setOf(
         FamilyStore.KEY_MEMBERS,
-        FamilyStore.KEY_MEDS,
-        FamilyStore.KEY_FEVERS,
-        FamilyStore.KEY_GROWTH,
-        FamilyStore.KEY_LABS,
-        FamilyStore.KEY_VITALS,
-        FamilyStore.KEY_DOSES,
         FamilyStore.KEY_SELF_ROLE,
-        FamilyStore.KEY_FREE_CHILDREN,
-        FamilyStore.KEY_INFANT
+        FamilyStore.KEY_FREE_CHILDREN
     )
 
     private val SETTINGS_KEYS = setOf(

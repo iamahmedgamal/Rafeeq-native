@@ -41,11 +41,8 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val group = remember(order, health, remote) {
         HomeModel.groups(health, remoteLabels = remote.labels(), disabledTabs = remote.disabledIds(health), userOrder = order).first()
     }
-    val stages = remember { try { TodayData.stages(ctx.assets.open("data/vaccine_stages.json").bufferedReader().use { it.readText() }) } catch (e: Exception) { emptyList() } }
     val rows = remember(now.epochSecond / 60) {
         TodayRows(
-            vaccine = if (health) TodayData.nextVac(services.store.get("rfq_fam_members"), stages, now) else null,
-            med = if (health) TodayData.nextMed(services.store.get("rfq_fam_meds")) else null,
             trip = TodayData.nextTrip(services.store.get("rfq_trips")),
         )
     }
