@@ -30,10 +30,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.products.BarcodeLogic
 import eg.rafeeq.app.products.Product
 import eg.rafeeq.app.products.ProductCatalog
 import eg.rafeeq.app.products.FirestoreProductReporter
@@ -74,8 +77,9 @@ import eg.rafeeq.app.ui.theme.mutedText
  * classification and category chips filter; tapping a product opens the
  * full product sheet (batch 2) in place, back returns to the directory
  * with query/filters intact.
- * Local suggestions/barcode-note UI from the placeholder is superseded by
- * the catalogue; missing-barcode reporting returns in batch 4.
+ * Batch 3 adds barcode scan/manual lookup: a found code opens the sheet,
+ * an unknown valid code gets the honest no-verdict card with a
+ * missing-barcode report on the same barcodeMisses contract.
  */
 @Composable
 fun ProductsScreen(services: AppServices, nav: Nav) {
@@ -85,6 +89,10 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     var classification by rememberSaveable { mutableStateOf(ProductLogic.CLASS_ALL) }
     var category by rememberSaveable { mutableStateOf(ProductLogic.CATEGORY_ALL) }
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var scanning by rememberSaveable { mutableStateOf(false) }
+    var manualCode by rememberSaveable { mutableStateOf("") }
+    var lookupNote by rememberSaveable { mutableStateOf<String?>(null) }
+    var unknownCode by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = remember(products, selectedKey) {
         products.firstOrNull { productKey(it) == selectedKey }
     }
@@ -102,6 +110,25 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         } catch (e: Exception) {
             null
         }
+    }
+
+    fun handleCode(raw: String) {
+        when (val result = BarcodeLogic.lookup(products, raw)) {
+            is BarcodeLogic.Lookup.Found -> {
+                unknownCode = null
+                lookupNote = null
+                selectedKey = productKey(result.product)
+            }
+            is BarcodeLogic.Lookup.Unknown -> {
+                unknownCode = result.code
+                lookupNote = BarcodeLogic.gs1Hint(result.code)
+            }
+            is BarcodeLogic.Lookup.Invalid -> {
+                unknownCode = null
+                lookupNote = result.reason
+            }
+        }
+        scanning = false
     }
 
     val results = remember(products, query, classification, category) {
@@ -123,6 +150,42 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
             item { ProductsBand(total = products.size) }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    if (scanning) {
+                        BarcodeScanner(
+                            onCode = { code -> handleCode(code) },
+                            onClose = { scanning = false },
+                        )
+                    } else {
+                        RfChip(BarcodeLogic.SCAN_BUTTON, selected = false) {
+                            scanning = true
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    ) {
+                        OutlinedTextField(
+                            value = manualCode,
+                            onValueChange = { manualCode = it },
+                            modifier = Modifier.weight(1f), singleLine = true,
+                            label = { Text(BarcodeLogic.MANUAL_LABEL) },
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                            ),
+                        )
+                        RfChip(BarcodeLogic.MANUAL_BUTTON, selected = false) {
+                            handleCode(manualCode)
+                        }
+                    }
+                    lookupNote?.let { note -> MutedText(note) }
+                    unknownCode?.let { code ->
+                        UnknownBarcodeCard(code, reporter)
+                    }
+                }
+            }
             item {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it },
@@ -313,5 +376,63 @@ private fun EmptyProducts(title: String, body: String) {
         )
         Text(title, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
         MutedText(body)
+    }
+}
+
+/**
+ * Unknown valid barcode: honest no-verdict card + missing-barcode report
+ * on the batch-2 barcodeMisses contract (create-only, real account,
+ * 5/day device cap shared with change reports).
+ */
+@Composable
+private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
+    var name by rememberSaveable(code) { mutableStateOf("") }
+    var state by rememberSaveable(code) { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    RfCard {
+        Text(
+            BarcodeLogic.UNKNOWN_TITLE, fontSize = RafeeqType.body,
+            fontWeight = FontWeight.Bold,
+        )
+        MutedText("باركود: $code")
+        MutedText(BarcodeLogic.UNKNOWN_BODY)
+        OutlinedTextField(
+            value = name, onValueChange = { name = it },
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text(BarcodeLogic.UNKNOWN_NAME_LABEL) },
+            shape = RoundedCornerShape(12.dp),
+        )
+        if (reporter == null) {
+            MutedText(eg.rafeeq.app.products.ProductSheetLogic.REPORT_UNAVAILABLE)
+        } else {
+            RfChip(BarcodeLogic.UNKNOWN_REPORT_BUTTON, selected = false) {
+                state = "sending"
+                scope.launch {
+                    val outcome = reporter.report(
+                        eg.rafeeq.app.products.ProductSheetLogic.ReportTarget(
+                            code,
+                            eg.rafeeq.app.products.ProductSheetLogic.reportName(name),
+                        ),
+                    )
+                    state = when (outcome) {
+                        ProductReporter.Outcome.Sent -> "sent"
+                        ProductReporter.Outcome.Already -> "already"
+                        ProductReporter.Outcome.SignIn -> "signin"
+                        ProductReporter.Outcome.Limit -> "limit"
+                        ProductReporter.Outcome.Failed -> "failed"
+                    }
+                }
+            }
+        }
+        val message = when (state) {
+            "sending" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING
+            "sent" -> "وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكراً إنك نبهتنا."
+            "already" -> "الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة."
+            "signin" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN
+            "limit" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT
+            "failed" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_FAILED
+            else -> null
+        }
+        message?.let { MutedText(it) }
     }
 }
