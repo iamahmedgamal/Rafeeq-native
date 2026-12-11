@@ -12,10 +12,10 @@ class TrainFaresTest {
     private val pack = """
         {"data_date":"2026-12-10",
          "fares":[
-           {"pricing_file_code":"P1","pricing_file":"cairo-alex",
+           {"pricing_file_code":"P1","pricing_file":"ثانية–مكيفة اسباني",
             "station_a_code":"CAI","station_a":"القاهرة",
             "station_b_code":"ALX","station_b":"الإسكندرية",
-            "distance_km":208,"price_egp":65,"class":"second"},
+            "distance_km":208,"price_egp":65},
            {"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"TNT","price_egp":30},
            {"station_a_code":"CAI","price_egp":10},
            {"station_a_code":"CAI","station_b_code":"BAD","price_egp":0},
@@ -27,11 +27,13 @@ class TrainFaresTest {
          ]}
     """.trimIndent()
 
-    /** Exact context of the stored CAI->ALX row, for ALX->CAI reverse use. */
+    /**
+     * Exact context of the stored CAI->ALX row, for ALX->CAI reverse use.
+     * No class: the pricing file IS the class (verified pack shape).
+     */
     private val exactContext = TrainFareContext(
         pricingFileCode = "P1",
         distanceKm = 208.0,
-        fareClass = "second",
     )
 
     private fun tableOf(vararg rows: String): TrainFareTable =
@@ -54,7 +56,7 @@ class TrainFaresTest {
     }
 
     @Test
-    fun `reverse row answers only with exact file distance and class, labelled beside price`() {
+    fun `reverse row answers with exact pricing file code and distance, no class field needed, labelled beside price`() {
         val hit = TrainFaresParser.parse(pack).lookupByCodes("ALX", "CAI", exactContext)
         assertEquals(65.0, hit!!.priceEgp, 0.0)
         assertTrue(hit.reversed)
@@ -69,7 +71,24 @@ class TrainFaresTest {
         assertNull(
             table.lookupByCodes(
                 "ALX", "CAI",
-                TrainFareContext(pricingFileCode = "P1", distanceKm = 208.0),
+                TrainFareContext(pricingFileCode = "P1"),
+            ),
+        )
+        assertNull(
+            table.lookupByCodes(
+                "ALX", "CAI",
+                TrainFareContext(distanceKm = 208.0),
+            ),
+        )
+        // Pricing-file name alone is not enough: the rule keys on
+        // pricing_file_code.
+        assertNull(
+            table.lookupByCodes(
+                "ALX", "CAI",
+                TrainFareContext(
+                    pricingFile = "ثانية–مكيفة اسباني",
+                    distanceKm = 208.0,
+                ),
             ),
         )
     }
@@ -84,9 +103,9 @@ class TrainFaresTest {
             table.lookupByCodes(
                 "ALX", "CAI",
                 TrainFareContext(
-                    pricingFile = "other-file",
+                    pricingFileCode = "P1",
+                    pricingFile = "أولى–مكيفة اسباني",
                     distanceKm = 208.0,
-                    fareClass = "second",
                 ),
             ),
         )
@@ -101,32 +120,59 @@ class TrainFaresTest {
         assertNull(
             table.lookupByCodes(
                 "TNT", "CAI",
-                TrainFareContext(pricingFileCode = "P1", distanceKm = 90.0, fareClass = "second"),
+                TrainFareContext(pricingFileCode = "P1", distanceKm = 90.0),
             ),
         )
     }
 
     @Test
-    fun `reverse row with different or missing class never answers`() {
-        val table = TrainFaresParser.parse(pack)
-        assertNull(
-            table.lookupByCodes("ALX", "CAI", exactContext.copy(fareClass = "first")),
+    fun `degrees on a row are train data, never a fare class gate`() {
+        // degrees/degree_groups belong to trains, not fare rows: a stray
+        // degree value must neither block nor enable a reverse price.
+        val table = tableOf(
+            """{"pricing_file_code":"P1","pricing_file":"ثانية–مكيفة اسباني",
+                "station_a_code":"CAI","station_b_code":"ALX",
+                "distance_km":208,"price_egp":65,"degree":"first"}""",
         )
-        assertNull(
-            table.lookupByCodes(
-                "TNT", "CAI",
-                TrainFareContext(pricingFileCode = "P1", distanceKm = 90.0, fareClass = "second"),
-            ),
+        val hit = table.lookupByCodes("ALX", "CAI", exactContext)
+        assertEquals(65.0, hit!!.priceEgp, 0.0)
+        assertTrue(hit.reversed)
+    }
+
+    @Test
+    fun `opposing row with different price in same pricing file blocks reverse`() {
+        // Direct ALX->CAI exists in P1 at a different price but with a
+        // distance that does not match the asked journey, so it cannot
+        // be shown itself — and it still blocks the reverse price.
+        val table = tableOf(
+            """{"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"ALX",
+                "distance_km":208,"price_egp":65}""",
+            """{"pricing_file_code":"P1","station_a_code":"ALX","station_b_code":"CAI",
+                "distance_km":999,"price_egp":70}""",
         )
+        assertNull(table.lookupByCodes("ALX", "CAI", exactContext))
+    }
+
+    @Test
+    fun `opposing row in a different pricing file does not block reverse`() {
+        val table = tableOf(
+            """{"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"ALX",
+                "distance_km":208,"price_egp":65}""",
+            """{"pricing_file_code":"P2","station_a_code":"ALX","station_b_code":"CAI",
+                "distance_km":208,"price_egp":110}""",
+        )
+        val hit = table.lookupByCodes("ALX", "CAI", exactContext)
+        assertEquals(65.0, hit!!.priceEgp, 0.0)
+        assertTrue(hit.reversed)
     }
 
     @Test
     fun `both directions priced differently shows ours only, reverse removed`() {
         val table = tableOf(
             """{"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"ALX",
-                "distance_km":208,"price_egp":65,"class":"second"}""",
+                "distance_km":208,"price_egp":65}""",
             """{"pricing_file_code":"P1","station_a_code":"ALX","station_b_code":"CAI",
-                "distance_km":208,"price_egp":70,"class":"second"}""",
+                "distance_km":208,"price_egp":70}""",
         )
         val ours = table.lookupByCodes("CAI", "ALX", exactContext)
         assertEquals(65.0, ours!!.priceEgp, 0.0)
@@ -138,19 +184,34 @@ class TrainFaresTest {
     }
 
     @Test
-    fun `ambiguous direct prices are removed unless context narrows to one`() {
+    fun `ambiguous direct prices are removed unless pricing file narrows to one`() {
+        // Two pricing files = two classes (e.g. second vs first AC).
         val table = tableOf(
-            """{"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"ALX",
-                "distance_km":208,"price_egp":65,"class":"second"}""",
-            """{"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"ALX",
-                "distance_km":208,"price_egp":110,"class":"first"}""",
+            """{"pricing_file_code":"P1","pricing_file":"ثانية–مكيفة اسباني",
+                "station_a_code":"CAI","station_b_code":"ALX",
+                "distance_km":208,"price_egp":65}""",
+            """{"pricing_file_code":"P2","pricing_file":"أولى–مكيفة اسباني",
+                "station_a_code":"CAI","station_b_code":"ALX",
+                "distance_km":208,"price_egp":110}""",
         )
         assertNull(table.lookupByCodes("CAI", "ALX"))
         assertEquals(
             110.0,
-            table.lookupByCodes("CAI", "ALX", exactContext.copy(fareClass = "first"))!!.priceEgp,
+            table.lookupByCodes(
+                "CAI", "ALX",
+                TrainFareContext(pricingFileCode = "P2", distanceKm = 208.0),
+            )!!.priceEgp,
             0.0,
         )
+        // Same file, same distance, two prices: nothing can narrow it.
+        val sameFile = tableOf(
+            """{"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"ALX",
+                "distance_km":208,"price_egp":65}""",
+            """{"pricing_file_code":"P1","station_a_code":"CAI","station_b_code":"ALX",
+                "distance_km":208,"price_egp":70}""",
+        )
+        assertNull(sameFile.lookupByCodes("CAI", "ALX", exactContext))
+        assertNull(sameFile.lookupByCodes("ALX", "CAI", exactContext))
     }
 
     @Test

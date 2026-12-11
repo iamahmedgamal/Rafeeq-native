@@ -27,9 +27,16 @@ import org.json.JSONObject
  * - Every displayed price carries the data date below it.
  * - Symmetric lookup (Instinct conditions, 2026-12-12): a row stored
  *   B->A may answer A->B ONLY when the caller supplies the asked
- *   journey's [TrainFareContext] and the reverse row matches it exactly
- *   on ALL THREE: same pricing file, identical distance, identical
- *   class. Missing context, missing row field, or any mismatch = null
+ *   journey's [TrainFareContext] and ALL of these hold: same
+ *   pricing_file_code, identical distance, and no opposing A->B row
+ *   with a different price in that same pricing file. There is NO
+ *   separate class field in the fare table (verified in the pack):
+ *   the class IS the pricing file itself (code + name, e.g.
+ *   «ثانية–مكيفة اسباني» / «أولى–مكيفة اسباني»), so same
+ *   pricing_file_code already means same class — no third key is
+ *   required or read. `degrees`/`degree_groups` belong to trains,
+ *   not fare rows, and are never parsed as a fare class here.
+ *   Missing context, missing row field, or any mismatch = null
  *   (no price), never a best guess. The price exists in the source
  *   table with matching distance, so this is not invention; anything
  *   short of exact is uncertainty and is removed.
@@ -67,32 +74,27 @@ data class TrainFareRow(
     val stationB: String?,
     val distanceKm: Double?,
     val priceEgp: Double,
-    /**
-     * Fare class as carried by the pack. FLAGGED: the verified row shape
-     * (pricing_file_code, pricing_file, station_a_code, station_a,
-     * station_b_code, station_b, distance_km, price_egp) names no class
-     * field, so the parser reads class/fare_class/degree/class_name
-     * defensively. Until the landed pack pins the real key, rows carry
-     * null here and reverse-direction prices simply never show (exact
-     * class match is impossible) — rule over coverage.
-     */
-    val fareClass: String? = null,
+    // No fareClass: verified row shape (pricing_file_code, pricing_file,
+    // station_a_code, station_a, station_b_code, station_b, distance_km,
+    // price_egp) has no separate class field. The class is the pricing
+    // file itself ([pricingFileCode] + [pricingFile] name).
 )
 
 /**
  * The asked journey's identity, supplied by the caller (the train/route
  * being priced). A reverse-direction row is trusted only when it matches
- * this exactly on pricing file, distance and class; any field left null
- * makes a reverse price uncertain, so it is removed, not guessed.
- * Direct-direction rows are also filtered by whatever fields are given,
- * so a row from another pricing file/class/distance never prices this
- * journey.
+ * this exactly on pricing_file_code and distance (same pricing file =
+ * same class; there is no separate class field to match) and no
+ * opposing row in that file carries a different price. Missing code or
+ * distance makes a reverse price uncertain, so it is removed, not
+ * guessed. Direct-direction rows are also filtered by whatever fields
+ * are given, so a row from another pricing file/distance never prices
+ * this journey.
  */
 data class TrainFareContext(
     val pricingFileCode: String? = null,
     val pricingFile: String? = null,
     val distanceKm: Double? = null,
-    val fareClass: String? = null,
 )
 
 data class StationJoin(
@@ -168,9 +170,11 @@ class TrainFareTable(
      * only price shown. Several direct prices the context cannot narrow
      * to one = ambiguous = null.
      *
-     * Reverse direction only under all three exact conditions against
-     * [context]: same pricing file, identical distance, identical
-     * class. No context (or any field missing on either side) = null.
+     * Reverse direction only under the exact conditions against
+     * [context]: same pricing_file_code (which is also same class),
+     * identical distance, and no opposing direct row with a different
+     * price in that same pricing file. No context (or code/distance
+     * missing on either side) = null.
      */
     fun lookupByCodes(
         fromCode: String,
@@ -187,6 +191,18 @@ class TrainFareTable(
         val reverse = byPair[toCode to fromCode].orEmpty()
             .filter { matchesContext(it, context, requireAll = true) }
         val row = singlePrice(reverse) ?: return null
+        // Opposing-row guard: a direct row in the same pricing file
+        // with a different price means pricing is asymmetric in that
+        // file, so the reverse price must not answer — even when that
+        // direct row itself was filtered out above (e.g. its distance
+        // does not match the asked journey, so it cannot be shown
+        // either). Uncertain = no price, never a guess.
+        val opposingDifferentPrice = byPair[fromCode to toCode].orEmpty().any {
+            it.pricingFileCode != null &&
+                it.pricingFileCode == context.pricingFileCode &&
+                it.priceEgp != row.priceEgp
+        }
+        if (opposingDifferentPrice) return null
         return TrainFareLookup(row, reversed = true, medium(fromCode, toCode), dataDate)
     }
 
@@ -214,8 +230,10 @@ class TrainFareTable(
 
     /**
      * Exact-match gate. With [requireAll] (reverse direction) the context
-     * must carry pricing file, distance and class and the row must equal
-     * all three exactly. Without it (direct direction) only the fields
+     * must carry pricing_file_code and distance and the row must equal
+     * both exactly — same pricing file is same class, there is no
+     * separate class field. (A pricing-file name, when also supplied,
+     * must match too.) Without it (direct direction) only the fields
      * the context actually supplies constrain the row.
      */
     private fun matchesContext(
@@ -227,22 +245,13 @@ class TrainFareTable(
         val ctxCode = context.pricingFileCode
         val ctxFile = context.pricingFile
         val ctxDistance = context.distanceKm
-        val ctxClass = context.fareClass
-        val rowClass = row.fareClass
-        if (requireAll && ctxCode == null && ctxFile == null) return false
+        if (requireAll && ctxCode == null) return false
         if (ctxCode != null && row.pricingFileCode != ctxCode) return false
         if (ctxFile != null && row.pricingFile != ctxFile) return false
         if (requireAll && ctxDistance == null) return false
         if (ctxDistance != null && row.distanceKm != ctxDistance) return false
-        if (requireAll && ctxClass == null) return false
-        if (ctxClass != null && (rowClass == null || !sameClass(rowClass, ctxClass))) {
-            return false
-        }
         return true
     }
-
-    private fun sameClass(a: String, b: String): Boolean =
-        normalise(a).lowercase() == normalise(b).lowercase()
 
     private fun codeForName(name: String): String? {
         val n = normalise(name)
@@ -312,8 +321,9 @@ object TrainFaresParser {
                 stationB = row.str("station_b"),
                 distanceKm = row.optDoubleOrNull("distance_km"),
                 priceEgp = price,
-                fareClass = row.str("class") ?: row.str("fare_class")
-                    ?: row.str("degree") ?: row.str("class_name"),
+                // Deliberately no class/degree read: the fare table has
+                // no class field (class = pricing file), and
+                // degrees/degree_groups describe trains, not fare rows.
             )
         }
         return out
