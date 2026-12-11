@@ -91,6 +91,25 @@ if (!withPaparazzi) {
       getByName("test") {
         kotlin.exclude(*shotExcludes.toTypedArray())
       }
+      // Run #31: compileDebugUnitTestKotlin compiles the variant `debugUnitTest` source set,
+      // not the shared `test` one, so the shared-test excludes above had no effect at all.
+      // The same patterns must also land on the variant source sets. findByName is
+      // null-tolerant: if a variant source set does not exist (yet) at configuration time,
+      // skip silently — a throw here would break the whole build (assemble + tests).
+      listOf("debugUnitTest", "releaseUnitTest").forEach { variantName ->
+        findByName(variantName)?.kotlin?.exclude(*shotExcludes.toTypedArray())
+      }
+    }
+  }
+  // Second attempt after evaluation: variant source sets may only be created once the Android
+  // plugin has created its variants. Same null-tolerant lookup, same silent skip.
+  afterEvaluate {
+    kotlin {
+      sourceSets {
+        listOf("debugUnitTest", "releaseUnitTest").forEach { variantName ->
+          findByName(variantName)?.kotlin?.exclude(*shotExcludes.toTypedArray())
+        }
+      }
     }
   }
 }
