@@ -23,6 +23,49 @@ object TransitCommunity {
         Mode("monorail", "المونوريل", "Monorail", "مونوريل")
     )
 
+    /**
+     * Ahmed's rule (2026-12-11): a suggested line is a logical road type only —
+     * microbus, public bus/minibus, or SuperJet/intercity. Metro, train, BRT,
+     * LRT and monorail are fixed networks with official data; nobody suggests
+     * them. [MODES] keeps every legacy mode so stored suggestions of those
+     * types still display with their honest label; only the picker and the
+     * filter are restricted to [SUGGESTABLE_MODES].
+     */
+    val SUGGESTABLE_MODES: List<Mode> = MODES.filter { it.id in setOf("microbus", "bus", "intercity") }
+
+    fun isSuggestable(modeId: String?): Boolean = SUGGESTABLE_MODES.any { it.id == modeId }
+
+    /** The mode a new suggestion may carry; anything else falls back to microbus, never a fixed network. */
+    fun suggestableMode(modeId: String?): Mode =
+        SUGGESTABLE_MODES.firstOrNull { it.id == modeId } ?: SUGGESTABLE_MODES[0]
+
+    /** Honest Arabic label for any stored mode, including legacy fixed-network suggestions. */
+    fun modeLabelAr(modeId: String?): String =
+        MODES.firstOrNull { it.id == modeId }?.labelAr ?: "مواصلة"
+
+    /**
+     * Server award on approval (legacy api/transit.js transitApprove, default
+     * 10, plus a transit_reward notification). Surfaced in the UI exactly as
+     * audited; no other amount is promised anywhere.
+     */
+    const val POINTS_ON_APPROVAL = 10
+    const val POINTS_NOTE = "لو خطك اتعتمد من الإدارة هتكسب 10 نقاط مكافآت، وهيوصلك إشعار بالاعتماد."
+    const val SUGGESTER_PREFIX = "اقترحه: "
+
+    /**
+     * The suggester's display name when the stored route carries one. The
+     * repository adds createdBy (a uid) at the boundary; a uid is never shown
+     * as a name, so only explicit name fields count. Empty when absent —
+     * the card then shows nothing rather than inventing an author.
+     */
+    fun suggesterName(route: JMap): String {
+        for (key in listOf("createdByName", "authorName", "displayName", "suggestedByName", "suggestedBy")) {
+            val v = T.trim(T.strOr(route[key]))
+            if (v.isNotEmpty()) return v
+        }
+        return ""
+    }
+
     val INTERCITY_COMPANIES: List<String> = listOf(
         "سوبر جيت (الاتحاد العربي للنقل البري)",
         "الاتحاد العربي للنقل البري (مشغّل سوبر جيت)",
@@ -87,7 +130,7 @@ object TransitCommunity {
 
     /** Legacy route card and form strings, kept here so the composable holds no literals of its own. */
     const val TITLE = "خطوط المواصلات المجتمعية واقتراح الخطوط"
-    const val SUBTITLE = "اختر نوع المواصلة (ميكروباص، نقل عام، سوبر جيت، قطار) وحدد البداية والوصول والأجرة بضغطة زر."
+    const val SUBTITLE = "اختر نوع المواصلة (ميكروباص، نقل عام، سوبر جيت) وحدد البداية والوصول والأجرة بضغطة زر."
     const val ADD = "أضف خط مواصلات"
     const val CANCEL = "إلغاء"
     const val STEP1 = "1. اختر نوع المواصلة:"
@@ -264,7 +307,9 @@ object TransitCommunity {
      */
     fun draft(modeId: String?, nameOverride: String, provider: String, lineNo: String, origin: String, destination: String,
               stopsRaw: String, fare: String, schedule: String, description: String, serviceClass: String): JMap {
-        val m = mode(modeId)
+        // New suggestions are road types only (see SUGGESTABLE_MODES); a fixed-network
+        // mode id can never be written by a new submit, whatever the caller passes.
+        val m = suggestableMode(modeId)
         val o = T.trim(origin)
         val d = T.trim(destination)
         val p = T.trim(provider)
