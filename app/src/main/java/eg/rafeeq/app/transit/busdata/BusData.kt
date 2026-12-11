@@ -12,13 +12,19 @@ import org.json.JSONObject
  * 1011, cta_lines_2021_reference 212, brt_stations, logos, sources 11,
  * gaps summary.
  *
- * Truth rules:
- * - A fare is never a bare price: price + source_id + source_date +
- *   official flag travel together. Microbus/servis fares rose 10-15%
- *   on 2026-12-09/10 announced on stand stickers, not online, so every
- *   microbus fare displays with source + date and press-sourced rows are
- *   marked unofficial. Unofficial is never presented as official.
- * - CTA fare stays as published (13 / 25 EGP).
+ * Truth rules (Ahmed fare rule, 2026-12-12, overrides earlier microbus
+ * fare display):
+ * - MICROBUS: no price at all. No fare field is parsed, stored or shown
+ *   for microbus/servis lines, whatever the pack carries. A registered
+ *   user may suggest a fare; it enters review and only an approved
+ *   suggestion shows, labelled user-suggested with its review date,
+ *   never official (see MicrobusFareSuggest.kt).
+ * - Public buses + metro: current published prices as-is. A fare is
+ *   never a bare price: price + source_id + source_date + official flag
+ *   travel together; unofficial is never presented as official.
+ * - All fare rows are dashboard-editable data-pack rows, never hardcoded
+ *   in code: the dashboard publishes a new pack version and the app
+ *   picks it up without a rebuild.
  * - Stop coordinates are NOT official (gaps.official_stop_coordinates
  *   = false): approximate, and any map UI must say so.
  * - Missing route text (58 lines) or stops (26 lines): show the line
@@ -83,6 +89,15 @@ data class BusLine(
     val gaps: GapFlags,
 )
 
+/**
+ * Fare display gate: microbus/servis lines NEVER show a price from pack
+ * data, even if a fare somehow reached the model. Only an approved user
+ * suggestion may show (MicrobusFareSuggest), labelled as such.
+ */
+fun BusLine.fareLabelAr(sourceName: String?): String? =
+    if (kind == BusKind.COLLECTIVE_MINIBUS || kind == BusKind.SERVIS) null
+    else fare?.labelAr(sourceName)
+
 data class BusStop(
     val stopId: String,
     val name: String,
@@ -144,8 +159,9 @@ object BusDataParser {
                         operator = null,
                         kind = BusKind.COLLECTIVE_MINIBUS,
                         routeAr = row.str("route_ar"),
-                        // No fare in this table: never invent one. Servis
-                        // fare rows join separately with source+date.
+                        // Ahmed fare rule: microbus has NO price. Any
+                        // fare fields a pack row carries are dropped
+                        // here, never parsed or shown.
                         fare = null,
                         gtfsRouteIds = emptyList(),
                         firstStop = null,
@@ -200,7 +216,7 @@ object BusDataParser {
             fare = fareEgp?.let {
                 // CTA published fare (13/25) is official as-is; source
                 // fields join from fares_official when present.
-                FareRecord(it, row.str("source_id"), row.str("source_date"), official = true)
+                FareRecord(it, row.str("source_id"), row.str("source_date"), official = row.optBoolean("official", true))
             },
             gtfsRouteIds = gtfsIds,
             firstStop = row.str("gtfs_first_stop"),
@@ -213,29 +229,6 @@ object BusDataParser {
                 inOfficial2026List = true,
             ),
         )
-    }
-
-    /**
-     * Servis/microbus fare rows (Dec 2026 increase): press-sourced rows
-     * are unofficial unless the source record itself is official.
-     */
-    fun parseServisFares(text: String, sources: Map<String, BusSource>): List<Pair<String, FareRecord>> {
-        val root = runCatching { JSONObject(text) }.getOrNull() ?: return emptyList()
-        val arr = root.optJSONArray("servis_fares_dec2026") ?: return emptyList()
-        val out = mutableListOf<Pair<String, FareRecord>>()
-        for (i in 0 until arr.length()) {
-            val row = arr.optJSONObject(i) ?: continue
-            val desc = row.str("line_desc_ar") ?: row.str("category") ?: continue
-            val now = row.optDoubleOrNull("fare_now_egp") ?: continue
-            val sourceId = row.str("source_id")
-            out += desc to FareRecord(
-                priceEgp = now,
-                sourceId = sourceId,
-                sourceDate = row.str("source_date"),
-                official = sourceId?.let { sources[it]?.official } ?: false,
-            )
-        }
-        return out
     }
 
     private fun parseSources(arr: JSONArray?): Map<String, BusSource> {
