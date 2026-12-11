@@ -4,6 +4,7 @@ package eg.rafeeq.app.family.ui
 
 import eg.rafeeq.app.ui.ltr
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -15,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -44,12 +46,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.community.ui.AvatarView
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyGuides
 import eg.rafeeq.app.family.FamilyGuidesEdit
@@ -238,7 +242,7 @@ fun FamilyScreen(
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ui.members.forEach { member ->
                     val age = FamilyLogic.calcAge(member.birthDate, today).label
-                    RfChip(if (age.isBlank()) member.name else "${member.name} · $age", member.id == ui.active.id) {
+                    MemberAvatarChip(member, ui.selfRole, if (age.isBlank()) member.name else "${member.name} · $age", member.id == ui.active.id) {
                         commit(ui.select(member.id))
                         confirmPast = false
                     }
@@ -688,6 +692,44 @@ internal fun DeleteMemberConfirm(name: String, ink: Color, onConfirm: () -> Unit
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             RfButton(FamilyText.CONFIRM, onConfirm)
             RfButton(FamilyText.CANCEL, onCancel)
+        }
+    }
+}
+
+/**
+ * Legacy AvatarSvg character for a family member, by relation (AvatarGlyphs.kt is generated from
+ * AvatarSvg.jsx; AvatarView renders it). The member model carries no avatar id yet, so the
+ * relation picks the character; self follows «صفتك في الأسرة». Internal motion only — AvatarView
+ * renders the still state, nothing bobs.
+ */
+internal fun familyAvatarId(member: FamilyMember, selfRole: String): String {
+    val relation = if (member.id == "self" || member.relation == "شخصي") selfRole else member.relation
+    return when (relation) {
+        "طفل", "ابن" -> "h_boy_cap"
+        "طفلة", "ابنة" -> "h_girl_bow"
+        "الزوجة" -> "h_hijab"
+        "أم" -> "h_elder_f"
+        "أب" -> "h_elder"
+        "الزوج", "شخص بالغ", "شخصي" -> "h_man"
+        else -> "owl"
+    }
+}
+
+/** Member switcher chip: RfChip's selected/unselected styling, with the legacy avatar beside the name. */
+@Composable
+internal fun MemberAvatarChip(member: FamilyMember, selfRole: String, text: String, selected: Boolean, onClick: () -> Unit) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (if (dark) p.night2 else Color.White)
+    val edge = if (selected) (if (dark) p.mint else p.selectedBorder) else (if (dark) p.nightLine else p.line)
+    val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) Color.White else p.nile)
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+        Row(
+            Modifier.padding(start = 4.dp, end = RafeeqSpacing.md, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            AvatarView(familyAvatarId(member, selfRole), size = "sm")
+            Text(text, fontSize = RafeeqType.caption, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
         }
     }
 }
