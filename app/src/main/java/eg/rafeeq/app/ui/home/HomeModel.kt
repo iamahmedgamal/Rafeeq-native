@@ -21,13 +21,17 @@ object HomeModel {
         Base("services", "خلّص ورقك", "الأوراق والرسوم وأقرب مكتب", R.drawable.lucide_landmark),
         Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
         Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
-    ) + (if (health) listOf(Base("family", "بيتك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_house)) else emptyList()) + listOf(
+    ) + (if (health) listOf(
+        Base("family", "بيتك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_house),
+        // Emergency is a tab of the family/health section (EmergencyLane renders FamilyScreen),
+        // so it gates on the same health flag: unconditional, it was a dead tile in the Play build.
+        Base("emergency", "النجدة", "أرقام ساخنة", R.drawable.lucide_siren),
+    ) else emptyList()) + listOf(
         Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
         Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
         Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
         Base("offices", "دليل المكاتب", "عناوين وتليفونات وأقرب مكتب", R.drawable.lucide_map_pin),
         Base("goals", "أهدافك", "وفّر وحقّق هدفك", R.drawable.lucide_target),
-        Base("emergency", "النجدة", "أرقام ساخنة", R.drawable.lucide_siren),
         Base("abroad", "سفر وفلوس", "عملات ودهب وتأشيرات وسفارات", R.drawable.lucide_globe),
     )
 
