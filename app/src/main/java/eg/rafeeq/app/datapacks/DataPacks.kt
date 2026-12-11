@@ -24,13 +24,13 @@ object DataPacks {
         val bundledVersion: Int = 1,
     )
 
-    /** Every dataset the dashboard may version. Mushaf pages are a pack of their own
-     *  (MushafPackDownloader): auto-downloaded on first open, version via manifest. */
+    /** Every dataset the dashboard may version. Mushaf pages are NOT a pack: they ship in the APK. */
     val REGISTRY: List<Pack> = listOf(
         Pack("services", "data/services.json"),
         Pack("offices", "data/offices.json"),
         Pack("schools", "data/schools.json"),
         Pack("vaccines", "data/vaccine_stages.json"),
+        Pack("products-egypt", "data/products_egypt.json"),
         // transit_data / transit_extra are res/raw today; they join once their
         // loaders read through here (raw ids are build-specific, asset paths are not).
     )
