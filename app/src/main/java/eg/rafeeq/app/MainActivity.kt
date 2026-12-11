@@ -117,6 +117,15 @@ class MainActivity : ComponentActivity() {
     // And the six-hourly floor under it: WorkManager's store survives a reboot and its scheduler retries, so a window
     // eaten by a battery manager or a force-stop comes back without the user touching the app.
     eg.rafeeq.app.notif.ReplanWork.ensure(applicationContext)
+    // Data packs (Ahmed direction 2026-12-11): one small manifest check on
+    // start, throttled to six hours, diffs only. Never per screen, never
+    // Firebase, never blocking launch; bundled data is the floor.
+    eg.rafeeq.app.datapacks.DataPackUpdater.checkAsync(
+      applicationContext,
+      runCatching {
+        @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
+      }.getOrDefault(0)
+    )
     // The trains module's daily refresh (saved routes only, Wi-Fi only) + weekly summary.
     eg.rafeeq.trains.TrainsAutomations.scheduleAll(applicationContext)
     setContent {

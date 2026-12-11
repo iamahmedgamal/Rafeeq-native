@@ -29,10 +29,16 @@ data class GovernmentService(
     val feesReadAt: String? = null
 )
 
-/** Reads the complete, bundled catalogue. No network request and no fabricated fallback records. */
+/**
+ * Reads the complete catalogue: the installed dashboard diff when one exists,
+ * otherwise the bundled copy (data packs, 2026-12-11). No network request on
+ * screen open and no fabricated fallback records.
+ */
 object ServiceCatalog {
     fun load(context: Context): List<GovernmentService> = runCatching {
-        val root = JSONObject(context.assets.open("data/services.json").bufferedReader().use { it.readText() })
+        val text = eg.rafeeq.app.datapacks.DataPacks.readText(context, "services")
+            ?: context.assets.open("data/services.json").bufferedReader().use { it.readText() }
+        val root = JSONObject(text)
         val rows = root.optJSONArray("BUILTIN") ?: JSONArray()
         buildList(rows.length()) {
             for (i in 0 until rows.length()) {
