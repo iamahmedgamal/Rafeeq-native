@@ -200,7 +200,7 @@ fun AskRafeeqSheet(
                 }
             }
             HorizontalDivider(color = line)
-            Column(Modifier.fillMaxWidth().background(sheetBg).padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = 10.dp, bottom = 10.dp)) {
+            Column(Modifier.fillMaxWidth().background(sheetBg).navigationBarsPadding().imePadding().padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = 10.dp, bottom = 10.dp)) {
                 Text("إجابات المساعد الذكي مولّدة بالذكاء الاصطناعي، للإرشاد فقط وقد تكون غير دقيقة. مش بديل عن طبيب أو محامي.", Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(21.dp)).border(1.dp, line, RoundedCornerShape(21.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {

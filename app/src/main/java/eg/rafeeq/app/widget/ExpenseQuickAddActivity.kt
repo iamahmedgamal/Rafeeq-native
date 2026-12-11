@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -54,7 +56,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                 var dayOffset by rememberSaveable { mutableStateOf(0) }
                 var error by rememberSaveable { mutableStateOf("") }
                 Surface {
-                    Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                    Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(20.dp)) {
                         Text("سجّل مصروف")
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -610,7 +612,11 @@ private fun TafsirSheet(
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        // Explicit: sheet content clears the nav bar; no text input in
+        // this sheet, so no IME inset. Default already, pinned so a
+        // future material3 default change cannot regress it silently.
+        windowInsets = WindowInsets.navigationBars
     ) {
         Column(
             modifier = Modifier

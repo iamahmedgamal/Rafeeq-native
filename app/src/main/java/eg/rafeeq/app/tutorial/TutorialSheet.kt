@@ -88,7 +88,7 @@ fun TutorialHost(tab: String?, store: KeyValueStore, openSignal: Int = 0, health
     }
     LaunchedEffect(openSignal) { if (openSignal > 0 && data != null) open = true }
     if (data != null && open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable { open = false }, contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable { open = false }.navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
             TutorialPanel(data, { open = false }, Modifier.widthIn(max = 448.dp).clickable(enabled = false) {})
         }
     }
