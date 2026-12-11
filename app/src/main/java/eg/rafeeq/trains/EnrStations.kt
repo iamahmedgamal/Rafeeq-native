@@ -1,7 +1,7 @@
 package eg.rafeeq.trains
 
 /**
- * ENR station catalogue — the 39 stations the official booking engine knows.
+ * ENR station catalogue — the 38 stations the official booking engine knows.
  *
  * Source: read from the official booking API on 8 December 2026
  * (GET https://obs.enr.gov.eg/api/v1/serviceTripPoints/stations?type=0&prefix=enr&project=enr),
@@ -16,12 +16,18 @@ package eg.rafeeq.trains
  * list, NOT a boarding station. It is deliberately kept out of this catalogue so
  * it can never be offered as a from/to point.
  *
- * Coordinates: only 18 of the 39 have verified coordinates, taken from the React
- * tree's nearest-station list (`data/transit.js` TRAIN_STATIONS, 22 major stations).
- * The other 21 stations have `hasVerifiedCoordinates = false`: no map pin, no GPS
- * distance, and the trip tracker falls back to schedule progress for them.
- * Do NOT fill the missing 21 from memory — verify each against OpenStreetMap and
- * flip the flag per station (see TRAINS_PLAN.md §6, "what still needs doing").
+ * Coordinates: 25 of the 38 have verified coordinates — 18 from the React
+ * tree's nearest-station list (`data/transit.js` TRAIN_STATIONS, 22 major
+ * stations) and 7 verified against OpenStreetMap on 2026-12-11 (node/way ids
+ * inline below; full report in transport-trains/COORDINATES.md).
+ * The other 13 stations have `hasVerifiedCoordinates = false`: no map pin, no
+ * GPS distance, and the trip tracker falls back to schedule progress for them.
+ * The screen still offers Maps directions for them by station-name search —
+ * a search query, never a claimed pin. Edfu and Birkat el-Saba are
+ * station-labelled in public listings but with suspect precision, so they
+ * stay unverified until an OSM node check (Overpass/Nominatim).
+ * Do NOT fill the missing 13 from memory — verify each against OpenStreetMap
+ * and flip the flag per station (see TRAINS_PLAN.md §6).
  * Note also: Ismailia, Suez and Marsa Matrouh appear in the React nearest list
  * but are NOT in this catalogue — the booking site does not offer them
  * (verified in the React tree 2026-12-09: `used_in_obs=0`), so they cannot be
@@ -46,11 +52,12 @@ object EnrArabicNames {
 
 object EnrStations {
 
-    /** The 39 bookable stations, in the order ENR's API returned them. */
+    /** The 38 bookable stations, in the order ENR's API returned them. */
     val ALL: List<EnrStation> = listOf(
         EnrStation(ar = "ابوتشت", en = "ABU TISHT", id = "606535391364776023", code = "44311"),
         EnrStation(ar = "ادفو", en = "IDFU", id = "606535391914229854", code = "45374"),
-        EnrStation(ar = "اسنا", en = "ISNA", id = "606535391914229842", code = "45169"),
+        EnrStation(ar = "اسنا", en = "ISNA", id = "606535391914229842", code = "45169",
+            hasVerifiedCoordinates = true, latitude = 25.31003, longitude = 32.57084), // OSM node 1049859125
         EnrStation(ar = "اسوان", en = "ASWAN", id = "606535392467877956", code = "45829",
             hasVerifiedCoordinates = true, latitude = 24.0928, longitude = 32.9011),
         EnrStation(ar = "اسيوط", en = "ASYUT", id = "606535391364775989", code = "42671",
@@ -59,7 +66,8 @@ object EnrStations {
             hasVerifiedCoordinates = true, latitude = 31.1928, longitude = 29.9061),
         EnrStation(ar = "الاقصر", en = "LUXOR", id = "606535391914229829", code = "44919",
             hasVerifiedCoordinates = true, latitude = 25.6967, longitude = 32.6446),
-        EnrStation(ar = "البلينا", en = "EL-BALYANA", id = "606535391364776019", code = "44259"),
+        EnrStation(ar = "البلينا", en = "EL-BALYANA", id = "606535391364776019", code = "44259",
+            hasVerifiedCoordinates = true, latitude = 26.23482, longitude = 31.99722), // OSM railway=station via Mapcarta 13068546
         EnrStation(ar = "الجيزه", en = "EL-GIZA", id = "606535390282645575", code = "40075",
             hasVerifiedCoordinates = true, latitude = 30.0102, longitude = 31.2075),
         EnrStation(ar = "الزقازيق", en = "EL-ZQAZYQ", id = "606535386352582723", code = "16253",
@@ -93,16 +101,21 @@ object EnrStations {
         EnrStation(ar = "طما", en = "TEMA", id = "606535391364775997", code = "43223"),
         EnrStation(ar = "طنطا", en = "TANTA", id = "606535383991189582", code = "5354",
             hasVerifiedCoordinates = true, latitude = 30.7828, longitude = 30.9961),
-        EnrStation(ar = "طهطا", en = "TAHTA", id = "606535391364776001", code = "43349"),
+        EnrStation(ar = "طهطا", en = "TAHTA", id = "606535391364776001", code = "43349",
+            hasVerifiedCoordinates = true, latitude = 26.76763, longitude = 31.5064), // OSM node 4743115121 (station ticket office)
         EnrStation(ar = "قنا", en = "QENA", id = "606535391914229815", code = "44704",
             hasVerifiedCoordinates = true, latitude = 26.1581, longitude = 32.7189),
-        EnrStation(ar = "قوص", en = "QUS", id = "606535391914229822", code = "44848"),
+        EnrStation(ar = "قوص", en = "QUS", id = "606535391914229822", code = "44848",
+            hasVerifiedCoordinates = true, latitude = 25.91536, longitude = 32.75857), // OSM node 1540484292
         EnrStation(ar = "قويسنا", en = "QUESNA", id = "606535383991189575", code = "5238"),
         EnrStation(ar = "كفر الزيات", en = "KAFR EL-ZAIAT", id = "606535383991189585", code = "5416"),
-        EnrStation(ar = "كلابشه", en = "KLABSHA", id = "606535392467877941", code = "45561"),
-        EnrStation(ar = "كوم امبو", en = "KOM OMBO", id = "606535392467877944", code = "45641"),
+        EnrStation(ar = "كلابشه", en = "KLABSHA", id = "606535392467877941", code = "45561",
+            hasVerifiedCoordinates = true, latitude = 24.62376, longitude = 32.94969), // OSM way 1062121430 (station building)
+        EnrStation(ar = "كوم امبو", en = "KOM OMBO", id = "606535392467877944", code = "45641",
+            hasVerifiedCoordinates = true, latitude = 24.47666, longitude = 32.94702), // OSM node 4621666790
         EnrStation(ar = "ملوي", en = "MALLAWI", id = "606535390819516502", code = "42224"),
-        EnrStation(ar = "منيه القمح", en = "MNYH ALQMH", id = "606535386352582719", code = "16137"),
+        EnrStation(ar = "منيه القمح", en = "MNYH ALQMH", id = "606535386352582719", code = "16137",
+            hasVerifiedCoordinates = true, latitude = 30.51468, longitude = 31.34161), // OSM node 1086218676
         EnrStation(ar = "نجع حمادي", en = "NAG HAMMADI", id = "606535391364776027", code = "44437"),
     )
 
