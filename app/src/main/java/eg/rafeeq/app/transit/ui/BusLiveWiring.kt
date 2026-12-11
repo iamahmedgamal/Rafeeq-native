@@ -1,0 +1,106 @@
+package eg.rafeeq.app.transit.ui
+
+import eg.rafeeq.app.transit.liveseats.GoBusLiveSeatsSource
+import eg.rafeeq.app.transit.liveseats.HighJetLiveSeatsSource
+import eg.rafeeq.app.transit.liveseats.LiveSeatsBlockedException
+import eg.rafeeq.app.transit.liveseats.LiveSeatsEngine
+import eg.rafeeq.app.transit.liveseats.WhiteBusHttp
+import eg.rafeeq.app.transit.liveseats.WhiteBusLiveSeatsSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Live wiring for transport batch 2 company groups: GoBus, HighJet and
+ * وايت باص on the same LiveSeatsBoardCard as batch 1. Each source is its
+ * own engine so one company failing never empties the section; explicit
+ * blocks (403/429) open the breaker with no auto-retry. White Bus keeps
+ * its Laravel session cookies from page GET to Livewire POST and sends
+ * X-Livewire + X-CSRF-TOKEN; its 45-minute self-cache sits inside the
+ * source. No account, no token, no seat count invented.
+ */
+object BusLiveWiring {
+
+    fun goBusEngine(fromName: () -> String, toName: () -> String): LiveSeatsEngine =
+        LiveSeatsEngine(
+            listOf(
+                GoBusLiveSeatsSource(
+                    getJson = { url -> TransitLiveWiring.getJson("gobus", url) },
+                    fromName = fromName,
+                    toName = toName,
+                )
+            )
+        )
+
+    /** [fromId] at board time carries the verified HighJet route id. */
+    fun highJetEngine(fromName: () -> String, toName: () -> String): LiveSeatsEngine =
+        LiveSeatsEngine(
+            listOf(
+                HighJetLiveSeatsSource(
+                    getJson = { url -> TransitLiveWiring.getJson("highjet", url) },
+                    fromName = fromName,
+                    toName = toName,
+                )
+            )
+        )
+
+    fun whiteBusEngine(fromName: () -> String, toName: () -> String): LiveSeatsEngine =
+        LiveSeatsEngine(
+            listOf(WhiteBusLiveSeatsSource(WhiteBusSessionHttp, fromName, toName))
+        )
+
+    /** Session-cookie HTTP for the وايت باص Livewire search. */
+    private object WhiteBusSessionHttp : WhiteBusHttp {
+        @Volatile private var cookies: String = ""
+
+        override suspend fun getText(url: String): String? = request(url, null, null)
+
+        override suspend fun postLivewire(
+            url: String,
+            csrf: String,
+            bodyJson: String,
+        ): String? = request(url, csrf, bodyJson)
+
+        private suspend fun request(
+            url: String,
+            csrf: String?,
+            bodyJson: String?,
+        ): String? = withContext(Dispatchers.IO) {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                setRequestProperty("Accept", "text/html,application/json")
+                if (cookies.isNotBlank()) setRequestProperty("Cookie", cookies)
+                if (bodyJson != null) {
+                    requestMethod = "POST"
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("X-Livewire", "true")
+                    csrf?.let { setRequestProperty("X-CSRF-TOKEN", it) }
+                }
+            }
+            try {
+                if (bodyJson != null) {
+                    conn.outputStream.use { it.write(bodyJson.toByteArray(Charsets.UTF_8)) }
+                }
+                when (conn.responseCode) {
+                    in 200..299 -> {
+                        conn.headerFields["Set-Cookie"]?.let { set ->
+                            cookies = set.joinToString("; ") { it.substringBefore(';') }
+                        }
+                        conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    }
+                    403, 429 -> throw LiveSeatsBlockedException("whitebus")
+                    else -> null
+                }
+            } catch (e: LiveSeatsBlockedException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            } finally {
+                conn.disconnect()
+            }
+        }
+    }
+}
