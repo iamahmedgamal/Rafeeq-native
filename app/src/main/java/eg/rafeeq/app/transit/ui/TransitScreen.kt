@@ -18,17 +18,18 @@ import eg.rafeeq.app.transit.TransitWiringLogic
 import eg.rafeeq.app.ui.kit.*
 
 /**
- * Section structure settled 2026-12-11: Ahmed's six first — trains, SuperJet,
- * metro, public transport, microbus+stands, suggest-a-line («افحص خط») as its
- * own section — then BRT, LRT and monorail after the six.
+ * Section order (Ahmed, 2026-12-11): metro, trains (قطارات مصر), SuperJet,
+ * buses + public transport, microbuses, stands + suggest-a-line — then BRT,
+ * LRT and monorail after the six. Naming: «وايت باص» never «أبيض باص»;
+ * «قطارات مصر» / «سكك حديد مصر» never «السكة الحديدية».
  */
 private val SUBS = listOf(
+    "metro" to "المترو",
     "trains" to "القطارات",
     "intercity" to "سوبر جيت",
-    "metro" to "المترو",
-    "buses" to "النقل العام",
-    "community" to "الميكروباصات والمواقف",
-    "suggest" to "افحص خط",
+    "buses" to "الأتوبيسات والنقل العام",
+    "microbus" to "الميكروباصات",
+    "stands" to "المواقف واقتراح الخطوط",
     "brt" to "الترددي BRT",
     "lrt" to "قطار العاصمة",
     "monorail" to "المونوريل"
@@ -39,7 +40,7 @@ private val SUBS = listOf(
     val ctx = LocalContext.current
     val repo = remember { TransitRepo.load(ctx) }
     var sub by rememberSaveable {
-        mutableStateOf(initialSub?.takeIf { s -> SUBS.any { it.first == s } } ?: "trains")
+        mutableStateOf(when (initialSub) { "community" -> "microbus"; "suggest" -> "stands"; else -> initialSub?.takeIf { s -> SUBS.any { it.first == s } } } ?: "metro")
     }
     ScreenScaffold("المواصلات", nav, scroll = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -50,8 +51,9 @@ private val SUBS = listOf(
                 // The old static TrainsTab is no longer mounted.
                 "trains" -> eg.rafeeq.trains.TrainsScreenHost()
                 "buses" -> BusesTab(repo)
-                "community" -> HubsTab(repo)
-                "suggest" -> {
+                "microbus" -> HubsTab(repo, standsMode = false)
+                "stands" -> {
+                    HubsTab(repo, standsMode = true)
                     // Own section, guarded on a real repository: with no Firebase
                     // config the lane passes null and the section says so plainly
                     // instead of carrying add/confirm/report controls that cannot save.

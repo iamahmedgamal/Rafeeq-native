@@ -309,7 +309,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
  * blob prints only with its source + date (FareDisplayLogic) and is never
  * split per route — the data does not map amounts to destinations.
  */
-@Composable fun HubsTab(repo: TransitRepo) {
+@Composable fun HubsTab(repo: TransitRepo, standsMode: Boolean = true) {
     var city by rememberSaveable { mutableStateOf("الكل") }
     var q by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf<ArrayList<String>>(arrayListOf()) }
@@ -323,7 +323,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     NileBusCard(repo)
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            TransitBand("الميكروباصات والمواقف", "كل موقف والخطوط اللي بتطلع منه، وجهة وجهة.")
+            if (standsMode) TransitBand("المواقف", "كل موقف والخطوط اللي بتطلع منه، وجهة وجهة.") else TransitBand("الميكروباصات", "خطوط الميكروباص من مواقفها، وجهة وجهة.")
             Muted("دليل المواقف الكبرى والميكروباصات (${f.size} سجل) — سجلات مرجعية قد تتكرر فيها أسماء المواقف، ومش ضمان لتشغيل الخطوط حاليًا. راجع المكان والخط قبل التحرك.")
             SearchField(q, { q = it }, "ابحث باسم الموقف أو الوجهة...")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) { items(cities) { c -> TChip(c, city == c) { city = c } } }
@@ -372,7 +372,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     // Giza yards/squares (legacy GIZA_YARDS): rendered only when the data
     // export carries them. No coordinates/routes/fares in that dataset —
     // name, address and district only, Maps by name search.
-    if (yards.isNotEmpty()) {
+    if (standsMode && yards.isNotEmpty()) {
         RfCard {
             Bold("مواقف وساحات الجيزة (${yards.size})", 14)
             Muted("سجلات مرجعية من محافظة الجيزة، من غير خطوط أو أجرة مسجلة عندنا.")
