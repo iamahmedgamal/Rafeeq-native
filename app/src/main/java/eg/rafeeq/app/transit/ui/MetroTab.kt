@@ -1,6 +1,14 @@
 package eg.rafeeq.app.transit.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,11 +16,17 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -20,30 +34,69 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
-import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.util.HamzaFix
 
 private const val SAVED_KEY = "rfq_metro_saved"
 private const val RECENT_KEY = "rfq_metro_recent"
 
 @Composable fun MetroTab(repo: TransitRepo, store: KeyValueStore, line4Enabled: Boolean = false) {
-    var includeLine4 by remember { mutableStateOf(line4Enabled) }
-    var panel by remember { mutableStateOf<String?>(null) }
-    var paxReg by remember { mutableStateOf(1) }; var paxSen by remember { mutableStateOf(0) }; var paxDis by remember { mutableStateOf(0) }
-    var options by remember { mutableStateOf(false) }
-    var from by remember { mutableStateOf("") }; var to by remember { mutableStateOf("") }
-    var picker by remember { mutableStateOf<String?>(null) }
+    var includeLine4 by rememberSaveable { mutableStateOf(line4Enabled) }
+    var panel by rememberSaveable { mutableStateOf<String?>(null) }
+    var paxReg by rememberSaveable { mutableStateOf(1) }; var paxSen by rememberSaveable { mutableStateOf(0) }; var paxDis by rememberSaveable { mutableStateOf(0) }
+    var options by rememberSaveable { mutableStateOf(false) }
+    var from by rememberSaveable { mutableStateOf("") }; var to by rememberSaveable { mutableStateOf("") }
+    var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(TransitModel.loadList(store.get(SAVED_KEY))) }
     val route = remember(from, to, includeLine4) { if (from.isNotEmpty() && to.isNotEmpty() && from != to) repo.data.solveMetroRoute(from, to, includeLine4) else null }
     LaunchedEffect(route) { if (route != null) store.set(RECENT_KEY, MiniJson.write(TransitModel.recordRecent(TransitModel.loadList(store.get(RECENT_KEY)), from, to))) }
     val uri = LocalUriHandler.current
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
-            Bold("مسار المترو", 14)
-            StationButton("محطة الركوب", from) { picker = "from" }
-            StationButton("محطة النزول", to) { picker = "to" }
-            SmallButton("تبديل", { val t = from; from = to; to = t })
+            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                // The preview's designed band (trains/SuperJet pattern): Nile → teal
+                // with the brass dotted route travelling inside it. Identity colours
+                // only, both themes; the dot moves, the card never does.
+                val p = LocalRafeeq.current
+                Box(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+                        .padding(RafeeqSpacing.md),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                        Text(
+                            "رحلتك بالمترو",
+                            color = Color.White,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = RafeeqType.title,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                        )
+                        Text(
+                            "اختار محطة الركوب والنزول، وهنحسبلك المسار والأجرة وعدد المحطات.",
+                            color = p.mint,
+                            fontSize = RafeeqType.caption,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        )
+                        MetroRouteDots(dotColor = p.brass, trackColor = p.mint)
+                    }
+                }
+                StationButton("محطة الركوب", from) { picker = "from" }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { val t = from; from = to; to = t }, modifier = Modifier.height(48.dp)) {
+                        SwapGlyph(color = p.brand)
+                        Spacer(Modifier.size(RafeeqSpacing.sm))
+                        Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+                    }
+                }
+                StationButton("محطة النزول", to) { picker = "to" }
+            }
         }
         if (route != null) RouteSummary(route, repo, onExpense = { logExpense(store, "مترو: $from ← $to", route.fare.toDouble()) }, onSave = { saved = TransitModel.saveTrip(saved, route); store.set(SAVED_KEY, MiniJson.write(saved)) }, uri = { uri.openUri(it) })
         if (route == null) Muted(if (from.isNotEmpty() && to.isNotEmpty() && from == to) "محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين." else "اختار من أنهي محطة هتركب وفين هتنزل، وهنحسبلك المسار والأجرة وعدد المحطات.")
@@ -80,7 +133,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             } }
         }
         if (panel == "timeline") {
-            var tl by remember { mutableStateOf("line1") }
+            var tl by rememberSaveable { mutableStateOf("line1") }
             RfCard {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to "الخط الأول", "line2" to "الخط الثاني", "line3" to "الخط الثالث").forEach { (k, l) -> TChip(l, tl == k) { tl = k } } }
                 repo.metroStations.filter { (it["lines"] as List<*>).contains(tl) }.forEach { s ->
@@ -106,13 +159,78 @@ private const val RECENT_KEY = "rfq_metro_recent"
 }
 
 @Composable private fun StationButton(label: String, value: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(paperBg()).clickable(onClick = onClick).padding(12.dp)) {
-        Muted(label); Bold(value.ifEmpty { "اختر محطة" }, 14)
+    val p = LocalRafeeq.current
+    val chosen = value.isNotEmpty()
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(if (chosen) p.selectedFill else paperBg())
+            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick).padding(RafeeqSpacing.md),
+    ) {
+        Text(
+            label,
+            color = if (chosen) p.selectedText else mutedColor(),
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+        )
+        Text(
+            value.ifEmpty { "اختر محطة" },
+            color = tx(),
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = RafeeqType.body,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+        )
+    }
+}
+
+/**
+ * The preview's brass dotted route with one dot travelling along it
+ * (trains/SuperJet pattern). Internal motion only: line and card stay
+ * still, the dot moves right → left, like the Arabic reading direction.
+ */
+@Composable
+private fun MetroRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
+    val transition = rememberInfiniteTransition(label = "metro-route")
+    val progress by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
+        label = "metro-route-progress",
+    )
+    Canvas(modifier.fillMaxWidth().height(14.dp)) {
+        val y = size.height / 2f
+        val step = 14.dp.toPx()
+        var x = 4.dp.toPx()
+        while (x < size.width - 2.dp.toPx()) {
+            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
+            x += step
+        }
+        val trainX = size.width - progress * size.width
+        drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(trainX, y))
+        drawCircle(Color.White, radius = 2.dp.toPx(), center = Offset(trainX, y))
+    }
+}
+
+/** Drawn swap glyph (two vertical arrows) — no text-as-icon, no new drawable. */
+@Composable
+private fun SwapGlyph(color: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 2.dp.toPx()
+        val head = 4.dp.toPx()
+        // Up arrow on the right, down arrow on the left.
+        drawLine(color, Offset(w * 0.68f, h * 0.82f), Offset(w * 0.68f, h * 0.18f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f - head, h * 0.14f + head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f + head, h * 0.14f + head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.32f, h * 0.18f), Offset(w * 0.32f, h * 0.82f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f - head, h * 0.86f - head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f + head, h * 0.86f - head), stroke, StrokeCap.Round)
     }
 }
 
 @Composable private fun StationPicker(repo: TransitRepo, line4: Boolean, title: String, onPick: (String) -> Unit, onClose: () -> Unit) {
-    var q by remember { mutableStateOf("") }; var line by remember { mutableStateOf("all") }
+    var q by rememberSaveable { mutableStateOf("") }; var line by rememberSaveable { mutableStateOf("all") }
     val lines = listOf("all" to "الكل", "line1" to "الخط 1", "line2" to "الخط 2", "line3" to "الخط 3") + if (line4) listOf("line4" to "الخط 4") else emptyList()
     val list = repo.metroStations.filter { s -> (line == "all" || (s["lines"] as List<*>).contains(line)) && (T.trim(q).isEmpty() || T.strOr(s["name"]).contains(T.trim(q))) }
     Dialog(onClose) {
@@ -130,7 +248,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
 }
 
 @Composable private fun RouteSummary(route: MetroRoute, repo: TransitRepo, onExpense: () -> Unit, onSave: () -> Unit, uri: (String) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val legs = MetroPresentation.legs(route.steps)
     val hasInter = legs.any { it.stations.size > 2 }; val planned = legs.any { it.line == "line4" }
     RfCard {
@@ -139,7 +257,24 @@ private const val RECENT_KEY = "rfq_metro_recent"
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf("التذكرة المسجلة" to "${route.fare} ج.م", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Muted(l); Bold(v, 16) } }
         }
-        SoftPill(TransitModel.ticketTierName(route.count))
+        val p = LocalRafeeq.current
+        Text(
+            "${TransitModel.ticketTierName(route.count)} · ${MetroFare.tierLabel(route.count)}",
+            Modifier.clip(RoundedCornerShape(50)).background(p.goldSurface)
+                .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+            color = p.goldText,
+            fontWeight = FontWeight.Bold,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+        )
+        MetroRouteDots(dotColor = p.brass, trackColor = p.mint)
+        Muted(MetroFare.TIERS_LINE)
+        // The published tiers are documented for the operator's lines (line 3);
+        // lines 1/2 have no operator document, so their fare carries a caution
+        // instead of an invented source. Line-3-only routes show tiers as-is.
+        if (MetroFare.needsFareCaution(legs.map { it.line })) {
+            Muted("أجرة الخط الأول والتاني محسوبة بنفس شرائح التذاكر المسجلة بالتطبيق، أكّدها من المحطة قبل الركوب.")
+        }
         Muted("التكلفة حسب التعريفة المسجلة بالتطبيق، راجع التعريفة المعلنة بالمحطة. المدة تقريبية ولا تشمل الانتظار. العدد يشمل محطتي الركوب والنزول.")
         if (planned) Amber("مسار تخطيطي يشمل الخط الرابع قيد التنفيذ، مش رحلة تشغيل حالية على الخط الرابع.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SmallButton("حفظ المشوار", onSave); SmallButton("+ سجل التكلفة", onExpense) }

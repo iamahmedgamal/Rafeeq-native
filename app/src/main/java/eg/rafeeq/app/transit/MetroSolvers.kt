@@ -54,7 +54,8 @@ class TransitData(val root: Map<String, Any?>) {
         val inter = ArrayList<Interchange>()
         for (i in 1 until steps.size - 1) if (steps[i].line != steps[i + 1].line) inter.add(Interchange(steps[i].station, steps[i].line, steps[i + 1].line))
         val count = steps.size
-        val fare = if (count <= 9) 10 else if (count <= 16) 12 else if (count <= 23) 15 else 20
+        // Inclusive count (boarding + alighting), legacy definition — see MetroFare.
+        val fare = MetroFare.fareForCount(count)
         var run = 0.0
         for (i in 1 until steps.size) run += pace[steps[i].line] ?: 2.2
         val minutes = max(4, jsRound(run) + inter.size * 5)
