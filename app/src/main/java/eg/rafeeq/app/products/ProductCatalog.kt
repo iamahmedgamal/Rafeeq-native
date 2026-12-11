@@ -52,7 +52,7 @@ data class Product(
 object ProductCatalog {
 
     const val PACK_ID = "products-egypt"
-    const val ASSET = "data/products_egypt.json"
+    const val ASSET = "data/products.json"
 
     /** Installed dashboard diff when present, otherwise the bundled asset. */
     fun load(context: Context): List<Product> = runCatching {
