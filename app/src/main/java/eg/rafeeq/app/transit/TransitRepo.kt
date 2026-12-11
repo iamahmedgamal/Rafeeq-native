@@ -13,6 +13,15 @@ class TransitRepo(val root: JMap, val extra: JMap) {
     val trainClasses get() = list("TRAIN_CLASSES")
     val trains: List<JMap> by lazy { TransitModel.cleanTrains(list("TRAINS")) }
     val microbusHubs get() = list("MICROBUS_HUBS")
+    /**
+     * Giza yards/squares from legacy GIZA_YARDS (giza.gov.eg, checked
+     * 2026-12-08). The bundled transit_data.json does not export this key
+     * yet, so this is empty until the data re-export lands; the UI renders
+     * the section only when rows exist. Safe accessor: a missing key must
+     * never crash the stands tab.
+     */
+    @Suppress("UNCHECKED_CAST")
+    val gizaYards: List<JMap> get() = (root["GIZA_YARDS"] as? List<JMap>) ?: emptyList()
     val publicBuses get() = list("PUBLIC_BUSES")
     val intercity get() = list("INTERCITY_BUSES")
     val subscriptions get() = list("METRO_SUBSCRIPTIONS")
