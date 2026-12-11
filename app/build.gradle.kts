@@ -157,6 +157,7 @@ dependencies {
   implementation("androidx.camera:camera-lifecycle:1.3.4")
   implementation("androidx.camera:camera-view:1.3.4")
   implementation("com.google.zxing:core:3.5.3")
+  implementation("com.google.guava:guava:32.1.3-android")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
