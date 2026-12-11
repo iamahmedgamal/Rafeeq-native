@@ -101,22 +101,42 @@ fun MushafScreen(
         onOpenPage?.invoke(page)
     }
 
-    // 2.1 offline banner, hidden once anything is cached or a download runs
-    if (cached == 0 && !busy) {
+    // 2.1 Mushaf pack state (Ahmed final decision 2026-12-11): pages auto-download
+    // on first app open into app storage; this card shows progress honestly,
+    // names the size, and offers retry when incomplete. Never a blank page:
+    // downloaded pages are readable while the rest arrive.
+    val packContext = androidx.compose.ui.platform.LocalContext.current
+    val packState = eg.rafeeq.app.mushaf.MushafPackDownloader.state.collectAsState().value
+    val packDownloading = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Downloading
+    val packIncomplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Incomplete
+    if (cached < Khatma.TOTAL_PAGES || packDownloading != null) {
         RfCard {
             Text("المصحف كامل، أوفلاين بعد أول تحميل", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            // Worship.jsx:1123 - the paragraph is the whole point of the banner: it says what the download
-            // costs and that an interrupted one resumes.
-            MutedText(
-                "حمّل الـ${eg.rafeeq.app.core.ArabicDigits.of(604)} صفحة مرة واحدة (يُفضل على واي فاي) واقرأ بعدها من غير نت. لو التحميل اتقطع، " +
-                    "دوس نفس الزرار وهيكمّل من حيث وقف — المحفوظ مش بيضيع."
-            )
-            Spacer(Modifier.height(10.dp))
-            // Polish (2026-12-10): this button used to set only busy = true with dlTotal = 0,
-            // so the loop ran zero pages and stopped — a dead control. It now starts the full
-            // 604-page download, exactly like the button in the download block below.
-            RfButton("تحميل المصحف كاملاً", onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
+            val downloading = packDownloading
+            if (downloading != null) {
+                MutedText(
+                    "بيتحمّل دلوقتي تلقائياً (حوالي ${ltr("80")} ميجا مرة واحدة) — " +
+                        "${ltr("${downloading.done}")} من ${ltr("${downloading.total}")} صفحة. " +
+                        "الصفحات اللي وصلت تقدر تقراها، ولو التحميل اتقطع هيكمّل من حيث وقف."
+                )
+                Spacer(Modifier.height(RafeeqSpacing.sm))
+                val frac = (downloading.done.toFloat() / downloading.total).coerceIn(0f, 1f)
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { frac }, modifier = Modifier.fillMaxWidth().height(8.dp),
+                    color = p.brand, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+            } else {
+                MutedText(
+                    "الـ${ltr("604")} صفحة بيتحمّلوا تلقائياً أول مرة (حوالي ${ltr("80")} ميجا، يُفضل على واي فاي) " +
+                        "وبعدها القراءة من غير نت. المحفوظ عندك ${ltr("$cached")} صفحة ومش بيضيع مع تحديث التطبيق."
+                )
+                Spacer(Modifier.height(RafeeqSpacing.sm))
+                RfButton(
+                    if (packIncomplete != null || cached > 0) "كمّل تحميل المصحف" else "تحميل المصحف كاملاً",
+                    onClick = { eg.rafeeq.app.mushaf.MushafPackDownloader.retry(packContext) }
+                )
+            }
         }
         Spacer(Modifier.height(10.dp))
     }
