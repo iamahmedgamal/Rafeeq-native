@@ -5,31 +5,48 @@ import java.time.LocalDate
 
 /**
  * SuperJet's OWN Laravel API (superjet-eg.com/api) — seat counts without
- * any account or token (Instinct verified 2026-12-11: /api/cities and
- * /api/booking/search-trips answer unauthenticated, search returns
- * `available_seats` per trip). This is SEPARATE from the Distribusion
+ * any account or token. This is SEPARATE from the Distribusion
  * white-label that powers the website search: Distribusion gives trips +
  * prices with total_seats_left always null for SuperJet; this API gives
- * the seat count. Three SuperJet classes only, no operator field — it
- * can only ever speak for SuperJet itself, never "seats per company".
+ * the seat count. Three SuperJet classes only, NO operator/company
+ * field anywhere in the answer — it can only ever speak for SuperJet
+ * itself, never "seats per company", and no operator is invented here.
  *
- * Verified shape (one read, 2026-12-11): GET /api/cities ->
- * {"status":true,"message":"","data":[{"id":19,"name":"القاهرة",
- * "stations":[{"id":1,"name":"المطار"},…],"image":…}, …]}
- *
- * UNVERIFIED (flagged, do not trust silently): search-trips parameter
- * names and row field names beyond `available_seats`. The parser below
- * reads the documented field plus the obvious Laravel spellings for
- * time/price/class/station and drops rows it cannot place in time —
- * it never invents a time, price, class or count. First live run must
- * diff one real answer against [parseSearchTrips] and pin the names.
+ * VERIFIED CONTRACT (Instinct live read, 2026-12-11):
+ * - GET /api/cities, no token: 17 cities / 56 stations, Arabic names
+ *   only (Accept-Language: en changes nothing).
+ *   {"status":true,"message":"","data":[{"id":19,"name":"القاهرة",
+ *   "stations":[{"id":1,"name":"المطار"},{"id":3,"name":"رمسيس"}],
+ *   "image":"..."}]}
+ * - GET /api/booking/search-trips?station_from_id=&station_to_id=&date=
+ *   no token. The parameter names are EXACTLY station_from_id /
+ *   station_to_id / date (station ids, not city ids); any other
+ *   spelling answers «من محطة مطلوبة». date accepts yyyy-MM-dd (also
+ *   dd-MM-yyyy and yyyy/MM/dd — we always send ISO). A past date is an
+ *   empty list with status true, not an error.
+ * - Search rows: id, degree_id, from_station_id, to_station_id, price,
+ *   round_price, back_price, degree ("Five stars"), fromCity, toCity,
+ *   fromStation, toStation, bus_type ("Five stars" / "ROYAL" / "VIP"),
+ *   timeInMinutes, available_seats, tripTime ("2026-12-12 12:00:00"),
+ *   tripDate. Classes: Five stars / Royal Stars / VIP.
+ * - available_seats is present on every trip and is the real remaining
+ *   inventory (two identical calls 2s apart returned identical counts).
+ * - Station pairs are ASYMMETRIC: Alexandria->Cairo returns trips to
+ *   Giza (station 6) and zero to Ramses (3) / Torgoman (4). An empty
+ *   list therefore does NOT mean the route does not operate — an empty
+ *   answer is never cached as "no route" (see [SuperJetSeatCache]).
+ * - timeInMinutes is 0 on some trips (incl. Airport trips): duration is
+ *   NEVER computed from it; this API publishes no arrival time, so
+ *   arriveAt/durationMin stay null rather than invented.
+ * - Laravel throttle covers auth routes only; the public GETs return
+ *   no rate-limit headers. We still cache politely (aggregator design):
+ *   one request per 5s to this host, single-flight, 15-minute cache
+ *   labelled live, older cache labelled stale with its age, explicit
+ *   block (403/429/captcha shape) = stop and fall back to link-only.
  *
  * Truth rules (unchanged): available_seats == 0 = really sold out;
  * a trip missing from this answer = uncertain, never sold out; no
- * count is ever invented. Rate discipline per aggregator design:
- * one request per 5s to this host, single-flight, 15-minute cache
- * labelled live, older cache labelled stale with its age, explicit
- * block (403/429/captcha shape) = stop and fall back to link-only.
+ * count is ever invented.
  */
 
 object SuperJetOwnEndpoints {
@@ -39,11 +56,12 @@ object SuperJetOwnEndpoints {
     const val BOOKING_SITE = "https://superjet-eg.com"
 
     /**
-     * UNVERIFIED parameter names (see file header). Kept in one place so
-     * pinning them after the first live diff is a three-line change.
+     * Verified parameter names: station_from_id / station_to_id / date.
+     * Ids are STATION ids from /api/cities (e.g. Airport = 1), never
+     * city ids. Date is always sent ISO yyyy-MM-dd.
      */
-    fun searchUrl(fromCityId: String, toCityId: String, date: LocalDate): String =
-        "$SEARCH_TRIPS?from_city_id=$fromCityId&to_city_id=$toCityId&date=$date"
+    fun searchUrl(fromStationId: String, toStationId: String, date: LocalDate): String =
+        "$SEARCH_TRIPS?station_from_id=$fromStationId&station_to_id=$toStationId&date=$date"
 }
 
 data class SuperJetCity(val id: String, val name: String, val stations: List<SuperJetStation>)
@@ -103,64 +121,103 @@ object SuperJetOwnNormalizers {
         return cities.firstOrNull { normaliseBusPlaceName(it.name) == key }
     }
 
-    private fun firstText(row: Map<String, Any?>, vararg keys: String): String {
-        for (k in keys) {
-            val v = jsText(row[k])
-            if (v.isNotEmpty()) return v
-        }
-        return ""
+    /**
+     * Exact-normalised STATION lookup — search-trips takes station ids,
+     * so this is the lookup the wiring must use. [cityName] (when the
+     * picker knows it) disambiguates same-named stations in different
+     * cities; without it, an ambiguous name returns null rather than
+     * guessing a station (a wrong station silently returns the wrong
+     * board, and pairs are asymmetric).
+     */
+    fun stationForPickerName(
+        cities: List<SuperJetCity>,
+        pickerName: String,
+        cityName: String? = null,
+    ): SuperJetStation? {
+        val key = normaliseBusPlaceName(pickerName)
+        if (key.isEmpty()) return null
+        val cityKey = cityName?.let { normaliseBusPlaceName(it) }?.takeIf { it.isNotEmpty() }
+        val matches = cities
+            .filter { cityKey == null || normaliseBusPlaceName(it.name) == cityKey }
+            .flatMap { it.stations }
+            .filter { normaliseBusPlaceName(it.name) == key }
+        return matches.singleOrNull()
     }
 
-    /** "2026-12-12 08:30:00" / "2026-12-12T08:30" / "08:30" (+date) -> wall clock, else null. */
-    private fun wallClock(raw: String, date: String): String? {
+    /**
+     * Canonical class name, spelled as the Distribusion board spells it
+     * ("5 stars" / "Royal Stars" / "VIP") so [mergeSeats] can match the
+     * two boards exactly. Own-API spellings: degree "Five stars",
+     * bus_type "ROYAL" for Royal Stars. An unrecognised degree is kept
+     * verbatim (the operator's own words); nothing is invented.
+     */
+    fun canonicalClassName(degree: String, busType: String): String? {
+        val d = degree.trim()
+        val b = busType.trim()
+        return when {
+            d.equals("Five stars", ignoreCase = true) ||
+                b.equals("Five stars", ignoreCase = true) -> "5 stars"
+            d.equals("Royal Stars", ignoreCase = true) ||
+                b.equals("ROYAL", ignoreCase = true) ||
+                b.equals("Royal Stars", ignoreCase = true) -> "Royal Stars"
+            d.equals("VIP", ignoreCase = true) ||
+                b.equals("VIP", ignoreCase = true) -> "VIP"
+            d.isNotEmpty() -> d
+            b.isNotEmpty() -> b
+            else -> null
+        }
+    }
+
+    /** "2026-12-12 12:00:00" (tripTime) -> "2026-12-12T12:00:00", else null. */
+    private fun wallClock(raw: String): String? {
         val v = raw.trim().replace(' ', 'T')
         return when {
             v.length >= 19 && v[10] == 'T' -> v.substring(0, 19)
             v.length == 16 && v[10] == 'T' -> "$v:00"
-            Regex("^\\d{2}:\\d{2}(:\\d{2})?$").matches(v) ->
-                if (v.length == 5) "${date}T$v:00" else "${date}T$v"
             else -> null
         }
     }
 
     /**
-     * search-trips payload -> SuperJet trips carrying the real count.
-     * Only `available_seats` is documented; every other field is read
-     * defensively (see header) and a row with no usable departure time
-     * is dropped rather than printed at a made-up hour. Only the asked
-     * day survives.
+     * search-trips payload -> SuperJet trips carrying the real count,
+     * on the verified field names only. A row with no usable tripTime
+     * is dropped rather than printed at a made-up hour; only the asked
+     * day survives (tripTime and, when present, tripDate must agree).
+     * No arrival/duration: the answer carries none and timeInMinutes
+     * is 0 on some trips, so it is never read. seatsTotal stays null —
+     * the answer carries no total. status=false / malformed payload =
+     * empty list (the caller treats empty as "no trips in this answer",
+     * never as "route does not operate" — pairs are asymmetric).
      */
     fun parseSearchTrips(payload: Any?, date: String, fromName: String, toName: String): List<BusTrip> {
         if (!isIsoDate(date)) return emptyList()
-        val root = asMap(payload)
-        val rows = asList(root?.get("data")) ?: asList(payload) ?: return emptyList()
+        val root = asMap(payload) ?: return emptyList()
+        if (root["status"] == false) return emptyList()
+        val rows = asList(root["data"]) ?: return emptyList()
         val trips = ArrayList<BusTrip>()
         for (raw in rows) {
             val row = asMap(raw) ?: continue
-            val departRaw = firstText(row, "departure_time", "departure_at", "depart_time", "time", "departure")
-            val departAt = wallClock(departRaw, date) ?: continue
+            val departAt = wallClock(jsText(row["tripTime"])) ?: continue
             if (!departAt.startsWith(date)) continue
-            val arriveAt = wallClock(
-                firstText(row, "arrival_time", "arrival_at", "arrive_time", "arrival"), date,
-            )?.takeIf { it > departAt }
+            val tripDate = jsText(row["tripDate"])
+            if (tripDate.isNotEmpty() && tripDate != date) continue
             val seats = seatsOrNull(row["available_seats"])
-            val price = positiveEgp(row["price"] ?: row["fare"] ?: row["ticket_price"])
-            val className = firstText(row, "class_name", "category_name", "bus_type", "class", "category")
-                .takeIf { it.isNotEmpty() }
-            val fromStation = firstText(row, "from_station_name", "departure_station", "from_station")
-            val toStation = firstText(row, "to_station_name", "arrival_station", "to_station")
+            val className = canonicalClassName(jsText(row["degree"]), jsText(row["bus_type"]))
+            val fromStation = jsText(row["fromStation"])
+            val toStation = jsText(row["toStation"])
             trips += BusTrip(
                 id = "superjet-own:${jsText(row["id"]).ifEmpty { departAt + "|" + (className ?: "") }}",
                 operator = BusOperatorIds.SUPERJET,
                 departAt = departAt,
-                arriveAt = arriveAt,
-                durationMin = minutesBetween(departAt, arriveAt),
+                arriveAt = null,
+                durationMin = null,
                 className = className,
-                fromName = fromStation.ifEmpty { fromName },
-                toName = toStation.ifEmpty { toName },
-                fareEgp = price,
+                fromName = fromStation.ifEmpty { jsText(row["fromCity"]).ifEmpty { fromName } },
+                toName = toStation.ifEmpty { jsText(row["toCity"]).ifEmpty { toName } },
+                fareEgp = positiveEgp(row["price"]),
+                fareRoundTripEgp = positiveEgp(row["round_price"]),
                 seatsLeft = seats,
-                seatsTotal = seatsOrNull(row["total_seats"] ?: row["seats_total"]),
+                seatsTotal = null,
                 bookable = seats == null || seats > 0,
                 bookedOut = when (seats) {
                     null -> null          // no count in the answer: uncertain, never sold out
@@ -242,15 +299,24 @@ data class CachedSeatBoard(
 
 /**
  * Polite single-flight cache in front of the own API (aggregator design:
- * ≥5s between requests to this host, 15-minute live window). The fetch
- * itself is injected so this stays pure/testable; wiring passes the
- * app HTTP layer. A failed/blocked fetch serves the last cache as
- * STALE, or UNAVAILABLE with no trips — never a fabricated count, and
- * after an explicit block the caller must stop (circuit breaker lives
- * in the wiring/dashboard kill switch, per design).
+ * ≥5s between requests to this host, 15-minute live window). Keys are
+ * STATION ids (search-trips takes station_from_id/station_to_id). The
+ * fetch itself is injected so this stays pure/testable; wiring passes
+ * the app HTTP layer. Fetch contract: null = failed/blocked, empty
+ * list = the API answered with no trips for that pair/date.
+ *
+ * An empty answer is NEVER stored: station pairs are asymmetric and a
+ * past date answers empty, so caching empty would freeze "no route"
+ * for 15 minutes on a route that may operate from a sibling station.
+ * Empty is served live-but-unstored (the ≥5s interval still bounds
+ * repeat asks), or as the previous board labelled STALE when one
+ * exists. A failed/blocked fetch serves the last cache as STALE, or
+ * UNAVAILABLE with no trips — never a fabricated count, and after an
+ * explicit block the caller must stop (circuit breaker lives in the
+ * wiring/dashboard kill switch, per design).
  */
 class SuperJetSeatCache(
-    private val fetch: suspend (fromCityId: String, toCityId: String, date: LocalDate) -> List<BusTrip>?,
+    private val fetch: suspend (fromStationId: String, toStationId: String, date: LocalDate) -> List<BusTrip>?,
     private val now: () -> Instant = { Instant.now() },
 ) {
     private data class Entry(val trips: List<BusTrip>, val fetchedAt: Instant)
@@ -259,8 +325,8 @@ class SuperJetSeatCache(
     private var lastRequestAt: Instant? = null
     private var inFlight = false
 
-    suspend fun board(fromCityId: String, toCityId: String, date: LocalDate): CachedSeatBoard {
-        val key = "$fromCityId>$toCityId@$date"
+    suspend fun board(fromStationId: String, toStationId: String, date: LocalDate): CachedSeatBoard {
+        val key = "$fromStationId>$toStationId@$date"
         val cached = entries[key]
         val t = now()
         if (cached != null && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= LIVE_WINDOW_MS) {
@@ -275,18 +341,25 @@ class SuperJetSeatCache(
         inFlight = true
         lastRequestAt = t
         val fresh = try {
-            fetch(fromCityId, toCityId, date)
+            fetch(fromStationId, toStationId, date)
         } catch (e: Exception) {
             null
         } finally {
             inFlight = false
         }
-        return if (fresh != null) {
-            entries[key] = Entry(fresh, t)
-            CachedSeatBoard(fresh, t, SeatFreshness.LIVE)
-        } else {
-            cached?.let { CachedSeatBoard(it.trips, it.fetchedAt, SeatFreshness.STALE) }
-                ?: CachedSeatBoard(emptyList(), t, SeatFreshness.UNAVAILABLE)
+        return when {
+            fresh == null ->
+                cached?.let { CachedSeatBoard(it.trips, it.fetchedAt, SeatFreshness.STALE) }
+                    ?: CachedSeatBoard(emptyList(), t, SeatFreshness.UNAVAILABLE)
+            fresh.isEmpty() ->
+                // Answered, but no trips for this pair/date. Not stored:
+                // empty is not "no route" (asymmetric pairs, past dates).
+                cached?.let { CachedSeatBoard(it.trips, it.fetchedAt, SeatFreshness.STALE) }
+                    ?: CachedSeatBoard(emptyList(), t, SeatFreshness.LIVE)
+            else -> {
+                entries[key] = Entry(fresh, t)
+                CachedSeatBoard(fresh, t, SeatFreshness.LIVE)
+            }
         }
     }
 
