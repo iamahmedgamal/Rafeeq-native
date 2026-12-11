@@ -13,7 +13,7 @@ object HomeModel {
     /** App.jsx HOME_CARDS, in source order (t/d are the App.jsx fallbacks). */
     private fun homeCardsBase(health: Boolean) = listOf(
         Base("community", "اسأل مجرب", "غرف نقاش ونقاط وبادجات", R.drawable.lucide_users),
-        Base("expenses", "مصروفاتك", "سجّل مصروفك في ثواني", R.drawable.lucide_wallet),
+        Base("expenses", "المصروفات", "سجّل مصروفك في ثواني", R.drawable.lucide_wallet),
         // «بطاقة اليوم» is held back: it opens CardsLane, which is still an honest «قيد البناء» stub, and a live card
         // in front of a not-built screen is the same defect as every dead control found today. Put the line back the
         // day the lane exists; nothing else about it changed.
@@ -21,7 +21,7 @@ object HomeModel {
         Base("services", "خلّص ورقك", "الأوراق والرسوم وأقرب مكتب", R.drawable.lucide_landmark),
         Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
         Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
-    ) + (if (health) listOf(Base("family", "بيتك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_baby)) else emptyList()) + listOf(
+    ) + (if (health) listOf(Base("family", "بيتك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_house)) else emptyList()) + listOf(
         Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
         Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
         Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
@@ -40,7 +40,7 @@ object HomeModel {
         "card_community_t" to "اسأل مجرب", "card_community_d" to "تجارب الناس ونصائح حقيقية",
         "card_products_t" to "بدّل منتجك", "card_products_d" to "ابحث بالاسم أو الباركود وراجع المصادر المتاحة",
         "card_cards_t" to "بطاقة اليوم", "card_cards_d" to "بطاقة جديدة كل يوم، احفظها وابعتها",
-        "card_expenses_t" to "مصروفاتك", "card_expenses_d" to "سجّل مصروفك في ثواني",
+        "card_expenses_t" to "المصروفات", "card_expenses_d" to "سجّل مصروفك في ثواني",
         "card_bills_t" to "فواتيرك بكام؟", "card_bills_d" to "حاسبة الكهرباء والمياه والغاز",
         "card_vault_t" to "الخزنة", "card_vault_d" to "مستنداتك بأمان على جهازك",
         "card_schools_t" to "مدارس ولادك", "card_schools_d" to "بوابات ومواقع المدارس",
@@ -54,24 +54,22 @@ object HomeModel {
      * depended on which code path built it. This is the order users actually saw before the merge. */
     private val DEFAULT_ORDER = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals", "emergency", "abroad")
 
-    /** One grid system for the home, view mode and edit mode alike: 2 columns, the first 4 cards big,
-     * the rest small. Sizes live here once; EditGrid.kt and HomeScreen.kt both read them. */
+    /** One grid system for the home, view mode and edit mode alike: all 14 tiles EQUAL size,
+     * 3 columns, icon + title, no description (Instinct: 2-col with desc = 7 rows of scroll;
+     * the description lives on the section screen). Sizes live here once. */
     object HomeGrid {
-        const val COLUMNS = 2
-        const val BIG_COUNT = 4
+        const val COLUMNS = 3
         val spacing = 12.dp
-        val bigIconTile = 44.dp
-        val bigIcon = 28.dp
-        val bigMinHeight = 96.dp
-        val smallIconTile = 32.dp
-        val smallIcon = 15.dp
-        val smallMinHeight = 56.dp
+        val iconTile = 40.dp
+        val icon = 22.dp
+        val minHeight = 84.dp
+        val radius = 18.dp
     }
 
-    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 56dp circle sitting
-     * 84dp above the bottom) plus a 32dp gap, so the last row clears the FAB. */
+    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 44dp circle sitting
+     * 84dp above the bottom) plus a 32dp gap, so the last tile row and the card below it clear the FAB. */
     object HomeLayout {
-        val fabSize = 56.dp
+        val fabSize = 44.dp
         val fabBottomOffset = 84.dp
         val fabClearanceGap = 32.dp
         val bottomClearance: Dp get() = fabBottomOffset + fabSize + fabClearanceGap
