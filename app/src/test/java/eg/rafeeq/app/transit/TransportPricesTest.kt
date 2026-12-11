@@ -5,7 +5,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.util.zip.GZIPInputStream
 
 /**
  * The dated-price panel against the snapshot the app actually ships. Every expectation below was produced by running
@@ -18,8 +17,11 @@ class TransportPricesTest {
         return roots.map { File(it + path) }.firstOrNull { it.exists() } ?: error("missing bundled asset $path")
     }
 
+    // The shipped snapshot is PLAIN JSON: transportPrices.index.json and the train-*/bus-* chunks are
+    // stored uncompressed (the .json.gz twins are orphans, not what INDEX_ASSET/chunkAsset name). Gunzipping
+    // plain JSON throws ZipException ("Not in GZIP format") on every test that reads the index.
     private fun text(path: String): String =
-        GZIPInputStream(asset(path).inputStream()).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        asset(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
     private val index: TransportPrices.Index by lazy {
         TransportPrices.index(MiniJson.parse(text(TransportPrices.INDEX_ASSET)))!!

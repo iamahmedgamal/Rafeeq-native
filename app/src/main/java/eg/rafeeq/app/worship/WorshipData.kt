@@ -283,14 +283,16 @@ object WorshipData {
 
     /**
      * EveryAyah CDN urls for one ayah, primary then mirror (buildEveryAyahUrls in
-     * the legacy data file). dec10 rule: an unknown reciter — or one with no
-     * EveryAyah folder — returns an EMPTY list, never a fallback to another
-     * reciter's voice. (The old Husary fallback is gone with the 16-row table.)
+     * the legacy data file). An unknown reciter — or one with no EveryAyah folder —
+     * falls back to الحصري (ar.husary), exactly as the legacy function does
+     * (`EVERYAYAH_FOLDERS[reciterId] || EVERYAYAH_FOLDERS['ar.husary']` on the
+     * release-candidate branch). The dec10 no-fallback rule was wrong: the legacy
+     * never dropped the fallback, and the port must not either.
      */
     fun buildEveryAyahUrls(reciterId: String, surah: Int, ayah: Int): List<String> {
         // data/worship.js: the surah is clamped to 1..114, the ayah to at least 1,
         // and the file is <sss><aaa>.mp3 - the extension is part of the name.
-        val folder = EVERYAYAH_FOLDERS[reciterId] ?: return emptyList()
+        val folder = EVERYAYAH_FOLDERS[reciterId] ?: EVERYAYAH_FOLDERS.getValue("ar.husary")
         val s = surah.coerceIn(1, 114).toString().padStart(3, '0')
         val a = ayah.coerceAtLeast(1).toString().padStart(3, '0')
         val code = "$s$a.mp3"
