@@ -217,7 +217,9 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        // Edge-to-edge batch 2: shared header pads for the status bar
+        // (no-op until SDK batch enables edge-to-edge, insets report 0).
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
             if (goBack != null) IconButton(onClick = goBack) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
             Text(title, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
@@ -232,7 +234,9 @@ import eg.rafeeq.app.ui.theme.selectedText
             )
         }
         Column(
-            Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = RafeeqSpacing.lg),
+            // Nav-bar + keyboard clearance for every scaffold screen
+            // (expenses/community forms included); zero while decor fits.
+            Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).navigationBarsPadding().imePadding().padding(horizontal = RafeeqSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
     }
