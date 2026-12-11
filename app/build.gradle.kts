@@ -151,6 +151,12 @@ dependencies {
   // used by transit/bus/BusWiring.kt and trains/TrainsWiring.kt (both failed with
   // "Unresolved reference: compose" on that import because this artifact was missing).
   implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
+  // Barcode scanning (products): CameraX + ZXing, offline decode.
+  implementation("androidx.camera:camera-core:1.3.4")
+  implementation("androidx.camera:camera-camera2:1.3.4")
+  implementation("androidx.camera:camera-lifecycle:1.3.4")
+  implementation("androidx.camera:camera-view:1.3.4")
+  implementation("com.google.zxing:core:3.5.3")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
