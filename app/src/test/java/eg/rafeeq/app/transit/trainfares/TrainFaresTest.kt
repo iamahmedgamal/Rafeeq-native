@@ -41,7 +41,7 @@ class TrainFaresTest {
     fun `row present gives price with data date beside it`() {
         val hit = TrainFaresParser.parse(pack).lookupByCodes("CAI", "ALX")
         assertEquals(65.0, hit!!.priceEgp, 0.0)
-        assertEquals("65 جنيه · بيانات 2026-12-10", hit.labelAr())
+        assertEquals("65 جنيه\nبيانات 2026-12-10", hit.labelAr())
         assertFalse(hit.reversed)
     }
 
@@ -58,7 +58,7 @@ class TrainFaresTest {
         val hit = TrainFaresParser.parse(pack).lookupByCodes("ALX", "CAI", exactContext)
         assertEquals(65.0, hit!!.priceEgp, 0.0)
         assertTrue(hit.reversed)
-        assertEquals("65 جنيه · سعر من الاتجاه العكسي · بيانات 2026-12-10", hit.labelAr())
+        assertEquals("65 جنيه · أجرة الاتجاه العكسي\nبيانات 2026-12-10", hit.labelAr())
     }
 
     @Test
@@ -131,7 +131,7 @@ class TrainFaresTest {
         val ours = table.lookupByCodes("CAI", "ALX", exactContext)
         assertEquals(65.0, ours!!.priceEgp, 0.0)
         assertFalse(ours.reversed)
-        assertEquals("65 جنيه · بيانات 2026-12-10", ours.labelAr())
+        assertEquals("65 جنيه\nبيانات 2026-12-10", ours.labelAr())
         val theirs = table.lookupByCodes("ALX", "CAI", exactContext)
         assertEquals(70.0, theirs!!.priceEgp, 0.0)
         assertFalse(theirs.reversed)
@@ -154,13 +154,13 @@ class TrainFaresTest {
     }
 
     @Test
-    fun `crowded row removes the reversed price entirely, label never dropped`() {
+    fun `crowded row never hides the price or its reverse label`() {
         val hit = TrainFaresParser.parse(pack).lookupByCodes("ALX", "CAI", exactContext)!!
-        assertEquals(hit.labelAr(), hit.labelArOrNull(hit.labelAr().length))
-        assertNull(hit.labelArOrNull(hit.labelAr().length - 1))
+        // Even a zero character budget keeps price + label + date.
+        assertEquals(hit.labelAr(), hit.labelArOrNull(0))
+        assertEquals("65 جنيه · أجرة الاتجاه العكسي\nبيانات 2026-12-10", hit.labelArOrNull(0))
         val direct = TrainFaresParser.parse(pack).lookupByCodes("CAI", "ALX")!!
-        assertEquals(direct.labelAr(), direct.labelArOrNull(direct.labelAr().length))
-        assertTrue(direct.labelAr().length < hit.labelAr().length)
+        assertEquals(direct.labelAr(), direct.labelArOrNull(0))
     }
 
     @Test
@@ -183,7 +183,7 @@ class TrainFaresTest {
         val table = TrainFaresParser.parse(
             """[{"station_a_code":"A","station_b_code":"B","price_egp":12.5}]""",
         )
-        assertEquals("12.5 جنيه · بيانات 2026-12-10", table.lookupByCodes("A", "B")!!.labelAr())
+        assertEquals("12.5 جنيه\nبيانات 2026-12-10", table.lookupByCodes("A", "B")!!.labelAr())
     }
 
     @Test

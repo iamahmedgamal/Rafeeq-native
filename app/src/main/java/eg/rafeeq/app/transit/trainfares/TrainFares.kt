@@ -24,7 +24,7 @@ import org.json.JSONObject
  * Rules (Ahmed: an uncertain price is removed, never guessed; rule over
  * coverage):
  * - No row, no price. Lookup returns null; UI shows no fare, not zero.
- * - Every displayed price carries the data date beside it.
+ * - Every displayed price carries the data date below it.
  * - Symmetric lookup (Instinct conditions, 2026-12-12): a row stored
  *   B->A may answer A->B ONLY when the caller supplies the asked
  *   journey's [TrainFareContext] and the reverse row matches it exactly
@@ -39,10 +39,9 @@ import org.json.JSONObject
  *   direction (several rows, different prices, context cannot narrow
  *   to one price): null rather than picking one.
  * - A reversed price is labelled beside the price itself in plain user
- *   language («سعر من الاتجاه العكسي»), never a footnote or tooltip.
- *   If that label would crowd the row, the price is removed entirely
- *   ([TrainFareLookup.labelArOrNull]); never drop or shrink the label
- *   to keep the price.
+ *   language («أجرة الاتجاه العكسي»), never a footnote or tooltip.
+ *   The price is never removed to keep the row clean: price and label
+ *   always stay together, with the data date below like every price.
  * - Station-name lookup is exact after normalisation; a medium-confidence
  *   station_join match is flagged, never silently treated as high.
  * - Dashboard-editable data pack, never hardcoded prices.
@@ -114,31 +113,31 @@ data class TrainFareLookup(
     val priceEgp: Double get() = row.priceEgp
 
     /**
-     * Arabic label, Western digits, data date always beside the price.
-     * A reversed price carries «سعر من الاتجاه العكسي» beside the price
-     * itself, in the same line — plain user language, not a footnote,
-     * tooltip or info icon.
+     * Arabic label, Western digits. A reversed price carries
+     * «أجرة الاتجاه العكسي» beside the price itself — plain user
+     * language, not a footnote, tooltip or info icon. The data date
+     * sits below the price, exactly like every other price.
      */
     fun labelAr(): String {
         val price = if (priceEgp % 1.0 == 0.0) priceEgp.toInt().toString() else priceEgp.toString()
         return if (reversed) {
-            "$price جنيه · $REVERSED_LABEL_AR · بيانات $dataDate"
+            "$price جنيه · $REVERSED_LABEL_AR\nبيانات $dataDate"
         } else {
-            "$price جنيه · بيانات $dataDate"
+            "$price جنيه\nبيانات $dataDate"
         }
     }
 
     /**
-     * The label if it fits the row's character budget, else null — and
-     * null means the UI removes the price entirely. The reversed label
-     * is never dropped, shrunk or moved to a footnote to squeeze the
-     * price in: if the honest label crowds the row, there is no price.
+     * Kept for caller compatibility; the character budget no longer
+     * gates anything. A published price is never hidden to keep a row
+     * clean, and its label is never dropped: this always returns the
+     * full [labelAr], however crowded the row.
      */
-    fun labelArOrNull(maxChars: Int): String? =
-        labelAr().takeIf { it.length <= maxChars }
+    @Suppress("UNUSED_PARAMETER")
+    fun labelArOrNull(maxChars: Int): String = labelAr()
 
     companion object {
-        const val REVERSED_LABEL_AR = "سعر من الاتجاه العكسي"
+        const val REVERSED_LABEL_AR = "أجرة الاتجاه العكسي"
     }
 }
 
