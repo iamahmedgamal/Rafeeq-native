@@ -62,7 +62,15 @@ object ProductCatalog {
     }.getOrDefault(emptyList())
 
     fun parse(text: String): List<Product> {
-        val items = JSONObject(text).optJSONArray("items") ?: JSONArray()
+        // Two on-disk shapes, same rows: the data-pack envelope
+        // ({"pack":...,"items":[...]}) and the seed file as generated for
+        // assets ({"EGYPT_PRODUCTS_SEED":[...]}, services.json style).
+        // Accept both so the screen works whichever file lands; pack
+        // shape wins if a file somehow carries both keys.
+        val root = JSONObject(text)
+        val items = root.optJSONArray("items")
+            ?: root.optJSONArray("EGYPT_PRODUCTS_SEED")
+            ?: JSONArray()
         return buildList(items.length()) {
             for (i in 0 until items.length()) {
                 val row = items.optJSONObject(i) ?: continue
