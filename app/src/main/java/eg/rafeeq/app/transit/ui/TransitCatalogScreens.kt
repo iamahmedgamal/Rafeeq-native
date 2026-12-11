@@ -26,7 +26,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) { Bold("أتوبيسات السفر بين المحافظات (سوبر جيت)", 14); Muted("اختر من وإلى أو ابحث بالشركة") }
+            Column(Modifier.weight(1f)) { Bold("سوبر جيت", 14); Muted("اختر من وإلى أو ابحث بالشركة") }
             SoftPill("${idx.size} خط") }
             SelectField(opts.froms, from, { from = it }, { if (it == "الكل") "من: الكل" else "من: $it" })
             SelectField(opts.tos, to, { to = it }, { if (it == "الكل") "إلى: الكل" else "إلى: $it" })

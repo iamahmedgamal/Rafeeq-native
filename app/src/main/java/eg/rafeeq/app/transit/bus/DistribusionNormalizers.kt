@@ -156,6 +156,15 @@ object DistribusionNormalizers {
                 bookable = !bookedOut,
                 bookedOut = bookedOut,
                 fareClassCode = fareCode,
+                // The operator's own station record: coordinates/address
+                // travel with the trip for the Maps handoff. Absent
+                // record = nulls, and the screen searches by name.
+                fromLatitude = depStation?.latitude,
+                fromLongitude = depStation?.longitude,
+                toLatitude = arrStation?.latitude,
+                toLongitude = arrStation?.longitude,
+                fromAddress = depStation?.address,
+                toAddress = arrStation?.address,
             )
             if (trips.size >= BUS_MAX_TRIPS) break
         }

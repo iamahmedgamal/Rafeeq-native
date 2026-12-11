@@ -132,6 +132,18 @@ data class BusTrip(
     val snapshotFetchedAt: String? = null,
     /** Snapshot rows only: the dated starting-price line, worded by RoutePrice (never invented). */
     val priceNoteAr: String? = null,
+    /**
+     * Departure/arrival station coordinates + street address, ONLY when
+     * the operator publishes them on the trip answer itself (Distribusion
+     * included[] station records). Null for GoBus/HighJet/snapshot: the
+     * screen then offers Maps by station-name search, never a claimed pin.
+     */
+    val fromLatitude: Double? = null,
+    val fromLongitude: Double? = null,
+    val toLatitude: Double? = null,
+    val toLongitude: Double? = null,
+    val fromAddress: String? = null,
+    val toAddress: String? = null,
 ) {
     /** "HH:mm" departure, or null when the trip carries no departure time (snapshot rows). */
     fun departHhMm(): String? = departAt?.takeIf { it.length >= 16 }?.substring(11, 16)

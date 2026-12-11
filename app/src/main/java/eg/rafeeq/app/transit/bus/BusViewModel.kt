@@ -3,6 +3,9 @@ package eg.rafeeq.app.transit.bus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eg.rafeeq.trains.CAIRO_ZONE
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,58 +13,85 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
- * Bus board ViewModel — owns the search (one operator + one route +
- * one day for the whole board) and the [BusBoardState] machine.
+ * Bus board ViewModel — owns the search (company filter + one unified
+ * route + one day for the whole board) and the board state machine.
  *
- * State rules:
- * - Places load on mount and on operator switch: station lists are
- *   the pickers' content, so the board cannot work without them. They
- *   are reference lists, not counts — re-reading them is not "caching
- *   a count".
- * - The board itself loads ONLY when the user asks ("اعرض الرحلات"
- *   or a route/date change after a board exists): no auto-load with
- *   an invented default route, no polling, no timer.
- * - Seat maps are per-trip, on tap only, never on mount and never on
- *   a timer: a seat that was free can be gone minutes later.
- * - A handoff operator never hits the network: selecting one shows
- *   its handoff card straight from the descriptor.
+ * All-companies search (Ahmed 2026-12-11): the company filter defaults
+ * to «الكل». Places from every live operator are merged into unified
+ * picker entries by normalised name ([mergeBusPlaces]); a search asks
+ * each selected company about its OWN places for the route
+ * ([busPlacePairs]) through the unchanged [BusRepository] seam, and the
+ * answers come back grouped and labelled by company. A company with no
+ * matching place is reported as exactly that — never as no-service,
+ * never silently dropped. Handoff companies keep their honest cards;
+ * in «الكل» they are listed under the live results.
+ *
+ * State rules (unchanged from the single-operator board):
+ * - Places load on mount: station lists are the pickers' content.
+ *   They are reference lists, not counts.
+ * - The board loads ONLY when the user asks ("اعرض الرحلات"): no
+ *   auto-load with an invented default route, no polling, no timer.
+ * - Seat maps are per-trip, on tap only, never cached.
+ * - A handoff operator never hits the network.
  * - No source line or source date is ever put into a UI state:
- *   provenance travels in the repository for the Sources tab only
- *   (Ahmed's rule).
- * - Availability states (Instinct, 2026-12-09, applied as-is): 0 =
- *   sold out; a trip missing from the answer = uncertain, never sold
- *   out; SuperJet "available" carries no count, ever.
+ *   provenance travels in the repository for the Sources tab only.
+ * - Availability: 0 = sold out; missing = uncertain; SuperJet
+ *   "available" carries no count, ever.
  */
 class BusViewModel(
     private val repository: BusRepository,
 ) : ViewModel() {
 
     val operators: List<BusOperatorDescriptor> = BusOperators.ALL.map { it.descriptor }
+    private val liveOperatorIds: List<String> = BusOperators.live().map { it.descriptor.id }
 
-    private val _operatorId = MutableStateFlow(BusOperatorIds.GOBUS)
-    val operatorId: StateFlow<String> = _operatorId.asStateFlow()
+    /** Selected company filter; null = «الكل» (every live company, handoffs listed below). */
+    private val _operatorFilter = MutableStateFlow<String?>(null)
+    val operatorFilter: StateFlow<String?> = _operatorFilter.asStateFlow()
 
     sealed interface PlacesState {
         data object Idle : PlacesState
         data object Loading : PlacesState
-        data class Ready(val places: List<BusPlace>, val routes: List<BusRoute>) : PlacesState
+        /** Unified picker entries plus the live companies whose station list failed to load. */
+        data class Ready(
+            val places: List<UnifiedBusPlace>,
+            val failedOperatorIds: List<String>,
+        ) : PlacesState
         data class Failed(val reasonAr: String) : PlacesState
     }
 
     private val _places = MutableStateFlow<PlacesState>(PlacesState.Idle)
     val places: StateFlow<PlacesState> = _places.asStateFlow()
 
-    private val _from = MutableStateFlow<BusPlace?>(null)
-    val from: StateFlow<BusPlace?> = _from.asStateFlow()
+    private val _from = MutableStateFlow<UnifiedBusPlace?>(null)
+    val from: StateFlow<UnifiedBusPlace?> = _from.asStateFlow()
 
-    private val _to = MutableStateFlow<BusPlace?>(null)
-    val to: StateFlow<BusPlace?> = _to.asStateFlow()
+    private val _to = MutableStateFlow<UnifiedBusPlace?>(null)
+    val to: StateFlow<UnifiedBusPlace?> = _to.asStateFlow()
 
     private val _date = MutableStateFlow(LocalDate.now(CAIRO_ZONE))
     val date: StateFlow<LocalDate> = _date.asStateFlow()
 
-    private val _board = MutableStateFlow<BusBoardState>(BusBoardState.Idle)
-    val board: StateFlow<BusBoardState> = _board.asStateFlow()
+    /** One company's answer inside an all-companies (or single-company) search. */
+    data class OperatorGroup(
+        val operatorId: String,
+        val nameAr: String,
+        /** The merged board for this company; null exactly when [noMatch] is true. */
+        val state: BusBoardState?,
+        /** This company publishes no place under the chosen names — not "no service". */
+        val noMatch: Boolean = false,
+    )
+
+    sealed interface BoardUiState {
+        data object Idle : BoardUiState
+        data object Loading : BoardUiState
+        data class Results(val groups: List<OperatorGroup>) : BoardUiState
+        /** A handoff company was picked in the filter: its card, straight from the descriptor. */
+        data class Handoff(val descriptor: BusOperatorDescriptor, val reasonAr: String) : BoardUiState
+    }
+
+    private val _board = MutableStateFlow<BoardUiState>(BoardUiState.Idle)
+    val board: StateFlow<BoardUiState> = _board.asStateFlow()
 
     /** Per-trip seat maps, keyed by trip id. One open at a time per trip. */
     private val _seatMaps = MutableStateFlow<Map<String, BusSeatMapResult>>(emptyMap())
@@ -74,79 +104,123 @@ class BusViewModel(
         loadPlaces()
     }
 
-    /** The next 7 days from today (Cairo), for the date chips. */
-    fun nextDays(count: Int = 7): List<LocalDate> {
-        val today = LocalDate.now(CAIRO_ZONE)
-        return (0 until count).map { today.plusDays(it.toLong()) }
-    }
+    fun operatorNameAr(operatorId: String): String =
+        operators.firstOrNull { it.id == operatorId }?.nameAr ?: operatorId
 
-    fun selectOperator(id: String) {
-        if (id == _operatorId.value) return
-        val provider = BusOperators.byId(id) ?: return
-        _operatorId.value = id
-        _from.value = null
-        _to.value = null
+    fun selectOperatorFilter(id: String?) {
+        if (id == _operatorFilter.value) return
+        _operatorFilter.value = id
         _seatMaps.value = emptyMap()
-        if (provider.descriptor.kind == BusOperatorKind.HANDOFF) {
-            _places.value = PlacesState.Idle
-            _board.value = BusBoardState.Handoff(provider.descriptor, provider.descriptor.handoffReasonAr ?: "")
+        val descriptor = id?.let { BusOperators.byId(it)?.descriptor }
+        _board.value = if (descriptor != null && descriptor.kind == BusOperatorKind.HANDOFF) {
+            BoardUiState.Handoff(descriptor, descriptor.handoffReasonAr ?: "")
         } else {
-            _board.value = BusBoardState.Idle
-            loadPlaces()
+            BoardUiState.Idle
         }
     }
 
+    /** Loads every live company's station list once and merges them for the pickers. */
     fun loadPlaces() {
-        val id = _operatorId.value
-        if (BusOperators.byId(id)?.descriptor?.kind == BusOperatorKind.HANDOFF) return
         viewModelScope.launch {
             _places.value = PlacesState.Loading
-            _places.value = when (val result = repository.places(id)) {
-                is BusPlacesResult.Ok -> PlacesState.Ready(result.places, result.routes)
-                is BusPlacesResult.Failed -> PlacesState.Failed(
-                    when (result.error) {
-                        BusError.Gated -> "الواجهة العامة اتقفلت مؤقتًا — جرّب تاني أو احجز من موقع الشركة."
-                        else -> "قائمة المحطات ما اتحمّلتش — جرّب تاني."
-                    },
-                )
+            val results = coroutineScope {
+                liveOperatorIds.map { id -> async { id to repository.places(id) } }.awaitAll()
+            }
+            val byOperator = LinkedHashMap<String, List<BusPlace>>()
+            val failed = ArrayList<String>()
+            for ((id, result) in results) {
+                when (result) {
+                    is BusPlacesResult.Ok -> byOperator[id] = result.places
+                    is BusPlacesResult.Failed -> failed += id
+                }
+            }
+            _places.value = if (byOperator.isEmpty()) {
+                PlacesState.Failed("قوائم المحطات ما اتحمّلتش — جرّب تاني.")
+            } else {
+                PlacesState.Ready(mergeBusPlaces(byOperator), failed)
             }
         }
     }
 
-    /** Pickers filter per direction: a GoBus station sells from here only when the operator says so. */
-    fun fromOptions(places: List<BusPlace>): List<BusPlace> = places.filter { it.sellsFrom }
-    fun toOptions(places: List<BusPlace>): List<BusPlace> = places.filter { it.sellsTo }
-
-    fun selectFrom(place: BusPlace?) {
-        _from.value = place
-        _board.value = BusBoardState.Idle
+    /**
+     * Picker options for one direction. In single-company mode only the
+     * places that company serves; in «الكل» every merged entry. Direction
+     * flags are respected per company, never assumed.
+     */
+    fun placeOptions(places: List<UnifiedBusPlace>, departure: Boolean): List<UnifiedBusPlace> {
+        val filter = _operatorFilter.value
+        return places.filter { place ->
+            val serving = if (filter == null) place.byOperator.values.flatten()
+            else place.placesFor(filter)
+            serving.any { if (departure) it.sellsFrom else it.sellsTo }
+        }
     }
 
-    fun selectTo(place: BusPlace?) {
+    fun selectFrom(place: UnifiedBusPlace?) {
+        _from.value = place
+        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
+    }
+
+    fun selectTo(place: UnifiedBusPlace?) {
         _to.value = place
-        _board.value = BusBoardState.Idle
+        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
+    }
+
+    fun swapPlaces() {
+        val from = _from.value
+        _from.value = _to.value
+        _to.value = from
+        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
     }
 
     fun setDate(date: LocalDate) {
         _date.value = date
-        _board.value = BusBoardState.Idle
+        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
     }
 
     fun canSearch(): Boolean {
         val from = _from.value
         val to = _to.value
-        return from != null && to != null && from.id != to.id
+        return from != null && to != null && from.key != to.key
     }
 
+    /**
+     * One search across the selected companies. Each company is asked
+     * about its own station pairs for the unified route (capped, see
+     * [busPlacePairs]); answers merge per company and come back grouped
+     * in BusOperators.ALL order. Companies run concurrently — the rider
+     * asked once, so nobody waits on the slowest site serially.
+     */
     fun loadBoard() {
         val from = _from.value ?: return
         val to = _to.value ?: return
-        if (from.id == to.id) return
-        val operatorId = _operatorId.value
+        if (from.key == to.key) return
+        val filter = _operatorFilter.value
+        if (filter != null && BusOperators.byId(filter)?.descriptor?.kind == BusOperatorKind.HANDOFF) return
+        val operatorIds = if (filter != null) listOf(filter) else liveOperatorIds
         val date = _date.value
         viewModelScope.launch {
-            _board.value = BusBoardState.Loading
-            _board.value = repository.board(operatorId, from, to, date)
+            _board.value = BoardUiState.Loading
+            val groups = coroutineScope {
+                operatorIds.map { operatorId ->
+                    async {
+                        val pairs = busPlacePairs(from, to, operatorId)
+                        if (pairs.isEmpty()) {
+                            OperatorGroup(operatorId, operatorNameAr(operatorId), state = null, noMatch = true)
+                        } else {
+                            val boards = pairs.map { (f, t) ->
+                                async { repository.board(operatorId, f, t, date) }
+                            }.awaitAll()
+                            OperatorGroup(
+                                operatorId,
+                                operatorNameAr(operatorId),
+                                state = mergeOperatorBoards(operatorId, boards),
+                            )
+                        }
+                    }
+                }.awaitAll()
+            }
+            _board.value = BoardUiState.Results(groups)
         }
     }
 
