@@ -79,9 +79,13 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
     val pulseScale by pulse.animateFloat(1f, 1.45f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "askfab-pulse-scale")
     val pulseAlpha by pulse.animateFloat(0.45f, 0f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "askfab-pulse-alpha")
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        // Nav inset counted once here (tab bar counts its own); offset math
+        // and the gap over the tab bar live in EdgeClearance, unit-tested.
+        // If the FAB moves into a Scaffold-padded shell, drop this padding
+        // or the nav inset double-counts and the FAB floats a bar too high.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars), contentAlignment = Alignment.BottomEnd) {
             Box(
-                Modifier.padding(bottom = 84.dp, end = 12.dp)
+                Modifier.padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp)
                     .graphicsLayer { translationY = 56.dp.toPx() * t }.alpha(1f - t)
                     .shadow(8.dp, CircleShape).size(44.dp).clip(CircleShape).background(if (dark) p.brand else p.nile)
                     .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))

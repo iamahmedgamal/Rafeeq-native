@@ -66,8 +66,11 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        // Edge-to-edge: custom topBar gets no automatic status inset (only
+        // TopAppBar does), so the header pads itself; zero until the SDK
+        // batch enables edge-to-edge, correct after it.
         topBar = {
-            Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText)
                 Spacer(Modifier.weight(1f))
                 if (unreadSupport > 0) Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم" }, contentAlignment = Alignment.Center) {

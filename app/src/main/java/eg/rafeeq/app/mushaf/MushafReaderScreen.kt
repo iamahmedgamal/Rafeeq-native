@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -186,6 +188,12 @@ fun MushafReaderScreen(
     // is always actionable.
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
     val ayahs = state.meta?.ayahs.orEmpty()
+    // Ahmed: Mushaf is literal full-screen — system bars hidden while the
+    // reader is composed, restored on leave. The page Box below takes no
+    // insets padding at all, so the page image fills the physical screen
+    // and nothing is eaten at the edges; only the chrome rows pad for the
+    // bars (zero while hidden, correct if a swipe reveals them).
+    eg.rafeeq.app.ui.ImmersiveSystemBars()
     Column(modifier = modifier.fillMaxSize()) {
         // Top bar: where am I. One line, no clutter. Hidden with the
         // chrome (tap the page to bring it back).
@@ -193,6 +201,7 @@ fun MushafReaderScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -483,7 +492,7 @@ fun MushafReaderScreen(
         // Control strip: tafsir + one play/stop toggle + play-from-page-start.
         // Hidden with the chrome; tap the page to bring it back.
         if (chromeVisible) {
-            Column(modifier = Modifier.padding(12.dp)) {
+            Column(modifier = Modifier.navigationBarsPadding().padding(12.dp)) {
                 if (tafsir != null) {
                     OutlinedButton(
                         onClick = {
