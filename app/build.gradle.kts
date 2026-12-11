@@ -165,12 +165,14 @@ tasks.withType<Test> {
     // still compile (the compile signal is the value — every #24-#31 blockage was a stale shot-test
     // reference caught at compile time), but they are never executed. Patterns are CLASS names, not file
     // paths; verified by reading: zero logic tests match any of them. Gated on !withPaparazzi so a local
-    // -Ppaparazzi=true run still executes the shots for recording/verification. UNPROVEN until a run
-    // shows 0 shot tests executed.
+    // -Ppaparazzi=true run still executes the shots for recording/verification. Run #33 proved the filter works (373 fewer tests, 0 *ShotTest ran) but
+    // "*Shots" missed numbered classes (LaneDFSurfaceShots2/3/4) and HeroNarrowTest was unclassified;
+    // "*Shots*" (contains) + "*HeroNarrowTest" close both gaps.
     if (!withPaparazzi) {
         filter {
             excludeTestsMatching("*ShotTest")
-            excludeTestsMatching("*Shots")
+            excludeTestsMatching("*Shots*")
+            excludeTestsMatching("*HeroNarrowTest")
             excludeTestsMatching("*HomeGate320Test")
             excludeTestsMatching("*HomeGate411Test")
             excludeTestsMatching("*Inbox320Test")

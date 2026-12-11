@@ -31,10 +31,14 @@ class TransportPricesTest {
         (MiniJson.parse(text(TransportPrices.chunkAsset(mode, file))) as List<*>).filterIsInstance<JMap>()
 
     @Test fun theIndexCarriesTheSnapshotDates() {
-        assertEquals("2026-12-02", index.travelDate)
-        assertEquals("2026-11-30", index.fetchedAt)
+        // Multi-set snapshot: the kept scalar pair is the FIRST bus set's; each kind claims its own dates.
+        assertEquals("2026-12-07", index.travelDate)
+        assertEquals("2026-12-06", index.fetchedAt)
         assertEquals(39, index.trains.size)
-        assertEquals(77, index.buses.size)
+        assertEquals(115, index.buses.size)
+        assertEquals("2026-12-09", index.datesFor("train").travelDate)
+        assertEquals("2026-12-08", index.datesFor("train").fetchedAt)
+        assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12"), index.busDates())
     }
 
     @Test fun everyOriginChunkShipsAndHoldsTheRowCountTheIndexPromises() {
@@ -44,23 +48,29 @@ class TransportPricesTest {
             assertEquals("${o.file} rows", o.rows, n)
             total += n
         }
-        // 19,393 train rows plus 1,048 bus rows, the same 20,441 the legacy index reports.
-        assertEquals(20441, total)
+        // 19,833 train rows plus 1,685 first-bus-set rows: origins(mode) is the first bus set only,
+        // the other bus days live in busSets and are not double-counted here.
+        assertEquals(21518, total)
     }
 
     @Test fun theTitleStatesTheSnapshotDay() {
-        assertEquals("أسعار قطارات ليوم 02/12/2026 (عينة)", TransportPrices.title("train", index.travelDate))
-        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 02/12/2026 (عينة)", TransportPrices.title("bus", index.travelDate))
+        assertEquals("أسعار قطارات ليوم 09/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
+        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 07/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesBothDatesAndWhatTheSampleMisses() {
         assertEquals(
-            "أقل سعر ظاهر لرحلات يوم 02/12/2026 فقط، اتقرا يوم 30/11/2026. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
+            "أقل سعر ظاهر لرحلات يوم 09/12/2026 فقط، اتقرا يوم 08/12/2026. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
                 "التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها.",
-            TransportPrices.sampleNote("train", index.travelDate, index.fetchedAt)
+            TransportPrices.sampleNote("train", index.datesFor("train"))
+        )
+        // The first bus set was read across two days, so its note prints the read range, never one day.
+        assertTrue(
+            TransportPrices.sampleNote("bus", index.datesFor("bus"))
+                .startsWith("أقل سعر ظاهر لرحلات يوم 07/12/2026 فقط، اتقرا من 05/12/2026 إلى 06/12/2026. ")
         )
         assertTrue(
-            TransportPrices.sampleNote("bus", index.travelDate, index.fetchedAt)
+            TransportPrices.sampleNote("bus", index.datesFor("bus"))
                 .endsWith("مش كل خطوط جو باص وسوبر جيت ولا باقي الشركات. أسماء محطات سوبر جيت من الشركة إنجليزي فقط، والعربي المعروض هو اسم المدينة.")
         )
     }
@@ -72,8 +82,8 @@ class TransportPricesTest {
     @Test fun trainRowsAreFilteredToThePickedDestinationAndOrderedByDeparture() {
         val shown = TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train")
         assertEquals(22, shown.size)
-        assertEquals("enr-187-44311-108-1210059-2026-12-02", T.strOr(shown.first()["id"]))
-        assertEquals("enr-1015-44311-108-1210059-2026-12-02", T.strOr(shown.last()["id"]))
+        assertEquals("enr-187-44311-108-1210059-2026-12-09", T.strOr(shown.first()["id"]))
+        assertEquals("enr-1015-44311-108-1210059-2026-12-09", T.strOr(shown.last()["id"]))
         val times = shown.map { T.strOr(it["departAr"]) }
         assertEquals(times.sorted(), times)
         assertEquals(
@@ -89,9 +99,9 @@ class TransportPricesTest {
         assertEquals(4, shown.size)
         val prices = shown.map { it["startFrom"] as Double }
         assertEquals(prices.sorted(), prices)
-        assertEquals("superjet-EGESNESR-EGCAIKAO-5stars-2026-12-02", T.strOr(shown.first()["id"]))
+        assertEquals("superjet-EGESNESR-EGCAIKAO-5stars-2026-12-07", T.strOr(shown.first()["id"]))
         assertEquals(
-            "Super Jet (Arab Union for Land Transport) · 5 stars", TransportPrices.headLine("bus", shown.first())
+            "Super Jet (Arab Union for Land Transport) · 5stars", TransportPrices.headLine("bus", shown.first())
         )
         assertEquals("اسنا ← القاهرة · 345 دقيقة", TransportPrices.routeLine("bus", shown.first()))
         assertEquals("Esna Armant ← Cairo Mourad", TransportPrices.stationEnLine("bus", shown.first()))

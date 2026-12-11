@@ -394,7 +394,7 @@ fun MushafReaderScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
+                    .horizontalScroll(rememberScrollState()) // edge-gate: allow the ayah selection actions scroll sideways by design, the half-visible action at the edge is the cue
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
