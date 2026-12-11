@@ -300,9 +300,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 }
 
 /**
- * Legacy sub=community: CommunityTransit, then TransferTips, the Nile bus card and the hub guide.
- * CommunityTransit mounts only when the shell passes a repository it can read and write through; with no
- * repository the tab is the directory alone, rather than a card with an add button that cannot save.
+ * Microbus + stands directory. Suggest-a-line («افحص خط») is its own section
+ * since the 2026-12-11 structure decision; it no longer mounts here.
  *
  * Stands: each stand's departing routes are organised one row per route
  * (destination + Maps), not one joined string. Coordinates pin only where
@@ -310,7 +309,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
  * blob prints only with its source + date (FareDisplayLogic) and is never
  * split per route — the data does not map amounts to destinations.
  */
-@Composable fun HubsTab(repo: TransitRepo, community: TransitCommunityRepository? = null) {
+@Composable fun HubsTab(repo: TransitRepo) {
     var city by rememberSaveable { mutableStateOf("الكل") }
     var q by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf<ArrayList<String>>(arrayListOf()) }
@@ -320,7 +319,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     val yards = repo.gizaYards
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-    if (community != null) CommunityTransitCard(repo, community)
     TransferTips(repo)
     NileBusCard(repo)
     RfCard {
