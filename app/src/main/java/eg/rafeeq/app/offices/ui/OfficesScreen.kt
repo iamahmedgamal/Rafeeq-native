@@ -152,7 +152,7 @@ fun OfficesScreen(
 
                 // Governorate chips: up to ~107 options, so one scrollable row, not a wrapping wall.
                 Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), // edge-gate: allow ~107 governorate chips; a wrapping wall is unreadable at 320dp
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
