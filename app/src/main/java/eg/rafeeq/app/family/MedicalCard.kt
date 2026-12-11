@@ -52,7 +52,7 @@ object MedicalCard {
         if (!hasData(card)) return null
         val expiresAt = now + span * 3_600_000L
         val lines = mutableListOf("بطاقة طوارئ طبية - رفيق")
-        clean(name, 60).takeIf { it.isNotEmpty() }?.let { lines += "الاسم: $it" }
+        lines += "الاسم: " + clean(name, 60).ifEmpty { "-" }
         FIELDS.forEach { field ->
             val value = card[field.id].orEmpty()
             if (value.isNotEmpty()) lines += field.label + ": " + value

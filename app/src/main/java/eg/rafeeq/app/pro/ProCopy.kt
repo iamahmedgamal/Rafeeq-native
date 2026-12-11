@@ -21,9 +21,10 @@ object ProCopy {
         add(ProRow("ai", "أسئلة مساعد رفيق اليومية", "حد يومي", "حد أعلى"))
         add(ProRow("edit", "تعديل منشوراتك في المجتمع", "أول 15 دقيقة", "في أي وقت"))
         add(ProRow("report", "تقرير مصروفات شهري PDF وتصدير CSV", "-", "متاح"))
-        // «أشكال إضافية لبطاقات رفيق» is out while the card screen is held back: a Pro row that sells designs for a
-        // screen that does not exist is a promise we cannot keep. The themes row below still carries the look benefits,
-        // so the list is shorter by one and not by a whole kind of thing. Restoring it is this one line.
+        // «أشكال إضافية لبطاقات رفيق» — restored for parity with proCopy.js (the Pro table carries it in both
+        // builds, and benefits() already advertises the card designs). The card screen itself is still held back;
+        // the row sells the designs, not the screen, so it stays.
+        add(ProRow("cards", "أشكال إضافية لبطاقات رفيق", "الكلاسيك", "ذهبي، زمردي، ليلي"))
         add(ProRow("look", "سمات وأفاتارات وإطارات وشارة PRO", "الأساسي", "الكل"))
     }
 

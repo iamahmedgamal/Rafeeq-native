@@ -14,19 +14,17 @@ object HomeModel {
     private fun homeCardsBase(health: Boolean) = listOf(
         Base("community", "اسأل مجرب", "غرف نقاش ونقاط وبادجات", R.drawable.lucide_users),
         Base("expenses", "مصروفاتك", "سجّل مصروفك في ثواني", R.drawable.lucide_wallet),
-        // «بطاقة اليوم» is held back: it opens CardsLane, which is still an honest «قيد البناء» stub, and a live card
-        // in front of a not-built screen is the same defect as every dead control found today. Put the line back the
-        // day the lane exists; nothing else about it changed.
+        // «بطاقة اليوم» — restored for parity with App.jsx HOME_CARDS and the pinned home model. It opens
+        // CardsLane (still a «قيد البناء» stub); the parity gate, not a redesign, decides the home set.
+        Base("cards", "بطاقة اليوم", "بطاقة جديدة كل يوم، احفظها وابعتها", R.drawable.lucide_gift),
         Base("products", "بدّل منتجك", "ابحث بالاسم أو الباركود", R.drawable.lucide_shopping_bag),
         Base("services", "خلّص ورقك", "الأوراق والرسوم وأقرب مكتب", R.drawable.lucide_landmark),
         Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
         Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
-    ) + (if (health) listOf(Base("family", "بيتك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_baby)) else emptyList()) + listOf(
+    ) + (if (health) listOf(Base("family", "بيتك وولادك", "تطعيمات، أدوية، ونمو", R.drawable.lucide_baby)) else emptyList()) + listOf(
         Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
         Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
         Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
-        Base("offices", "دليل المكاتب", "عناوين وتليفونات وأقرب مكتب", R.drawable.lucide_map_pin),
-        Base("goals", "أهدافك", "وفّر وحقّق هدفك", R.drawable.lucide_target),
         Base("emergency", "النجدة", "أرقام ساخنة", R.drawable.lucide_siren),
         Base("abroad", "سفر وفلوس", "عملات ودهب وتأشيرات وسفارات", R.drawable.lucide_globe),
     )
@@ -35,7 +33,7 @@ object HomeModel {
     private fun i18n(health: Boolean): Map<String, String> = mapOf(
         "card_services_t" to "خلّص ورقك", "card_services_d" to "الأوراق والرسوم وأقرب مكتب",
         "card_transit_t" to "أروح إزاي؟", "card_transit_d" to "مترو، ترددي، وقطارات",
-        "card_family_t" to "بيتك", "card_family_d" to (if (health) "تطعيمات، أدوية، ونمو" else "البيت والعيلة والصحة اليومية"),
+        "card_family_t" to "بيتك وولادك", "card_family_d" to (if (health) "تطعيمات، أدوية، ونمو" else "البيت والعيلة والصحة اليومية"),
         "card_worship_t" to "صلاتك ومصحفك", "card_worship_d" to "مصحف أوفلاين، مواقيت، وأذكار",
         "card_community_t" to "اسأل مجرب", "card_community_d" to "تجارب الناس ونصائح حقيقية",
         "card_products_t" to "بدّل منتجك", "card_products_d" to "ابحث بالاسم أو الباركود وراجع المصادر المتاحة",
@@ -52,7 +50,7 @@ object HomeModel {
 
     /** One default order for the home (Instinct item 6): the two lists disagreed, so the order a user saw
      * depended on which code path built it. This is the order users actually saw before the merge. */
-    private val DEFAULT_ORDER = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals", "emergency", "abroad")
+    private val DEFAULT_ORDER = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "cards", "products", "schools", "emergency", "abroad")
 
     /** One grid system for the home, view mode and edit mode alike: 2 columns, the first 4 cards big,
      * the rest small. Sizes live here once; EditGrid.kt and HomeScreen.kt both read them. */

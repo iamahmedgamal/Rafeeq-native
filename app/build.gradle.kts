@@ -157,5 +157,31 @@ dependencies {
 // it fails the build, so it is applied only when the file is there.
 if (googleServicesFile.exists()) { apply(plugin = "com.google.gms.google-services") }
 
-tasks.withType<Test> { maxHeapSize = "600m" }
+tasks.withType<Test> {
+    maxHeapSize = "600m"
+    // Run #32: the source-set exclude above is a NO-OP in practice — the shot tests still compiled AND
+    // ran (1012 ran, 400 NPE'd at the snapshot helper because the Paparazzi plugin is gated behind
+    // -Ppaparazzi=true, which CI does not pass). Exclude them at the TEST-RUNNER layer instead: they
+    // still compile (the compile signal is the value — every #24-#31 blockage was a stale shot-test
+    // reference caught at compile time), but they are never executed. Patterns are CLASS names, not file
+    // paths; verified by reading: zero logic tests match any of them. Gated on !withPaparazzi so a local
+    // -Ppaparazzi=true run still executes the shots for recording/verification. UNPROVEN until a run
+    // shows 0 shot tests executed.
+    if (!withPaparazzi) {
+        filter {
+            excludeTestsMatching("*ShotTest")
+            excludeTestsMatching("*Shots")
+            excludeTestsMatching("*HomeGate320Test")
+            excludeTestsMatching("*HomeGate411Test")
+            excludeTestsMatching("*Inbox320Test")
+            excludeTestsMatching("*InboxTest")
+            excludeTestsMatching("*PlayVariantTest")
+            excludeTestsMatching("*SchoolsRender320Test")
+            excludeTestsMatching("*SchoolsRender411Test")
+            excludeTestsMatching("*TourTest")
+            excludeTestsMatching("*TutorialTest")
+            excludeTestsMatching("*ZoomTest")
+        }
+    }
+}
 
