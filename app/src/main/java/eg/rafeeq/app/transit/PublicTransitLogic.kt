@@ -10,9 +10,9 @@ package eg.rafeeq.app.transit
  * Nothing here invents a value:
  *  - place matching is exact after [Catalog.searchKey] normalisation —
  *    never fuzzy, so a wrong-place match cannot happen silently;
- *  - a fare prints only when the row carries `fareVerifiedAt`
- *    (the existing native gate, unchanged); otherwise the label says the
- *    fare is unverified or unpublished, never a number;
+ *  - a fare prints only with its source and date beside it
+ *    ([FareDisplayLogic], legacy dated-source policy); no source or no
+ *    date means the label says unverified/unpublished, never a number;
  *  - stand routes are the row's own `routes` strings, one row each.
  *    The hub-level fare blob is NOT parsed per route: the data does not
  *    map amounts to destinations, and guessing that mapping would print
@@ -120,23 +120,16 @@ object PublicTransitLogic {
     }
 
     /**
-     * The fare label exactly as the native gate has always printed it:
-     * the amount only with `fareVerifiedAt`, otherwise an explicit
-     * unverified/unpublished label. Official fares are often not what
-     * drivers charge, so an unverified number never prints as fact.
+     * Fare label under the dated-source policy ([FareDisplayLogic]):
+     * the amount when it carries source + date, otherwise an explicit
+     * unverified/unpublished label. The amount must always render with
+     * [FareDisplayLogic.Display.sourceLine] beside it.
      */
-    fun fareLabel(row: JMap): String {
-        val fare = str(row, "fare")
-        return when {
-            fare.isEmpty() -> "السعر غير منشور"
-            T.truthy(row["fareVerifiedAt"]) -> fare
-            else -> "الأجرة غير موثقة حالياً"
-        }
-    }
+    fun fareLabel(row: JMap): String = FareDisplayLogic.publicFare(row).label
 
-    /** True only when the printed label is a verified amount. */
+    /** True only for a staff-reviewed fare (`fareVerifiedAt`). */
     fun fareIsVerified(row: JMap): Boolean =
-        str(row, "fare").isNotEmpty() && T.truthy(row["fareVerifiedAt"])
+        FareDisplayLogic.publicFare(row).state == FareDisplayLogic.State.VERIFIED
 
     /** A stand's departing routes: its own strings, trimmed, de-duplicated. */
     fun standRoutes(hub: JMap): List<String> {

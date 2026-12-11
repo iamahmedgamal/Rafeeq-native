@@ -15,9 +15,12 @@ class PublicTransitLogicTest {
         route: String = "المظلات – السواح – روكسي – التجمع الأول",
         fare: String? = null,
         fareVerifiedAt: String? = null,
+        source: String? = null,
+        reviewedAt: String? = null,
     ): JMap = linkedMapOf(
         "no" to no, "type" to type, "from" to from, "to" to to, "route" to route,
         "fare" to fare, "fareVerifiedAt" to fareVerifiedAt,
+        "source" to source, "reviewedAt" to reviewedAt,
     )
 
     @Test fun minibusKindMatchesTypeOrNumber() {
@@ -53,12 +56,23 @@ class PublicTransitLogicTest {
         assertTrue(places.contains("التجمع الأول"))
     }
 
-    @Test fun farePrintsOnlyWhenVerified() {
+    @Test fun farePrintsOnlyWithSourceAndDate() {
         assertEquals("السعر غير منشور", PublicTransitLogic.fareLabel(bus(fare = null)))
+        // Amount alone, no source/date: hidden.
         assertEquals("الأجرة غير موثقة حالياً", PublicTransitLogic.fareLabel(bus(fare = "19 ج.م")))
-        assertEquals("19 ج.م", PublicTransitLogic.fareLabel(bus(fare = "19 ج.م", fareVerifiedAt = "2026-12-09")))
+        // Dated source: amount prints (source line renders beside it).
+        assertEquals(
+            "19 ج.م",
+            PublicTransitLogic.fareLabel(
+                bus(fare = "19 ج.م", source = "https://www.cairo.gov.eg/x.pdf", reviewedAt = "2026-11-28"),
+            ),
+        )
         assertFalse(PublicTransitLogic.fareIsVerified(bus(fare = "19 ج.م")))
-        assertTrue(PublicTransitLogic.fareIsVerified(bus(fare = "19 ج.م", fareVerifiedAt = "2026-12-09")))
+        assertTrue(
+            PublicTransitLogic.fareIsVerified(
+                bus(fare = "19 ج.م", fareVerifiedAt = "2026-12-09", source = "https://www.cairo.gov.eg/x.pdf"),
+            ),
+        )
     }
 
     @Test fun standRoutesArePerRouteRowsDeduplicated() {

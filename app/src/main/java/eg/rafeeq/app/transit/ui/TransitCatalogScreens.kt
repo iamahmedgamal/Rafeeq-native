@@ -250,7 +250,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     )) { (k, label) -> TChip(label, kind == k) { kind = k; shownCount = 60 } }
                 }
                 SearchField(q, { q = it; shownCount = 60 }, "ابحث برقم الأتوبيس أو المنطقة...")
-                Muted("أتوبيسات النقل العام ومواصلات مصر (${all.size} خط) — المعروض ${idx.size}. الخطوط مرجعية، والأجرة غير الموثقة مش هتظهر. اتأكد من تشغيل الخط قبل التحرك.")
+                Muted("أتوبيسات النقل العام ومواصلات مصر (${all.size} خط) — المعروض ${idx.size}. الخطوط مرجعية، والسعر بيظهر بمصدره وتاريخه بس. اتأكد من تشغيل الخط قبل التحرك.")
             }
         }
         if (idx.isEmpty()) RfCard { Muted("مفيش خط مسجل بيعدّي على المكانين دول بالترتيب ده. جرّب مكان واحد بس أو امسح البحث.") }
@@ -263,17 +263,20 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (b.s("from").isNotEmpty() || b.s("to").isNotEmpty())
                     Body("${b.s("from")} ← ${b.s("to")}", 12, bold = true)
                 Muted(b.s("route"))
+                // Dated-source fare policy (Instinct 2026-12-11, legacy
+                // fareDisplay): amount prints only with source + date in
+                // the same place; never as a confirmed current fare.
+                val fareDisplay = FareDisplayLogic.publicFare(b)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    if (PublicTransitLogic.fareIsVerified(b)) GoldPill(PublicTransitLogic.fareLabel(b))
-                    else SoftPill(PublicTransitLogic.fareLabel(b))
+                    if (fareDisplay.state == FareDisplayLogic.State.VERIFIED) GoldPill(fareDisplay.label)
+                    else SoftPill(fareDisplay.label)
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         if (b.s("from").isNotEmpty()) SmallButton("خرائط البداية", { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) })
                         if (b.s("to").isNotEmpty()) SmallButton("خرائط النهاية", { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) })
                     }
                 }
-                // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date
-                // (the row's fareVerifiedAt). No structured source date exists, so «غير مذكور».
-                if (PublicTransitLogic.fareIsVerified(b)) Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(b.s("fareVerifiedAt")))
+                fareDisplay.sourceLine { DateFormat.dmy(it) }.takeIf { it.isNotEmpty() }?.let { Muted(it) }
+                if (b.s("fareSourceNote").isNotEmpty()) RfDisclosure("عن المصدر") { Muted(b.s("fareSourceNote")) }
                 if (b["contentEdit"] == null && T.truthy(b["sourceDocumentDate"]))
                     EvidenceLine(linkedMapOf<String, Any?>("source" to b["source"], "verifiedAt" to b["sourceDocumentDate"]))
                 if (T.truthy(b["note"])) Muted(b.s("note"))
@@ -304,7 +307,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
  * Stands: each stand's departing routes are organised one row per route
  * (destination + Maps), not one joined string. Coordinates pin only where
  * the catalog carries them; otherwise a stand-name search. The hub fare
- * blob prints only under the existing fareVerifiedAt gate and is never
+ * blob prints only with its source + date (FareDisplayLogic) and is never
  * split per route — the data does not map amounts to destinations.
  */
 @Composable fun HubsTab(repo: TransitRepo, community: TransitCommunityRepository? = null) {
@@ -337,14 +340,18 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Bold(h.s("hub"), 14); SoftPill(h.s("locationLabel"))
             }
+            // Dated-source fare policy: only fareConfirmed hubs carry
+            // amounts, each with verification source + checked date;
+            // withheld amounts never print (FareDisplayLogic.hubFare).
+            val hubFare = FareDisplayLogic.hubFare(h)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Muted(if (T.truthy(h["fareVerifiedAt"])) "الأجرة: ${h.s("fare")}" else "الأجرة غير موثقة حالياً", Modifier.weight(1f))
+                Muted(if (hubFare.printsAmount) "الأجرة: ${hubFare.label}" else hubFare.label, Modifier.weight(1f))
                 if (T.hasCatalogCoordinates(h["lat"], h["lng"]))
                     SmallButton("الاتجاهات ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
                 else if (h.s("hub").isNotEmpty())
                     SmallButton("الموقف على الخرائط", { uri.openUri(PublicTransitLogic.mapsSearchUrl(h.s("hub"))) })
             }
-            if (T.truthy(h["fareVerifiedAt"])) Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(h.s("fareVerifiedAt")))
+            hubFare.sourceLine { DateFormat.dmy(it) }.takeIf { it.isNotEmpty() }?.let { Muted(it) }
             if (routes.isEmpty()) Muted("الخطوط اللي بتطلع من الموقف ده مش مسجلة عندنا.")
             else {
                 SmallButton(if (open) "إخفاء الخطوط ▲" else "الخطوط اللي بتطلع من هنا (${routes.size}) ▼",
