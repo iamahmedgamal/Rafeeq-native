@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,12 +25,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +52,9 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.products.Product
 import eg.rafeeq.app.products.ProductCatalog
+import eg.rafeeq.app.products.FirestoreProductReporter
 import eg.rafeeq.app.products.ProductLogic
+import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
@@ -64,20 +63,17 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.goldSurface
-import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
-import eg.rafeeq.app.ui.theme.selectedFill
-import eg.rafeeq.app.ui.theme.selectedText
 
 /**
- * «بدّل منتجك» directory — batch 1 (data + directory).
+ * «بدّل منتجك» directory — batch 1 data/directory, batch 2 sheet.
  *
  * Replaces the placeholder screen that said no verified catalogue ships:
  * the bundled pack (375 products) now loads through the data-packs floor.
  * Search covers name/English name/aliases/brand/parent and barcode digits;
- * classification and category chips filter; tapping a product opens an
- * honest summary until the full product sheet lands in batch 2.
+ * classification and category chips filter; tapping a product opens the
+ * full product sheet (batch 2) in place, back returns to the directory
+ * with query/filters intact.
  * Local suggestions/barcode-note UI from the placeholder is superseded by
  * the catalogue; missing-barcode reporting returns in batch 4.
  */
@@ -88,7 +84,25 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     var query by rememberSaveable { mutableStateOf("") }
     var classification by rememberSaveable { mutableStateOf(ProductLogic.CLASS_ALL) }
     var category by rememberSaveable { mutableStateOf(ProductLogic.CATEGORY_ALL) }
-    var selected by remember { mutableStateOf<Product?>(null) }
+    var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val selected = remember(products, selectedKey) {
+        products.firstOrNull { productKey(it) == selectedKey }
+    }
+    // Change-report backend only with a Firebase config (transit-lane
+    // guard); without one the sheet shows its honest unavailable line.
+    val reporter: ProductReporter? = remember(services, context) {
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                FirestoreProductReporter(
+                    context,
+                    com.google.firebase.firestore.FirebaseFirestore.getInstance(),
+                    services.auth,
+                )
+            } else null
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     val results = remember(products, query, classification, category) {
         ProductLogic.filter(products, query, classification, category)
@@ -96,6 +110,10 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
 
     ScreenScaffold("بدّل منتجك", nav, scroll = false) {
+        selected?.let { product ->
+            ProductSheetContent(product, reporter) { selectedKey = null }
+            return@ScreenScaffold
+        }
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(
@@ -179,7 +197,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         product.gtin ?: product.id ?: "${product.name}:$index"
                     },
                 ) { _, product ->
-                    ProductCard(product) { selected = product }
+                    ProductCard(product) { selectedKey = productKey(product) }
                 }
             }
             item {
@@ -197,10 +215,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         }
     }
 
-    selected?.let { product ->
-        ProductSummaryDialog(product) { selected = null }
-    }
 }
+
+/** Stable selection key across rotation/process death. */
+private fun productKey(product: Product): String =
+    product.gtin ?: product.id ?: product.name
+
 
 /** Designed band, same language as transport/home: Nile → teal, brass dotted route inside. */
 @Composable
@@ -268,7 +288,7 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            VerdictBadge(product)
+            ProductVerdictBadge(product)
         }
         val meta = listOfNotNull(
             product.brand?.takeIf { it.isNotBlank() },
@@ -277,24 +297,6 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
         ).joinToString(" · ")
         if (meta.isNotBlank()) MutedText(meta)
         product.gtin?.let { MutedText("باركود: $it") }
-    }
-}
-
-@Composable
-private fun VerdictBadge(product: Product) {
-    val p = LocalRafeeq.current
-    val listed = product.classification == ProductLogic.CLASS_LISTED
-    Box(
-        Modifier.clip(RoundedCornerShape(50))
-            .background(if (listed) p.goldSurface else p.selectedFill)
-            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
-    ) {
-        Text(
-            if (listed) "مدرج" else "تمت مراجعته",
-            fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
-            color = if (listed) p.goldText else p.selectedText,
-            maxLines = 1, softWrap = false,
-        )
     }
 }
 
@@ -312,47 +314,4 @@ private fun EmptyProducts(title: String, body: String) {
         Text(title, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
         MutedText(body)
     }
-}
-
-/**
- * Batch-1 summary on tap. The full product sheet (campaign, source links,
- * rights checklist) is batch 2; this shows only what the directory already
- * knows, with the two alternatives layers under their distinct labels.
- */
-@Composable
-private fun ProductSummaryDialog(product: Product, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(product.name, fontWeight = FontWeight.ExtraBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MutedText(ProductLogic.categoryLabel(product.category))
-                    VerdictBadge(product)
-                }
-                product.brand?.let { MutedText("العلامة: $it") }
-                product.parent?.let { MutedText("الشركة الأم: $it") }
-                product.origin?.let { MutedText("المنشأ: $it") }
-                product.verifiedAt?.let { MutedText("آخر مراجعة: $it") }
-                ProductLogic.alternativesLayers(product).forEach { layer ->
-                    Text(
-                        layer.label, fontSize = RafeeqType.caption,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = LocalRafeeq.current.brandText,
-                    )
-                    layer.items.forEach { alternative ->
-                        MutedText("• ${alternative.name}")
-                    }
-                }
-                MutedText("صفحة المنتج الكاملة بالمصادر والحملة جاية في الدفعة اللي بعدها.")
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("تمام") }
-        },
-    )
 }
