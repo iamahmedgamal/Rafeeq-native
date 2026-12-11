@@ -26,7 +26,7 @@ fun legacyTabs(healthFeatures: Boolean, disabledIds: Set<String> = emptySet()) =
     add(Tab("services", "ورقك", R.drawable.lucide_landmark))
     add(Tab("transit", "مواصلات", R.drawable.lucide_train))
     add(Tab("worship", "صلاتك", R.drawable.lucide_book_open))
-    if (healthFeatures) add(Tab("family", "بيتك", R.drawable.lucide_baby))
+    add(Tab("family", "بيتك", R.drawable.lucide_house))
     add(Tab("profile", "حسابي", R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
 
@@ -52,7 +52,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             R.drawable.lucide_landmark -> LucidePaths.landmark
                             R.drawable.lucide_train -> LucidePaths.train
                             R.drawable.lucide_book_open -> LucidePaths.book_open
-                            R.drawable.lucide_baby -> LucidePaths.baby
+                            R.drawable.lucide_house -> LucidePaths.house
                             else -> LucidePaths.user
                         }
                         Icon(
