@@ -29,11 +29,16 @@ object DataPacks {
         Pack("services", "data/services.json"),
         Pack("offices", "data/offices.json"),
         Pack("schools", "data/schools.json"),
-        Pack("vaccines", "data/vaccine_stages.json"),
         // Remote-control contract (config/RemoteConfig.kt): no bundled asset —
         // bundled defaults in code are current behaviour; a dashboard publish
         // arrives as this pack's diff and replaces them whole.
         Pack("remote-config", null),
+        // Dashboard-editable rows (Ahmed rule): bus lines/fares, train fares
+        // and products update as pack diffs, never a new build. Bundled
+        // assets are the floor; loaders read through readText (PackLoaders).
+        Pack("bus-data", "data/bus-data.json"),
+        Pack("train-fares", "data/train-fares.json"),
+        Pack("products", "data/products.json"),
         // transit_data / transit_extra are res/raw today; they join once their
         // loaders read through here (raw ids are build-specific, asset paths are not).
     )
@@ -92,7 +97,11 @@ object DataPacks {
         if (pack(entry.id) == null) return false
         if (!DataPackLogic.verify(entry, bytes)) return false
         val text = runCatching { String(bytes, Charsets.UTF_8) }.getOrNull() ?: return false
-        if (runCatching { JSONObject(text) }.isFailure) return false
+        val json = runCatching { JSONObject(text) }.getOrNull() ?: return false
+        // Schema-validated packs install only when the whole pack validates:
+        // a bad dashboard publish is rejected here, so the pointer never
+        // flips and the last-good version stays live (never bundled-or-bust).
+        if (!PackValidators.isValid(entry.id, json)) return false
         val directory = dir(context, entry.id)
         val temp = File(directory, "${entry.version}.json.tmp")
         val target = File(directory, "${entry.version}.json")
