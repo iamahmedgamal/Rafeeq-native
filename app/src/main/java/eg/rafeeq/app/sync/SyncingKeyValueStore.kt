@@ -22,7 +22,8 @@ import eg.rafeeq.app.storage.KeyValueStore
 class SyncingKeyValueStore(private val inner: KeyValueStore) : KeyValueStore {
 
     /** Set by [SyncBootstrap] once the engine exists; no-op until then. */
-    var onDirty: (String) -> Unit = {}
+    /** (docId, key, deleted) — key-level stamps feed SyncMerge. */
+    var onDirty: (String, String, Boolean) -> Unit = { _, _, _ -> }
 
     @Volatile
     private var silenced = false
@@ -31,12 +32,12 @@ class SyncingKeyValueStore(private val inner: KeyValueStore) : KeyValueStore {
 
     override fun set(key: String, value: String) {
         inner.set(key, value)
-        if (!silenced) SyncPayloads.docIdForKey(key)?.let { onDirty(it) }
+        if (!silenced) SyncPayloads.docIdForKey(key)?.let { onDirty(it, key, false) }
     }
 
     override fun remove(key: String) {
         inner.remove(key)
-        if (!silenced) SyncPayloads.docIdForKey(key)?.let { onDirty(it) }
+        if (!silenced) SyncPayloads.docIdForKey(key)?.let { onDirty(it, key, true) }
     }
 
     override fun keys(): Set<String> = inner.keys()

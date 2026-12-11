@@ -16,18 +16,25 @@ interface SyncBackend {
     /** False when there is no backend at all (signed out, or no Firebase config). */
     val available: Boolean
 
-    /** The stored envelope for [docId], or null when there is none / it cannot be read. */
-    suspend fun download(docId: String): SyncEnvelope?
+    /** Confirmed signed-in uid right now, or null. Never write without one. */
+    val currentUid: String?
 
-    /** Stores [envelope] whole. False when it could not be stored. */
-    suspend fun upload(docId: String, envelope: SyncEnvelope): Boolean
+    /** The stored envelope for [docId], or null when there is none / it cannot be read.
+     *  [expectedUid] pins the operation to the account the pass started under:
+     *  if the signed-in account changed since, this returns null/false instead
+     *  of touching the other account's documents. */
+    suspend fun download(docId: String, expectedUid: String): SyncEnvelope?
+
+    /** Stores [envelope] whole under [expectedUid] only. False when it could not. */
+    suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean
 }
 
 /** No backend: signed out, or a build without google-services.json. Everything no-ops. */
 object NoSyncBackend : SyncBackend {
     override val available: Boolean = false
-    override suspend fun download(docId: String): SyncEnvelope? = null
-    override suspend fun upload(docId: String, envelope: SyncEnvelope): Boolean = false
+    override val currentUid: String? = null
+    override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? = null
+    override suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean = false
 }
 
 class FirestoreSyncBackend(
@@ -35,23 +42,22 @@ class FirestoreSyncBackend(
     private val auth: com.google.firebase.auth.FirebaseAuth
 ) : SyncBackend {
 
-    override val available: Boolean
+    override val currentUid: String?
         get() = try {
-            auth.currentUser?.uid?.isNotBlank() == true
+            auth.currentUser?.uid?.takeIf { it.isNotBlank() }
         } catch (e: Exception) {
-            false
+            null
         }
+
+    override val available: Boolean
+        get() = currentUid != null
 
     private fun docRef(uid: String, docId: String) =
         firestore.collection("users").document(uid)
             .collection(SyncDocs.COLLECTION).document(docId)
 
-    override suspend fun download(docId: String): SyncEnvelope? {
-        val uid = try {
-            auth.currentUser?.uid
-        } catch (e: Exception) {
-            null
-        } ?: return null
+    override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? {
+        val uid = currentUid?.takeIf { it == expectedUid } ?: return null
         return try {
             val snap = docRef(uid, docId).get().await()
             if (!snap.exists()) return null
@@ -64,12 +70,8 @@ class FirestoreSyncBackend(
         }
     }
 
-    override suspend fun upload(docId: String, envelope: SyncEnvelope): Boolean {
-        val uid = try {
-            auth.currentUser?.uid
-        } catch (e: Exception) {
-            null
-        } ?: return false
+    override suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean {
+        val uid = currentUid?.takeIf { it == expectedUid } ?: return false
         if (envelope.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) return false
         return try {
             docRef(uid, docId).set(

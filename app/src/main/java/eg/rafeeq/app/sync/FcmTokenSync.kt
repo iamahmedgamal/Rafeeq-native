@@ -40,7 +40,8 @@ object FcmTokenSync {
                     "fcmTokenUpdatedAt" to now
                 )
             )
-            backend.upload(SyncDocs.META, SyncEnvelope(updatedAt = now, payload = payload))
+            val uid = backend.currentUid ?: return
+            backend.upload(SyncDocs.META, SyncEnvelope(updatedAt = now, payload = payload), uid)
         } catch (e: Exception) {
             false
         }

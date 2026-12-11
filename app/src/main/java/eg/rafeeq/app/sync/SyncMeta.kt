@@ -22,7 +22,11 @@ data class DocSyncState(
     val lastDownloadedAt: Long = 0L,
     val lastUploadedHash: String? = null,
     val firstSyncDone: Boolean = false,
-    val tooLarge: Boolean = false
+    val tooLarge: Boolean = false,
+    /** Per-key last-change millis, stamped on every local write (SyncMerge). */
+    val keyTimes: Map<String, Long> = emptyMap(),
+    /** Per-key deletion tombstones, so deletes are not resurrected by sync. */
+    val deletedKeys: Map<String, Long> = emptyMap()
 )
 
 object SyncMeta {
@@ -33,12 +37,20 @@ object SyncMeta {
         val out = LinkedHashMap<String, DocSyncState>()
         for ((docId, raw) in root) {
             val map = Json.asObject(raw) ?: continue
+            fun times(field: String): Map<String, Long> {
+                val raw = Json.asObject(map[field]) ?: return emptyMap()
+                val outTimes = LinkedHashMap<String, Long>()
+                for ((k, v) in raw) Json.number(v)?.let { outTimes[k] = it.toLong() }
+                return outTimes
+            }
             out[docId] = DocSyncState(
                 localUpdatedAt = Json.number(map["localUpdatedAt"])?.toLong() ?: 0L,
                 lastDownloadedAt = Json.number(map["lastDownloadedAt"])?.toLong() ?: 0L,
                 lastUploadedHash = Json.string(map["lastUploadedHash"]),
                 firstSyncDone = Json.bool(map["firstSyncDone"]) ?: false,
-                tooLarge = Json.bool(map["tooLarge"]) ?: false
+                tooLarge = Json.bool(map["tooLarge"]) ?: false,
+                keyTimes = times("keyTimes"),
+                deletedKeys = times("deletedKeys")
             )
         }
         return out
@@ -52,7 +64,9 @@ object SyncMeta {
                 "lastDownloadedAt" to state.lastDownloadedAt,
                 "lastUploadedHash" to state.lastUploadedHash,
                 "firstSyncDone" to state.firstSyncDone,
-                "tooLarge" to state.tooLarge
+                "tooLarge" to state.tooLarge,
+                "keyTimes" to state.keyTimes,
+                "deletedKeys" to state.deletedKeys
             )
         }
         store.set(META_KEY, Json.write(root))
@@ -63,5 +77,27 @@ object SyncMeta {
         val states = load(store).toMutableMap()
         states[docId] = change(states[docId] ?: DocSyncState())
         save(store, states)
+    }
+}
+
+/**
+ * Which account the sync bookkeeping belongs to. On account switch the meta
+ * resets (first-sync rule re-runs) so one account's sync state never drives
+ * writes into another account. Local user data itself is never touched here.
+ */
+object SyncOwner {
+    const val OWNER_KEY = "rfq_sync_owner_uid_v1"
+
+    /** Returns true when the account changed and meta was reset. */
+    fun bind(store: KeyValueStore, uid: String?): Boolean {
+        if (uid.isNullOrBlank()) return false
+        val previous = store.get(OWNER_KEY)
+        if (previous == uid) return false
+        store.set(OWNER_KEY, uid)
+        if (previous != null) {
+            store.remove(SyncMeta.META_KEY)
+            return true
+        }
+        return false
     }
 }

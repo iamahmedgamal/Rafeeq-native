@@ -18,11 +18,9 @@ import kotlinx.coroutines.launch
  * - The first cloud sync launches in the background; launch is never blocked on it.
  * - [maybeSyncOnResume] re-syncs at most every 15 minutes while the app is used.
  *
- * Known gap, documented in SYNC.md: there is no auth-state listener in
- * [eg.rafeeq.app.core.AuthState], so a sign-in that happens after launch (Profile
- * screen) does not trigger a restore until the next launch or resume. Any call
- * site can close it with [syncNow] — the follow-up is to call it from the
- * sign-in success site, or to add a listener to AuthState.
+ * Auth changes are observed here directly on FirebaseAuth: sign-in triggers a
+ * restore pass, account switch rebinds bookkeeping first (SyncOwner), and the
+ * engine pins every pass to the uid it started under.
  */
 object SyncBootstrap {
 
@@ -70,7 +68,26 @@ object SyncBootstrap {
             }
         )
         engine = created
-        syncStore.onDirty = { docId -> created.noteLocalChange(docId) }
+        // Auth-state listener: sign-in after launch restores immediately, and an
+        // account switch rebinds sync bookkeeping before any write can happen
+        // under the new account (engine also pins each pass to one uid).
+        if (auth != null) {
+            auth.addAuthStateListener { firebaseAuth ->
+                val uid = try {
+                    firebaseAuth.currentUser?.uid
+                } catch (e: Exception) {
+                    null
+                }
+                if (uid.isNullOrBlank()) {
+                    SyncStatusHolder.publish(SyncStatus(signedIn = false))
+                } else {
+                    SyncOwner.bind(syncStore, uid)
+                    created.launchSyncNow()
+                    refreshFcmToken()
+                }
+            }
+        }
+        syncStore.onDirty = { docId, key, deleted -> created.noteLocalChange(docId, key, deleted) }
         // One-shot legacy import (no-op until a dump producer plugs in), then the
         // first cloud pass. Both run off the main thread.
         created.scope.launch {
