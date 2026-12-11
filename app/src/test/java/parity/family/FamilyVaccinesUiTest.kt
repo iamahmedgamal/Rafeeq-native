@@ -73,7 +73,7 @@ class FamilyVaccinesUiTest {
         assertEquals("ملاحظة / مكتب الصحة / رقم التشغيلة", FamilyText.VAC_NOTE_MANDATORY)
         assertEquals("ملاحظة / فرع فاكسيرا", FamilyText.VAC_NOTE_OPTIONAL)
         assertTrue(FamilyText.VAC_NOTICE.startsWith("تنبيه طبي: الجداول هنا استرشادية"))
-        assertTrue(FamilyText.VAC_OPTIONAL_NOTE.startsWith("راجع «المصدر الطبي والحدود» لكل بند"))
+        assertTrue(FamilyText.VAC_OPTIONAL_NOTE.startsWith("راجع «المعلومات الطبية والحدود» لكل بند"))
         assertTrue(FamilyText.VAC_SUPPLEMENT_NOTE.contains("مكمّل مش تطعيم"))
     }
 
@@ -97,7 +97,7 @@ class FamilyVaccinesUiTest {
     @Test
     fun theEvidenceDisclosureLinesAreTheDatasOwn() {
         assertEquals("2026-11-26", FamilyVaccineEvidence.CHECKED_AT)
-        assertEquals("المصدر الطبي والحدود · ", FamilyVaccineEvidence.SUMMARY_PREFIX)
+        assertEquals("المعلومات الطبية والحدود · ", FamilyVaccineEvidence.SUMMARY_PREFIX)
         assertEquals(
             "تاريخ قراءة المصادر: 2026-11-26. تقارير تقييم منتجات، مش جدول قومي للتطعيمات الاختيارية ولا تأكيد سعر أو مخزون.",
             FamilyVaccineEvidence.checkedLine()
