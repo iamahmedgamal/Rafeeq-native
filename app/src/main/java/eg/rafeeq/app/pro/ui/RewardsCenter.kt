@@ -73,6 +73,10 @@ fun RewardsCenter(
     initialBoard: List<BoardRow>? = null,
     initialError: Boolean = false,
     initialMessage: String = "",
+    // Dashboard-published catalog from the remote-config pack: display-only
+    // fallback when the server store cannot load. Balances/redeem stay
+    // server-authoritative; nothing here can be redeemed offline.
+    fallbackCatalog: List<Reward> = emptyList(),
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
@@ -140,6 +144,17 @@ fun RewardsCenter(
                     if (storeError) {
                         Text("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال.", fontSize = 14.sp, lineHeight = 22.sp, color = ink)
                         Btn("إعادة التحميل", brand, ink, false) { storeAttempt += 1 }
+                        if (fallbackCatalog.isNotEmpty()) {
+                            Text("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                            fallbackCatalog.forEach { row ->
+                                Surface(shape = RoundedCornerShape(12.dp), color = paper) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                        Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                                        Text("${row.days} يوم · ${row.cost} نقطة", fontSize = 12.sp, color = muted)
+                                    }
+                                }
+                            }
+                        }
                     } else if (data == null) {
                         Text("جاري تحميل رصيدك والمكافآت…", fontSize = 14.sp, color = muted)
                     }

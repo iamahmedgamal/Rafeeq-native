@@ -21,14 +21,14 @@ import androidx.compose.ui.unit.sp
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
 
 /** Legacy tabs, App.jsx line 1302: home, services, transit, worship, (family, full build only), profile. Labels from i18nData.js (ar). Icons are the legacy Lucide 0.383.0 set (ISC). */
-fun legacyTabs(healthFeatures: Boolean) = buildList {
+fun legacyTabs(healthFeatures: Boolean, disabledIds: Set<String> = emptySet()) = buildList {
     add(Tab("home", "الرئيسية", R.drawable.lucide_home))
     add(Tab("services", "ورقك", R.drawable.lucide_landmark))
     add(Tab("transit", "مواصلات", R.drawable.lucide_train))
     add(Tab("worship", "صلاتك", R.drawable.lucide_book_open))
     if (healthFeatures) add(Tab("family", "بيتك", R.drawable.lucide_baby))
     add(Tab("profile", "حسابي", R.drawable.lucide_user))
-}
+}.filter { it.id !in disabledIds }
 
 /** Same structure as the legacy nav: equal-width tabs, 3dp top indicator on the active one, border-top hairline. */
 @Composable

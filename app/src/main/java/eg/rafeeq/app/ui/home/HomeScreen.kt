@@ -85,7 +85,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 }
             }
         },
-        bottomBar = { RafeeqTabBar(tabs = legacyTabs(healthFeatures), selected = "home", onSelect = onTab) }
+        bottomBar = { RafeeqTabBar(tabs = legacyTabs(healthFeatures, disabledTabs), selected = "home", onSelect = onTab) }
     ) { pad ->
         Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md,
             // Bottom clearance reserves FAB offset+size+gap so the FAB never covers the last tile row or the card below.

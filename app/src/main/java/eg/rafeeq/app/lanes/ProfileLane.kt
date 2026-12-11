@@ -226,6 +226,13 @@ object ProfileLane : LaneEntry {
                 if (services.flags.rewardsLive) eg.rafeeq.app.pro.ui.RewardsCenter(
                     authorized = user != null,
                     api = remember { eg.rafeeq.app.pro.ui.HttpRewardsApi(services.http) { services.auth.idToken() } },
+                    // Dashboard-published catalog (remote-config pack) as display-only
+                    // fallback; server store stays authoritative for balance/redeem.
+                    fallbackCatalog = remember {
+                        eg.rafeeq.app.config.RemoteConfigStore.load(ctx).visibleCatalog().map {
+                            eg.rafeeq.app.pro.ui.Reward(it.id, it.kind, it.target, it.title, it.titleEn, it.days, it.cost, it.minXp)
+                        }
+                    },
                 )
             },
             notifActions = gatedActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,

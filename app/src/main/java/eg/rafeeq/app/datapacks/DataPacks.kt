@@ -30,7 +30,10 @@ object DataPacks {
         Pack("offices", "data/offices.json"),
         Pack("schools", "data/schools.json"),
         Pack("vaccines", "data/vaccine_stages.json"),
-        Pack("products-egypt", "data/products_egypt.json"),
+        // Remote-control contract (config/RemoteConfig.kt): no bundled asset —
+        // bundled defaults in code are current behaviour; a dashboard publish
+        // arrives as this pack's diff and replaces them whole.
+        Pack("remote-config", null),
         // transit_data / transit_extra are res/raw today; they join once their
         // loaders read through here (raw ids are build-specific, asset paths are not).
     )
@@ -70,6 +73,15 @@ object DataPacks {
         return runCatching {
             context.assets.open(asset).bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrNull()
+    }
+
+    /** Installed diff text for [id] when present and parseable, else null (no bundled fallback). */
+    fun readInstalledText(context: Context, id: String): String? {
+        val pack = pack(id) ?: return null
+        val version = runCatching { pointer(context, id).readText().trim().toInt() }.getOrNull() ?: return null
+        if (version <= pack.bundledVersion) return null
+        val text = runCatching { File(dir(context, id), "$version.json").readText(Charsets.UTF_8) }.getOrNull()
+        return text?.takeIf { runCatching { JSONObject(it) }.isSuccess }
     }
 
     /**

@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.activity.compose.BackHandler
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.ui.home.RafeeqTabBar
@@ -13,6 +14,8 @@ import eg.rafeeq.app.ui.home.HomeScreen
 import eg.rafeeq.app.ui.home.homeCards
 import eg.rafeeq.app.ui.home.legacyTabs
 import eg.rafeeq.app.ui.kit.StubScreen
+import eg.rafeeq.app.config.RemoteConfig
+import eg.rafeeq.app.config.RemoteConfigStore
 
 /** One back stack of (tab, route). Opening a bottom-bar tab resets the stack to that tab. Home cards open lane entries by card id. */
 class NavState : Nav {
@@ -29,6 +32,15 @@ class NavState : Nav {
 @Composable
 fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     val cur = nav.current
+    // Remote control: dashboard section toggles arrive as a data pack (local
+    // read only). A disabled section is unreachable — tile/tab hidden by the
+    // home and tab bar, and any deep link or restored stack landing on it
+    // gets the honest disabled screen below instead of the lane. Play build:
+    // family stays absent whatever the dashboard publishes.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val remote = remember { RemoteConfigStore.load(ctx) }
+    val health = services.flags.healthFeatures
+    val disabledIds = remember(remote, health) { remote.disabledIds(health) }
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
     Column(Modifier.fillMaxSize()) {
@@ -43,14 +55,39 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
         }, onTab = { nav.open(it) })
     } else {
         val entry = Routes.entries[cur.tab]
-        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures, disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
             Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
+                if (!remote.isEnabled(cur.tab, health)) DisabledSectionScreen(remote, cur.tab) { nav.open("home") }
+                else if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
                 else if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav)
             }
             eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store, healthFeatures = services.flags.healthFeatures)
         }
     }
     }
+    }
+}
+
+/** Honest state for a dashboard-disabled section: named, explained, one way back. Never a crash, never a dead lane. */
+@Composable
+private fun DisabledSectionScreen(remote: RemoteConfig, tab: String, onHome: () -> Unit) {
+    val section = remote.section(tab)
+    Column(
+        Modifier.fillMaxSize().padding(androidx.compose.foundation.layout.PaddingValues(24.dp)),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.material3.Text(
+            section.title.ifBlank { "القسم ده مش متاح دلوقتي" },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+        androidx.compose.material3.Text(
+            section.maintenance.ifBlank { "القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي." },
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+        androidx.compose.material3.Button(onClick = onHome) {
+            androidx.compose.material3.Text("ارجع للرئيسية")
+        }
     }
 }

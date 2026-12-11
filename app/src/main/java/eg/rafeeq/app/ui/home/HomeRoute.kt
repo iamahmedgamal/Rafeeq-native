@@ -34,8 +34,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         prayerSnapshot?.gov?.takeIf { it.isNotBlank() }
             ?: eg.rafeeq.app.worship.PrayerCities.label(eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)).ifBlank { null })
     }
-    val group = remember(order, health) { HomeModel.groups(health, userOrder = order).first() }
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Remote control pack (local read): disabled tiles hidden, title overrides
+    // applied; bundled defaults change nothing until the dashboard publishes.
+    val remote = remember { eg.rafeeq.app.config.RemoteConfigStore.load(ctx) }
+    val group = remember(order, health, remote) {
+        HomeModel.groups(health, remoteLabels = remote.labels(), disabledTabs = remote.disabledIds(health), userOrder = order).first()
+    }
     val stages = remember { try { TodayData.stages(ctx.assets.open("data/vaccine_stages.json").bufferedReader().use { it.readText() }) } catch (e: Exception) { emptyList() } }
     val rows = remember(now.epochSecond / 60) {
         TodayRows(
@@ -66,6 +71,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     HomeScreen(
         prayer = prayerState, prayerPlace = prayerPlace, fastingTitle = fastingTitle, dailyCard = dailyCard,
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
+        disabledTabs = remote.disabledIds(health),
+        abroadActive = remote.isEnabled("abroad", health),
+        worshipActive = remote.isEnabled("worship", health),
         expensesThisMonth = expenses,
         now = java.util.Date.from(now),
         // No Pro badge on the home: Pro identity lives in «حسابي» only.
