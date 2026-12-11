@@ -62,7 +62,7 @@ object MushafPackDownloader {
     /** Retry control from the Mushaf section: same path, user-initiated. */
     fun retry(context: Context) = startAsync(context)
 
-    private fun run(context: Context) {
+    private suspend fun run(context: Context) {
         val diskStore = MushafDiskStore(File(context.filesDir, "mushaf"))
         val cache = MushafCache(diskStore)
         val cachedBefore = cache.countCachedPages()
@@ -123,7 +123,7 @@ object MushafPackDownloader {
     }
 
     /** Manifest version for the Mushaf pack, or baseline when unreachable. */
-    private fun manifestVersion(): Int = runCatching {
+    private suspend fun manifestVersion(): Int = runCatching {
         val json = AndroidHttp().getJson(DataPackUpdater.MANIFEST_PATH) ?: return MushafPackLogic.BASELINE_VERSION
         val manifest = DataPackUpdater.parseManifest(json) ?: return MushafPackLogic.BASELINE_VERSION
         manifest.packs.firstOrNull { it.id == MushafPackLogic.PACK_ID }?.version
