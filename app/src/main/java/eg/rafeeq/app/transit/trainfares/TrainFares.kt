@@ -55,7 +55,7 @@ import org.json.JSONObject
  */
 object TrainFaresPack {
     /**
-     * Bundled asset path. FLAGGED: landing filename not yet confirmed by
+     * Bundled asset path, confirmed landed as data/train-fares.json by
      * the pusher (bus pack landed as data/bus-data.json); this is the
      * single place to change when the fare pack lands via checkout.
      */
@@ -276,8 +276,7 @@ class TrainFareTable(
 
 object TrainFaresParser {
     /**
-     * Parses the fare pack. Accepted shapes (wrapper key FLAGGED, to pin
-     * against the landed file): bare array of rows, or object carrying
+     * Parses the fare pack. Accepted shapes (landed file uses "prices"): bare array of rows, or object carrying
      * rows under "fares"/"prices"/"data" plus optional "station_join"
      * and "data_date"/"date". Malformed rows are skipped, never repaired;
      * a row without both station codes or a positive price is dropped.
