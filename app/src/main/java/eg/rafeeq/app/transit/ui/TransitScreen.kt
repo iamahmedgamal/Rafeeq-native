@@ -45,6 +45,9 @@ private val SUBS = listOf(
     ScreenScaffold("المواصلات", nav, scroll = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> TChip(l, sub == k) { sub = k } } }
+            // Each section fails alone: a broken source shows its own
+            // honest fallback, the section (and screen) never goes empty.
+            SectionGuard(sub) {
             when (sub) {
                 "metro" -> MetroTab(repo, services.store)
                 // The live trains tab (ENR day board + seats + timetable) from the trains module.
@@ -76,12 +79,42 @@ private val SUBS = listOf(
                 "intercity" -> IntercityTab(repo)
                 else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
             }
+            }
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
             RfCard {
                 MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر. تفاصيل المصادر وطريقة التحقق في «مصادر المعلومات» في حسابي.")
                 RfButton("افتح مصادر المعلومات", onClick = { nav.open("profile", "sources") })
             }
+        }
+    }
+}
+
+/**
+ * Per-section failure isolation: if a section's source throws while
+ * composing, that section alone degrades to an honest fallback card;
+ * the tab row, other sections and the sources pointer stay alive, so
+ * the transport section is never empty. Keyed by section so switching
+ * tabs retries cleanly.
+ */
+@Composable
+private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
+    var failed by rememberSaveable(sectionKey) { mutableStateOf(false) }
+    if (failed) {
+        EmptyState(
+            "القسم ده مش متاح دلوقتي",
+            "حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية."
+        )
+    } else {
+        // Composition-time guard: catches synchronous source failures
+        // (bad pack, missing asset) at first compose of the section.
+        val result = runCatching { content() }
+        if (result.isFailure) {
+            LaunchedEffect(sectionKey) { failed = true }
+            EmptyState(
+                "القسم ده مش متاح دلوقتي",
+                "حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية."
+            )
         }
     }
 }

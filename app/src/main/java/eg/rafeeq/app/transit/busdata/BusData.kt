@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.busdata
 
+import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -32,6 +33,23 @@ import org.json.JSONObject
  * - Logo = bundled asset reference (logos/xxx.png) + source link +
  *   verification status. Never a hotlinked external image.
  */
+
+/**
+ * Bundled bus pack. Landed via checkout at commit 6b22485a:
+ * app/src/main/assets/data/bus-data.json. This constant is the single
+ * place the path lives; it previously did not exist, so nothing loaded
+ * the pack.
+ */
+object BusDataPack {
+    const val ASSET = "data/bus-data.json"
+
+    /** Loads and parses the bundled pack; missing asset = honest empty. */
+    fun load(context: Context): BusPack =
+        runCatching {
+            context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.map(BusDataParser::parse)
+            .getOrElse { BusPack(emptyList(), emptyList(), emptyMap(), false, false) }
+}
 
 enum class BusKind { CTA, COLLECTIVE_MINIBUS, SERVIS, BRT, OTHER }
 
