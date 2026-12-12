@@ -29,6 +29,11 @@ interface VaultDrive {
     suspend fun upload(fileId: String?, json: String): String?
     /** The stored payload, or null when it cannot be read. */
     suspend fun download(fileId: String): String?
+    /**
+     * Removes the backup file and the «Rafiq Vault» folder. Only ever called because the person asked for it:
+     * the folder is theirs, and deleting the Rafeeq account does not by itself take their files.
+     */
+    suspend fun deleteBackup(): Boolean
 }
 
 object VaultDriveBackup {
@@ -76,6 +81,16 @@ object VaultDriveBackup {
         val payload = drive.download(found.first) ?: return Restore.Failed
         val applied = VaultSync.applyPayload(payload, store, docs)
         return if (applied.ok) Restore.Done(applied.docs) else Restore.Failed
+    }
+
+    /** The person's answer to «أمسح مجلد Rafiq Vault من درايفك؟». Nothing here deletes without it. */
+    suspend fun deleteBackup(drive: VaultDrive, store: KeyValueStore): Boolean {
+        val ok = drive.deleteBackup()
+        if (ok) {
+            store.remove(KEY_LAST_AT)
+            store.remove(KEY_LAST_DOCS)
+        }
+        return ok
     }
 
     fun lastBackupAt(store: KeyValueStore): String? = store.get(KEY_LAST_AT)

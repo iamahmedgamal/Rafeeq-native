@@ -196,7 +196,8 @@ object ProfileLane : LaneEntry {
             // The confirm says «تأكيد طلب الحذف», a request rather than an instant delete, so the outcome has to match
             // that word: sign out and clear this device, then say plainly that the server has not been told yet.
             // When the server action lands, the send goes here and the outcome reports the state it returns.
-            onDeleteConfirmed = {
+            hasDriveBackup = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store) != null,
+            onDeleteConfirmed = { driveToo ->
                 scope.launch {
                     val tok = services.auth.idToken()
                     // The server refuses anything that does not carry confirm:true, which is what the tap on the
@@ -207,6 +208,15 @@ object ProfileLane : LaneEntry {
                         services.http.postJson("/api/account", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
                     } catch (e: Exception) { null }
                     val sent = r?.optBoolean("ok") == true
+                    // The folder in their Drive, only when they ticked the box. It has to happen before the sign-out:
+                    // after it there is no account left to reach the file with.
+                    if (driveToo) {
+                        runCatching {
+                            eg.rafeeq.app.vault.drive.VaultDriveBackup.deleteBackup(
+                                eg.rafeeq.app.vault.drive.AndroidVaultDrive(ctxForAlarms), services.store
+                            )
+                        }
+                    }
                     try { services.auth.signOut() } catch (e: Exception) { }
                     au = services.auth.user
                     delOutcome = DeleteOutcome(AccountDeletion.wipe(services.store), requestSent = sent)

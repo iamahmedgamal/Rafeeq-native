@@ -89,6 +89,16 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
         get(tok, "https://www.googleapis.com/drive/v3/files/$fileId?alt=media")
     }
 
+    override suspend fun deleteBackup(): Boolean = withContext(Dispatchers.IO) {
+        val tok = cachedToken ?: return@withContext false
+        val folder = ensureFolder() ?: return@withContext false
+        val file = findBackup()?.first
+        var ok = true
+        if (file != null) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$file", "DELETE", null, null) != null
+        if (ok) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$folder", "DELETE", null, null) != null
+        ok
+    }
+
     private fun findId(tok: String, q: String): String? {
         val url = "https://www.googleapis.com/drive/v3/files?q=${URLEncoder.encode(q, "UTF-8")}&fields=files(id)&pageSize=1"
         val body = get(tok, url) ?: return null

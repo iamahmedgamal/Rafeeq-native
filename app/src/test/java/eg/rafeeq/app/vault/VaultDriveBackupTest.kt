@@ -31,6 +31,8 @@ class VaultDriveBackupTest {
             return this.fileId
         }
         override suspend fun download(fileId: String): String? = stored
+        var deleted = false
+        override suspend fun deleteBackup(): Boolean { deleted = true; stored = null; fileId = null; return true }
     }
 
     private fun sealedVault(): Pair<MemoryStore, MemoryVaultDocuments> {
@@ -109,6 +111,17 @@ class VaultDriveBackupTest {
             "no backup in the account is an answer, not a failure",
             VaultDriveBackup.restore(FakeDrive(), MemoryStore(), MemoryVaultDocuments()) is VaultDriveBackup.Restore.NoBackup
         )
+    }
+
+    @Test
+    fun theDriveFolderIsOnlyRemovedWhenThePersonAsks() {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+        assertFalse("a backup alone never deletes anything", drive.deleted)
+        assertTrue(VaultDriveBackup.deleteBackup(drive, store))
+        assertTrue(drive.deleted)
+        assertNull("the recorded time goes with the file", VaultDriveBackup.lastBackupAt(store))
     }
 
     @Test

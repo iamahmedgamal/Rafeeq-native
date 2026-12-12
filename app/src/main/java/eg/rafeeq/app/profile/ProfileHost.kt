@@ -1,12 +1,19 @@
 package eg.rafeeq.app.profile
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.trains.TrainsGraph
@@ -20,7 +27,9 @@ fun ProfileHost(
     user: ProfileUser?, themeMode: String, onThemeMode: (String) -> Unit, hapticLevel: String, onHaptic: (String) -> Unit,
     appTheme: String, onAppTheme: (String) -> Unit, isPro: Boolean = false, grantedThemes: Set<String> = emptySet(),
     prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
-    actions: ProfileActions = NoProfileActions, message: String = "", onDeleteConfirmed: () -> Unit = {}, startSheet: String? = null,
+    actions: ProfileActions = NoProfileActions, message: String = "", onDeleteConfirmed: (Boolean) -> Unit = {}, startSheet: String? = null,
+    /** Whether a Drive backup exists, which is the only case where the confirm asks about the folder. */
+    hasDriveBackup: Boolean = false,
     notifPrefs: NotifPrefs? = null, notifPolicy: AdvicePolicy? = null, remoteAudio: org.json.JSONObject? = null,
     onNotifChange: (NotifPrefs) -> Unit = {}, notifActions: NotifActions = NoNotifActions,
     notifMessage: String = "", notifPreviewPlaying: Boolean = false, notifTestBusy: Boolean = false,
@@ -29,6 +38,8 @@ fun ProfileHost(
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenFamily: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
     signInBusy: Boolean = false, signInError: String = "", rewardsLive: Boolean = false,
     deleteOutcome: DeleteOutcome? = null, onDismissDeleteOutcome: () -> Unit = {},
+    /** «أمسح مجلد Rafiq Vault من درايفك؟» — offered, never assumed: the folder is the person's. */
+    onDeleteDriveBackup: (() -> Unit)? = null,
     alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
     /** The recorded-adhan choice (own key `rfq_adhan_sound_v1`), its saver, the id currently previewing, and the raw-resource lookup that hides rows whose recording is not bundled. */
     adhanChoice: AdhanSounds.AdhanChoice = AdhanSounds.AdhanChoice(), onAdhanChange: (AdhanSounds.AdhanChoice) -> Unit = {},
@@ -52,6 +63,7 @@ fun ProfileHost(
         runCatching { TrainsGraph.sourcesProvider(context) }.getOrNull()
     }
     var delOpen by rememberSaveable { mutableStateOf(false) }
+    var driveToo by rememberSaveable { mutableStateOf(false) }
     var themeMsg by rememberSaveable { mutableStateOf("") }
     var upsell by rememberSaveable { mutableStateOf(false) }
     val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
@@ -96,6 +108,12 @@ fun ProfileHost(
             // person who thinks it does keeps paying for something they can no longer use.
             MutedText("لو عندك اشتراك مدفوع في رفيق من Google Play، حذف الحساب مش بيلغيه. الغيه من Play Store ← الاشتراكات.")
             Spacer(Modifier.height(10.dp))
+            if (onDeleteDriveBackup != null) {
+                Spacer(Modifier.height(6.dp))
+                MutedText("نسخة الخزنة في درايفك مش بتتمسح مع الحساب. ملفات درايفك ملكك، فسايبينها زي ما هي إلا لو قلت.")
+                RfButtonSecondary("امسح مجلد Rafiq Vault من درايفي", onClick = { onDeleteDriveBackup() })
+            }
+            Spacer(Modifier.height(6.dp))
             RfButton("صفحة حذف الحساب", onClick = { actions.openUrl(AccountDeletion.PAGE) })
             Spacer(Modifier.height(8.dp))
             RfButtonSecondary("ابعت الطلب بالإيميل", onClick = { actions.openUrl(AccountDeletion.mailto()) })
@@ -107,6 +125,19 @@ fun ProfileHost(
         eg.rafeeq.app.pro.ui.ProUpsellCard(eg.rafeeq.app.pro.ProPolicy(), false, onSubscribe = { upsell = false; onSubscribe() }, onDismiss = { upsell = false })
     }
     ConfirmModal(delOpen, "حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.",
-        { delOpen = false; onDeleteConfirmed() }, { delOpen = false }, confirmText = "تأكيد طلب الحذف", danger = true)
+        { delOpen = false; onDeleteConfirmed(driveToo) }, { delOpen = false }, confirmText = "تأكيد طلب الحذف", danger = true,
+        // Asked here, before anything is deleted, and off by default: the encrypted backup sits in the person's own
+        // Drive, and deleting a Rafeeq account is not a reason to take their files. Saying nothing keeps it.
+        extra = if (!hasDriveBackup) null else {
+            {
+                Row(Modifier.fillMaxWidth().clickable { driveToo = !driveToo }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (driveToo) "☑" else "☐", fontSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
+                    Text(
+                        "امسح كمان مجلد Rafiq Vault من درايفي. سايبه زي ما هو لو ما اخترتهوش: ملفات درايفك ملكك.",
+                        fontSize = 12.sp, lineHeight = 22.sp
+                    )
+                }
+            }
+        })
 }
 
