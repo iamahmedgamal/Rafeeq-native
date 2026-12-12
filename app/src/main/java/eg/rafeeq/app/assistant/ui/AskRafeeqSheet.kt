@@ -158,7 +158,7 @@ fun AskRafeeqSheet(
                         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                             RafeeqAvatar(28)
                             Column(Modifier.fillMaxWidth(0.82f)) {
-                                Surface(color = if (m.error) (if (dark) p.failureSurface.copy(alpha = 0.4f) else p.failureSurface) else (if (dark) p.night2 else Color.White),
+                                Surface(color = if (m.error) (if (dark) p.failureSurface.copy(alpha = 0.4f) else p.failureSurface) else (eg.rafeeq.app.ui.theme.rafeeqCard()),
                                     shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 6.dp, bottomEnd = 20.dp), border = if (m.error) BorderStroke(1.dp, p.failureBorder) else null) {
                                     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                                         Text(m.text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (m.error) (p.failureText) else ink)
@@ -191,10 +191,10 @@ fun AskRafeeqSheet(
                             }
                         }
                     }
-                    if (busy) item { Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) { RafeeqAvatar(28); Box(Modifier.background(if (dark) p.night2 else Color.White, RoundedCornerShape(20.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { Text("•••", color = muted, fontSize = RafeeqType.body) } } }
+                    if (busy) item { Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) { RafeeqAvatar(28); Box(Modifier.background(eg.rafeeq.app.ui.theme.rafeeqCard(), RoundedCornerShape(20.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { Text("•••", color = muted, fontSize = RafeeqType.body) } } }
                     if (messages.size <= 1 && !busy) item {
                         FlowRowCompat { AssistantChat.CHIPS.forEach { chip ->
-                            Text(chip, Modifier.clip(RoundedCornerShape(50)).background(if (dark) p.night2 else Color.White).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText)
+                            Text(chip, Modifier.clip(RoundedCornerShape(50)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText)
                         } }
                     }
                 }

@@ -24,11 +24,16 @@ val Alexandria = FontFamily(
 
 /** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */
 @Composable
-fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Boolean = false, followSystem: Boolean = false, content: @Composable () -> Unit) {
-    val dark = forceDark || amoled || ((theme == "auto" || followSystem) && isSystemInDarkTheme())
+fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Boolean = false, followSystem: Boolean = false, mode: String? = null, content: @Composable () -> Unit) {
+    // Item 16: one resolver. When the caller passes the stored mode, the mode decides and nothing else can contradict
+    // it - «غامق» stays dark on a light phone, and «تلقائي» is the phone's own answer. The three flags stay for the
+    // screenshot lane, which paints a known theme without a store.
+    val systemDark = isSystemInDarkTheme()
+    val dark = if (mode != null) NightModes.isDark(mode, systemDark) else forceDark || amoled || ((theme == "auto" || followSystem) && systemDark)
+    val amoledOn = if (mode != null) NightModes.isAmoled(mode) else amoled
     val base0 = RafeeqThemes.all[if (theme == "auto") "classic" else theme] ?: RafeeqThemes.all.getValue("classic")
     // html.amoled: --c-night 0 0 0, --c-night-2 10 10 10, --c-night-line 38 38 38
-    val surface0 = if (amoled) base0.copy(night = androidx.compose.ui.graphics.Color.Black, night2 = androidx.compose.ui.graphics.Color(0xFF0A0A0A), nightLine = androidx.compose.ui.graphics.Color(0xFF262626)) else base0
+    val surface0 = if (amoledOn) base0.copy(night = androidx.compose.ui.graphics.Color.Black, night2 = androidx.compose.ui.graphics.Color(0xFF0A0A0A), nightLine = androidx.compose.ui.graphics.Color(0xFF262626)) else base0
     // dark surfaces get the dark text tokens, so every screen reads p.danger / p.warning and is right on both
     val p = if (dark) surface0.forDark() else surface0
     val scheme = if (dark) darkColorScheme(
@@ -36,7 +41,7 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
         surface = p.night2, onSurface = p.paper, outline = p.nightLine, secondary = p.brass
     ) else lightColorScheme(
         primary = p.brand, onPrimary = p.paper, background = p.paper, onBackground = p.ink,
-        surface = androidx.compose.ui.graphics.Color.White, onSurface = p.ink, outline = p.line, secondary = p.brass
+        surface = p.paper, onSurface = p.ink, outline = p.line, secondary = p.brass
     )
     val base = Typography()
     fun TextStyle.f() = copy(fontFamily = Alexandria)

@@ -62,7 +62,7 @@ private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, modifier: Modifi
     val dark = LocalIsDark.current
     Surface(
         onClick = { onOpen(c.id) }, shape = RoundedCornerShape(HomeModel.HomeGrid.radius),
-        color = if (dark) p.night2 else Color.White,
+        color = eg.rafeeq.app.ui.theme.rafeeqCard(),
         border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = modifier
     ) {
         HomeGridTileContent(c, showCheck = false)
@@ -113,7 +113,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                         Modifier.weight(1f).fillMaxHeight()
                             .onGloballyPositioned { val b = it.boundsInRoot(); centers[c.id] = Offset((b.left + b.right) / 2, (b.top + b.bottom) / 2) }
                             .alpha(if (dragId == c.id) .4f else 1f)
-                            .clip(shape).background(if (dark) p.night2 else Color.White)
+                            .clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
                             .border(BorderStroke(if (isTarget) 2.dp else 1.dp, p.brand), shape)
                             .pointerInput(ids) {
                                 detectDragGesturesAfterLongPress(

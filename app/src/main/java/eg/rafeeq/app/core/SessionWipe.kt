@@ -35,6 +35,12 @@ object SessionWipe {
         ScheduleState.KEY,
         "rfq_perms_done",
         "tour_done",
+        // How this phone looks: light/dark/amoled/system, the colour theme and the haptic level. Item 16 of the review
+        // («الثيم الغامق بيرجع فاتح») was a sign-out wiping these, so the next launch fell back to the default and the
+        // dark choice was gone. A display preference is the device's, like the notification setup above it.
+        "theme",
+        "rfq_app_theme",
+        "rfq_haptic_level",
     )
 
     fun keeps(key: String): Boolean = KEEP_EXACT.contains(key) || KEEP_PREFIXES.any { key.startsWith(it) }

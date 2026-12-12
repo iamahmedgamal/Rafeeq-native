@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
       // than the build flag: the owner activates Pro from the dashboard and the theme follows.
       val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
       val unlocked = { _: String -> proNow }
-      RafeeqTheme(theme = st.effectiveTheme(unlocked), forceDark = st.mode == "dark", amoled = st.mode == "amoled", followSystem = st.mode == "system") {
+      RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
         eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services) }
       }

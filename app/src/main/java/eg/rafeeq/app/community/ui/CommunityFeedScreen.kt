@@ -409,7 +409,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
 /** Single-line pill chip (kit RfChip wraps in tight rows). */
 @Composable private fun CChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (if (dark) p.night2 else Color.White),
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (eg.rafeeq.app.ui.theme.rafeeqCard()),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
         Text(text, Modifier.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
             color = if (selected || dark) Color.White else p.nile)

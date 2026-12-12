@@ -54,7 +54,7 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 
 @Composable private fun input(value: String, onChange: (String) -> Unit, ltr: Boolean = false, placeholder: String = "") {
     val dark = LocalIsDark.current
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) LocalRafeeq.current.night else Color.White).border(1.dp, pfLine(), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, pfLine(), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
         if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, fontSize = 14.sp, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         BasicTextField(value, onChange, Modifier.fillMaxWidth(), singleLine = true, cursorBrush = SolidColor(LocalRafeeq.current.brand),
             textStyle = TextStyle(fontSize = 14.sp, color = pfInk(), textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content))

@@ -40,7 +40,7 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
     val dark = LocalIsDark.current
     val cur = TourData.STEPS[step.coerceIn(0, TourData.STEPS.lastIndex)]
     val ink = if (dark) Color.White else Color(0xFF0F172A)
-    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = if (dark) p.night2 else Color.White, shadowElevation = 12.dp) {
+    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
         Column(Modifier.padding(24.dp)) {
             Text("جولة سريعة (${step + 1} / ${TourData.STEPS.size})", Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
             Text(cur.title, Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)

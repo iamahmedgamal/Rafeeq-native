@@ -132,7 +132,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
 
 @Composable private fun TimeField(value: String, onClick: () -> Unit) {
     val dark = LocalIsDark.current
-    Surface(shape = RoundedCornerShape(8.dp), color = if (dark) LocalRafeeq.current.night else Color.White, border = BorderStroke(1.dp, pfLine())) {
+    Surface(shape = RoundedCornerShape(8.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
         Text(value, Modifier.clickable(onClick = onClick).padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
             color = pfInk(), style = TextStyle(textDirection = TextDirection.Ltr), textAlign = TextAlign.Center)
     }

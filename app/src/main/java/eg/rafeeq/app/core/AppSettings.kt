@@ -8,12 +8,13 @@ import eg.rafeeq.app.storage.KeyValueStore
 /** Theme mode ("theme", RafeeqRoot.jsx), colour theme ("rfq_app_theme", App.jsx 993) and haptic level ("rfq_haptic_level", haptics.js), kept under the legacy keys. */
 class AppSettings(private val store: KeyValueStore) {
     companion object {
-        val MODES = setOf("light", "dark", "amoled", "system")
+        val MODES = eg.rafeeq.app.ui.theme.NightModes.ALL.toSet()
         val HAPTIC = setOf("off", "light", "medium", "heavy")
     }
-    // Item 1 (2026-12-09): the app opens light by default. A saved choice is still respected; "system"
-    // only applies when the user picks it in «حسابي».
-    var mode by mutableStateOf(store.get("theme")?.takeIf { it in MODES } ?: "light"); private set
+    // Item 15 (2026-12-12, replaces item 1 of 2026-12-09): the app opens the way the phone is set. A saved choice
+    // still wins, and an unknown stored value follows the phone rather than forcing light - NightModes.normalise is
+    // the one place that decides. Item 35: dark is a choice a person pins, never a default forced on them.
+    var mode by mutableStateOf(eg.rafeeq.app.ui.theme.NightModes.normalise(store.get("theme"))); private set
     var appTheme by mutableStateOf(store.get("rfq_app_theme") ?: "classic"); private set
     var haptic by mutableStateOf(store.get("rfq_haptic_level")?.takeIf { it in HAPTIC } ?: "light"); private set
     fun chooseMode(v: String) { mode = v; store.set("theme", v) }

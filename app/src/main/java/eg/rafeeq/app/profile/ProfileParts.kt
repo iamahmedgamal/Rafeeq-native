@@ -27,7 +27,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable fun pfLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 @Composable fun pfInk() = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
 @Composable fun pfMuted() = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569)
-@Composable fun pfCard() = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White
+@Composable fun pfCard() = eg.rafeeq.app.ui.theme.rafeeqCard()
 
 @Composable
 fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null, content: @Composable ColumnScope.() -> Unit) {

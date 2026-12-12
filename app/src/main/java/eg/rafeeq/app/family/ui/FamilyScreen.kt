@@ -284,7 +284,7 @@ internal fun familyAvatarId(member: FamilyMember, selfRole: String): String {
 @Composable
 internal fun MemberAvatarChip(member: FamilyMember, selfRole: String, text: String, selected: Boolean, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (if (dark) p.night2 else Color.White)
+    val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (eg.rafeeq.app.ui.theme.rafeeqCard())
     val edge = if (selected) (if (dark) p.mint else p.selectedBorder) else (if (dark) p.nightLine else p.line)
     val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) Color.White else p.nile)
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {

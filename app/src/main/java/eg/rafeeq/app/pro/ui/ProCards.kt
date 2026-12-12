@@ -61,7 +61,7 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = "ميزة رفيق
     if (isPro) { content(); return }
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Surface(color = if (dark) p.night2 else Color.White, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, GOLD.copy(alpha = if (dark) 0.30f else 0.40f)), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, GOLD.copy(alpha = if (dark) 0.30f else 0.40f)), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(22.dp), tint = GOLD)
@@ -79,7 +79,7 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = "ميزة رفيق
 @Composable
 fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, onDismiss: () -> Unit) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Surface(color = if (dark) p.night2 else Color.White, shape = RoundedCornerShape(24.dp), shadowElevation = 12.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
+    Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), shadowElevation = 12.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

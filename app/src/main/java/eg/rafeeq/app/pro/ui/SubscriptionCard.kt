@@ -80,7 +80,7 @@ fun SubscriptionCard(
     val lineC = if (dark) p.nightLine else Color(0xFFE2E8F0).copy(alpha = 0.7f)
     val shape = RoundedCornerShape(24.dp)
     val grad = Brush.horizontalGradient(listOf(p.brand, p.brandLight))
-    Surface(modifier.fillMaxWidth(), shape = shape, color = if (dark) p.night2 else Color.White, border = BorderStroke(1.dp, lineC), shadowElevation = 1.dp) {
+    Surface(modifier.fillMaxWidth(), shape = shape, color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, lineC), shadowElevation = 1.dp) {
         Column {
             Row(Modifier.fillMaxWidth().clickable2 { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -184,7 +184,7 @@ fun SubscriptionCard(
                                             }
                                         }
                                     }
-                                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) p.night2 else Color.White).clickable2(!playBusy) {
+                                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).clickable2(!playBusy) {
                                         scope.launch {
                                             playBusy = true; playMsg = ""
                                             playMsg = try { billing.restore()?.let { SubscriptionLogic.playRestoredMessage(it) } ?: SubscriptionLogic.PLAY_RESTORE_NONE } catch (e: Exception) { e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.PLAY_RESTORE_FAILED }

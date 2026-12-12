@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,8 +26,10 @@ import java.io.File
 /**
  * One line, once, after the app closed itself last time: «التطبيق قفل المرة اللي فاتت. تشارك التفاصيل؟»
  *
- * The words are deliberately plain and the button only opens the system share sheet - the report is the person's to
- * send or to drop, and nothing is uploaded anywhere. It disappears after one showing whether or not they share.
+ * The words are deliberately plain and «شارك» only opens the system share sheet - the report is the person's to send
+ * or to drop, and nothing is uploaded anywhere. Both buttons end the line: sharing it and declining it are the same
+ * answer to the same question, so «×» marks it shown exactly like «شارك» does. Ignoring the line without touching
+ * either leaves it for the next launch, which is the one case where it comes back.
  */
 @Composable
 fun CrashBanner(modifier: Modifier = Modifier) {
@@ -71,6 +74,16 @@ fun CrashBanner(modifier: Modifier = Modifier) {
                     ctx.startActivity(Intent.createChooser(send, "مشاركة تقرير الإغلاق"))
                 }
             }.padding(start = 12.dp),
+        )
+        androidx.compose.material3.Icon(
+            androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_x),
+            contentDescription = "إغلاق",
+            tint = pal.nile.copy(alpha = 0.55f),
+            modifier = Modifier.clickable {
+                // «مش عايز» is an answer too: no share sheet, and no second ask on the next launch.
+                CrashReports.markOffered(ctx, pending)
+                file = null
+            }.padding(start = 8.dp).size(16.dp),
         )
     }
 }

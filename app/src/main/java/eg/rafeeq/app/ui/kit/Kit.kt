@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -43,7 +44,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable fun RfCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val shape = RoundedCornerShape(18.dp)
-    val m = modifier.fillMaxWidth().clip(shape).background(if (dark) p.night2 else Color.White, shape).let { if (onClick != null) it.clickable(onClick = onClick) else it }
+    val m = modifier.fillMaxWidth().clip(shape).background(rafeeqCard(), shape).let { if (onClick != null) it.clickable(onClick = onClick) else it }
     Surface(color = Color.Transparent, border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape = shape) { Column(m.padding(RafeeqSpacing.md), content = content) }
 }
 
@@ -83,7 +84,7 @@ import eg.rafeeq.app.ui.theme.selectedText
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // A chosen chip is a state, not a button: the wash, the border and the weight carry it, so a row of chips never
     // reads as a row of primary actions. The fill and border come from the selected family, never from [action].
-    val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (if (dark) p.night2 else Color.White)
+    val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (rafeeqCard())
     val edge = if (selected) (if (dark) p.mint else p.selectedBorder) else (if (dark) p.nightLine else p.line)
     val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) Color.White else p.nile)
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
@@ -102,7 +103,7 @@ import eg.rafeeq.app.ui.theme.selectedText
     Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Row(
             Modifier.fillMaxWidth()
-                .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
+                .background(rafeeqCard(), RoundedCornerShape(24.dp))
                 .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(24.dp))
                 .padding(20.dp),
             horizontalArrangement = Arrangement.Center,
@@ -142,7 +143,7 @@ import eg.rafeeq.app.ui.theme.selectedText
     val dark = LocalIsDark.current
     Column(
         Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
-            .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
+            .background(rafeeqCard(), RoundedCornerShape(24.dp))
             .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(24.dp))
             .padding(RafeeqSpacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -187,7 +188,7 @@ import eg.rafeeq.app.ui.theme.selectedText
     val coral = p.failure
     Column(
         Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
-            .background(if (dark) p.night2 else Color.White, RoundedCornerShape(24.dp))
+            .background(rafeeqCard(), RoundedCornerShape(24.dp))
             .border(1.dp, coral.copy(alpha = if (dark) 0.3f else 0.4f), RoundedCornerShape(24.dp))
             .padding(RafeeqSpacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,

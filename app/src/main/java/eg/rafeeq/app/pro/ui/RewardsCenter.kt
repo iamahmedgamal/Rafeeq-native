@@ -128,7 +128,7 @@ fun RewardsCenter(
         }
     }
 
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = if (dark) p.night2 else Color.White, border = BorderStroke(1.dp, line)) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, line)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { opened = !opened }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {

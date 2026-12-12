@@ -41,7 +41,7 @@ fun DailyCardTile(card: DailyCard) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier.fillMaxWidth().clip(shape)
-            .background(if (dark) p.night2 else Color.White)
+            .background(eg.rafeeq.app.ui.theme.rafeeqCard())
             .border(androidx.compose.foundation.BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.Top

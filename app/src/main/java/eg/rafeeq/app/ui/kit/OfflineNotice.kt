@@ -122,6 +122,7 @@ private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
                     else -> androidx.compose.ui.graphics.Color(0xFF475569)
                 },
                 modifier = Modifier.background(
+                    // A pill, not a card: it keeps its own fill so it stays visible on a card and on the page alike.
                     (if (dark) androidx.compose.ui.graphics.Color(0xFF0F292D) else androidx.compose.ui.graphics.Color.White)
                         .copy(alpha = if (strong) 1f else 0.7f),
                     RoundedCornerShape(50)
