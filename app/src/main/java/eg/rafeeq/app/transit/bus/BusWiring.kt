@@ -41,14 +41,21 @@ object BusWiring {
     }
 }
 
-@Composable fun BusBoardHost() {
+/**
+ * The board's view model, shared by the grouped board and by «الأفضل» so both read the same wiring and the same
+ * repository — one graph, not two.
+ */
+@Composable fun rememberBusViewModel(): BusViewModel {
     val context = LocalContext.current
     val repository = remember(context) { BusWiring.repository(context) }
-    val vm: BusViewModel = viewModel(factory = object : ViewModelProvider.Factory {
+    return viewModel(factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return BusViewModel(repository) as T
         }
     })
-    BusBoardScreen(vm)
+}
+
+@Composable fun BusBoardHost() {
+    BusBoardScreen(rememberBusViewModel())
 }

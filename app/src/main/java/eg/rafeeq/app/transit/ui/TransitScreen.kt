@@ -24,6 +24,7 @@ import eg.rafeeq.app.ui.kit.*
  * «قطارات مصر» / «سكك حديد مصر» never «السكة الحديدية».
  */
 private val SUBS = listOf(
+    "best" to "الأفضل",
     "metro" to "المترو",
     "trains" to "القطارات",
     "intercity" to "سوبر جيت",
@@ -77,6 +78,7 @@ private val SUBS = listOf(
                 "brt" -> BrtTab(repo, services.store)
                 "lrt", "monorail" -> key(sub) { LrtTab(repo, services.store, if (sub == "lrt") "lrt" else "monorail_east") }
                 "intercity" -> IntercityTab(repo)
+                "best" -> BestTripTab(repo)
                 else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
             }
             }
