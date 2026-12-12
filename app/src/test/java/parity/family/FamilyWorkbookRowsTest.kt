@@ -37,7 +37,8 @@ class FamilyWorkbookRowsTest {
         name = "نور",
         relation = "ابنتي",
         birthDate = "2024-05-01",
-        vaccines = listOf("v_bcg")
+        vaccines = listOf("v_bcg"),
+        vacMeta = mapOf("v_bcg" to mapOf("date" to "2026-01-02", "note" to "ملاحظة-تطعيم"))
     )
 
     private val growth = GrowthEntry(id = "g1", memberId = "m1", date = "2026-11-01", w = 9.5, h = 75.0, head = 45.0)

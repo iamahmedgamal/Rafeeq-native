@@ -73,7 +73,7 @@ class FamilyMembersTest {
     fun editingAMemberKeepsTheIdAndTheVaccines() {
         val start = ui().copy(members = listOf(
             self,
-            child1.copy(vaccines = listOf("v_bcg", "v_hbv0")),
+            child1.copy(vaccines = listOf("v_bcg", "v_hbv0"), vacMeta = mapOf("v_bcg" to mapOf("date" to "2026-10-02"))),
             child2
         ))
         val after = start.updateMember("c1", "يوسف أحمد", "طفل", "", "2026-10-01")
@@ -81,6 +81,7 @@ class FamilyMembersTest {
         assertEquals("يوسف أحمد", edited.name)
         assertEquals("طفل", edited.relation)
         assertEquals(listOf("v_bcg", "v_hbv0"), edited.vaccines)
+        assertEquals("2026-10-02", edited.vacMeta["v_bcg"]?.get("date"))
         assertEquals(3, after.members.size)
     }
 
