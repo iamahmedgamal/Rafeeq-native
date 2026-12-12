@@ -409,7 +409,7 @@ fun NotifSheetBody(
                 Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm)) {
                     Text("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم تنبيه الصلاة زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل).", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText)
                     Box(Modifier.padding(top = RafeeqSpacing.sm).clip(RoundedCornerShape(8.dp)).background(p.brand).clickable { actions.openNotifSettings() }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp)) {
-                        Text("افتح إعدادات الإشعارات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("افتح إعدادات الإشعارات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                     }
                 }
             }
@@ -426,7 +426,7 @@ fun NotifSheetBody(
         }
 
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (testBusy) it else it.clickable { actions.testNotification() } }.padding(vertical = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-            Text(if (testBusy) "جاري الاختبار..." else "جرّب تنبيه الصلاة بعد 5 ثواني", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) Color.White.copy(alpha = 0.6f) else Color.White)
+            Text(if (testBusy) "جاري الاختبار..." else "جرّب تنبيه الصلاة بعد 5 ثواني", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
         }
         if (message.isNotEmpty()) {
             Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.7f)) {

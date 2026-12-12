@@ -633,7 +633,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 val on = todayLog[key] == true
                 val line = if (on) p.brand else p.line
                 val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
-                val tint = if (on) Color.White else onInk()
+                val tint = if (on) p.paper else onInk()
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                         .background(fill)
@@ -649,7 +649,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 ) {
                     Icon(
                         painterResource(if (on) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
-                        contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) Color.White else line
+                        contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) p.paper else line
                     )
                     // Two lines, not one: five cells share the row, and a 12sp «المغرب» in a fifth of 320dp
                     // would otherwise lose a letter it used to fit at 11sp.
@@ -682,7 +682,7 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                         else -> if (dark) p.night2 else p.paper
                     }
                     val textColor = when {
-                        cell.done >= 5 -> Color.White
+                        cell.done >= 5 -> p.paper
                         cell.done > 0 -> onInk()
                         else -> onInk()
                     }
@@ -916,7 +916,7 @@ fun TasbihScreen(services: AppServices) {
                         ArabicNumerals.of(count),
                         fontSize = RafeeqType.display,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = p.paper,
                         fontFamily = Alexandria,
                         style = androidx.compose.ui.text.TextStyle(localeList = androidx.compose.ui.text.intl.LocaleList("ar"))
                     )

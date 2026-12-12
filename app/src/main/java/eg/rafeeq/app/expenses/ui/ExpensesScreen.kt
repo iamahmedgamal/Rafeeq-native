@@ -58,7 +58,7 @@ private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modif
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val background = if (selected) onAccent() else if (dark) p.night2 else p.paper
-    val foreground = if (selected) (if (dark) p.night else Color.White) else onInk()
+    val foreground = if (selected) (if (dark) p.night else p.paper) else onInk()
     Box(
         modifier
             .heightIn(min = 40.dp)

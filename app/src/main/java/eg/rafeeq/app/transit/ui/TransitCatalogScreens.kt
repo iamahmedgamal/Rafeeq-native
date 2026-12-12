@@ -107,7 +107,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             .padding(RafeeqSpacing.md),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.ExtraBold,
+            Text(title, color = p.paper, fontWeight = FontWeight.ExtraBold,
                 fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title))
             Text(subtitle, color = p.mint,
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
@@ -124,6 +124,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
         label = "public-route-progress",
     )
+    val paper = LocalRafeeq.current.paper
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
         val step = 14.dp.toPx()
@@ -134,7 +135,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         }
         val dotX = size.width - progress * size.width
         drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(dotX, y))
-        drawCircle(Color.White, radius = 2.dp.toPx(), center = Offset(dotX, y))
+        drawCircle(paper, radius = 2.dp.toPx(), center = Offset(dotX, y))
     }
 }
 

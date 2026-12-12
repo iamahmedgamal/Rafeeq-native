@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -70,7 +69,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val stats = GoalsStore.stats(items)
     val visible = GoalsStore.visible(items, filter)
     val ink = if (dark) p.paper else p.ink
-    val soft = if (dark) Color.White.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
+    val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
     confirmDelete?.let { doomed ->
         AlertDialog(
@@ -97,43 +96,43 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Text("رحلتك خطوة بخطوة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.mint)
             }
             Spacer(Modifier.height(8.dp))
-            Text("أهدافك وإنجازاتك", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("أهدافك وإنجازاتك", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
             Spacer(Modifier.height(4.dp))
             Text(
                 "حوّل اللي في بالك لخطوات صغيرة تقدر تتابعها وتحتفل بإنجازها.",
-                fontSize = RafeeqType.caption, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.75f)
+                fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.75f)
             )
             if (items.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("${stats.done}", fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text(" / ${items.size}", fontSize = RafeeqType.title, color = Color.White.copy(alpha = 0.6f))
+                            Text("${stats.done}", fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = p.paper)
+                            Text(" / ${items.size}", fontSize = RafeeqType.title, color = p.paper.copy(alpha = 0.6f))
                         }
-                        Text("هدف تم إنجازه", fontSize = RafeeqType.caption, color = Color.White.copy(alpha = 0.7f))
+                        Text("هدف تم إنجازه", fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.7f))
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${stats.progress}%", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text("نسبة التقدم", fontSize = RafeeqType.caption, color = Color.White.copy(alpha = 0.7f))
+                        Text("${stats.progress}%", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
+                        Text("نسبة التقدم", fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.7f))
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 Box(
                     Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
+                        .background(p.paper.copy(alpha = 0.15f))
                 ) {
                     Box(
                         Modifier.fillMaxHeight().fillMaxWidth(stats.progress / 100f).background(p.mint)
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(GoalsStore.activeLine(stats.active), fontSize = RafeeqType.caption, color = Color.White.copy(alpha = 0.65f))
+                Text(GoalsStore.activeLine(stats.active), fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.65f))
             } else {
                 Spacer(Modifier.height(14.dp))
                 Text(
                     "لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق.",
-                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.8f)
+                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.8f)
                 )
             }
         }

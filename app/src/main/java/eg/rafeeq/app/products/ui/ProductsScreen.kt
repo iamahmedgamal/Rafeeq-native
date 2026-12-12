@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -305,7 +304,7 @@ private fun ProductsBand(total: Int) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             Text(
-                "بدّل منتجك", color = Color.White, fontWeight = FontWeight.ExtraBold,
+                "بدّل منتجك", color = p.paper, fontWeight = FontWeight.ExtraBold,
                 fontSize = RafeeqType.title,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             )
@@ -331,7 +330,7 @@ private fun ProductsBand(total: Int) {
                 drawCircle(color = p.brass, radius = 6f, center = Offset(dotX, y))
             }
             Text(
-                "$total منتج في الدليل", color = Color.White,
+                "$total منتج في الدليل", color = p.paper,
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
             )
         }

@@ -50,7 +50,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 @Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) p.paper else p.nile)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
     // size is a scale step: 11/12 -> caption, 13/14 -> body, 15/16 -> title, 18/20 -> heading.
@@ -60,7 +60,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 /** Primary button: bg-brand, white text, min 44dp (rf-tap). */
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = Color.White)) { Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper)) { Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -86,7 +86,7 @@ import eg.rafeeq.app.ui.theme.selectedText
     // reads as a row of primary actions. The fill and border come from the selected family, never from [action].
     val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (rafeeqCard())
     val edge = if (selected) (if (dark) p.mint else p.selectedBorder) else (if (dark) p.nightLine else p.line)
-    val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) Color.White else p.nile)
+    val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) p.paper else p.nile)
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         Text(text, Modifier.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp), fontSize = RafeeqType.caption, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
@@ -264,11 +264,11 @@ import eg.rafeeq.app.ui.theme.selectedText
             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { openState.value = !openState.value }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
+            Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
             androidx.compose.material3.Icon(
                 painterResource(R.drawable.lucide_arrow_down), contentDescription = null,
                 modifier = Modifier.size(14.dp).rotate(if (open) 180f else 0f),
-                tint = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
+                tint = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile
             )
         }
         if (open) { Spacer(Modifier.height(RafeeqSpacing.xs)); body() }

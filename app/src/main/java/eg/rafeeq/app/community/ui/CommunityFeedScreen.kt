@@ -343,7 +343,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
-                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
+                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText)
                     if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", Modifier.weight(1f, fill = false), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
@@ -366,13 +366,13 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 if (editError.isNotEmpty()) Text(editError, fontSize = RafeeqType.caption, color = pal.failure)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("حفظ", Modifier.clip(RoundedCornerShape(12.dp)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.paper)
                     Text("إلغاء", Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else pal.nile)
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile)
                 }
             }
         } else {
-            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
+            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile)
             val parts = Usernames.mentions(p.s("body")).parts
             Text(buildAnnotatedString { parts.forEach { part -> if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brand, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) } else append(part.text) } },
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
@@ -412,6 +412,6 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (eg.rafeeq.app.ui.theme.rafeeqCard()),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
         Text(text, Modifier.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-            color = if (selected || dark) Color.White else p.nile)
+            color = if (selected || dark) p.paper else p.nile)
     }
 }

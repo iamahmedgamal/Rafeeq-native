@@ -157,6 +157,7 @@ private fun BusRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackCo
         animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
         label = "bus-route-progress",
     )
+    val paper = LocalRafeeq.current.paper
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
         val step = 14.dp.toPx()
@@ -168,7 +169,7 @@ private fun BusRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackCo
         // RTL reading: the bus travels right → left, like the times row.
         val busX = size.width - progress * size.width
         drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(busX, y))
-        drawCircle(Color.White, radius = 2.dp.toPx(), center = Offset(busX, y))
+        drawCircle(paper, radius = 2.dp.toPx(), center = Offset(busX, y))
     }
 }
 
@@ -254,7 +255,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
                             "رحلتك بسوبر جيت",
-                            color = Color.White,
+                            color = p.paper,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = RafeeqType.title,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.title),

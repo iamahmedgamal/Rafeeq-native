@@ -131,7 +131,7 @@ fun SchoolsScaffold(
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
-    val soft = if (dark) Color.White.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
+    val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
     ScreenScaffold(SchoolsCopy.TITLE, nav) {
         SectionSwitch(ui = ui, section = section, onSection = onSection)

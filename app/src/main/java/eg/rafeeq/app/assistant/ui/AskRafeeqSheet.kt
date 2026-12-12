@@ -118,7 +118,7 @@ fun AskRafeeqSheet(
             Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                 Box { RafeeqAvatar(38); Box(Modifier.align(Alignment.BottomEnd).size(12.dp).background(p.action, CircleShape).border(2.dp, sheetBg, CircleShape)) }
                 Column(Modifier.weight(1f)) {
-                    Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1)
+                    Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1)
                     Text(if (busy) "بيكتب…" else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: "المساعد الذكي", fontSize = RafeeqType.caption, color = muted, maxLines = 1)
                 }
                 IconBtn(R.drawable.lucide_history, "المحادثات") { view = if (view == "history") "chat" else "history" }
@@ -129,7 +129,7 @@ fun AskRafeeqSheet(
             if (view == "history") {
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("محادثاتك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
+                        Text("محادثاتك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
                         if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true }, Modifier.heightIn(min = 44.dp)) {
                             Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = p.danger); Spacer(Modifier.width(RafeeqSpacing.xs))
                             Text("مسح الكل", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
@@ -137,12 +137,12 @@ fun AskRafeeqSheet(
                     }
                     if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         Box(Modifier.size(44.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_history), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand) }
-                        Text("لسه مفيش محادثات محفوظة.", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
+                        Text("لسه مفيش محادثات محفوظة.", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
                         Text("أي سؤال بتسأله هنا بيتحفظ عشان ترجعله بعدين.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted, textAlign = TextAlign.Center)
                     } else LazyColumn(Modifier.weight(1f, fill = false)) {
                         itemsIndexed(chats) { _, c ->
                             Column(Modifier.fillMaxWidth().clickable { chatId = c.id; messages = listOf(welcome) + c.messages; view = "chat" }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
-                                Text(c.title.ifEmpty { "محادثة" }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+                                Text(c.title.ifEmpty { "محادثة" }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1)
                                 Text("${DmyTime.format(c.updatedAt)} · ${c.messages.size} رسالة", Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted)
                             }
                             HorizontalDivider(color = line)
@@ -154,7 +154,7 @@ fun AskRafeeqSheet(
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().background(if (dark) p.night else p.paper), state = listState, contentPadding = PaddingValues(horizontal = 14.dp, vertical = RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                     itemsIndexed(messages) { idx, m ->
                         if (m.role == "user") Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            Box(Modifier.fillMaxWidth(0.82f).wrapContentWidth(Alignment.End).background(p.brand, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp)).padding(horizontal = 14.dp, vertical = 10.dp)) { Text(m.text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = Color.White) }
+                            Box(Modifier.fillMaxWidth(0.82f).wrapContentWidth(Alignment.End).background(p.brand, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp)).padding(horizontal = 14.dp, vertical = 10.dp)) { Text(m.text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.paper) }
                         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                             RafeeqAvatar(28)
                             Column(Modifier.fillMaxWidth(0.82f)) {
@@ -204,12 +204,12 @@ fun AskRafeeqSheet(
                 Text("إجابات المساعد الذكي مولّدة بالذكاء الاصطناعي، للإرشاد فقط وقد تكون غير دقيقة. مش بديل عن طبيب أو محامي.", Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(21.dp)).border(1.dp, line, RoundedCornerShape(21.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
-                        BasicTextField(q, { if (it.length <= 400) q = it }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) Color.White else p.ink), cursorBrush = SolidColor(p.brand), maxLines = 4)
+                        BasicTextField(q, { if (it.length <= 400) q = it }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) p.paper else p.ink), cursorBrush = SolidColor(p.brand), maxLines = 4)
                         if (q.isEmpty()) Text("اكتب سؤالك", fontSize = RafeeqType.body, color = muted)
                     }
                     val can = !busy && q.isNotBlank()
                     Box(Modifier.size(42.dp).clip(CircleShape).background(p.brand.copy(alpha = if (can) 1f else 0.4f)).clickable(enabled = can) { view = "chat"; ask() }, contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_send), "إرسال", Modifier.size(17.dp).then(Modifier.graphicsMirror()), tint = Color.White)
+                        Icon(painterResource(R.drawable.lucide_send), "إرسال", Modifier.size(17.dp).then(Modifier.graphicsMirror()), tint = p.paper)
                     }
                 }
                 Text("المحادثات بتتحفظ لتحسين رفيق. متكتبش الرقم القومي أو أي بيانات خاصة.", Modifier.fillMaxWidth().padding(top = 6.dp), fontSize = RafeeqType.caption, color = muted, textAlign = TextAlign.Center)

@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -74,7 +73,7 @@ fun SubscriptionCard(
     LaunchedEffect(expanded, showPayment, onAndroid) {
         if (expanded && showPayment && onAndroid) plans = try { billing.loadPlans() } catch (e: Exception) { emptyList() }
     }
-    val ink = if (dark) Color.White else p.nile
+    val ink = if (dark) p.paper else p.nile
     val muted = p.muted
     val slate = p.subtle
     val paper = if (dark) p.night else p.paper
@@ -181,7 +180,7 @@ fun SubscriptionCard(
                                                     playBusy = false
                                                 }
                                             }.padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                                Text("${SubscriptionLogic.planLabel(plan.id)} · \u2066${plan.priceString}\u2069", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+                                                Text("${SubscriptionLogic.planLabel(plan.id)} · \u2066${plan.priceString}\u2069", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                                             }
                                         }
                                     }
@@ -195,8 +194,8 @@ fun SubscriptionCard(
                                     Text("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play.", fontSize = RafeeqType.caption, lineHeight = 20.sp, color = muted)
                                 } else if (billing.available) {
                                     Row(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = Color.White)
-                                        Text("الاشتراك من تطبيق رفيق على جوجل بلاي", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+                                        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = p.paper)
+                                        Text("الاشتراك من تطبيق رفيق على جوجل بلاي", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                                     }
                                 }
                                 if (playMsg.isNotEmpty()) Text(playMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.brand)
@@ -243,7 +242,7 @@ fun SubscriptionCard(
                                     busy = false
                                 }
                             }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-                                Text(if (busy) "جاري التفعيل..." else "تفعيل", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = if (can || busy) 1f else 0.5f))
+                                Text(if (busy) "جاري التفعيل..." else "تفعيل", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper.copy(alpha = if (can || busy) 1f else 0.5f))
                             }
                         }
                         if (msg.second.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

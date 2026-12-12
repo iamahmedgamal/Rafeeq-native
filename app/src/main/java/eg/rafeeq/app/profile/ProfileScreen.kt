@@ -190,13 +190,13 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
             Box(Modifier.fillMaxWidth().background(p.nile)) {
                 Box(Modifier.matchParentSize().background(Brush.radialGradient(listOf(p.brandLight.copy(alpha = 0.14f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, 0f), radius = 600f)))
                 Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
+                    Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
                     Column(Modifier.weight(1f)) {
-                        Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = p.paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
-                        Text(u.email, fontSize = RafeeqType.caption, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text(u.email, fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
-                    Text("تعديل", Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onEdit).padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("تعديل", Modifier.clip(RoundedCornerShape(12.dp)).background(p.paper.copy(alpha = 0.12f)).clickable(onClick = onEdit).padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                 }
             }
             // Points, tier and invite count all come from the backend. While it is not live they would be three
@@ -230,8 +230,8 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                     }
                 }
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { actions.share(ProfileLogic.shareBase(shareMessage, code, rewardsLive), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_share_2), null, Modifier.size(15.dp), tint = Color.White); Spacer(Modifier.width(RafeeqSpacing.sm))
-                    Text("شارك رفيق مع صحابك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
+                    Icon(painterResource(R.drawable.lucide_share_2), null, Modifier.size(15.dp), tint = p.paper); Spacer(Modifier.width(RafeeqSpacing.sm))
+                    Text("شارك رفيق مع صحابك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.paper)
                 }
             }
             if (message.isNotEmpty()) { HorizontalDivider(color = line); Text(message, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand) }

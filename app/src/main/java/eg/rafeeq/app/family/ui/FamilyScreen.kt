@@ -130,7 +130,7 @@ fun FamilyScreen(
         if (notice.isNotBlank()) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.brand).padding(10.dp)
-            ) { Text(notice, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White) }
+            ) { Text(notice, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper) }
         }
 
         // Member switcher (Family.jsx:360-372).
@@ -297,7 +297,7 @@ internal fun MemberAvatarChip(member: FamilyMember, selfRole: String, text: Stri
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (eg.rafeeq.app.ui.theme.rafeeqCard())
     val edge = if (selected) (if (dark) p.mint else p.selectedBorder) else (if (dark) p.nightLine else p.line)
-    val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) Color.White else p.nile)
+    val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) p.paper else p.nile)
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         Row(
             Modifier.padding(start = 4.dp, end = RafeeqSpacing.md, top = 4.dp, bottom = 4.dp),

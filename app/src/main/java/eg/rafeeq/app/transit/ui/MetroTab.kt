@@ -35,6 +35,7 @@ import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.goldSurface
@@ -73,7 +74,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
                             "رحلتك بالمترو",
-                            color = Color.White,
+                            color = p.paper,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = RafeeqType.title,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
@@ -197,6 +198,7 @@ private fun MetroRouteDots(modifier: Modifier = Modifier, dotColor: Color, track
         animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
         label = "metro-route-progress",
     )
+    val paper = LocalRafeeq.current.paper
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
         val step = 14.dp.toPx()
@@ -207,7 +209,7 @@ private fun MetroRouteDots(modifier: Modifier = Modifier, dotColor: Color, track
         }
         val trainX = size.width - progress * size.width
         drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(trainX, y))
-        drawCircle(Color.White, radius = 2.dp.toPx(), center = Offset(trainX, y))
+        drawCircle(paper, radius = 2.dp.toPx(), center = Offset(trainX, y))
     }
 }
 
@@ -234,7 +236,7 @@ private fun SwapGlyph(color: Color) {
     val lines = listOf("all" to "الكل", "line1" to "الخط 1", "line2" to "الخط 2", "line3" to "الخط 3") + if (line4) listOf("line4" to "الخط 4") else emptyList()
     val list = repo.metroStations.filter { s -> (line == "all" || (s["lines"] as List<*>).contains(line)) && (T.trim(q).isEmpty() || T.strOr(s["name"]).contains(T.trim(q))) }
     Dialog(onClose) {
-        Column(Modifier.clip(RoundedCornerShape(24.dp)).background(if (eg.rafeeq.app.ui.theme.LocalIsDark.current) LocalRafeeq.current.night2 else Color.White).padding(16.dp).heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.clip(RoundedCornerShape(24.dp)).background(LocalRafeeq.current.cardSurface).padding(16.dp).heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(title, 14); SmallButton("إغلاق", onClose) }
             SearchField(q, { q = it }, "اكتب اسم المحطة...")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }
