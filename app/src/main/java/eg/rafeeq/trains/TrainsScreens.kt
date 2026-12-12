@@ -1,5 +1,7 @@
 package eg.rafeeq.trains
 
+import eg.rafeeq.app.ui.ltr
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -674,7 +676,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     ) {
                         Text(EnrStations.classAr(row.code), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                         Text(
-                            (if (row.fareEgp != null) "${row.fareEgp.toInt()} ج.م" else "السعر على الموقع") +
+                            (if (row.fareEgp != null) "${ltr("${row.fareEgp.toInt()} ج.م")}" else "السعر على الموقع") +
                                 " · " + classSeatAr(row),
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                         )
@@ -840,7 +842,7 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
                 bandSet == null -> Text("الأجرة غير متاحة حاليًا.", fontSize = RafeeqType.caption)
                 band == null -> Text("مفيش تذكرة منشورة لعدد المحطات ده.", fontSize = RafeeqType.caption)
                 else -> {
-                    Text("$stationCount محطة — ${band.priceEgp.toInt()} ج.م", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
+                    Text("$stationCount محطة — ${ltr("${band.priceEgp.toInt()} ج.م")}", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
                     band.ticketLabelAr?.let { Text(it, fontSize = RafeeqType.caption) }
                     // Instinct 2026-12-09, answer 4: source date + our reading
                     // date under the price. datasetCheckedAt is the fare page's

@@ -1,5 +1,7 @@
 package eg.rafeeq.app.expenses.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -97,7 +99,7 @@ fun BudgetPanel(
             )
         )
         smartText = ""
-        voiceMsg = "تم تسجيل ${ExpensesLog.fmtMoney(parsed.amount)} ج.م في (${parsed.categoryLabel}) ✓"
+        voiceMsg = "تم تسجيل ${ltr("${ExpensesLog.fmtMoney(parsed.amount)} ج.م")} في (${parsed.categoryLabel}) ✓"
     }
     // BudgetTotals.parseAmount, not toDoubleOrNull: the field accepts Arabic-Indic digits (Char.isDigit is true
     // for ٠-٩), which toDoubleOrNull reads as null, so a typed ١٢٣ used to wipe the limit instead of setting it.
@@ -176,7 +178,7 @@ fun BudgetPanel(
         MutedText("الشهر: ${ExpensesLog.fmtMonth(month)}")
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Text(
-            "المصروف الفعلي · ${ExpensesLog.fmtMoney(spent)} ج.م",
+            "المصروف الفعلي · ${ltr("${ExpensesLog.fmtMoney(spent)} ج.م")}",
             fontSize = RafeeqType.body,
             fontWeight = FontWeight.Bold,
             color = p.onCardText
@@ -184,8 +186,8 @@ fun BudgetPanel(
         if (remaining != null) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             Text(
-                if (remaining >= 0) "متبقي من الميزانية: ${ExpensesLog.fmtMoney(remaining)} ج.م"
-                else "تجاوزت الميزانية بـ ${ExpensesLog.fmtMoney(Math.abs(remaining))} ج.م",
+                if (remaining >= 0) "متبقي من الميزانية: ${ltr("${ExpensesLog.fmtMoney(remaining)} ج.م")}"
+                else "تجاوزت الميزانية بـ ${ltr("${ExpensesLog.fmtMoney(Math.abs(remaining))} ج.م")}",
                 fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = if (remaining >= 0) p.brandText else p.danger
@@ -193,7 +195,7 @@ fun BudgetPanel(
         }
         if (budget.income > 0) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText("الدخل المسجل · ${ExpensesLog.fmtMoney(budget.income)} ج.م")
+            MutedText("الدخل المسجل · ${ltr("${ExpensesLog.fmtMoney(budget.income)} ج.م")}")
         }
         Row(
             Modifier.fillMaxWidth().clickable {
@@ -272,12 +274,12 @@ fun BudgetPanel(
             Column(Modifier.weight(1f)) {
                 MutedText("كهرباء + مياه + غاز")
                 // No recorded bills reads as «لسه مش مسجلة», never as 0 ج.م, which would look like a real total.
-                if (utilities > 0.0) Text("${Math.round(utilities)} ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+                if (utilities > 0.0) Text("${ltr("${Math.round(utilities)} ج.م")}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
                 else Text("لسه مش مسجلة", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
             }
             Column(Modifier.weight(1f)) {
                 MutedText("مصاريف المشاوير المسجلة")
-                Text("${ExpensesLog.fmtMoney(budget.transit)} ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brandText)
+                Text("${ltr("${ExpensesLog.fmtMoney(budget.transit)} ج.م")}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brandText)
             }
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -313,7 +315,7 @@ fun BudgetPanel(
             }
         }
         Spacer(Modifier.height(RafeeqSpacing.xs))
-        MutedText("المصاريف اليومية المسجلة · ${ExpensesLog.fmtMoney(smartTotal)} ج.م")
+        MutedText("المصاريف اليومية المسجلة · ${ltr("${ExpensesLog.fmtMoney(smartTotal)} ج.م")}")
         Spacer(Modifier.height(RafeeqSpacing.sm))
         RfButton(
             text = "+ حفظ إجمالي هذا الشهر في السجل",
@@ -336,7 +338,7 @@ fun BudgetPanel(
         for (item in history.mapNotNull { Json.asObject(it) }) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val total = (item["total"] as? Number)?.toDouble() ?: 0.0
-            MutedText("${item["month"] as? String ?: ""} · ${Math.round(total)} ج.م")
+            MutedText("${item["month"] as? String ?: ""} · ${ltr("${Math.round(total)} ج.م")}")
         }
     }
 
