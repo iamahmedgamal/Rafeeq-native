@@ -32,7 +32,7 @@ class PlaybackOwnershipTest {
 
     @Test fun theScreenThatStartedTheStreamCanEndIt() {
         val engine = FakeEngine()
-        engine.playOwned(listOf("https://example.test/a.mp3"), "listen") {}
+        engine.playOwned(listOf("https://example.test/a.mp3"), "listen", {}, {})
         engine.stopOwned("listen")
         assertEquals("the owner's stop reaches the engine", 1, engine.stopped)
         assertNull("nothing owns playback afterwards", engine.owner)
@@ -40,7 +40,7 @@ class PlaybackOwnershipTest {
 
     @Test fun anotherScreenClosingCannotSilenceThisOne() {
         val engine = FakeEngine()
-        engine.playOwned(listOf("https://example.test/a.mp3"), "listen") {}
+        engine.playOwned(listOf("https://example.test/a.mp3"), "listen", {}, {})
         engine.stopOwned("mushaf")
         assertEquals("a screen that does not own the stream must not stop it", 0, engine.stopped)
         assertEquals("the listen tab keeps the stream", "listen", engine.owner)
@@ -48,8 +48,8 @@ class PlaybackOwnershipTest {
 
     @Test fun aStartMovesOwnership() {
         val engine = FakeEngine()
-        engine.playOwned(listOf("https://example.test/a.mp3"), "mushaf") {}
-        engine.playOwned(listOf("https://example.test/b.mp3"), "listen") {}
+        engine.playOwned(listOf("https://example.test/a.mp3"), "mushaf", {}, {})
+        engine.playOwned(listOf("https://example.test/b.mp3"), "listen", {}, {})
         assertEquals("the last start owns playback", "listen", engine.owner)
         engine.stopOwned("mushaf")
         assertEquals("the previous owner cannot stop the new stream", 0, engine.stopped)
