@@ -99,6 +99,7 @@ def nodes(xml):
         if right <= left or bottom <= top:
             continue
         found.append({"text": text, "x": (left + right) // 2, "y": (top + bottom) // 2,
+                      "top": top, "bottom": bottom,
                       "clickable": node.get("clickable") == "true", "package": node.get("package") or "",
                       "desc": (node.get("content-desc") or "").strip()})
     return found
@@ -169,31 +170,23 @@ def scroll_to_end(max_swipes=SWIPES_MAX):
 
 
 def bottom_clearance():
-    """Where the lowest node ends, and where the tab bar starts, in the same coordinate space.
+    """Where the lowest content node ends, and where the tab bar starts, in the same coordinate space.
 
-    A page can be settled and still be wrong: if the last node reaches past the top of the tab bar, the card is drawn
-    under it. This returns the numbers so the index records them instead of leaving it to whoever looks at the PNG.
+    A page can be settled and still be wrong: if the lowest content reaches the top of the tab bar, the card is drawn
+    flush against it or under it. Returns (lowest content bottom, tab bar top, clearance) so the index records numbers
+    instead of leaving it to whoever looks at the PNG.
     """
-    nodes = dump()
-    bar_top = None
-    lowest = 0
-    for node in nodes:
-        text = (node.get("text") or "") + (node.get("content-desc") or "")
-        bounds = node.get("bounds") or {}
-        bottom = int(bounds.get("bottom") or 0)
-        if "الرئيسية" in text or "ورقك" in text or "صلاتك" in text:
-            top = int(bounds.get("top") or 0)
-            if bar_top is None or top > bar_top:
-                bar_top = top
-        if text.strip():
-            lowest = max(lowest, bottom)
-    return lowest, bar_top
-
-
-def screencap_bytes():
-    """The raw PNG of the current frame, used to decide whether a swipe actually moved anything."""
-    shot = subprocess.run(["adb", "-s", SERIAL, "exec-out", "screencap", "-p"], capture_output=True, timeout=120)
-    return shot.stdout
+    live = [n for n in nodes(dump()) if n["package"] == PACKAGE]
+    if not live:
+        return None, None, None
+    bar_tops = [n["top"] for n in live if any(label in (n["text"] + n["desc"]) for label, _ in NAV)]
+    if not bar_tops:
+        return None, None, None
+    bar_top = min(bar_tops)
+    above = [n for n in live if n["bottom"] <= bar_top + 1]
+    lowest = max((n["bottom"] for n in above), default=None)
+    clearance = None if lowest is None else bar_top - lowest
+    return lowest, bar_top, clearance
 
 
 def capture(name):
@@ -302,8 +295,7 @@ def main():
         assert_tabs_visible(f"{slug}-bottom")
         index.append(capture(f"{len(index) + 1:02d}-{slug}-bottom"))
         swipes, settled = scroll_to_end()
-        lowest, bar_top = bottom_clearance()
-        clearance = (bar_top - lowest) if bar_top else None
+        lowest, bar_top, clearance = bottom_clearance()
         print(f"«{slug}» end: {swipes} more swipes, settled={settled}, lowest node bottom={lowest}, "
               f"tab bar top={bar_top}, clearance={clearance}")
         assert_tabs_visible(f"{slug}-end")
