@@ -76,6 +76,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         // No Pro badge on the home: Pro identity lives in «حسابي» only.
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
+        updateBanner = { eg.rafeeq.app.profile.UpdateBanner(services) },
         onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true }, onSearch = { searchOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") }, onSupport = { onOpen("community") },
     )
     // The search box is a screen over the app's own data, opened from the field at the top of the home.

@@ -2,7 +2,19 @@ package eg.rafeeq.app.profile
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import eg.rafeeq.app.BuildConfig
@@ -66,6 +78,8 @@ object UpdateCheck {
 object UpdateInstall {
     /** Which manifest build was already downloaded and handed over, so the card goes quiet afterwards. */
     const val KEY_DOWNLOADED = "rfq_update_downloaded_build"
+    /** «بعدين» — the build the person said not to offer again (the old app's rfq_upd_dismissed). */
+    const val KEY_DISMISSED = "rfq_update_dismissed_build"
 
     fun file(ctx: Context): File {
         val dir = File(ctx.cacheDir, "shared")
@@ -75,6 +89,57 @@ object UpdateInstall {
 
     fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /** The one fingerprint rule: a manifest and an APK that do not match install nothing. */
+    fun verify(target: File, expected: String): Boolean {
+        val got = try { sha256(target.readBytes()) } catch (e: Exception) { return false }
+        if (got == expected) return true
+        target.delete()
+        return false
+    }
+
+    /**
+     * The download the banner drives, with the percentage the old app showed on its button. Same fingerprint
+     * rule as [download]; it streams so the person sees movement on an 18 MB file over a phone connection.
+     */
+    suspend fun downloadStreaming(m: UpdateManifest, target: File, onProgress: (Int) -> Unit = {}): Result<File> =
+        withContext(Dispatchers.IO) {
+            try {
+                val conn = (java.net.URL(m.apkUrl).openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 60_000
+                    instanceFollowRedirects = true
+                }
+                try {
+                    if (conn.responseCode !in 200..299) {
+                        return@withContext Result.failure(IllegalStateException("الخادم رد ${conn.responseCode}"))
+                    }
+                    val total = conn.contentLengthLong.takeIf { it > 0 } ?: m.size
+                    var read = 0L
+                    conn.inputStream.use { input ->
+                        target.outputStream().use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n <= 0) break
+                                out.write(buf, 0, n)
+                                read += n
+                                if (total > 0) onProgress(((read * 100) / total).toInt().coerceIn(0, 100))
+                            }
+                        }
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+                if (!verify(target, m.apkSha256)) {
+                    return@withContext Result.failure(IllegalStateException("البصمة مش مطابقة — التثبيت اتوقف"))
+                }
+                Result.success(target)
+            } catch (e: Exception) {
+                target.delete()
+                Result.failure(e)
+            }
+        }
 
     /**
      * The fingerprint is checked before a single byte reaches the installer: a manifest and an APK that do not
@@ -155,5 +220,75 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
             })
         }
         if (msg.isNotEmpty()) MutedText(msg)
+    }
+}
+
+/**
+ * The home-screen banner, taken from the build people are running today (App.jsx: the optional update card):
+ * the same words, the same two choices, and the percentage on the button while the file comes down. Tapping
+ * «حدّث» downloads inside the app and hands the file to Android's own installer; nothing here installs anything
+ * by itself. «بعدين» remembers that build, so the same version is never offered twice.
+ */
+@Composable
+fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CODE) {
+    if (BuildConfig.PLAY_BUILD) return
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var found by remember { mutableStateOf<UpdateManifest?>(null) }
+    var pct by remember { mutableStateOf<Int?>(null) }
+    var notice by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        val m = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull() ?: return@LaunchedEffect
+        val dismissed = services.store.get(UpdateInstall.KEY_DISMISSED)?.toIntOrNull() ?: 0
+        if (dismissed >= m.build) return@LaunchedEffect
+        found = m
+    }
+
+    val m = found ?: return
+    RfCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("فيه تحديث جديد", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("  v${m.version}", fontSize = 12.sp)
+                }
+                MutedText("اختياري، نزّله وقت ما تحب.")
+            }
+            Text(
+                "بعدين",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable {
+                    services.store.set(UpdateInstall.KEY_DISMISSED, m.build.toString())
+                    found = null
+                }.padding(horizontal = 10.dp, vertical = 8.dp),
+            )
+            RfButton(if (pct != null) "${pct}%" else "حدّث", enabled = pct == null, onClick = {
+                pct = 0
+                notice = ""
+                scope.launch {
+                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
+                    r.onSuccess { f ->
+                        notice = if (UpdateInstall.install(ctx, f)) {
+                            "كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني."
+                        } else {
+                            "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث» مرة أخرى."
+                        }
+                        pct = null
+                        found = null
+                    }
+                    r.onFailure { e ->
+                        pct = null
+                        notice = if (e.message?.contains("البصمة") == true) {
+                            "بيانات التحديث المنشور مش متطابقة، ما بدأش التنزيل. جرّب لاحقاً أو تواصل مع الدعم."
+                        } else {
+                            "تعذر تحميل التحديث داخل التطبيق: ${e.message ?: "الشبكة فصلت"}"
+                        }
+                    }
+                }
+            })
+        }
+        if (notice.isNotEmpty()) MutedText(notice)
     }
 }
