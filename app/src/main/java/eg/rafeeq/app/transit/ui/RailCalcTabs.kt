@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -40,7 +42,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 SelectField(stations, from, { from = it }, { "من: $it" })
                 SelectField(stations, to, { to = it }, { "إلى: $it" })
                 if (solved != null) {
-                    if (solved.fare != null) BrandPill("التذكرة: ${solved.fare} ج.م") else SoftPill("التذكرة: غير مؤكدة رسميًا")
+                    if (solved.fare != null) BrandPill("التذكرة: ${ltr("${solved.fare} ج.م")}") else SoftPill("التذكرة: غير مؤكدة رسميًا")
                     Bold("${solved.count} محطة · ~${solved.minutes} دقيقة", 12)
                     if (solved.fare != null) SmallButton("+ سجل التكلفة", { logExpense(store, "ترددي BRT: $from ← $to", solved.fare.toDouble()) })
                 }
@@ -76,7 +78,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             SelectField(names(net), from, { from = it }, { "من: $it" })
             SelectField(names(net), to, { to = it }, { "إلى: $it" })
             if (solved != null) Inner {
-                if (solved.fare == null) SoftPill("التعريفة غير معلنة") else BrandPill("التذكرة: ${solved.fare} ج.م")
+                if (solved.fare == null) SoftPill("التعريفة غير معلنة") else BrandPill("التذكرة: ${ltr("${solved.fare} ج.م")}")
                 Bold("${solved.count} محطة · ~${solved.minutes} دقيقة", 12)
                 if (solved.fare != null) SmallButton("+ سجل التكلفة", { logExpense(store, "${solved.from} ← ${solved.to}", solved.fare.toDouble()) })
             }

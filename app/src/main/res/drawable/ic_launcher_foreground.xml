@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher foreground is the old logo's own mark, unchanged: the same three paths, the same stroke widths and
-     the same colours as res/drawable/ic_rafeeq_logo.xml. Only a group scale and offset stand between the file and the
-     drawing, because an adaptive icon crops its layer to the keyline circle and the mark has to sit inside it.
-     scale 0.378473, offset (8.7725, 12.5572): the mark lands 45.42dp wide and 51.47dp tall, its ink centred on the
-     layer's 54dp centre and its farthest point 33dp from that centre, which is the 66dp keyline. No coordinate in any
-     path was edited. -->
+<!-- White R mark centred on the 54dp layer centre (ink bounds x 59.5..171, y 41.5..169, scale 0.34, translate centres it and keeps it inside the adaptive safe zone; Ahmed: white logo, not shifted, not cropped). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-  <group android:scaleX="0.378473" android:scaleY="0.378473"
-      android:translateX="8.7725" android:translateY="12.5572">
+  <group android:scaleX="0.34" android:scaleY="0.34"
+      android:translateX="14.815" android:translateY="18.215">
     <path android:strokeColor="#F7F8F4" android:strokeWidth="17" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M68,152 V50 H108 A29,29 0 0 1 108,108 H68"/>
     <path android:strokeColor="#BDE5D9" android:strokeWidth="17" android:strokeLineCap="round" android:pathData="M108,108 C130,112 128,138 148,150"/>
     <path android:fillColor="#F4B942" android:pathData="M149,158 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"/>

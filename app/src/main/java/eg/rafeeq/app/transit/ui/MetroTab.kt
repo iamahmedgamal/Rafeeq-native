@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.ltr
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -257,7 +259,7 @@ private fun SwapGlyph(color: Color) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Muted("ملخص مشوارك"); SoftPill(if (route.interchanges.isNotEmpty()) "${route.interchanges.size} تبديل" else "مباشر بدون تبديل") }
         Muted("من محطة"); Bold(HamzaFix.fixHamza(route.from) ?: route.from, 16); Muted("إلى محطة"); Bold(HamzaFix.fixHamza(route.to) ?: route.to, 16)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            listOf("التذكرة المسجلة" to "${route.fare} ج.م", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Muted(l); Bold(v, 16) } }
+            listOf("التذكرة المسجلة" to "${ltr("${route.fare} ج.م")}", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Muted(l); Bold(v, 16) } }
         }
         val p = LocalRafeeq.current
         Text(

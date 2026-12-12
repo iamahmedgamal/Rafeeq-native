@@ -49,6 +49,9 @@ object ServiceCatalog {
                 val fees = buildList(feesJson.length()) {
                     for (j in 0 until feesJson.length()) {
                         val fee = feesJson.optJSONObject(j) ?: continue
+                        // Structural guard: a whole service object nested in fees (water inside
+                        // electricity in the web data) is not a fee row; skip it, never render it.
+                        if (fee.has("steps") || fee.has("docs") || fee.optString("label").isBlank()) continue
                         val state = fee.optString("state", "missing")
                         // "unconfirmed" values in the source are deliberately never rendered as prices.
                         val price = fee.optString("price").takeIf {
@@ -60,6 +63,8 @@ object ServiceCatalog {
                         ))
                     }
                 }
+                // Empty services (no steps and no documents) open as a blank page; hide until complete.
+                if (strings(item.optJSONArray("docs")).isEmpty() && strings(item.optJSONArray("steps")).isEmpty()) continue
                 add(GovernmentService(
                     id = id, name = name, source = item.optString("source"),
                     sourceTitle = item.optString("sourceTitle"), sourceUrl = item.optString("sourceUrl"),
