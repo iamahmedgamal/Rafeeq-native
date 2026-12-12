@@ -2,6 +2,8 @@ package eg.rafeeq.app.pro.ui
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import eg.rafeeq.app.pro.billing.BillingGateway
 import eg.rafeeq.app.pro.billing.BillingProduct
+import eg.rafeeq.app.pro.billing.PlayBillingConfig
 import eg.rafeeq.app.pro.billing.EntitlementState
 import eg.rafeeq.app.pro.billing.EntitlementStore
 import eg.rafeeq.app.pro.billing.GrantSource
@@ -86,7 +89,15 @@ object ProPaywallCopy {
         PurchaseOutcome.UserCancelled -> null
         is PurchaseOutcome.Failed ->
             "الشراء ما كملش. اتأكد من وسيلة الدفع في جوجل بلاي وجرّب تاني."
+        is PurchaseOutcome.AlreadyOwned ->
+            "عندك اشتراك شغال على جوجل بلاي بالفعل، فمش هنفتح شراء تاني. تقدر تدير الاشتراك من إعدادات جوجل بلاي."
     }
+
+    /** The store's own subscription management page: where a term is changed or cancelled, outside this app. */
+    const val MANAGE_SUBSCRIPTION_URL =
+        "https://play.google.com/store/account/subscriptions?package=eg.rafeeq.app"
+    const val OWNERSHIP_UNKNOWN_AR =
+        "مش قادرين نتأكد من اشتراكك على جوجل بلاي دلوقتي، فمش هنفتح شراء جديد. جرّب تاني، أو استرجع مشترياتك، أو دير اشتراكك من جوجل بلاي."
 
     fun restoreMessageAr(nowPro: Boolean): String =
         if (nowPro) "لقينا اشتراكك، Pro شغال."
@@ -122,6 +133,11 @@ class ProPaywallController(
         try {
             gateway.connect()
             _products.value = gateway.queryProducts()
+            // An empty list with confirmed ids means the offers could not be pinned to a base plan: say that, instead
+            // of the store-unreachable sentence, which would send someone to check their connection for nothing.
+            if (_products.value.isEmpty() && PlayBillingConfig.isConfigured && !PlayBillingConfig.offersConfirmed) {
+                _messageAr.value = "الباقات محتاجة تأكيد خطة المتجر قبل ما نقدر نعرض سعر أو نفتح شراء."
+            }
             store.refresh()
         } finally {
             _busy.value = false
@@ -155,6 +171,15 @@ class ProPaywallController(
             _busy.value = false
         }
     }
+}
+
+/** Opens the store's own subscription page. A device with nothing to handle the link is not a crash. */
+private fun openStorePage(context: Context, url: String) {
+    try {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    } catch (_: Exception) { }
 }
 
 private fun Context.findActivity(): Activity? {
@@ -223,6 +248,40 @@ fun ProPaywallScreen(
                 if (entitlement.sources.isEmpty()) {
                     MutedText("اشتراكك مفعّل.", size = 13)
                 }
+                // Changing a term is the store's own job, not a second purchase from here.
+                Spacer(Modifier.height(RafeeqSpacing.sm))
+                RfButtonSecondary(
+                    text = "إدارة الاشتراك في جوجل بلاي",
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { openStorePage(context, ProPaywallCopy.MANAGE_SUBSCRIPTION_URL) },
+                )
+            }
+
+            // Play could not say what this account owns: no price, no buy button, and the three paths that can settle it.
+            PaywallState.OwnershipUnavailable -> RfCard {
+                SectionTitle("اشتراكك محتاج تأكيد")
+                Spacer(Modifier.height(RafeeqSpacing.sm))
+                MutedText(ProPaywallCopy.OWNERSHIP_UNKNOWN_AR, size = 13)
+                Spacer(Modifier.height(RafeeqSpacing.sm))
+                RfButton(
+                    text = "جرّب تاني",
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { scope.launch { controller.load() } },
+                )
+                Spacer(Modifier.height(RafeeqSpacing.xs))
+                RfButtonSecondary(
+                    text = "استرجاع المشتريات",
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { scope.launch { controller.restore() } },
+                )
+                Spacer(Modifier.height(RafeeqSpacing.xs))
+                RfButtonSecondary(
+                    text = "إدارة الاشتراك في جوجل بلاي",
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { openStorePage(context, ProPaywallCopy.MANAGE_SUBSCRIPTION_URL) },
+                )
             }
 
             is PaywallState.Products -> {

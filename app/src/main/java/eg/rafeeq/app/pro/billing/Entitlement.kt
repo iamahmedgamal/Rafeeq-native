@@ -22,6 +22,11 @@ data class EntitlementState(
     val isPro: Boolean = false,
     val sources: Set<GrantSource> = emptySet(),
     val loading: Boolean = true,
+    /**
+     * Whether Play could be asked at all. False is not "owns nothing": a purchase button must not open on an
+     * unreadable ownership, because a subscriber whose read failed would be buying a second subscription.
+     */
+    val ownershipKnown: Boolean = true,
 ) {
     companion object { val Free = EntitlementState(isPro = false, loading = false) }
 }
@@ -38,9 +43,12 @@ object EntitlementResolver {
         server: ServerSubscription?,
         nowMillis: Long,
         knownProductIds: List<String> = PlayBillingConfig.PRO_PRODUCT_IDS,
+        ownershipKnown: Boolean = true,
     ): EntitlementState {
         val sources = mutableSetOf<GrantSource>()
-        if (owned.any { p -> p.productIds.any { it in knownProductIds } })
+        // A pending purchase has not been charged yet, so it grants nothing; it is still counted as ownership by the
+        // purchase guard, which is where a second subscription would come from.
+        if (owned.any { p -> !p.pending && p.productIds.any { it in knownProductIds } })
             sources += GrantSource.PLAY_PURCHASE
         if (server != null && server.active &&
             (server.expiresAtMillis == null || server.expiresAtMillis > nowMillis)
@@ -52,6 +60,7 @@ object EntitlementResolver {
             isPro = sources.isNotEmpty(),
             sources = sources,
             loading = false,
+            ownershipKnown = ownershipKnown,
         )
     }
 }
@@ -63,6 +72,11 @@ sealed interface PaywallState {
     data class Products(val products: List<BillingProduct>) : PaywallState
     /** Billing unavailable or unconfigured: say so, show no price. */
     data class Unavailable(val reasonAr: String) : PaywallState
+    /**
+     * Play could not say what this account owns. No price and no buy button: the screen offers retry, restore and the
+     * store's own subscription management instead of a purchase that might be a second one.
+     */
+    data object OwnershipUnavailable : PaywallState
 }
 
 object PaywallModel {
@@ -78,6 +92,9 @@ object PaywallModel {
             PaywallState.Unavailable("الاشتراك مش متاح دلوقتي — جرّب بعدين.")
         availability == BillingAvailability.UNAVAILABLE || products.isEmpty() ->
             PaywallState.Unavailable("مش قادرين نوصل لمتجر جوجل بلاي دلوقتي — اتأكد من النت وجرّب تاني.")
+        // Before any price is offered: without knowing what Play says this account owns, a buy button could sell a
+        // second subscription. The screen offers retry, restore and the store's own subscription management instead.
+        !entitlement.ownershipKnown -> PaywallState.OwnershipUnavailable
         else -> PaywallState.Products(products)
     }
 }
@@ -96,11 +113,14 @@ class EntitlementStore(
     val state: StateFlow<EntitlementState> = _state
 
     suspend fun refresh() {
-        val owned = gateway.queryOwnedPurchases()
-        owned.filter { !it.acknowledged }
+        // Null means Play could not be asked. The server record is not a substitute: a manual grant or a stale row is
+        // not evidence that there is no Play subscription, so the state says the ownership is unknown.
+        val read = gateway.queryOwnedPurchasesOrNull()
+        val owned = read.orEmpty()
+        owned.filter { !it.acknowledged && !it.pending }
             .forEach { gateway.acknowledge(it.purchaseToken) }
         val server = runCatching { serverSubscription() }.getOrNull()
-        _state.value = EntitlementResolver.resolve(owned, server, now())
+        _state.value = EntitlementResolver.resolve(owned, server, now(), ownershipKnown = read != null)
     }
 
     /** Restore purchases button: same refresh, Play is re-asked. */
