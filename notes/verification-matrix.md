@@ -28,12 +28,16 @@ whole shot source set back on, so it is not the right vehicle for these assertio
 
 ## Limitations, exactly
 
-**Signing continuity.** The native module carries `applicationId = eg.rafeeq.app` (same as the live app), `versionCode`
-451 for the website flavour and 452 for Play, so 452 outranks a live 451. But the native repo has **no release signing**:
-both CI workflows build debug only, and the Play keystore exists solely as secrets in the web repo
-(`ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASS`, `KEY_ALIAS`, `KEY_PASS`). Whether a native release can be signed with that
-key and accepted as an in-place update of the installed app is **unverified**. Proving it needs a signed release build
-(which needs the keystore and the owner's go) and a certificate comparison against the Play app.
+**Signing continuity.** Verified on 12 Dec: the Play App Signing certificate SHA-256 **matches the public website APK
+v2.10.56 certificate exactly** (`8bb2c35b779b56aa6c1957831ab12ed11aef40865dfeb79294f942cdb3d53c73`, from the release
+manifest), so the two channels share one certificate and a site-installed app and a Play-installed app can update each
+other in place. That parity is evidence about **those existing artifacts only**. It is not proof that the new candidate
+can be signed with that key and accepted as an update, and it says nothing about data retention across the update.
+The native module carries `applicationId = eg.rafeeq.app` (same as the live app), `versionCode` 451 for the website
+flavour and 452 for Play, so 452 outranks a live 451. But the native repo has **no release signing**: both CI workflows
+build debug only, and the key exists solely as secrets in the web repo (`ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASS`,
+`KEY_ALIAS`, `KEY_PASS`). Proving the update still needs a signed release build (the keystore and the owner's go) and a
+real install-over test; no key handling and no run were done on the strength of the parity check.
 
 **Play licence tester and activation.** `rafeeq_pro_quarterly` is saved as an **inactive draft**: no account, tester or
 otherwise, can buy it. Row 7 therefore cannot be exercised until the base plan is activated (a Console change needing its
