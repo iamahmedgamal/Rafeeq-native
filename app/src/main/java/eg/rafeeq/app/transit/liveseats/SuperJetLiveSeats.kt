@@ -76,7 +76,6 @@ data class SuperJetTrip(
         operator = BusOperatorIds.SUPERJET,
         departAt = firstDepartAt,
         arriveAt = null,          // this API publishes no arrival time; none is computed
-        durationMin = null,       // timeInMinutes is not a duration
         className = className,
         fromName = boarding.minByOrNull { it.departAt }?.stationName ?: fromName,
         toName = toStation.ifEmpty { toName },

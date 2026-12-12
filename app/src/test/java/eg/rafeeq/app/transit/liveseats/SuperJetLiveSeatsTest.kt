@@ -144,7 +144,7 @@ class SuperJetLiveSeatsTest {
         val live = trip.toLiveTrip("القاهرة", "الاسكندرية")
         assertEquals(SeatsState.SOLD_OUT, live.seatsState)
         assertNull("the API publishes no arrival time, so none is computed", live.arriveAt)
-        assertNull("timeInMinutes is not a duration and is never read", live.durationMin)
+        // LiveTrip has no duration field at all: the API publishes none, and timeInMinutes is not one.
         assertEquals(BusOperatorIds.SUPERJET, live.operator)
     }
 
