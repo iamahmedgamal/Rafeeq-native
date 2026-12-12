@@ -15,8 +15,8 @@ import java.util.Locale
 /** One plan a person can buy by hand. `months` is only used to name the plan; the price is what is charged. */
 data class ManualPlan(val id: String, val label: String, val amount: Double, val currency: String, val months: Int) {
     /**
-     * «34.99 ج.م» and «129 ج.م». A whole price keeps no decimals on purpose: «129.00» reads like a number nobody
-     * chose, and the owner set 129.
+     * «34.99 ج.م» and «89 ج.م». A whole price keeps no decimals on purpose: «89.00» reads like a number nobody
+     * chose, and the owner set 89.
      */
     val priceText: String
         get() {
@@ -167,12 +167,12 @@ object ManualPro {
                 val o = arr.optJSONObject(i) ?: continue
                 val id = o.optString("id").trim()
                 if (id !in KNOWN_PLANS || plans.any { it.id == id }) continue
-                val amount = o.optDouble("amount", -1.0)
-                if (!(amount > 0.0) || amount > 100000.0) continue
                 val label = o.optString("label").trim().take(24)
                 val months = o.optInt("months", 0).takeIf { it in 1..24 } ?: 1
-                val fallbackLabel = base.plans.firstOrNull { it.id == id }?.label ?: id
-                plans += ManualPlan(id, label.ifEmpty { fallbackLabel }, amount, CURRENCY_CODE, months)
+                val fallback = base.plans.firstOrNull { it.id == id }
+                // Amounts are settings/pricing's alone (withPricingAmounts overlays them); a copy in
+                // settings/pro is how the app kept asking 129 after the owner set 89, so it is ignored.
+                plans += ManualPlan(id, label.ifEmpty { fallback?.label ?: id }, fallback?.amount ?: 0.0, CURRENCY_CODE, months)
             }
         }
         val finalPlans = if (plans.isEmpty()) base.plans else plans.sortedBy { p -> base.plans.indexOfFirst { it.id == p.id } }

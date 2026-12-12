@@ -38,4 +38,12 @@ class ProPricingAmountsTest {
         assertEquals("the note is settings/pro's business", base.note, cfg.note)
         assertEquals("the routes are settings/pro's business", base.routes, cfg.routes)
     }
+
+    @Test fun settingsProCannotCarryItsOwnPrice() {
+        val pro = org.json.JSONObject(
+            """{"plans":[{"id":"quarterly","label":"تلات شهور","amount":129,"months":3}]}""",
+        )
+        val cfg = ManualPro.configFrom(pro)
+        assertEquals("the stale copy in settings/pro is ignored", 89.0, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
+    }
 }
