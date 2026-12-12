@@ -1,0 +1,181 @@
+package eg.rafeeq.app.worship.qibla
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.fullScreenInsets
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** Heading seam: null = no sensor / no reading yet. Tests inject fakes. */
+interface HeadingSource {
+    @Composable fun headingDeg(): State<Float?>
+}
+
+object SensorHeadingSource : HeadingSource {
+    @Composable
+    override fun headingDeg(): State<Float?> {
+        val context = LocalContext.current
+        val state = remember { mutableStateOf<Float?>(null) }
+        DisposableEffect(context) {
+            val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val sensor = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+            if (sm == null || sensor == null) {
+                state.value = null
+                onDispose { }
+            } else {
+                val listener = object : SensorEventListener {
+                    override fun onSensorChanged(event: SensorEvent) {
+                        val r = FloatArray(9)
+                        SensorManager.getRotationMatrixFromVector(r, event.values)
+                        val o = FloatArray(3)
+                        SensorManager.getOrientation(r, o)
+                        state.value = ((Math.toDegrees(o[0].toDouble()) + 360.0) % 360.0).toFloat()
+                    }
+                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+                }
+                sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+                onDispose { sm.unregisterListener(listener) }
+            }
+        }
+        return state
+    }
+}
+
+/**
+ * Standalone qibla screen. Root uses fullScreenInsets (edge-to-edge
+ * correct on targetSdk 36 from day one); never mount inside
+ * ScreenScaffold or the inset double-counts.
+ *
+ * Honest states: no location = no bearing invented; no sensor =
+ * static bearing shown, needle does not pretend to move.
+ */
+@Composable
+fun QiblaScreen(
+    lat: Double?,
+    lng: Double?,
+    locationLabelAr: String?,
+    headingSource: HeadingSource = SensorHeadingSource,
+) {
+    val p = LocalRafeeq.current
+    val heading by headingSource.headingDeg()
+    Column(
+        Modifier.fillMaxSize().fullScreenInsets().padding(RafeeqSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+    ) {
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+                .padding(RafeeqSpacing.md),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                Text(
+                    "اتجاه القبلة",
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                )
+                Text(
+                    locationLabelAr ?: "الموقع مش معروف",
+                    color = p.mint,
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                )
+            }
+        }
+
+        if (lat == null || lng == null) {
+            Text(
+                "مش عارفين موقعك، فمش هنخترع اتجاه. فعّل الموقع أو اختار مدينتك من إعدادات الصلاة.",
+                fontSize = RafeeqType.body,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+            )
+            return@Column
+        }
+
+        val bearing = Qibla.bearingDeg(lat, lng)
+        val h = heading?.toDouble()
+        val needle = if (h != null) Qibla.needleDeg(bearing, h) else 0.0
+        val aligned = h != null && Qibla.isAligned(bearing, h)
+
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(260.dp)) {
+                val center = Offset(size.width / 2, size.height / 2)
+                val radius = size.minDimension / 2 - 8.dp.toPx()
+                drawCircle(color = p.mint, radius = radius, center = center)
+                // North tick, rotates opposite heading so it stays true.
+                val northAngle = Math.toRadians((-(h ?: 0.0)) - 90.0)
+                drawLine(
+                    color = p.nile,
+                    start = Offset(
+                        center.x + (radius - 18.dp.toPx()) * cos(northAngle).toFloat(),
+                        center.y + (radius - 18.dp.toPx()) * sin(northAngle).toFloat(),
+                    ),
+                    end = Offset(
+                        center.x + radius * cos(northAngle).toFloat(),
+                        center.y + radius * sin(northAngle).toFloat(),
+                    ),
+                    strokeWidth = 4.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+                // Qibla needle, brass; brand teal when aligned.
+                val needleAngle = Math.toRadians(needle - 90.0)
+                drawLine(
+                    color = if (aligned) p.brand else p.brass,
+                    start = center,
+                    end = Offset(
+                        center.x + (radius - 24.dp.toPx()) * cos(needleAngle).toFloat(),
+                        center.y + (radius - 24.dp.toPx()) * sin(needleAngle).toFloat(),
+                    ),
+                    strokeWidth = 6.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+                drawCircle(color = p.nile, radius = 6.dp.toPx(), center = center)
+            }
+        }
+
+        Text(
+            "القبلة ${bearing.toInt()}° ${Qibla.directionAr(bearing)}",
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = RafeeqType.title,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+        )
+        Text(
+            when {
+                h == null -> "جهازك مفيهوش حساس بوصلة شغال، فالاتجاه ثابت فوق ومش بيتحرك معاك."
+                aligned -> "انت مواجه القبلة دلوقتي."
+                needle > 0 -> "لف يمين لحد ما الإبرة تستقر فوق."
+                else -> "لف شمال لحد ما الإبرة تستقر فوق."
+            },
+            fontSize = RafeeqType.body,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+        )
+        Text(
+            "بعيد عن المعادن والمغناطيس، وحرّك الموبايل على شكل 8 لو الاتجاه بيهتز.",
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+        )
+    }
+}
