@@ -113,7 +113,26 @@ object ProfileLane : LaneEntry {
                     gBusy = true; gErr = ""
                     val token = services.googlePicker.idToken()
                     if (token != null) {
-                        if (services.auth.signInWithGoogle(token)) au = services.auth.user
+                        if (services.auth.signInWithGoogle(token)) {
+                            au = services.auth.user
+                            // The account record the dashboard reads. Signing in from the phone used to leave
+                            // users/{uid} with nothing but updatedAt and familyMembers, so the people list had
+                            // rows with no email, no name and no provider.
+                            val signedIn = services.auth.user
+                            if (signedIn != null) {
+                                val meta = eg.rafeeq.app.support.DeviceMetaReader.read(
+                                    ctxForAlarms, eg.rafeeq.app.BuildConfig.VERSION_NAME,
+                                    eg.rafeeq.app.BuildConfig.VERSION_CODE.toString()
+                                )
+                                eg.rafeeq.app.core.UserDoc.record(
+                                    com.google.firebase.firestore.FirebaseFirestore.getInstance(),
+                                    signedIn,
+                                    device = meta.device,
+                                    appVersion = eg.rafeeq.app.BuildConfig.VERSION_NAME,
+                                    appBuild = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
+                                )
+                            }
+                        }
                         else gErr = "الدخول بجوجل ما تمش. جرّب تاني."
                     }
                     gBusy = false
