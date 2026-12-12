@@ -251,7 +251,10 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     )) { (k, label) -> TChip(label, kind == k) { kind = k; shownCount = 60 } }
                 }
                 SearchField(q, { q = it; shownCount = 60 }, "ابحث برقم الأتوبيس أو المنطقة...")
-                Muted("أتوبيسات النقل العام ومواصلات مصر (${all.size} خط) — المعروض ${idx.size}. الخطوط مرجعية، والسعر بيظهر بمصدره وتاريخه بس. اتأكد من تشغيل الخط قبل التحرك.")
+                // The line used to read «(505 خط) — المعروض 505» while sixty rows were on screen: a total printed
+                // over a list that does not contain it. A number is only stated when it is what the person can
+                // count underneath it.
+                Muted("بيظهر ${idx.take(shownCount).size} من ${idx.size} خط مطابق لاختيارك. الخطوط مرجعية، والسعر بيظهر بمصدره وتاريخه بس. اتأكد من تشغيل الخط قبل التحرك.")
             }
         }
         if (idx.isEmpty()) RfCard { Muted("مفيش خط مسجل بيعدّي على المكانين دول بالترتيب ده. جرّب مكان واحد بس أو امسح البحث.") }
