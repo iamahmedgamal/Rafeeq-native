@@ -91,7 +91,11 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
             "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache)
-            "listen" -> ListenScreen(services)
+            "listen" -> ListenScreen(
+                services,
+                // The real engine, not SilentPlayer: the tab's play button was doing nothing at all.
+                player = remember { AudioEngineListenPlayer(services.audio) },
+            )
             else -> Text("", color = onInk())
         }
     }

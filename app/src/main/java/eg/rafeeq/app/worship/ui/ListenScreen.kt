@@ -60,6 +60,37 @@ object SilentPlayer : ListenPlayer {
 }
 
 /**
+ * The listen tab's player, over the same [eg.rafeeq.app.worship.AudioEngine] the mushaf reader already drives.
+ *
+ * Until this existed the tab was rendered with [SilentPlayer], whose play() is an empty body: pressing «تشغيل» did
+ * nothing at all - no sound, no error, no change of icon - and nothing in the app said why. A screen that pretends to
+ * play is worse than one that says it cannot.
+ */
+class AudioEngineListenPlayer(private val audio: eg.rafeeq.app.worship.AudioEngine) : ListenPlayer {
+    private val state = androidx.compose.runtime.mutableStateOf(false)
+    override val playing: Boolean get() = state.value
+
+    override fun play(url: String, title: String, onError: (String) -> Unit) {
+        val started = audio.play(
+            urls = listOf(url),
+            onEnded = { state.value = false },
+            onError = { message ->
+                state.value = false
+                onError(message.ifBlank { ListenCopy.SURAH_PLAY_FAILED })
+            },
+        )
+        state.value = started
+        // A player that refuses to start must say so; silence is what made this look like a working button.
+        if (!started) onError(ListenCopy.SURAH_PLAY_FAILED)
+    }
+
+    override fun stop() {
+        audio.stop()
+        state.value = false
+    }
+}
+
+/**
  * Worship.jsx:1517-1518: previous wraps from the first surah to the last and next wraps from the last to the
  * first. The port clamped at both ends, which leaves the buttons doing nothing at 1 and at 114.
  */
