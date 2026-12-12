@@ -9,6 +9,8 @@ import org.junit.Test
  * The account record written when someone signs in from the phone. The dashboard reads this document to answer
  * "who is this", and signing in from the app used to write none of it: the row had an id and a family, nothing
  * else. The shape here is the web app's own (src/firebase.js), field for field.
+ *
+ * JUnit 4 in this project takes the message first: assertEquals(message, expected, actual).
  */
 class UserDocTest {
 
@@ -29,14 +31,14 @@ class UserDocTest {
     @Test
     fun theIdentityFieldsAreTheOnesTheDashboardShows() {
         val f = fields()
-        assertEquals("ahmed@example.com", f["email"], "the address is stored lowercased, as the web app stores it")
-        assertEquals("أحمد جمال", f["name"], "Arabic name round-trips untouched")
-        assertEquals("google.com", f["provider"], "the provider is the one the exchange used")
-        assertEquals(true, f["native"], "the row says which client last touched it")
-        assertEquals("Samsung SM-A155F · Android 14", f["device"], "the device string is the one the caller passed")
-        assertEquals("android", f["platform"], "the platform names the client, as the web app does")
-        assertEquals("2.11.0", f["appVersion"], "the version is recorded with the row")
-        assertEquals("451", f["appBuild"], "the build number is recorded with the row")
+        assertEquals("the address is stored lowercased, as the web app stores it", "ahmed@example.com", f["email"])
+        assertEquals("Arabic name round-trips untouched", "أحمد جمال", f["name"])
+        assertEquals("the provider is the one the exchange used", "google.com", f["provider"])
+        assertEquals("the row says which client last touched it", true, f["native"])
+        assertEquals("the device string is the one the caller passed", "Samsung SM-A155F · Android 14", f["device"])
+        assertEquals("the platform names the client, as the web app does", "android", f["platform"])
+        assertEquals("the version is recorded with the row", "2.11.0", f["appVersion"])
+        assertEquals("the build number is recorded with the row", "451", f["appBuild"])
     }
 
     @Test
@@ -54,20 +56,20 @@ class UserDocTest {
 
     @Test
     fun lastSeenIsTheServersClockNotThePhones() {
-        assertEquals("NOW", fields()["lastSeen"], "lastSeen is whatever the caller passed, which is the server clock")
+        assertEquals("lastSeen is whatever the caller passed, which is the server clock", "NOW", fields()["lastSeen"])
     }
 
     @Test
     fun aMissingNameOrEmailIsAnEmptyStringNotACrash() {
         val anon = AuthUser(uid = "u2", name = null, email = null, photoUrl = null)
         val f = UserDoc.fields(anon, UserDoc.PROVIDER_GOOGLE, "", "android", "1", "1", null, "NOW")
-        assertEquals("", f["email"], "no email is an empty string, not a missing key")
-        assertEquals("", f["name"], "no name is an empty string, not a missing key")
+        assertEquals("no email is an empty string, not a missing key", "", f["email"])
+        assertEquals("no name is an empty string, not a missing key", "", f["name"])
         assertTrue("the row still says how they signed in", f.containsKey("provider"))
     }
 
     @Test
     fun theCollectionIsTheOneTheWebAppWrites() {
-        assertEquals("users", UserDoc.COLLECTION, "the same collection the web app writes")
+        assertEquals("the same collection the web app writes", "users", UserDoc.COLLECTION)
     }
 }
