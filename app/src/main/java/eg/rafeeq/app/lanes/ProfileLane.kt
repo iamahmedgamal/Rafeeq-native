@@ -297,7 +297,7 @@ object ProfileLane : LaneEntry {
                     // so the Play channel sells through Play and nothing else. The website APK keeps it.
                     manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
                     manualPro = {
-                        eg.rafeeq.app.pro.ui.ManualProBlock(
+                        if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.ui.ManualProBlock(
                             config = proReq.config, busy = proReq.busy, result = proReq.result, sent = proReq.sent,
                             onOpen = proReq.openUrl, onSubmit = proReq.submit,
                         )
