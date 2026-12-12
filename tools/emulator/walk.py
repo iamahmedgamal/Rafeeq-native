@@ -57,13 +57,17 @@ def main():
     adb("logcat", "-c")
     start = adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity", timeout=180)
     print((start.stdout or start.stderr).strip()[:400])
-    time.sleep(8)
+    if "Status: ok" not in (start.stdout or "") and "Status: ok" not in (start.stderr or ""):
+        fail("am start did not report Status: ok")
+    time.sleep(12)
 
+    # `mResumedActivity` is the older field name; API 34 prints `ResumedActivity:` and `topResumedActivity`. Both are
+    # read here rather than assuming one, and the line is printed so a failure shows what was actually in front.
     resumed = adb("shell", "dumpsys", "activity", "activities").stdout
-    if f"{PACKAGE}/" not in resumed or "mResumedActivity" not in resumed:
-        fail("the app did not reach a resumed activity")
-    if PACKAGE not in [l for l in resumed.splitlines() if "mResumedActivity" in l][0]:
-        fail("a different app is in front")
+    lines = [l.strip() for l in resumed.splitlines() if "ResumedActivity" in l]
+    print("resumed lines:", lines[:2])
+    if not any(PACKAGE in l for l in lines):
+        fail("the app is not the resumed activity")
 
     # A launched activity is not a drawn screen. The dump says the UI actually rendered, and that what is on screen
     # belongs to this package: an empty or foreign tree fails here instead of passing as a green smoke test.
