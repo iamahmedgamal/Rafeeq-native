@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.*
@@ -22,6 +23,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
     val rows = TransitModel.filterTrains(trains, q, period, cls, from, to)
     val stationOpts = listOf("الكل") + repo.railStations
     val uri = LocalUriHandler.current
+    val context = LocalContext.current
+    val fareTable = remember { TransitLiveWiring.trainFareTable(context) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         EnrDatedSamples(repo)
         Amber("الدليل السابق ومحطاته، غير مراجع بالكامل")
@@ -76,6 +79,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 val sample = repo.enr.sampleFor(t, trains)
                 // Instinct 2026-12-09, answer 4: the SOURCE date under the published price, plus our
                 // reading date (the row's priceVerifiedAt). No structured source date exists, so «غير مذكور».
+                if (from != "الكل" && to != "الكل") TrainFareLine(fareTable.lookupByNames(from, to))
                 if (sample == null && T.truthy(t["priceVerifiedAt"])) { Bold("السعر المنشور: ${t.s("price")}", 12); Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(t.s("priceVerifiedAt"))) }
                 else if (sample == null) { Bold("السعر الحالي غير موثق — راجع منصة الحجز الرسمية قبل السفر", 12); repo.enr.note(t).takeIf { it.isNotEmpty() }?.let { Amber(it) } }
                 else Inner {
