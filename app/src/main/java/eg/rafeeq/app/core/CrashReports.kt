@@ -50,13 +50,32 @@ object CrashReports {
 
     private fun dir(context: Context): File = File(context.filesDir, DIR).apply { mkdirs() }
 
+    /**
+     * A screen NAME, never a value: the query string and anything after the route's own colon are dropped, and a
+     * segment that is mostly digits is replaced, because that is an identifier and not a screen. «مواصلات/المترو»
+     * is useful in a report; «expenses:add?id=93f1...» is somebody's data.
+     */
+    fun sanitizeRoute(raw: String): String {
+        if (raw.isBlank()) return "غير معروفة"
+        val nameOnly = raw.substringBefore('?').substringBefore(':')
+        val segments = nameOnly.split('/').filter { it.isNotBlank() }.map { segment ->
+            val digits = segment.count { it.isDigit() }
+            when {
+                digits >= 3 -> "…"
+                segment.length > 24 && digits > 0 -> "…"
+                else -> segment
+            }
+        }
+        return segments.joinToString("/").ifEmpty { "غير معروفة" }
+    }
+
     private fun write(context: Context, thread: Thread, error: Throwable) {
         val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val body = buildString {
             appendLine("رفيق — تقرير إغلاق")
             appendLine("الإصدار: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("الوقت: $stamp")
-            appendLine("الشاشة: ${ScreenTrace.route.ifEmpty { "غير معروفة" }}")
+            appendLine("الشاشة: ${sanitizeRoute(ScreenTrace.route)}")
             appendLine("الجهاز: ${Build.MANUFACTURER} ${Build.MODEL} · أندرويد ${Build.VERSION.SDK_INT}")
             appendLine("الخيط: ${thread.name}")
             appendLine()

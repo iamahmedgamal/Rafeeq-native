@@ -47,7 +47,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         androidx.compose.material3.Text(
-            "التطبيق قفل المرة اللي فاتت. تشارك التفاصيل؟",
+            "رفيق قفل آخر مرة. تشارك تفاصيل العطل عشان نصلحه؟",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = pal.nile,
