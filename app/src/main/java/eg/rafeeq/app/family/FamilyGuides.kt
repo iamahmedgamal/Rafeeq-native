@@ -19,15 +19,6 @@ data class QaGuide(
     val edit: GuideEdit? = null
 )
 
-data class QaGuide(
-    val id: String,
-    val age: String,
-    val q: String,
-    val a: String,
-    val source: String,
-    val edit: GuideEdit? = null
-)
-
 /** The bundled guides. Nothing here comes from the network: this build is local only. */
 object FamilyGuides {
     /** The age chips, verbatim from Family.jsx:335. */
@@ -37,42 +28,42 @@ object FamilyGuides {
     val QA: List<QaGuide> = listOf(
         QaGuide(
             id = "baby-safe-sleep-back",
-            age = "0–12 شهر",
+            age = "0-12 شهر",
             q = "ابدأ كل نومة بوضع الطفل على ظهره",
             a = "ضع الرضيع على ظهره عند بداية كل نومة نهارًا وليلًا، على سطح نوم ثابت ومستوٍ وغير مائل ومخصص للرضع.\n⚠️ تنبيه: لا تستخدم التطبيق لتقييم مخاطر النوم الفردية؛ اتبع إرشادات طبيب الأطفال والجهات الصحية.",
             source = "https://safetosleep.nichd.nih.gov/reduce-risk/safe-sleep-environment"
         ),
         QaGuide(
             id = "baby-safe-sleep-empty-crib",
-            age = "0–12 شهر",
+            age = "0-12 شهر",
             q = "اجعل مساحة نوم الرضيع خالية",
             a = "اترك سطح النوم خاليًا من الوسائد والألعاب والبطاطين السائبة ومصدّات السرير؛ استخدم ملاءة مثبتة فقط على سطح مناسب.\n⚠️ تنبيه: لا تضف صورًا أو نصائح تشجع على وضع وسائد أو ألعاب داخل سرير الرضيع.",
             source = "https://safetosleep.nichd.nih.gov/reduce-risk/safe-sleep-environment"
         ),
         QaGuide(
             id = "baby-room-sharing",
-            age = "0–12 شهر",
+            age = "0-12 شهر",
             q = "نوم الطفل في نفس الغرفة على سطح منفصل",
             a = "توصي إرشادات النوم الآمن بمشاركة الغرفة مع الطفل مع توفير مساحة نوم منفصلة ومخصصة له، بدل النوم على نفس السرير.\n⚠️ تنبيه: لا تخلط بين مشاركة الغرفة ومشاركة السرير.",
             source = "https://safetosleep.nichd.nih.gov/reduce-risk/safe-sleep-environment"
         ),
         QaGuide(
             id = "baby-talk-0-6m",
-            age = "0–12 شهر",
+            age = "0-12 شهر",
             q = "تحدث وابتسم لطفلك",
             a = "انظر إلى وجه الطفل وتحدث معه وابتسم وقلّد أصواته البسيطة. التفاعل اليومي المبكر يدعم التواصل والتعلم.\n⚠️ تنبيه: لا تعرض مراحل التطور كاختبار تشخيصي أو تقارن الأطفال بشكل صارم.",
             source = "https://cdn.who.int/media/docs/default-source/mca-documents/child/early-child-development/improving-early-childhood-development-who-guideline-summary.pdf | https://www.unicef.org/egypt/ar/parenting-hub"
         ),
         QaGuide(
             id = "baby-play-6-12m",
-            age = "0–12 شهر",
+            age = "0-12 شهر",
             q = "اللعب الآمن والاستكشاف",
             a = "وفّر أشياء منزلية نظيفة وآمنة وكبيرة بما يكفي لتقليل خطر الاختناق، ودع الطفل يستكشفها تحت إشراف مباشر.\n⚠️ تنبيه: تجنب القطع الصغيرة والبطاريات المغناطيسية والأكياس والأشياء الحادة؛ الإشراف المباشر ضروري.",
             source = "https://cdn.who.int/media/docs/default-source/mca-documents/child/early-child-development/improving-early-childhood-development-who-guideline-summary.pdf"
         ),
         QaGuide(
             id = "toddler-language-12-24m",
-            age = "0–3 سنوات",
+            age = "0-3 سنوات",
             q = "سمِّ الأشياء ورد على محاولات الكلام",
             a = "سمِّ الأشياء والأشخاص حول الطفل، واقرأ له صورًا بسيطة، ورد على محاولاته للتواصل والكلام دون ضغط.\n⚠️ تنبيه: التأخر أو القلق النمائي يستلزم تقييمًا متخصصًا، وليس تشخيصًا من التطبيق.",
             source = "https://cdn.who.int/media/docs/default-source/mca-documents/child/early-child-development/improving-early-childhood-development-who-guideline-summary.pdf | https://www.unicef.org/egypt/ar/parenting-hub"
@@ -137,8 +128,8 @@ object FamilyGuides {
             id = "q2",
             age = "0-3 شهور",
             q = "كيف أعتني بسرة المولود حتى تسقط؟",
-            a = "تُنظف قاعدة السرة بكحول طبي 70% عند كل غيار حفاض مع تركها جافة ومعرضة للهواء، وتُسقط غالباً خلال أسبوع إلى أسبوعين. راجع الطبيب عند وجود احمرار أو إفرازات.",
-            source = "الأدلة الإرشادية لحديثي الولادة"
+            a = "سيب بقية السرة ناشفة ونضيفة من غير أي حاجة عليها: مفيش كحول ولا مطهرات. اغسلها بماية وصابون بس لو اتلوثت وجففها كويس، واقفل الحفاضة تحت السرة عشان متلمسهاش. لو شفت احمرار أو صديد أو ريحة وحشة، راجع الطبيب.",
+            source = "منظمة الصحة العالمية — رعاية السرة الجافة https://iris.who.int/bitstream/handle/10665/208158/9789290616856_eng.pdf"
         ),
         QaGuide(
             id = "q3",
@@ -214,7 +205,7 @@ object FamilyGuides {
             id = "q13",
             age = "0-12 شهر",
             q = "متى تستدعي سخونية الرضيع زيارة الطبيب فوراً؟",
-            a = "أي ارتفاع حرارة فوق 38°م لرضيع أقل من 3 شهور يستدعي كشفاً فورياً. من 3 شهور فأكثر راقبي النشاط والرضاعة وعدد الحفاضات المبللة، ولا تعطي خافض حرارة بجرعة عشوائية بدون وزن الطفل واستشارة الطبيب.",
+            a = "أي حرارة 38 أو أكتر لرضيع أقل من 3 شهور كشف فوري. الخطوات للأكبر من كده في «إسعافات وطوارئ» ← ارتفاع درجة الحرارة، ومتحطش جرعة خافض حرارة من غير وزن الطفل وتعليمات الطبيب.",
             source = "وزارة الصحة المصرية"
         ),
         QaGuide(
@@ -267,4 +258,5 @@ object FamilyGuides {
             source = "الهلال الأحمر المصري"
         ),
     )
+
 }

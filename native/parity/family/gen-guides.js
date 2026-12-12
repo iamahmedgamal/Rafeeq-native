@@ -1,4 +1,7 @@
-// Generates the bundled Q&A and first-aid data, and the fixture the parity test compares against.
+// Generates the bundled parenting Q&A and the fixture the parity test compares against.
+//
+// First aid is not generated any more: Ahmed decided first aid leaves the app entirely (12 Dec 2026), so
+// FIRST_AID_GUIDES is neither read nor written here, and FirstAidGuide is gone from the Kotlin file.
 // Source of truth: ~/rafeeq-legacy/src/data/family.js (2.10.53) PARENTING_QA / FIRST_AID_GUIDES.
 // Run: node native/parity/family/gen-guides.js
 //
@@ -19,6 +22,17 @@ const OUT_FIX = path.join(__dirname, '../../../app/src/test/resources/family/gui
 // The age chips, verbatim from Family.jsx:335.
 const QA_AGES = ['الكل', '0-3 شهور', '3-6 شهور', '6-12 شهر', '1-3 سنوات', '3-6 سنوات', '6-12 سنة']
 const ALL = 'الكل'
+
+// Rows that left the app with the medical sections on 12 Dec 2026: three infant-feeding guides that carry WHO
+// and UNICEF medical feeding advice, the missed-vaccination guide, and the fever guide. They stay in legacy;
+// they are simply not part of this build.
+const EXCLUDED = new Set([
+  'baby-feeding-exclusive-0-6m',
+  'baby-complementary-feeding-6m',
+  'baby-responsive-feeding',
+  'missed-vaccine-contact-health-unit',
+  'qa_fever_guide'
+])
 
 // "0-3 شهور" -> [0,3), "1-3 سنوات" -> [12,36), "الكل" -> every age. En dash and hyphen both read.
 const months = label => {
@@ -58,18 +72,12 @@ async function main() {
   const tmp = path.join(os.tmpdir(), 'rafeeq-legacy-family.mjs')
   fs.writeFileSync(tmp, src)
   const mod = await import(pathToFileURL(tmp).href)
-  const QA = mod.PARENTING_QA
-  const FA = mod.FIRST_AID_GUIDES
+  const QA = mod.PARENTING_QA.filter(item => !EXCLUDED.has(item.id))
   if (!Array.isArray(QA) || !QA.length) throw new Error('PARENTING_QA missing')
-  if (!Array.isArray(FA) || !FA.length) throw new Error('FIRST_AID_GUIDES missing')
   for (const item of QA) {
     for (const key of ['id', 'age', 'q', 'a', 'source']) {
       if (typeof item[key] !== 'string' || !item[key].trim()) throw new Error('QA row ' + item.id + ' has no ' + key)
     }
-  }
-  for (const fa of FA) {
-    if (!Array.isArray(fa.steps) || !fa.steps.length) throw new Error('first-aid ' + fa.id + ' has no steps')
-    for (const key of ['id', 'title', 'source']) if (!fa[key] || !fa[key].trim()) throw new Error('first-aid row has no ' + key)
   }
 
   const lines = []
@@ -94,9 +102,6 @@ async function main() {
   lines.push('    val edit: GuideEdit? = null')
   lines.push(')')
   lines.push('')
-  lines.push('/** One offline first-aid guide (data/family.js FIRST_AID_GUIDES). */')
-  lines.push('data class FirstAidGuide(val id: String, val title: String, val emergencyPhone: String, val source: String, val steps: List<String>)')
-  lines.push('')
   lines.push('/** The bundled guides. Nothing here comes from the network: this build is local only. */')
   lines.push('object FamilyGuides {')
   lines.push('    /** The age chips, verbatim from Family.jsx:335. */')
@@ -115,20 +120,6 @@ async function main() {
   }
   lines.push('    )')
   lines.push('')
-  lines.push('    /** The offline first-aid guides, in legacy order. */')
-  lines.push('    val FIRST_AID: List<FirstAidGuide> = listOf(')
-  for (const fa of FA) {
-    lines.push('        FirstAidGuide(')
-    lines.push('            id = ' + kt(fa.id) + ',')
-    lines.push('            title = ' + kt(fa.title) + ',')
-    lines.push('            emergencyPhone = ' + kt(fa.emergencyPhone || '') + ',')
-    lines.push('            source = ' + kt(fa.source) + ',')
-    lines.push('            steps = listOf(')
-    for (const step of fa.steps) lines.push('                ' + kt(step) + ',')
-    lines.push('            )')
-    lines.push('        ),')
-  }
-  lines.push('    )')
   lines.push('}')
   lines.push('')
   fs.writeFileSync(OUT_KT, lines.join('\n'), 'utf8')
@@ -140,15 +131,13 @@ async function main() {
   const fixture = {
     ages: QA_AGES,
     count: QA.length,
-    firstAidIds: FA.map(x => x.id),
-    firstAidSteps: Object.fromEntries(FA.map(x => [x.id, x.steps.length])),
     perAge,
     unparsed,
     search
   }
   fs.writeFileSync(OUT_FIX, JSON.stringify(fixture, null, 1), 'utf8')
 
-  console.log('guides: ' + QA.length + ' qa rows, ' + FA.length + ' first-aid guides')
+  console.log('guides: ' + QA.length + ' qa rows, first aid not generated')
   console.log('per-age counts: ' + Object.entries(perAge).map(([k, v]) => k + '=' + v.length).join(' '))
   console.log('unparsed labels: ' + (unparsed.length ? unparsed.join(', ') : 'none'))
   console.log('search "' + search.query + '" -> ' + search.ids.length)
