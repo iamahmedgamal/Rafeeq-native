@@ -12,10 +12,7 @@ object FamilyStore {
     const val KEY_FEVERS = "rfq_fam_fevers"
     const val KEY_GROWTH = "rfq_fam_growth"
     const val KEY_LABS = "rfq_fam_labs"
-    const val KEY_VITALS = "rfq_fam_vitals"
 
-    /** Not a legacy key: the device-side dose log the household block now keeps locally. */
-    const val KEY_DOSES = "rfq_fam_doses"
     const val KEY_SELF_ROLE = "rfq_fam_self_role"
     const val KEY_FREE_CHILDREN = "rfq_free_children"
 
@@ -34,18 +31,6 @@ object FamilyStore {
 
     fun readLabs(store: KeyValueStore): List<LabEntry> = FamilyJson.readLabs(store.get(KEY_LABS))
     fun writeLabs(store: KeyValueStore, entries: List<LabEntry>) = store.set(KEY_LABS, FamilyJson.writeLabs(entries))
-
-    /** InfantTracker.jsx keeps its own key, so this one matches legacy exactly. */
-    const val KEY_INFANT = InfantLog.KEY
-
-    fun readInfant(store: KeyValueStore): List<InfantEntry> = FamilyJson.readInfant(store.get(KEY_INFANT))
-    fun writeInfant(store: KeyValueStore, entries: List<InfantEntry>) = store.set(KEY_INFANT, FamilyJson.writeInfant(entries))
-
-    fun readVitals(store: KeyValueStore): List<VitalReading> = FamilyJson.readVitals(store.get(KEY_VITALS))
-    fun writeVitals(store: KeyValueStore, entries: List<VitalReading>) = store.set(KEY_VITALS, FamilyJson.writeVitals(entries))
-
-    fun readDoses(store: KeyValueStore): List<DoseEntry> = FamilyJson.readDoses(store.get(KEY_DOSES))
-    fun writeDoses(store: KeyValueStore, entries: List<DoseEntry>) = store.set(KEY_DOSES, FamilyJson.writeDoses(entries))
 
     fun readIds(store: KeyValueStore, key: String): List<String> = FamilyJson.readIds(store.get(key))
     fun writeIds(store: KeyValueStore, key: String, ids: List<String>) = store.set(key, FamilyJson.writeIds(ids))

@@ -1,6 +1,5 @@
 package eg.rafeeq.app.qr
 
-import eg.rafeeq.app.family.MedicalCard
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -48,55 +47,32 @@ class QrEncoderTest {
     }
 
     @Test
-    fun theArabicMedicalCardPayloadRoundTrips() {
-        for (case in cases().filter { it.getString("kind") == "arabic" }) {
-            val text = case.getString("text")
-            val matrix = QrEncoder.encode(text)
-            assertNotNull("${case.getString("name")} did not encode", matrix)
-            assertEquals("${case.getString("name")} round trip", text, readByteMode(matrix!!))
-        }
-    }
-
-    @Test
     fun aPayloadTooLongForTheLargestVersionReturnsNull() {
         val huge = "ا".repeat(4000)
         assertEquals(null, QrEncoder.encode(huge))
     }
 
-    @Test
-    fun theMedicalCardPayloadLandsOnAVersionThatFitsItsUtf8Bytes() {
-        val payload = listOf(
-            "بطاقة طوارئ طبية - رفيق",
-            "الاسم: يوسف",
-            "فصيلة الدم: O+",
-            "الحساسية: لا يوجد",
-            "صالحة حتى: 2026-12-05 18:30"
-        ).joinToString("\n")
-        val matrix = QrEncoder.encode(payload)!!
-        assertTrue("a UTF-8 Arabic payload needs a real version", matrix.size >= 29)
-        assertEquals(payload, readByteMode(matrix))
-    }
-
     /**
-     * Every field filled to its limit: the largest payload the card can build, in Arabic. This is the case that
-     * the encoder could not draw when it stopped at version 12, and it is the one a real filled card produces,
-     * so it must encode and read back exactly.
+     * A long Arabic payload. The emergency card that used to produce it left the app on 12 Dec 2026, so the
+     * payload is built here in the same shape it had - a name and six fields, each capped at 168 characters -
+     * and the subject stays the encoder's own limit: a payload that needs a large version has to draw and read
+     * back exactly.
      */
     @Test
-    fun aFullyFilledArabicCardEncodesAndRoundTrips() {
-        val card = mapOf(
-            "bloodType" to "AB+",
-            "allergies" to "بنسلين، فول سوداني، أسبرين، مكسرات، أجبان".repeat(8).take(200),
-            "conditions" to "ربو، سكري، ضغط، حساسية صدر".repeat(10).take(200),
-            "medicines" to "فنتولين، ميتفورمين 500 مجم، إنسولين".repeat(10).take(200),
-            "contactName" to "منى عبد الرحمن محمد السيد",
-            "contactPhone" to "01000000000"
-        )
-        val payload = MedicalCard.buildQr("أحمد جمال", card, 168, 1_796_000_000_000L, ZoneId.of("Africa/Cairo"))!!
-        val matrix = QrEncoder.encode(payload.text)
-        assertNotNull("a full card must encode", matrix)
-        assertEquals("a full card round trip", payload.text, readByteMode(matrix!!))
-        assertTrue("a full Arabic card needs a large version, got ${matrix.size}", matrix.size >= 97)
+    fun aLongArabicPayloadEncodesAndRoundTrips() {
+        val payload = listOf(
+            "أحمد جمال",
+            "AB+",
+            "بنسلين، فول سوداني، أسبرين، مكسرات، أجبان".repeat(8).take(168),
+            "ربو، سكري، ضغط، حساسية صدر".repeat(10).take(168),
+            "فنتولين، ميتفورمين 500 مجم، إنسولين".repeat(10).take(168),
+            "منى عبد الرحمن محمد السيد",
+            "01000000000"
+        ).joinToString("|")
+        val matrix = QrEncoder.encode(payload)
+        assertNotNull("a long Arabic payload must encode", matrix)
+        assertEquals("a long Arabic payload round trip", payload, readByteMode(matrix!!))
+        assertTrue("a long Arabic payload needs a large version, got ${matrix.size}", matrix.size >= 97)
     }
 
     /**

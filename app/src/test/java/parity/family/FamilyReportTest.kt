@@ -58,16 +58,6 @@ class FamilyReportTest {
     }
 
     @Test
-    fun aTickedDoseCarriesItsDateAndAnUntickedOneCarriesNone() {
-        val ticked = child.copy(vaccines = listOf("v1"), vacMeta = mapOf("v1" to mapOf("date" to "2026-01-02")))
-        val html = doc(ticked)
-        assertTrue(html.contains("<td>تم</td><td>2026-01-02</td>"))
-        assertTrue(html.contains("<td>لسه</td><td></td>"))
-        // The date belongs to the ticked row only: the unticked one never borrows it.
-        assertEquals(1, Regex(Regex.escape("2026-01-02")).findAll(html).count())
-    }
-
-    @Test
     fun anUnsetMeasurementPrintsNothingRatherThanZero() {
         val empty = GrowthEntry(id = "g3", memberId = "c1", date = "2026-12-01")
         val html = doc(growth = listOf(empty))

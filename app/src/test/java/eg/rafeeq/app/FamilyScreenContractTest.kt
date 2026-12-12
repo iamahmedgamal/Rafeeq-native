@@ -4,7 +4,6 @@ import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.ui.FamilyTab
 import eg.rafeeq.app.family.ui.FamilyUi
 import eg.rafeeq.app.family.ui.tabsFor
-import eg.rafeeq.app.family.ui.vaccineCountLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,7 +28,7 @@ class FamilyScreenContractTest {
     @Test
     fun theDefaultTabIsStillTheFirstOfferedSection() {
         val ui = FamilyUi.fromStored(members, null, null)
-        assertEquals(tabsFor(ui.active).first(), ui.tab)
+        assertEquals(tabsFor().first(), ui.tab)
         assertEquals(FamilyTab.GROWTH, FamilyUi.fromStored(members, "c1", "growth").tab)
     }
 
@@ -44,19 +43,4 @@ class FamilyScreenContractTest {
      * The count is words, not "0 / 18": a slash between two numbers in Arabic reads in whichever order the
      * bidi algorithm picks, and "18 / 0" reads as eighteen doses given. Words cannot be reversed.
      */
-    @Test
-    fun emergencyEntryCanOpenTheExistingEmergencySection() {
-        val ui = FamilyUi.fromStored(members, null, FamilyTab.EMERGENCY.id)
-        assertEquals(FamilyTab.EMERGENCY, ui.tab)
-        assertTrue(tabsFor(ui.active).contains(FamilyTab.EMERGENCY))
-    }
-
-    @Test
-    fun theVaccineCountReadsInWords() {
-        val label = vaccineCountLabel(0, 18)
-        assertTrue("no digits-and-slash pair: $label", !label.contains("/"))
-        assertTrue("the total comes first: $label", label.indexOf("18") < label.indexOf("0"))
-        assertTrue("it says how many are compulsory: $label", label.contains("18 جرعة إجبارية"))
-        assertTrue("it says how many are recorded: $label", label.contains("0 مسجّلة"))
-    }
 }

@@ -12,9 +12,6 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.family.LabEntry
-import eg.rafeeq.app.family.MedicalCard
-import eg.rafeeq.app.family.VitalReading
-import eg.rafeeq.app.family.ui.EmergencyTab
 import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.family.ui.FamilyUi
 import eg.rafeeq.app.nav.NavState
@@ -70,23 +67,6 @@ class LaneDFSurfaceShots2 {
                 )
             )
         )
-        FamilyStore.writeVitals(
-            store,
-            listOf(
-                VitalReading(
-                    id = "v1", memberId = "c1", type = "bp", at = 1_764_400_000_000L,
-                    values = mapOf("sys" to 118.0, "dia" to 76.0), pulse = 88.0
-                ),
-                VitalReading(
-                    id = "v2", memberId = "c1", type = "temp", at = 1_764_460_000_000L,
-                    values = mapOf("v" to 37.2)
-                ),
-                VitalReading(
-                    id = "v3", memberId = "c1", type = "spo2", at = 1_764_520_000_000L,
-                    values = mapOf("v" to 98.0)
-                )
-            )
-        )
         return AppServices(store = store)
     }
 
@@ -95,40 +75,6 @@ class LaneDFSurfaceShots2 {
             WithActivityResults { FamilyScreen(services(), NavState(), initialSel = "c1", initialTab = tab) }
         }
     }
-
-    // Family — Labs tab
-    @Test fun labsTab320() = familyShot("b2_labs_320", false, "labs")
-    @Test fun labsTab320Dark() = familyShot("b2_labs_320_dark", true, "labs")
-
-    // Family — Vitals tab
-    @Test fun vitalsTab320() = familyShot("b2_vitals_320", false, "vitals")
-    @Test fun vitalsTab320Dark() = familyShot("b2_vitals_320_dark", true, "vitals")
-
-    // Family — Emergency QR (medical card with code)
-    @Test fun emergencyQr320() = emergencyShot("b2_emergency_qr_320", false)
-    @Test fun emergencyQr320Dark() = emergencyShot("b2_emergency_qr_320_dark", true)
-
-    private fun emergencyShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
-        RafeeqTheme(theme = "classic", forceDark = dark) {
-            val p = LocalRafeeq.current
-            val isDark = LocalIsDark.current
-            val ui = FamilyUi.fromStored(listOf(self, child.copy(medicalCard = card)), "c1", "emergency")
-            val qr = MedicalCard.buildQr(child.name, card, 1, System.currentTimeMillis())
-            Column(Modifier.fillMaxSize().background(p.paper).padding(12.dp)) {
-                EmergencyTab(
-                    ui = ui,
-                    ink = if (isDark) p.paper else p.ink,
-                    onSave = {},
-                    qr = { text -> QrCode(text) },
-                    initialQr = qr
-                )
-            }
-        }
-    }
-
-    // Family — First aid tab
-    @Test fun firstAidTab320() = familyShot("b2_firstaid_320", false, "firstaid")
-    @Test fun firstAidTab320Dark() = familyShot("b2_firstaid_320_dark", true, "firstaid")
 
     // Family — Parenting Q&A tab
     @Test fun qaTab320() = familyShot("b2_qa_320", false, "qa")

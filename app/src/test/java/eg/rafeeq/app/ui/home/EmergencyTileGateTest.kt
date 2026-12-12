@@ -5,22 +5,23 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Emergency is a tab of the family/health section: gated on the same health flag everywhere. */
+/**
+ * The emergency tile and the emergency card left the app on 12 Dec 2026: the card was a medical record, and
+ * the tile opened a lane that rendered nothing else. The family tile stays, and it is offered in every build.
+ */
 class EmergencyTileGateTest {
-    @Test fun emergencyTileAbsentWithoutHealth() {
-        val ids = HomeModel.groups(health = false).flatMap { it.cards }.map { it.id }
-        assertFalse("emergency" in ids)
-        assertFalse("family" in ids)
+    @Test fun theEmergencyTileIsInNoBuild() {
+        assertFalse("emergency" in HomeModel.groups(health = false).flatMap { it.cards }.map { it.id })
+        assertFalse("emergency" in HomeModel.groups(health = true).flatMap { it.cards }.map { it.id })
     }
 
-    @Test fun emergencyTilePresentWithHealth() {
-        val ids = HomeModel.groups(health = true).flatMap { it.cards }.map { it.id }
-        assertTrue("emergency" in ids)
-        assertTrue("family" in ids)
+    @Test fun theFamilyTileIsInEveryBuild() {
+        assertTrue("family" in HomeModel.groups(health = false).flatMap { it.cards }.map { it.id })
+        assertTrue("family" in HomeModel.groups(health = true).flatMap { it.cards }.map { it.id })
     }
 
-    @Test fun remoteGateMatchesTileGate() {
-        assertFalse(RemoteConfig.BUNDLED.isEnabled("emergency", healthFeatures = false))
-        assertTrue(RemoteConfig.BUNDLED.isEnabled("emergency", healthFeatures = true))
+    @Test fun theRemoteGateNoLongerSwitchesFamilyOff() {
+        assertTrue(RemoteConfig.BUNDLED.isEnabled("family", healthFeatures = false))
+        assertTrue(RemoteConfig.BUNDLED.isEnabled("family", healthFeatures = true))
     }
 }

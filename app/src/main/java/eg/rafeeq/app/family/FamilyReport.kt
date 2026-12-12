@@ -4,7 +4,7 @@ import java.time.LocalDate
 
 /**
  * The family report document, built on the device from one member's own records.
- * Mirrors utils/familyReport.js (2.10.53): the vaccination table and the growth table, nothing else.
+ * Mirrors utils/familyReport.js (2.10.53), minus the vaccination table: the growth table, nothing else.
  * Two things are added on top of the legacy document because this one leaves the app as a file:
  * the date it was made, and the screen's own record-only line.
  * Nothing here comes from another member, and nothing interprets a value: no normal range, no flag,
@@ -39,17 +39,8 @@ object FamilyReport {
     fun document(
         member: FamilyMember,
         growth: List<GrowthEntry>,
-        exportedOn: LocalDate,
-        stages: List<VaccineStage> = FamilyVaccines.STAGES
+        exportedOn: LocalDate
     ): String {
-        val done = member.vaccines.toSet()
-        val rows = stages.flatMap { stage ->
-            (stage.mandatory + stage.optional).map { vaccine ->
-                val taken = done.contains(vaccine.id)
-                val date = if (taken) member.vacMeta[vaccine.id]?.get("date").orEmpty() else ""
-                "<tr>" + cell(stage.label) + cell(vaccine.name) + cell(if (taken) "تم" else "لسه") + cell(date) + "</tr>"
-            }
-        }.joinToString("")
         val growthRows = growth.filter { it.memberId == member.id }.sortedBy { it.date }
             .joinToString("") { entry ->
                 "<tr>" + cell(entry.date) + cell(num(entry.w)) + cell(num(entry.h)) + cell(num(entry.head)) + "</tr>"
@@ -61,7 +52,6 @@ object FamilyReport {
             "<p>" + esc(RECORD_ONLY) + "</p>" +
             "<h2>" + name + "</h2>" + birth +
             "<p>تاريخ التصدير: " + exportedOn + "</p>" +
-            "<h3>التطعيمات</h3><table><tr><th>المرحلة</th><th>التطعيم</th><th>الحالة</th><th>التاريخ</th></tr>" + rows + "</table>" +
             "<h3>النمو</h3><table><tr><th>التاريخ</th><th>الوزن (كجم)</th><th>الطول (سم)</th><th>محيط الرأس (سم)</th></tr>" + growthRows + "</table>" +
             "</body></html>"
     }

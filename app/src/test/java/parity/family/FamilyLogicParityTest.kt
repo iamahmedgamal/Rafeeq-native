@@ -6,7 +6,6 @@ import eg.rafeeq.app.family.FamilyMed
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyPolicy
 import eg.rafeeq.app.family.FamilyPro
-import eg.rafeeq.app.family.FamilyVaccines
 import eg.rafeeq.app.family.FamilyReminders
 import eg.rafeeq.app.family.FamilyText
 import eg.rafeeq.app.family.FeverEntry
@@ -203,41 +202,6 @@ class FamilyLogicParityTest {
                 now = now
             )
             assertEquals("case $i", row.getJSONArray("expectKeys").toStringList(), kept.map { it.key })
-        }
-    }
-
-    @Test
-    fun vaccineStagesMatchLegacyData() {
-        val fixture = JSONArray(
-            resourceText("family/vaccines.json")
-        )
-        assertEquals("stage count", fixture.length(), FamilyVaccines.STAGES.size)
-        for (i in 0 until fixture.length()) {
-            val row = fixture.getJSONObject(i)
-            val stage = FamilyVaccines.STAGES[i]
-            assertEquals(row.getString("stage"), stage.stage)
-            assertEquals(row.getInt("months"), stage.months)
-            assertEquals(row.getString("label"), stage.label)
-            val mandatory = row.getJSONArray("mandatory")
-            assertEquals("mandatory count for ${stage.stage}", mandatory.length(), stage.mandatory.size)
-            for (j in 0 until mandatory.length()) {
-                val expected = mandatory.getJSONObject(j)
-                val got = stage.mandatory[j]
-                assertEquals(expected.getString("id"), got.id)
-                assertEquals(expected.getString("name"), got.name)
-                assertEquals(expected.getString("method"), got.method)
-                assertEquals(expected.getString("place"), got.place)
-                assertEquals(expected.getBoolean("supplement"), got.supplement)
-            }
-            val optional = row.getJSONArray("optional")
-            assertEquals("optional count for ${stage.stage}", optional.length(), stage.optional.size)
-            for (j in 0 until optional.length()) {
-                val expected = optional.getJSONObject(j)
-                val got = stage.optional[j]
-                assertEquals(expected.getString("id"), got.id)
-                assertEquals(expected.getString("name"), got.name)
-                assertEquals(expected.getString("place"), got.place)
-            }
         }
     }
 

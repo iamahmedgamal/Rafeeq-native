@@ -36,8 +36,10 @@ object FamilyWorkbookRows {
             name = it.name,
             relation = it.relation,
             birthDate = it.birthDate,
-            vaccines = it.vaccines,
-            vacMeta = it.vacMeta
+            // The vaccination section left the screen, so the sheet prints no vaccine column: the ids a
+            // stored profile still carries would otherwise appear as bare codes with no name to read.
+            vaccines = emptyList(),
+            vacMeta = emptyMap()
         )
     }
 
@@ -58,10 +60,6 @@ object FamilyWorkbookRows {
         )
     }
 
-    /** The vaccine id to name map the health sheet prints in place of a bare id. */
-    fun vaccineLabels(): Map<String, String> =
-        FamilyVaccines.STAGES.flatMap { it.mandatory + it.optional }.associate { it.id to it.name }
-
     /** One member's medications, as the medications workbook. */
     fun medicationsWorkbook(memberName: String, meds: List<FamilyMed>): ByteArray =
         FamilyWorkbooks.medications(memberName, medicationRows(meds))
@@ -78,7 +76,6 @@ object FamilyWorkbookRows {
         medications = medicationRows(meds),
         temperature = temperatureRows(fevers),
         growth = growthRows(growth),
-        labs = labRows(labs),
-        vaccineLabels = vaccineLabels()
+        labs = labRows(labs)
     )
 }

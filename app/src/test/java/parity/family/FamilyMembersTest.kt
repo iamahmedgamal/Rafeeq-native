@@ -1,6 +1,5 @@
 package parity.family
 
-import eg.rafeeq.app.family.DoseEntry
 import eg.rafeeq.app.family.FamilyJson
 import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.FamilyMed
@@ -8,9 +7,7 @@ import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyText
 import eg.rafeeq.app.family.FeverEntry
 import eg.rafeeq.app.family.GrowthEntry
-import eg.rafeeq.app.family.InfantEntry
 import eg.rafeeq.app.family.LabEntry
-import eg.rafeeq.app.family.VitalReading
 import eg.rafeeq.app.family.ui.FamilyUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,18 +43,6 @@ class FamilyMembersTest {
         labs = listOf(
             LabEntry(id = "l1", memberId = "c1", name = "CBC", value = "11.2"),
             LabEntry(id = "l2", memberId = "c2", name = "Hb", value = "12.1")
-        ),
-        vitals = listOf(
-            VitalReading(id = "v1", memberId = "c1", type = "temp", at = 1_800_000_000_000L),
-            VitalReading(id = "v2", memberId = "c2", type = "temp", at = 1_800_000_100_000L)
-        ),
-        infantLogs = listOf(
-            InfantEntry(id = "i1", childId = "c1", type = "feed", detail = "120 مل", ts = 1_800_000_000_000L),
-            InfantEntry(id = "i2", childId = "c2", type = "sleep", detail = "", ts = 1_800_000_100_000L)
-        ),
-        doses = listOf(
-            DoseEntry(id = "d1", memberId = "c1", medId = "m1", medName = "باراسيتامول", dose = "5 مل", note = "", at = "2026-12-01T20:10:00Z"),
-            DoseEntry(id = "d2", memberId = "c2", medId = "m2", medName = "فيتامين د", dose = "قطرة", note = "", at = "2026-12-02T08:00:00Z")
         )
     )
 
@@ -70,14 +55,9 @@ class FamilyMembersTest {
         assertEquals(listOf("f2"), after.fevers.map { it.id })
         assertEquals(listOf("g2"), after.growth.map { it.id })
         assertEquals(listOf("l2"), after.labs.map { it.id })
-        assertEquals(listOf("v2"), after.vitals.map { it.id })
-        assertEquals(listOf("i2"), after.infantLogs.map { it.id })
-        assertEquals(listOf("d2"), after.doses.map { it.id })
         assertTrue("nothing may be left filed against the deleted member",
             after.meds.none { it.memberId == "c1" } && after.fevers.none { it.memberId == "c1" } &&
-                after.growth.none { it.memberId == "c1" } && after.labs.none { it.memberId == "c1" } &&
-                after.vitals.none { it.memberId == "c1" } && after.doses.none { it.memberId == "c1" })
-        assertTrue(after.infantLogs.none { it.childId == "c1" })
+                after.growth.none { it.memberId == "c1" } && after.labs.none { it.memberId == "c1" })
     }
 
     @Test

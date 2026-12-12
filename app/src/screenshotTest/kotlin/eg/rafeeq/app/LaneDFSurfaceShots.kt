@@ -8,7 +8,6 @@ import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.family.FeverEntry
 import eg.rafeeq.app.family.GrowthEntry
-import eg.rafeeq.app.family.InfantEntry
 import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.nav.NavState
 import eg.rafeeq.app.storage.MemoryStore
@@ -41,20 +40,9 @@ class LaneDFSurfaceShots {
         vacMeta = mapOf("bcg" to mapOf("date" to "2026-10-02"))
     )
 
-    private fun services(infantOnly: Boolean = false): AppServices {
+    private fun services(): AppServices {
         val store = MemoryStore()
         FamilyStore.writeMembers(store, listOf(self, child))
-        if (infantOnly) {
-            FamilyStore.writeInfant(
-                store,
-                listOf(
-                    InfantEntry(id = "i1", childId = "c1", type = "رضعة", detail = "120 مل", ts = 1_764_500_000_000L),
-                    InfantEntry(id = "i2", childId = "c1", type = "نوم", detail = "ساعتين", ts = 1_764_510_000_000L),
-                    InfantEntry(id = "i3", childId = "c1", type = "حفاض", detail = "", ts = 1_764_520_000_000L)
-                )
-            )
-            return AppServices(store = store)
-        }
         FamilyStore.writeMeds(
             store,
             listOf(
@@ -93,11 +81,10 @@ class LaneDFSurfaceShots {
         dark: Boolean,
         memberId: String?,
         tab: String?,
-        infantOnly: Boolean = false
     ) = paparazzi.snapshot(name) {
         RafeeqTheme(theme = "classic", forceDark = dark) {
             FamilyScreen(
-                services(infantOnly = infantOnly), NavState(),
+                services(), NavState(),
                 initialSel = memberId, initialTab = tab
             )
         }
@@ -106,22 +93,6 @@ class LaneDFSurfaceShots {
     // Family — Member block: member list, free-children chooser, add form, edit form, delete confirm with cascade
     @Test fun memberBlock320() = shot("b1_member_block_320", false, "self", null)
     @Test fun memberBlock320Dark() = shot("b1_member_block_320_dark", true, "self", null)
-
-    // Family — Infant tracker card (طفل member only)
-    @Test fun infantCard320() = shot("b1_infant_card_320", false, "c1", "qa", infantOnly = true)
-    @Test fun infantCard320Dark() = shot("b1_infant_card_320_dark", true, "c1", "qa", infantOnly = true)
-
-    // Family — Vaccines tab
-    @Test fun vaccinesTab320() = shot("b1_vaccines_320", false, "c1", "vaccines")
-    @Test fun vaccinesTab320Dark() = shot("b1_vaccines_320_dark", true, "c1", "vaccines")
-
-    // Family — Meds tab with dose log card and stop/resume
-    @Test fun medsTab320() = shot("b1_meds_320", false, "c1", "meds")
-    @Test fun medsTab320Dark() = shot("b1_meds_320_dark", true, "c1", "meds")
-
-    // Family — Fever tab
-    @Test fun feverTab320() = shot("b1_fever_320", false, "c1", "fever")
-    @Test fun feverTab320Dark() = shot("b1_fever_320_dark", true, "c1", "fever")
 
     // Family — Growth tab
     @Test fun growthTab320() = shot("b1_growth_320", false, "c1", "growth")

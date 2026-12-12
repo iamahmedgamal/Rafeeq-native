@@ -2,7 +2,6 @@ package parity.family
 
 import eg.rafeeq.app.family.FamilyMed
 import eg.rafeeq.app.family.FamilyMember
-import eg.rafeeq.app.family.FamilyVaccines
 import eg.rafeeq.app.family.FamilyWorkbookRows
 import eg.rafeeq.app.family.FeverEntry
 import eg.rafeeq.app.family.GrowthEntry
@@ -113,14 +112,6 @@ class FamilyWorkbookRowsTest {
     }
 
     @Test
-    fun aVaccinePrintsItsNameNotItsId() {
-        val xml = allSheets(workbook())
-        val name = FamilyVaccines.STAGES.flatMap { it.mandatory + it.optional }.first { it.id == "v_bcg" }.name
-        assertTrue("the vaccine name is printed", xml.contains(name))
-        assertTrue("the recorded date and note are printed", xml.contains("2026-01-02") && xml.contains("ملاحظة-تطعيم"))
-    }
-
-    @Test
     fun oneMembersWorkbookCarriesThatMemberOnly() {
         val other = FamilyMed(id = "d2", memberId = "m2", name = "دواء-تاني", dose = "1", hrs = 12)
         val all = listOf(med, other)
@@ -147,8 +138,9 @@ class FamilyWorkbookRowsTest {
         assertEquals(member.name, memberRow.name)
         assertEquals(member.relation, memberRow.relation)
         assertEquals(member.birthDate, memberRow.birthDate)
-        assertEquals(member.vaccines, memberRow.vaccines)
-        assertEquals(member.vacMeta, memberRow.vacMeta)
+        // The sheet carries no vaccine column: the section that recorded one left the screen.
+        assertTrue(memberRow.vaccines.isEmpty())
+        assertTrue(memberRow.vacMeta.isEmpty())
 
         val feverRow = FamilyWorkbookRows.temperatureRows(listOf(fever)).first()
         assertEquals("m1", feverRow.memberId)

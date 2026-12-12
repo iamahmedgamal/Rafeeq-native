@@ -7,14 +7,13 @@ import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 
 /**
- * Lane D. Hidden in the Play build exactly as legacy hides it (healthFeatures is !playBuild), and the
- * lane body is kept in the tree rather than deleted. Every entry point inside it stays guarded the same way.
+ * Lane D. Offered in every build: the medical sections that the Play variant used to hide left the app on
+ * 12 Dec 2026, so what is left of the tab (growth and parenting Q&A) is not something a store build hides.
  */
 object FamilyLane : LaneEntry {
     override val tabId = "family"
 
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        if (!services.flags.healthFeatures) return
-        FamilyScreen(services, nav, dialer = eg.rafeeq.app.family.rememberFamilyDialer())
+        FamilyScreen(services, nav)
     }
 }

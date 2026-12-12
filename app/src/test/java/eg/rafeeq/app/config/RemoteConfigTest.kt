@@ -31,13 +31,17 @@ class RemoteConfigTest {
         assertEquals("بنظبطها", cfg.section("goals").maintenance)
     }
 
-    @Test fun playVariantFamilyAbsentWhateverDashboardPublishes() {
+    /**
+     * The family section is no longer the Play variant's to hide: the medical screens it used to hide left the
+     * app on 12 Dec 2026, and what is left of the tab is offered in every build.
+     */
+    @Test fun theFamilySectionIsOnWhateverBuildAsks() {
         val cfg = remoteConfig(JSONObject(
             """{"schemaVersion":1,"sections":{"family":{"enabled":true}}}"""
         ))!!
         assertTrue(cfg.isEnabled("family", healthFeatures = true))
-        assertFalse(cfg.isEnabled("family", healthFeatures = false))
-        assertTrue("family" in cfg.disabledIds(healthFeatures = false))
+        assertTrue(cfg.isEnabled("family", healthFeatures = false))
+        assertFalse("family" in cfg.disabledIds(healthFeatures = false))
     }
 
     @Test fun invalidPackRejectedWhole() {

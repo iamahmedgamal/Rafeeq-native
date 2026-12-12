@@ -84,7 +84,6 @@ data class RemoteConfig(
     fun isEnabled(id: String, healthFeatures: Boolean = true): Boolean {
         // Emergency is a tab of the family/health section: same Play-variant gate as family,
         // checked before REMOTE_ALWAYS_ENABLED so it can never surface as a dead section in Play.
-        if ((id == "family" || id == "emergency") && !healthFeatures) return false
         if (id in REMOTE_ALWAYS_ENABLED) return true
         val s = section(id)
         return s.enabled && s.state != "hidden" && s.state != "maintenance"

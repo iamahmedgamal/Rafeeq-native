@@ -26,7 +26,7 @@ fun legacyTabs(healthFeatures: Boolean, disabledIds: Set<String> = emptySet()) =
     add(Tab("services", "ورقك", R.drawable.lucide_landmark))
     add(Tab("transit", "مواصلات", R.drawable.lucide_train))
     add(Tab("worship", "صلاتك", R.drawable.lucide_book_open))
-    if (healthFeatures) add(Tab("family", "بيتك", R.drawable.lucide_baby))
+    add(Tab("family", "بيتك", R.drawable.lucide_baby))
     add(Tab("profile", "حسابي", R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
 

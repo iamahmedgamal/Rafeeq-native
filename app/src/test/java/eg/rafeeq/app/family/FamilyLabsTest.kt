@@ -7,26 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The lab report photo and the lab-center autocomplete, both ported from Family.jsx:
- * handleLabPhotoPick downscales to maxW 520 at JPEG 0.72, and knownLabs (line 185) is every recorded center.
+ * The lab-center autocomplete, ported from Family.jsx: knownLabs (line 185) is every recorded center.
+ * The photo downscale that used to live here went with LabPhoto on 12 Dec 2026.
  */
 class FamilyLabsTest {
-
-    @Test fun photoScaleCapsTheWidthAndNeverEnlarges() {
-        assertEquals(0.5, LabPhoto.scale(1040), 0.0001)
-        assertEquals(1.0, LabPhoto.scale(300), 0.0001)
-        assertEquals(1.0, LabPhoto.scale(520), 0.0001)
-        // A zero width cannot be scaled, and legacy's Math.max(1, img.width) guards the divide the same way.
-        assertEquals(1.0, LabPhoto.scale(0), 0.0001)
-    }
-
-    @Test fun photoTargetSizeRoundsLikeTheCanvas() {
-        assertEquals(520 to 390, LabPhoto.targetSize(1040, 780))
-        assertEquals(300 to 200, LabPhoto.targetSize(300, 200))
-        assertEquals(520 to 693, LabPhoto.targetSize(1040, 1386))
-        // A very wide, very short image keeps at least one pixel of height.
-        assertEquals(520 to 1, LabPhoto.targetSize(4000, 1))
-    }
 
     @Test fun knownLabsIsEveryRecordedCenterAcrossMembers() {
         val ui = FamilyUi(
