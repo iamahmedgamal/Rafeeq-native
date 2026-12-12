@@ -260,7 +260,12 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
                     val r = UpdateInstall.download(services.http, m, UpdateInstall.file(ctx))
                     r.onSuccess { f ->
                         services.store.set(UpdateInstall.KEY_DOWNLOADED, m.build.toString())
-                        msg = if (UpdateInstall.install(ctx, f)) "المثبت فتح. لو النظام سأل، اسمح لرفيق بالتثبيت." else "معرفتش أفتح مثبت النظام."
+                        msg = when (UpdateInstall.install(ctx, f)) {
+                            UpdateInstall.Outcome.STARTED -> "المثبت فتح. كمّل التثبيت من شاشة أندرويد."
+                            UpdateInstall.Outcome.NEEDS_PERMISSION ->
+                                "اسمح لرفيق بالتثبيت من الإعدادات اللي فتحت، وبعدين اضغط «نزّل وثبّت» تاني."
+                            UpdateInstall.Outcome.FAILED -> "معرفتش أفتح مثبت النظام."
+                        }
                         found = null
                     }
                     r.onFailure { e ->
