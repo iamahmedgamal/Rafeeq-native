@@ -1,0 +1,53 @@
+name: verify-only
+
+# Compiles both channels and runs the unit tests, and leaves nothing behind but its logs: there is no
+# upload-artifact step here on purpose. On a public repository an artifact is a downloadable build, and a
+# verification run should not publish one. No secrets, no keystore, no release path, read-only token.
+# The branch prefix is deliberately its own: `build-check/**` also matches anything under it, so pushing to a
+# build-check/... branch would fire the old workflow too and upload its debug APK artifact. Only `verify-only/**`
+# matches this file and nothing else.
+on:
+  push:
+    branches:
+      - "verify-only/**"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      # Both channels, because they differ only in what they offer and both have to compile. Each step runs even if
+      # the other fails, so one failure never hides the other; the verdict step is what turns the job red.
+      - name: assembleDebug (website and Play channels)
+        id: assemble
+        continue-on-error: true
+        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace
+
+      - name: unit tests
+        id: tests
+        continue-on-error: true
+        run: gradle :app:testWebsiteDebugUnitTest --stacktrace
+
+      - name: verdict
+        if: always()
+        run: |
+          echo "assemble: ${{ steps.assemble.outcome }}"
+          echo "tests: ${{ steps.tests.outcome }}"
+          test "${{ steps.assemble.outcome }}" = "success"
+          test "${{ steps.tests.outcome }}" = "success"
