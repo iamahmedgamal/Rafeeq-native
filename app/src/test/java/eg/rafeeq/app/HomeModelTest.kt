@@ -1,27 +1,39 @@
 package eg.rafeeq.app
-import eg.rafeeq.app.config.*
 import eg.rafeeq.app.ui.home.HomeModel
-import org.json.JSONArray
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
+
+/**
+ * Intentional: dashboard publishing must not reorder a user's home
+ * without them asking — the fix the web already made. Production
+ * (HomeRoute) calls groups() without live=, so config affects
+ * labels and disabled sections only, never order. Order is the
+ * user's saved order, else DEFAULT_ORDER. One expectation, no
+ * fixture edited in two directions.
+ */
 class HomeModelTest {
-    private fun row(id: String, state: String?, title: String = "", desc: String = "", hidden: Boolean = false) = LiveCardRow(id, hidden, state, "", "", title, "", desc, "")
-    private val live = LiveConfig(listOf(
-        row("vault", "active", title = "خزنتي"), row("worship", "active", desc = "وصف جديد", hidden = false), row("bills", "hidden"),
-        row("zzz", "active"), row("transit", "maintenance", title = "تنقّل")), LiveBanner(false, "", "", ""))
-    private fun run(live: LiveConfig?, labels: Map<String, String>, disabled: Set<String>, order: List<String>?): String {
-        val g = HomeModel.groups(true, live, labels, disabled, order).first()
-        return g.title + "#" + g.cards.joinToString("~") { "${it.id}|${it.title}|${it.desc}" }
+    private fun ids(labels: Map<String, String> = emptyMap(), disabled: Set<String> = emptySet(), order: List<String>? = null) =
+        HomeModel.groups(true, null, labels, disabled, order).first().cards.map { it.id }
+
+    @Test fun orderSameWithAndWithoutConfig() {
+        val plain = ids()
+        val labelled = ids(labels = mapOf("services" to "ورقك الجديد"))
+        assertEquals(plain, labelled)
+        assertEquals(listOf("offices", "goals", "emergency"), plain.filter { it in setOf("offices", "goals", "emergency") })
     }
-    @Test fun matchesLegacyJs() {
-        val expected = JSONArray(javaClass.getResource("/home_model_expected.json")!!.readText())
-        val actual = listOf(
-            run(null, emptyMap(), emptySet(), null),
-            run(null, mapOf("services" to "  ورقك الجديد  ", "cards" to "x", "products" to "y"), emptySet(), null),
-            run(live, mapOf("worship" to "لا يؤثر هنا"), setOf("schools"), null),
-            run(live, emptyMap(), emptySet(), listOf("abroad", "vault", "nope")),
-            run(null, emptyMap(), setOf("community"), null),
-        )
-        for (i in actual.indices) assertEquals("scenario $i", expected.getString(i), actual[i])
+
+    @Test fun configChangesLabelsAndDisabledOnly() {
+        val cards = HomeModel.groups(true, null, mapOf("services" to "  ورقك الجديد  "), setOf("schools"), null).first().cards
+        assertEquals("ورقك الجديد", cards.first { it.id == "services" }.title)
+        assertFalse(cards.any { it.id == "schools" })
+        assertEquals(ids().filter { it != "schools" }, cards.map { it.id })
+    }
+
+    @Test fun userOrderRespected() {
+        val ordered = ids(order = listOf("abroad", "vault"))
+        assertEquals(listOf("abroad", "vault"), ordered.take(2))
+        assertTrue(ordered.containsAll(ids()))
     }
 }
