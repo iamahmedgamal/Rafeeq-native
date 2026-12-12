@@ -51,16 +51,11 @@ class BusDataTest {
         assertFalse(mini.gaps.inOfficial2026List)
     }
 
-    @Test fun pressServisFareMarkedUnofficialWithSourceDate() {
+    @Test fun servisFareNeverSurfaces() {
+        // Ahmed fare rule: microbus/servis shows no price at all;
+        // parseServisFares was removed deliberately, not lost.
         val parsed = BusDataParser.parse(pack)
-        val fares = BusDataParser.parseServisFares(pack, parsed.sources)
-        assertEquals(1, fares.size)
-        val fare = fares[0].second
-        assertFalse(fare.official)
-        val label = fare.labelAr(parsed.sourceName(fare.sourceId))
-        assertTrue(label.contains("غير رسمي"))
-        assertTrue(label.contains("صحيفة"))
-        assertTrue(label.contains("2026-12-10"))
+        assertTrue(parsed.lines.filter { it.kind == BusKind.SERVIS }.all { it.fare == null })
     }
 
     @Test fun stopCoordsApproximateLabel() {
