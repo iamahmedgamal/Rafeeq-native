@@ -2,6 +2,8 @@ package eg.rafeeq.app.profile
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -194,17 +196,33 @@ object UpdateInstall {
         }
     }
 
-    fun install(ctx: Context, f: File): Boolean = try {
-        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
-        ctx.startActivity(
-            Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        )
-        true
+    /**
+     * Android refuses an install intent from an app that is not allowed to install unknown apps, and it refuses
+     * it with a system dialog the app cannot see the answer to. So the permission is checked first and the person
+     * is sent to the one switch that fixes it; coming back and tapping again is the whole flow, which is what the
+     * published build did with its `needs_permission` result.
+     */
+    enum class Outcome { STARTED, NEEDS_PERMISSION, FAILED }
+
+    fun install(ctx: Context, f: File): Outcome = try {
+        if (!ctx.packageManager.canRequestPackageInstalls()) {
+            ctx.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            Outcome.NEEDS_PERMISSION
+        } else {
+            val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
+            ctx.startActivity(
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            Outcome.STARTED
+        }
     } catch (e: Exception) {
-        false
+        Outcome.FAILED
     }
 }
 
@@ -306,10 +324,13 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                 scope.launch {
                     val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
                     r.onSuccess { f ->
-                        notice = if (UpdateInstall.install(ctx, f)) {
-                            "كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني."
-                        } else {
-                            "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث» مرة أخرى."
+                        notice = when (UpdateInstall.install(ctx, f)) {
+                            UpdateInstall.Outcome.STARTED ->
+                                "كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني."
+                            UpdateInstall.Outcome.NEEDS_PERMISSION ->
+                                "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث» مرة أخرى."
+                            UpdateInstall.Outcome.FAILED ->
+                                "معرفتش أفتح مثبت النظام. جرّب تاني."
                         }
                         pct = null
                         found = null
@@ -368,10 +389,11 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                         val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
                         r.onSuccess { f ->
                             pct = null
-                            notice = if (UpdateInstall.install(ctx, f)) {
-                                "كمّل التثبيت من شاشة أندرويد."
-                            } else {
-                                "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى."
+                            notice = when (UpdateInstall.install(ctx, f)) {
+                                UpdateInstall.Outcome.STARTED -> "كمّل التثبيت من شاشة أندرويد."
+                                UpdateInstall.Outcome.NEEDS_PERMISSION ->
+                                    "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى."
+                                UpdateInstall.Outcome.FAILED -> "معرفتش أفتح مثبت النظام. جرّب تاني."
                             }
                         }
                         r.onFailure { e ->
