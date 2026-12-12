@@ -58,39 +58,6 @@ object FamilyPolicy {
         return if (records.size <= limit) records.map { it.id } else chosen
     }
 
-    /**
-     * Retained paid schedules are capped by known expiry even if the app is closed or offline. Free
-     * members keep their own reminders; everything else needs pro (or the medication grace window).
-     */
-    fun reminderEntitlements(
-        items: List<ReminderItem>,
-        members: List<FamilyMember>,
-        meds: List<FamilyMed>,
-        selected: List<String>,
-        pro: Boolean,
-        expiresAt: String?,
-        graceEndsAt: Long,
-        policy: Policy,
-        now: Instant
-    ): List<ReminderItem> {
-        val free = (members.filter { isPersonalMember(it) }.map { it.id } +
-            selectionWithinLimit(members.filter { isChildMember(it) }, selected, policy.freeChildren)).toSet()
-        val medicationIds = meds
-            .filter { !it.stopped && (it.ongoing || it.taken < it.total) }
-            .filter { free.contains(it.memberId) }
-            .reversed()
-            .take(policy.freeReminders)
-            .map { it.id }
-            .toSet()
-        val expiry = parseInstant(expiresAt)
-        val cutoff = expiry?.toEpochMilli()?.plus(policy.reminderGraceDays * 86_400_000L) ?: graceEndsAt
-        return items.filter { item ->
-            if (free.contains(item.memberId) && (item.medId == null || medicationIds.contains(item.medId))) return@filter true
-            val end = if (item.medId != null) cutoff else (expiry?.toEpochMilli() ?: 0L)
-            (pro || item.medId != null) && item.at.toEpochMilli() < end && item.at.toEpochMilli() > now.toEpochMilli()
-        }
-    }
-
     fun parseInstant(value: String?): Instant? {
         if (value.isNullOrBlank()) return null
         return runCatching { Instant.parse(value) }.getOrNull()

@@ -114,7 +114,7 @@ private fun PrayerRouteDots(dotColor: Color, trackColor: Color) {
     }
 }
 
-/** «النهارده» mini-list: vaccine/med/trip errands. On the home it sits under search, outside the prayer card. */
+/** «النهارده» mini-list: the trip line. On the home it sits under search, outside the prayer card. */
 @Composable
 fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = false) {
     val p = LocalRafeeq.current
@@ -123,8 +123,6 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     val sub = if (onBand) p.mint else p.mutedText
     val brassInk = if (onBand || dark) p.brass else p.goldText
     val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
-        rows.vaccine?.let { add(Triple("family", R.drawable.lucide_syringe, brassInk to ((if (it.monthsLeft <= 1) "تطعيم قرّب ميعاده" else "التطعيم القادم (بعد ${it.monthsLeft} شهور)") to it.member))) }
-        rows.med?.let { add(Triple("family", R.drawable.lucide_pill, (if (onBand || dark) p.mint else p.brand) to ("ميعاد دوا" to "${it.name} (${it.dose})"))) }
         rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, brassInk to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
     }
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
@@ -143,9 +141,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     }
 }
 
-data class NextVaccine(val member: String, val monthsLeft: Int)
-data class NextMed(val name: String, val dose: String)
 data class NextTrip(val name: String?)
-data class TodayRows(val vaccine: NextVaccine? = null, val med: NextMed? = null, val trip: NextTrip? = null) {
-    val any get() = vaccine != null || med != null || trip != null
+data class TodayRows(val trip: NextTrip? = null) {
+    val any get() = trip != null
 }

@@ -54,7 +54,6 @@ import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.GrowthEntry
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyRecords
-import eg.rafeeq.app.family.FamilyReminders
 import eg.rafeeq.app.family.FamilyReport
 import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.export.FamilyWorkbooks
@@ -103,14 +102,11 @@ fun FamilyScreen(
     var ui by remember {
         mutableStateOf(
             FamilyUi.fromStored(FamilyStore.readMembers(store), initialSel, initialTab).copy(
-                meds = FamilyStore.readMeds(store),
-                fevers = FamilyStore.readFevers(store),
                 growth = FamilyStore.readGrowth(store),
-                labs = FamilyStore.readLabs(store),
                 selfRole = store.get(FamilyStore.KEY_SELF_ROLE) ?: "شخصي",
                 freeChildren = FamilyStore.readIds(store, FamilyStore.KEY_FREE_CHILDREN),
-                showNames = FamilyStore.readBool(store, FamilyReminders.KEY_REM_NAMES, true),
-                remindersOn = FamilyStore.readBool(store, FamilyReminders.KEY_REM_ON, true),
+                showNames = FamilyStore.readBool(store, FamilyStore.KEY_REM_NAMES, true),
+                remindersOn = FamilyStore.readBool(store, FamilyStore.KEY_REM_ON, true),
                 pro = proNow
             )
         )
@@ -128,10 +124,7 @@ fun FamilyScreen(
     fun commit(next: FamilyUi) {
         ui = next
         FamilyStore.writeMembers(store, next.members)
-        FamilyStore.writeMeds(store, next.meds)
-        FamilyStore.writeFevers(store, next.fevers)
         FamilyStore.writeGrowth(store, next.growth)
-        FamilyStore.writeLabs(store, next.labs)
     }
 
     ScreenScaffold("بيتك", nav) {
@@ -289,35 +282,26 @@ fun FamilyScreen(
             FamilyTab.QA -> QaTab(ink, services.urlOpener)
         }
 
-        // Family.jsx:350: the report is a Pro export for the selected member. It appears only when the build
-        // has a real export seam, because a button that cannot write a file is worse than no button.
-        // Family.jsx:348-352: the whole family as one readable workbook. Legacy folds it into a disclosure;
-        // this is the same section as a card, with the same words.
+        // Family.jsx:348-352: the whole family as one readable workbook. It carries what the tab still holds -
+        // the household and its growth records - and nothing medical, because nothing medical is stored here.
         if (services.exportIo.available()) {
             RfCard(Modifier.fillMaxWidth()) {
-                MutedText("خيارات تصدير كل بيانات الأسرة (اختياري)")
+                MutedText("خيارات تصدير بيانات الأسرة (اختياري)")
                 RfButton("ملف Excel لكل الأسرة (اختياري)", {
                     scope.launch {
                         val written = runCatching {
                             services.exportIo.share(
                                 FamilyWorkbooks.HEALTH_FILE_NAME,
                                 FamilyWorkbooks.XLSX_MIME,
-                                FamilyWorkbookRows.healthWorkbook(
-                                    ui.members, ui.meds, ui.fevers, ui.growth, ui.labs
-                                )
+                                FamilyWorkbookRows.healthWorkbook(ui.members, ui.growth)
                             )
                         }.getOrDefault(false)
                         notice = if (written) "" else "ما قدرناش نحفظ ملف Excel. جرّب تاني."
                     }
                 })
-                // Family.jsx:349, verbatim except its last sentence. Legacy ends this paragraph with
-                // "للصورة استخدم «بطاقة متابعة الأدوية» ومعاينتها", which points at the card-options disclosure
-                // and its image preview. That control is not in this build, so the sentence is left out rather
-                // than sending the reader to something that is not there.
                 MutedText(
-                    "ملف مقروء فيه سجل أفراد الأسرة والأدوية والجرعات والحرارة والنمو والتحاليل زي ما اتسجلوا، " +
-                        "من غير صور مرفقات التحاليل أو نصيحة طبية. بيانات صحية حساسة وغير مشفّرة، بتتحفظ على جهازك من غير مشاركة. " +
-                        "احفظه في مكان آمن."
+                    "ملف مقروء فيه أفراد الأسرة وتاريخ ميلادهم وسجل النمو زي ما اتسجلوا. " +
+                        "بيتحفظ على جهازك من غير مشاركة، فاحفظه في مكان آمن."
                 )
             }
         }

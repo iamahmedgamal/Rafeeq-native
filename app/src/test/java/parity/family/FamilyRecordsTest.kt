@@ -5,7 +5,6 @@ import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyRecords
 import eg.rafeeq.app.family.FamilyWho
 import eg.rafeeq.app.family.GrowthEntry
-import eg.rafeeq.app.family.LabEntry
 import eg.rafeeq.app.family.ui.FamilyUi
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
@@ -28,26 +27,6 @@ class FamilyRecordsTest {
         val both = FamilyRecords.addGrowth("c1", "2026-12-05", "8.4", "70.5", "44", "g2")!!
         assertEquals(70.5, both.h, 0.001)
         assertEquals(44.0, both.head, 0.001)
-    }
-
-    @Test
-    fun aLabRowNeedsANameAndAValue() {
-        assertNull(FamilyRecords.addLab("c1", " ", "12", "", "", "", "", "", "", "l1"))
-        assertNull(FamilyRecords.addLab("c1", "Hb", "", "", "", "", "", "", "", "l1"))
-        val lab = FamilyRecords.addLab("c1", " Hb ", " 11.2 ", " 12 ", " 16 ", "2026-12-01", " معمل ", " ملاحظة ", "", "l2")!!
-        assertEquals("Hb", lab.name)
-        assertEquals("11.2", lab.value)
-        assertEquals("معمل", lab.center)
-    }
-
-    @Test
-    fun theLabFlagOnlyComparesWithThePrintedRange() {
-        fun lab(value: String, min: String, max: String) = LabEntry("l", "c1", "Hb", value, min, max)
-        assertEquals(FamilyRecords.BELOW, FamilyRecords.labFlag(lab("10", "12", "16")))
-        assertEquals(FamilyRecords.ABOVE, FamilyRecords.labFlag(lab("17", "12", "16")))
-        assertEquals("", FamilyRecords.labFlag(lab("14", "12", "16")))
-        assertEquals("", FamilyRecords.labFlag(lab("سلبي", "", "")))
-        assertEquals("", FamilyRecords.labFlag(lab("14", "", "")))
     }
 
     @Test
@@ -85,36 +64,4 @@ class FamilyRecordsTest {
         }
     }
 
-    @Test
-    fun growthAndLabsRoundTripThroughTheStoredShape() {
-        val growth = listOf(GrowthEntry("g1", "c1", "2026-12-05", 8.4, 70.5, 44.0))
-        assertEquals(growth, FamilyJson.readGrowth(FamilyJson.writeGrowth(growth)))
-        val labs = listOf(LabEntry("l1", "c1", "Hb", "11.2", "12", "16", "2026-12-01", "معمل", "ملاحظة", ""))
-        assertEquals(labs, FamilyJson.readLabs(FamilyJson.writeLabs(labs)))
-    }
-
-    @Test
-    fun aReadOnlyMemberCannotRecordOrDelete() {
-        val child = FamilyMember("c1", "طفل", "طفل", birthDate = "2026-10-01")
-        val other = FamilyMember("c2", "طفلة", "طفلة", birthDate = "2024-05-01")
-        val ui = FamilyUi(members = FamilyUi.ensureSelf(listOf(child, other)), selId = "c2")
-        assertTrue(ui.addGrowth("2026-12-05", "8", "70", "", "g1").growth.isEmpty())
-        assertTrue(ui.addLab("Hb", "12", "", "", "", "", "", "", "l1").labs.isEmpty())
-        val stored = ui.copy(growth = listOf(GrowthEntry("g1", "c2")), labs = listOf(LabEntry("l1", "c2", "Hb", "12")))
-        assertEquals(1, stored.removeGrowth("g1").growth.size)
-        assertEquals(1, stored.removeLab("l1").labs.size)
-    }
-
-    @Test
-    fun recordsAreScopedToTheActiveMember() {
-        val child = FamilyMember("c1", "طفل", "طفل", birthDate = "2026-10-01")
-        val other = FamilyMember("c2", "طفلة", "طفلة", birthDate = "2024-05-01")
-        val ui = FamilyUi(
-            members = FamilyUi.ensureSelf(listOf(child, other)), selId = "c1",
-            growth = listOf(GrowthEntry("g1", "c2"), GrowthEntry("g2", "c1")),
-            labs = listOf(LabEntry("l1", "c2", "Hb", "12"))
-        )
-        assertEquals(listOf("g2"), ui.memberGrowth.map { it.id })
-        assertTrue(ui.memberLabs.isEmpty())
-    }
 }

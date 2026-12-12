@@ -2,11 +2,8 @@ package eg.rafeeq.app.family.ui
 
 import eg.rafeeq.app.family.FamilyRecords
 import eg.rafeeq.app.family.GrowthEntry
-import eg.rafeeq.app.family.LabEntry
 import eg.rafeeq.app.family.WhoRow
-import eg.rafeeq.app.family.FeverEntry
 import eg.rafeeq.app.family.FamilyLogic
-import eg.rafeeq.app.family.FamilyMed
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyPolicy
 import java.time.LocalDate
@@ -51,10 +48,7 @@ data class FamilyUi(
     val showNames: Boolean = true,
     val remindersOn: Boolean = true,
     val pro: Boolean = false,
-    val meds: List<FamilyMed> = emptyList(),
-    val fevers: List<FeverEntry> = emptyList(),
-    val growth: List<GrowthEntry> = emptyList(),
-    val labs: List<LabEntry> = emptyList()
+    val growth: List<GrowthEntry> = emptyList()
 ) {
     val active: FamilyMember get() = members.firstOrNull { it.id == selId } ?: members.first()
     val children: List<FamilyMember> get() = members.filter { FamilyPolicy.isChildMember(it) }
@@ -116,18 +110,9 @@ data class FamilyUi(
         return copy(
             members = rest,
             selId = if (selId == id) rest.first().id else selId,
-            meds = meds.filterNot { it.memberId == id },
-            fevers = fevers.filterNot { it.memberId == id },
             growth = growth.filterNot { it.memberId == id },
-            labs = labs.filterNot { it.memberId == id },
             freeChildren = freeChildren - id
         )
-    }
-
-    /** Family.jsx:550: a supplement can be paused and resumed; a timed course cannot. */
-    fun toggleStopped(id: String): FamilyUi {
-        if (!editable) return this
-        return copy(meds = meds.map { if (it.id == id && it.ongoing) it.copy(stopped = !it.stopped) else it })
     }
 
     /** "صفتك في الأسرة" (Family.jsx:384). Anything outside the five stays as it was. */
@@ -135,7 +120,6 @@ data class FamilyUi(
         if (FamilyLogic.SELF_ROLES.contains(role)) copy(selfRole = role) else this
 
     val memberGrowth: List<GrowthEntry> get() = growth.filter { it.memberId == active.id }
-    val memberLabs: List<LabEntry> get() = labs.filter { it.memberId == active.id }
 
     fun addGrowth(date: String, w: String, h: String, head: String, id: String): FamilyUi {
         if (!editable) return this
@@ -143,24 +127,12 @@ data class FamilyUi(
         return copy(growth = listOf(entry) + growth)
     }
 
-    fun addLab(name: String, value: String, min: String, max: String, date: String, center: String, note: String, photo: String, id: String): FamilyUi {
-        if (!editable) return this
-        val entry = FamilyRecords.addLab(active.id, name, value, min, max, date, center, note, photo, id) ?: return this
-        return copy(labs = listOf(entry) + labs)
-    }
-
     fun removeGrowth(id: String): FamilyUi =
         if (!editable) this else copy(growth = growth.filterNot { it.id == id })
-
-    fun removeLab(id: String): FamilyUi =
-        if (!editable) this else copy(labs = labs.filterNot { it.id == id })
 
     /** The WHO row the legacy screen shows beside the growth chart. */
     fun whoRef(today: LocalDate): WhoRow? =
         FamilyRecords.whoRef(FamilyLogic.calcAge(active.birthDate, today).months)
-
-    /** Family.jsx:185: every lab center already recorded, across members, so the form can autocomplete it. */
-    val knownLabs: List<String> get() = labs.map { it.center }.filter { it.isNotBlank() }.distinct()
 
     companion object {
         val SELF = FamilyMember(id = "self", name = "أنا", relation = "شخصي")

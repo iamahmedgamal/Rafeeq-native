@@ -19,5 +19,5 @@ class PlayVariantTest {
         assertTrue(HomeModel.groups(false).first().cards.none { it.id == "emergency" })
         assertTrue(HomeModel.groups(true).first().cards.none { it.id == "emergency" })
     }
-    @Test fun playHome() { paparazzi.snapshot { RafeeqTheme { HomeScreen(HomeModel.groups(false).first().cards, healthFeatures = false, todayRows = TodayRows(NextVaccine("x", 1), NextMed("y", "z"), NextTrip("رحلة")), askFabForceVisible = false) } } }
+    @Test fun playHome() { paparazzi.snapshot { RafeeqTheme { HomeScreen(HomeModel.groups(false).first().cards, healthFeatures = false, todayRows = TodayRows(NextTrip("رحلة")), askFabForceVisible = false) } } }
 }

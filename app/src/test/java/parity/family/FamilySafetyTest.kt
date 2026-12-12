@@ -65,46 +65,6 @@ class FamilySafetyTest {
         }
     }
 
-    @Test
-    fun theDuplicateCheckMatchesLegacyCaseForCase() {
-        val now = fixture().getLong("now")
-        val cases = fixture().getJSONArray("duplicates")
-        for (i in 0 until cases.length()) {
-            val case = cases.getJSONObject(i)
-            // Each case carries its own log: the empty-log and future-entry cases would otherwise borrow the
-            // shared list and pass for the wrong reason.
-            val actual = FamilySafety.checkDuplicateAdministration(
-                parseLogs(case.getJSONArray("logs")), case.getString("childId"), case.getString("medId"), case.getInt("min"), now
-            )
-            val name = case.getString("name")
-            assertEquals(name, case.getBoolean("duplicate"), actual.duplicate)
-            val lastId = if (case.isNull("lastId")) null else case.getString("lastId")
-            assertEquals(name, lastId, actual.lastLog?.id)
-            val minutes = if (case.isNull("minutesAgo")) null else case.getLong("minutesAgo")
-            assertEquals(name, minutes, actual.minutesAgo)
-        }
-    }
-
-    @Test
-    fun aSecondDoseInsideTheWindowIsFlaggedForTheSameChildOnly() {
-        val now = 1_796_000_000_000L
-        fun at(minutesAgo: Long) = java.time.Instant.ofEpochMilli(now - minutesAgo * 60_000L).toString()
-        val logs = listOf(
-            FamilySafety.DoseLog("a", "c1", "m1", at(30)),
-            FamilySafety.DoseLog("b", "c2", "m1", at(5))
-        )
-        val sameChild = FamilySafety.checkDuplicateAdministration(logs, "c1", "m1", 120, now)
-        assertTrue(sameChild.duplicate)
-        assertEquals(30L, sameChild.minutesAgo)
-        assertEquals("a", sameChild.lastLog?.id)
-        // The other child's dose does not warn for this one.
-        assertTrue(FamilySafety.checkDuplicateAdministration(logs, "c1", "m1", 20, now).duplicate.not())
-        // A child with no history is never flagged.
-        val unknown = FamilySafety.checkDuplicateAdministration(logs, "c9", "m1", 120, now)
-        assertFalse(unknown.duplicate)
-        assertNull(unknown.lastLog)
-    }
-
     private fun parseLogs(rows: JSONArray): List<FamilySafety.DoseLog> = (0 until rows.length()).map { i ->
         val row = rows.getJSONObject(i)
         FamilySafety.DoseLog(row.getString("id"), row.getString("childId"), row.getString("medId"), row.getString("administeredAt"))

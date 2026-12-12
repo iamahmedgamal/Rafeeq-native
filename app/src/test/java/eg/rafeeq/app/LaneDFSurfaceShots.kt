@@ -3,10 +3,8 @@ package eg.rafeeq.app
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import eg.rafeeq.app.core.AppServices
-import eg.rafeeq.app.family.FamilyMed
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
-import eg.rafeeq.app.family.FeverEntry
 import eg.rafeeq.app.family.GrowthEntry
 import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.nav.NavState
@@ -43,28 +41,6 @@ class LaneDFSurfaceShots {
     private fun services(): AppServices {
         val store = MemoryStore()
         FamilyStore.writeMembers(store, listOf(self, child))
-        FamilyStore.writeMeds(
-            store,
-            listOf(
-                FamilyMed(
-                    id = "d1", memberId = "c1", name = "باراسيتامول", dose = "2.5 مل", hrs = 6,
-                    days = 5, total = 20, taken = 3, startAt = "2026-12-01T06:30:00.000Z",
-                    ongoing = true, doctor = "د. سارة", diag = "حرارة",
-                    doseHistory = listOf("2026-12-01T08:30:00.000Z", "2026-12-01T14:30:00.000Z")
-                ),
-                FamilyMed(
-                    id = "d2", memberId = "c1", name = "فيتامين د", dose = "5 نقط", hrs = 24,
-                    days = 30, total = 30, taken = 10, startAt = "2026-11-20T07:00:00.000Z", stopped = true
-                )
-            )
-        )
-        FamilyStore.writeFevers(
-            store,
-            listOf(
-                FeverEntry(id = "f1", memberId = "c1", temp = "38.4", note = "بالليل", at = "2026-12-01T20:00:00.000Z"),
-                FeverEntry(id = "f2", memberId = "c1", temp = "37.6", note = "", at = "2026-12-02T06:00:00.000Z")
-            )
-        )
         FamilyStore.writeGrowth(
             store,
             listOf(

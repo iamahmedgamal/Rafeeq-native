@@ -3,8 +3,6 @@ package parity.family
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyReport
 import eg.rafeeq.app.family.GrowthEntry
-import eg.rafeeq.app.family.VaccineRow
-import eg.rafeeq.app.family.VaccineStage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,17 +20,11 @@ class FamilyReportTest {
     private val child = FamilyMember(id = "c1", name = "يوسف", relation = "طفل", birthDate = "2025-06-01")
     private val sibling = FamilyMember(id = "c2", name = "مريم", relation = "طفلة", birthDate = "2024-05-01")
 
-    private val stage = VaccineStage(
-        "2m", 2, "شهرين",
-        mandatory = listOf(VaccineRow("v1", "خماسي")),
-        optional = listOf(VaccineRow("o1", "روتا"))
-    )
-
     private val ownGrowth = GrowthEntry(id = "g1", memberId = "c1", date = "2026-11-01", w = 8.4, h = 70.5, head = 44.0)
     private val siblingGrowth = GrowthEntry(id = "g2", memberId = "c2", date = "2026-11-02", w = 99.9, h = 111.1, head = 55.5)
 
     private fun doc(member: FamilyMember = child, growth: List<GrowthEntry> = listOf(ownGrowth, siblingGrowth)) =
-        FamilyReport.document(member, growth, exported, listOf(stage))
+        FamilyReport.document(member, growth, exported)
 
     @Test
     fun onlyTheMembersOwnRowsAppear() {

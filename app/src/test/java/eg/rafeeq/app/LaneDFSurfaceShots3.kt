@@ -5,7 +5,6 @@ import app.cash.paparazzi.Paparazzi
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.core.FileExportIo
 import eg.rafeeq.app.core.Flags
-import eg.rafeeq.app.family.FamilyMed
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.family.ui.FamilyScreen
@@ -42,16 +41,6 @@ class LaneDFSurfaceShots3 {
     private fun services(pro: Boolean): AppServices {
         val store = MemoryStore()
         FamilyStore.writeMembers(store, listOf(self, child))
-        FamilyStore.writeMeds(
-            store,
-            listOf(
-                FamilyMed(
-                    id = "d1", memberId = "c1", name = "باراسيتامول", dose = "2.5 مل", hrs = 6,
-                    days = 5, total = 20, taken = 3, startAt = "2026-12-01T06:30:00.000Z",
-                    ongoing = true, doctor = "د. سارة", diag = "حرارة"
-                )
-            )
-        )
         return AppServices(store = store, flags = Flags(pro = pro), exportIo = FakeExportIo)
     }
 

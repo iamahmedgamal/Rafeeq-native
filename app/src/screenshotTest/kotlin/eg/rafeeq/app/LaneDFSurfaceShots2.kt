@@ -11,7 +11,6 @@ import app.cash.paparazzi.Paparazzi
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
-import eg.rafeeq.app.family.LabEntry
 import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.family.ui.FamilyUi
 import eg.rafeeq.app.nav.NavState
@@ -54,19 +53,6 @@ class LaneDFSurfaceShots2 {
     private fun services(): AppServices {
         val store = MemoryStore()
         FamilyStore.writeMembers(store, listOf(self, child.copy(medicalCard = card)))
-        FamilyStore.writeLabs(
-            store,
-            listOf(
-                LabEntry(
-                    id = "l1", memberId = "c1", name = "سكر صائم", value = "92", min = "70", max = "100",
-                    date = "2026-11-20", center = "معمل النيل", note = "", photo = "x.jpg"
-                ),
-                LabEntry(
-                    id = "l2", memberId = "c1", name = "هيموجلوبين", value = "11.2", min = "11", max = "14",
-                    date = "2026-11-20", center = "معمل النيل", note = "متابعة", photo = ""
-                )
-            )
-        )
         return AppServices(store = store)
     }
 
