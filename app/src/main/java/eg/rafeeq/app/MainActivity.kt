@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
     // mark its sync document dirty without touching any lane (see SyncingKeyValueStore).
     val syncStore = SyncingKeyValueStore(PrefsStore(applicationContext))
     val services = AppServices(
+      flags = eg.rafeeq.app.core.Flags(playBuild = eg.rafeeq.app.BuildConfig.PLAY_BUILD),
       googlePicker = picker,
       store = syncStore,
       // The live network seam: the same Pages deployment the web app talks to. Without it every backend call in the

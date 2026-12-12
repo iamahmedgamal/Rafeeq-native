@@ -27,6 +27,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
 /** Legacy sub='brt'. Source note and expense log wired; share card NOT ported. */
 @Composable fun BrtTab(repo: TransitRepo, store: KeyValueStore) {
     val stations = repo.data.brtStations
+    if (stations.isEmpty()) { RfCard { Muted("محطات الأتوبيس الترددي مش متاحة دلوقتي.") }; return }
     var q by remember { mutableStateOf("") }
     var from by remember { mutableStateOf(stations.first()) }; var to by remember { mutableStateOf(stations.getOrElse(11) { stations.last() }) }
     val solved = repo.data.solveBrtRoute(from, to)
@@ -36,7 +37,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) { Bold(brt["name"]?.toString() ?: "", 14); Muted("${stations.size} محطة · طول المسار ${T.strOr(brt["lengthKm"])} كم · يومياً 6 ص – 12 م (كل 5–10 د)") }
-                SoftPill("5 – 35 ج") }
+                }
             Inner {
                 Bold("حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)", 12)
                 SelectField(stations, from, { from = it }, { "من: $it" })

@@ -222,7 +222,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val urgent = progress.minsLeft <= 15
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "الصلاة الجاية: ${next.label}", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
+                    next.label, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
                     color = onInk(), modifier = Modifier.weight(1f)
                 )
                 // Worship.jsx:1239: the countdown itself turns amber inside the last quarter hour, not only the bar.
@@ -414,11 +414,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     if (refreshing && hasTimes) {
         LoadingState("جاري تحديث المواقيت...")
     } else if (failed && hasTimes) {
-        ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = { refreshing = false; failed = false }, retryLabel = "جرّب تاني")
+        ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = { scope.launch { refresh() } }, retryLabel = "جرّب تاني")
     } else if (PrayerRefreshLine.showsNoTimesLine(failed, hasTimes)) {
         // Nothing on screen to replace, so the person is told why the card is empty instead of being shown an
         // empty card with no explanation.
-        ErrorStateCompact(PrayerRefreshLine.NO_TIMES, onRetry = { refreshing = false; failed = false }, retryLabel = PrayerRefreshLine.RETRY)
+        ErrorStateCompact(PrayerRefreshLine.NO_TIMES, onRetry = { scope.launch { refresh() } }, retryLabel = PrayerRefreshLine.RETRY)
     }
 
     // 1.11 hijri + date

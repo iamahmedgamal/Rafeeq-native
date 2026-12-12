@@ -27,9 +27,9 @@ fun ProWall(services: AppServices, title: String, description: String) {
         subscriptionCard = {
             SubscriptionCard(
                 status = null, loading = false, viaFamily = false, startExpanded = true,
-                manualAvailable = true,
+                manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
                 manualPro = {
-                    ManualProBlock(
+                    if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) ManualProBlock(
                         config = request.config, busy = request.busy, result = request.result, sent = request.sent,
                         onOpen = request.openUrl, onSubmit = request.submit,
                     )

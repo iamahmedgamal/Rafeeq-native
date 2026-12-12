@@ -213,7 +213,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable fun BusesTab(repo: TransitRepo) {
     val all = repo.publicBuses
     // No lines loaded = no section: an empty form over a reference paragraph reads as broken, not honest.
-    if (all.isEmpty()) return
+    if (all.isEmpty()) { RfCard { Muted("النقل العام مش متاح دلوقتي.") }; return }
     var q by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(PublicTransitLogic.KIND_ALL) }
     var from by rememberSaveable { mutableStateOf("") }
@@ -341,7 +341,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             // withheld amounts never print (FareDisplayLogic.hubFare).
             val hubFare = FareDisplayLogic.hubFare(h)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Muted(if (hubFare.printsAmount) "الأجرة: ${hubFare.label}" else hubFare.label, Modifier.weight(1f))
+                Muted("الأجرة غير موثقة — اسأل في الموقف", Modifier.weight(1f))
                 if (T.hasCatalogCoordinates(h["lat"], h["lng"]))
                     SmallButton("الاتجاهات ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
                 else if (h.s("hub").isNotEmpty())
@@ -358,7 +358,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                             Body(destination, 12, bold = true, modifier = Modifier.weight(1f))
                             SmallButton("الوجهة على الخرائط", { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) })
                         }
-                        Muted("الأجرة للوجهة دي مش موثقة عندنا — اسأل في الموقف قبل الركوب.")
                     }
                 }
             }

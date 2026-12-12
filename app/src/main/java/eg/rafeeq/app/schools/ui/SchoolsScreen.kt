@@ -190,7 +190,7 @@ private fun DirectoryBlock(
                 EmptyState(SchoolsCopy.SOURCE_FAILED, SchoolsCopy.SOURCE_FAILED_HINT)
                 RfButton(SchoolsCopy.RETRY, onRetryCache)
             }
-            DirectoryPhase.SOURCE_EMPTY -> EmptyState(SchoolsCopy.SOURCE_READY)
+            DirectoryPhase.SOURCE_EMPTY -> EmptyState("مفيش مدارس مسجلة دلوقتي.")
             else -> {
                 if (ui.cached && ui.syncedAt != null) MutedText(SchoolsCopy.syncStamp(ui.syncedAt))
                 else MutedText(SchoolsCopy.SOURCE_READY)

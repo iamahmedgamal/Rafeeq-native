@@ -120,7 +120,7 @@ fun OfficesScreen(
         when (phase) {
             Phase.LOADING -> LoadingState(OfficesCopy.LOADING)
             Phase.FAILED -> ErrorState(OfficesCopy.SOURCE_FAILED, { refresh() }, OfficesCopy.RETRY, OfficesCopy.SOURCE_FAILED_HINT)
-            Phase.EMPTY -> EmptyState(OfficesCopy.SOURCE_READY)
+            Phase.EMPTY -> EmptyState("مفيش مكاتب مسجلة دلوقتي.")
             Phase.READY -> {
                 MutedText(OfficesCopy.SOURCE_READY)
                 NearestBlock(

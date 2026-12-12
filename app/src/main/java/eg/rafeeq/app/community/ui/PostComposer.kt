@@ -14,7 +14,8 @@ import kotlinx.coroutines.launch
 /** Compose form from Community.jsx (showNew form). Sending goes through [CommunityRepository.createPost]. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun PostComposer(repo: CommunityRepository, health: Boolean, isPro: Boolean, isAdmin: Boolean, onDone: () -> Unit, onMessage: (String) -> Unit) {
-    var room by remember { mutableStateOf(CommunityData.ROOMS.first().id) }
+    val rooms = if (health) CommunityData.ROOMS else CommunityData.ROOMS.filter { it.id != "family" && !it.label.contains("بيتك") }
+    var room by remember { mutableStateOf(rooms.first().id) }
     var tag by remember { mutableStateOf(CommunityData.POST_TAGS.first().id) }
     var title by remember { mutableStateOf("") }; var body by remember { mutableStateOf("") }
     var official by remember { mutableStateOf(false) }; var busy by remember { mutableStateOf(false) }
@@ -25,7 +26,7 @@ import kotlinx.coroutines.launch
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            CommunityData.ROOMS.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(r.label, fontSize = 12.sp) }) }
+            rooms.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(r.label, fontSize = 12.sp) }) }
         }
         Text(PostDraft.privacyNote(health), fontSize = 12.sp)
         androidx.compose.foundation.layout.FlowRow(
