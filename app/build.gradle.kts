@@ -8,7 +8,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // whose Google sign-in cannot work.
 // The number already published on Play. The site build carries it, the Play build carries the next one; see the
 // channel note in the android block.
-val playVersionCode = 451
+val playVersionCode = 300  // THROWAWAY: older than the published 398. Never merged.
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -50,7 +50,7 @@ android {
   compileSdk = 36
   defaultConfig {
     // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
-    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.11.0"
+    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.10.0"  // THROWAWAY
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
   // Two channels, one app. Both carry the same applicationId and the same signing key, so a phone never ends up
