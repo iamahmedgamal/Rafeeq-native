@@ -277,6 +277,7 @@ object ProfileLane : LaneEntry {
                         })
                     }
                 }
+                eg.rafeeq.app.profile.UpdateCard(services)
                 eg.rafeeq.app.sync.ui.SyncStatusCard()
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { nav.push("pro") })
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
