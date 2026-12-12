@@ -198,7 +198,10 @@ object TrainsAutomations {
 }
 
 /** Daily refresh of saved routes: re-read ENR boards + timetables + fare bands, diff, notify on change. */
-class TrainsRefreshWorker(
+// WorkManager builds a worker by reflection and looks for (Context, WorkerParameters). Kotlin emits that constructor
+// only when every other parameter has a default AND the constructor is annotated @JvmOverloads - without it the job
+// failed on every launch with NoSuchMethodException and the daily refresh never ran, silently.
+class TrainsRefreshWorker @JvmOverloads constructor(
     context: Context,
     params: WorkerParameters,
     private val repository: TrainsRepository = defaultRepository(context),
@@ -462,7 +465,7 @@ class AlarmTrainReminderScheduler(private val context: Context) : TrainReminderS
 }
 
 /** Weekly summary from the on-device trip + expense log. No network, no external source. */
-class WeeklySummaryWorker(
+class WeeklySummaryWorker @JvmOverloads constructor(
     context: Context,
     params: WorkerParameters,
     private val repository: TrainsRepository = defaultRepository(context),
