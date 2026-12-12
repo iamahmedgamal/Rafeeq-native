@@ -119,12 +119,32 @@ object ManualPro {
     const val HOW = "اختار الباقة، حوّل المبلغ على إنستاباي أو باي بال، وارفع صورة التحويل. بنفعّل حسابك بعد ما نتأكد."
     const val DEFAULT_NOTE = "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل."
 
-    /** His prices, as the fallback when the dashboard has not answered: 34.99 monthly, 129 quarterly, 299.99 yearly. */
+    /**
+     * The fallback when neither document has answered. The amounts are the ones in settings/pricing today
+     * (89 for three months since 12 Dec, the owner's decision); the price of record still wins whenever it arrives.
+     */
     val DEFAULT_PLANS: List<ManualPlan> = listOf(
         ManualPlan("monthly", "شهري", 34.99, CURRENCY_CODE, 1),
-        ManualPlan("quarterly", "تلات شهور", 129.0, CURRENCY_CODE, 3),
+        ManualPlan("quarterly", "تلات شهور", 89.0, CURRENCY_CODE, 3),
         ManualPlan("yearly", "سنوي", 299.99, CURRENCY_CODE, 12),
     )
+
+    /**
+     * The amounts come from settings/pricing - the document a receipt is checked against, written only by the owner
+     * through the API - and not from settings/pro, which used to carry its own copy of the numbers. Two copies of a
+     * price is how the dashboard showed 89 while the app still said 129. Anything missing or impossible in pricing
+     * leaves the plan as it was, so a half-written document cannot zero a price.
+     */
+    fun withPricingAmounts(cfg: ManualProConfig, pricing: JSONObject?): ManualProConfig {
+        if (pricing == null) return cfg
+        val key = mapOf("monthly" to "monthlyEgp", "quarterly" to "quarterlyEgp", "yearly" to "yearlyEgp")
+        val plans = cfg.plans.map { plan ->
+            val raw = pricing.opt(key[plan.id] ?: return@map plan)
+            val amount = (raw as? Number)?.toDouble() ?: return@map plan
+            if (amount > 0.0 && amount <= 100000.0) plan.copy(amount = amount) else plan
+        }
+        return cfg.copy(plans = plans)
+    }
 
     private val KNOWN_ROUTES = listOf("instapay", "paypal")
     private val KNOWN_PLANS = setOf("monthly", "quarterly", "yearly")

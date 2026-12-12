@@ -34,12 +34,20 @@ class FirestoreProConfigSource(
         return try {
             val snap = firestore.collection(COLLECTION).document(DOC).get().await()
             val raw = snap.data?.let { JSONObject(it) }
-            val cfg = ManualPro.configFrom(raw)
+            // The amounts live in settings/pricing, the document a receipt is checked against and the only one the
+            // owner writes through the API. settings/pro keeps the links, the labels and the note.
+            val pricing = try {
+                firestore.collection(COLLECTION).document(PRICING_DOC).get().await().data?.let { JSONObject(it) }
+            } catch (e: Exception) {
+                null
+            }
+            val cfg = ManualPro.withPricingAmounts(ManualPro.configFrom(raw), pricing)
             // Only a document that actually arrived is cached: a failed read must not overwrite the last good copy.
             if (raw != null) {
                 store.set(KEY_JSON, raw.toString())
                 store.set(KEY_AT, clock().toString())
             }
+            if (pricing != null) store.set(KEY_PRICING_JSON, pricing.toString())
             cfg
         } catch (e: Exception) {
             cached ?: ManualPro.defaults()
@@ -47,9 +55,12 @@ class FirestoreProConfigSource(
     }
 
     private fun cachedConfig(): ManualProConfig? {
-        val text = store.get(KEY_JSON) ?: return null
-        if (text.isBlank()) return null
-        return try { ManualPro.configFrom(JSONObject(text)) } catch (e: Exception) { null }
+        val text = store.get(KEY_JSON)
+        val pricingText = store.get(KEY_PRICING_JSON)
+        if (text.isNullOrBlank() && pricingText.isNullOrBlank()) return null
+        val pro = try { text?.takeIf { it.isNotBlank() }?.let { JSONObject(it) } } catch (e: Exception) { null }
+        val pricing = try { pricingText?.takeIf { it.isNotBlank() }?.let { JSONObject(it) } } catch (e: Exception) { null }
+        return ManualPro.withPricingAmounts(ManualPro.configFrom(pro), pricing)
     }
 
     private fun cachedAt(): Long = store.get(KEY_AT)?.toLongOrNull() ?: 0L
@@ -58,6 +69,8 @@ class FirestoreProConfigSource(
         const val COLLECTION = "settings"
         const val DOC = "pro"
         const val KEY_JSON = "rfq_pro_config"
+        const val PRICING_DOC = "pricing"
+        const val KEY_PRICING_JSON = "rfq_pro_pricing"
         const val KEY_AT = "rfq_pro_config_at"
         const val TTL_MS = 6 * 60 * 60 * 1000L
     }
