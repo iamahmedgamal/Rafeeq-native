@@ -38,7 +38,8 @@ import java.time.LocalDate
 object WhiteBusLiveEndpoints {
     const val BASE = "https://whitebusegypt.com"
     const val SEARCH_PAGE = "$BASE/ar"
-    const val UPDATE = "$BASE/livewire/update"
+    // No fixed update path: Livewire publishes a per-install one inside the page
+    // (livewireScriptConfig -> "uri"), and posting to /livewire/update answers 405.
     const val BOOKING_SITE = BASE
     const val SELF_CACHE_MS = 45 * 60 * 1000L
 }
@@ -50,6 +51,51 @@ object WhiteBusLiveNormalizers {
     fun csrfToken(html: String): String? =
         Regex("""name="csrf-token"\s+content="([^"]+)"""").find(html)?.groupValues?.get(1)
             ?: Regex("""content="([^"]+)"\s+name="csrf-token"""").find(html)?.groupValues?.get(1)
+
+    /**
+     * The Livewire update URI the page publishes for this install. A POST to the guessed
+     * /livewire/update path answers 405 and the error body then parses as a page with no trips,
+     * which is how this source returned empty without anyone noticing.
+     */
+    fun updateUri(html: String): String? {
+        val m = Regex(""""uri":"([^"]+)"""").find(html) ?: return null
+        return m.groupValues[1].replace("\\/", "/")
+    }
+
+    /**
+     * The rendered HTML out of the Livewire JSON envelope. There is no array of trips in the
+     * response: the only data is components[0].effects.html, and in the raw body every Arabic
+     * character is a \uXXXX escape, so a regex over the raw text can never match a word.
+     */
+    fun htmlFromEnvelope(responseText: String): String {
+        val m = Regex(""""html":"((?:[^"\\]|\\.)*)""""").find(responseText)
+        return unescapeJsonString(m?.groupValues?.get(1) ?: responseText)
+    }
+
+    private fun unescapeJsonString(s: String): String {
+        val sb = StringBuilder(s.length)
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            if (c == '\\' && i + 1 < s.length) {
+                when (val n = s[i + 1]) {
+                    'n' -> { sb.append('\n'); i += 2 }
+                    'r' -> { sb.append('\r'); i += 2 }
+                    't' -> { sb.append('\t'); i += 2 }
+                    '"' -> { sb.append('"'); i += 2 }
+                    '\\' -> { sb.append('\\'); i += 2 }
+                    '/' -> { sb.append('/'); i += 2 }
+                    'u' -> {
+                        val hex = s.substring(i + 2, minOf(i + 6, s.length))
+                        val code = hex.toIntOrNull(16)
+                        if (code == null) { sb.append(n); i += 2 } else { sb.append(code.toChar()); i += 6 }
+                    }
+                    else -> { sb.append(n); i += 2 }
+                }
+            } else { sb.append(c); i++ }
+        }
+        return sb.toString()
+    }
 
     /** Verbatim snapshot JSON string (HTML entities unescaped), or null. */
     fun snapshot(html: String): String? {
@@ -88,8 +134,11 @@ object WhiteBusLiveNormalizers {
     fun updateBody(snapshot: String, fromId: String, toId: String, date: LocalDate): String =
         """{"components":[{"snapshot":"${jsonEscape(snapshot)}","updates":{"fromStation":${fromId.toIntOrNull() ?: "\"${jsonEscape(fromId)}\""},"toStation":${toId.toIntOrNull() ?: "\"${jsonEscape(toId)}\""},"date":"$date"},"calls":[{"path":"","method":"search","params":[]}]}]}"""
 
+    // The card says «40 مقعد متاح», verified on the real response 2026-12-12; «مقعد متبق» never appears
+    // on this site, which is why the old patterns matched nothing.
     private val SEATS_PATTERNS = listOf(
-        Regex("""(\d+)\s*(?:seats?\s+left|مقعد(?:اً|ا)?\s+متبق|كرسي\s+متبق)""", RegexOption.IGNORE_CASE),
+        Regex("""(\d+)\s*(?:مقعد|كرسي)\s*متاح"""),
+        Regex("""(\d+)\s*(?:seats?\s+(?:available|left)|مقعد(?:اً|ا)?\s+متبق|كرسي\s+متبق)""", RegexOption.IGNORE_CASE),
         Regex("""(?:متبقي|المتبقي)\s*[:：]?\s*(\d+)\s*(?:مقعد|كرسي)"""),
     )
     private val TIME_PATTERN = Regex("""\b([01]\d|2[0-3]):([0-5]\d)\b""")
@@ -160,15 +209,17 @@ class WhiteBusLiveSeatsSource(
         val page = http.getText(WhiteBusLiveEndpoints.SEARCH_PAGE) ?: return null
         val csrf = WhiteBusLiveNormalizers.csrfToken(page)
         val snapshot = WhiteBusLiveNormalizers.snapshot(page)
-        if (csrf == null || snapshot == null) {
+        val updateUri = WhiteBusLiveNormalizers.updateUri(page)
+        if (csrf == null || snapshot == null || updateUri == null) {
             // Shape changed under us: stop via breaker, do not retry blind.
             throw LiveSeatsBlockedException(operator)
         }
         val response = http.postLivewire(
-            WhiteBusLiveEndpoints.UPDATE, csrf,
+            updateUri, csrf,
             WhiteBusLiveNormalizers.updateBody(snapshot, fromId, toId, date),
         ) ?: return null
-        val trips = WhiteBusLiveNormalizers.parseSeatsHtml(response, date, fromName(), toName())
+        val html = WhiteBusLiveNormalizers.htmlFromEnvelope(response)
+        val trips = WhiteBusLiveNormalizers.parseSeatsHtml(html, date, fromName(), toName())
         if (trips.isNotEmpty()) selfCache[key] = Entry(trips, now())
         return trips
     }
