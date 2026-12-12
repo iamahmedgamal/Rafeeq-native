@@ -43,7 +43,9 @@ class LegacyImportSyntheticTest {
     }
 
     @Test fun aValueThatIsNotJsonIsReportedInsteadOfDroppedSilently() {
-        val res = LegacyImport.parse("""{"ls":{"rfq_expenses_v1":"not json"}}""")
+        // A bare word is valid to org.json's lenient parser (it reads it as a string), so the broken value here is an
+        // unterminated object: the only shape the reader really refuses.
+        val res = LegacyImport.parse("""{"ls":{"rfq_expenses_v1":"{oops"}}""")
         assertFalse(res.ok)
         assertEquals("the key is named in the problem", listOf("bad_json:rfq_expenses_v1"), res.problems)
     }

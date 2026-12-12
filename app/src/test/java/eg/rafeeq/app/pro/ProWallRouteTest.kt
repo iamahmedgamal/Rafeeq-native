@@ -15,7 +15,13 @@ import org.junit.Test
  * would prove the layout rather than the destination.
  */
 class ProWallRouteTest {
-    private fun src(path: String) = File(path).readText()
+    // Gradle runs unit tests from the module directory, so a path written from the repository root has to be tried
+    // both ways rather than assumed.
+    private fun src(path: String): String {
+        val candidates = listOf(File(path), File(path.removePrefix("app/")))
+        return candidates.firstOrNull { it.isFile }?.readText()
+            ?: error("no source at $path from ${File("").absolutePath}")
+    }
 
     @Test fun theWallOffersThePlansRouteWhenTheCallerHasOne() {
         val wall = src("app/src/main/java/eg/rafeeq/app/pro/ui/ProWall.kt")
