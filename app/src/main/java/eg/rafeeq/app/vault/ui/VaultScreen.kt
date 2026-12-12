@@ -25,6 +25,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.vault.MemoryVaultDocuments
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
@@ -156,11 +157,11 @@ fun VaultScreen(
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("6 أرقام على الأقل", fontSize = 13.sp) }
+                        placeholder = { Text("6 أرقام على الأقل", fontSize = RafeeqType.body) }
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton("فعّل القفل", onClick = {
@@ -191,11 +192,11 @@ fun VaultScreen(
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("الرقم السري", fontSize = 13.sp) }
+                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) }
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton("فتح", onClick = {
@@ -280,7 +281,7 @@ fun VaultScreen(
                             ) {
                                 Text(
                                     if (c == cat) "✓ $c" else c,
-                                    fontSize = 13.sp,
+                                    fontSize = RafeeqType.body,
                                     fontWeight = if (c == cat) FontWeight.Bold else FontWeight.Normal,
                                     color = if (c == cat) onAccent() else onInk()
                                 )
@@ -293,7 +294,7 @@ fun VaultScreen(
                         onValueChange = { title = it; error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text(if (cat == "أوراق أخرى") "اسم المستند (إجباري)" else "اسم المستند", fontSize = 13.sp) }
+                        placeholder = { Text(if (cat == "أوراق أخرى") "اسم المستند (إجباري)" else "اسم المستند", fontSize = RafeeqType.body) }
                     )
                     Spacer(Modifier.height(8.dp))
                     MutedText("تاريخ الانتهاء للتذكير (اختياري):")
@@ -302,7 +303,7 @@ fun VaultScreen(
                         onValueChange = { expiry = WorshipDateFormat.maskDmy(it) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("يوم/شهر/سنة", fontSize = 13.sp) }
+                        placeholder = { Text("يوم/شهر/سنة", fontSize = RafeeqType.body) }
                     )
                     Spacer(Modifier.height(8.dp))
                     RfButton(
@@ -319,7 +320,7 @@ fun VaultScreen(
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton("حفظ في الخزنة", onClick = {
@@ -458,7 +459,7 @@ fun VaultScreen(
                         onValueChange = { backupPin = it.filter { ch -> ch.isDigit() }.take(12) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("الرقم السري", fontSize = 13.sp) }
+                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) }
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -498,7 +499,7 @@ fun VaultScreen(
                 }
                 if (notice.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
-                    Text(notice, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onAccent())
+                    Text(notice, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                 }
                 if (proWall) {
                     Spacer(Modifier.height(10.dp))
@@ -521,7 +522,7 @@ fun VaultScreen(
                     }
                     Text(
                         (open["title"] as? String)?.ifBlank { null } ?: (open["cat"] as? String).orEmpty(),
-                        fontSize = 14.sp,
+                        fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
                         color = onInk()
                     )
@@ -561,7 +562,7 @@ fun VaultScreen(
                 RfCard {
                     Text(
                         "الخزنة فاضية. اضغط \"إضافة مستند\" لحفظ بطاقتك أو أوراقك على جهازك بأمان.",
-                        fontSize = 12.sp,
+                        fontSize = RafeeqType.caption,
                         color = onInk(),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
@@ -575,13 +576,13 @@ fun VaultScreen(
                         val docCat = (row["cat"] as? String).orEmpty()
                         val count = Json.asArray(row["images"])?.size ?: 0
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
-                        Text(docTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = onInk())
+                        Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                         MutedText("$docCat · $count صورة" + if (!expiryText.isNullOrBlank()) " · ينتهي $expiryText" else "")
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 "عرض",
-                                fontSize = 12.sp,
+                                fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
                                 modifier = Modifier.clickable { viewDoc = row }

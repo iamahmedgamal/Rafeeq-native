@@ -43,6 +43,7 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.Alexandria
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.worship.*
 import kotlinx.coroutines.delay
@@ -221,12 +222,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val urgent = progress.minsLeft <= 15
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "الصلاة الجاية: ${next.label}", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    "الصلاة الجاية: ${next.label}", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
                     color = onInk(), modifier = Modifier.weight(1f)
                 )
                 // Worship.jsx:1239: the countdown itself turns amber inside the last quarter hour, not only the bar.
                 Text(
-                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
                     color = if (urgent) p.warning else onAccent()
                 )
             }
@@ -254,13 +255,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             OutlinedTextField(
                 value = countryOptions.firstOrNull { it.first == countryKey }?.second ?: countryOptions.first().second,
                 onValueChange = {}, readOnly = true,
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
             ExposedDropdownMenu(expanded = countryMenu, onDismissRequest = { countryMenu = false }) {
                 countryOptions.forEach { (code, label) ->
-                    DropdownMenuItem(text = { Text(label, fontSize = 13.sp) }, onClick = {
+                    DropdownMenuItem(text = { Text(label, fontSize = RafeeqType.body) }, onClick = {
                         countryMenu = false
                         countryKey = code
                         countryCity = ""
@@ -289,13 +290,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 OutlinedTextField(
                     value = countryCities.firstOrNull { it.first == countryCity }?.second ?: countryCities.firstOrNull()?.second.orEmpty(),
                     onValueChange = {}, readOnly = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryCityMenu) },
                     modifier = Modifier.fillMaxWidth().menuAnchor()
                 )
                 ExposedDropdownMenu(expanded = countryCityMenu, onDismissRequest = { countryCityMenu = false }) {
                     countryCities.forEach { (cityAr, label) ->
-                        DropdownMenuItem(text = { Text(label, fontSize = 13.sp) }, onClick = {
+                        DropdownMenuItem(text = { Text(label, fontSize = RafeeqType.body) }, onClick = {
                             countryCityMenu = false
                             countryCity = cityAr
                             store.set(PrayerPicker.COUNTRY_CITY_KEY, cityAr)
@@ -321,13 +322,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 OutlinedTextField(
                     value = cityFieldText,
                     onValueChange = {}, readOnly = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
                     modifier = Modifier.fillMaxWidth().menuAnchor()
                 )
                 ExposedDropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
                     cityOptions.forEach { (key, chipLabel) ->
-                        DropdownMenuItem(text = { Text(chipLabel, fontSize = 13.sp) }, onClick = {
+                        DropdownMenuItem(text = { Text(chipLabel, fontSize = RafeeqType.body) }, onClick = {
                             cityMenu = false
                             cityKey = key
                             if (key.isEmpty()) {
@@ -394,7 +395,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         }
         // Worship.jsx:1267 - the lookup failed after the tap.
         if (gpsEnableError.isNotEmpty()) {
-            Text(gpsEnableError, fontSize = 12.sp, color = p.failure, modifier = Modifier.padding(bottom = 8.dp))
+            Text(gpsEnableError, fontSize = RafeeqType.caption, color = p.failure, modifier = Modifier.padding(bottom = 8.dp))
         }
         if (panels.notificationsRefused) {
             RfAmberNote(
@@ -433,7 +434,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     RfCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
-            Text("مواقيت الصلاة", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+            Text("مواقيت الصلاة", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         }
         for ((key, label) in PrayerCalendar.TIMES_LIST) {
             val time = state.today?.timings?.get(key)
@@ -443,9 +444,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(label, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = onInk())
+                Text(label, fontSize = RafeeqType.body, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = onInk())
                 val shown = PrayerCalendar.formatPrayerTime(time)
-                if (shown != "\u2014") Text(shown, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) onAccent() else onInk())
+                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.body, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) onAccent() else onInk())
             }
         }
     }
@@ -477,7 +478,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     val fasting = WorshipHelpers.getFastingReminder(snapshot?.hijri ?: "", now, PrayerCalendar.EGYPT)
     if (fasting != null) {
         RfCard {
-            Text(fasting.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+            Text(fasting.title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
             MutedText(fasting.detail)
         }
         Spacer(Modifier.height(10.dp))
@@ -535,7 +536,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             ) {
                 Text(
                     if (khatmaRemind.isEmpty()) "اضغط لتحديد الوقت" else khatmaRemind,
-                    fontSize = 12.sp,
+                    fontSize = RafeeqType.caption,
                     fontWeight = if (khatmaRemind.isEmpty()) FontWeight.Normal else FontWeight.Bold,
                     color = if (khatmaRemind.isEmpty()) onInk().copy(alpha = 0.6f) else onInk(),
                     modifier = Modifier.semantics {
@@ -546,7 +547,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             if (khatmaRemind.isNotEmpty()) {
                 Text(
                     "إلغاء",
-                    fontSize = 12.sp,
+                    fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.Bold,
                     color = p.brand,
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
@@ -567,12 +568,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             )
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { pickTime = false },
-                title = { Text("وقت التذكير اليومي", fontSize = 14.sp, fontWeight = FontWeight.Bold) },
+                title = { Text("وقت التذكير اليومي", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
                 text = { androidx.compose.material3.TimePicker(state = picker) },
                 confirmButton = {
                     Text(
                         "تم",
-                        fontSize = 13.sp,
+                        fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
                         color = p.brand,
                         modifier = Modifier.clickable {
@@ -588,7 +589,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     )
                 },
                 dismissButton = {
-                    Text("إلغاء", fontSize = 13.sp, modifier = Modifier.clickable { pickTime = false }.padding(8.dp))
+                    Text("إلغاء", fontSize = RafeeqType.body, modifier = Modifier.clickable { pickTime = false }.padding(8.dp))
                 }
             )
         }
@@ -611,8 +612,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("كمّل وردك", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
-                    Text(wirdLabel, fontSize = 12.sp, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text("كمّل وردك", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onAccent(), modifier = Modifier.size(16.dp))
             }
@@ -625,7 +626,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     RfCard {
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
-        Text("${ltr("$doneCount / 5")} فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+        Text("${ltr("$doneCount / 5")} فروض", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {
@@ -652,7 +653,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     )
                     // Two lines, not one: five cells share the row, and a 12sp «المغرب» in a fifth of 320dp
                     // would otherwise lose a letter it used to fit at 11sp.
-                    Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tint, maxLines = 2, textAlign = TextAlign.Center)
+                    Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = tint, maxLines = 2, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -689,7 +690,7 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                         Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("${cell.day}", fontSize = 12.sp, color = textColor, textAlign = TextAlign.Center)
+                        Text("${cell.day}", fontSize = RafeeqType.caption, color = textColor, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -741,7 +742,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
         onValueChange = { query = it },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        placeholder = { Text("ابحث في الأذكار أو الاستخارة أو السفر...", fontSize = 13.sp) }
+        placeholder = { Text("ابحث في الأذكار أو الاستخارة أو السفر...", fontSize = RafeeqType.body) }
     )
     Spacer(Modifier.height(8.dp))
     // Legacy wraps all nine categories (Worship.jsx:1368), but at 320dp that puts the first dhikr at the
@@ -764,7 +765,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
             val chipChromePx = with(LocalDensity.current) { 26.dp.toPx() } // 12dp padding each side + border
             fun widthOf(label: String): Float = measurer.measure(
                 androidx.compose.ui.text.AnnotatedString(label),
-                style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                style = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
             ).size.width + chipChromePx
             val avail = constraints.maxWidth.toFloat()
             val ordered = listOf(cat) + WorshipData.ADHKAR_CATS.filter { it != cat }
@@ -784,7 +785,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
 
     if (completed) {
         RfCard {
-            Text("تقبّل الله! أتممت جميع «$cat» اليوم", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onAccent())
+            Text("تقبّل الله! أتممت جميع «$cat» اليوم", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onAccent())
             MutedText("جعلها الله في ميزان حسناتك وحفظك بحفظه.")
         }
         Spacer(Modifier.height(8.dp))
@@ -800,9 +801,9 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
         val remaining = (d.count - done).coerceAtLeast(0)
         RfCard {
             // Item 13 (2026-12-10): the hadith reference lives only in «مصادر المعلومات» — no source beside the row.
-            Text(d.cat, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+            Text(d.cat, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent())
             Spacer(Modifier.height(6.dp))
-            Text(d.text, fontSize = 15.sp, color = onInk())
+            Text(d.text, fontSize = RafeeqType.title, color = onInk())
             Spacer(Modifier.height(10.dp))
             // Worship.jsx:1397 - the counter on one side and the reset at the far end, nothing between them:
             // a second counter next to the first read as a score that never moves.
@@ -829,7 +830,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                             services.exportIo.share(DhikrCardImage.fileName(d.id), "image/png", bytes)
                         }
                     }) {
-                        Text("بطاقة الذكر (صورة)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+                        Text("بطاقة الذكر (صورة)", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent())
                     }
                 }
                 }
@@ -865,7 +866,7 @@ fun TasbihScreen(services: AppServices) {
         // Worship.jsx:1419 - the label, the target and the reset all live in the card's header row; the big
         // control below is a circle, not a full-width pill, so it reads as something you press repeatedly.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("المسبحة الإلكترونية", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk().copy(alpha = 0.6f))
+            Text("المسبحة الإلكترونية", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk().copy(alpha = 0.6f))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Legacy's control is a <select> (Worship.jsx:1421); three chips did not fit the header at
                 // 320dp and pushed the reset off the card.
@@ -913,13 +914,13 @@ fun TasbihScreen(services: AppServices) {
                     // that actually carries U+0660.
                     Text(
                         ArabicNumerals.of(count),
-                        fontSize = 30.sp,
+                        fontSize = RafeeqType.display,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         fontFamily = Alexandria,
                         style = androidx.compose.ui.text.TextStyle(localeList = androidx.compose.ui.text.intl.LocaleList("ar"))
                     )
-                    Text("اضغط للتسبيح", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
+                    Text("اضغط للتسبيح", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.mint)
                 }
             }
             // The target line that used to sit here said what the header already says, so it is gone: the

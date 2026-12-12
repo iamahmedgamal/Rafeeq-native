@@ -34,6 +34,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.worship.WorshipDateFormat
 
 private const val SHOW_STEP = 25
@@ -68,7 +69,7 @@ private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modif
             .padding(horizontal = 6.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = foreground, textAlign = TextAlign.Center)
+        Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = foreground, textAlign = TextAlign.Center)
     }
 }
 
@@ -186,13 +187,13 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 }
             }
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(ExpensesLog.fmtMoney(sum.spent), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = onAccent())
+                Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold, color = onAccent())
                 Spacer(Modifier.width(6.dp))
                 MutedText("ج.م")
             }
             val periodLine = buildString {
                 if (period != null) append("من ${ExpensesLog.fmtDay(period.start)} لحد ${ExpensesLog.fmtDay(lastDay)}")
-                if (sum.today > 0) append(" · النهارده ${ExpensesLog.fmtMoney(sum.today)} ج.م")
+                if (sum.today > 0) append(" · النهارده \u2066${ExpensesLog.fmtMoney(sum.today)}\u2069 ج.م")
             }
             if (periodLine.isNotBlank()) MutedText(periodLine)
             if (settings) {
@@ -220,7 +221,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 onValueChange = { amount = it; error = "" },
                 modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
                 singleLine = true,
-                placeholder = { Text("0", fontSize = 18.sp) }
+                placeholder = { Text("0", fontSize = RafeeqType.heading) }
             )
             Spacer(Modifier.height(8.dp))
             MutedText("التاريخ")
@@ -236,7 +237,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text(ltr("05/03/2026"), fontSize = 14.sp) }
+                placeholder = { Text(ltr("05/03/2026"), fontSize = RafeeqType.body) }
             )
             Spacer(Modifier.height(8.dp))
             for (catRow in ExpensesLog.EXPENSE_CATS.chunked(3)) {
@@ -267,7 +268,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     onValueChange = { if (it.length <= 30) newCatText = it },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    placeholder = { Text("اسم التصنيف الجديد", fontSize = 13.sp) }
+                    placeholder = { Text("اسم التصنيف الجديد", fontSize = RafeeqType.body) }
                 )
                 RfButton(text = "أضف", onClick = {
                     val result = CustomCategories.add(customCats, newCatText, ExpensesLog.EXPENSE_CATS.map { it.label })
@@ -286,11 +287,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 onValueChange = { if (it.length <= 80) note = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("ملحوظة (اختياري)", fontSize = 13.sp) }
+                placeholder = { Text("ملحوظة (اختياري)", fontSize = RafeeqType.body) }
             )
             if (error.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
-                Text(error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger)
+                Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(8.dp))
             val label = when {
@@ -316,9 +317,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CatIcon(c.id, 14)
                             Spacer(Modifier.width(4.dp))
-                            Text(catLabel(c.id, customCats), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = onInk())
+                            Text(catLabel(c.id, customCats), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onInk())
                         }
-                        Text("${ExpensesLog.fmtMoney(c.total)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk())
+                        Text("\u2066${ExpensesLog.fmtMoney(c.total)}\u2069 ج.م", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
                     }
                     Spacer(Modifier.height(4.dp))
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
@@ -358,10 +359,10 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         CatIcon(r.category, 17)
                         Spacer(Modifier.width(6.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(r.note.ifBlank { catLabel(r.category, customCats) }, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = onInk())
+                            Text(r.note.ifBlank { catLabel(r.category, customCats) }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                             if (r.note.isNotBlank()) MutedText(catLabel(r.category, customCats))
                         }
-                        Text("${ExpensesLog.fmtMoney(r.amount)} ج.م", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = onInk())
+                        Text("\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069 ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                         Spacer(Modifier.width(6.dp))
                         Icon(
                             painterResource(R.drawable.lucide_pencil),

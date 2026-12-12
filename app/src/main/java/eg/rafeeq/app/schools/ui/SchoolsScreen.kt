@@ -29,6 +29,7 @@ import eg.rafeeq.app.schools.SchoolsSource
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
 
@@ -202,8 +203,8 @@ private fun DirectoryBlock(
         OutlinedTextField(
             value = ui.filters.query,
             onValueChange = { onFilters(ui.filters.copy(query = it)) },
-            label = { Text(SchoolsCopy.SEARCH_LABEL, fontSize = 12.sp) },
-            placeholder = { Text(SchoolsCopy.SEARCH_HINT, fontSize = 12.sp) },
+            label = { Text(SchoolsCopy.SEARCH_LABEL, fontSize = RafeeqType.caption) },
+            placeholder = { Text(SchoolsCopy.SEARCH_HINT, fontSize = RafeeqType.caption) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -286,12 +287,12 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
                 val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                 if (subtitle.isNotBlank()) MutedText(subtitle)
             }
             if (marked && km != null) {
-                Text("${formatKm(km)} كم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
             }
         }
         RfButton(SchoolsCopy.CARD_BUTTON, onCard)
@@ -305,14 +306,14 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, o
             // State 13 shows which row is loading, not just a spinner on a nameless card.
             CardPhase.BUSY -> {
                 val name = ui.rows.firstOrNull { it.id == ui.cardId }?.name
-                if (name != null) Text(HamzaFix.fixHamza(name) ?: name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                if (name != null) Text(HamzaFix.fixHamza(name) ?: name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                 LoadingState()
             }
             CardPhase.FAILED -> ErrorState(SchoolsCopy.CARD_FAILED, onRetry, SchoolsCopy.RETRY)
             CardPhase.LOADED -> {
                 val row = ui.cardRow
                 if (row != null) {
-                    Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
                     SectionTitle(SchoolsCopy.CARD_SECTION)
@@ -348,7 +349,7 @@ private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (Scho
             NearestPhase.RESULT -> {
                 val row = ui.rows.firstOrNull { it.id == ui.nearestId }
                 if (row != null) {
-                    Text(SchoolsCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, formatKm(ui.nearestKm)), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(SchoolsCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, formatKm(ui.nearestKm)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
                     // Item 21 (2026-12-09): the nearest school opens its maps link directly.
@@ -386,7 +387,7 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
             if (flow == null) MutedText("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك.")
         }
         if (flow != null) RfCard(Modifier.fillMaxWidth()) {
-            Text(flow.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+            Text(flow.label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             MutedText(flow.age)
             SectionTitle(SchoolsCopy.STEPS_HEADING)
             flow.steps.forEach { step -> MutedText("• $step") }
@@ -397,11 +398,11 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                     Modifier.fillMaxWidth().clickable { onToggleDoc(flow.id, index, doc.label) },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(if (checked) "☑" else "☐", fontSize = 15.sp, color = if (checked) p.brand else soft)
+                    Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
                     Spacer(Modifier.width(6.dp))
                     Text(
                         doc.label,
-                        fontSize = 12.sp,
+                        fontSize = RafeeqType.caption,
                         color = if (checked) soft else ink,
                         textDecoration = if (checked) TextDecoration.LineThrough else null
                     )
@@ -423,8 +424,8 @@ private fun PortalsBlock(ink: Color) {
                 Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                Text("افتح ↗", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                Text("افتح ↗", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
             }
         }
     }

@@ -37,6 +37,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.worship.WorshipDateFormat
 
 /**
@@ -74,8 +75,8 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     confirmDelete?.let { doomed ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("تحذف الهدف؟", fontSize = 14.sp, fontWeight = FontWeight.Bold) },
-            text = { Text("«${doomed.title}» هيتمسح نهائي، ومفيش رجوع.", fontSize = 12.sp) },
+            title = { Text("تحذف الهدف؟", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
+            text = { Text("«${doomed.title}» هيتمسح نهائي، ومفيش رجوع.", fontSize = RafeeqType.caption) },
             confirmButton = {
                 TextButton(onClick = { save(GoalsStore.remove(items, doomed.id)); confirmDelete = null }) { Text("احذف") }
             },
@@ -93,28 +94,28 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(19.dp), tint = p.mint)
                 Spacer(Modifier.width(6.dp))
-                Text("رحلتك خطوة بخطوة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
+                Text("رحلتك خطوة بخطوة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.mint)
             }
             Spacer(Modifier.height(8.dp))
-            Text("أهدافك وإنجازاتك", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("أهدافك وإنجازاتك", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(Modifier.height(4.dp))
             Text(
                 "حوّل اللي في بالك لخطوات صغيرة تقدر تتابعها وتحتفل بإنجازها.",
-                fontSize = 12.sp, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.75f)
+                fontSize = RafeeqType.caption, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.75f)
             )
             if (items.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("${stats.done}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text(" / ${items.size}", fontSize = 15.sp, color = Color.White.copy(alpha = 0.6f))
+                            Text("${stats.done}", fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(" / ${items.size}", fontSize = RafeeqType.title, color = Color.White.copy(alpha = 0.6f))
                         }
-                        Text("هدف تم إنجازه", fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
+                        Text("هدف تم إنجازه", fontSize = RafeeqType.caption, color = Color.White.copy(alpha = 0.7f))
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${stats.progress}%", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text("نسبة التقدم", fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
+                        Text("${stats.progress}%", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("نسبة التقدم", fontSize = RafeeqType.caption, color = Color.White.copy(alpha = 0.7f))
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -127,12 +128,12 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(GoalsStore.activeLine(stats.active), fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
+                Text(GoalsStore.activeLine(stats.active), fontSize = RafeeqType.caption, color = Color.White.copy(alpha = 0.65f))
             } else {
                 Spacer(Modifier.height(14.dp))
                 Text(
                     "لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق.",
-                    fontSize = 12.sp, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.8f)
+                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = Color.White.copy(alpha = 0.8f)
                 )
             }
         }
@@ -144,7 +145,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brand)
                 Spacer(Modifier.width(6.dp))
-                Text("ضيف هدف جديد", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text("ضيف هدف جديد", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
@@ -152,7 +153,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 onValueChange = { if (it.length <= 100) title = it },
                 modifier = Modifier.fillMaxWidth().focusRequester(titleFocus),
                 singleLine = true,
-                placeholder = { Text("مثلاً: أخلص ورق تجديد الرخصة", fontSize = 13.sp) }
+                placeholder = { Text("مثلاً: أخلص ورق تجديد الرخصة", fontSize = RafeeqType.body) }
             )
             Spacer(Modifier.height(8.dp))
             for (row in GoalsStore.CATEGORIES.chunked(3)) {
@@ -171,7 +172,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 onValueChange = { dueText = WorshipDateFormat.maskDmy(it); dueError = "" },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("الموعد المستهدف (اختياري)", fontSize = 13.sp) },
+                label = { Text("الموعد المستهدف (اختياري)", fontSize = RafeeqType.body) },
                 trailingIcon = {
                     IconButton(
                         onClick = { showDuePicker = true },
@@ -198,12 +199,12 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             }
             if (dueError.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text(dueError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger)
+                Text(dueError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(10.dp))
             // Item 32: the button was grey and silent. It says what it is waiting for instead of being a dead control.
             if (title.isBlank()) {
-                Text("اكتب اسم الهدف الأول عشان «إضافة الهدف» يتفعّل.", fontSize = 12.sp, color = p.mutedText)
+                Text("اكتب اسم الهدف الأول عشان «إضافة الهدف» يتفعّل.", fontSize = RafeeqType.caption, color = p.mutedText)
                 Spacer(Modifier.height(4.dp))
             }
             RfButton(
@@ -230,7 +231,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         // List + filters (Goals.jsx:64-71).
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("قائمة أهدافك", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text("قائمة أهدافك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RfChip("الكل", filter == "all") { filter = "all" }
                     RfChip("لسه", filter == "active") { filter = "active" }
@@ -250,7 +251,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         Text(
                             if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده"
                             else "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.",
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                         )
                         if (items.isNotEmpty()) {
                             Spacer(Modifier.height(4.dp))
@@ -291,7 +292,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 goal.title,
-                                fontSize = 12.sp,
+                                fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = if (goal.done) soft else ink,
                                 textDecoration = if (goal.done) TextDecoration.LineThrough else null
@@ -325,7 +326,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = p.brass)
                 Spacer(Modifier.width(6.dp))
-                Text("إنجازاتك", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text("إنجازاتك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
             Spacer(Modifier.height(10.dp))
             for (row in GoalsStore.MILESTONES.chunked(2)) {
@@ -345,12 +346,12 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                                     painterResource(R.drawable.lucide_award), null, Modifier.size(18.dp),
                                     tint = if (unlocked) p.brass else soft
                                 )
-                                Text("${minOf(stats.done, m.count)}/${m.count}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
+                                Text("${minOf(stats.done, m.count)}/${m.count}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
                             }
                             Spacer(Modifier.height(8.dp))
-                            Text(m.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
+                            Text(m.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
                             Spacer(Modifier.height(2.dp))
-                            Text(m.detail, fontSize = 12.sp, lineHeight = 20.sp, color = soft)
+                            Text(m.detail, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = soft)
                         }
                     }
                 }
