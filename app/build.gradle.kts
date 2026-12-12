@@ -1,4 +1,10 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("com.google.devtools.ksp") }
+plugins {
+  id("com.android.application")
+  id("org.jetbrains.kotlin.android")
+  // Kotlin 2.x moved the Compose compiler out of AGP: without this plugin the Compose sources do not compile at all.
+  id("org.jetbrains.kotlin.plugin.compose")
+  id("com.google.devtools.ksp")
+}
 
 // The web client id lives in google-services.json, which is gitignored, so a clean checkout has to compile
 // without it: read the OAuth client out of the file when it is present, and hand the app an empty string when
@@ -76,7 +82,6 @@ android {
     }
   }
   buildFeatures { compose = true; buildConfig = true }
-  composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
   // Temporary workaround until the orphaned transportPrices *.json.gz files are deleted

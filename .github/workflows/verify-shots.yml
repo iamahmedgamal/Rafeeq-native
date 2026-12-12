@@ -43,7 +43,7 @@ jobs:
       - name: set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.13"
 
       - name: set up the Android SDK, emulator and one system image
         uses: android-actions/setup-android@v3
