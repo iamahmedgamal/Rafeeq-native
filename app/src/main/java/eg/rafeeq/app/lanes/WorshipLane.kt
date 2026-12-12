@@ -1,6 +1,10 @@
 package eg.rafeeq.app.lanes
 
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import eg.rafeeq.app.worship.qibla.QiblaScreen
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
@@ -12,7 +16,21 @@ import eg.rafeeq.app.worship.ui.WorshipScreen
 object WorshipLane : LaneEntry {
     override val tabId = "worship"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
-        WorshipScreen(services, nav)
+        if (route == "qibla") {
+            var fix by remember { mutableStateOf<eg.rafeeq.app.core.GeoFix?>(null) }
+            LaunchedEffect(Unit) {
+                if (services.location.permitted) fix = services.location.current()
+            }
+            Column {
+                TextButton(onClick = { nav.back() }) { Text("رجوع") }
+                QiblaScreen(fix?.lat, fix?.lng, null)
+            }
+        } else {
+            Column {
+                TextButton(onClick = { nav.push("qibla") }) { Text("اتجاه القبلة") }
+                WorshipScreen(services, nav)
+            }
+        }
     }
 }
 
