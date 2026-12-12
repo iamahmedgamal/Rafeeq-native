@@ -202,7 +202,7 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
     }
 }
 
-/** Themes sheet body (App.jsx 731-743), Play variant. Locked themes preview nothing: tapping one shows the message. The Pro upsell dialog is not wired here yet. */
+/** Themes sheet body (App.jsx 731-743), Play variant. A locked theme opens the plans page through [onLockedTap]; the sheet renders [proWall] only for a caller with no route to the plans. */
 @Composable
 fun ThemesSheetBody(
     appTheme: String, isPro: Boolean, grantedThemes: Set<String>, message: String, onPick: (String) -> Unit,

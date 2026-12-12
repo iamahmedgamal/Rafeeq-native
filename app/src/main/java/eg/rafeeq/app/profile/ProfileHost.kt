@@ -47,6 +47,12 @@ fun ProfileHost(
     /** The account screen's Pro card, for the themes sheet: a locked theme is where Pro is actually withheld. */
     themeProWall: (@Composable () -> Unit)? = null,
     /**
+     * Opens the plans page for a locked theme (Play: the store paywall, website: the manual route). Preferred over
+     * [themeProWall]: the inline card carries no billing seam, so it can only show prices above a button that says
+     * the plan is not open yet.
+     */
+    onOpenPlans: (() -> Unit)? = null,
+    /**
      * Live trains entries for the Sources sheet ([TrainsGraph.sourcesProvider]).
      * Null = resolved here from the trains graph; a caller (preview / test) can
      * inject its own. If resolving fails, the sheet falls back to its static
@@ -81,10 +87,16 @@ fun ProfileHost(
             appTheme, isPro, grantedThemes, themeMsg,
             onPick = { themeMsg = ""; onAppTheme(it) },
             onLockedTap = {
-                themeMsg = "هذه السمة متاحة للمشتركين فقط."
-                // With the real card supplied, the sheet itself is where the person can act; the pointer dialog is
-                // only the fallback for a caller that has no card to offer.
-                if (themeProWall == null) upsell = true
+                if (onOpenPlans != null) {
+                    // The sheet closes first: the plans page is a lane route and would otherwise open under the sheet.
+                    sheet = null
+                    onOpenPlans()
+                } else {
+                    themeMsg = "هذه السمة متاحة للمشتركين فقط."
+                    // With the real card supplied, the sheet itself is where the person can act; the pointer dialog is
+                    // only the fallback for a caller that has no card to offer.
+                    if (themeProWall == null) upsell = true
+                }
             },
             proWall = themeProWall ?: {},
         )

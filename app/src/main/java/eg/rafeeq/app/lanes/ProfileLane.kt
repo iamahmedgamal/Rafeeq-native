@@ -269,9 +269,11 @@ object ProfileLane : LaneEntry {
             unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
             onOpenSupport = { supportOpen = true },
             onSubscribe = { nav.push("pro") },
-            themeProWall = {
-                eg.rafeeq.app.pro.ui.ProWall(services, "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق برو.")
-            },
+            // A locked theme opens the plans page itself, the same route the «اشترك» button takes: Play sells
+            // through the store paywall and the website build through the manual route. The inline Pro card that
+            // used to render here has no billing seam, so all it could say was that the plan is not open yet.
+            themeProWall = null,
+            onOpenPlans = { nav.push("pro") },
             accountTools = {
                 if (delState == "requested") {
                     eg.rafeeq.app.ui.kit.RfCard {
