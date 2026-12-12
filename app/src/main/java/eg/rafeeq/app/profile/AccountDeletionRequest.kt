@@ -3,11 +3,13 @@ package eg.rafeeq.app.profile
 /**
  * Pure account-deletion request logic, extracted for testing without
  * touching ProfileLane. The lane supplies its real http/token; tests
- * supply fakes. Same action the web uses: delete_account.
+ * supply fakes. Queue actions: request now, execution after 7 days, cancel until then.
  */
 object AccountDeletionRequest {
     const val PATH = "/api/account"
-    const val ACTION = "delete_account"
+    const val ACTION = "request_deletion"
+    const val CANCEL_ACTION = "cancel_deletion"
+    const val STATUS_ACTION = "deletion_status"
 
     /**
      * Sends the request with the signed-in token. Returns true only
@@ -30,7 +32,7 @@ object AccountDeletionRequest {
 
     fun outcomeTextAr(requestSent: Boolean): String =
         if (requestSent)
-            "طلب حذف الحساب اتبعت للسيرفر وهيتنفذ على الحساب والبيانات المرتبطة بيه. لو ما وصلكش تأكيد، كمّل من صفحة حذف الحساب أو بالإيميل."
+            "طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من هنا أو من الموقع."
         else
-            "الحساب نفسه على السيرفر لسه موجود، لأن الطلب ما وصلوش. كمّل الطلب من صفحة حذف الحساب أو ابعته بالإيميل من بريدك."
+            "الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب."
 }

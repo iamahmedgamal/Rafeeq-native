@@ -98,9 +98,9 @@ fun ProfileHost(
     if (deleteOutcome != null) androidx.compose.ui.window.Dialog(onDismissRequest = onDismissDeleteOutcome) {
         RfCard {
             SectionTitle("طلب حذف الحساب")
-            MutedText("اتمسح من الجهاز ده كل اللي التطبيق كان حافظه عنك.")
+            MutedText("حسابك وبياناتك على الجهاز زي ما هما لحد يوم التنفيذ.")
             Spacer(Modifier.height(6.dp))
-            MutedText(if (deleteOutcome.requestSent) "طلب حذف الحساب اتبعت للسيرفر وهيتنفذ على الحساب والبيانات المرتبطة بيه. لو ما وصلكش تأكيد، كمّل من صفحة حذف الحساب أو بالإيميل." else "الحساب نفسه على السيرفر لسه موجود، لأن الطلب ما وصلوش. كمّل الطلب من صفحة حذف الحساب أو ابعته بالإيميل من بريدك.")
+            MutedText(if (deleteOutcome.requestSent) "طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من حسابي أو من الموقع." else "الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب.")
             Spacer(Modifier.height(6.dp))
             MutedText("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب.")
             Spacer(Modifier.height(6.dp))
@@ -124,7 +124,7 @@ fun ProfileHost(
     if (upsell) androidx.compose.ui.window.Dialog(onDismissRequest = { upsell = false }) {
         eg.rafeeq.app.pro.ui.ProUpsellCard(eg.rafeeq.app.pro.ProPolicy(), false, onSubscribe = { upsell = false; onSubscribe() }, onDismiss = { upsell = false })
     }
-    ConfirmModal(delOpen, "حذف الحساب والبيانات", "هل تريد طلب حذف الحساب والبيانات المرتبطة به؟ الإجراء لا يمكن التراجع عنه. قد تحتاج بعض السجلات إلى متابعة كما هو موضح في سياسة الخصوصية.",
+    ConfirmModal(delOpen, "حذف الحساب والبيانات", "طلبك هيتسجل وهيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ. بعد التنفيذ الحذف ما بيتراجعش عنه.",
         { delOpen = false; onDeleteConfirmed(driveToo) }, { delOpen = false }, confirmText = "تأكيد طلب الحذف", danger = true,
         // Asked here, before anything is deleted, and off by default: the encrypted backup sits in the person's own
         // Drive, and deleting a Rafeeq account is not a reason to take their files. Saying nothing keeps it.

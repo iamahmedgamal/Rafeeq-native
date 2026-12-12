@@ -31,6 +31,8 @@ object ProfileLane : LaneEntry {
         var notifMsg by rememberSaveable { mutableStateOf("") }
         // What a confirmed deletion request actually did. Null until one is confirmed.
         var delOutcome by remember { mutableStateOf<DeleteOutcome?>(null) }
+        var delState by remember { mutableStateOf("") }
+        var delScheduled by remember { mutableStateOf("") }
         // One writer for the whole alarm window: NotifReplan rebuilds the prayer and the advice alarms together.
         // Forced, because a setting the user just changed can leave the plan looking identical to the last one.
         val reschedule: (android.content.Context, AppServices, NotifPrefs) -> Unit = { c, svc, p ->
@@ -103,6 +105,14 @@ object ProfileLane : LaneEntry {
         var editMsg by rememberSaveable { mutableStateOf("") }
         val scope = rememberCoroutineScope()
         val urlOpener = eg.rafeeq.app.core.rememberUrlOpener()
+        LaunchedEffect(au?.uid) {
+            if (au == null) { delState = ""; return@LaunchedEffect }
+            val tok = services.auth.idToken()
+            val r = try { services.http.postJson("/api/account", org.json.JSONObject().put("action", "deletion_status"), if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap()) } catch (e: Exception) { null }
+            val req = r?.optJSONObject("request")
+            delState = req?.optString("state") ?: ""
+            delScheduled = req?.optString("scheduledFor")?.take(10) ?: ""
+        }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
             // Google sign-in: the picker hands back an ID token, the auth state trades it for a session. Backing out
@@ -219,26 +229,20 @@ object ProfileLane : LaneEntry {
             onDeleteConfirmed = { driveToo ->
                 scope.launch {
                     val tok = services.auth.idToken()
-                    // The server refuses anything that does not carry confirm:true, which is what the tap on the
-                    // dialog is. Without it every request came back 400 and the app told the person their account
-                    // still existed when nothing had even been asked.
-                    val body = org.json.JSONObject().put("action", "delete_account").put("confirm", true)
+                    // Queue, not instant delete: recorded now, executed after 7 days, cancellable until then.
+                    // Nothing is wiped or signed out here, and the Drive folder is not touched yet: cancelling
+                    // must leave the account exactly as it was. vaultDecision records the person's choice.
+                    val body = org.json.JSONObject().put("action", "request_deletion").put("confirm", true)
+                        .put("source", "app").put("vaultDecision", if (driveToo) "delete" else "keep")
                     val r = try {
                         services.http.postJson("/api/account", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
                     } catch (e: Exception) { null }
                     val sent = r?.optBoolean("ok") == true
-                    // The folder in their Drive, only when they ticked the box. It has to happen before the sign-out:
-                    // after it there is no account left to reach the file with.
-                    if (driveToo) {
-                        runCatching {
-                            eg.rafeeq.app.vault.drive.VaultDriveBackup.deleteBackup(
-                                eg.rafeeq.app.vault.drive.AndroidVaultDrive(ctxForAlarms), services.store
-                            )
-                        }
+                    if (sent) {
+                        delState = r?.optJSONObject("request")?.optString("state") ?: "requested"
+                        delScheduled = r?.optJSONObject("request")?.optString("scheduledFor")?.take(10) ?: ""
                     }
-                    try { services.auth.signOut() } catch (e: Exception) { }
-                    au = services.auth.user
-                    delOutcome = DeleteOutcome(AccountDeletion.wipe(services.store), requestSent = sent)
+                    delOutcome = DeleteOutcome(0, requestSent = sent)
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
@@ -260,6 +264,19 @@ object ProfileLane : LaneEntry {
                 eg.rafeeq.app.pro.ui.ProWall(services, "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق برو.")
             },
             accountTools = {
+                if (delState == "requested") {
+                    eg.rafeeq.app.ui.kit.RfCard {
+                        eg.rafeeq.app.ui.kit.SectionTitle("طلب حذف الحساب")
+                        eg.rafeeq.app.ui.kit.MutedText("طلبك مسجل وهيتنفذ يوم $delScheduled. تقدر تلغيه لحد يوم التنفيذ.")
+                        eg.rafeeq.app.ui.kit.RfButtonSecondary("إلغاء طلب الحذف", onClick = {
+                            scope.launch {
+                                val tok = services.auth.idToken()
+                                val r = try { services.http.postJson("/api/account", org.json.JSONObject().put("action", "cancel_deletion"), if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap()) } catch (e: Exception) { null }
+                                if (r?.optBoolean("ok") == true) delState = "cancelled"
+                            }
+                        })
+                    }
+                }
                 eg.rafeeq.app.sync.ui.SyncStatusCard()
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { nav.push("pro") })
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
