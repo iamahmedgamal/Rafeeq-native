@@ -24,6 +24,8 @@ class MainActivity : ComponentActivity() {
   }
   override fun onCreate(b: Bundle?) {
     super.onCreate(b)
+    // Installed before the first screen exists, so a crash on the very first frame is still written down.
+    eg.rafeeq.app.core.CrashReports.install(this)
     val location = AndroidLocationProvider(applicationContext) {
       CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
     }

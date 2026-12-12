@@ -46,7 +46,10 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     val disabledIds = remember(remote, health) { remote.disabledIds(health) }
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
+    // The crash report needs to know where the person was; the shell is the one place that always knows.
+    eg.rafeeq.app.core.ScreenTrace.route = if (cur.route.isNullOrEmpty()) cur.tab else cur.tab + "/" + cur.route
     Column(Modifier.fillMaxSize()) {
+    eg.rafeeq.app.core.CrashBanner()
     eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
     Box(Modifier.weight(1f)) {
     if (cur.tab == "home") {
