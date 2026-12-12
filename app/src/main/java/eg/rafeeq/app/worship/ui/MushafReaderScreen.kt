@@ -169,6 +169,9 @@ private fun palette(mode: ReaderMode) = when (mode) {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
+/** Who claims playback in the shared engine: the reader, so the listen tab can tell its stream from this one. */
+const val MUSHAF_OWNER = "mushaf"
+
 fun MushafReaderScreen(
     services: AppServices,
     startPage: Int,
@@ -193,7 +196,8 @@ fun MushafReaderScreen(
 ) {
     // The page player had no teardown at all: closing the reader kept the recitation going with nothing on screen
     // to pause or stop it.
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { audio.stop() } }
+    // Leaving the reader stops the reader's stream, not whatever else is playing: the listen tab shares this engine.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { audio.stopOwned(MUSHAF_OWNER) } }
     val kv = remember { KvWorship(services.store) }
     val now = services.clock()
     var page by rememberSaveable { mutableStateOf(startPage.coerceIn(1, MushafIndex.TOTAL_PAGES)) }
@@ -256,7 +260,7 @@ fun MushafReaderScreen(
     fun playSurahMode() {
         val base = WorshipData.RECITER_URLS[reciter]
         val url = if (base != null) "$base/${surahNum.toString().padStart(3, '0')}.mp3" else "${WorshipData.AUDIO_CDN}/$surahNum.mp3"
-        val ok = audio.play(listOf(url), onEnded = { playing = false }, onError = { audioErr = it; playing = false })
+        val ok = audio.playOwned(listOf(url), MUSHAF_OWNER, onEnded = { playing = false }, onError = { audioErr = it; playing = false })
         playing = ok
         audioErr = if (ok) "" else AyahQueue.PLAY_FAILED
     }
@@ -270,8 +274,9 @@ fun MushafReaderScreen(
         WirdResumeReader.saveAudioResume(
             kv, eg.rafeeq.app.worship.AudioResume(page, a.n, a.surah, a.surahName, "page", reciter), now
         )
-        val ok = audio.play(
+        val ok = audio.playOwned(
             a.urls,
+            MUSHAF_OWNER,
             onEnded = {
                 when (val end = AyahQueue.afterEnded(queue, idx, page, autoAdvance)) {
                     is AyahQueue.AyahEnd.Play -> playAt(end.idx)

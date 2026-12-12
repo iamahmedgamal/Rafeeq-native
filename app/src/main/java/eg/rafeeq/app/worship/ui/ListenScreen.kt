@@ -67,12 +67,14 @@ object SilentPlayer : ListenPlayer {
  * play is worse than one that says it cannot.
  */
 class AudioEngineListenPlayer(private val audio: eg.rafeeq.app.worship.AudioEngine) : ListenPlayer {
+    private companion object { const val OWNER = "listen" }
     private val state = androidx.compose.runtime.mutableStateOf(false)
     override val playing: Boolean get() = state.value
 
     override fun play(url: String, title: String, onError: (String) -> Unit) {
-        val started = audio.play(
+        val started = audio.playOwned(
             urls = listOf(url),
+            owner = OWNER,
             onEnded = { state.value = false },
             onError = { message ->
                 state.value = false
@@ -85,7 +87,8 @@ class AudioEngineListenPlayer(private val audio: eg.rafeeq.app.worship.AudioEngi
     }
 
     override fun stop() {
-        audio.stop()
+        // Only this tab's stream: the reader may be playing and must not be silenced from here.
+        audio.stopOwned(OWNER)
         state.value = false
     }
 }

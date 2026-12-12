@@ -12,13 +12,20 @@ import eg.rafeeq.app.worship.AyahQueue
  * stream is played from the CDN the way legacy's <audio> element did.
  */
 class AndroidAudioEngine(private val context: Context) : AudioEngine {
+    private companion object { const val LEGACY_OWNER = "legacy" }
     private var player: MediaPlayer? = null
+    private val owner = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    override val playingOwner: kotlinx.coroutines.flow.StateFlow<String?> = owner
     private var onEndedCb: (() -> Unit)? = null
     private var onErrorCb: ((String) -> Unit)? = null
     @Volatile private var released = false
 
-    override fun play(urls: List<String>, onEnded: () -> Unit, onError: (String) -> Unit): Boolean {
+    override fun play(urls: List<String>, onEnded: () -> Unit, onError: (String) -> Unit): Boolean =
+        playOwned(urls, LEGACY_OWNER, onEnded, onError)
+
+    override fun playOwned(urls: List<String>, owner: String, onEnded: () -> Unit, onError: (String) -> Unit): Boolean {
         stop()
+        this.owner.value = owner
         if (urls.isEmpty()) {
             onError(AyahQueue.PLAY_FAILED)
             return false
@@ -71,7 +78,14 @@ class AndroidAudioEngine(private val context: Context) : AudioEngine {
         runCatching { player?.takeIf { it.isPlaying }?.pause() }
     }
 
+    override fun stopOwned(owner: String) {
+        // Only the screen that started this stream may end it. A reader closing behind the listen tab used to take
+        // the tab's audio with it.
+        if (this.owner.value == owner) stop()
+    }
+
     override fun stop() {
+        owner.value = null
         released = true
         player?.let { mp ->
             runCatching { if (mp.isPlaying) mp.stop() }

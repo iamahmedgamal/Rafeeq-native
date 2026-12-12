@@ -10,6 +10,28 @@ interface AudioEngine {
     fun play(urls: List<String>, onEnded: () -> Unit, onError: (String) -> Unit): Boolean
     fun pause()
     fun stop()
+
+    /**
+     * Who is playing right now, or null. Two screens share this engine - the mushaf reader and the listen tab -
+     * and one MediaPlayer between them, so a button that keeps its own private "playing" flag can show a stream
+     * that another screen already stopped. A screen reads this instead of guessing.
+     */
+    val playingOwner: kotlinx.coroutines.flow.StateFlow<String?> get() = NOBODY_PLAYING
+
+    /** Start, claiming playback for [owner]. Default implementation keeps every existing engine compiling. */
+    fun playOwned(urls: List<String>, owner: String, onEnded: () -> Unit, onError: (String) -> Unit): Boolean =
+        play(urls, onEnded, onError)
+
+    /**
+     * Stop only if [owner] is the one playing. A screen that closes must not silence another screen's stream: the
+     * reader used to call stop() on dispose and take the listen tab's audio with it.
+     */
+    fun stopOwned(owner: String) { stop() }
+
+    companion object {
+        val NOBODY_PLAYING: kotlinx.coroutines.flow.StateFlow<String?> =
+            kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    }
 }
 
 object NoAudioEngine : AudioEngine {
