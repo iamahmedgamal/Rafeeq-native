@@ -35,8 +35,13 @@ class HomeModelTest {
     }
 
     @Test fun userOrderRespected() {
-        val ordered = ids(order = listOf("abroad", "vault"))
-        assertEquals(listOf("abroad", "vault"), ordered.take(2))
-        assertTrue(ordered.containsAll(ids()))
+        // A stored order puts the tiles the person moved to the front and loses none of the rest. It used to be
+        // written with «abroad», which left the home with its tile (12 Dec 2026) - a stored order that still names a
+        // tile which no longer exists is the case worth protecting, so the order is written with two live ids and the
+        // removed one is asserted gone rather than assumed gone.
+        val ordered = ids(order = listOf("vault", "services", "abroad"))
+        assertEquals(listOf("vault", "services"), ordered.take(2))
+        assertTrue("a tile that left the home is not placed from a stored order", "abroad" !in ordered)
+        assertTrue("every remaining tile is still there", ordered.containsAll(ids()))
     }
 }

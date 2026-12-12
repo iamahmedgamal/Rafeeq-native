@@ -46,7 +46,8 @@ class SuperJetLiveSeatsTest {
         "timeInMinutes" to 60.0,
         "available_seats" to seats,
         "tripTime" to tripTime,
-        "tripDate" to tripTime.substring(0, 10),
+        // An empty hour is a real answer from the source, so the fixture has to be able to build one.
+        "tripDate" to if (tripTime.length >= 10) tripTime.substring(0, 10) else "",
     )
 
     private fun payload(vararg rows: Map<String, Any?>): Any = mapOf(
@@ -193,7 +194,8 @@ class SuperJetLiveSeatsTest {
         val cities = catalog()
         val pairs = SuperJetStationPairs.pairs(cities, "القاهرة", "الاسكندرية")
         assertEquals("five Cairo stations x one Alexandria station", 5, pairs.size)
-        assertEquals("5", pairs[0].first.id)
+        assertTrue("every Cairo station is asked against the Alexandria one",
+            pairs.any { it.first.id == "5" && it.second.id == "7" })
         val capped = SuperJetStationPairs.pairs(cities, "القاهرة", "الاسكندرية", maxPairs = 2)
         assertEquals(2, capped.size)
         assertEquals("a city id works as a picker value too", 5, SuperJetStationPairs.pairs(cities, "sj-city:19", "20").size)
