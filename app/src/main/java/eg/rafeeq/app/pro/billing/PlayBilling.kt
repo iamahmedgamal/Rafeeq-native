@@ -35,11 +35,14 @@ object PlayBillingConfig {
         "rafeeq_pro_yearly",
     )
     /**
-     * The base plan each product sells, as the Console names it. Empty until the Console ids are confirmed: an empty
-     * entry means "this product must have exactly one auto-renewing offer", and a product with more than one is then
-     * reported as not offerable rather than sold on whichever offer Play listed first. See [PlayOfferPick].
+     * The base plan each product sells, as the Play Console names it (verified from the Console, not from a guess):
+     * both products are active, auto-renewing, with one active base plan apiece. A product missing here is not
+     * offerable, so it is never sold on whichever offer Play happened to list first. See [PlayOfferPick].
      */
-    val PRO_BASE_PLANS: Map<String, String> = emptyMap()
+    val PRO_BASE_PLANS: Map<String, String> = mapOf(
+        "rafeeq_pro_monthly" to "monthly",
+        "rafeeq_pro_yearly" to "yearly",
+    )
     val isConfigured: Boolean
         get() = PRO_PRODUCT_IDS.isNotEmpty() && PRO_PRODUCT_IDS.none { it.startsWith("TODO_") }
 

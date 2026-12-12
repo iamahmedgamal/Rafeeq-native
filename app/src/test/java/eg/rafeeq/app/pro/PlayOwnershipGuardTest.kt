@@ -5,9 +5,11 @@ import eg.rafeeq.app.pro.billing.BillingProduct
 import eg.rafeeq.app.pro.billing.EntitlementResolver
 import eg.rafeeq.app.pro.billing.EntitlementState
 import eg.rafeeq.app.pro.billing.OwnedPurchase
+import eg.rafeeq.app.pro.billing.PlayBillingConfig
 import eg.rafeeq.app.pro.billing.PaywallModel
 import eg.rafeeq.app.pro.billing.PaywallState
 import eg.rafeeq.app.pro.billing.ServerSubscription
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,6 +24,16 @@ class PlayOwnershipGuardTest {
 
     private fun owned(pending: Boolean = false) =
         OwnedPurchase(listOf("rafeeq_pro_monthly"), "token", acknowledged = true, autoRenewing = true, pending = pending)
+
+    @Test fun everyConfiguredProductKeepsItsVerifiedConsoleBasePlan() {
+        // Verified from the Console: both products active, auto-renewing, one active base plan apiece. Blanking this map
+        // takes the existing plans off the shelf, so it is pinned rather than left to a later edit.
+        assertEquals(
+            mapOf("rafeeq_pro_monthly" to "monthly", "rafeeq_pro_yearly" to "yearly"),
+            PlayBillingConfig.PRO_BASE_PLANS,
+        )
+        assertTrue(PlayBillingConfig.offersConfirmed)
+    }
 
     @Test fun ownershipThatCouldNotBeReadIsNotFree() {
         val state = EntitlementResolver.resolve(emptyList(), null, 0L, ownershipKnown = false)
