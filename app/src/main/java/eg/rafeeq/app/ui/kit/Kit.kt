@@ -223,16 +223,17 @@ import eg.rafeeq.app.ui.theme.selectedText
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
             if (goBack != null) IconButton(onClick = goBack) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
-            Text(title, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
-            // Item 7 (2026-12-10): the logo sits at the far end of every shared-scaffold header and returns
-            // home, like the home top bar — so there is a way home from worship, schools, offices and community.
-            Spacer(Modifier.weight(1f))
+            // Item 19: the logo sat at the far END of this header, which is the LEFT in RTL - so it jumped from the
+            // right on the home screen to the left on every other one. It is at the start here too now: the right
+            // edge in Arabic, in the same place on every screen, and it still returns home.
             val dark = LocalIsDark.current; val p = LocalRafeeq.current
             Image(
                 painterResource(R.drawable.ic_rafeeq_logo),
                 contentDescription = "الرئيسية",
                 modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)).clickable { nav?.open("home") }
             )
+            Text(title, Modifier.padding(start = RafeeqSpacing.sm), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.weight(1f))
         }
         Column(
             // Nav-bar + keyboard clearance for every scaffold screen
