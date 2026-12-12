@@ -64,26 +64,26 @@ private const val RECENT_KEY = "rfq_metro_recent"
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // The card used to wear the transport identity band: a Nile → teal gradient with a dotted route
-                // inside it. Ahmed's verdict on the transport section was that it looks wrong, and the band was the
-                // part doing decoration rather than work — the card's job is two station pickers and a fare. It is a
-                // plain header now: what the card does, in the app's own text colours, then the controls.
+                // Muse's verdict on the transport card: a smaller, calmer shape — a thin line with the station count
+                // rather than a large drawing. So the band, the gradient and the dotted route are all gone; what is
+                // left is one line of title, the count that the route will fill, and a hairline.
                 val p = LocalRafeeq.current
-                Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         "رحلتك بالمترو",
                         color = p.ink,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = RafeeqType.title,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = RafeeqType.body,
+                        maxLines = 1,
                     )
                     Text(
-                        "اختار محطة الركوب والنزول، وهنحسبلك المسار والأجرة وعدد المحطات.",
+                        route?.let { "${it.count} محطة" } ?: "اختار محطتين",
                         color = p.muted,
                         fontSize = RafeeqType.caption,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        maxLines = 1,
                     )
                 }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
                 // Item 4: the station list is empty in this build, so the two pickers were two empty boxes asking to
                 // be pressed and answering with nothing. They leave the screen until there are stations to choose.
                 if (repo.metroStations.isEmpty()) {

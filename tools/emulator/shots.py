@@ -55,6 +55,7 @@ ACCOUNT_PAGES = [
 ]
 
 SWIPES_FOR_BOTTOM = 4
+SWIPES_MAX = 12
 
 
 def adb(*args, timeout=120):
@@ -146,6 +147,23 @@ def scroll_for(labels, tries=6):
                 return label, xml
         swipe_up()
     return None, dump()
+
+
+def scroll_to_end(max_swipes=SWIPES_MAX):
+    """Swipe until the screen stops changing, so the last frame is the real end of the page.
+
+    A card that sits under the tab bar at the top of a page proves nothing on its own: what matters is whether the end
+    of the content can be scrolled clear of the bar. This returns the number of swipes it took.
+    """
+    previous = None
+    for i in range(max_swipes):
+        before = screen_texts(dump())
+        swipe_up()
+        after = screen_texts(dump())
+        if before == after:
+            return i
+        previous = after
+    return max_swipes
 
 
 def capture(name):
@@ -247,6 +265,10 @@ def main():
             swipe_up()
         assert_tabs_visible(f"{slug}-bottom")
         index.append(capture(f"{len(index) + 1:02d}-{slug}-bottom"))
+        swipes = scroll_to_end()
+        print(f"«{slug}» reached its end after {swipes} more swipes")
+        assert_tabs_visible(f"{slug}-end")
+        index.append(capture(f"{len(index) + 1:02d}-{slug}-end"))
 
     # Pages inside «حسابي», reached by scrolling the account page. A page this build does not offer is written into the
     # index as missing rather than silently skipped.
