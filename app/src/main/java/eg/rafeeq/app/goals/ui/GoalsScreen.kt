@@ -6,6 +6,10 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -159,18 +163,49 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 }
                 Spacer(Modifier.height(6.dp))
             }
+            // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
+            // field. It has a label and a calendar that opens a real picker now; the masked form still types.
+            var showDuePicker by remember { mutableStateOf(false) }
             OutlinedTextField(
                 value = dueText,
                 onValueChange = { dueText = WorshipDateFormat.maskDmy(it); dueError = "" },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("الموعد المستهدف", fontSize = 13.sp) }
+                label = { Text("الموعد المستهدف (اختياري)", fontSize = 13.sp) },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { showDuePicker = true },
+                        modifier = Modifier.semantics { contentDescription = "اختار الموعد المستهدف من التقويم" },
+                    ) { Icon(painterResource(R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = p.brand) }
+                }
             )
+            if (showDuePicker) {
+                val duePicker = rememberDatePickerState()
+                DatePickerDialog(
+                    onDismissRequest = { showDuePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            duePicker.selectedDateMillis?.let { ms ->
+                                val d = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC).toLocalDate()
+                                dueText = "%02d/%02d/%04d".format(d.dayOfMonth, d.monthValue, d.year)
+                                dueError = ""
+                            }
+                            showDuePicker = false
+                        }) { Text("اختار", fontWeight = FontWeight.Bold) }
+                    },
+                    dismissButton = { TextButton(onClick = { showDuePicker = false }) { Text("إلغاء", fontWeight = FontWeight.Bold) } },
+                ) { DatePicker(state = duePicker) }
+            }
             if (dueError.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
                 Text(dueError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(10.dp))
+            // Item 32: the button was grey and silent. It says what it is waiting for instead of being a dead control.
+            if (title.isBlank()) {
+                Text("اكتب اسم الهدف الأول عشان «إضافة الهدف» يتفعّل.", fontSize = 12.sp, color = p.mutedText)
+                Spacer(Modifier.height(4.dp))
+            }
             RfButton(
                 text = "إضافة الهدف",
                 enabled = title.isNotBlank(),

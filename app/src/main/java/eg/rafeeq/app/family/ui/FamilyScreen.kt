@@ -11,7 +11,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -21,6 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -225,8 +234,10 @@ fun FamilyScreen(
         // the household, member by member - and nothing medical, because nothing medical is stored here.
         if (services.exportIo.available()) {
             RfCard(Modifier.fillMaxWidth()) {
+                // Item 24: «(اختياري)» twice, one line above the other. The heading carries it once; the button is
+                // just the thing you press.
                 MutedText("خيارات تصدير بيانات الأسرة (اختياري)")
-                RfButton("ملف Excel لكل الأسرة (اختياري)", {
+                RfButton("ملف Excel لكل الأسرة", {
                     scope.launch {
                         val written = runCatching {
                             services.exportIo.share(
@@ -316,7 +327,41 @@ internal fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, 
         if (FamilyLogic.takesCustomRelation(relation)) {
             OutlinedTextField(custom, { custom = it }, label = { Text("اكتب الصفة (مثلاً: جدي، أختي)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
-        OutlinedTextField(birth, { birth = it }, label = { Text("تاريخ الميلاد (سنة-شهر-يوم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        // Item 14: a lone typing cursor under a label. The calendar is beside it now and writes the same
+        // year-month-day the field and calcAge already read.
+        var showBirthPicker by remember(initial?.id) { mutableStateOf(false) }
+        OutlinedTextField(
+            birth, { birth = it },
+            label = { Text("تاريخ الميلاد (سنة-شهر-يوم)", fontSize = RafeeqType.caption) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            trailingIcon = {
+                IconButton(
+                    onClick = { showBirthPicker = true },
+                    modifier = Modifier.semantics { contentDescription = "اختار تاريخ الميلاد من التقويم" },
+                ) { Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = ink) }
+            }
+        )
+        if (showBirthPicker) {
+            val birthPicker = rememberDatePickerState(
+                initialSelectedDateMillis = runCatching {
+                    java.time.LocalDate.parse(birth).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                }.getOrNull(),
+            )
+            DatePickerDialog(
+                onDismissRequest = { showBirthPicker = false },
+                confirmButton = {
+                    TextButton(onClick = {
+                        birthPicker.selectedDateMillis?.let { ms ->
+                            val d = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC).toLocalDate()
+                            birth = "%04d-%02d-%02d".format(d.year, d.monthValue, d.dayOfMonth)
+                        }
+                        showBirthPicker = false
+                    }) { Text("اختار", fontWeight = FontWeight.Bold) }
+                },
+                dismissButton = { TextButton(onClick = { showBirthPicker = false }) { Text("إلغاء", fontWeight = FontWeight.Bold) } },
+            ) { DatePicker(state = birthPicker) }
+        }
         RfButton(if (initial != null) "حفظ التعديل" else "حفظ", {
             if (name.isNotBlank()) onSave(name.trim(), relation, custom.trim(), birth.trim())
         }, enabled = name.isNotBlank())

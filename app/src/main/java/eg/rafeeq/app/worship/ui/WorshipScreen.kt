@@ -314,9 +314,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             // is this. Twenty-odd cities as chips pushed the times down the card, and a select cuts no label.
             var cityMenu by remember { mutableStateOf(false) }
             val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
+            // Item 25: the field showed «حسب موقعي» and the menu's first row said it again, one above the other. The
+            // field names the state now («موقعي الحالي»); the row keeps the words of the choice itself.
+            val cityFieldText = if (cityKey.isBlank()) "موقعي الحالي" else cityOptions.firstOrNull { it.first == cityKey }?.second ?: "موقعي الحالي"
             ExposedDropdownMenuBox(expanded = cityMenu, onExpandedChange = { cityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" }) {
                 OutlinedTextField(
-                    value = cityOptions.firstOrNull { it.first == cityKey }?.second ?: "حسب موقعي",
+                    value = cityFieldText,
                     onValueChange = {}, readOnly = true,
                     textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
