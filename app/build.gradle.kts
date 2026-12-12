@@ -52,6 +52,11 @@ android {
     // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
     applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.11.0"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
+    buildConfigField("boolean", "CAPTURE_NO_COMMUNITY", (project.findProperty("captureNoCommunity") == "true").toString())
+    // Capture builds must not touch production Firestore: the transit tab's community card reads `transitRoutes` on
+    // open (an unauthenticated query), so every screenshot run was spending part of the shared daily quota for a screen
+    // the run is not proving. With -PcaptureNoCommunity=true the lane passes no repository and the card renders its
+    // honest "not available" state, which also makes the capture deterministic. Release builds never set the property.
   }
   // Two channels, one app. Both carry the same applicationId and the same signing key, so a phone never ends up
   // with two Rafeeqs and a person's data stays where it is; what differs is what the build offers. The Play
@@ -76,11 +81,6 @@ android {
     }
   }
   buildFeatures { compose = true; buildConfig = true }
-  // Capture builds must not touch production Firestore. The transit tab composes a community card that reads
-  // `transitRoutes` on open (an unauthenticated query, ~50 documents), so every screenshot run was spending a slice of
-  // the shared daily quota for a screen that is not what the run is proving. With this true the lane passes no
-  // repository and the card shows its honest "not available" state instead.
-  buildConfigField("boolean", "CAPTURE_NO_COMMUNITY", (project.findProperty("captureNoCommunity") == "true").toString())
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
