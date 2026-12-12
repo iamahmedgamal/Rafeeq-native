@@ -56,6 +56,9 @@ fun SubscriptionCard(
     /** True when the caller supplies the manual InstaPay/PayPal route, which is the only way to Pro in the APK build. */
     manualAvailable: Boolean = false, manualPro: @Composable () -> Unit = {},
 ) {
+    // The card itself enforces the channel, not only its callers: a manual route handed to the Play build
+    // is never rendered there.
+    val manualAvailable = manualAvailable && !eg.rafeeq.app.BuildConfig.PLAY_BUILD
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(startExpanded) }

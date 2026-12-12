@@ -129,6 +129,16 @@ class UpdateCheckTest {
         assertTrue("mandatory must stay mandatory", mandatory.mandatory)
     }
 
+    @Test fun mandatoryBlocksOnlyWhenANewerManifestExists() {
+        val mandatory = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "mandatory"))
+        assertTrue("mandatory with an installable release is a wall", UpdateCheck.blocksApp(mandatory, 451, hasNewerManifest = true))
+        assertEquals("mandatory ahead of its release walls nothing", false, UpdateCheck.blocksApp(mandatory, 451, hasNewerManifest = false))
+        val floored = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "optional").put("minSupportedBuild", 452))
+        assertTrue("the published floor blocks even with no manifest to install", UpdateCheck.blocksApp(floored, 451, hasNewerManifest = false))
+        val optional = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "optional"))
+        assertEquals("optional never blocks", false, UpdateCheck.blocksApp(optional, 451, hasNewerManifest = true))
+    }
+
     @Test fun aManifestThatDoesNotAnswerOffersNothing() = runBlocking {
         assertNull("no manifest, no update", UpdateCheck.newer(FakeHttp(emptyMap()), 450))
     }

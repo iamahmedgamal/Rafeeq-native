@@ -94,6 +94,15 @@ object UpdateCheck {
     fun mustUpdate(policy: UpdatePolicy, currentBuild: Int = BuildConfig.VERSION_CODE): Boolean =
         policy.minSupportedBuild > 0 && currentBuild < policy.minSupportedBuild
 
+    /**
+     * Whether the blocking screen owns the app. The published floor always blocks; `updateMode=mandatory`
+     * blocks only when a newer installable manifest actually exists, so a mandatory flag published ahead of
+     * its release cannot wall a build with nothing to install. Before this, mandatory without a floor fell
+     * through to the dismissible home banner, which is the opposite of what the dashboard asked for.
+     */
+    fun blocksApp(policy: UpdatePolicy, currentBuild: Int, hasNewerManifest: Boolean): Boolean =
+        mustUpdate(policy, currentBuild) || (policy.mandatory && hasNewerManifest)
+
     fun parse(o: JSONObject, currentBuild: Int): UpdateManifest? {
         if (o.optString("packageName") != PACKAGE) return null
         val version = o.optString("version")
@@ -259,14 +268,20 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
                 scope.launch {
                     val r = UpdateInstall.download(services.http, m, UpdateInstall.file(ctx))
                     r.onSuccess { f ->
-                        services.store.set(UpdateInstall.KEY_DOWNLOADED, m.build.toString())
-                        msg = when (UpdateInstall.install(ctx, f)) {
+                        val outcome = UpdateInstall.install(ctx, f)
+                        msg = when (outcome) {
                             UpdateInstall.Outcome.STARTED -> "المثبت فتح. كمّل التثبيت من شاشة أندرويد."
                             UpdateInstall.Outcome.NEEDS_PERMISSION ->
                                 "اسمح لرفيق بالتثبيت من الإعدادات اللي فتحت، وبعدين اضغط «نزّل وثبّت» تاني."
-                            UpdateInstall.Outcome.FAILED -> "معرفتش أفتح مثبت النظام."
+                            UpdateInstall.Outcome.FAILED -> "معرفتش أفتح مثبت النظام. جرّب تاني."
                         }
-                        found = null
+                        // Only a real hand-off quiets the card. Clearing it on NEEDS_PERMISSION/FAILED removed
+                        // the very button the message tells the person to press again (the banner already
+                        // keeps its button for the same reason).
+                        if (outcome == UpdateInstall.Outcome.STARTED) {
+                            services.store.set(UpdateInstall.KEY_DOWNLOADED, m.build.toString())
+                            found = null
+                        }
                     }
                     r.onFailure { e ->
                         msg = e.message ?: "التنزيل ما كمّلش. جرّب تاني."
@@ -298,7 +313,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
         val m = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull() ?: return@LaunchedEffect
         val policy = UpdateCheck.policy(services.http)
         // Mandatory is a wall, not a banner, and silent means the dashboard does not want a banner at all.
-        if (policy.silent || UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        if (policy.silent || policy.mandatory || UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
         val dismissed = services.store.get(UpdateInstall.KEY_DISMISSED)?.toIntOrNull() ?: 0
         if (dismissed >= m.build) return@LaunchedEffect
         found = m
@@ -382,9 +397,11 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
 
     LaunchedEffect(Unit) {
         val policy = UpdateCheck.policy(services.http)
-        if (!UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        if (!policy.mandatory && !UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        val found = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
+        if (!UpdateCheck.blocksApp(policy, currentBuild, found != null)) return@LaunchedEffect
         blocking = true
-        manifest = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
+        manifest = found
         if (manifest == null) notice = "التحديث مش متاح دلوقتي. جرّب تفتح التطبيق تاني بعد شوية."
     }
 

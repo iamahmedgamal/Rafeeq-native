@@ -51,6 +51,9 @@ fun ManualProBlock(
     onSubmit: (ManualPlan, ManualPayRoute, ScreenshotPick.Ok) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Defence in depth: callers already gate this, but the manual route must be absent from the Play build
+    // even if a future caller forgets - Google refuses a digital sale outside Play billing.
+    if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) return
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val picker = rememberPaymentScreenshotPicker()
@@ -205,6 +208,7 @@ fun ManualProBlock(
  */
 @Composable
 fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
+    if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) return
     LaunchedEffect(Unit) { request.load() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
