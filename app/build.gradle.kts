@@ -148,7 +148,7 @@ dependencies {
   // while the Paparazzi library was never on the test classpath. 1.3.4 matches this module
   // (Kotlin 1.9.24, compileSdk 34); the plugin is already declared at the same version in the
   // root build file.
-  testImplementation("app.cash.paparazzi:paparazzi:1.3.4")
+  testImplementation("app.cash.paparazzi:paparazzi:1.3.5")
   testImplementation("androidx.compose.ui:ui-tooling-preview")
   debugImplementation("androidx.compose.ui:ui-tooling")
   testImplementation("junit:junit:4.13.2")
