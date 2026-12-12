@@ -10,8 +10,12 @@ which screen each PNG is — read from the screen at capture time, not from the 
 
 Labels are never guessed. Every tap comes from a node in the live `uiautomator dump`, and a label that is not on screen
 is printed with the labels that are, so a wrong label fails loudly instead of tapping a guessed coordinate.
+
+Every tab is captured twice: once at the top, and once after scrolling to the bottom, because a card that runs under
+the tab bar at the top of a page may simply be further down it.
 """
 import glob
+import os
 import subprocess
 import sys
 import time
@@ -20,7 +24,8 @@ from pathlib import Path
 
 SERIAL = "emulator-5554"
 PACKAGE = "eg.rafeeq.app"
-OUT = Path("shots")
+FLAVOUR = os.environ.get("FLAVOUR", "website")
+OUT = Path("shots") / FLAVOUR
 
 # The first-run sheet's own copy, from eg.rafeeq.app.tutorial.PermsCopy — the title that proves we are still on it, and
 # the two controls that leave it. «يلا نبدأ» comes after the permissions resolve, «تخطى دلوقتي» skips them.
@@ -36,17 +41,20 @@ NAV = [
     ("حسابي", "account"),
 ]
 
-# Pages that live inside «حسابي» and are worth a frame of their own, captured only if the account page actually offers
-# them. Each entry is (label on the account page, slug, screen text that must be up before the frame counts).
-ACCOUNT_PAGES = [
-    (["بيتك"], "household", "بيتك"),
-    (["برو", "Pro", "خطط", "الخطط", "اشترك", "الاشتراك"], "pro", None),
-]
-
 # A section's first visit opens its own intro sheet over the page and over the tab bar. The sheet is a real first-time
 # screen and is captured as its own frame; these are the controls that close it, in the order they are tried. The sheet
 # is dismissed by the label the sheet itself shows, never by a coordinate.
 DISMISS = ["فهمت", "تم", "حسناً", "حسنا", "إغلاق", "متابعة"]
+
+# Pages that live inside «حسابي». Each is looked for by scrolling the account page, because on the 1080x2340 capture the
+# first screenful ends at the theme row and these sit below it. The Play flavour filters «بيتك» out on purpose, so a
+# miss there is a difference worth recording, not a failure.
+ACCOUNT_PAGES = [
+    (["بيتك"], "household", None),
+    (["برو", "Pro", "خطط", "الخطط", "اشترك", "الاشتراك"], "pro", None),
+]
+
+SWIPES_FOR_BOTTOM = 4
 
 
 def adb(*args, timeout=120):
@@ -109,36 +117,6 @@ def find(xml, needle, clickable_only=True):
     return None
 
 
-def assert_tabs_visible(where):
-    """Every tab label on screen means the page is not covered by a sheet. A covered page is not evidence."""
-    xml = dump()
-    missing = [label for label, _ in NAV if not find(xml, label, clickable_only=False)]
-    if missing:
-        fail(f"{where}: the tab bar is covered, «{missing[0]}» is not on screen; the frame would not be the page")
-    return xml
-
-
-def dismiss_sheet(slug, index):
-    """Capture a section's intro sheet as its own frame, then close it so the page behind and the tab bar come back.
-
-    Returns True when a sheet was there. A section that opens without one is left alone.
-    """
-    xml = dump()
-    control = next((find(xml, label, clickable_only=False) for label in DISMISS if find(xml, label, clickable_only=False)), None)
-    if not control:
-        return False
-    index.append(capture(f"{len(index) + 1:02d}-{slug}-intro"))
-    adb("shell", "input", "tap", str(control["x"]), str(control["y"]))
-    deadline = time.time() + 10
-    while time.time() < deadline:
-        time.sleep(1)
-        if not find(dump(), control["text"], clickable_only=False):
-            print(f"closed the «{slug}» intro sheet with «{control['text']}»")
-            return True
-    print(f"the «{slug}» intro sheet did not close on «{control['text']}»; the frame after it may still be covered")
-    return True
-
-
 def tap_label(label, timeout=15):
     """Tap the node carrying this label, from the live dump. A label that is not there is a loud failure."""
     deadline = time.time() + timeout
@@ -152,6 +130,22 @@ def tap_label(label, timeout=15):
         seen = screen_texts(xml)
         time.sleep(1)
     fail(f"«{label}» is not on screen; the screen says: {seen[:12]}")
+
+
+def swipe_up():
+    adb("shell", "input", "swipe", "540", "1800", "540", "700", "300")
+    time.sleep(1)
+
+
+def scroll_for(labels, tries=6):
+    """Swipe up until one of these labels is on screen. Returns (label or None, xml)."""
+    for _ in range(tries):
+        xml = dump()
+        for label in labels:
+            if find(xml, label, clickable_only=False):
+                return label, xml
+        swipe_up()
+    return None, dump()
 
 
 def capture(name):
@@ -170,6 +164,33 @@ def capture(name):
     return f"{path.name} | {texts[0]} | {len(texts)} nodes"
 
 
+def assert_tabs_visible(where):
+    """Every tab label on screen means the page is not covered by a sheet. A covered page is not evidence."""
+    xml = dump()
+    missing = [label for label, _ in NAV if not find(xml, label, clickable_only=False)]
+    if missing:
+        fail(f"{where}: the tab bar is covered, «{missing[0]}» is not on screen; the frame would not be the page")
+    return xml
+
+
+def dismiss_sheet(slug, index):
+    """Capture a section's intro sheet as its own frame, then close it so the page behind and the tab bar come back."""
+    xml = dump()
+    control = next((find(xml, label, clickable_only=False) for label in DISMISS if find(xml, label, clickable_only=False)), None)
+    if not control:
+        return False
+    index.append(capture(f"{len(index) + 1:02d}-{slug}-intro"))
+    adb("shell", "input", "tap", str(control["x"]), str(control["y"]))
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        time.sleep(1)
+        if not find(dump(), control["text"], clickable_only=False):
+            print(f"closed the «{slug}» intro sheet with «{control['text']}»")
+            return True
+    print(f"the «{slug}» intro sheet did not close on «{control['text']}»; the frame after it may still be covered")
+    return True
+
+
 def launch():
     start = adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity", timeout=180)
     if "Status: ok" not in (start.stdout or "") + (start.stderr or ""):
@@ -177,14 +198,14 @@ def launch():
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     index = []
 
-    apks = glob.glob("app/build/outputs/apk/website/debug/**/*.apk", recursive=True)
+    apks = glob.glob(f"app/build/outputs/apk/{FLAVOUR}/debug/**/*.apk", recursive=True)
     if not apks:
-        fail("no website debug APK was built, so there is nothing to capture")
+        fail(f"no {FLAVOUR} debug APK was built, so there is nothing to capture")
     apk = apks[0]
-    print("apk:", apk)
+    print("apk:", apk, "flavour:", FLAVOUR)
     install = adb("install", "-r", apk, timeout=300)
     print((install.stdout + install.stderr).strip()[:400])
     if "Success" not in (install.stdout + install.stderr):
@@ -213,28 +234,30 @@ def main():
     tap_label(leave)
     time.sleep(3)
 
-    # The tabs are captured in the order a person would visit them, each named for the screen that is actually up.
-    for position, (label, slug) in enumerate(NAV, start=2):
+    # Each tab: the intro sheet once (if this build shows one), the page at the top, then the page at its bottom, so a
+    # card that looks cut off at the top of a page is checked by scrolling rather than assumed.
+    for label, slug in NAV:
         tap_label(label)
         time.sleep(3)
         dismiss_sheet(slug, index)
         time.sleep(2)
         assert_tabs_visible(slug)
         index.append(capture(f"{len(index) + 1:02d}-{slug}"))
+        for _ in range(SWIPES_FOR_BOTTOM):
+            swipe_up()
+        assert_tabs_visible(f"{slug}-bottom")
+        index.append(capture(f"{len(index) + 1:02d}-{slug}-bottom"))
 
-    # Pages inside «حسابي». Captured only when the account page offers the label; a page that is not reachable is
-    # written into the index as missing rather than silently skipped.
+    # Pages inside «حسابي», reached by scrolling the account page. A page this build does not offer is written into the
+    # index as missing rather than silently skipped.
     for labels, slug, must_say in ACCOUNT_PAGES:
         tap_label("حسابي")
         time.sleep(2)
-        dismiss_sheet(slug, index)
-        xml = dump()
-        offered = [n["text"] for n in nodes(xml) if n["package"] == PACKAGE and n["clickable"]]
-        index.append(f"(account page) | {slug} | offers: {' · '.join(offered[:14])}")
-        label = next((candidate for candidate in labels if find(xml, candidate, clickable_only=False)), None)
+        label, xml = scroll_for(labels)
         if not label:
-            print(f"not reachable from «حسابي»: tried {labels}; the page offers {offered[:14]}")
-            index.append(f"(no frame) | {slug} | not reachable from «حسابي»")
+            offered = [n["text"] for n in nodes(xml) if n["package"] == PACKAGE][:14]
+            print(f"not reachable from «حسابي»: tried {labels}; the page shows {offered}")
+            index.append(f"(no frame) | {slug} | not reachable from «حسابي» in the {FLAVOUR} build")
             continue
         tap_label(label)
         time.sleep(3)
@@ -244,6 +267,8 @@ def main():
             print(f"«{label}» opened without «{must_say}» on screen; no frame taken")
             continue
         index.append(capture(f"{len(index) + 1:02d}-{slug}"))
+        adb("shell", "input", "keyevent", "4")   # back to «حسابي»
+        time.sleep(2)
 
     # An offline frame, from the same install and still signed into nothing: airplane-mode states are what a user with
     # no connection actually sees, and they are the reachable error states this build can produce without any account.
@@ -261,7 +286,7 @@ def main():
     adb("shell", "svc", "data", "enable")
 
     (OUT / "index.txt").write_text("\n".join(index) + "\n", encoding="utf-8")
-    print(f"\n{len(index)} entries, index written to {OUT / 'index.txt'}")
+    print(f"\n{len(index)} entries for the {FLAVOUR} flavour, index written to {OUT / 'index.txt'}")
     print("NOT PROVEN HERE: that these screens look right. This captures pixels; judging them is a separate read.")
 
 

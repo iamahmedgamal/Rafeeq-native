@@ -44,7 +44,7 @@ private val SUBS = listOf(
     }
     ScreenScaffold("المواصلات", nav, scroll = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> TChip(l, sub == k) { sub = k } } }
+            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> TChip(l, sub == k) { sub = k } } }
             // Each section fails alone: a broken source shows its own
             // honest fallback, the section (and screen) never goes empty.
             SectionGuard(sub) {

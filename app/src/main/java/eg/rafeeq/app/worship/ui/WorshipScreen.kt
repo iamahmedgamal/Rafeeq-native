@@ -84,6 +84,10 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             TABS.forEach { (id, label) ->
                 RfChip(label, selected = tab == id, onClick = { tab = id })
             }
+            // «اتجاه القبلة» is a page of its own rather than a sixth tab, so it sits with the strip it belongs to.
+            // It used to be a TextButton in the lane, outside this scaffold, which drew it above the screen's header
+            // as a word floating on its own.
+            RfChip("اتجاه القبلة", selected = false, onClick = { nav.push("qibla") })
         }
         Spacer(Modifier.height(4.dp))
         when (tab) {
@@ -427,9 +431,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
 
     // 1.11 hijri + date
     if (snapshot != null) {
-        val hijri = WorshipDateFormat.hijriApiToWords(snapshot!!.hijri)
-        val readable = WorshipDateFormat.dmy(snapshot!!.date)
-        val line = listOfNotNull(hijri.takeIf { it.isNotBlank() }, readable).joinToString(" · ")
+        val line = WorshipDateFormat.dateLine(snapshot!!.hijri, snapshot!!.dateKey, snapshot!!.date)
         if (line.isNotBlank()) MutedText(line)
         Spacer(Modifier.height(8.dp))
     }

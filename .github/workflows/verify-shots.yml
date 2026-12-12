@@ -2,10 +2,13 @@ name: verify-shots
 
 # Screen PNGs of a brand-new install, from the same job as the build, so no APK ever has to leave the runner.
 #
-# This workflow uploads exactly one artifact and it holds only PNGs of this package's own screens plus an index of which
-# screen each one is. It never uploads the APK, never uploads logcat, and never runs against a signed-in account: the
-# install is cleared first and nothing signs in. On a public repository any GitHub account holding the run link can
+# This workflow uploads one artifact per flavour and it holds only PNGs of this package's own screens plus an index of
+# which screen each one is. It never uploads the APK, never uploads logcat, and never runs against a signed-in account:
+# the install is cleared first and nothing signs in. On a public repository any GitHub account holding the run link can
 # download the artifact, which is why retention is one day and the run is a single scoped pass on one commit.
+#
+# Both flavours run because they are not the same app: the Play build filters «بيتك» out of the home tiles on purpose,
+# and that difference is exactly what a website-only capture cannot show.
 #
 # Its own branch prefix, because `build-check/**` would otherwise match and start a second run that uploads a debug APK.
 on:
@@ -20,6 +23,14 @@ jobs:
   screens:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavour: website
+            task: assembleWebsiteDebug
+          - flavour: play
+            task: assemblePlayDebug
     steps:
       - uses: actions/checkout@v4
 
@@ -41,10 +52,18 @@ jobs:
           accept-android-sdk-licenses: true
           packages: "platforms;android-34 build-tools;34.0.0 platform-tools emulator system-images;android-34;google_apis;x86_64"
 
-      - name: build the website debug APK
+      - name: build the ${{ matrix.flavour }} debug APK
         id: build
         continue-on-error: true
-        run: gradle :app:assembleWebsiteDebug --stacktrace
+        run: gradle :app:${{ matrix.task }} --stacktrace
+
+      # One flavour runs the unit tests, so the same run that takes the screens also proves the tree compiles and the
+      # suite is green. The other flavour builds only: two test runs would double the cost for the same answer.
+      - name: run the unit tests
+        if: matrix.flavour == 'website'
+        id: tests
+        continue-on-error: true
+        run: gradle :app:testWebsiteDebugUnitTest --stacktrace
 
       - name: let the runner reach KVM
         if: steps.build.outcome == 'success'
@@ -66,25 +85,30 @@ jobs:
         id: capture
         if: steps.build.outcome == 'success' && steps.boot.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 20
+        env:
+          FLAVOUR: ${{ matrix.flavour }}
         run: python3 tools/emulator/shots.py
 
-      # PNGs only: `shots/` holds the screencaps and index.txt, and the APK path is not named here at all.
-      - name: upload the screens
+      # PNGs only: `shots/<flavour>/` holds the screencaps and index.txt, and the APK path is not named here at all.
+      - name: upload the ${{ matrix.flavour }} screens
         if: always() && steps.boot.outcome == 'success'
         uses: actions/upload-artifact@v5
         with:
-          name: screens-${{ github.sha }}
-          path: shots/
+          name: screens-${{ matrix.flavour }}-${{ github.sha }}
+          path: shots/${{ matrix.flavour }}/
           retention-days: 1
           if-no-files-found: warn
 
       - name: verdict
         if: always()
         run: |
+          echo "flavour: ${{ matrix.flavour }}"
           echo "build:   ${{ steps.build.outcome }}"
+          echo "tests:   ${{ steps.tests.outcome }}"
           echo "boot:    ${{ steps.boot.outcome }}"
           echo "capture: ${{ steps.capture.outcome }}"
           test "${{ steps.build.outcome }}" = "success"
+          test "${{ steps.tests.outcome }}" != "failure"
           test "${{ steps.boot.outcome }}" = "success"
           test "${{ steps.capture.outcome }}" = "success"

@@ -26,10 +26,9 @@ object WorshipLane : LaneEntry {
                 QiblaScreen(fix?.lat, fix?.lng, null)
             }
         } else {
-            Column {
-                TextButton(onClick = { nav.push("qibla") }) { Text("اتجاه القبلة") }
-                WorshipScreen(services, nav)
-            }
+            // «اتجاه القبلة» moved into the worship strip inside WorshipScreen: from here it drew above that screen's
+            // own header, which read as a word floating on the page with nothing around it.
+            WorshipScreen(services, nav)
         }
     }
 }

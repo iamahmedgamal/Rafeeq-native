@@ -42,7 +42,15 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
     val sub = p.mutedText
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = p.cardSurface) {
+    Surface(
+        modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+        color = p.cardSurface,
+        // The panel and its backdrop are the same paper colour, so the panel had no edge at all and the guide read as a
+        // blank screen with words at the bottom. A shadow is the whole fix: the panel now sits above the page instead
+        // of merging into it, and the backdrop stays opaque so nothing behind the guide becomes readable.
+        shadowElevation = 24.dp
+    ) {
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 32.dp).heightIn(max = 560.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else p.line))
             Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
