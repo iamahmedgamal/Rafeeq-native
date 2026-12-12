@@ -27,10 +27,15 @@ class PlayOwnershipGuardTest {
         OwnedPurchase(listOf("rafeeq_pro_monthly"), "token", acknowledged = true, autoRenewing = true, pending = pending)
 
     @Test fun everyConfiguredProductKeepsItsVerifiedConsoleBasePlan() {
-        // Verified from the Console: both products active, auto-renewing, one active base plan apiece. Blanking this map
-        // takes the existing plans off the shelf, so it is pinned rather than left to a later edit.
+        // Verified from the Console: monthly and yearly are active with one auto-renewing base plan apiece, and the
+        // quarterly draft is rafeeq_pro_quarterly -> quarterly (P3M, Egypt, EGP 99.99). Blanking or renaming an entry
+        // takes a plan off the shelf, so the map is pinned rather than left to a later edit.
         assertEquals(
-            mapOf("rafeeq_pro_monthly" to "monthly", "rafeeq_pro_yearly" to "yearly"),
+            mapOf(
+                "rafeeq_pro_monthly" to "monthly",
+                "rafeeq_pro_yearly" to "yearly",
+                "rafeeq_pro_quarterly" to "quarterly",
+            ),
             PlayBillingConfig.PRO_BASE_PLANS,
         )
         assertTrue(PlayBillingConfig.offersConfirmed)

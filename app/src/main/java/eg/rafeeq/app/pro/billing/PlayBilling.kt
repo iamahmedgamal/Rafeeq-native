@@ -33,6 +33,10 @@ object PlayBillingConfig {
     val PRO_PRODUCT_IDS: List<String> = listOf(
         "rafeeq_pro_monthly",
         "rafeeq_pro_yearly",
+        // The three-month plan, inactive in the Console until it is activated. Play answers no details for an inactive
+        // product, so listing it here adds nothing to the screen until it is live; it only means the build that ships
+        // with it already knows the product and its term.
+        "rafeeq_pro_quarterly",
     )
     /**
      * The base plan each product sells, as the Play Console names it (verified from the Console, not from a guess):
@@ -42,6 +46,7 @@ object PlayBillingConfig {
     val PRO_BASE_PLANS: Map<String, String> = mapOf(
         "rafeeq_pro_monthly" to "monthly",
         "rafeeq_pro_yearly" to "yearly",
+        "rafeeq_pro_quarterly" to "quarterly",
     )
     val isConfigured: Boolean
         get() = PRO_PRODUCT_IDS.isNotEmpty() && PRO_PRODUCT_IDS.none { it.startsWith("TODO_") }
