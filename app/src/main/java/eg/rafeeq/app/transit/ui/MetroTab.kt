@@ -90,6 +90,11 @@ private const val RECENT_KEY = "rfq_metro_recent"
                         MetroRouteDots(dotColor = p.brass, trackColor = p.mint)
                     }
                 }
+                // Item 4: the station list is empty in this build, so the two pickers were two empty boxes asking to
+                // be pressed and answering with nothing. They leave the screen until there are stations to choose.
+                if (repo.metroStations.isEmpty()) {
+                    Muted("محطات المترو مش متاحة في النسخة دي لسه، فاختيار المحطة مش ظاهر. المسار والأجرة هيشتغلوا أول ما المحطات تتضاف.")
+                } else {
                 StationButton("محطة الركوب", from) { picker = "from" }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { val t = from; from = to; to = t }, modifier = Modifier.height(48.dp)) {
@@ -99,6 +104,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     }
                 }
                 StationButton("محطة النزول", to) { picker = "to" }
+                }
             }
         }
         if (route != null) RouteSummary(route, repo, onExpense = { logExpense(store, "مترو: $from ← $to", route.fare.toDouble()) }, onSave = { saved = TransitModel.saveTrip(saved, route); store.set(SAVED_KEY, MiniJson.write(saved)) }, uri = { uri.openUri(it) })
@@ -193,14 +199,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
  */
 @Composable
 private fun MetroRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    val transition = rememberInfiniteTransition(label = "metro-route")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
-        label = "metro-route-progress",
-    )
-    val paper = LocalRafeeq.current.paper
+    // Item 10, the same defect as the SuperJet band: a bright dot rode the track on an infinite transition, so the
+    // card recomposed for as long as the screen was open and the dot read as a stray yellow mark. Even track, no
+    // traveller.
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
         val step = 14.dp.toPx()
@@ -209,9 +210,7 @@ private fun MetroRouteDots(modifier: Modifier = Modifier, dotColor: Color, track
             drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
             x += step
         }
-        val trainX = size.width - progress * size.width
-        drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(trainX, y))
-        drawCircle(paper, radius = 2.dp.toPx(), center = Offset(trainX, y))
+        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
     }
 }
 
