@@ -55,7 +55,7 @@ object SyncPayloads {
         // The notification settings: prayer and adhan choices, the quiet hours, and the per-topic switches.
         // They describe the person, not the device, so they travel. A scheduled alarm does not: that is the
         // device's own business and stays local.
-        NotifPrefs.KEY,
+        NotifPrefsStore.KEY,
         AdhanSounds.ADHAN_CHOICE_KEY
     )
 

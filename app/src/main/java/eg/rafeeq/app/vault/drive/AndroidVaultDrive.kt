@@ -65,11 +65,12 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
         val tok = cachedToken ?: return@withContext null
         val folder = ensureFolder() ?: return@withContext null
         if (fileId != null) {
-            val ok = send(
+            // send() answers the body on 2xx and null on anything else, so a body is the success test here.
+            val body = send(
                 tok, "https://www.googleapis.com/upload/drive/v3/files/$fileId?uploadType=media",
                 "PATCH", json.toByteArray(Charsets.UTF_8), "application/json"
             )
-            return@withContext if (ok) fileId else null
+            return@withContext if (body != null) fileId else null
         }
         val meta = Json.write(mapOf("name" to VaultDriveBackup.FILE_NAME, "parents" to listOf(folder)))
         val boundary = "rafiq" + System.nanoTime()

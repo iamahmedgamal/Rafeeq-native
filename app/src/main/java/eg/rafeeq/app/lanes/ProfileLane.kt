@@ -241,7 +241,6 @@ object ProfileLane : LaneEntry {
                 eg.rafeeq.app.pro.ui.ProWall(services, "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق برو.")
             },
             accountTools = {
-                eg.rafeeq.app.sync.ui.SyncStatusCard()
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { nav.push("pro") })
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
                     // The account's own answer, not a build flag: a Pro user was once handed null here and saw the
