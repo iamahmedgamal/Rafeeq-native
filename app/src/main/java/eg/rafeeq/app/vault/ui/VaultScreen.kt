@@ -519,6 +519,9 @@ fun VaultScreen(
                         services,
                         "استيراد نسخة أكبر",
                         "النسخة اللي في الملف فيها مستندات أكتر من حدود الباقة. برو بتفتح خزنة أكبر.",
+                        // The plans page, the same route «اشترك» takes: on the Play build it is the store paywall, and
+                        // the inline card here has no billing seam to offer one.
+                        onOpenPlans = { nav.open("profile", "pro") },
                     )
                 }
             }

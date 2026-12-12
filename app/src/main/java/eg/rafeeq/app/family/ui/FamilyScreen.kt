@@ -213,6 +213,7 @@ fun FamilyScreen(
                 services,
                 "بيانات كل الأطفال",
                 "الباقة المجانية بتفتح بيانات طفل واحد. برو بتفتح لحد " + FamilyPolicy.DEFAULTS.proMembers + " أفراد في الأسرة.",
+                onOpenPlans = { nav.open("profile", "pro") },
             )
         }
 
