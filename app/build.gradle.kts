@@ -86,6 +86,10 @@ android {
   // data and the index references no .gz file, so AAPT ignores them and the duplicate-
   // resources merge error (CI run #16) goes away. Delete the .gz files properly later.
   aaptOptions { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.gz" }
+  // The shot sources live in ONE tree, src/screenshotTest/kotlin. They used to be copied into src/test as well,
+  // and the line below added the second copy on top of the first, so every Paparazzi run died on "Redeclaration"
+  // for every shot class and no shot could be rendered at all. The src/test copies are gone; this directory is the
+  // only home, and it is only on the source set when the plugin is on.
   if (withPaparazzi) sourceSets.getByName("test").java.srcDir("src/screenshotTest/kotlin")
 }
 // Paparazzi golden screenshot tests are OUT of CI by Ahmed's decision: the design is still
