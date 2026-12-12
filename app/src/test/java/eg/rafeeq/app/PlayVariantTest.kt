@@ -14,7 +14,7 @@ class PlayVariantTest {
      */
     @Test fun theFamilyCardAndTabAreInBothBuildsAndEmergencyInNeither() {
         assertTrue(HomeModel.groups(false).first().cards.any { it.id == "family" })
-        assertTrue(legacyTabs(false).any { it.id == "family" })
+        assertTrue(legacyTabs().any { it.id == "family" })
         assertTrue(HomeModel.groups(true).first().cards.any { it.id == "family" })
         assertTrue(HomeModel.groups(false).first().cards.none { it.id == "emergency" })
         assertTrue(HomeModel.groups(true).first().cards.none { it.id == "emergency" })

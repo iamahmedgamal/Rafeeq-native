@@ -22,7 +22,7 @@ class FamilyMembersTest {
     private val child2 = FamilyMember("c2", "مريم", "طفلة", birthDate = "2024-03-04")
 
     private fun ui() = FamilyUi(
-        members = FamilyUi.ensureSelf(listOf(self, child, other)),
+        members = FamilyUi.ensureSelf(listOf(self, child1, child2)),
         selId = "c1",
         growth = listOf(
             GrowthEntry(id = "g1", memberId = "c1", date = "2026-11-01", w = 9.2, h = 74.0),
@@ -142,12 +142,6 @@ class FamilyMembersTest {
 
     @Test
     fun theStringsThisRoundTouchedAreLegacys() {
-        assertEquals("أيوه، اتاخدت فعلًا", FamilyText.CONFIRM_PAST)
-        assertEquals("لا توجد قراءات حرارة أو جرعات مسجلة بعد لهذا الفرد", FamilyText.FEVER_EMPTY)
-        assertEquals("بدون تذكير لإعادة القياس", FamilyText.remindLabel(0))
-        assertEquals("تذكير لإعادة القياس بعد ساعتين", FamilyText.remindLabel(2))
-        assertEquals("تذكير لإعادة القياس بعد 4 ساعات", FamilyText.remindLabel(4))
-        assertEquals("تذكير لإعادة القياس بعد 6 ساعات", FamilyText.remindLabel(6))
         assertEquals(
             "اختار الطفل النشط في الباقة المجانية. باقي الملفات محفوظة للقراءة والتصدير والحذف.",
             FamilyText.freeChildPrompt(1)
@@ -169,17 +163,4 @@ class FamilyMembersTest {
 
     // ---- step 2: stop and resume, and the course length that was being dropped ----
 
-    @Test
-    fun theMedicineCardLinesAreLegacys() {
-        assertEquals("كل 8 ساعة · تم أخذ 2 جرعة", FamilyText.medOngoingLine(8, 2))
-        assertEquals("كل 12 ساعات لمدة 5 أيام (2 من 10 جرعة)", FamilyText.medCourseLine(12, 5, 2, 10))
-        assertEquals("الجرعة الجاية: 08:00", FamilyText.nextDoseLine("08:00"))
-        assertEquals("آخر جرعة اتاخدت: 20:00", FamilyText.lastDoseLine("20:00"))
-        assertEquals("متابعة الجرعات اليومية · اليوم 2", FamilyText.dailyDosesLine(true, 2, 0))
-        assertEquals("متابعة الجرعات اليومية · يوم 2 من 5", FamilyText.dailyDosesLine(false, 2, 5))
-        assertEquals("مستمر يومياً (فيتامين/مكمل)", FamilyText.SUPPLEMENT_ONGOING)
-        assertEquals("مكمل متوقف", FamilyText.SUPPLEMENT_STOPPED)
-        assertEquals("إيقاف المكمل", FamilyText.STOP_SUPPLEMENT)
-        assertEquals("إعادة تفعيل", FamilyText.RESUME_SUPPLEMENT)
-    }
 }

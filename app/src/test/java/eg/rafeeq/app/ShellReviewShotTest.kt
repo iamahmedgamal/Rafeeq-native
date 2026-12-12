@@ -36,7 +36,7 @@ class ShellReviewShotTest {
                     androidx.compose.foundation.layout.Column(
                         Modifier.fillMaxSize(),
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Bottom
-                    ) { RafeeqTabBar(tabs = legacyTabs(true), selected = selected) }
+                    ) { RafeeqTabBar(tabs = legacyTabs(), selected = selected) }
                 }
             }
         }

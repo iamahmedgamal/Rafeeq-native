@@ -116,4 +116,9 @@ class FamilyLogicParityTest {
             vaccines = if (row.has("vaccines")) row.getJSONArray("vaccines").toStringList() else emptyList()
         )
     }
+
+    private fun JSONArray.toStringList(): List<String> = (0 until length()).map { getString(it) }
+
+    private fun jsonToMap(obj: JSONObject): Map<String, Any?> =
+        obj.keys().asSequence().associateWith { key -> obj.get(key) }
 }

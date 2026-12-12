@@ -57,8 +57,8 @@ class FamilyWorkbookRowsTest {
     }
 
     /**
-     * The id is the one field the sheet cannot show on its own: "m1" also appears in the medication row, so a
-     * member row that lost its id would still look right in the file. It is asserted on the row instead.
+     * The id is the one field the sheet cannot show on its own: it also appears in the growth rows, so a member
+     * row that lost its id would still look right in the file. It is asserted on the row instead.
      */
     @Test
     fun theRowsCarryIdentityAndNotesInTheModelsOwnWords() {
@@ -71,23 +71,10 @@ class FamilyWorkbookRowsTest {
         assertTrue(memberRow.vaccines.isEmpty())
         assertTrue(memberRow.vacMeta.isEmpty())
 
-        val feverRow = FamilyWorkbookRows.temperatureRows(listOf(fever)).first()
-        assertEquals("m1", feverRow.memberId)
-        assertEquals(fever.temp, feverRow.temp)
-        assertEquals(fever.at, feverRow.at)
-        assertEquals(fever.note, feverRow.note)
-        assertEquals(fever.remindAt, feverRow.remindAt)
-
         val growthRow = FamilyWorkbookRows.growthRows(listOf(growth)).first()
         assertEquals(growth.w, growthRow.w, 0.0)
         assertEquals(growth.h, growthRow.h, 0.0)
         assertEquals(growth.head, growthRow.head, 0.0)
-
-        val labRow = FamilyWorkbookRows.labRows(listOf(lab)).first()
-        assertEquals("m1", labRow.memberId)
-        assertEquals(lab.center, labRow.center)
-        assertEquals("the lab note is carried", lab.note, labRow.note)
-        assertEquals("the lab photo name is carried", lab.photo, labRow.photo)
     }
 
 }

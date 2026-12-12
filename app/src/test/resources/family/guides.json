@@ -8,15 +8,13 @@
   "3-6 سنوات",
   "6-12 سنة"
  ],
- "count": 38,
+ "count": 33,
  "firstAidIds": [
-  "fa_fever",
   "fa_burns",
   "fa_choking",
   "fa_poison"
  ],
  "firstAidSteps": {
-  "fa_fever": 4,
   "fa_burns": 4,
   "fa_choking": 4,
   "fa_poison": 3

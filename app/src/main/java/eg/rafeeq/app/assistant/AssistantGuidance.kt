@@ -17,7 +17,6 @@ object AssistantGuidance {
     private val EMAIL = Regex("[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", RegexOption.IGNORE_CASE)
     fun maskPrivateQuestion(value: String?): String = (value ?: "").replace(LONG_DIGITS, "[رقم محجوب]").replace(EMAIL, "[بريد محجوب]")
 
-    private val DOSE = Regex("جرعه|جرعات|وصفه طبي|dose|dosage|prescription|diagnos", RegexOption.IGNORE_CASE)
     private val EMERGENCY = Regex("طوارئ|اسعاف|نجده|مطافي|حريق|emergency|ambulance")
     /**
      * Pattern to the corpus rows it can mean, best first. The national-ID row's real id is "id-card" (there is no "id"),
@@ -42,11 +41,6 @@ object AssistantGuidance {
         val q = normalize(value)
         val en = lang == "en" || (Regex("[a-z]", RegexOption.IGNORE_CASE).containsMatchIn(q) && !Regex("[\u0600-\u06ff]").containsMatchIn(q))
         fun say(ar: String, e: String) = if (en) e else ar
-        if (DOSE.containsMatchIn(q)) {
-            return say(
-                if (health) "اسأل الطبيب أو الصيدلي عن الجرعة والعلاج. قسم «بيتك» يساعدك تسجّل تعليمات الطبيب وتتابعها." else "اسأل الطبيب أو الصيدلي عن الجرعة والعلاج.",
-                if (health) "Ask your doctor or pharmacist about doses or treatments. Family care can help you track their instructions." else "Ask your doctor or pharmacist about doses or treatments.")
-        }
         if (EMERGENCY.containsMatchIn(q)) {
             return say("أهم أرقام الطوارئ في مصر:", "Emergency contacts in Egypt:") + "\n" + data.emergency.take(5).joinToString("\n") { (n, num) -> "• $n: $num" }
         }

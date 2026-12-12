@@ -30,27 +30,6 @@ object FamilyGuides {
     /** The bundled Q&A in legacy order. The cloud collection (familyGuides) is not part of a local build. */
     val QA: List<QaGuide> = listOf(
         QaGuide(
-            id = "baby-feeding-exclusive-0-6m",
-            age = "0–12 شهر",
-            q = "الرضاعة الحصرية خلال أول 6 أشهر",
-            a = "توصي منظمة الصحة العالمية واليونيسف بالرضاعة الطبيعية الحصرية خلال أول ستة أشهر، ثم إدخال أغذية تكميلية آمنة ومناسبة مع استمرار الرضاعة الطبيعية حتى عمر سنتين أو أكثر.\n⚠️ تنبيه: لا تغيّر خطة تغذية الطفل بناءً على التطبيق؛ ناقش صعوبات الرضاعة أو النمو مع طبيب الأطفال.",
-            source = "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding"
-        ),
-        QaGuide(
-            id = "baby-complementary-feeding-6m",
-            age = "0–3 سنوات",
-            q = "بدء الطعام التكميلي عند نحو 6 أشهر",
-            a = "عند عمر نحو ستة أشهر، يحتاج الطفل إلى أغذية تكميلية آمنة ومغذية بجانب استمرار الرضاعة. قدّم الطعام تدريجيًا وبقوام مناسب لقدرة الطفل على البلع والتطور.\n⚠️ تنبيه: تجنّب تقديم إرشادات تفصيلية للحساسية أو الاختناق أو الحميات العلاجية دون مرجع طبي متخصص.",
-            source = "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding"
-        ),
-        QaGuide(
-            id = "baby-responsive-feeding",
-            age = "0–3 سنوات",
-            q = "استجب لإشارات الجوع والشبع",
-            a = "راقب إشارات الطفل واستجب لها بهدوء، ولا تجبره على إكمال الرضعة أو الوجبة. اجعل وقت الطعام هادئًا وتفاعليًا.\n⚠️ تنبيه: محتوى تثقيفي عام، وليس خطة تغذية علاجية.",
-            source = "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding | https://www.unicef.org/egypt/ar/parenting-hub"
-        ),
-        QaGuide(
             id = "baby-safe-sleep-back",
             age = "0–12 شهر",
             q = "ابدأ كل نومة بوضع الطفل على ظهره",
@@ -107,13 +86,6 @@ object FamilyGuides {
             source = "https://www.unicef.org/egypt/ar/parenting-hub"
         ),
         QaGuide(
-            id = "missed-vaccine-contact-health-unit",
-            age = "الكل",
-            q = "لو فات ميعاد تطعيم، راجع الوحدة الصحية",
-            a = "عند فوات جرعة أو عدم وضوح سجل التطعيم، تواصل مع الوحدة الصحية أو مكتب الصحة لتقييم الجرعات المطلوبة وفق السجل والجدول القومي الحالي.\n⚠️ تنبيه: لا ينشئ التطبيق جدول catch-up تلقائيًا ولا يوصي بإعادة جرعة دون مراجعة مقدم الرعاية الصحية.",
-            source = "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=3425&id=570&lang=ar | https://sis.gov.eg/ar/المركز-الإعلامي/الأخبار/المركز-الإعلامي-لمجلس-الوزراء-جميع-التطعيمات-الروتينية-للأطفال-متوفرة-بوحدات-الرعاية/"
-        ),
-        QaGuide(
             id = "qa_sleep_routine",
             age = "0-3 شهور",
             q = "إزاي أنظم نوم الرضيع بأمان؟",
@@ -126,13 +98,6 @@ object FamilyGuides {
             q = "إمتى يبدأ الطفل الأكل الصلب؟",
             a = "عادة من عمر 6 شهور عند قدرته على الجلوس بدعم؛ ابدأ بوجبة خفيفة مهروسة (كوسة/جزر/تفاح) وبكميات صغيرة مع استمرار الرضاعة.",
             source = "منظمة الصحة العالمية (WHO)"
-        ),
-        QaGuide(
-            id = "qa_fever_guide",
-            age = "1-3 سنوات",
-            q = "أعمل إيه لو حرارة الطفل ارتفعت؟",
-            a = "تنبيه هام: لو الرضيع أقل من 3 شهور وحرارته 38°م أو أكثر توجه للكشف الطبي فوراً. للأكبر من 3 شهور: قيس الحرارة بالترمومتر، خفف الملابس، ادّي سوائل أو رضاعة، واستخدم كمادات مية فاترة وراجع طبيب الأطفال.",
-            source = "إرشادات وزارة الصحة المصرية"
         ),
         QaGuide(
             id = "qa_dental_care",
@@ -299,18 +264,6 @@ object FamilyGuides {
 
     /** The offline first-aid guides, in legacy order. */
     val FIRST_AID: List<FirstAidGuide> = listOf(
-        FirstAidGuide(
-            id = "fa_fever",
-            title = "ارتفاع درجة الحرارة عند الأطفال (إسعاف أولي)",
-            emergencyPhone = "123",
-            source = "وزارة الصحة المصرية ومنظمة الصحة العالمية (WHO)",
-            steps = listOf(
-                "قِس الحرارة بميزان رقمي دقيق وسجّل القراءة والتوقيت في سجل الحرارة.",
-                "خفّف الملابس الزائدة واستخدم كمادات مياه فاترة (ليست مثلجة ولا كحول).",
-                "قدّم سوائل دافئة أو رضاعة متكررة لمنع الجفاف.",
-                "استشر الطبيب فوراً إذا كان عمر الرضيع أقل من 3 أشهر أو زادت الحرارة عن 39°C أو صاحبتها تشنجات.",
-            )
-        ),
         FirstAidGuide(
             id = "fa_burns",
             title = "الحروق المنزلية البسيطة والماء الساخن",

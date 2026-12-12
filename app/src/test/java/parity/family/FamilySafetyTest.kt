@@ -64,9 +64,4 @@ class FamilySafetyTest {
             assertEquals("invite " + case.getString("name"), reason, actual.reason)
         }
     }
-
-    private fun parseLogs(rows: JSONArray): List<FamilySafety.DoseLog> = (0 until rows.length()).map { i ->
-        val row = rows.getJSONObject(i)
-        FamilySafety.DoseLog(row.getString("id"), row.getString("childId"), row.getString("medId"), row.getString("administeredAt"))
-    }
 }

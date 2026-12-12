@@ -35,8 +35,9 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     // Remote control: dashboard section toggles arrive as a data pack (local
     // read only). A disabled section is unreachable — tile/tab hidden by the
     // home and tab bar, and any deep link or restored stack landing on it
-    // gets the honest disabled screen below instead of the lane. Play build:
-    // family stays absent whatever the dashboard publishes.
+    // gets the honest disabled screen below instead of the lane. The family
+    // tab is no longer the build's to hide: it is offered in every variant,
+    // and only the dashboard can switch it off.
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val remote = remember { RemoteConfigStore.load(ctx) }
     val health = services.flags.healthFeatures
@@ -55,7 +56,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
         }, onTab = { nav.open(it) })
     } else {
         val entry = Routes.entries[cur.tab]
-        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures, disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
             Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 if (!remote.isEnabled(cur.tab, health)) DisabledSectionScreen(remote, cur.tab) { nav.open("home") }
                 else if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
