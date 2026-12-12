@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The in-app update (profile/UpdateCard.kt) hands a downloaded APK to the system installer. Without this the
+       ACTION_VIEW install intent is refused on Android 8+.
+
+       It lives in the website flavour only. The Play build never asks for an update - the store owns updates there -
+       and Google reads a declared permission as a claim about the app, so a Play install that can never install a
+       package must not carry REQUEST_INSTALL_PACKAGES. The Play review is where that kind of claim costs a release. -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+</manifest>
