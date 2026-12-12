@@ -79,16 +79,13 @@ object SyncPayloads {
         key in TRIPS_KEYS -> SyncDocs.TRIPS
         key == AssistantChat.STORE_KEY -> SyncDocs.CHATS
         key == HomeOrderStore.KEY -> SyncDocs.HOME_ORDER
-        key == VaultCrypto.VAULT_META_KEY -> SyncDocs.VAULT
+        // The vault's lock and documents are not a sync group any more: they go to the person's Drive.
+        key == VaultCrypto.VAULT_META_KEY -> null
         else -> null
     }
 
     /** The payload for [docId] from the local stores, or null when the group is empty. */
     fun build(docId: String, store: KeyValueStore, vaultDocs: VaultDocuments?): String? { return when (docId) {
-        SyncDocs.VAULT -> {
-            val docs = vaultDocs ?: return null
-            VaultSync.snapshotPayload(store, docs)?.payload
-        }
         SyncDocs.HOME_ORDER -> {
             val order = HomeOrderStore.load(store) ?: return null
             Json.write(linkedMapOf<String, Any?>("order" to order))
@@ -141,10 +138,6 @@ object SyncPayloads {
      * marks the document dirty and never echoes back up.
      */
     fun apply(docId: String, payload: String, store: KeyValueStore, vaultDocs: VaultDocuments?): Boolean { return when (docId) {
-        SyncDocs.VAULT -> {
-            val docs = vaultDocs ?: return false
-            VaultSync.applyPayload(payload, store, docs).ok
-        }
         SyncDocs.HOME_ORDER -> {
             val root = Json.asObject(Json.parse(payload)) ?: return false
             val rawOrder = Json.asArray(root["order"]) ?: return false

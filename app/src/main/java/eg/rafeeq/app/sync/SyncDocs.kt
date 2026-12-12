@@ -35,8 +35,14 @@ object SyncDocs {
     /** FCM token only — written by [FcmTokenSync], read by whoever sends pushes later. */
     const val META = "meta"
 
-    /** The user-data documents, in sync order. META is not user data and syncs separately. */
-    val ALL = listOf(VAULT, EXPENSES, FAMILY, GOALS, SETTINGS, HOME_ORDER, WORSHIP, TRIPS, CHATS)
+    /**
+     * The user-data documents, in sync order. META is not user data and syncs separately.
+     *
+     * VAULT is not here and no longer travels through Firestore: the encrypted backup lives in the person's own
+     * Drive (see VaultDriveBackup), where it is visible, large enough for a vault with photos, and deleted with
+     * the account if they ask. The constant stays only because the id is still in the published rules.
+     */
+    val ALL = listOf(EXPENSES, FAMILY, GOALS, SETTINGS, HOME_ORDER, WORSHIP, TRIPS, CHATS)
 
     /** Firestore allows 1 MiB per document. Stay safely under it; anything bigger is
      * skipped with a recorded reason instead of failing the write (see [SyncEngine]). */

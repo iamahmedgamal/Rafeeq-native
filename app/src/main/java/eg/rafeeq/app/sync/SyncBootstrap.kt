@@ -112,7 +112,7 @@ object SyncBootstrap {
     /** The vault screen calls this after saving a document: vault documents live in
      * a file, not in the observed store, so their writes need this explicit nudge. */
     fun noteVaultChanged() {
-        engine?.noteLocalChange(SyncDocs.VAULT)
+        // The vault no longer syncs through Firestore; its backup goes to Drive.
     }
 
     /** Resume-time re-sync, at most every 15 minutes. */

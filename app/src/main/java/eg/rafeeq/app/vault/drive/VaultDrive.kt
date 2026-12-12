@@ -1,0 +1,84 @@
+package eg.rafeeq.app.vault.drive
+
+import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.sync.VaultSync
+import eg.rafeeq.app.vault.VaultDocuments
+
+/**
+ * The vault's backup lives in the person's own Drive now, not in a Firestore document.
+ *
+ * Why: the Firestore copy could not hold a vault with photos (1 MiB per document, and the engine refused the
+ * upload), and it put the ciphertext in a database the person never sees. Their Drive is theirs, it is visible,
+ * it is big enough, and it is deleted with the account if they say so.
+ *
+ * What travels is exactly what [VaultSync.snapshotPayload] builds: the lock (salt, iterations, encrypted
+ * verifier) and the sealed documents, each an `{id, createdAt, enc:{iv, ct}}` row. AES-GCM is unchanged. The PIN
+ * and the derived key never leave the device - this file never sees either, only the payload the vault already
+ * sealed. A row stored in plain text is not uploaded at all.
+ *
+ * Scope: `drive.file`, so the app can only see the files it created itself, and nothing else in the account.
+ */
+interface VaultDrive {
+    /** An access token with the drive.file scope, or null when the person has not granted it yet. */
+    suspend fun token(): String?
+    /** The «Rafiq Vault» folder id, created if it is not there. Null on failure. */
+    suspend fun ensureFolder(): String?
+    /** The backup file's id and its modified time, or null when there is no backup yet. */
+    suspend fun findBackup(): Pair<String, String>?
+    /** Writes the payload, creating the file when [fileId] is null. Returns the file id, or null on failure. */
+    suspend fun upload(fileId: String?, json: String): String?
+    /** The stored payload, or null when it cannot be read. */
+    suspend fun download(fileId: String): String?
+}
+
+object VaultDriveBackup {
+
+    const val FOLDER_NAME = "Rafiq Vault"
+    const val FILE_NAME = "rafiq-vault.json"
+
+    /** When the last successful backup happened, and how many documents it carried. */
+    const val KEY_LAST_AT = "rfq_vault_drive_at"
+    const val KEY_LAST_DOCS = "rfq_vault_drive_docs"
+
+    sealed class Backup {
+        /** No Drive permission yet: the screen asks for it when the person opens the vault. */
+        object NeedsSignIn : Backup()
+        /** Nothing to send: no lock and no sealed document. Sending nothing would look like a deleted vault. */
+        object NothingToBackup : Backup()
+        object Failed : Backup()
+        data class Done(val docs: Int, val at: String) : Backup()
+    }
+
+    sealed class Restore {
+        object NeedsSignIn : Restore()
+        /** No backup in the account's Drive: a real answer, not a failure. */
+        object NoBackup : Restore()
+        object Failed : Restore()
+        data class Done(val docs: Int) : Restore()
+    }
+
+    suspend fun backup(drive: VaultDrive, store: KeyValueStore, docs: VaultDocuments, nowMs: Long = System.currentTimeMillis()): Backup {
+        if (drive.token() == null) return Backup.NeedsSignIn
+        val snapshot = VaultSync.snapshotPayload(store, docs) ?: return Backup.NothingToBackup
+        val folder = drive.ensureFolder() ?: return Backup.Failed
+        val existing = drive.findBackup()
+        val id = drive.upload(existing?.first, snapshot.payload) ?: return Backup.Failed
+        if (id.isEmpty()) return Backup.Failed
+        val at = java.time.Instant.ofEpochMilli(nowMs).toString()
+        store.set(KEY_LAST_AT, at)
+        store.set(KEY_LAST_DOCS, snapshot.docs.toString())
+        return Backup.Done(snapshot.docs, at)
+    }
+
+    suspend fun restore(drive: VaultDrive, store: KeyValueStore, docs: VaultDocuments): Restore {
+        if (drive.token() == null) return Restore.NeedsSignIn
+        val found = drive.findBackup() ?: return Restore.NoBackup
+        val payload = drive.download(found.first) ?: return Restore.Failed
+        val applied = VaultSync.applyPayload(payload, store, docs)
+        return if (applied.ok) Restore.Done(applied.docs) else Restore.Failed
+    }
+
+    fun lastBackupAt(store: KeyValueStore): String? = store.get(KEY_LAST_AT)
+
+    fun lastBackupDocs(store: KeyValueStore): Int? = store.get(KEY_LAST_DOCS)?.toIntOrNull()
+}
