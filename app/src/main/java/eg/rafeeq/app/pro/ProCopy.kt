@@ -21,10 +21,9 @@ object ProCopy {
         add(ProRow("ai", "أسئلة مساعد رفيق اليومية", "حد يومي", "حد أعلى"))
         add(ProRow("edit", "تعديل منشوراتك في المجتمع", "أول 15 دقيقة", "في أي وقت"))
         add(ProRow("report", "تقرير مصروفات شهري PDF وتصدير CSV", "-", "متاح"))
-        // «أشكال إضافية لبطاقات رفيق» — restored for parity with proCopy.js (the Pro table carries it in both
-        // builds, and benefits() already advertises the card designs). The card screen itself is still held back;
-        // the row sells the designs, not the screen, so it stays.
-        add(ProRow("cards", "أشكال إضافية لبطاقات رفيق", "الكلاسيك", "ذهبي، زمردي، ليلي"))
+        // «أشكال إضافية لبطاقات رفيق» was sold here in both builds while CardsLane was still a stub: the row named
+        // designs no screen could apply. Removed on the owner's decision (12 Dec) until the card screen exists; the
+        // table sells only what a subscriber can actually use.
         add(ProRow("look", "سمات وأفاتارات وإطارات وشارة PRO", "الأساسي", "الكل"))
     }
 
@@ -48,7 +47,6 @@ object ProCopy {
         add(if (health) "مستندات أكتر في الخزنة (لحد $proDocuments) وجداول أدوية أكتر، مع فلتر حسب نوع المستند." else "مستندات أكتر في الخزنة (لحد $proDocuments) مع فلتر حسب نوع المستند.")
         add("حد يومي أعلى لأسئلة مساعد رفيق.")
         add("سمات ألوان وأفاتارات وإطارات حصرية، اسم متوهج، وشارة «رفيق برو».")
-        add("أشكال إضافية لبطاقات رفيق (ذهبي، زمردي، ليلي).")
         add("تعديل منشوراتك في المجتمع في أي وقت (المجاني: أول 15 دقيقة بعد النشر).")
         add(if (health) "تصدير مصروفاتك كملف CSV وتقرير PDF شهري، وتقرير PDF للتطعيمات والنمو، ونسخة احتياطية مشفرة للأسرة والمصروفات." else "تصدير مصروفاتك كملف CSV وتقرير PDF شهري، ونسخة احتياطية مشفرة للمصروفات.")
     }

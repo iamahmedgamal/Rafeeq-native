@@ -15,7 +15,7 @@ class ProParityTest {
      * The `ai` row is «حد أعلى» and not «حد يومي» because the Free cell in that row already says «حد يومي», and two
      * identical cells would stop the row comparing anything.
      */
-    private val shortened = mapOf("ai" to "حد أعلى", "cards" to "ذهبي، زمردي، ليلي")
+    private val shortened = mapOf("ai" to "حد أعلى")
     private fun pol(i: Int) = if (i == 0) ProPolicy() else ProPolicy(3, 20, 3, 50, 6, 150, 5, 100, 30)
 
     @Test fun copyMatchesJs() {
@@ -55,8 +55,8 @@ class ProParityTest {
 
     @Test fun playBuildDropsHealthCopy() {
         val p = ProPolicy()
-        assertEquals(listOf("documents", "ai", "edit", "report", "cards", "look"), ProCopy.comparisonRows(p, false).map { it.id })
-        assertEquals(6, ProCopy.benefits(40, false).size)
+        assertEquals(listOf("documents", "ai", "edit", "report", "look"), ProCopy.comparisonRows(p, false).map { it.id })
+        assertEquals(5, ProCopy.benefits(40, false).size)
         assertTrue(ProCopy.limitMessage("child", p, false).contains("مع الاشتراك"))
         assertTrue(ProCopy.shouldShowPayment(false)); assertFalse(ProCopy.shouldShowPayment(true)); assertTrue(ProCopy.shouldShowPayment(true, true))
     }
