@@ -72,18 +72,24 @@ class AudioEngineListenPlayer(private val audio: eg.rafeeq.app.worship.AudioEngi
     override val playing: Boolean get() = state.value
 
     override fun play(url: String, title: String, onError: (String) -> Unit) {
+        // One failure, one message: an engine that refuses synchronously both calls onError and returns false, and
+        // reporting from both places told the person the same thing twice.
+        var reported = false
         val started = audio.playOwned(
             urls = listOf(url),
             owner = OWNER,
             onEnded = { state.value = false },
             onError = { message ->
                 state.value = false
-                onError(message.ifBlank { ListenCopy.SURAH_PLAY_FAILED })
+                if (!reported) {
+                    reported = true
+                    onError(message.ifBlank { ListenCopy.SURAH_PLAY_FAILED })
+                }
             },
         )
         state.value = started
         // A player that refuses to start must say so; silence is what made this look like a working button.
-        if (!started) onError(ListenCopy.SURAH_PLAY_FAILED)
+        if (!started && !reported) onError(ListenCopy.SURAH_PLAY_FAILED)
     }
 
     override fun stop() {
