@@ -116,7 +116,7 @@ fun SubscriptionCard(
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text("مزايا رفيق برو:", fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate) }
-                            if (viaFamily) Text("• مفعّل لك تلقائياً عبر اشتراك الأسرة المشتركة.", Modifier.padding(top = 4.dp), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                            if (viaFamily) Text("• برو مفتوح لك من اشتراك الأسرة اللي انت عضو فيه، فمش محتاج تدفع ولا تشترك لوحدك.", Modifier.padding(top = 4.dp), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
                         }
                     }
                     if (!isPro) {

@@ -18,10 +18,6 @@ object FamilyWorkbookRows {
             name = it.name,
             relation = it.relation,
             birthDate = it.birthDate,
-            // The vaccination section left the screen, so the sheet prints no vaccine column: the ids a
-            // stored profile still carries would otherwise appear as bare codes with no name to read.
-            vaccines = emptyList(),
-            vacMeta = emptyMap()
         )
     }
 

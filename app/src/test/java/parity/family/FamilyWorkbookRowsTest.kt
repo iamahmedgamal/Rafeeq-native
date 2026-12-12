@@ -61,9 +61,6 @@ class FamilyWorkbookRowsTest {
         assertEquals(member.name, memberRow.name)
         assertEquals(member.relation, memberRow.relation)
         assertEquals(member.birthDate, memberRow.birthDate)
-        // The sheet carries no vaccine column: the section that recorded one left the screen.
-        assertTrue(memberRow.vaccines.isEmpty())
-        assertTrue(memberRow.vacMeta.isEmpty())
 
     }
 

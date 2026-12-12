@@ -42,14 +42,15 @@ class FileExportIoTest {
         assertTrue(io.calls.single().third == 12)
     }
 
-    /** The workbooks are built in main code and handed to the same seam, with the xlsx mime type. */
+    /**
+     * The family workbook is built in main code and handed to the same seam, with the xlsx mime type. It is one
+     * workbook now: the medications file left with the medical sections.
+     */
     @Test
-    fun bothWorkbooksArriveAtTheSeamAsXlsx() = runBlocking {
+    fun theFamilyWorkbookArrivesAtTheSeamAsXlsx() = runBlocking {
         val io = RecordingIo(canShare = true)
-        val medications = FamilyWorkbooks.medications("يوسف", emptyList())
         val health = FamilyWorkbooks.health()
-        assertTrue(io.share("medications.xlsx", FamilyWorkbooks.MIME_XLSX, medications))
-        assertTrue(io.share("health.xlsx", FamilyWorkbooks.MIME_XLSX, health))
+        assertTrue(io.share(FamilyWorkbooks.HEALTH_FILE_NAME, FamilyWorkbooks.MIME_XLSX, health))
         assertTrue(io.calls.all { it.second == FamilyWorkbooks.MIME_XLSX })
     }
 }
