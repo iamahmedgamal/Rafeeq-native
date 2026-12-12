@@ -1,11 +1,5 @@
 package eg.rafeeq.app.ui.home
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -78,13 +72,15 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 val nextTime = PrayerCalendar.formatPrayerTime(next.time)
                 if (nextTime != "—") Text(nextTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
             }
-            PrayerRouteDots(dotColor = p.brass, trackColor = p.mint.copy(alpha = .55f))
+            // The card used to carry a dotted route with a bright dot on it. Ahmed: the green prayer card's dots and
+            // the thing moving across it look bad, keep it calm. The countdown already says how long is left, so the
+            // route is gone and what remains is one hairline of elapsed time, no motion of any kind.
             val pr = state.progress
             if (pr != null) {
                 val frac = (pr.pct.coerceIn(0, 100)) / 100f
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(p.mint.copy(alpha = .30f))
+                Box(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs).height(3.dp).clip(RoundedCornerShape(50)).background(p.mint.copy(alpha = .22f))
                     .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(p.brass))
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(p.brass.copy(alpha = .85f)))
                 }
             }
             if (fastingTitle != null) Text(fastingTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brass,
@@ -92,21 +88,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         } else Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = RafeeqSpacing.xs))
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
-    }
-}
-
-/** Brass dotted route with one travelling dot — internal motion only, same pattern as transport bands. */
-@Composable
-private fun PrayerRouteDots(dotColor: Color, trackColor: Color) {
-    Canvas(Modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
     }
 }
 

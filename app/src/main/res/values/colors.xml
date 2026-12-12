@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The widget palette, named once.
+
+  These were literal hex values repeated inside three widget layouts, so the prayer widget and the expenses widget
+  drifted apart and a colour change meant editing XML in several places. RemoteViews cannot read the Compose palette,
+  so the values live here and the layouts reference them.
+-->
+<resources>
+    <!-- The prayer widget's ground: the same deep Nile the app's prayer band sits on. -->
+    <color name="rf_widget_ground">#06201B</color>
+    <!-- The expenses widget's ground, one step lighter so the two widgets are told apart on a home screen. -->
+    <color name="rf_widget_ground_expenses">#123F46</color>
+    <!-- The hairline that separates a widget from whatever wallpaper it lands on. -->
+    <color name="rf_widget_hairline">#1E3B36</color>
+    <color name="rf_widget_hairline_expenses">#2A5560</color>
+    <color name="rf_widget_ink">#FFFFFF</color>
+    <color name="rf_widget_sub">#BFD6D1</color>
+    <color name="rf_widget_faint">#8FB3AB</color>
+    <color name="rf_widget_row">#E5EFE9</color>
+    <color name="rf_widget_accent">#7FE3C4</color>
+    <color name="rf_widget_brass">#F5C46B</color>
+    <color name="rf_widget_chip">#0F766E</color>
+    <color name="rf_widget_paper">#F4F7F6</color>
+    <color name="rf_widget_brass_soft">#F4B942</color>
+</resources>

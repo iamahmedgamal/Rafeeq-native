@@ -64,31 +64,25 @@ private const val RECENT_KEY = "rfq_metro_recent"
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // The preview's designed band (trains/SuperJet pattern): Nile → teal
-                // with the brass dotted route travelling inside it. Identity colours
-                // only, both themes; the dot moves, the card never does.
+                // The card used to wear the transport identity band: a Nile → teal gradient with a dotted route
+                // inside it. Ahmed's verdict on the transport section was that it looks wrong, and the band was the
+                // part doing decoration rather than work — the card's job is two station pickers and a fare. It is a
+                // plain header now: what the card does, in the app's own text colours, then the controls.
                 val p = LocalRafeeq.current
-                Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
-                        .padding(RafeeqSpacing.md),
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                        Text(
-                            "رحلتك بالمترو",
-                            color = p.paper,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = RafeeqType.title,
-                            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                        )
-                        Text(
-                            "اختار محطة الركوب والنزول، وهنحسبلك المسار والأجرة وعدد المحطات.",
-                            color = p.mint,
-                            fontSize = RafeeqType.caption,
-                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        )
-                        MetroRouteDots(dotColor = p.brass, trackColor = p.mint)
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                    Text(
+                        "رحلتك بالمترو",
+                        color = p.ink,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = RafeeqType.title,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                    )
+                    Text(
+                        "اختار محطة الركوب والنزول، وهنحسبلك المسار والأجرة وعدد المحطات.",
+                        color = p.muted,
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    )
                 }
                 // Item 4: the station list is empty in this build, so the two pickers were two empty boxes asking to
                 // be pressed and answering with nothing. They leave the screen until there are stations to choose.
@@ -192,28 +186,6 @@ private const val RECENT_KEY = "rfq_metro_recent"
     }
 }
 
-/**
- * The preview's brass dotted route with one dot travelling along it
- * (trains/SuperJet pattern). Internal motion only: line and card stay
- * still, the dot moves right → left, like the Arabic reading direction.
- */
-@Composable
-private fun MetroRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    // Item 10, the same defect as the SuperJet band: a bright dot rode the track on an infinite transition, so the
-    // card recomposed for as long as the screen was open and the dot read as a stray yellow mark. Even track, no
-    // traveller.
-    Canvas(modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
-    }
-}
-
 /** Drawn swap glyph (two vertical arrows) — no text-as-icon, no new drawable. */
 @Composable
 private fun SwapGlyph(color: Color) {
@@ -270,7 +242,6 @@ private fun SwapGlyph(color: Color) {
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
-        MetroRouteDots(dotColor = p.brass, trackColor = p.mint)
         Muted(MetroFare.TIERS_LINE)
         // The published tiers are documented for the operator's lines (line 3);
         // lines 1/2 have no operator document, so their fare carries a caution

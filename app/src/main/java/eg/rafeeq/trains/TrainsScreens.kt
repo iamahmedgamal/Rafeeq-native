@@ -175,18 +175,12 @@ private fun openStationDirections(context: Context, station: EnrStation) {
 }
 
 /**
- * The preview's brass dotted route with one dot travelling along it.
- * Internal motion only: the line and card stay still, the dot moves.
+ * The brass dotted route. It used to carry a dot that travelled along it forever, which is decoration: nothing on this
+ * card moves in reality, and a looping animation recomposes the card for as long as the screen is open. The track draws
+ * once, still, with a single end dot.
  */
 @Composable
 private fun RouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    val transition = rememberInfiniteTransition(label = "train-route")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
-        label = "train-route-progress",
-    )
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
         val step = 14.dp.toPx()
@@ -195,10 +189,7 @@ private fun RouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor
             drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
             x += step
         }
-        // RTL reading: the train travels right → left, like the times row.
-        val trainX = size.width - progress * size.width
-        drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(trainX, y))
-        drawCircle(Color.White, radius = 2.dp.toPx(), center = Offset(trainX, y))
+        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
     }
 }
 

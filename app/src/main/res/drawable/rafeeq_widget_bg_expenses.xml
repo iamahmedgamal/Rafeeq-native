@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The expenses widget's ground: same corner and hairline as the prayer widget, its own tone. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/rf_widget_ground_expenses" />
+    <corners android:radius="24dp" />
+    <stroke android:width="1dp" android:color="@color/rf_widget_hairline_expenses" />
+</shape>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The prayer widget's ground, with the corner the widget never had.
+
+  The layouts painted a flat hex rectangle, so the widget sat on the home screen as a hard-edged block while every
+  card inside the app has a 20-24dp corner. RemoteViews cannot take a Compose shape, so the shape is a drawable and the
+  hairline is what keeps a dark widget readable on a dark wallpaper.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/rf_widget_ground" />
+    <corners android:radius="24dp" />
+    <stroke android:width="1dp" android:color="@color/rf_widget_hairline" />
+</shape>
