@@ -82,10 +82,7 @@ private val SUBS = listOf(
             }
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
-            RfCard {
-                MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر. تفاصيل المصادر وطريقة التحقق في «مصادر المعلومات» في حسابي.")
-                RfButton("افتح مصادر المعلومات", onClick = { nav.open("profile", "sources") })
-            }
+            MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")
         }
     }
 }
