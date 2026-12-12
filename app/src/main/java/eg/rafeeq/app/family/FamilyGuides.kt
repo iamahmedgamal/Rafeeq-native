@@ -19,8 +19,14 @@ data class QaGuide(
     val edit: GuideEdit? = null
 )
 
-/** One offline first-aid guide (data/family.js FIRST_AID_GUIDES). */
-data class FirstAidGuide(val id: String, val title: String, val emergencyPhone: String, val source: String, val steps: List<String>)
+data class QaGuide(
+    val id: String,
+    val age: String,
+    val q: String,
+    val a: String,
+    val source: String,
+    val edit: GuideEdit? = null
+)
 
 /** The bundled guides. Nothing here comes from the network: this build is local only. */
 object FamilyGuides {
@@ -259,45 +265,6 @@ object FamilyGuides {
             q = "ما أهم محتويات شنطة الإسعافات الأولية المنزلية؟",
             a = "ترمومتر رقمي، محلول ملحي، شاش معقم، بلاستر طبي، مطهر جروح، محلول معالجة جفاف، مسكن/خافض حرارة موصوف من الطبيب حسب الوزن، وأرقام الطوارئ والسموم.",
             source = "الهلال الأحمر المصري"
-        ),
-    )
-
-    /** The offline first-aid guides, in legacy order. */
-    val FIRST_AID: List<FirstAidGuide> = listOf(
-        FirstAidGuide(
-            id = "fa_burns",
-            title = "الحروق المنزلية البسيطة والماء الساخن",
-            emergencyPhone = "123",
-            source = "الهلال الأحمر المصري ووزارة الصحة",
-            steps = listOf(
-                "ضع مكان الحرق تحت ماء جارٍ فاتر لمدة 10 إلى 15 دقيقة فوراً.",
-                "انزع أي إكسسوارات أو ملابس غير ملتصقة بالجلد برفق.",
-                "ممنوع تماماً وضع معجون أسنان أو ثلج مباشر أو دقيق على الحرق.",
-                "غطِّ المكان بشاش معقم غير لاصق وتوجه للطوارئ إذا كان الحرق كبيراً أو بالوجه.",
-            )
-        ),
-        FirstAidGuide(
-            id = "fa_choking",
-            title = "الشرقة أو انسداد مجرى الهواء (الاختناق)",
-            emergencyPhone = "123",
-            source = "دليل الإسعافات الأولية — وزارة الصحة",
-            steps = listOf(
-                "لو الطفل يسعل بقوة أو يبكي: شجّعه على السعال ولا تضرب ظهره وهو واقف.",
-                "للرضيع أقل من سنة (لا يتنفس): ضعه على ساعدك ووجهه لأسفل ووجّه 5 ضربات بين لوحي الكتف بكعب اليد.",
-                "للطفل أكبر من سنة: قف خلفه ونفّذ ضغطات البطن (مناورة هيمليك) لأعلى وللداخل.",
-                "اطلب الإسعاف (123) فوراً إذا استمر الانسداد.",
-            )
-        ),
-        FirstAidGuide(
-            id = "fa_poison",
-            title = "ابتلاع دواء أو منظفات منزلية (طوارئ السموم)",
-            emergencyPhone = "0223647545",
-            source = "المركز القومي للسموم — جامعة القاهرة (ar.medicine.cu.edu.eg/nectr)",
-            steps = listOf(
-                "لا تجبر الطفل على التقيؤ أبداً (خصوصاً مع الكلور أو البطاس أو المواد البترولية).",
-                "احتفظ بعبوة الدواء أو المادة المبتلعة لتحديد اسمها وتركيزها للطبيب.",
-                "اتصل فوراً بمركز السموم (02-23647545) أو الإسعاف (123).",
-            )
         ),
     )
 }

@@ -134,23 +134,6 @@ class FamilyGuidesTest {
     }
 
     @Test
-    fun theFirstAidGuidesAreTheLegacyFour() {
-        val fixture = fixture()
-        val ids = fixture.getJSONArray("firstAidIds")
-        val steps = fixture.getJSONObject("firstAidSteps")
-        assertEquals(ids.length(), FamilyGuides.FIRST_AID.size)
-        for (i in 0 until ids.length()) {
-            val guide = FamilyGuides.FIRST_AID[i]
-            assertEquals(ids.getString(i), guide.id)
-            assertEquals(guide.id, steps.getInt(guide.id), guide.steps.size)
-            assertTrue("${guide.id} title", guide.title.isNotBlank())
-            assertTrue("${guide.id} source", guide.source.isNotBlank())
-            assertTrue("${guide.id} phone", guide.emergencyPhone.isNotBlank())
-            assertTrue("${guide.id} steps", guide.steps.all { it.isNotBlank() })
-        }
-    }
-
-    @Test
     fun anUncheckedEditSaysSoAndKeepsItsOwnSource() {
         val plain = FamilyGuides.QA.first()
         assertFalse(FamilyGuidesEdit.isUnconfirmed(plain))

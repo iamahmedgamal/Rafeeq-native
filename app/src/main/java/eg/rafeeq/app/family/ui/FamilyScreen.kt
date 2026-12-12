@@ -386,9 +386,6 @@ internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.r
     )
 }
 
-/** Family.jsx:694, verbatim except the attribution, which lives in «مصادر المعلومات» (item 13, 2026-12-09). */
-private const val FIRST_AID_BANNER = "إرشادات إسعافات أولية عامة (تعمل أوفلاين) — لا تُعد تشخيصاً طبياً ولا تحدد جرعات أدوية. في الطوارئ اتصل بالإسعاف (123)."
-
 /** Family.jsx:322. Its own composable so a render can show the confirm without driving the screen. */
 @Composable
 internal fun DeleteMemberConfirm(name: String, ink: Color, onConfirm: () -> Unit, onCancel: () -> Unit) {

@@ -9,16 +9,6 @@
   "6-12 سنة"
  ],
  "count": 33,
- "firstAidIds": [
-  "fa_burns",
-  "fa_choking",
-  "fa_poison"
- ],
- "firstAidSteps": {
-  "fa_burns": 4,
-  "fa_choking": 4,
-  "fa_poison": 3
- },
  "perAge": {
   "الكل": [
    "baby-feeding-exclusive-0-6m",
