@@ -179,9 +179,15 @@ object ProfileLane : LaneEntry {
             // When the server action lands, the send goes here and the outcome reports the state it returns.
             onDeleteConfirmed = {
                 scope.launch {
+                    val tok = services.auth.idToken()
+                    val body = org.json.JSONObject().put("action", "delete_account")
+                    val r = try {
+                        services.http.postJson("/api/account", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
+                    } catch (e: Exception) { null }
+                    val sent = r?.optBoolean("ok") == true
                     try { services.auth.signOut() } catch (e: Exception) { }
                     au = services.auth.user
-                    delOutcome = DeleteOutcome(AccountDeletion.wipe(services.store), requestSent = false)
+                    delOutcome = DeleteOutcome(AccountDeletion.wipe(services.store), requestSent = sent)
                 }
             },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
