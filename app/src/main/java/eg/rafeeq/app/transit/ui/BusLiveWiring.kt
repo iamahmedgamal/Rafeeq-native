@@ -1,9 +1,14 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.transit.bus.BusOperatorIds
+import eg.rafeeq.app.transit.bus.SuperJetCity
+import eg.rafeeq.app.transit.bus.SuperJetOwnEndpoints
+import eg.rafeeq.app.transit.bus.SuperJetOwnNormalizers
 import eg.rafeeq.app.transit.liveseats.GoBusLiveSeatsSource
 import eg.rafeeq.app.transit.liveseats.HighJetLiveSeatsSource
 import eg.rafeeq.app.transit.liveseats.LiveSeatsBlockedException
 import eg.rafeeq.app.transit.liveseats.LiveSeatsEngine
+import eg.rafeeq.app.transit.liveseats.SuperJetLiveSeatsSource
 import eg.rafeeq.app.transit.liveseats.WhiteBusHttp
 import eg.rafeeq.app.transit.liveseats.WhiteBusLiveSeatsSource
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +49,29 @@ object BusLiveWiring {
                 )
             )
         )
+
+    /**
+     * SuperJet, the third live operator. Its own API answers per STATION pair, so one city pair is several calls:
+     * the catalogue is fetched once and kept, the source expands the pair and paces the calls itself.
+     */
+    fun superJetEngine(fromName: () -> String, toName: () -> String): LiveSeatsEngine {
+        var catalog: List<SuperJetCity>? = null
+        return LiveSeatsEngine(
+            listOf(
+                SuperJetLiveSeatsSource(
+                    getJson = { url -> TransitLiveWiring.getJson(BusOperatorIds.SUPERJET, url) },
+                    cities = {
+                        catalog ?: TransitLiveWiring.getJson(BusOperatorIds.SUPERJET, SuperJetOwnEndpoints.CITIES)
+                            ?.let { SuperJetOwnNormalizers.parseCities(it) }
+                            ?.takeIf { it.isNotEmpty() }
+                            ?.also { catalog = it }
+                    },
+                    fromCityName = fromName,
+                    toCityName = toName,
+                )
+            )
+        )
+    }
 
     fun whiteBusEngine(fromName: () -> String, toName: () -> String): LiveSeatsEngine =
         LiveSeatsEngine(

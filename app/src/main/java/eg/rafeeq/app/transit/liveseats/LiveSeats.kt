@@ -80,6 +80,13 @@ interface LiveSeatsSource {
     val operator: String
     val bookingUrl: String?
     suspend fun fetch(fromId: String, toId: String, date: LocalDate): List<LiveTrip>?
+
+    /**
+     * How long a cached board for [date] stays live. Fifteen minutes for every source except the one that was
+     * measured otherwise: SuperJet answers a screen in several station-pair calls, and its own rules read today
+     * and tomorrow again after ten minutes and the rest of its window after an hour.
+     */
+    fun liveWindowMs(date: LocalDate, now: Instant): Long = LiveSeatsEngine.LIVE_WINDOW_MS
 }
 
 /**
@@ -118,7 +125,8 @@ class LiveSeatsEngine(
             cached?.let { LiveSeatsResult(operator, LiveFreshness.STALE, it.trips, it.fetchedAt, source.bookingUrl) }
                 ?: LiveSeatsResult(operator, LiveFreshness.UNAVAILABLE, emptyList(), t, source.bookingUrl)
 
-        if (cached != null && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= LIVE_WINDOW_MS) {
+        val window = source.liveWindowMs(date, t)
+        if (cached != null && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= window) {
             return LiveSeatsResult(operator, LiveFreshness.LIVE, cached.trips, cached.fetchedAt, source.bookingUrl)
         }
         if (operator in breakerOpen) return staleOrUnavailable()

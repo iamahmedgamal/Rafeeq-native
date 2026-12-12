@@ -416,6 +416,12 @@ fun BusBoardScreen(vm: BusViewModel) {
                         BusLiveWiring.highJetEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
                     LiveSeatsBoardSection("المقاعد الحية — هاي جيت", highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date)
+                    // سوبر جيت: المشغّل الحيّ التالت. نداءاته لكل زوج محطات، فالبطاقة بتجمّع الرحلة الواحدة
+                    // اللي بتظهر من أكتر من محطة صعود تحت معاد واحد ومحطات الصعود كقائمة.
+                    val superJet = remember(fromPlace.displayName, toPlace.displayName) {
+                        BusLiveWiring.superJetEngine({ fromPlace.displayName }, { toPlace.displayName })
+                    }
+                    LiveSeatsBoardSection("المقاعد الحية — سوبر جيت", superJet, BusOperatorIds.SUPERJET, fromPlace.displayName, toPlace.displayName, date)
                     val whiteBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.whiteBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
