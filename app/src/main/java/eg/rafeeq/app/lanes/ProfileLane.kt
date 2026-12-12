@@ -8,6 +8,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.profile.*
 import eg.rafeeq.app.pro.billing.EntitlementStore
 import eg.rafeeq.app.pro.billing.PlayBillingGateway
+import eg.rafeeq.app.pro.billing.ServerSubscription
 import eg.rafeeq.app.pro.ui.ProPaywallScreen
 import kotlinx.coroutines.launch
 
@@ -147,7 +148,13 @@ object ProfileLane : LaneEntry {
             val proContext = androidx.compose.ui.platform.LocalContext.current
             val billingGateway = remember { PlayBillingGateway(proContext) }
             val entitlementStore = remember {
-                EntitlementStore(billingGateway, serverSubscription = { null })
+                EntitlementStore(billingGateway, serverSubscription = {
+                    // Merge, not replace: server subscription (Firestore
+                    // subscriptions/{uid} via services.entitlements) OR
+                    // Play purchase grants Pro. Refresh each open.
+                    val active = services.entitlements.refresh()
+                    if (active) ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true) else null
+                })
             }
             ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
             return

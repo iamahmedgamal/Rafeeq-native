@@ -47,6 +47,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.dp
 
 /**
  * Pro paywall for the single Play version. Prices come from Google
