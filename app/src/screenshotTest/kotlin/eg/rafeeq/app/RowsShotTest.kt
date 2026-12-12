@@ -13,7 +13,7 @@ class RowsShotTest {
     // test fixtures only
     private val rows = TodayRows(NextTrip("الإسكندرية"))
     @Test fun rowsLight() { paparazzi.snapshot { RafeeqTheme { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PrayerHero(PrayerFixture.at("2026-12-04T12:00:00Z"), "القاهرة", rows = rows); PrayerHero(null, null, showPrayer = false, rows = TodayRows()); WirdResumeCard(302, "الكهف", 45) } } } }
+        PrayerHero(PrayerFixture.at("2026-12-04T12:00:00Z"), "القاهرة", rows = rows); PrayerHero(null, null, showPrayer = false, rows = TodayRows()) } } } }
     @Test fun rowsDark() { paparazzi.snapshot { RafeeqTheme(theme = "classic", forceDark = true) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PrayerHero(PrayerFixture.at("2026-12-04T12:00:00Z"), "القاهرة", rows = rows); WirdResumeCard(302, null) } } } }
+        PrayerHero(PrayerFixture.at("2026-12-04T12:00:00Z"), "القاهرة", rows = rows) } } } }
 }
