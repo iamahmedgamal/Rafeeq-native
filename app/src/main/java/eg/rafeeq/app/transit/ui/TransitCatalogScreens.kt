@@ -68,7 +68,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // plus honest handoff cards for White Bus and the public-sector companies. The sample card,
         // the directory and the dated price panel below stay as they were.
         BusBoardHost()
-        SuperJetSampleCard(repo, todayCairoIso)
+        // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
+        // the emptiest thing on this screen. The live board above it is the real answer.
         idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(it.s("company"), 14); SoftPill(it.s("badge")) }
                 Body(it.s("route"), 12, bold = true)
