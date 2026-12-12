@@ -15,6 +15,7 @@ Every tab is captured twice: once at the top, and once after scrolling to the bo
 the tab bar at the top of a page may simply be further down it.
 """
 import glob
+import hashlib
 import os
 import subprocess
 import sys
@@ -150,20 +151,49 @@ def scroll_for(labels, tries=6):
 
 
 def scroll_to_end(max_swipes=SWIPES_MAX):
-    """Swipe until the screen stops changing, so the last frame is the real end of the page.
+    """Swipe until the screen stops changing, judged by pixels rather than by the text dump.
 
-    A card that sits under the tab bar at the top of a page proves nothing on its own: what matters is whether the end
-    of the content can be scrolled clear of the bar. This returns the number of swipes it took.
+    The text dump lists nodes that are present even when they are clipped, so a card cut in half by the tab bar still
+    shows its text and the old check called that "the end". A screencap hash cannot be fooled that way: if two frames
+    are identical, nothing moved. Returns (swipes, settled) where settled is False when it hit the cap.
     """
     previous = None
     for i in range(max_swipes):
-        before = screen_texts(dump())
         swipe_up()
-        after = screen_texts(dump())
-        if before == after:
-            return i
-        previous = after
-    return max_swipes
+        frame = screencap_bytes()
+        digest = hashlib.sha256(frame).hexdigest()
+        if digest == previous:
+            return i, True
+        previous = digest
+    return max_swipes, False
+
+
+def bottom_clearance():
+    """Where the lowest node ends, and where the tab bar starts, in the same coordinate space.
+
+    A page can be settled and still be wrong: if the last node reaches past the top of the tab bar, the card is drawn
+    under it. This returns the numbers so the index records them instead of leaving it to whoever looks at the PNG.
+    """
+    nodes = dump()
+    bar_top = None
+    lowest = 0
+    for node in nodes:
+        text = (node.get("text") or "") + (node.get("content-desc") or "")
+        bounds = node.get("bounds") or {}
+        bottom = int(bounds.get("bottom") or 0)
+        if "الرئيسية" in text or "ورقك" in text or "صلاتك" in text:
+            top = int(bounds.get("top") or 0)
+            if bar_top is None or top > bar_top:
+                bar_top = top
+        if text.strip():
+            lowest = max(lowest, bottom)
+    return lowest, bar_top
+
+
+def screencap_bytes():
+    """The raw PNG of the current frame, used to decide whether a swipe actually moved anything."""
+    shot = subprocess.run(["adb", "-s", SERIAL, "exec-out", "screencap", "-p"], capture_output=True, timeout=120)
+    return shot.stdout
 
 
 def capture(name):
@@ -240,8 +270,14 @@ def main():
     launch()
     time.sleep(10)
 
+    # A cold start on a loaded runner can show the launcher for a moment before the app draws its sheet, so a missing
+    # title is retried once with a fresh launch before it counts as missing. A slow first frame is not a finding.
     if FIRST_RUN_TITLE not in " ".join(screen_texts(dump())):
-        fail(f"the first-run sheet «{FIRST_RUN_TITLE}» did not appear after a clear, so there is no first screen to review")
+        print("the first-run sheet was not on screen yet; relaunching once before calling it missing")
+        launch()
+        time.sleep(10)
+    if FIRST_RUN_TITLE not in " ".join(screen_texts(dump())):
+        fail(f"the first-run sheet «{FIRST_RUN_TITLE}» did not appear after a clear and one relaunch, so there is no first screen to review")
     index.append(capture("01-first-run"))
 
     leave = next((label for label in FIRST_RUN_LEAVE if find(dump(), label, clickable_only=False)), None)
@@ -265,8 +301,11 @@ def main():
             swipe_up()
         assert_tabs_visible(f"{slug}-bottom")
         index.append(capture(f"{len(index) + 1:02d}-{slug}-bottom"))
-        swipes = scroll_to_end()
-        print(f"«{slug}» reached its end after {swipes} more swipes")
+        swipes, settled = scroll_to_end()
+        lowest, bar_top = bottom_clearance()
+        clearance = (bar_top - lowest) if bar_top else None
+        print(f"«{slug}» end: {swipes} more swipes, settled={settled}, lowest node bottom={lowest}, "
+              f"tab bar top={bar_top}, clearance={clearance}")
         assert_tabs_visible(f"{slug}-end")
         index.append(capture(f"{len(index) + 1:02d}-{slug}-end"))
 
