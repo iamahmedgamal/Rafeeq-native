@@ -98,8 +98,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
 /** Brass dotted route with one travelling dot — internal motion only, same pattern as transport bands. */
 @Composable
 private fun PrayerRouteDots(dotColor: Color, trackColor: Color) {
-    val transition = rememberInfiniteTransition(label = "prayer-route")
-    val progress by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart), label = "prayer-route-progress")
     Canvas(Modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
         val step = 14.dp.toPx()
@@ -108,9 +106,7 @@ private fun PrayerRouteDots(dotColor: Color, trackColor: Color) {
             drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
             x += step
         }
-        val dotX = size.width - progress * size.width
-        drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(dotX, y))
-        drawCircle(Color.White, radius = 2.dp.toPx(), center = Offset(dotX, y))
+        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
     }
 }
 

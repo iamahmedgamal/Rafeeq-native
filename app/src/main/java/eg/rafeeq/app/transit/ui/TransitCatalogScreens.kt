@@ -117,13 +117,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 }
 
 @Composable private fun PublicRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    val transition = rememberInfiniteTransition(label = "public-route")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
-        label = "public-route-progress",
-    )
     val paper = LocalRafeeq.current.paper
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
@@ -133,9 +126,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
             x += step
         }
-        val dotX = size.width - progress * size.width
-        drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(dotX, y))
-        drawCircle(paper, radius = 2.dp.toPx(), center = Offset(dotX, y))
+        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
     }
 }
 
