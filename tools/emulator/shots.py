@@ -43,6 +43,11 @@ ACCOUNT_PAGES = [
     ("برو", "pro", "برو"),
 ]
 
+# A section's first visit opens its own intro sheet over the page and over the tab bar. The sheet is a real first-time
+# screen and is captured as its own frame; these are the controls that close it, in the order they are tried. The sheet
+# is dismissed by the label the sheet itself shows, never by a coordinate.
+DISMISS = ["فهمت", "تم", "حسناً", "حسنا", "إغلاق", "متابعة"]
+
 
 def adb(*args, timeout=120):
     return subprocess.run(["adb", "-s", SERIAL, *args], capture_output=True, text=True, timeout=timeout)
@@ -84,7 +89,8 @@ def nodes(xml):
         if right <= left or bottom <= top:
             continue
         found.append({"text": text, "x": (left + right) // 2, "y": (top + bottom) // 2,
-                      "clickable": node.get("clickable") == "true", "package": node.get("package") or ""})
+                      "clickable": node.get("clickable") == "true", "package": node.get("package") or "",
+                      "desc": (node.get("content-desc") or "").strip()})
     return found
 
 
@@ -98,9 +104,30 @@ def find(xml, needle, clickable_only=True):
             continue
         if clickable_only and not node["clickable"]:
             continue
-        if needle in node["text"]:
+        if needle in node["text"] or needle in node["desc"]:
             return node
     return None
+
+
+def dismiss_sheet(slug, index):
+    """Capture a section's intro sheet as its own frame, then close it so the page behind and the tab bar come back.
+
+    Returns True when a sheet was there. A section that opens without one is left alone.
+    """
+    xml = dump()
+    control = next((find(xml, label, clickable_only=False) for label in DISMISS if find(xml, label, clickable_only=False)), None)
+    if not control:
+        return False
+    index.append(capture(f"{len(index) + 1:02d}-{slug}-intro"))
+    adb("shell", "input", "tap", str(control["x"]), str(control["y"]))
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        time.sleep(1)
+        if not find(dump(), control["text"], clickable_only=False):
+            print(f"closed the «{slug}» intro sheet with «{control['text']}»")
+            return True
+    print(f"the «{slug}» intro sheet did not close on «{control['text']}»; the frame after it may still be covered")
+    return True
 
 
 def tap_label(label, timeout=15):
@@ -181,13 +208,16 @@ def main():
     for position, (label, slug) in enumerate(NAV, start=2):
         tap_label(label)
         time.sleep(3)
-        index.append(capture(f"{position:02d}-{slug}"))
+        dismiss_sheet(slug, index)
+        time.sleep(2)
+        index.append(capture(f"{len(index) + 1:02d}-{slug}"))
 
     # Pages inside «حسابي». Captured only when the account page offers the label; a page that is not reachable is
     # written into the index as missing rather than silently skipped.
     for label, slug, must_say in ACCOUNT_PAGES:
         tap_label("حسابي")
         time.sleep(2)
+        dismiss_sheet(slug, index)
         if not find(dump(), label, clickable_only=False):
             print(f"not reachable from «حسابي»: «{label}»")
             index.append(f"(no frame) | {slug} | not reachable from «حسابي»")
