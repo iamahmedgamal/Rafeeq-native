@@ -37,7 +37,7 @@ object HighJetLiveEndpoints {
 object HighJetRoutes {
     /** Verified route ids only. Key = normalised "from>to" picker names. */
     private val VERIFIED = mapOf(
-        "القاهرة>الغردقة" to "3",
+        "القاهره>الغردقه" to "3", // normalised keys: ة→ه
         "cairo>hurghada" to "3",
     )
 
