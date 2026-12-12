@@ -86,6 +86,7 @@ class UpdateCheckTest {
         val r = UpdateInstall.download(http, m, target)
         assertNull("nothing may be written when the fingerprint does not match", r.getOrNull())
         assertEquals("the rejected download is deleted, not left behind", false, target.exists())
+        Unit
     }
 
     @Test fun aMatchingFingerprintWritesTheFile() = runBlocking {
@@ -101,6 +102,7 @@ class UpdateCheckTest {
         assertNotNull("a verified download is handed on", r.getOrNull())
         assertEquals("the file on disk is the verified bytes", bytes.size, target.length().toInt())
         target.delete()
+        Unit
     }
 
     @Test fun thePublishedFloorBlocksOnlyBuildsBelowIt() {
