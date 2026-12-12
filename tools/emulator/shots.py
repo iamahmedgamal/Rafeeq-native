@@ -11,6 +11,7 @@ which screen each PNG is — read from the screen at capture time, not from the 
 Labels are never guessed. Every tap comes from a node in the live `uiautomator dump`, and a label that is not on screen
 is printed with the labels that are, so a wrong label fails loudly instead of tapping a guessed coordinate.
 """
+import glob
 import subprocess
 import sys
 import time
@@ -143,8 +144,17 @@ def main():
     OUT.mkdir(exist_ok=True)
     index = []
 
+    apks = glob.glob("app/build/outputs/apk/website/debug/**/*.apk", recursive=True)
+    if not apks:
+        fail("no website debug APK was built, so there is nothing to capture")
+    apk = apks[0]
+    print("apk:", apk)
+    install = adb("install", "-r", apk, timeout=300)
+    print((install.stdout + install.stderr).strip()[:400])
+    if "Success" not in (install.stdout + install.stderr):
+        fail("the APK did not install")
     if f"package:{PACKAGE}" not in adb("shell", "pm", "list", "packages").stdout:
-        fail(f"{PACKAGE} is not installed; this script only captures an app that is already installed")
+        fail(f"{PACKAGE} is not installed after the install reported Success")
 
     # A first-run state, on purpose: the point is what a new user sees, so any data a previous run left is cleared and
     # nothing is ever signed in.
