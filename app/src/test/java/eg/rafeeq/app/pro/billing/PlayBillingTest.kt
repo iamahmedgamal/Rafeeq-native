@@ -160,6 +160,22 @@ class PlayBillingTest {
         assertFalse(store.state.value.isPro)
     }
 
+    @Test fun aPlanPlayDoesNotReturnIsSimplyAbsent() {
+        // monthly and yearly are live in 175 countries; the quarterly plan is Egypt only, which is the scope that was
+        // authorised. Outside Egypt Play does not return that product at all, so two rows appear and the quarterly row
+        // never does — a missing product is a coverage fact, not an error to report or a plan to invent.
+        val offers = listOf(
+            offer("monthly", "tok-monthly"),
+            offer("yearly", "tok-yearly"),
+        )
+        val picked = PlayBillingConfig.PRO_BASE_PLANS.keys.mapNotNull { id ->
+            val wanted = PlayBillingConfig.PRO_BASE_PLANS.getValue(id)
+            pickOffer(offers, wanted)?.let { id to it.offerToken }
+        }
+        assertEquals(listOf("rafeeq_pro_monthly", "rafeeq_pro_yearly"), picked.map { it.first })
+        assertEquals(null, picked.firstOrNull { it.first == "rafeeq_pro_quarterly" })
+    }
+
     // --- the base plan is named, and there is no first-offer fallback ---
 
     @Test fun namedBasePlanWinsOverTheFirstOffer() {

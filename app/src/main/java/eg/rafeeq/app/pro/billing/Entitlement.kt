@@ -95,8 +95,13 @@ object PaywallModel {
         entitlement.isPro -> PaywallState.AlreadyPro
         availability == BillingAvailability.NOT_CONFIGURED ->
             PaywallState.Unavailable("الاشتراك مش متاح دلوقتي — جرّب بعدين.")
-        availability == BillingAvailability.UNAVAILABLE || products.isEmpty() ->
-            PaywallState.Unavailable("مش قادرين نوصل لمتجر جوجل بلاي دلوقتي — اتأكد من النت وجرّب تاني.")
+        // Two different failures, two different sentences. The old copy said "check your network" for both, which sent
+        // a person with a working connection looking in the wrong place: the usual cause is that Play itself is missing
+        // or has no account on this device, not that the internet is down.
+        availability == BillingAvailability.UNAVAILABLE ->
+            PaywallState.Unavailable("متجر جوجل بلاي مش متاح على الجهاز ده. سجّل دخولك على Play، وبعدها جرّب تاني.")
+        products.isEmpty() ->
+            PaywallState.Unavailable("مفيش خطط متاحة لحسابك على Play دلوقتي. لو المفروض تشوف خطط، كلّم الدعم.")
         // Before any price is offered: without knowing what Play says this account owns, a buy button could sell a
         // second subscription. The screen offers retry, restore and the store's own subscription management instead.
         !entitlement.ownershipKnown -> PaywallState.OwnershipUnavailable
