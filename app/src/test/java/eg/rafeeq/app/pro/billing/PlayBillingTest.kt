@@ -85,9 +85,11 @@ class PlayBillingTest {
         assertEquals(listOf("token-pro_monthly"), fake.acknowledged)
     }
 
-    @Test fun placeholdersAreFlaggedUnconfigured() {
-        // Until Play Console IDs land, config must read unconfigured so
-        // the paywall shows honest unavailable, never a fake price.
-        assertFalse(PlayBillingConfig.isConfigured)
+    @Test fun theConsoleIdsAreTheOnesTheAppAsks() {
+        // The ids the Play Console publishes for Rafeeq Pro. A placeholder here would leave the paywall saying
+        // «غير متاح» however the Console is set up, so the config has to read configured and the ids have to be
+        // the published ones.
+        assertEquals(listOf("rafeeq_pro_monthly", "rafeeq_pro_yearly"), PlayBillingConfig.PRO_PRODUCT_IDS)
+        assertTrue(PlayBillingConfig.isConfigured)
     }
 }

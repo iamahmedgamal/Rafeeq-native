@@ -52,6 +52,10 @@ object SubscriptionLogic {
     const val PLAY_BUY_FAILED = "العملية اتلغت أو ما اكتملتش"
     fun redeemedMessage(r: RedeemResult) = "تم تفعيل باقة ${if (r.packageName.isNullOrEmpty()) "Pro" else r.packageName} بنجاح حتى ${fmtDate(r.expiresAt)}"
     const val REDEEM_FAILED = "تعذر تفعيل الكود"
-    fun planLabel(id: String) = if (id == "yearly") "سنوي" else "شهري"
+    /**
+     * The plan row's own name. A Play subscription id is the full Console id (rafeeq_pro_yearly), while the manual
+     * plans use the short one, so the yearly row is recognised by either.
+     */
+    fun planLabel(id: String) = if (id == "yearly" || id.endsWith("_yearly")) "سنوي" else "شهري"
     fun canRedeem(code: String, busy: Boolean) = !(busy || code.trim().length < 4)
 }
