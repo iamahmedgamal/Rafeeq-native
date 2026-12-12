@@ -263,12 +263,9 @@ private fun BusTrip.toLiveTrip() = eg.rafeeq.app.transit.liveseats.LiveTrip(
     toName = toName,
     departAt = departAt,
     className = className,
-    seatsLeft = seatsLeft,
-    seatsState = when {
-        bookedOut == true || seatsLeft == 0 -> eg.rafeeq.app.transit.liveseats.SeatsState.SOLD_OUT
-        seatsLeft != null && seatsLeft > 0 -> eg.rafeeq.app.transit.liveseats.SeatsState.KNOWN
-        else -> eg.rafeeq.app.transit.liveseats.SeatsState.UNCERTAIN
-    },
+    // A trip the operator marks booked out is a trip with no seats left: say it that way, so the seat sentence keeps its
+    // one implementation (LiveTrip derives the state from the count) instead of a second copy of the rule here.
+    seatsLeft = if (bookedOut == true || seatsLeft == 0) 0 else seatsLeft,
 )
 
 /** Currency with Western digits and no invented precision. */
