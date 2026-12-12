@@ -88,7 +88,12 @@ fun TutorialHost(tab: String?, store: KeyValueStore, openSignal: Int = 0, health
     }
     LaunchedEffect(openSignal) { if (openSignal > 0 && data != null) open = true }
     if (data != null && open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable { open = false }.navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
+        // A real modal, not a veil: at 55% black the screen's own text read through the guide and the two were
+        // legible at once. The backdrop is the app's own surface colour, fully opaque, so nothing behind it is
+        // readable while the guide is open - it still closes on any touch, and it still appears once.
+        val backdrop = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.night
+        else eg.rafeeq.app.ui.theme.LocalRafeeq.current.paper
+        Box(Modifier.fillMaxSize().background(backdrop).clickable { open = false }.navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
             TutorialPanel(data, { open = false }, Modifier.widthIn(max = 448.dp).clickable(enabled = false) {})
         }
     }
