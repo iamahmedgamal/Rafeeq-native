@@ -76,6 +76,11 @@ android {
     }
   }
   buildFeatures { compose = true; buildConfig = true }
+  // Capture builds must not touch production Firestore. The transit tab composes a community card that reads
+  // `transitRoutes` on open (an unauthenticated query, ~50 documents), so every screenshot run was spending a slice of
+  // the shared daily quota for a screen that is not what the run is proving. With this true the lane passes no
+  // repository and the card shows its honest "not available" state instead.
+  buildConfigField("boolean", "CAPTURE_NO_COMMUNITY", (project.findProperty("captureNoCommunity") == "true").toString())
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }

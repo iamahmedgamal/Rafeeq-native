@@ -55,7 +55,7 @@ jobs:
       - name: build the ${{ matrix.flavour }} debug APK
         id: build
         continue-on-error: true
-        run: gradle :app:${{ matrix.task }} --stacktrace
+        run: gradle :app:${{ matrix.task }} -PcaptureNoCommunity=true --stacktrace
 
       # One flavour runs the unit tests, so the same run that takes the screens also proves the tree compiles and the
       # suite is green. The other flavour builds only: two test runs would double the cost for the same answer.
@@ -63,7 +63,7 @@ jobs:
         if: matrix.flavour == 'website'
         id: tests
         continue-on-error: true
-        run: gradle :app:testWebsiteDebugUnitTest --stacktrace
+        run: gradle :app:testWebsiteDebugUnitTest -PcaptureNoCommunity=true --stacktrace
 
       - name: let the runner reach KVM
         if: steps.build.outcome == 'success'
