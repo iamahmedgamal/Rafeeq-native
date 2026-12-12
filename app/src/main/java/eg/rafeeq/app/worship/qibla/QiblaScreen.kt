@@ -116,7 +116,15 @@ fun QiblaScreen(
         }
 
         val bearing = Qibla.bearingDeg(lat, lng)
-        val h = heading?.toDouble()
+        // Magnetic north is not true north: at Cairo's longitude the two are four to five degrees apart, and the
+        // compass sensor reports the magnetic one. GeomagneticField is the device's own model, so the correction
+        // needs no network and no dependency, and it follows the coordinates and the date.
+        val declination = remember(lat, lng) {
+            runCatching {
+                android.hardware.GeomagneticField(lat.toFloat(), lng.toFloat(), 0f, System.currentTimeMillis()).declination
+            }.getOrDefault(0f)
+        }
+        val h = heading?.let { Qibla.trueHeading(it.toDouble(), declination.toDouble()) }
         val needle = if (h != null) Qibla.needleDeg(bearing, h) else 0.0
         val aligned = h != null && Qibla.isAligned(bearing, h)
 

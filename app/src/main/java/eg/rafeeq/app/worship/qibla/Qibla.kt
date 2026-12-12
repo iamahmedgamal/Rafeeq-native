@@ -22,6 +22,16 @@ object Qibla {
         return (Math.toDegrees(atan2(y, x)) + 360.0) % 360.0
     }
 
+    /**
+     * A magnetic heading turned into a true one. The bearing above is measured from true north, while the
+     * device's compass reports the direction of magnetic north, and in Egypt the two differ by four to five
+     * degrees: comparing them directly pointed the needle that much east of the Kaaba. The declination comes
+     * from the device's own geomagnetic model at the person's coordinates and date (QiblaScreen asks for it),
+     * so nothing here is estimated and the screen says nothing about an estimate.
+     */
+    fun trueHeading(magneticHeading: Double, declinationDeg: Double): Double =
+        ((magneticHeading + declinationDeg) % 360.0 + 360.0) % 360.0
+
     /** Needle rotation relative to device heading, -180..180. 0 = facing qibla. */
     fun needleDeg(bearing: Double, heading: Double): Double {
         var d = (bearing - heading) % 360.0

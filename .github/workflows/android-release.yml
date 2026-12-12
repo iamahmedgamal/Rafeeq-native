@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           args=(
-            :app:assembleRelease --stacktrace --no-daemon
+            :app:assembleWebsiteRelease --stacktrace --no-daemon
             -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m"
             -Dkotlin.daemon.jvmargs=-Xmx2g
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore"

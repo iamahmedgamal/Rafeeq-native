@@ -244,7 +244,11 @@ object ProfileLane : LaneEntry {
                     // The store link is gone on purpose: it opened a listing that could not complete a purchase.
                     // What replaces it is the manual route the owner designed: InstaPay or PayPal at a link the
                     // dashboard owns, the transfer screenshot, and his activation on the other side.
-                    manualAvailable = true,
+                    //
+                    // Not on the Play build. Google refuses a digital sale that does not go through Play billing,
+                    // and offering the manual route inside the store build is the reason a review gets rejected,
+                    // so the Play channel sells through Play and nothing else. The website APK keeps it.
+                    manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
                     manualPro = {
                         eg.rafeeq.app.pro.ui.ManualProBlock(
                             config = proReq.config, busy = proReq.busy, result = proReq.result, sent = proReq.sent,

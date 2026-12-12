@@ -37,19 +37,22 @@ jobs:
       - name: assembleDebug
         id: assemble
         continue-on-error: true
-        run: gradle :app:assembleDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+        # Two channels, one app: both builds have to compile, because the only thing that differs is what
+        # each one offers (the Play channel sells through Play only).
+        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       - name: unit tests
         id: tests
         continue-on-error: true
-        run: gradle :app:testDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+        # The sources are the same in both channels, so the suite runs on one of them rather than twice.
+        run: gradle :app:testWebsiteDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       - name: upload debug apk
         if: steps.assemble.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: rafeeq-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*/*.apk
           if-no-files-found: error
 
       - name: verdict

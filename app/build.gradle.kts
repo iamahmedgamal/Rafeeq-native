@@ -6,6 +6,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // google-services plugin can generate. CI is the exception: the workflows pass -PrequireGoogleServices=true,
 // and the gate below fails the build loudly when the file is absent there, so CI never silently ships a build
 // whose Google sign-in cannot work.
+// The number already published on Play. The site build carries it, the Play build carries the next one; see the
+// channel note in the android block.
+val playVersionCode = 451
+
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
   @Suppress("UNCHECKED_CAST")
@@ -48,8 +52,30 @@ android {
     // The version the store already carries: the latest published build is 427 (on Ahmed's phone,
     // 2026-12-10), so this build is the approved 2.10.59 / 428 and installs over it. It is read from
     // here everywhere it is shown (profile line, support metadata).
-    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionCode = 451; versionName = "2.11.0"
+    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.11.0"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
+  }
+  // Two channels, one app. Both carry the same applicationId and the same signing key, so a phone never ends up
+  // with two Rafeeqs and a person's data stays where it is; what differs is what the build offers. The Play
+  // build sells only through Play (Google refuses a digital sale outside its billing), the website build keeps
+  // the manual route the owner designed.
+  //
+  // versionCode: one counter, and the Play build is always one ahead of the site build. The site APK carries
+  // the number already on Play, the Play build the next one, so a Play update always outranks a site build
+  // installed on the same phone while a newer site APK still installs over an older one. After uploading N to
+  // Play, set playVersionCode to N and the next cycle's Play build becomes N + 1.
+  flavorDimensions += "channel"
+  productFlavors {
+    create("website") {
+      dimension = "channel"
+      versionCode = playVersionCode
+      buildConfigField("boolean", "PLAY_BUILD", "false")
+    }
+    create("play") {
+      dimension = "channel"
+      versionCode = playVersionCode + 1
+      buildConfigField("boolean", "PLAY_BUILD", "true")
+    }
   }
   buildFeatures { compose = true; buildConfig = true }
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
