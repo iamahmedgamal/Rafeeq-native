@@ -199,7 +199,10 @@ object ProfileLane : LaneEntry {
             onDeleteConfirmed = {
                 scope.launch {
                     val tok = services.auth.idToken()
-                    val body = org.json.JSONObject().put("action", "delete_account")
+                    // The server refuses anything that does not carry confirm:true, which is what the tap on the
+                    // dialog is. Without it every request came back 400 and the app told the person their account
+                    // still existed when nothing had even been asked.
+                    val body = org.json.JSONObject().put("action", "delete_account").put("confirm", true)
                     val r = try {
                         services.http.postJson("/api/account", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
                     } catch (e: Exception) { null }
@@ -218,6 +221,8 @@ object ProfileLane : LaneEntry {
             adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
+            // «بيتك» is not a tab any more: the household page opens from here and back returns to «حسابي».
+            onOpenFamily = { nav.open("family") },
             signInBusy = gBusy, signInError = gErr, rewardsLive = services.flags.rewardsLive,
             unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
             onOpenSupport = { supportOpen = true },

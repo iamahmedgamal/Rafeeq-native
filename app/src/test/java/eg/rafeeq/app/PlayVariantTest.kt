@@ -9,12 +9,13 @@ import org.junit.Test
 class PlayVariantTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 2300))
     /**
-     * The family tab and its card are offered in both builds since the medical sections left them (12 Dec 2026).
-     * The emergency tile and the emergency card are gone from the app entirely, so no build shows them.
+     * «بيتك» left the tab bar on 12 Dec 2026 with the questions that were its only section; its card stays on
+     * the home, where it opens the household page, in both builds. The emergency tile and the emergency card
+     * are gone from the app entirely, so no build shows them.
      */
-    @Test fun theFamilyCardAndTabAreInBothBuildsAndEmergencyInNeither() {
+    @Test fun theFamilyCardStaysAndItsTabIsGoneAndEmergencyIsInNeither() {
         assertTrue(HomeModel.groups(false).first().cards.any { it.id == "family" })
-        assertTrue(legacyTabs().any { it.id == "family" })
+        assertFalse(legacyTabs().any { it.id == "family" })
         assertTrue(HomeModel.groups(true).first().cards.any { it.id == "family" })
         assertTrue(HomeModel.groups(false).first().cards.none { it.id == "emergency" })
         assertTrue(HomeModel.groups(true).first().cards.none { it.id == "emergency" })

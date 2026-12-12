@@ -56,7 +56,7 @@ class ProWallShots {
             RafeeqTheme {
                 FamilyScreen(
                     AppServices(store = store, entitlements = FixedEntitlements(false)),
-                    NavState(), initialSel = "c1", initialTab = "meds"
+                    NavState(), initialSel = "c1"
                 )
             }
         }

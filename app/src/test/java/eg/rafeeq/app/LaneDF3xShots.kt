@@ -60,7 +60,7 @@ class LaneDF3xShots {
                 Box(Modifier.requiredHeight(2600.dp)) {
                     FamilyScreen(
                         services(), NavState(),
-                        initialSel = memberId, initialTab = tab
+                        initialSel = memberId
                     )
                 }
             }

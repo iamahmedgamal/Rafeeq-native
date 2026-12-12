@@ -26,7 +26,9 @@ class NavState : Nav {
     override fun push(route: String) { stack.add(Dest(current.tab, route)) }
     override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     override val canGoBack get() = stack.size > 1
-    companion object { val TABS = setOf("home", "services", "transit", "worship", "family", "profile") }
+    // «بيتك» is not a tab any more (12 Dec 2026): it is a page inside «حسابي», so opening it pushes onto the
+    // stack instead of clearing it, and back returns to the account screen the person came from.
+    companion object { val TABS = setOf("home", "services", "transit", "worship", "profile") }
 }
 
 @Composable
@@ -35,9 +37,9 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     // Remote control: dashboard section toggles arrive as a data pack (local
     // read only). A disabled section is unreachable — tile/tab hidden by the
     // home and tab bar, and any deep link or restored stack landing on it
-    // gets the honest disabled screen below instead of the lane. The family
-    // tab is no longer the build's to hide: it is offered in every variant,
-    // and only the dashboard can switch it off.
+    // gets the honest disabled screen below instead of the lane. The household
+    // page is no longer a tab, so a dashboard toggle cannot hide it: it is
+    // reached from «حسابي».
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val remote = remember { RemoteConfigStore.load(ctx) }
     val health = services.flags.healthFeatures

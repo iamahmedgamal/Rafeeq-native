@@ -51,7 +51,7 @@ class LaneDFSurfaceShots {
         RafeeqTheme(theme = "classic", forceDark = dark) {
             FamilyScreen(
                 services(), NavState(),
-                initialSel = memberId, initialTab = tab
+                initialSel = memberId
             )
         }
     }

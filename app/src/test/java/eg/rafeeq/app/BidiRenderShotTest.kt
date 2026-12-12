@@ -75,42 +75,6 @@ class BidiRenderShotTest {
 
     /** The same tab with nothing recorded, which is where the empty line has to show. */
     /** First aid: the amber panel, the rose emergency pill (a dialer that can place a call), and the steps. */
-    /** Parenting Q&A: the age chips and the guide cards, as they ship. */
-    private fun qaShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
-        RafeeqTheme(theme = "classic", forceDark = dark) {
-            val store = MemoryStore()
-            FamilyStore.writeMembers(
-                store,
-                listOf(FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"))
-            )
-            FamilyScreen(AppServices(store = store), NavState(), initialSel = "self", initialTab = "qa")
-        }
-    }
-
-    @Test fun qa320() = qaShot("qa_320", false)
-    @Test fun qa320Dark() = qaShot("qa_320_dark", true)
-
-    /** The unverified-edit sentence with its link, on a card surface. No bundled guide carries an edit. */
-    private fun qaEditShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
-        RafeeqTheme(theme = "classic", forceDark = dark) {
-            Box(
-                Modifier.width(320.dp)
-                    .background(if (dark) androidx.compose.ui.graphics.Color(0xFF0F292D) else androidx.compose.ui.graphics.Color.White)
-                    .padding(12.dp)
-            ) {
-                eg.rafeeq.app.family.ui.QaEditNotice(
-                    date = "2026-11-30",
-                    url = "https://example.org/source",
-                    color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.warning,
-                    opener = eg.rafeeq.app.core.NoUrlOpener
-                )
-            }
-        }
-    }
-
-    @Test fun qaEdit320() = qaEditShot("qa_edit_320", false)
-    @Test fun qaEdit320Dark() = qaEditShot("qa_edit_320_dark", true)
-
     private val prefs = NotifPrefs(
         mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "silent", "Maghrib" to "adhan", "Isha" to "off"),
         "voice", "cairo_abdulbasit", "tone2", true, true, true, true, false,

@@ -26,7 +26,7 @@ fun ProfileHost(
     notifMessage: String = "", notifPreviewPlaying: Boolean = false, notifTestBusy: Boolean = false,
     editInitial: ProfileDraft? = null, editBusy: Boolean = false, editMessage: String = "", onSaveProfile: (ProfileDraft) -> Unit = {},
     onSubscribe: () -> Unit = {},
-    unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
+    unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenFamily: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
     signInBusy: Boolean = false, signInError: String = "", rewardsLive: Boolean = false,
     deleteOutcome: DeleteOutcome? = null, onDismissDeleteOutcome: () -> Unit = {},
     alarmNote: String = "", onFixAlarms: (() -> Unit)? = null,
@@ -56,7 +56,7 @@ fun ProfileHost(
     var upsell by rememberSaveable { mutableStateOf(false) }
     val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
     ProfileScreen(user, themeMode, onThemeMode, hapticLevel, onHaptic, themeName, prayersOn, silentAdhan, versionName, buildNo,
-        unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true },
+        unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, onOpenFamily = onOpenFamily, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true },
         gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive, nav = nav)
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة", { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
@@ -91,6 +91,10 @@ fun ProfileHost(
             MutedText(if (deleteOutcome.requestSent) "طلب حذف الحساب اتبعت للسيرفر وهيتنفذ على الحساب والبيانات المرتبطة بيه. لو ما وصلكش تأكيد، كمّل من صفحة حذف الحساب أو بالإيميل." else "الحساب نفسه على السيرفر لسه موجود، لأن الطلب ما وصلوش. كمّل الطلب من صفحة حذف الحساب أو ابعته بالإيميل من بريدك.")
             Spacer(Modifier.height(6.dp))
             MutedText("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب.")
+            Spacer(Modifier.height(6.dp))
+            // A paid subscription is Google's, not the account's: deleting the account does not end it, and a
+            // person who thinks it does keeps paying for something they can no longer use.
+            MutedText("لو عندك اشتراك مدفوع في رفيق من Google Play، حذف الحساب مش بيلغيه. الغيه من Play Store ← الاشتراكات.")
             Spacer(Modifier.height(10.dp))
             RfButton("صفحة حذف الحساب", onClick = { actions.openUrl(AccountDeletion.PAGE) })
             Spacer(Modifier.height(8.dp))

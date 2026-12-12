@@ -20,13 +20,18 @@ import androidx.compose.ui.unit.sp
 
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
 
-/** Legacy tabs, App.jsx line 1302: home, services, transit, worship, family, profile. Labels from i18nData.js (ar). Icons are the legacy Lucide 0.383.0 set (ISC). */
+/**
+ * Legacy tabs, App.jsx line 1302: home, services, transit, worship, family, profile. Labels from i18nData.js
+ * (ar). Icons are the legacy Lucide 0.383.0 set (ISC).
+ *
+ * «بيتك» left the bar on 12 Dec 2026: the questions that were its only section were removed from the app, and
+ * the household that remains is a page inside «حسابي», not a place of its own.
+ */
 fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     add(Tab("home", "الرئيسية", R.drawable.lucide_home))
     add(Tab("services", "ورقك", R.drawable.lucide_landmark))
     add(Tab("transit", "مواصلات", R.drawable.lucide_train))
     add(Tab("worship", "صلاتك", R.drawable.lucide_book_open))
-    add(Tab("family", "بيتك", R.drawable.lucide_baby))
     add(Tab("profile", "حسابي", R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
 

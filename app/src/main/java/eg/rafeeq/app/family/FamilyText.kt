@@ -21,25 +21,6 @@ object FamilyText {
         "اختار " + (if (limit == 1) "الطفل النشط في الباقة المجانية" else "لحد $limit أطفال نشطين") +
             ". باقي الملفات محفوظة للقراءة والتصدير والحذف."
 
-    /** Family.jsx:716: the line a guide carries once its text was edited and not yet verified. */
-    const val QA_EDITED = "اتعدّلت يدويًا ولسه ما اتأكدتش"
-    const val QA_EDIT_SOURCE = "مصدر التعديل"
-    const val QA_EDIT_SCOPE = "المراجعة تخص النص المعدّل، والمصدر الأصلي مش تأكيد للنص الجديد."
-
-    /**
-     * The legacy wraps the date in <bdi>, which is an isolate: without it the day/month/year digits reorder
-     * against the separators around them in an RTL paragraph.
-     */
-    fun qaEditLine(date: String): String =
-        QA_EDITED + " \u00b7 " + "\u2066" + FamilyGuidesEdit.dmy(date) + "\u2069" + " \u00b7 " + QA_EDIT_SOURCE + ". " + QA_EDIT_SCOPE
-
-    /** Where the anchor words sit inside [qaEditLine], so the link covers exactly the edit source words. */
-    fun qaEditAnchor(date: String): IntRange {
-        val line = qaEditLine(date)
-        val start = line.indexOf(QA_EDIT_SOURCE)
-        return start until (start + QA_EDIT_SOURCE.length)
-    }
-
     fun arCount(n: Int, forms: Forms): String {
         val count = Math.abs(n)
         if (count == 0) return forms.zero ?: "0 ${forms.many}"

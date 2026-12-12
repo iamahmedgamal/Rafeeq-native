@@ -4,39 +4,17 @@ import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyPolicy
 
-/** The sections of the family screen that are built. */
-enum class FamilyTab(val id: String, val label: String) {
-    QA("qa", "أسئلة تربوية");
-
-    companion object {
-        fun of(id: String?): FamilyTab = entries.firstOrNull { it.id == id } ?: QA
-    }
-}
-
 /**
- * The sections that are actually built. A section that is not built is not offered at all: a tab that
- * opens onto a placeholder is worse than a tab that is not there, so this set is the whole gate.
- */
-val BUILT_TABS: Set<FamilyTab> = setOf(FamilyTab.QA)
-
-/** Tabs a member may see. */
-fun tabsFor(): List<FamilyTab> = FamilyTab.entries.filter { BUILT_TABS.contains(it) }
-
-/** Tabs that stay editable for a read-only member (Family.jsx:405 fieldset). */
-val ALWAYS_EDITABLE = setOf(FamilyTab.QA)
-
-/**
- * The family screen's state, with no Compose in it. The rules here are the ones Family.jsx applies:
+ * The household screen's state, with no Compose in it. The rules here are the ones Family.jsx applies:
  * the self member always exists, and a child outside the free selection is read-only.
  *
- * The medical sections and the growth records left the screen (12 Dec 2026), and with them the readings,
- * doses, infant log, emergency card and measurements they held: a record no screen can reach is not kept
- * here as state.
+ * The screen is the household and nothing else now. The medical sections and the growth records left on
+ * 12 Dec 2026, and the parenting questions followed them the same day: a record no screen can reach is not
+ * kept here as state, and neither is a section.
  */
 data class FamilyUi(
     val members: List<FamilyMember> = listOf(SELF),
     val selId: String = SELF.id,
-    val tab: FamilyTab = FamilyTab.QA,
     val selfRole: String = "شخصي",
     val freeChildren: List<String> = emptyList(),
     val showNames: Boolean = true,
@@ -48,12 +26,9 @@ data class FamilyUi(
     val activeFree: List<String> get() = FamilyPolicy.selectionWithinLimit(children, freeChildren, FamilyPolicy.DEFAULTS.freeChildren)
     val canEdit: Boolean get() = FamilyPolicy.isPersonalMember(active) || pro || activeFree.contains(active.id)
     val locked: Boolean get() = !canEdit
-    val editable: Boolean get() = !locked || ALWAYS_EDITABLE.contains(tab)
+    val editable: Boolean get() = !locked
 
     fun select(id: String): FamilyUi = copy(selId = id)
-
-    fun selectTab(next: FamilyTab): FamilyUi =
-        if (tabsFor().contains(next)) copy(tab = next) else this
 
     /** The free-child selection the plan allows (Family.jsx chooseFree). */
     fun chooseFree(id: String): FamilyUi {
@@ -120,13 +95,10 @@ data class FamilyUi(
             return if (hasSelf) members else listOf(SELF) + members
         }
 
-        fun fromStored(members: List<FamilyMember>, selId: String?, tabId: String?): FamilyUi {
+        fun fromStored(members: List<FamilyMember>, selId: String?): FamilyUi {
             val list = ensureSelf(members.ifEmpty { listOf(SELF) })
-            val ui = FamilyUi(members = list, selId = selId ?: list.first().id, tab = FamilyTab.of(tabId))
-            val repaired = ui.copy(selId = if (list.any { it.id == ui.selId }) ui.selId else list.first().id)
-            // A stored tab that is not built falls back to the member's first offered section.
-            return if (tabsFor().contains(repaired.tab)) repaired
-            else repaired.copy(tab = tabsFor().first())
+            val ui = FamilyUi(members = list, selId = selId ?: list.first().id)
+            return ui.copy(selId = if (list.any { it.id == ui.selId }) ui.selId else list.first().id)
         }
     }
 }

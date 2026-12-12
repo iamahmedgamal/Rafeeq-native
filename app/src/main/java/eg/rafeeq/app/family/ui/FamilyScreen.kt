@@ -6,12 +6,9 @@ import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
@@ -24,19 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.community.ui.AvatarView
 import eg.rafeeq.app.core.AppServices
-import eg.rafeeq.app.family.FamilyGuides
-import eg.rafeeq.app.family.FamilyGuidesEdit
-import eg.rafeeq.app.family.FamilyGuidesFilter
 import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
@@ -59,18 +48,18 @@ import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 /**
- * بيتك, lane D, built from components/Family.jsx (2.10.53). Strings are legacy verbatim.
- * Two sections are built: growth and parenting Q&A. The medical sections left the app on 12 Dec 2026,
- * and tabsFor still filters through BUILT_TABS, so a section that is not built is absent rather than a
- * placeholder.
+ * أفراد البيت, built from components/Family.jsx (2.10.53). Strings are legacy verbatim.
+ *
+ * It is a page inside «حسابي» now, not a tab: the parenting questions were its only section and they left the
+ * app on 12 Dec 2026, so what is left is the household - who is in it, their relation, their birth date, and
+ * the workbook the household exports. Nothing here reads or writes anything medical.
  */
 
 @Composable
 fun FamilyScreen(
     services: AppServices,
     nav: Nav,
-    initialSel: String? = null,
-    initialTab: String? = null
+    initialSel: String? = null
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -84,7 +73,7 @@ fun FamilyScreen(
     val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
     var ui by remember {
         mutableStateOf(
-            FamilyUi.fromStored(FamilyStore.readMembers(store), initialSel, initialTab).copy(
+            FamilyUi.fromStored(FamilyStore.readMembers(store), initialSel).copy(
                 selfRole = store.get(FamilyStore.KEY_SELF_ROLE) ?: "شخصي",
                 freeChildren = FamilyStore.readIds(store, FamilyStore.KEY_FREE_CHILDREN),
                 showNames = FamilyStore.readBool(store, FamilyStore.KEY_REM_NAMES, true),
@@ -111,30 +100,19 @@ fun FamilyScreen(
     ScreenScaffold("بيتك", nav) {
         MutedText("القسم ده لتنظيم سجلات وتذكيرات أسرتك بس، مش نصيحة طبية. اسأل دكتورك في أي علاج. بياناتك محفوظة على جهازك.")
         // R54: the screen had no search. It searches what the screen already holds, and nothing else: the
-        // members of this household and the sections that are built.
+        // members of this household.
         SearchField(query, { query = it })
         if (query.isNotBlank()) {
             val q = query.trim()
             val memberHits = ui.members.filter { it.name.contains(q, ignoreCase = true) || it.relation.contains(q, ignoreCase = true) }
-            val sectionHits = tabsFor().filter { it.label.contains(q, ignoreCase = true) }
-            // The screen's own data only: the household and the sections built for this member.
             RfCard(Modifier.fillMaxWidth()) {
-                if (memberHits.isEmpty() && sectionHits.isEmpty()) {
-                    MutedText(String.format("ملقيناش حاجة اسمها «%s» في بيتك. جرّب اسم فرد من أسرتك أو اسم قسم.", ltr(q)))
-                }
-                if (memberHits.isNotEmpty()) {
+                if (memberHits.isEmpty()) {
+                    MutedText(String.format("ملقيناش حاجة اسمها «%s» في بيتك. جرّب اسم فرد من أسرتك.", ltr(q)))
+                } else {
                     MutedText("أفراد")
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         memberHits.forEach { member ->
                             RfChip(member.name, member.id == ui.active.id) { commit(ui.select(member.id)); query = "" }
-                        }
-                    }
-                }
-                if (sectionHits.isNotEmpty()) {
-                    MutedText("أقسام")
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        sectionHits.forEach { tab ->
-                            RfChip(tab.label, tab == ui.tab) { commit(ui.selectTab(tab)); query = "" }
                         }
                     }
                 }
@@ -241,22 +219,7 @@ fun FamilyScreen(
             )
         }
 
-        // Section switch (Family.jsx:403). One row that scrolls sideways: wrapping put «إسعافات وطوارئ»
-        // alone on a second line, right-aligned, which read as a different kind of control.
-        Row(
-            // edge-gate: allow the tab strip scrolls sideways by design, the half-chip at the edge is the cue, and b1_tab_strip_3x shows it.
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            tabsFor().forEach { tab ->
-                RfChip(tab.label, tab == ui.tab) { commit(ui.selectTab(tab)) }
-            }
-        }
         if (ui.locked) MutedText("الملف محفوظ للقراءة. اختار الطفل المجاني أو جدّد Pro عشان تعدّل بياناته.")
-
-        when (ui.tab) {
-            FamilyTab.QA -> QaTab(ink, services.urlOpener)
-        }
 
         // Family.jsx:348-352: the whole family as one readable workbook. It carries what the tab still holds -
         // the household, member by member - and nothing medical, because nothing medical is stored here.
@@ -283,69 +246,6 @@ fun FamilyScreen(
         }
 
     }
-}
-
-@Composable
-private fun QaTab(ink: Color, opener: eg.rafeeq.app.core.UrlOpener) {
-    val p = LocalRafeeq.current
-    var age by remember { mutableStateOf(FamilyGuides.QA_AGES.first()) }
-    val rows = FamilyGuidesFilter.filterQa(age = age)
-
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        // Family.jsx:713: the age chips, then the rows the chosen chip keeps.
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FamilyGuides.QA_AGES.forEach { chip -> RfChip(chip, chip == age) { age = chip } }
-        }
-        rows.forEach { row ->
-            RfCard(Modifier.fillMaxWidth()) {
-                Text(
-                    row.age, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(p.mintWash).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp)
-                )
-                Text(row.q, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
-                Text(row.a, fontSize = RafeeqType.caption, color = ink)
-                // Family.jsx:716: an unverified edit says so, and never borrows the original source's name.
-                // Item 13 (2026-12-09): the edit's source link is gone too — sources live only in
-                // «مصادر المعلومات». The sentence still says the edit is unconfirmed, without the link.
-                if (FamilyGuidesEdit.isUnconfirmed(row)) {
-                    QaEditNotice(row.edit?.sourceDate ?: "", null, p.warning, opener)
-                } else {
-                    // Item 13 (2026-12-09): no source line on this card.
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun QaEditNotice(date: String, url: String?, color: Color, opener: eg.rafeeq.app.core.UrlOpener) {
-    val line = FamilyText.qaEditLine(date)
-    val anchor = FamilyText.qaEditAnchor(date)
-    val annotated = remember(line, url) {
-        buildAnnotatedString {
-            append(line)
-            if (url != null) {
-                addStyle(
-                    SpanStyle(textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Bold),
-                    anchor.first, anchor.last + 1
-                )
-                addStringAnnotation("url", url, anchor.first, anchor.last + 1)
-            }
-        }
-    }
-    var layout by rememberSaveable { mutableStateOf<TextLayoutResult?>(null) }
-    Text(
-        annotated, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = color,
-        onTextLayout = { layout = it },
-        modifier = Modifier.pointerInput(url) {
-            detectTapGestures { position ->
-                val lr = layout ?: return@detectTapGestures
-                val offset = lr.getOffsetForPosition(position)
-                val hit = annotated.getStringAnnotations("url", offset, offset).firstOrNull()
-                if (hit != null) opener.open(hit.item)
-            }
-        }
-    )
 }
 
 /** Family.jsx:322. Its own composable so a render can show the confirm without driving the screen. */
