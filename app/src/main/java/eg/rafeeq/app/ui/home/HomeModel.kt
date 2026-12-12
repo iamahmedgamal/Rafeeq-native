@@ -2,6 +2,7 @@ package eg.rafeeq.app.ui.home
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.BuildConfig
 import eg.rafeeq.app.R
 import eg.rafeeq.app.config.LiveConfig
 import eg.rafeeq.app.config.applyLiveCards
@@ -22,8 +23,8 @@ object HomeModel {
         Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
         Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
     ) + listOf(
-        // The family tab is offered in every build now that the medical sections have left it, so its tile is
-        // too. The emergency tile went with the emergency card: its lane rendered that card and nothing else.
+        // «بيتك» tile is filtered out of the Play build in groups() below (Ahmed, 28 Nov: whole tab
+        // hidden from Play, kept in the website APK).
         Base("family", "بيتك", "البيت والعيلة", R.drawable.lucide_house),
         Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
         Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
@@ -85,7 +86,7 @@ object HomeModel {
      * @param userOrder rfq_home_order from storage, or null
      */
     fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null): List<Group> {
-        val base = homeCardsBase(health)
+        val base = homeCardsBase(health).filter { !(BuildConfig.PLAY_BUILD && it.id == "family") }
         val tx = i18n(health)
         fun title(b: Base, liveTitle: String?): String {
             val c = when (b.id) {
