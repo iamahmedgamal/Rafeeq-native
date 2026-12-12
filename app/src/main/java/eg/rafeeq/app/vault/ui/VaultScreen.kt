@@ -87,6 +87,10 @@ fun VaultScreen(
     docs: VaultDocuments = MemoryVaultDocuments(),
     picker: VaultImagePicker = NoVaultImagePicker,
     backupIo: VaultBackupIo = NoVaultBackupIo,
+    /** The Drive backup. Null keeps the card out entirely (renders and tests that have no Drive). */
+    drive: eg.rafeeq.app.vault.drive.VaultDrive? = null,
+    /** Opens the Google account picker, for the sign-in the Drive backup needs. */
+    onSignIn: (() -> Unit)? = null,
     pdfIo: VaultPdfIo = NoVaultPdfIo,
     /** Render seams: start directly in the unlocked vault, and with the add form open. */
     startUnlocked: Boolean = false,
@@ -124,6 +128,8 @@ fun VaultScreen(
     // account screen's own card instead of a red line.
     var proWall by remember { mutableStateOf(startProWall) }
     var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
+    var driveMsg by remember { mutableStateOf("") }
+    var driveBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
@@ -233,9 +239,18 @@ fun VaultScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButton(if (adding) "إلغاء" else "إضافة مستند", onClick = {
-                        adding = !adding
-                        if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
-                        error = ""
+                        // Adding a document is the moment the vault needs an account: the encrypted backup goes to
+                        // the person's Drive, so a document saved without signing in would have nowhere to go.
+                        // The ask is here and not at launch, so nobody who never opens the vault sees it.
+                        if (!adding && drive != null && services.auth.user == null) {
+                            error = ""
+                            driveMsg = "سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك."
+                            onSignIn?.invoke()
+                        } else {
+                            adding = !adding
+                            if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
+                            error = ""
+                        }
                     })
                     RfButton("قفل الآن", onClick = {
                         unlocked = false
@@ -341,6 +356,63 @@ fun VaultScreen(
                             }
                         }
                     })
+                }
+            }
+
+            if (drive != null) {
+                Spacer(Modifier.height(10.dp))
+                RfCard {
+                    SectionTitle("النسخة في درايفك")
+                    val at = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store)
+                    val count = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupDocs(services.store)
+                    MutedText(
+                        if (at == null)
+                            "لسه مفيش نسخة في درايفك. النسخة بتتخزن مشفّرة في مجلد «" +
+                                eg.rafeeq.app.vault.drive.VaultDriveBackup.FOLDER_NAME +
+                                "» جوه حساب جوجل بتاعك، ومحدش يقدر يقراها غيرك — لا إحنا ولا جوجل."
+                        else
+                            "آخر نسخة في درايفك: " + at + (count?.let { " · " + it + " مستند" } ?: "") +
+                                ". مشفّرة بنفس القفل، والرقم السري مش بيسيب الجهاز."
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RfButton(if (driveBusy) "بنشتغل…" else "نسخة احتياطية على درايف", {
+                            if (driveBusy) return@RfButton
+                            scope.launch {
+                                driveBusy = true; driveMsg = ""
+                                driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.backup(drive, services.store, docs)) {
+                                    is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> "اتحفظت نسخة فيها " + r.docs + " مستند في درايفك."
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NeedsSignIn -> {
+                                        onSignIn?.invoke()
+                                        "لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك."
+                                    }
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NothingToBackup -> "مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول."
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> "ما قدرناش نوصل لدرايف. جرّب تاني."
+                                }
+                                driveBusy = false
+                            }
+                        }, enabled = !driveBusy)
+                        RfButton("استرجاع من درايف", {
+                            if (driveBusy) return@RfButton
+                            scope.launch {
+                                driveBusy = true; driveMsg = ""
+                                driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.restore(drive, services.store, docs)) {
+                                    is eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Done -> {
+                                        meta = lock.meta(); rows = docs.list()
+                                        "اترجع " + r.docs + " مستند من درايفك. افتح الخزنة برقمك السري."
+                                    }
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NeedsSignIn -> {
+                                        onSignIn?.invoke()
+                                        "لازم تسجل دخول بجوجل الأول عشان نوصل لنسختك."
+                                    }
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NoBackup -> "مفيش نسخة في حسابك على درايف."
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Failed -> "ما قدرناش نقرا النسخة. جرّب تاني."
+                                }
+                                driveBusy = false
+                            }
+                        }, enabled = !driveBusy)
+                    }
+                    if (driveMsg.isNotEmpty()) { Spacer(Modifier.height(6.dp)); MutedText(driveMsg) }
                 }
             }
 

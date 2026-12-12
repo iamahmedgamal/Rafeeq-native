@@ -15,7 +15,9 @@ object FamilyWorkbooks {
 
     /** utils/xlsx.js: the two files the family screen writes, and the type a spreadsheet opens. */
     const val MEDS_FILE_NAME = "rafeeq-medications.xlsx"
-    const val HEALTH_FILE_NAME = "rafeeq-family-health.xlsx"
+    // Not «health»: the workbook carries a name, a relation and a birth date, and nothing medical, so the file
+    // the person sees must not claim otherwise.
+    const val HEALTH_FILE_NAME = "rafeeq-family.xlsx"
     const val XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
     /** siteOrigin.js default. The one place the public origin is set. */
