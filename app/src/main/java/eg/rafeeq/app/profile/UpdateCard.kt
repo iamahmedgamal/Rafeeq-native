@@ -304,8 +304,13 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
         found = m
     }
 
-    val m = found ?: return
+    val m = found
+    if (m == null && notice.isEmpty()) return
     RfCard {
+        if (m == null) {
+            MutedText(notice)
+            return@RfCard
+        }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -329,7 +334,8 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                 scope.launch {
                     val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
                     r.onSuccess { f ->
-                        notice = when (UpdateInstall.install(ctx, f)) {
+                        val outcome = UpdateInstall.install(ctx, f)
+                        notice = when (outcome) {
                             UpdateInstall.Outcome.STARTED ->
                                 "كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني."
                             UpdateInstall.Outcome.NEEDS_PERMISSION ->
@@ -338,7 +344,10 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                                 "معرفتش أفتح مثبت النظام. جرّب تاني."
                         }
                         pct = null
-                        found = null
+                        // Only a real hand-off to the installer hides the banner. When Android sent the person to
+                        // grant the permission, the notice tells them to press «حدّث» again - and a banner that
+                        // vanished would leave them with nothing to press.
+                        if (outcome == UpdateInstall.Outcome.STARTED) found = null
                     }
                     r.onFailure { e ->
                         pct = null
