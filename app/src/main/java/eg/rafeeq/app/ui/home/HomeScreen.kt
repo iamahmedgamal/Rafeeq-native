@@ -71,7 +71,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
         // batch enables edge-to-edge, correct after it.
         topBar = {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText)
+                // Item 19: the logo sat at the far end of this bar (the LEFT in Arabic) while every other screen put
+                // it at the start, so it jumped across the phone between screens. It opens the bar here too, and the
+                // word «رفيق» follows it, so the header reads the same everywhere.
+                Box(Modifier.size(44.dp).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = "الرئيسية" }, contentAlignment = Alignment.Center) {
+                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
+                }
+                Text("رفيق", Modifier.padding(start = RafeeqSpacing.xs), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText)
                 Spacer(Modifier.weight(1f))
                 if (unreadSupport > 0) Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم" }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(18.dp))
@@ -82,9 +88,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 6.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(p.emergency).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = RafeeqSpacing.xs), contentAlignment = Alignment.Center) {
                         Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = Color.White)
                     }
-                }
-                Box(Modifier.size(44.dp).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = "الرئيسية" }, contentAlignment = Alignment.Center) {
-                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
                 }
             }
         },

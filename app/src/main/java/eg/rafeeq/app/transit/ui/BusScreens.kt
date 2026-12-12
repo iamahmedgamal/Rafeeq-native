@@ -150,14 +150,8 @@ private fun openPlaceDirections(
 /** The preview's brass dotted route with one dot travelling along it (trains pattern). */
 @Composable
 private fun BusRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    val transition = rememberInfiniteTransition(label = "bus-route")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
-        label = "bus-route-progress",
-    )
-    val paper = LocalRafeeq.current.paper
+    // Item 10: one bright dot rode the track forever (an infinite transition, so the card recomposed for as long as
+    // the screen was open) and read as a stray yellow dot on the card. The track stays, evenly, with no traveller.
     Canvas(modifier.fillMaxWidth().height(14.dp)) {
         val y = size.height / 2f
         val step = 14.dp.toPx()
@@ -166,10 +160,7 @@ private fun BusRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackCo
             drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
             x += step
         }
-        // RTL reading: the bus travels right → left, like the times row.
-        val busX = size.width - progress * size.width
-        drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(busX, y))
-        drawCircle(paper, radius = 2.dp.toPx(), center = Offset(busX, y))
+        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
     }
 }
 
