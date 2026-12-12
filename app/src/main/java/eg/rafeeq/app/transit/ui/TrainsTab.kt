@@ -37,6 +37,10 @@ private fun JMap.s(k: String) = T.strOr(this[k])
             SelectField(stationOpts, to, { to = it }, { if (it == "الكل") "إلى: الكل" else "إلى: $it" })
             SearchField(q, { q = it }, "ابحث برقم القطار أو المحطة أو الدرجة (مثال: 2023، تالجو، بشتيل، أسيوط)...")
         }
+        if (from != "الكل" && to != "الكل") {
+            val enrEngine = remember(from, to) { TransitLiveWiring.enrEngine({ from }, { to }) }
+            LiveSeatsBoardSection("المقاعد الحية — سكك حديد مصر", enrEngine, "enr", from, to)
+        }
         if (rows.isEmpty()) Muted("مفيش قطارات مطابقة للبحث ده.")
         rows.forEach { (i, leg) -> val t = trains[i]
             val flag = repo.enr.recordFlag(t)
