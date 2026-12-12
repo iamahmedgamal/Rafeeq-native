@@ -29,7 +29,8 @@ class FamilyScreenContractTest {
     fun theDefaultTabIsStillTheFirstOfferedSection() {
         val ui = FamilyUi.fromStored(members, null, null)
         assertEquals(tabsFor().first(), ui.tab)
-        assertEquals(FamilyTab.GROWTH, FamilyUi.fromStored(members, "c1", "growth").tab)
+        // The tab has one section now; a stored id for a section that is gone lands on it.
+        assertEquals(FamilyTab.QA, FamilyUi.fromStored(members, "c1", "growth").tab)
     }
 
     /** A render may ask for another member, and only a member that exists is accepted. */

@@ -7,20 +7,7 @@ object FamilyRecords {
     const val ABOVE = "أعلى من المرجع"
 
     /** A measurement needs a weight or a height; both blank records nothing. */
-    fun addGrowth(memberId: String, date: String, w: String, h: String, head: String, id: String): GrowthEntry? {
-        if (w.isBlank() && h.isBlank()) return null
-        return GrowthEntry(
-            id = id,
-            memberId = memberId,
-            date = date,
-            w = w.trim().toDoubleOrNull() ?: 0.0,
-            h = h.trim().toDoubleOrNull() ?: 0.0,
-            head = head.trim().toDoubleOrNull() ?: 0.0
-        )
-    }
-
     /** The newest [limit] measurements, oldest first, which is how the legacy chart draws them. */
-    fun growthSeries(entries: List<GrowthEntry>, limit: Int = 8): List<GrowthEntry> =
         entries.take(limit).reversed()
 
     /**
@@ -35,25 +22,6 @@ object FamilyRecords {
      * Legacy plots the newest eight measurements oldest first: x runs 20 to 280 across the box, and
      * y = 78 - ((w - min) / span) * 56, so a heavier measurement sits higher on the screen (smaller y).
      */
-    fun weightChart(entries: List<GrowthEntry>): List<WeightPoint> {
-        if (entries.size < 2) return emptyList()
-        val values = entries.map { it.w }
-        val minValue = maxOf(0.0, (values.minOrNull() ?: 0.0) * 0.85)
-        val maxValue = maxOf(minValue + 0.5, (values.maxOrNull() ?: 1.0) * 1.08)
-        val span = maxOf(0.5, maxValue - minValue)
-        return entries.mapIndexed { index, entry ->
-            WeightPoint(
-                date = entry.date,
-                w = entry.w,
-                x = (20.0 + index * (260.0 / (entries.size - 1))).toFloat(),
-                y = (78.0 - ((entry.w - minValue) / span) * 56.0).toFloat(),
-                label = if (entry.w < 2) Math.round(entry.w * 1000).toString() + "جم" else entry.w.toString() + "ك",
-                dayLabel = entry.date.takeLast(5)
-            )
-        }
-    }
-
     /** The WHO row closest to the child's age in months (Family.jsx:305). Ties keep the earlier row. */
-    fun whoRef(months: Int, rows: List<WhoRow> = FamilyWho.ROWS): WhoRow? =
         rows.minByOrNull { Math.abs(it.m - months) }
 }

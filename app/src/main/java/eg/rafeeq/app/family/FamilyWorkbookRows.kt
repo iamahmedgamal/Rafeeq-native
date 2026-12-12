@@ -25,16 +25,8 @@ object FamilyWorkbookRows {
         )
     }
 
-    fun growthRows(entries: List<GrowthEntry>): List<FamilyWorkbooks.GrowthRow> = entries.map {
-        FamilyWorkbooks.GrowthRow(memberId = it.memberId, date = it.date, w = it.w, h = it.h, head = it.head)
-    }
-
-    /** The whole family, as the health workbook: the household and its growth records. */
-    fun healthWorkbook(
-        members: List<FamilyMember>,
-        growth: List<GrowthEntry>
-    ): ByteArray = FamilyWorkbooks.health(
-        members = memberRows(members),
-        growth = growthRows(growth)
+    /** The whole family, as the health workbook: the household, member by member. */
+    fun healthWorkbook(members: List<FamilyMember>): ByteArray = FamilyWorkbooks.health(
+        members = memberRows(members)
     )
 }

@@ -2,7 +2,7 @@ package eg.rafeeq.app.family
 
 import eg.rafeeq.app.expenses.Json
 
-/** The stored JSON shapes for members and growth records, kept free of the store so they can be tested alone. */
+/** The stored JSON shape for members, kept free of the store so it can be tested alone. */
 object FamilyJson {
 
     fun readMembers(text: String?): List<FamilyMember> =
@@ -29,28 +29,6 @@ object FamilyJson {
             "birthDate" to member.birthDate, "vaccines" to member.vaccines,
             "vacMeta" to member.vacMeta.mapValues { (_, fields) -> fields },
             "medicalCard" to member.medicalCard
-        )
-    })
-
-    fun readGrowth(text: String?): List<GrowthEntry> =
-        Json.asArray(Json.parse(text)).orEmpty().mapNotNull { row ->
-            val obj = Json.asObject(row) ?: return@mapNotNull null
-            val id = Json.string(obj["id"]) ?: return@mapNotNull null
-            val memberId = Json.string(obj["memberId"]) ?: return@mapNotNull null
-            GrowthEntry(
-                id = id,
-                memberId = memberId,
-                date = Json.string(obj["date"]) ?: "",
-                w = Json.number(obj["w"]) ?: 0.0,
-                h = Json.number(obj["h"]) ?: 0.0,
-                head = Json.number(obj["head"]) ?: 0.0
-            )
-        }
-
-    fun writeGrowth(entries: List<GrowthEntry>): String = Json.write(entries.map { entry ->
-        Json.obj(
-            "id" to entry.id, "memberId" to entry.memberId, "date" to entry.date,
-            "w" to entry.w, "h" to entry.h, "head" to entry.head
         )
     })
 

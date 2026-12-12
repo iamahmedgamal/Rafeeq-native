@@ -13,9 +13,10 @@ data class ImportResult(val keys: Map<String, String>, val vaultDocs: Int, val p
  */
 object LegacyImport {
     val KNOWN = setOf(
-        // The family keys that carry a medical record (medications, labs, fevers, vitals, doses, the infant log)
-        // are not imported any more: the sections that showed them left the app on 12 Dec 2026.
-        "rfq_expenses_v1", "rfq_expenses_settings_v1", "rfq_fam_members", "rfq_fam_growth",
+        // The family keys that carry a medical record or a growth measurement (medications, labs, fevers,
+        // vitals, doses, the infant log, growth) are not imported any more: the sections that showed them left
+        // the app on 12 Dec 2026.
+        "rfq_expenses_v1", "rfq_expenses_settings_v1", "rfq_fam_members",
         "rfq_fam_self_role", "rfq_monthly_budget_limit",
         "rfq_budget_categories", "rfq_notif_prefs", "rfq_fav_places", "rfq_metro_saved", "rfq_vault_v2"
     )

@@ -4,7 +4,6 @@ import eg.rafeeq.app.family.FamilyJson
 import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyText
-import eg.rafeeq.app.family.GrowthEntry
 import eg.rafeeq.app.family.ui.FamilyUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,21 +23,15 @@ class FamilyMembersTest {
     private fun ui() = FamilyUi(
         members = FamilyUi.ensureSelf(listOf(self, child1, child2)),
         selId = "c1",
-        pro = true,
-        growth = listOf(
-            GrowthEntry(id = "g1", memberId = "c1", date = "2026-11-01", w = 9.2, h = 74.0),
-            GrowthEntry(id = "g2", memberId = "c2", date = "2026-11-02", w = 13.1, h = 92.0)
-        )
+        pro = true
     )
 
     @Test
     fun deletingAMemberTakesTheirRecordsAndLeavesTheSiblings() {
         val after = ui().removeMember("c1")
         assertEquals(listOf("self", "c2"), after.members.map { it.id })
-        assertEquals("the deleted member's records all go",
-            listOf("g2"), after.growth.map { it.id })
         assertTrue("nothing may be left filed against the deleted member",
-            after.growth.none { it.memberId == "c1" })
+            after.members.none { it.id == "c1" })
     }
 
     @Test

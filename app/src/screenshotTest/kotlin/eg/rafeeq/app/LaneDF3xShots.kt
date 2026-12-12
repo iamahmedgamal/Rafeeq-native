@@ -5,7 +5,6 @@ import app.cash.paparazzi.Paparazzi
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyStore
-import eg.rafeeq.app.family.GrowthEntry
 import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.nav.NavState
 import eg.rafeeq.app.storage.MemoryStore
@@ -46,14 +45,6 @@ class LaneDF3xShots {
     private fun services(): AppServices {
         val store = MemoryStore()
         FamilyStore.writeMembers(store, listOf(self, child))
-        FamilyStore.writeGrowth(
-            store,
-            listOf(
-                GrowthEntry(id = "g1", memberId = "c1", date = "2026-10-01", w = 3.4, h = 50.0, head = 34.0),
-                GrowthEntry(id = "g2", memberId = "c1", date = "2026-11-01", w = 4.6, h = 54.0, head = 36.5),
-                GrowthEntry(id = "g3", memberId = "c1", date = "2026-12-01", w = 5.5, h = 57.0, head = 38.0)
-            )
-        )
         return AppServices(store = store)
     }
 
@@ -84,7 +75,4 @@ class LaneDF3xShots {
     @Test fun memberBlock320() = shot("b1_member_block_3x", false, "self", null)
     @Test fun memberBlock320Dark() = shot("b1_member_block_3x_dark", true, "self", null)
 
-    // Family — Growth tab
-    @Test fun growthTab320() = shot("b1_growth_3x", false, "c1", "growth", scrollPx = 1500)
-    @Test fun growthTab320Dark() = shot("b1_growth_3x_dark", true, "c1", "growth", scrollPx = 1500)
 }

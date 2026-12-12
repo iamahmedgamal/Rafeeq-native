@@ -16,16 +16,3 @@ data class FamilyMember(
     val vacMeta: Map<String, Map<String, String>> = emptyMap(),
     val medicalCard: Map<String, String> = emptyMap()
 )
-
-/** One WHO reference row: age in months, weight range in kg, height range in cm. */
-data class WhoRow(val m: Int, val wMin: Double, val wMax: Double, val hMin: Double, val hMax: Double)
-
-/** One growth measurement (Family.jsx:276-280). Numbers are stored as recorded. */
-data class GrowthEntry(
-    val id: String,
-    val memberId: String,
-    val date: String = "",
-    val w: Double = 0.0,
-    val h: Double = 0.0,
-    val head: Double = 0.0
-)

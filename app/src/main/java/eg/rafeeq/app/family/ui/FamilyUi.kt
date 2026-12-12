@@ -1,20 +1,15 @@
 package eg.rafeeq.app.family.ui
 
-import eg.rafeeq.app.family.FamilyRecords
-import eg.rafeeq.app.family.GrowthEntry
-import eg.rafeeq.app.family.WhoRow
 import eg.rafeeq.app.family.FamilyLogic
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyPolicy
-import java.time.LocalDate
 
 /** The sections of the family screen that are built. */
 enum class FamilyTab(val id: String, val label: String) {
-    GROWTH("growth", "النمو"),
     QA("qa", "أسئلة تربوية");
 
     companion object {
-        fun of(id: String?): FamilyTab = entries.firstOrNull { it.id == id } ?: GROWTH
+        fun of(id: String?): FamilyTab = entries.firstOrNull { it.id == id } ?: QA
     }
 }
 
@@ -22,7 +17,7 @@ enum class FamilyTab(val id: String, val label: String) {
  * The sections that are actually built. A section that is not built is not offered at all: a tab that
  * opens onto a placeholder is worse than a tab that is not there, so this set is the whole gate.
  */
-val BUILT_TABS: Set<FamilyTab> = setOf(FamilyTab.GROWTH, FamilyTab.QA)
+val BUILT_TABS: Set<FamilyTab> = setOf(FamilyTab.QA)
 
 /** Tabs a member may see. */
 fun tabsFor(): List<FamilyTab> = FamilyTab.entries.filter { BUILT_TABS.contains(it) }
@@ -34,21 +29,19 @@ val ALWAYS_EDITABLE = setOf(FamilyTab.QA)
  * The family screen's state, with no Compose in it. The rules here are the ones Family.jsx applies:
  * the self member always exists, and a child outside the free selection is read-only.
  *
- * The medical sections left the screen (12 Dec 2026), and with them the readings, doses, infant log and
- * emergency card they held: a record no screen can reach is not kept here as state. What the screen no
- * longer offers to record is not read back either, so the stored lists below are the ones the screen
- * still shows and writes.
+ * The medical sections and the growth records left the screen (12 Dec 2026), and with them the readings,
+ * doses, infant log, emergency card and measurements they held: a record no screen can reach is not kept
+ * here as state.
  */
 data class FamilyUi(
     val members: List<FamilyMember> = listOf(SELF),
     val selId: String = SELF.id,
-    val tab: FamilyTab = FamilyTab.GROWTH,
+    val tab: FamilyTab = FamilyTab.QA,
     val selfRole: String = "شخصي",
     val freeChildren: List<String> = emptyList(),
     val showNames: Boolean = true,
     val remindersOn: Boolean = true,
-    val pro: Boolean = false,
-    val growth: List<GrowthEntry> = emptyList()
+    val pro: Boolean = false
 ) {
     val active: FamilyMember get() = members.firstOrNull { it.id == selId } ?: members.first()
     val children: List<FamilyMember> get() = members.filter { FamilyPolicy.isChildMember(it) }
@@ -110,7 +103,6 @@ data class FamilyUi(
         return copy(
             members = rest,
             selId = if (selId == id) rest.first().id else selId,
-            growth = growth.filterNot { it.memberId == id },
             freeChildren = freeChildren - id
         )
     }
@@ -118,21 +110,6 @@ data class FamilyUi(
     /** "صفتك في الأسرة" (Family.jsx:384). Anything outside the five stays as it was. */
     fun setSelfRole(role: String): FamilyUi =
         if (FamilyLogic.SELF_ROLES.contains(role)) copy(selfRole = role) else this
-
-    val memberGrowth: List<GrowthEntry> get() = growth.filter { it.memberId == active.id }
-
-    fun addGrowth(date: String, w: String, h: String, head: String, id: String): FamilyUi {
-        if (!editable) return this
-        val entry = FamilyRecords.addGrowth(active.id, date, w, h, head, id) ?: return this
-        return copy(growth = listOf(entry) + growth)
-    }
-
-    fun removeGrowth(id: String): FamilyUi =
-        if (!editable) this else copy(growth = growth.filterNot { it.id == id })
-
-    /** The WHO row the legacy screen shows beside the growth chart. */
-    fun whoRef(today: LocalDate): WhoRow? =
-        FamilyRecords.whoRef(FamilyLogic.calcAge(active.birthDate, today).months)
 
     companion object {
         val SELF = FamilyMember(id = "self", name = "أنا", relation = "شخصي")

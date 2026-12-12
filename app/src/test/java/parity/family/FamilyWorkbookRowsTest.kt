@@ -2,7 +2,6 @@ package parity.family
 
 import eg.rafeeq.app.family.FamilyMember
 import eg.rafeeq.app.family.FamilyWorkbookRows
-import eg.rafeeq.app.family.GrowthEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,12 +40,7 @@ class FamilyWorkbookRowsTest {
         vacMeta = mapOf("v_bcg" to mapOf("date" to "2026-01-02", "note" to "ملاحظة-تطعيم"))
     )
 
-    private val growth = GrowthEntry(id = "g1", memberId = "m1", date = "2026-11-01", w = 9.5, h = 75.0, head = 45.0)
-
-    private fun workbook() = FamilyWorkbookRows.healthWorkbook(
-        members = listOf(member),
-        growth = listOf(growth)
-    )
+    private fun workbook() = FamilyWorkbookRows.healthWorkbook(members = listOf(member))
 
     @Test
     fun everyRecordedMemberFieldReachesTheSheet() {
@@ -71,10 +65,6 @@ class FamilyWorkbookRowsTest {
         assertTrue(memberRow.vaccines.isEmpty())
         assertTrue(memberRow.vacMeta.isEmpty())
 
-        val growthRow = FamilyWorkbookRows.growthRows(listOf(growth)).first()
-        assertEquals(growth.w, growthRow.w, 0.0)
-        assertEquals(growth.h, growthRow.h, 0.0)
-        assertEquals(growth.head, growthRow.head, 0.0)
     }
 
 }

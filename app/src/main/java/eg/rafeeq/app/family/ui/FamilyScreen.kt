@@ -5,7 +5,6 @@ package eg.rafeeq.app.family.ui
 import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
@@ -17,21 +16,13 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -39,22 +30,15 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.ui.AvatarView
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.family.FamilyGuides
 import eg.rafeeq.app.family.FamilyGuidesEdit
 import eg.rafeeq.app.family.FamilyGuidesFilter
 import eg.rafeeq.app.family.FamilyLogic
-import eg.rafeeq.app.family.GrowthEntry
 import eg.rafeeq.app.family.FamilyMember
-import eg.rafeeq.app.family.FamilyRecords
-import eg.rafeeq.app.family.FamilyReport
 import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.export.FamilyWorkbooks
 import eg.rafeeq.app.family.FamilyWorkbookRows
@@ -67,7 +51,6 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
-import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
@@ -102,7 +85,6 @@ fun FamilyScreen(
     var ui by remember {
         mutableStateOf(
             FamilyUi.fromStored(FamilyStore.readMembers(store), initialSel, initialTab).copy(
-                growth = FamilyStore.readGrowth(store),
                 selfRole = store.get(FamilyStore.KEY_SELF_ROLE) ?: "شخصي",
                 freeChildren = FamilyStore.readIds(store, FamilyStore.KEY_FREE_CHILDREN),
                 showNames = FamilyStore.readBool(store, FamilyStore.KEY_REM_NAMES, true),
@@ -124,7 +106,6 @@ fun FamilyScreen(
     fun commit(next: FamilyUi) {
         ui = next
         FamilyStore.writeMembers(store, next.members)
-        FamilyStore.writeGrowth(store, next.growth)
     }
 
     ScreenScaffold("بيتك", nav) {
@@ -274,16 +255,11 @@ fun FamilyScreen(
         if (ui.locked) MutedText("الملف محفوظ للقراءة. اختار الطفل المجاني أو جدّد Pro عشان تعدّل بياناته.")
 
         when (ui.tab) {
-            FamilyTab.GROWTH -> GrowthTab(ui, today, ink,
-                onAdd = { date, w, h, head ->
-                    commit(ui.addGrowth(date, w, h, head, "gr_" + System.currentTimeMillis()))
-                },
-                onRemove = { id -> commit(ui.removeGrowth(id)) })
             FamilyTab.QA -> QaTab(ink, services.urlOpener)
         }
 
         // Family.jsx:348-352: the whole family as one readable workbook. It carries what the tab still holds -
-        // the household and its growth records - and nothing medical, because nothing medical is stored here.
+        // the household, member by member - and nothing medical, because nothing medical is stored here.
         if (services.exportIo.available()) {
             RfCard(Modifier.fillMaxWidth()) {
                 MutedText("خيارات تصدير بيانات الأسرة (اختياري)")
@@ -293,33 +269,19 @@ fun FamilyScreen(
                             services.exportIo.share(
                                 FamilyWorkbooks.HEALTH_FILE_NAME,
                                 FamilyWorkbooks.XLSX_MIME,
-                                FamilyWorkbookRows.healthWorkbook(ui.members, ui.growth)
+                                FamilyWorkbookRows.healthWorkbook(ui.members)
                             )
                         }.getOrDefault(false)
                         notice = if (written) "" else "ما قدرناش نحفظ ملف Excel. جرّب تاني."
                     }
                 })
                 MutedText(
-                    "ملف مقروء فيه أفراد الأسرة وتاريخ ميلادهم وسجل النمو زي ما اتسجلوا. " +
+                    "ملف مقروء فيه أفراد الأسرة وتاريخ ميلادهم زي ما اتسجلوا. " +
                         "بيتحفظ على جهازك من غير مشاركة، فاحفظه في مكان آمن."
                 )
             }
         }
 
-        if (proNow && services.exportIo.available()) {
-            RfCard(Modifier.fillMaxWidth()) {
-                RfButton("تقرير PDF للنمو (${ui.active.name}) (برو)", {
-                    scope.launch {
-                        val written = services.exportIo.share(
-                            FamilyReport.FILE_NAME,
-                            FamilyReport.MIME,
-                            FamilyReport.bytes(ui.active, ui.growth, today)
-                        )
-                        notice = if (written) "" else "ما قدرناش نحفظ الملف. جرّب تاني."
-                    }
-                })
-            }
-        }
     }
 }
 
@@ -460,128 +422,3 @@ internal fun AddMemberForm(ink: Color, initial: FamilyMember?, onSave: (String, 
         }, enabled = name.isNotBlank())
     }
 }
-
-/** "{done} / {total}" in an LTR isolate, so RTL does not flip it into "{total} / {done}". */
-@Composable
-private fun GrowthTab(
-    ui: FamilyUi,
-    today: LocalDate,
-    ink: Color,
-    onAdd: (String, String, String, String) -> Unit,
-    onRemove: (String) -> Unit
-) {
-    val p = LocalRafeeq.current
-    var date by remember { mutableStateOf(today.toString()) }
-    var weight by rememberSaveable { mutableStateOf("") }
-    var height by rememberSaveable { mutableStateOf("") }
-    var head by rememberSaveable { mutableStateOf("") }
-    val series = FamilyRecords.growthSeries(ui.memberGrowth)
-    val who = ui.whoRef(today)
-
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        if (ui.memberGrowth.isNotEmpty()) {
-            RfCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("منحنى تطور الوزن (${ui.active.name})", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                    val newest = ui.memberGrowth.first()
-                    MutedText(if (newest.w > 0) "${newest.w} كجم (${Math.round(newest.w * 1000)} جم)" else "")
-                }
-                if (series.size >= 2) {
-                    WeightChart(series, p.brand, p.brass, p.nile)
-                } else {
-                    MutedText("أضف قياساً ثانياً لعرض منحنى التطور البياني.")
-                }
-            }
-        }
-        if (who != null) {
-            MutedText("النطاق الاسترشادي لعمر الطفل (WHO): " + "الوزن " + ltr("${who.wMin} - ${who.wMax}") + " كجم · الطول " + ltr("${who.hMin} - ${who.hMax}") + " سم")
-        }
-        RfCard(Modifier.fillMaxWidth()) {
-            OutlinedTextField(date, { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(weight, { weight = it }, label = { Text("الوزن (كجم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(height, { height = it }, label = { Text("الطول (سم)", fontSize = RafeeqType.caption) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            RfButton("تسجيل القياس", {
-                onAdd(date, weight, height, head)
-                weight = ""; height = ""; head = ""
-            }, enabled = ui.editable && (weight.isNotBlank() || height.isNotBlank()))
-        }
-        ui.memberGrowth.forEach { entry ->
-            RfCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(entry.date, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                    MutedText("الوزن: ${entry.w} كجم · الطول: ${entry.h} سم")
-                }
-            }
-        }
-    }
-}
-
-/**
- * The weight chart (Family.jsx growth block): up to eight newest measurements, oldest first, with the same
- * three guide lines, the weight above each point and the month and day below it.
- *
- * The geometry is legacy's: it plots into a 300 by 105 box, so the drawing is scaled to fit and centred, and
- * the labels sit in rows aligned to the same columns rather than being measured into the canvas.
- */
-@Composable
-private fun WeightChart(entries: List<GrowthEntry>, line: Color, dot: Color, ink: Color) {
-    val p = LocalRafeeq.current
-    val points = FamilyRecords.weightChart(entries)
-    if (points.size < 2) return
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = line)
-    val dateStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, color = p.mutedText)
-
-    // The canvas has its own coordinates and always puts the oldest measurement on the left, so the two label
-    // rows are laid out left to right as well. In the screen's RTL direction they would otherwise be mirrored
-    // against the line they label.
-    Column(Modifier.fillMaxWidth()) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(Modifier.fillMaxWidth()) {
-                points.forEach { point ->
-                    Text(
-                        point.label, style = labelStyle, maxLines = 1,
-                        textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-        Canvas(Modifier.fillMaxWidth().height(110.dp)) {
-            val scale = minOf(size.width / 300f, size.height / 105f)
-            val dx = (size.width - 300f * scale) / 2f
-            for ((unitY, dashed) in listOf(22f to true, 50f to true, 78f to false)) {
-                drawLine(
-                    // Chart gridlines, intentionally theme-independent: the pale slate lines have to stay
-                    // visible on the dark card too, and a theme divider token would vanish there.
-                    color = if (dashed) Color(0xFFE2E8F0) else Color(0xFFCBD5E1),
-                    start = Offset(dx + 15f * scale, unitY * scale),
-                    end = Offset(dx + 285f * scale, unitY * scale),
-                    strokeWidth = 1f * scale,
-                    pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(3f * scale, 3f * scale)) else null
-                )
-            }
-            val path = Path()
-            points.forEachIndexed { index, point ->
-                val x = dx + point.x * scale
-                val y = point.y * scale
-                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            drawPath(path, color = line, style = Stroke(width = 3f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            points.forEach { point ->
-                val centre = Offset(dx + point.x * scale, point.y * scale)
-                drawCircle(color = dot, radius = 4.5f * scale, center = centre)
-                drawCircle(color = ink, radius = 4.5f * scale, center = centre, style = Stroke(width = 1.2f * scale))
-            }
-        }
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(Modifier.fillMaxWidth()) {
-                points.forEach { point ->
-                    Text(
-                        point.dayLabel, style = dateStyle, maxLines = 1,
-                        textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
