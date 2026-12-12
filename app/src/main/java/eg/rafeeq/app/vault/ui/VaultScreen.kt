@@ -7,7 +7,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
@@ -157,6 +160,11 @@ fun VaultScreen(
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        // The vault code is a secret on a screen other people can see. Typed as plain text it was
+                        // readable over a shoulder, in a screenshot, and in a screen recording - the one field in the
+                        // app where that matters most.
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         placeholder = { Text("6 أرقام على الأقل", fontSize = RafeeqType.body) }
                     )
                     if (error.isNotEmpty()) {
@@ -192,6 +200,8 @@ fun VaultScreen(
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) }
                     )
                     if (error.isNotEmpty()) {
@@ -459,6 +469,8 @@ fun VaultScreen(
                         onValueChange = { backupPin = it.filter { ch -> ch.isDigit() }.take(12) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) }
                     )
                     Spacer(Modifier.height(8.dp))
