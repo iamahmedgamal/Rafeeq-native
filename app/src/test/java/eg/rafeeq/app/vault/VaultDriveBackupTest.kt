@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
 /**
@@ -45,7 +46,7 @@ class VaultDriveBackupTest {
     }
 
     @Test
-    fun withoutDrivePermissionNothingIsSent() {
+    fun withoutDrivePermissionNothingIsSent() = runBlocking {
         val (store, docs) = sealedVault()
         val drive = FakeDrive(token = null)
         assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.NeedsSignIn)
@@ -54,14 +55,14 @@ class VaultDriveBackupTest {
     }
 
     @Test
-    fun anEmptyVaultIsNotUploaded() {
+    fun anEmptyVaultIsNotUploaded() = runBlocking {
         val drive = FakeDrive()
         assertTrue(VaultDriveBackup.backup(drive, MemoryStore(), MemoryVaultDocuments()) is VaultDriveBackup.Backup.NothingToBackup)
         assertEquals(0, drive.uploads)
     }
 
     @Test
-    fun whatGoesUpIsCiphertextAndTheTimeIsRecorded() {
+    fun whatGoesUpIsCiphertextAndTheTimeIsRecorded() = runBlocking {
         val (store, docs) = sealedVault()
         val drive = FakeDrive()
         val result = VaultDriveBackup.backup(drive, store, docs, nowMs = 1_766_000_000_000L)
@@ -76,7 +77,7 @@ class VaultDriveBackupTest {
     }
 
     @Test
-    fun aFailedUploadIsNotRecordedAsABackup() {
+    fun aFailedUploadIsNotRecordedAsABackup() = runBlocking {
         val (store, docs) = sealedVault()
         val drive = FakeDrive(failUpload = true)
         assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
@@ -84,7 +85,7 @@ class VaultDriveBackupTest {
     }
 
     @Test
-    fun theSecondBackupOverwritesTheFirstFile() {
+    fun theSecondBackupOverwritesTheFirstFile() = runBlocking {
         val (store, docs) = sealedVault()
         val drive = FakeDrive()
         VaultDriveBackup.backup(drive, store, docs)
@@ -95,7 +96,7 @@ class VaultDriveBackupTest {
     }
 
     @Test
-    fun restorePutsTheSealedDocumentsBackAndSaysWhenThereIsNoBackup() {
+    fun restorePutsTheSealedDocumentsBackAndSaysWhenThereIsNoBackup() = runBlocking {
         val (store, docs) = sealedVault()
         val drive = FakeDrive()
         VaultDriveBackup.backup(drive, store, docs)
@@ -114,7 +115,7 @@ class VaultDriveBackupTest {
     }
 
     @Test
-    fun theDriveFolderIsOnlyRemovedWhenThePersonAsks() {
+    fun theDriveFolderIsOnlyRemovedWhenThePersonAsks() = runBlocking {
         val (store, docs) = sealedVault()
         val drive = FakeDrive()
         VaultDriveBackup.backup(drive, store, docs)
@@ -125,7 +126,7 @@ class VaultDriveBackupTest {
     }
 
     @Test
-    fun theStoredPayloadIsTheOneTheVaultAlreadyWrites() {
+    fun theStoredPayloadIsTheOneTheVaultAlreadyWrites() = runBlocking {
         val (store, docs) = sealedVault()
         val drive = FakeDrive()
         VaultDriveBackup.backup(drive, store, docs)
