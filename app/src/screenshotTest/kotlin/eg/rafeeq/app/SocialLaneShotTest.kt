@@ -26,16 +26,6 @@ import org.junit.Test
  * real theme names.
  */
 class SocialLaneShotTest {
-/** A file store that holds nothing: the shots show the mushaf before any page is downloaded. */
-private object ShotMushafStore : eg.rafeeq.app.mushaf.MushafFileStore {
-    override fun pageFile(page: Int, format: eg.rafeeq.app.mushaf.MushafPageFormat): java.io.File =
-        java.io.File("/nonexistent/mushaf/$page.${format.extension}")
-    override fun ayahinfoFile(width: Int): java.io.File = java.io.File("/nonexistent/mushaf/ayahinfo-$width.db")
-    override fun listPageFiles(): List<java.io.File> = emptyList()
-    override fun clearAll(): Boolean = true
-}
-private fun shotMushafCache() = eg.rafeeq.app.mushaf.MushafCache(ShotMushafStore)
-
     @get:Rule val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 786, screenHeight = 1000, density = Density.XHIGH)
     )
@@ -47,7 +37,7 @@ private fun shotMushafCache() = eg.rafeeq.app.mushaf.MushafCache(ShotMushafStore
 
     /** The mushaf tab: the surah list, nothing downloaded, so no page content and no date. */
     @Test fun mushafTab() = both("social_mushaf") {
-        ScreenScaffold("العبادات", NavState()) { MushafScreen(AppServices(store = MemoryStore()), cache = shotMushafCache()) }
+        ScreenScaffold("العبادات", NavState()) { MushafScreen(AppServices(store = MemoryStore()), cache = eg.rafeeq.app.worship.ui.NoMushafCache) }
     }
 
     /** The documents vault, locked-open and empty: the empty state, not a document. */
