@@ -3,12 +3,10 @@ package eg.rafeeq.app.pro
 import eg.rafeeq.app.pro.billing.BillingAvailability
 import eg.rafeeq.app.pro.billing.BillingProduct
 import eg.rafeeq.app.pro.billing.EntitlementResolver
-import eg.rafeeq.app.pro.billing.EntitlementState
 import eg.rafeeq.app.pro.billing.GrantSource
-import eg.rafeeq.app.pro.billing.OwnedPurchase
-import eg.rafeeq.app.pro.billing.PlayBillingConfig
 import eg.rafeeq.app.pro.billing.PaywallModel
 import eg.rafeeq.app.pro.billing.PaywallState
+import eg.rafeeq.app.pro.billing.PlayBillingConfig
 import eg.rafeeq.app.pro.billing.ServerSubscription
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,20 +14,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A second subscription is the failure this guard exists for. Ownership that Play could not read is not "owns
- * nothing", a pending purchase still holds the slot, and a manual or stale server record is not evidence that there is
- * no Play subscription.
+ * What is left of the ownership guard once the server owns the entitlement.
+ *
+ * The guard against a second subscription now lives where the purchase is launched: the gateway refuses to open a
+ * flow while Play's ownership cannot be read, and counts a pending purchase as ownership. Two tests that used to live
+ * here asserted that `EntitlementResolver` refused to grant Pro while Play was unreadable; the resolver no longer
+ * takes Play ownership at all, so there is nothing left for them to assert and they are gone rather than kept green
+ * against a branch nothing reaches.
  */
 class PlayOwnershipGuardTest {
-    private val product = BillingProduct("rafeeq_pro_monthly", "رفيق Pro", "EGP 39.99", "P1M")
-
-    private fun owned(pending: Boolean = false) =
-        OwnedPurchase(listOf("rafeeq_pro_monthly"), "token", acknowledged = true, autoRenewing = true, pending = pending)
+    private val product = BillingProduct(
+        productId = "rafeeq_pro_monthly", basePlanId = "monthly", offerToken = "offer-monthly",
+        title = "رفيق Pro", formattedPrice = "EGP 39.99", billingPeriodIso = "P1M",
+    )
 
     @Test fun everyConfiguredProductKeepsItsVerifiedConsoleBasePlan() {
-        // Verified from the Console: monthly and yearly are active with one auto-renewing base plan apiece, and the
-        // quarterly draft is rafeeq_pro_quarterly -> quarterly (P3M, Egypt, EGP 99.99). Blanking or renaming an entry
-        // takes a plan off the shelf, so the map is pinned rather than left to a later edit.
+        // Verified from the Console: all three are active with one auto-renewing base plan apiece. Blanking or renaming
+        // an entry takes a plan off the shelf, so the map is pinned rather than left to a later edit.
         assertEquals(
             mapOf(
                 "rafeeq_pro_monthly" to "monthly",
@@ -39,52 +40,27 @@ class PlayOwnershipGuardTest {
             PlayBillingConfig.PRO_BASE_PLANS,
         )
         assertTrue(PlayBillingConfig.offersConfirmed)
+        assertEquals(PlayBillingConfig.PRO_BASE_PLANS.keys.toList(), PlayBillingConfig.PRO_PRODUCT_IDS)
     }
 
-    @Test fun ownershipThatCouldNotBeReadIsNotFree() {
-        val state = EntitlementResolver.resolve(emptyList(), null, 0L, ownershipKnown = false)
-        assertFalse(state.isPro)
-        assertFalse("the screen has to know the read failed", state.ownershipKnown)
-    }
-
-    @Test fun aPendingPurchaseGrantsNothingButStillCountsAsOwnership() {
-        val state = EntitlementResolver.resolve(listOf(owned(pending = true)), null, 0L)
-        assertFalse("Play has not settled it, so it is not a grant", state.isPro)
-    }
-
-    @Test fun aManualGrantIsNotProofThatThereIsNoPlaySubscription() {
-        val manual = ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true)
-        val state = EntitlementResolver.resolve(emptyList(), manual, 0L, ownershipKnown = false)
-        assertTrue("the grant still stands", state.isPro)
-        assertFalse("but Play was never asked", state.ownershipKnown)
-    }
-
-    @Test fun aServerGrantThatCameFromAHouseholdStillStandsWhenPlayCannotBeRead() {
-        // The server record does not say where its grant came from, so a household-shared term arrives here as a plain
-        // server grant. It keeps granting Pro while Play is unreadable, and the paywall still shows no price.
+    @Test fun aServerGrantWithoutPlayBehindItIsLabelledServer() {
         val household = ServerSubscription(active = true, expiresAtMillis = 1_900_000_000_000L)
-        val state = EntitlementResolver.resolve(emptyList(), household, 1_800_000_000_000L, ownershipKnown = false)
+        val state = EntitlementResolver.resolve(household, 1_800_000_000_000L)
         assertTrue("the household term still counts", state.isPro)
-        assertTrue(GrantSource.SERVER_SUBSCRIPTION in state.sources)
-        assertFalse("but Play was never asked", state.ownershipKnown)
+        assertEquals(setOf(GrantSource.SERVER_SUBSCRIPTION), state.sources)
         assertTrue(PaywallModel.state(state, BillingAvailability.READY, listOf(product)) is PaywallState.AlreadyPro)
     }
 
-    @Test fun noPriceAndNoBuyButtonWhenOwnershipIsUnknown() {
-        val unknown = EntitlementState(isPro = false, loading = false, ownershipKnown = false)
-        val state = PaywallModel.state(unknown, BillingAvailability.READY, listOf(product))
-        assertTrue("a product list here would be a buy button on a guess", state is PaywallState.OwnershipUnavailable)
+    @Test fun aVerifiedPlayPurchaseIsLabelledPlay() {
+        val play = ServerSubscription(active = true, expiresAtMillis = 1_900_000_000_000L, playBacked = true)
+        val state = EntitlementResolver.resolve(play, 1_800_000_000_000L)
+        assertEquals(setOf(GrantSource.PLAY_PURCHASE), state.sources)
     }
 
-    @Test fun aProAccountSeesItsSubscriptionNotAPriceList() {
-        val pro = EntitlementState(isPro = true, loading = false, ownershipKnown = true)
-        val state = PaywallModel.state(pro, BillingAvailability.READY, listOf(product))
-        assertTrue(state is PaywallState.AlreadyPro)
-    }
-
-    @Test fun aKnownEmptyOwnershipIsTheOnlyCaseThatOffersProducts() {
-        val free = EntitlementState(isPro = false, loading = false, ownershipKnown = true)
-        val state = PaywallModel.state(free, BillingAvailability.READY, listOf(product))
-        assertTrue(state is PaywallState.Products)
+    @Test fun anExpiredServerRecordGrantsNothing() {
+        val stale = ServerSubscription(active = true, expiresAtMillis = 1_000L, playBacked = true)
+        val state = EntitlementResolver.resolve(stale, 2_000L)
+        assertFalse("an expired term is not Pro", state.isPro)
+        assertTrue(state.sources.isEmpty())
     }
 }

@@ -1,42 +1,42 @@
 package eg.rafeeq.app.pro
 
-import eg.rafeeq.app.pro.billing.OfferInfo
-import eg.rafeeq.app.pro.billing.PlayOfferPick
+import eg.rafeeq.app.pro.billing.OfferOption
+import eg.rafeeq.app.pro.billing.pickOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The base plan is the term, and the term is what a person pays for. These pin the rule that replaced
- * `subscriptionOfferDetails.first()`: the offer is matched against the base plan the Console confirms, never taken
- * because it happened to be listed first, and never taken because it was the only one.
+ * The offer the «اشترك» button buys is the named base plan's default offer, never whichever entry Play listed first.
  */
 class PlayOfferPickTest {
-    private fun offer(basePlanId: String, renewing: Boolean = true, period: String = "P1M") =
-        OfferInfo(basePlanId = basePlanId, offerToken = "token-$basePlanId", billingPeriodIso = period,
-            formattedPrice = "EGP 39.99", autoRenewing = renewing)
+    private fun offer(basePlanId: String, tags: List<String> = emptyList(), period: String = "P1M") =
+        OfferOption(basePlanId = basePlanId, offerToken = "token-$basePlanId", offerTags = tags,
+            formattedPrice = "EGP 99.99", billingPeriodIso = period)
 
-    @Test fun theConfirmedBasePlanIsTheOneChosenEvenWhenAnotherIsListedFirst() {
-        val offers = listOf(offer("intro-month"), offer("quarterly-3m", period = "P3M"))
-        assertEquals("quarterly-3m", PlayOfferPick.pick(offers, "quarterly-3m")?.basePlanId)
-        assertEquals("P3M", PlayOfferPick.pick(offers, "quarterly-3m")?.billingPeriodIso)
+    @Test fun theNamedBasePlanIsChosenEvenWhenAnotherIsListedFirst() {
+        val picked = pickOffer(listOf(offer("yearly", period = "P1Y"), offer("quarterly", period = "P3M")), "quarterly")
+        assertEquals("quarterly", picked?.basePlanId)
+        assertEquals("P3M", picked?.billingPeriodIso)
     }
 
-    @Test fun aProductWithNoConfirmedBasePlanIsNotOfferedAtAll() {
-        assertNull("an unset base plan is not a licence to take the first offer", PlayOfferPick.pick(listOf(offer("monthly")), null))
-        assertNull(PlayOfferPick.pick(listOf(offer("monthly")), ""))
-        assertNull(PlayOfferPick.pick(listOf(offer("monthly"), offer("yearly", period = "P1Y")), null))
+    @Test fun theDefaultOfferWinsOverATaggedOne() {
+        val picked = pickOffer(
+            listOf(offer("monthly", tags = listOf("intro")), offer("monthly")),
+            "monthly",
+        )
+        assertEquals("the untagged offer is the plan's own", "token-monthly", picked?.offerToken)
     }
 
-    @Test fun aBasePlanPlayDoesNotListIsNotGuessed() {
-        assertNull(PlayOfferPick.pick(listOf(offer("monthly"), offer("yearly")), "quarterly-3m"))
+    @Test fun aBasePlanPlayDidNotReturnIsNotReplacedByAnother() {
+        assertNull("no fallback to another base plan", pickOffer(listOf(offer("monthly")), "quarterly"))
+        assertNull("no fallback to an empty list", pickOffer(emptyList(), "monthly"))
     }
 
-    @Test fun aBasePlanThatDoesNotRenewIsNotSoldAsASubscription() {
-        assertNull(PlayOfferPick.pick(listOf(offer("prepaid", renewing = false)), "prepaid"))
-    }
-
-    @Test fun nothingIsOfferedWhenPlayReturnsNothing() {
-        assertNull(PlayOfferPick.pick(emptyList(), "monthly"))
+    @Test fun twoTaggedOffersAndNoDefaultIsNotAGuess() {
+        assertNull(
+            "two non-default offers cannot be told apart, so nothing is sold",
+            pickOffer(listOf(offer("monthly", tags = listOf("a")), offer("monthly", tags = listOf("b"))), "monthly"),
+        )
     }
 }

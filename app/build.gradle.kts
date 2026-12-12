@@ -186,7 +186,7 @@ dependencies {
   implementation("androidx.camera:camera-view:1.3.4")
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
-  implementation("com.android.billingclient:billing-ktx:6.2.1")
+  implementation("com.android.billingclient:billing-ktx:8.3.0")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without

@@ -145,13 +145,13 @@ class ProPaywallController(
     }
 
     suspend fun buy(
-        productId: String,
-        launch: suspend (String) -> PurchaseOutcome,
+        product: BillingProduct,
+        launch: suspend (BillingProduct) -> PurchaseOutcome,
     ) {
         if (_busy.value) return
         _busy.value = true
         try {
-            val outcome = launch(productId)
+            val outcome = launch(product)
             if (outcome is PurchaseOutcome.Success) store.refresh()
             _messageAr.value =
                 ProPaywallCopy.outcomeMessageAr(outcome, store.state.value.isPro)
@@ -318,8 +318,8 @@ fun ProPaywallScreen(
                                 val activity = context.findActivity()
                                 if (activity != null) {
                                     scope.launch {
-                                        controller.buy(product.productId) { id ->
-                                            gateway.launchPurchase(activity, id)
+                                        controller.buy(product) { chosen ->
+                                            gateway.launchPurchase(activity, chosen)
                                         }
                                     }
                                 }

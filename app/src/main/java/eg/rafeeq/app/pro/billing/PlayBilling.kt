@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
@@ -63,11 +64,36 @@ enum class BillingAvailability { CONNECTING, READY, UNAVAILABLE, NOT_CONFIGURED 
 
 data class BillingProduct(
     val productId: String,
+    val basePlanId: String,
+    /** The offer token the purchase flow must send; never re-derived at click time. */
+    val offerToken: String,
     val title: String,
     /** Formatted price from Play, e.g. "EGP 49.99". Never hardcoded. */
     val formattedPrice: String,
     val billingPeriodIso: String?,
 )
+
+/** One offer as Play reported it, flattened so the selection rule can be tested without Play classes. */
+data class OfferOption(
+    val basePlanId: String,
+    val offerToken: String,
+    val offerTags: List<String> = emptyList(),
+    val formattedPrice: String = "",
+    val billingPeriodIso: String? = null,
+)
+
+/**
+ * The offer to send for a named base plan, or null when Play did not return that base plan.
+ *
+ * Preference is the plan's default (untagged) offer; a plan carrying exactly one offer is taken as it is. There is no
+ * fallback to another base plan and no fallback to `first()`: an unknown base plan is a configuration error to show,
+ * never a different plan to charge for.
+ */
+fun pickOffer(offers: List<OfferOption>, basePlanId: String): OfferOption? {
+    val forPlan = offers.filter { it.basePlanId == basePlanId }
+    if (forPlan.isEmpty()) return null
+    return forPlan.firstOrNull { it.offerTags.isEmpty() } ?: forPlan.singleOrNull()
+}
 
 data class OwnedPurchase(
     val productIds: List<String>,
@@ -91,8 +117,13 @@ interface BillingGateway {
     val availability: StateFlow<BillingAvailability>
     suspend fun connect()
     suspend fun queryProducts(): List<BillingProduct>
-    suspend fun launchPurchase(activity: Activity, productId: String): PurchaseOutcome
+    suspend fun launchPurchase(activity: Activity, product: BillingProduct): PurchaseOutcome
     suspend fun queryOwnedPurchases(): List<OwnedPurchase>
+    /**
+     * Kept for completeness only. Nothing in the app calls it: the server acknowledges after
+     * Google confirms the purchase and the token is bound to the Rafeeq account, so a purchase
+     * the server rejects stays refundable instead of being closed on the device.
+     */
     /**
      * The same query, but null when Play could not answer. An unreadable ownership is not "owns nothing": a subscriber
      * whose read failed must not be shown a buy button.
@@ -127,7 +158,14 @@ class PlayBillingGateway(context: Context) : BillingGateway {
 
     private val client: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(purchasesListener)
-        .enablePendingPurchases()
+        // Billing 7 deprecated the no-argument form; 8.3 only offers the parameterised one. Pending one-time products
+        // are declared because this gateway is also the seam a one-off Pro term would be sold through.
+        .enablePendingPurchases(
+            PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+        )
+        // 7.0 added automatic reconnection: without it a dropped Play connection leaves the paywall dead until the app
+        // is restarted, which is exactly the "reconnect" case in the release checklist.
+        .enableAutoServiceReconnection()
         .build()
 
     override suspend fun connect() {
@@ -177,30 +215,35 @@ class PlayBillingGateway(context: Context) : BillingGateway {
                 }
                 productDetailsById = details.associateBy { it.productId }
                 val products = details.mapNotNull { d ->
-                    // The offer is chosen, not assumed: see PlayOfferPick. A product whose offer cannot be pinned down
-                    // is left out of the list rather than sold on whichever offer Play listed first.
-                    val choice = PlayOfferPick.pick(offersOf(d), PlayBillingConfig.PRO_BASE_PLANS[d.productId])
-                        ?: return@mapNotNull null
+                    // The offer is chosen, not assumed: a product whose named base plan Play did not return is left out
+                    // of the list rather than sold on whichever offer Play happened to list first.
+                    val wanted = PlayBillingConfig.PRO_BASE_PLANS[d.productId] ?: return@mapNotNull null
+                    val offer = pickOffer(d.toOfferOptions(), wanted) ?: return@mapNotNull null
+                    if (offer.formattedPrice.isBlank()) return@mapNotNull null
                     BillingProduct(
                         productId = d.productId,
+                        basePlanId = wanted,
+                        offerToken = offer.offerToken,
                         title = d.title,
-                        formattedPrice = choice.formattedPrice,
-                        billingPeriodIso = choice.billingPeriodIso,
+                        formattedPrice = offer.formattedPrice,
+                        billingPeriodIso = offer.billingPeriodIso,
                     )
-                }.filter { it.formattedPrice.isNotBlank() }
+                }
                 if (cont.isActive) cont.resume(products)
             }
         }
     }
 
-    override suspend fun launchPurchase(activity: Activity, productId: String): PurchaseOutcome {
+    override suspend fun launchPurchase(activity: Activity, product: BillingProduct): PurchaseOutcome {
         if (!PlayBillingConfig.isConfigured)
             return PurchaseOutcome.Failed(-1, "Play Billing not configured")
-        val details = productDetailsById[productId]
-            ?: run { queryProducts(); productDetailsById[productId] }
-            ?: return PurchaseOutcome.Failed(-1, "Product not found: $productId")
-        val choice = PlayOfferPick.pick(offersOf(details), PlayBillingConfig.PRO_BASE_PLANS[productId])
-            ?: return PurchaseOutcome.Failed(-1, "No single offer for $productId")
+        val details = productDetailsById[product.productId]
+            ?: run { queryProducts(); productDetailsById[product.productId] }
+            ?: return PurchaseOutcome.Failed(-1, "Product not found: ${product.productId}")
+        // Re-check the named base plan against the freshest details, then fall back to the token the row was rendered
+        // with. Both are this product's named plan; nothing else is bought.
+        val offerToken = pickOffer(details.toOfferOptions(), product.basePlanId)?.offerToken
+            ?: product.offerToken
         // A subscription this account already owns is not bought again: Play would either refuse the flow or, when the
         // plans sit in different subscription groups, bill a second one. Ownership that cannot be read blocks the
         // purchase too, because "unreadable" is not "none".
@@ -208,7 +251,6 @@ class PlayBillingGateway(context: Context) : BillingGateway {
             ?: return PurchaseOutcome.Failed(-1, "Ownership unreadable")
         val existing = owned.filter { p -> p.productIds.any { it in PlayBillingConfig.PRO_PRODUCT_IDS } }
         if (existing.isNotEmpty()) return PurchaseOutcome.AlreadyOwned(existing.flatMap { it.productIds }.distinct())
-        val offerToken = choice.offerToken
         return suspendCancellableCoroutine { cont ->
             pendingPurchase = { outcome -> if (cont.isActive) cont.resume(outcome) }
             val flowParams = BillingFlowParams.newBuilder()
@@ -252,6 +294,7 @@ class PlayBillingGateway(context: Context) : BillingGateway {
     }
 
     /** Restore: everything Play says this account owns, right now. */
+
     override suspend fun queryOwnedPurchases(): List<OwnedPurchase> {
         if (!PlayBillingConfig.isConfigured) return emptyList()
         connect()
@@ -269,19 +312,6 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         }
     }
 
-    /** Play's offers for a product, reduced to what the choice needs. */
-    private fun offersOf(details: ProductDetails): List<OfferInfo> =
-        (details.subscriptionOfferDetails ?: emptyList()).map { offer ->
-            val phases = offer.pricingPhases?.pricingPhaseList ?: emptyList()
-            val last = phases.lastOrNull()
-            OfferInfo(
-                basePlanId = offer.basePlanId ?: "",
-                offerToken = offer.offerToken ?: "",
-                billingPeriodIso = last?.billingPeriod,
-                formattedPrice = last?.formattedPrice ?: "",
-                autoRenewing = last?.recurrenceMode == ProductDetails.RecurrenceMode.INFINITE_RECURRING,
-            )
-        }.filter { it.offerToken.isNotEmpty() }
 
     override suspend fun acknowledge(purchaseToken: String): Boolean =
         suspendCancellableCoroutine { cont ->
