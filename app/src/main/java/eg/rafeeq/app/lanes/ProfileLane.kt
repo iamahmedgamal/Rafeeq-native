@@ -174,18 +174,27 @@ object ProfileLane : LaneEntry {
             } catch (e: Exception) { null }
         }
         if (route == "pro") {
-            val proContext = androidx.compose.ui.platform.LocalContext.current
-            val billingGateway = remember { PlayBillingGateway(proContext) }
-            val entitlementStore = remember {
-                EntitlementStore(billingGateway, serverSubscription = {
-                    // Merge, not replace: server subscription (Firestore
-                    // subscriptions/{uid} via services.entitlements) OR
-                    // Play purchase grants Pro. Refresh each open.
-                    val active = services.entitlements.refresh()
-                    if (active) ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true) else null
-                })
+            // Two channels, one button. The Play build sells through Play billing and nothing else - Google refuses
+            // a digital sale that goes around it. The website build has no store to sell through, so the same
+            // button opens the manual route the owner designed: InstaPay or PayPal, a transfer screenshot, and his
+            // activation on the other side. Showing the store paywall there was a dead end that said the store was
+            // unreachable, which is exactly what the website build did.
+            if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
+                val proContext = androidx.compose.ui.platform.LocalContext.current
+                val billingGateway = remember { PlayBillingGateway(proContext) }
+                val entitlementStore = remember {
+                    EntitlementStore(billingGateway, serverSubscription = {
+                        // Merge, not replace: server subscription (Firestore
+                        // subscriptions/{uid} via services.entitlements) OR
+                        // Play purchase grants Pro. Refresh each open.
+                        val active = services.entitlements.refresh()
+                        if (active) ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true) else null
+                    })
+                }
+                ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
+            } else {
+                eg.rafeeq.app.pro.ui.ManualProScreen(proReq, onBack = { nav.back() })
             }
-            ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
             return
         }
         if (supportOpen) {

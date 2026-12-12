@@ -3,6 +3,8 @@ package eg.rafeeq.app.pro.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -190,5 +192,44 @@ fun ManualProBlock(
         }
 
         if (result.isNotEmpty()) Text(result, fontSize = 12.sp, lineHeight = 20.sp, color = p.danger)
+    }
+}
+
+/**
+ * The website build's answer to «الباقات»: the manual route, on its own screen.
+ *
+ * The Play build sells through Play billing and nothing else; this build has no store to sell through, so the same
+ * entry opens this. It shows the plans at the price of record (settings/pricing), the InstaPay and PayPal links the
+ * owner published, and the screenshot hand-off - the whole flow the account card already carried, without needing
+ * the person to find the card and expand it.
+ */
+@Composable
+fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
+    LaunchedEffect(Unit) { request.load() }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(eg.rafeeq.app.ui.theme.RafeeqSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(eg.rafeeq.app.ui.theme.RafeeqSpacing.md),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "رجوع",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = LocalRafeeq.current.brand,
+                modifier = Modifier.clickable { onBack() }.padding(4.dp),
+            )
+            Spacer(Modifier.weight(1f))
+            Text(ManualPro.TITLE, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = mpInk())
+        }
+        Text(ManualPro.HOW, fontSize = 12.sp, lineHeight = 22.sp, color = mpMuted())
+        ManualProBlock(
+            config = request.config,
+            busy = request.busy,
+            result = request.result,
+            sent = request.sent,
+            onOpen = request.openUrl,
+            onSubmit = request.submit,
+        )
     }
 }
