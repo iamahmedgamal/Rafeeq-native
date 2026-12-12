@@ -2,7 +2,7 @@ package eg.rafeeq.app.sync
 
 import eg.rafeeq.app.assistant.AssistantChat
 import eg.rafeeq.app.profile.AdhanSounds
-import eg.rafeeq.app.profile.NotifPrefs
+import eg.rafeeq.app.profile.NotifPrefsStore
 import eg.rafeeq.app.storage.MemoryStore
 import eg.rafeeq.app.worship.ui.WorshipCache
 import org.junit.Assert.assertEquals
@@ -24,7 +24,7 @@ class SyncPayloadsTest {
 
     @Test
     fun theNewGroupsAreOnesTheAppWritesTo() {
-        assertEquals(SyncDocs.SETTINGS, SyncPayloads.docIdForKey(NotifPrefs.KEY))
+        assertEquals(SyncDocs.SETTINGS, SyncPayloads.docIdForKey(NotifPrefsStore.KEY))
         assertEquals(SyncDocs.SETTINGS, SyncPayloads.docIdForKey(AdhanSounds.ADHAN_CHOICE_KEY))
         assertEquals(SyncDocs.WORSHIP, SyncPayloads.docIdForKey(WorshipCache.PRAYER_LOG_KEY))
         assertEquals(SyncDocs.WORSHIP, SyncPayloads.docIdForKey(WorshipCache.KHATMA_DONE_KEY))
@@ -83,11 +83,11 @@ class SyncPayloadsTest {
 
     @Test
     fun theNotificationSettingsTravelWithTheTheme() {
-        val s = store(NotifPrefs.KEY to """{"prayers":{"fajr":"adhan"}}""", "theme" to "classic")
+        val s = store(NotifPrefsStore.KEY to """{"prayers":{"fajr":"adhan"}}""", "theme" to "classic")
         val payload = SyncPayloads.build(SyncDocs.SETTINGS, s, null)!!
         val other = MemoryStore()
         assertTrue(SyncPayloads.apply(SyncDocs.SETTINGS, payload, other, null))
-        assertEquals("""{"prayers":{"fajr":"adhan"}}""", other.get(NotifPrefs.KEY))
+        assertEquals("""{"prayers":{"fajr":"adhan"}}""", other.get(NotifPrefsStore.KEY))
         assertEquals("classic", other.get("theme"))
     }
 }

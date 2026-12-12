@@ -6,7 +6,7 @@ import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.goals.GoalsStore
 import eg.rafeeq.app.profile.AdhanSounds
-import eg.rafeeq.app.profile.NotifPrefs
+import eg.rafeeq.app.profile.NotifPrefsStore
 import eg.rafeeq.app.storage.HomeOrderStore
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.vault.VaultCrypto
