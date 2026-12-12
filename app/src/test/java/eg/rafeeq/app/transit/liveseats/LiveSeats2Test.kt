@@ -59,6 +59,7 @@ class LiveSeats2Test {
     // ── White Bus fixtures: verified page fragments 2026-12-11 ──
     private val page = """
         <meta name="csrf-token" content="tok123">
+        <script>livewireScriptConfig = {"csrf":"tok123","uri":"https:\/\/whitebusegypt.com\/livewire-38be3c52\/update"}</script>
         <div wire:snapshot="{&quot;data&quot;:{&quot;fromStation&quot;:null,&quot;toStation&quot;:null,&quot;date&quot;:null,&quot;tripType&quot;:&quot;one_way&quot;},&quot;memo&quot;:{&quot;name&quot;:&quot;trip-search&quot;},&quot;checksum&quot;:&quot;abc&quot;}">
         <select wire:model="fromStation"><option value="">اختر المحطة</option>
         <option value="35">الأقصر</option><option value="29">رمسيس</option></select>
@@ -111,6 +112,20 @@ class LiveSeats2Test {
         clock = clock.plusSeconds(20 * 60)
         src.fetch("29", "35", date)
         assertEquals(2, posts)
+
+        // A page without the published update URI is a shape change, not an empty answer: without it there is no
+        // address to post the search to at all.
+        val pageWithoutUri = page.replace(Regex("<script>[\\s\\S]*?</script>"), "")
+        val noUri = WhiteBusLiveSeatsSource(object : WhiteBusHttp {
+            override suspend fun getText(url: String) = pageWithoutUri
+            override suspend fun postLivewire(url: String, csrf: String, bodyJson: String): String? = null
+        })
+        try {
+            noUri.fetch("29", "35", date)
+            fail("a page with no update URI must raise blocked")
+        } catch (e: LiveSeatsBlockedException) {
+            // expected
+        }
 
         val broken = WhiteBusLiveSeatsSource(object : WhiteBusHttp {
             override suspend fun getText(url: String) = "<html>changed</html>"
