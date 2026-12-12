@@ -42,8 +42,7 @@ class LaneDFSurfaceShots2 {
 
     private val self = FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21")
     private val child = FamilyMember(
-        "c1", "سلمى", "طفل", birthDate = "2026-10-01", vaccines = listOf("bcg", "hepb1"),
-        vacMeta = mapOf("bcg" to mapOf("date" to "2026-10-02"))
+        "c1", "سلمى", "طفل", birthDate = "2026-10-01", vaccines = listOf("bcg", "hepb1")
     )
     private val card = mapOf(
         "bloodType" to "O+", "allergies" to "حساسية من البنسلين", "conditions" to "",

@@ -9,9 +9,9 @@ data class FamilyMember(
     val birthDate: String = "",
     // The vaccine list and the emergency card a stored profile may still carry are read and written as they
     // are: the sections that collected them left the app on 12 Dec 2026, and a member's own record is not the
-    // app's to rewrite. Nothing here is shown, offered or scheduled any more.
+    // app's to rewrite. Nothing here is shown, offered or scheduled any more. The per-vaccine dates a member
+    // used to carry are not read or written: that record belonged to the vaccination section alone.
     val vaccines: List<String> = emptyList(),
-    val vacMeta: Map<String, Map<String, String>> = emptyMap(),
     val medicalCard: Map<String, String> = emptyMap()
 )
 
