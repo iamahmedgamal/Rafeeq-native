@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -226,7 +228,8 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 }
             }
             if (casePicked && (variant?.note?.isNotBlank() == true || service.note.isNotBlank())) item {
-                SectionTitle("ملاحظات مهمة")
+                SectionTitle("ملاحظات")
+                Spacer(Modifier.height(8.dp))
                 RfCard {
                     if (variant?.note?.isNotBlank() == true) Text(variant.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     if (service.note.isNotBlank()) {

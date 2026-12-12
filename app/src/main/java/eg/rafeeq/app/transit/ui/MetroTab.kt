@@ -283,7 +283,7 @@ private fun SwapGlyph(color: Color) {
             if (hasInter) SmallButton(if (expanded) "طي المحطات" else "كل المحطات", { expanded = !expanded })
         }
         legs.forEachIndexed { i, leg ->
-            if (i > 0) Amber("بدّل في ${leg.stations[0]} إلى ${MetroPresentation.LINE_LABEL[leg.line] ?: ""}")
+            if (i > 0) Amber("بدّل في ${leg.stations.firstOrNull() ?: ""} إلى ${MetroPresentation.LINE_LABEL[leg.line] ?: ""}")
             Inner {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"]}", 12) }; Muted(if (i == 0) "ابدأ من هنا" else "بعد التبديل") }
                 leg.stations.forEachIndexed { si, name ->

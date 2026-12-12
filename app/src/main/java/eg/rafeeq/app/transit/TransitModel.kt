@@ -171,18 +171,19 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
         val from = cityOf(stops[0]); val appDep = toMinutes(train!!["dep"])
         val legs = ArrayList<Leg>()
         for (row in fares) {
-            val pf = row[0]; val pt = row[1] as String; val pno = row[2]; val pdep = row[3]; val ptype = row[4]; val classes = row[5] as List<List<Any?>>
+            if (row.size < 6) continue
+            val pf = row[0]; val pt = row[1] as? String ?: continue; val pno = row[2]; val pdep = row[3]; val ptype = row[4]; val classes = (row[5] as? List<*>)?.filterIsInstance<List<Any?>>() ?: continue
             if (pno != no || pf != from) continue
             if (!stops.withIndex().any { (i, s) -> i > 0 && cityOf(s) == pt }) continue
             val depKnown = T.truthy(pdep)
             if (!depKnown && allTrains.any { o -> o !== train && trainNumber(o["no"]) == no && cityOf(stopsOf(o).firstOrNull()) == from && stopsOf(o).withIndex().any { (i, s) -> i > 0 && cityOf(s) == pt } }) continue
             val gap = if (depKnown && appDep != null) abs((toMinutes(pdep) ?: 0) - appDep) else 0
             if (depKnown && (appDep == null || gap > 15)) continue
-            legs.add(Leg(pt, pdep as String?, ptype as String?, classes, depKnown, depKnown && gap > 0))
+            legs.add(Leg(pt, pdep as? String, ptype as? String, classes, depKnown, depKnown && gap > 0))
         }
         return legs.ifEmpty { null }
     }
-    fun formatClasses(classes: List<List<Any?>>) = classes.joinToString(" · ") { "${it[0]}: ${fmt(it[1])} ج" }
+    fun formatClasses(classes: List<List<Any?>>) = classes.filter { it.size >= 2 }.joinToString(" · ") { "${it[0]}: ${fmt(it[1])} ج" }
     private fun fmt(v: Any?): String { val n = T.number(v); return java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols(Locale.ENGLISH)).format(n) }
     private val NOT_LISTED = "محطة الوصول مش موجودة في قائمة محطات موقع الحجز وقت المراجعة (21/11/2026)، فمفيش سعر مؤكد من الموقع."
     private val NO_NUMBER = "مفيش قطار بالرقم ده في عينة الموقع الرسمي لرحلة 23/11/2026، وده مش دليل إنه مش شغال؛ السعر محتاج تأكيد."
@@ -195,8 +196,8 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
         if (no == "2026" && Regex("^القاهرة").containsMatchIn(T.strOr(train?.get("line")))) return "محتاج تأكيد: في عينة الموقع الرسمي مفيش قطار 2026 من القاهرة للإسكندرية؛ بيظهر في الاتجاه العكسي 18:50 من الإسكندرية."
         val conflict = conflicts["$no|${T.trim(T.strOr(train?.get("dep")))}"] as? List<Any?>
         if (conflict != null) {
-            val dep = conflict[0]; val arr = conflict[1]; val classes = conflict[3] as List<List<Any?>>
-            val fares = if (classes.isNotEmpty()) "، والسعر ${classes.joinToString(" · ") { "\u2066${it[0]}: ${T.str(it[1])}\u2069 ج" }}" else ""
+            val dep = conflict.getOrNull(0); val arr = conflict.getOrNull(1); val classes = (conflict.getOrNull(3) as? List<*>)?.filterIsInstance<List<Any?>>() ?: emptyList()
+            val fares = if (classes.isNotEmpty()) "، والسعر ${classes.filter { it.size >= 2 }.joinToString(" · ") { "\u2066${it[0]}: ${T.str(it[1])}\u2069 ج" }}" else ""
             val sameDep = toMinutes(dep) == toMinutes(train?.get("dep"))
             val times = if (sameDep) "القيام $dep زي الدليل، والوصول $arr (الدليل ${T.trim(T.strOr(train?.get("arr")))})" else "القيام $dep والوصول $arr"
             return "موعد مختلف في موقع الحجز الرسمي لرحلة ${DateFormat.dmy(conflictDates["tripDate"] as String)} (اتراجع ${DateFormat.dmy(conflictDates["readOn"] as String)}): $times$fares. ده يوم واحد بس ومش بيلغي موعد الدليل، فراجع الحجز لتاريخ رحلتك."

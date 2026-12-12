@@ -220,6 +220,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
  */
 @Composable fun BusesTab(repo: TransitRepo) {
     val all = repo.publicBuses
+    // No lines loaded = no section: an empty form over a reference paragraph reads as broken, not honest.
+    if (all.isEmpty()) return
     var q by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(PublicTransitLogic.KIND_ALL) }
     var from by rememberSaveable { mutableStateOf("") }
