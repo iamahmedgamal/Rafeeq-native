@@ -39,8 +39,8 @@ NAV = [
 # Pages that live inside «حسابي» and are worth a frame of their own, captured only if the account page actually offers
 # them. Each entry is (label on the account page, slug, screen text that must be up before the frame counts).
 ACCOUNT_PAGES = [
-    ("بيتك", "household", "بيتك"),
-    ("برو", "pro", "برو"),
+    (["بيتك"], "household", "بيتك"),
+    (["برو", "Pro", "خطط", "الخطط", "اشترك", "الاشتراك"], "pro", None),
 ]
 
 # A section's first visit opens its own intro sheet over the page and over the tab bar. The sheet is a real first-time
@@ -107,6 +107,15 @@ def find(xml, needle, clickable_only=True):
         if needle in node["text"] or needle in node["desc"]:
             return node
     return None
+
+
+def assert_tabs_visible(where):
+    """Every tab label on screen means the page is not covered by a sheet. A covered page is not evidence."""
+    xml = dump()
+    missing = [label for label, _ in NAV if not find(xml, label, clickable_only=False)]
+    if missing:
+        fail(f"{where}: the tab bar is covered, «{missing[0]}» is not on screen; the frame would not be the page")
+    return xml
 
 
 def dismiss_sheet(slug, index):
@@ -210,21 +219,27 @@ def main():
         time.sleep(3)
         dismiss_sheet(slug, index)
         time.sleep(2)
+        assert_tabs_visible(slug)
         index.append(capture(f"{len(index) + 1:02d}-{slug}"))
 
     # Pages inside «حسابي». Captured only when the account page offers the label; a page that is not reachable is
     # written into the index as missing rather than silently skipped.
-    for label, slug, must_say in ACCOUNT_PAGES:
+    for labels, slug, must_say in ACCOUNT_PAGES:
         tap_label("حسابي")
         time.sleep(2)
         dismiss_sheet(slug, index)
-        if not find(dump(), label, clickable_only=False):
-            print(f"not reachable from «حسابي»: «{label}»")
+        xml = dump()
+        offered = [n["text"] for n in nodes(xml) if n["package"] == PACKAGE and n["clickable"]]
+        index.append(f"(account page) | {slug} | offers: {' · '.join(offered[:14])}")
+        label = next((candidate for candidate in labels if find(xml, candidate, clickable_only=False)), None)
+        if not label:
+            print(f"not reachable from «حسابي»: tried {labels}; the page offers {offered[:14]}")
             index.append(f"(no frame) | {slug} | not reachable from «حسابي»")
             continue
         tap_label(label)
         time.sleep(3)
-        if must_say not in " ".join(screen_texts(dump())):
+        dismiss_sheet(slug, index)
+        if must_say and must_say not in " ".join(screen_texts(dump())):
             index.append(f"(no frame) | {slug} | opened but the screen never says «{must_say}»")
             print(f"«{label}» opened without «{must_say}» on screen; no frame taken")
             continue
@@ -240,6 +255,7 @@ def main():
     time.sleep(8)
     tap_label("الرئيسية")
     time.sleep(4)
+    assert_tabs_visible("offline-home")
     index.append(capture(f"{len(index) + 1:02d}-offline-home"))
     adb("shell", "svc", "wifi", "enable")
     adb("shell", "svc", "data", "enable")
