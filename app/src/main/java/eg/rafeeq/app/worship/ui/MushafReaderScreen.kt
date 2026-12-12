@@ -161,6 +161,9 @@ private fun palette(mode: ReaderMode) = when (mode) {
     )
 }
 
+/** Who claims playback in the shared engine: the reader, so the listen tab can tell its stream from this one. */
+const val MUSHAF_OWNER = "mushaf"
+
 /**
  * The reader page itself (Worship.jsx:890-1035): the top chrome, the page, swipe to turn, tap to hide the
  * chrome, the ayah sheet, per-ayah recitation and the tafsir sheet. The page comes from the three seams -
@@ -169,9 +172,6 @@ private fun palette(mode: ReaderMode) = when (mode) {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-/** Who claims playback in the shared engine: the reader, so the listen tab can tell its stream from this one. */
-const val MUSHAF_OWNER = "mushaf"
-
 fun MushafReaderScreen(
     services: AppServices,
     startPage: Int,
