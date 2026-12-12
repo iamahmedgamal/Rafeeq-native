@@ -103,6 +103,29 @@ class UpdateCheckTest {
         target.delete()
     }
 
+    @Test fun thePublishedFloorBlocksOnlyBuildsBelowIt() {
+        val policy = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "optional").put("minSupportedBuild", 400))
+        assertTrue("a build below the floor must be blocked", UpdateCheck.mustUpdate(policy, 399))
+        assertEquals("a build at the floor is supported", false, UpdateCheck.mustUpdate(policy, 400))
+        assertEquals("a build above the floor is supported", false, UpdateCheck.mustUpdate(policy, 451))
+    }
+
+    @Test fun aPolicyThatCannotBeReadFallsBackToTheBanner() {
+        val missing = UpdateCheck.parsePolicy(org.json.JSONObject())
+        assertEquals("no published mode means the banner, not a wall", "optional", missing.mode)
+        assertEquals("no published floor blocks nothing", 0, missing.minSupportedBuild)
+        val junk = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "block-everything").put("minSupportedBuild", 999))
+        assertEquals("an unknown mode is not obeyed", "optional", junk.mode)
+        assertEquals("an unknown mode cannot block a build", false, UpdateCheck.mustUpdate(junk, 451))
+    }
+
+    @Test fun silentAndMandatoryAreCarriedThrough() {
+        val silent = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "silent"))
+        assertTrue("silent must stay silent", silent.silent)
+        val mandatory = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "mandatory"))
+        assertTrue("mandatory must stay mandatory", mandatory.mandatory)
+    }
+
     @Test fun aManifestThatDoesNotAnswerOffersNothing() = runBlocking {
         assertNull("no manifest, no update", UpdateCheck.newer(FakeHttp(emptyMap()), 450))
     }

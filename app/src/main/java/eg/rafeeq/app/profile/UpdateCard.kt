@@ -2,7 +2,10 @@ package eg.rafeeq.app.profile
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,8 +49,16 @@ data class UpdateManifest(val version: String, val build: Int, val apkUrl: Strin
  * The Play build asks nothing: the store owns updates there, and a sideloaded APK from inside a Play install
  * is exactly the path that breaks a Play-signed app.
  */
+/** How the dashboard wants an available update presented (settings/app, read through the same API). */
+data class UpdatePolicy(val mode: String, val minSupportedBuild: Int) {
+    val mandatory: Boolean get() = mode == "mandatory"
+    val silent: Boolean get() = mode == "silent"
+    companion object { val DEFAULT = UpdatePolicy("optional", 0) }
+}
+
 object UpdateCheck {
     const val PATH = "/api/account?action=android_release"
+    const val POLICY_PATH = "/api/account?action=app_update"
     const val PACKAGE = "eg.rafeeq.app"
     private val SEMVER = Regex("^\\d+\\.\\d+\\.\\d+$")
     private val SHA = Regex("^[0-9a-f]{64}$")
@@ -58,6 +70,27 @@ object UpdateCheck {
         val o = http.getJson(PATH) ?: return null
         return parse(o, currentBuild)
     }
+
+    /**
+     * The dashboard's decision, or the default when it cannot be read. A policy that cannot be read never turns a
+     * screen into a wall: it falls back to the optional banner, which is the behaviour the app shipped with.
+     */
+    suspend fun policy(http: Http): UpdatePolicy {
+        if (BuildConfig.PLAY_BUILD) return UpdatePolicy.DEFAULT
+        val o = try { http.getJson(POLICY_PATH) } catch (e: Exception) { null } ?: return UpdatePolicy.DEFAULT
+        return parsePolicy(o)
+    }
+
+    fun parsePolicy(o: JSONObject): UpdatePolicy {
+        val mode = o.optString("updateMode")
+        if (mode !in setOf("optional", "mandatory", "silent")) return UpdatePolicy.DEFAULT
+        val min = if (o.opt("minSupportedBuild") is Number) o.optInt("minSupportedBuild", 0) else 0
+        return UpdatePolicy(mode, if (min > 0) min else 0)
+    }
+
+    /** Whether this build is below the floor the dashboard published: the one case that blocks the app. */
+    fun mustUpdate(policy: UpdatePolicy, currentBuild: Int = BuildConfig.VERSION_CODE): Boolean =
+        policy.minSupportedBuild > 0 && currentBuild < policy.minSupportedBuild
 
     fun parse(o: JSONObject, currentBuild: Int): UpdateManifest? {
         if (o.optString("packageName") != PACKAGE) return null
@@ -240,6 +273,9 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
 
     LaunchedEffect(Unit) {
         val m = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull() ?: return@LaunchedEffect
+        val policy = UpdateCheck.policy(services.http)
+        // Mandatory is a wall, not a banner, and silent means the dashboard does not want a banner at all.
+        if (policy.silent || UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
         val dismissed = services.store.get(UpdateInstall.KEY_DISMISSED)?.toIntOrNull() ?: 0
         if (dismissed >= m.build) return@LaunchedEffect
         found = m
@@ -290,5 +326,62 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
             })
         }
         if (notice.isNotEmpty()) MutedText(notice)
+    }
+}
+
+/**
+ * The blocking screen, for a build the dashboard has marked as no longer supported: the same words the published
+ * build shows, and the only way past it is the update. It cannot be dismissed, but it can fail: if the manifest
+ * does not hold together there is nothing to install, and a wall with no door is worse than no wall - so a build
+ * with no installable release shows the reason instead of pretending to update.
+ */
+@Composable
+fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CODE) {
+    if (BuildConfig.PLAY_BUILD) return
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var blocking by remember { mutableStateOf(false) }
+    var manifest by remember { mutableStateOf<UpdateManifest?>(null) }
+    var pct by remember { mutableStateOf<Int?>(null) }
+    var notice by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        val policy = UpdateCheck.policy(services.http)
+        if (!UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        blocking = true
+        manifest = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
+        if (manifest == null) notice = "التحديث مش متاح دلوقتي. جرّب تفتح التطبيق تاني بعد شوية."
+    }
+
+    if (!blocking) return
+    Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
+        RfCard(Modifier.padding(24.dp)) {
+            SectionTitle("محتاج تحدّث رفيق")
+            MutedText("النسخة دي مبقتش مدعومة. التحديث بيحافظ على بياناتك كلها.")
+            val m = manifest
+            if (m != null) {
+                MutedText("النسخة الجديدة: v${m.version}")
+                RfButton(if (pct != null) "جاري التحميل ${pct}%" else "حدّث دلوقتي", enabled = pct == null, onClick = {
+                    pct = 0
+                    notice = ""
+                    scope.launch {
+                        val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
+                        r.onSuccess { f ->
+                            pct = null
+                            notice = if (UpdateInstall.install(ctx, f)) {
+                                "كمّل التثبيت من شاشة أندرويد."
+                            } else {
+                                "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى."
+                            }
+                        }
+                        r.onFailure { e ->
+                            pct = null
+                            notice = "تعذر تحميل التحديث داخل التطبيق: ${e.message ?: "الشبكة فصلت"}"
+                        }
+                    }
+                })
+            }
+            if (notice.isNotEmpty()) MutedText(notice)
+        }
     }
 }

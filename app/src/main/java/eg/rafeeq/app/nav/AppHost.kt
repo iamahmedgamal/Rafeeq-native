@@ -51,6 +51,9 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     Column(Modifier.fillMaxSize()) {
     eg.rafeeq.app.core.CrashBanner()
     eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
+    // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no
+    // route can be reached around it. Optional updates stay a banner on the home screen.
+    eg.rafeeq.app.profile.MandatoryUpdateGate(services)
     Box(Modifier.weight(1f)) {
     if (cur.tab == "home") {
         // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
