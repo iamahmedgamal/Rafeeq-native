@@ -248,7 +248,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 // The line used to read «(505 خط) — المعروض 505» while sixty rows were on screen: a total printed
                 // over a list that does not contain it. A number is only stated when it is what the person can
                 // count underneath it.
-                Muted("بيظهر ${idx.take(shownCount).size} من ${idx.size} خط مطابق لاختيارك. الخطوط مرجعية، والسعر بيظهر بمصدره وتاريخه بس. اتأكد من تشغيل الخط قبل التحرك.")
+                Muted("بيظهر ${idx.take(shownCount).size} من ${idx.size} خط. اتأكد من تشغيل الخط قبل التحرك.")
             }
         }
         if (idx.isEmpty()) RfCard { Muted("مفيش خط مسجل بيعدّي على المكانين دول بالترتيب ده. جرّب مكان واحد بس أو امسح البحث.") }
@@ -322,7 +322,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             if (standsMode) TransitBand("المواقف", "كل موقف والخطوط اللي بتطلع منه، وجهة وجهة.") else TransitBand("الميكروباصات", "خطوط الميكروباص من مواقفها، وجهة وجهة.")
-            Muted("دليل المواقف الكبرى والميكروباصات (${f.size} سجل) — سجلات مرجعية قد تتكرر فيها أسماء المواقف، ومش ضمان لتشغيل الخطوط حاليًا. راجع المكان والخط قبل التحرك.")
+            Muted("المواقف والميكروباصات (${f.size} سجل). راجع المكان والخط قبل التحرك.")
             SearchField(q, { q = it }, "ابحث باسم الموقف أو الوجهة...")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) { items(cities) { c -> TChip(c, city == c) { city = c } } }
         }

@@ -19,7 +19,7 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
     val rows = tips.filter { t -> key.isEmpty() || listOf("from", "to", "summary").any { T.str(t[it]).contains(key) } }
     RfCard {
         Bold("اروح ازاي؟ نصايح تحويل من تجارب ناس", 14)
-        Muted("دي مشاوير مفيش لها خط واحد. الإجابات من تجارب مستخدمين اتفق عليها أكتر من تعليق، مش جدول رسمي ومن غير أسعار. اتأكد من الموقف قبل ما تتحرك.")
+        Muted("مشاوير من غير خط واحد — من تجارب الناس، من غير أسعار. اتأكد من الموقف قبل ما تتحرك.")
         SearchField(q, { q = it }, "ابحث باسم المكان...")
         rows.forEach { t -> Inner {
             Bold("${t.s("from")} ← ${t.s("to")}", 12); Body(t.s("summary"))

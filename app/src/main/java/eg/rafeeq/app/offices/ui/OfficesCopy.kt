@@ -61,7 +61,7 @@ object OfficesCopy {
     fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
     fun cardAddress(address: String): String = "العنوان: $address"
     fun cardHours(hours: String): String = "المواعيد: $hours"
-    fun cardPhone(phone: String): String = "تليفون: $phone"
+    fun cardPhone(phone: String): String = "تليفون: \u2066$phone\u2069"
     fun cardNote(note: String): String = "ملاحظة: $note"
 
     /** "<category label> · <governorate/area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */

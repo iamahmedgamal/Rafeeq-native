@@ -101,7 +101,7 @@ fun ProfileScreen(
         PfGroup("المساعدة") {
             if (onOpenSupport != null) PfRow(R.drawable.lucide_message_square, "تواصل معانا والرسائل", onOpenSupport, hint = "سؤال، مشكلة، أو اقتراح", badge = unreadSupport)
             // «بيتك» used to be a tab of its own; with the questions gone the household is this page.
-            PfRow(R.drawable.lucide_house, "أفراد البيت", onOpenFamily, hint = "إضافة فرد، صفته، وتاريخ ميلاده")
+            if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) PfRow(R.drawable.lucide_house, "أفراد البيت", onOpenFamily, hint = "إضافة فرد، صفته، وتاريخ ميلاده")
             PfRow(R.drawable.lucide_book_open, "مصادر المعلومات", { onOpenSheet("sources") }, hint = "مصادر الأسعار وطريقة التحقق")
             PfRow(R.drawable.lucide_landmark, "المصادر الرسمية", { onOpenSheet("official") }, hint = "روابط المواقع الحكومية الرسمية")
             PfRow(R.drawable.lucide_shield_check, "سياسة الخصوصية", { onOpenSheet("privacy") }, hint = "خصوصية بياناتك وحذف الحساب", last = true)

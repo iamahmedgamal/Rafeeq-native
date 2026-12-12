@@ -26,7 +26,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.cards.DailyCardTile
@@ -41,10 +40,9 @@ import eg.rafeeq.app.ui.theme.mutedText
 /**
  * Home, approved order (Instinct): header → prayer card → weather/dollar
  * thin strip → compact search → «النهارده» mini-list (only when items
- * exist) → quick actions («سجّل مصروف» capture + «اسأل مجرب», equal cards
- * with description) → live banner → «الأقسام الرئيسية» + رتّب → all 14
- * tiles equal size 3-col icon+title in user order (expenses tile is
- * «المصروفات» navigation, distinct from the capture action) → daily card
+ * exist) → live banner → «الأقسام الرئيسية» + رتّب → tiles equal size
+ * 3-col icon+title in user order (one entry per section: the expenses and
+ * community tiles are the only doors to those sections) → daily card
  * (new user, or when today content is not covered above) → tour (new user
  * only). Greeting filler and tile tiers deleted. Rewards store stays in
  * account; no Play label on «بيتك».
@@ -116,18 +114,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     TodayRowsList(today, onRow = { onOpen(it) })
                 }
             }
-            if (!edit) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-                QuickActionCard(
-                    title = "سجّل مصروف",
-                    desc = expensesThisMonth?.let { "الشهر ده: $it" } ?: "سجّل مصروفك في ثواني",
-                    icon = R.drawable.lucide_plus, modifier = Modifier.weight(1f).fillMaxHeight()
-                ) { onOpen("expenses:add") }
-                QuickActionCard(
-                    title = "اسأل مجرب",
-                    desc = "تجارب الناس ونصائح حقيقية",
-                    icon = R.drawable.lucide_message_circle, modifier = Modifier.weight(1f).fillMaxHeight()
-                ) { onOpen("community") }
-            }
+            // One entry per section (Ahmed): no «سجّل مصروف»/«اسأل مجرب» quick cards above their own tiles.
             if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it.isNotEmpty() && it !in disabledTabs }, onOpen)
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -160,25 +147,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
         }
     }
     AskFab(scroll.value, onClick = onAsk, forceVisible = askFabForceVisible)
-    }
-}
-
-/** Quick-action card: the two daily captures, equal size, description kept (Instinct exception). */
-@Composable
-private fun QuickActionCard(title: String, desc: String, @DrawableRes icon: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
-    Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), color = p.cardSurface,
-        border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = modifier) {
-        Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(22.dp))
-            }
-            Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(desc, fontSize = RafeeqType.caption, color = p.mutedText,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
     }
 }
 

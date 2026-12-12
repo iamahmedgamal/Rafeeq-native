@@ -654,12 +654,6 @@ fun MushafReaderScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "المصدر: مجمع الملك فهد لطباعة المصحف الشريف عبر AlQuran Cloud API",
-                        fontSize = RafeeqType.caption,
-                        color = pal.faint
-                    )
                 }
             }
         }

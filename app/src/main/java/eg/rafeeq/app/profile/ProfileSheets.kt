@@ -191,13 +191,13 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
     val c = body(); val link = link(); val ink = pfInk()
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Notice(ProfileStaticCopy.PRIVACY_IDENTITY)
-        ProfileStaticCopy.PRIVACY_SECTIONS_PLAY.forEach { s ->
+        ProfileStaticCopy.privacySections(eg.rafeeq.app.BuildConfig.PLAY_BUILD).forEach { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(s.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
                 s.paragraphs.forEach { Text(it, fontSize = 12.sp, lineHeight = 28.sp, color = c) }
             }
         }
-        Text("سياسة الخصوصية في المتصفح", Modifier.clickable { openUrl("$siteOrigin/privacy-play.html") }, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
+        Text("سياسة الخصوصية في المتصفح", Modifier.clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
         BackButton(onClose, Modifier.padding(top = 8.dp))
     }
 }

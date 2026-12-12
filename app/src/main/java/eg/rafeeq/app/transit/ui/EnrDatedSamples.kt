@@ -29,13 +29,13 @@ private fun money(v: Any?) = java.text.DecimalFormat("#,##0.###", java.text.Deci
     val uri = LocalUriHandler.current
     RfCard {
         Bold("مواعيد وأسعار بعينات مؤرخة من الحجز الرسمي", 16)
-        Body("اتقرت ${DateFormat.dmy(ev.s("readOn"))} لرحلات بالتاريخين الموجودين هنا فقط. دي نتائج بحث مسجلة، مش جدول دائم أو سعر حالي أو تأكيد مقاعد. اختلاف النتائج بين يومين أو غياب رقم مش دليل إن خدمة اتلغت. كل الأسعار بالجنيه، لاتجاه واحد وبدون الخدمات الإضافية.")
+        Body("نتائج بحث مسجلة اتقرت ${DateFormat.dmy(ev.s("readOn"))} للتاريخين دول بس — مش سعر حالي ولا تأكيد مقاعد. الأسعار بالجنيه لاتجاه واحد.")
         Bold("تاريخ الرحلة في العينة", 12)
         SelectField(dates, date, { date = it; visible = 15 }, { DateFormat.dmy(it) }, Modifier.semantics { contentDescription = "تاريخ عينة القطار" })
         Bold("اتجاه الرحلة", 12)
         SelectField(routes, selected, { route = it; visible = 15 }, { label(it) }, Modifier.semantics { contentDescription = "اتجاه عينة القطار" })
         SearchField(search, { search = it; visible = 15 }, "رقم القطار أو كود الدرجة، مثل 965 أو AC 2", Modifier.semantics { contentDescription = "رقم القطار أو كود الدرجة في العينة" })
-        Muted("عرض ${minOf(visible, rows.size)} من ${rows.size} نتيجة مسجلة لهذا الاتجاه والتاريخ. رموز الدرجات كما يعرضها المصدر.")
+        Muted("عرض ${minOf(visible, rows.size)} من ${rows.size} نتيجة لهذا الاتجاه والتاريخ.")
         if (rows.isEmpty()) Amber("مفيش تطابق في العينة دي. ده مش دليل إن القطار مش بيشتغل، راجع الحجز لتاريخ سفرك.")
         rows.take(visible).forEach { row -> Inner {
             Bold("قطار ${row.s("no")} · ${label(selected)}", 12)

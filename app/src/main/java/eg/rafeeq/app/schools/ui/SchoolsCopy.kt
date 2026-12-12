@@ -31,7 +31,7 @@ object SchoolsCopy {
     fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
     fun cardAddress(address: String): String = "العنوان: $address"
     fun cardFees(fees: String): String = "مصروفات استرشادية: $fees · راجع المدرسة"
-    fun cardPhone(phone: String): String = "التليفون: $phone (غير مؤكد)"
+    fun cardPhone(phone: String): String = "التليفون: \u2066$phone\u2069 (غير مؤكد)"
     fun syncStamp(time: String): String = "· آخر تحديث $time"
 
     /** "<type> · <area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */

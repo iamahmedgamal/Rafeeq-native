@@ -44,7 +44,7 @@ class PrayerWidgetLogicTest {
         assertEquals("أم القرى", state.method)
         assertEquals("٢٦ جمادى الآخرة ١٤٤٨", state.hijri)
         assertEquals("العصر", state.nextLabel)
-        assertEquals("٠٢:٤٥ م", state.nextTime)
+        assertEquals("02:45 م", state.nextTime)
         assertEquals(5, state.rows.size)
         assertEquals(KEY_ASR, state.rows.first { it.isNext }.key)
         assertFalse(state.polar)
@@ -57,7 +57,7 @@ class PrayerWidgetLogicTest {
             listOf("٠٥:٠١ ص", "١١:٤٤ ص", "٠٢:٤٥ م", "٠٥:٠٤ م", "٠٦:٣٤ م"),
             state.rows.map { it.time }
         )
-        assertEquals("٠٢:٤٥ م", state.nextTime)
+        assertEquals("02:45 م", state.nextTime)
     }
 
     @Test
@@ -67,15 +67,15 @@ class PrayerWidgetLogicTest {
         assertTrue(arabicIndic.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
         assertFalse(latin.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
         assertFalse(latin.containsMatchIn(PrayerWidgetLogic.formatTime("05:01")))
-        assertEquals("٠٥:٠١ ص", PrayerWidgetLogic.formatTime("05:01"))
-        assertEquals("٠٢:٤٥ م", PrayerWidgetLogic.formatTime("14:45"))
+        assertEquals("05:01 ص", PrayerWidgetLogic.formatTime("05:01"))
+        assertEquals("02:45 م", PrayerWidgetLogic.formatTime("14:45"))
     }
 
     @Test
     fun `after the last prayer it reaches into tomorrow, and no row of today claims to be next`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796662800000L) as WidgetState.Ready
         assertEquals("الفجر", state.nextLabel)
-        assertEquals("٠٥:٠٢ ص", state.nextTime)
+        assertEquals("05:02 ص", state.nextTime)
         assertEquals(5, state.rows.size)
         assertTrue(state.rows.none { it.isNext })
     }
@@ -84,7 +84,7 @@ class PrayerWidgetLogicTest {
     fun `before dawn the next prayer is today's fajr`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796605200000L) as WidgetState.Ready
         assertEquals("الفجر", state.nextLabel)
-        assertEquals("٠٥:٠١ ص", state.nextTime)
+        assertEquals("05:01 ص", state.nextTime)
         assertEquals(KEY_FAJR, state.rows.first { it.isNext }.key)
     }
 
@@ -94,7 +94,7 @@ class PrayerWidgetLogicTest {
         assertTrue(state.polar)
         assertEquals(listOf(KEY_DHUHR, KEY_ASR), state.rows.map { it.key })
         assertEquals("الظهر", state.nextLabel)
-        assertEquals("١٢:٤٦ م", state.nextTime)
+        assertEquals("12:46 م", state.nextTime)
     }
 
     @Test
@@ -110,7 +110,7 @@ class PrayerWidgetLogicTest {
         assertTrue(state.polar)
         assertEquals(listOf(KEY_FAJR, KEY_DHUHR, KEY_ASR, KEY_ISHA), state.rows.map { it.key })
         assertEquals("الظهر", state.nextLabel)
-        assertEquals("١١:٤٢ ص", state.nextTime)
+        assertEquals("11:42 ص", state.nextTime)
     }
 
     @Test
@@ -123,10 +123,10 @@ class PrayerWidgetLogicTest {
 
     @Test
     fun `a missing time prints nothing and a real one prints the app's own 12 hour form`() {
-        assertEquals("٠٥:٠١ ص", PrayerWidgetLogic.formatTime("05:01"))
-        assertEquals("٠٢:٤٥ م", PrayerWidgetLogic.formatTime("14:45"))
-        assertEquals("١٢:٤٦ ص", PrayerWidgetLogic.formatTime("00:46"))
-        assertEquals("١٢:٤٦ م", PrayerWidgetLogic.formatTime("12:46"))
+        assertEquals("05:01 ص", PrayerWidgetLogic.formatTime("05:01"))
+        assertEquals("02:45 م", PrayerWidgetLogic.formatTime("14:45"))
+        assertEquals("12:46 ص", PrayerWidgetLogic.formatTime("00:46"))
+        assertEquals("12:46 م", PrayerWidgetLogic.formatTime("12:46"))
         assertEquals("", PrayerWidgetLogic.formatTime(""))
         assertEquals("", PrayerWidgetLogic.formatTime("—"))
         assertEquals("", PrayerWidgetLogic.formatTime("25:00"))
@@ -157,9 +157,9 @@ class PrayerWidgetLogicTest {
 
     @Test
     fun `the countdown never reads zero minutes while there is time left`() {
-        assertEquals("بعد ١س ١٢د", PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L))
-        assertEquals("بعد ١د", PrayerWidgetLogic.countdownLabel(30_000L))
-        assertEquals("بعد ١د", PrayerWidgetLogic.countdownLabel(60_000L))
+        assertEquals("بعد 1س 12د", PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L))
+        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(30_000L))
+        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(60_000L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(0L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(-5L))
     }
