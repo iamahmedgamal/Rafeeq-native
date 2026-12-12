@@ -34,6 +34,19 @@ import kotlinx.coroutines.launch
  * `rf-grad-btn` is approximated with a brand to brandLight gradient (the css rule is not in the repo files I have): PLACEHOLDER.
  * Firestore subscription state comes in through [status]; the live Play Billing and promo API come through the seams.
  */
+/**
+ * «3 أيام», not «3 يوم»: Arabic counts its days differently at one, two, three to ten, and eleven and up, and the
+ * card was printing the singular after every number. A countdown that reads wrong is the kind of line a person
+ * stops trusting the rest of the screen over.
+ */
+private fun daysLeftAr(days: Int): String = when {
+    days <= 0 -> "0 يوم"
+    days == 1 -> "يوم واحد"
+    days == 2 -> "يومين"
+    days in 3..10 -> "$days أيام"
+    else -> "$days يومًا"
+}
+
 @Composable
 fun SubscriptionCard(
     status: SubscriptionStatus?, loading: Boolean, viaFamily: Boolean,
@@ -200,12 +213,12 @@ fun SubscriptionCard(
                                 }
                                 if (status.daysRemaining > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("المدة المتبقية", fontSize = 12.sp, color = muted)
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text("${status.daysRemaining} يوم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand) }
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text(daysLeftAr(status.daysRemaining), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand) }
                                 }
                                 if (status.isExpiringSoon) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(12.dp), color = p.brass.copy(alpha = 0.15f)) {
                                     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = if (dark) p.brass else Color(0xFFB45309))
-                                        Text("اشتراكك قرب ينتهي خلال ${status.daysRemaining} أيام.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFFB45309))
+                                        Text("اشتراكك قرب ينتهي خلال ${daysLeftAr(status.daysRemaining)}.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFFB45309))
                                     }
                                 }
                             }

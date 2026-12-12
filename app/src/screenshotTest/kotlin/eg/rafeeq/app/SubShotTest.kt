@@ -16,7 +16,7 @@ import org.junit.Test
 
 /** Sample data lives here only. Prices are test strings, not real store prices. */
 class SubShotTest {
-    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 3400))
+    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 4600))
     private fun both(name: String, c: @Composable () -> Unit) {
         paparazzi.snapshot("sub_$name") { RafeeqTheme { androidx.compose.material3.Surface { Column(Modifier.padding(10.dp).verticalScroll(rememberScrollState())) { c() } } } }
         paparazzi.snapshot("sub_${name}_dark") { RafeeqTheme(theme = "classic", forceDark = true) { androidx.compose.material3.Surface { Column(Modifier.padding(10.dp).verticalScroll(rememberScrollState())) { c() } } } }
@@ -32,6 +32,8 @@ class SubShotTest {
     @Test fun freeCollapsed() = both("free_collapsed") { SubscriptionCard(free, false, false) }
     @Test fun loadingCollapsed() = both("loading") { SubscriptionCard(null, true, false) }
     @Test fun expired() = both("expired") { SubscriptionCard(free.copy(tier = "expired"), false, false) }
+    /** The state a person in it actually needs to act on: expanded, with the plans and the way to renew. */
+    @Test fun expiredOpen() = both("expired_open") { SubscriptionCard(free.copy(tier = "expired"), false, false, startExpanded = true, billing = fake, initialPlans = fake0) }
     @Test fun proCollapsed() = both("pro_collapsed") { SubscriptionCard(pro, false, false) }
     @Test fun freeOpen() = both("free_open") { SubscriptionCard(free, false, false, startExpanded = true, billing = fake, initialPlans = fake0, initialMsg = "err" to "الكود غير صحيح (نص تجريبي)") }
     @Test fun proOpen() = both("pro_open") { SubscriptionCard(pro.copy(isExpiringSoon = true, daysRemaining = 3), false, true, startExpanded = true) }
