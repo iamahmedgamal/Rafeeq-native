@@ -80,12 +80,19 @@ def main():
     if not texts:
         fail("the screen rendered no text at all")
 
+    # Only a crash in this package counts. The buffer also carries other processes, and failing on one of those would
+    # report a system process's crash as this app's.
     log = adb("logcat", "-d").stdout
-    fatal = [l for l in log.splitlines() if "FATAL EXCEPTION" in l]
-    ours = [l for l in log.splitlines() if PACKAGE in l and "FATAL" in l]
-    if fatal or ours:
-        print("\n".join((fatal + ours)[:40]))
-        fail("the app crashed while starting")
+    lines = log.splitlines()
+    crashes = []
+    for i, line in enumerate(lines):
+        if "FATAL EXCEPTION" in line:
+            block = "\n".join(lines[i:i + 8])
+            if PACKAGE in block:
+                crashes.append(block)
+    if crashes:
+        print("\n---\n".join(crashes[:2]))
+        fail(f"{len(crashes)} fatal exception(s) from {PACKAGE} while starting")
 
     print("OK: installed, version matches, activity resumed, screen rendered, no fatal exception")
     print("NOT PROVEN HERE: tapping the Plans entry, the updater wall, the vault PIN field and the flavour difference.")
