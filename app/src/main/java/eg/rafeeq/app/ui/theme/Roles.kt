@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * What a colour means, separated from what it is.
@@ -62,8 +63,8 @@ val RafeeqPalette.premium: Color get() = brass
  *    [selectedFill]; this is for icon tiles and other non-state washes).
  */
 val RafeeqPalette.mutedText: Color get() = muted
-val RafeeqPalette.subtleText: Color get() = subtle
-val RafeeqPalette.cardSurface: Color get() = card
+val RafeeqPalette.subtleText: Color get() = readable(subtle, cardSurface)
+val RafeeqPalette.cardSurface: Color get() = if (card == Color.White) paper else card
 val RafeeqPalette.onCardText: Color get() = onCard
 val RafeeqPalette.dividerLine: Color get() = divider
 val RafeeqPalette.goldText: Color get() = goldDeep
@@ -75,3 +76,36 @@ val RafeeqPalette.actionSoft: Color get() = mintWash
 val RafeeqPalette.failureSurface: Color get() = failureWash
 val RafeeqPalette.failureText: Color get() = failureDeep
 val RafeeqPalette.failureBorder: Color get() = failureLine
+
+/**
+ * WCAG 2.1 contrast, here so a token can be measured where it is defined instead of being eyeballed on a screen.
+ *
+ * Why it lives in the theme: the light card stopped being #FFFFFF (Instinct item 15), and a paper tone is darker than
+ * white, so every grey text that was just passing on white lost margin. The numbers are cheap to compute and the
+ * failure is invisible in a screenshot of one screen, so they are computed.
+ */
+fun relativeLuminance(c: Color): Float {
+    fun channel(v: Float): Float = if (v <= 0.03928f) v / 12.92f else Math.pow(((v + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+    return 0.2126f * channel(c.red) + 0.7152f * channel(c.green) + 0.0722f * channel(c.blue)
+}
+
+fun contrastRatio(a: Color, b: Color): Float {
+    val la = relativeLuminance(a)
+    val lb = relativeLuminance(b)
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+}
+
+/**
+ * [text] moved toward [ink] only as far as it must be to reach [min] against [surface]; unchanged when it already
+ * passes. Used where a generated palette colour is a Tailwind value that was chosen for a white card.
+ */
+fun RafeeqPalette.readable(text: Color, surface: Color, min: Float = 4.5f): Color {
+    if (contrastRatio(text, surface) >= min) return text
+    var step = 0
+    while (step < 20) {
+        step++
+        val mixed = lerp(text, ink, step / 20f)
+        if (contrastRatio(mixed, surface) >= min) return mixed
+    }
+    return ink
+}

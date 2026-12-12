@@ -28,6 +28,7 @@ import eg.rafeeq.app.services.ServiceCatalog
 import eg.rafeeq.app.services.ServiceFee
 import eg.rafeeq.app.services.VARIANTS_NOTE
 import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
@@ -65,7 +66,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
     // («خلّص ورقك», back, home logo); the subtitle, search and count stay,
     // and the list owns the scrolling (scroll = false).
     ScreenScaffold("خلّص ورقك", nav, scroll = false) {
-        Text("الإجراءات والأوراق والرسوم من مصادرها", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = MaterialTheme.colorScheme.onBackground.copy(alpha = .65f))
+        Text("الإجراءات والأوراق والرسوم من مصادرها", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(16.dp),
@@ -107,7 +108,7 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 Text(service.name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // Polish (2026-12-10): the source title lived here — sources live only in
                 // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
-                if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val known = service.fees.count { it.price != null }
                 if (known > 0) Text("رسوم منشورة داخل الدليل", fontSize = RafeeqType.caption, color = p.brand, fontWeight = FontWeight.SemiBold)
             }
@@ -163,10 +164,10 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     }
                     if (pickedCase == null) {
                         Spacer(Modifier.height(RafeeqSpacing.sm))
-                        Text("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                        Text("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
                     }
                     Spacer(Modifier.height(RafeeqSpacing.sm))
-                    Text(VARIANTS_NOTE, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f))
+                    Text(VARIANTS_NOTE, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
                 }
             }
             // A case with no papers of its own shows its notice and nothing else (under-15 national ID:
@@ -223,7 +224,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
                         // Instinct 2026-12-09, answer 4: the DATES now show under each fee line above — the
                         // source date plus our reading date — while the source itself stays in «مصادر المعلومات».
-                        Text("الرسوم المعروضة استرشادية؛ تفاصيل المصدر في صفحة «مصادر المعلومات» في حسابي.", fontSize = RafeeqType.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        Text("الرسوم المعروضة استرشادية؛ تفاصيل المصدر في صفحة «مصادر المعلومات» في حسابي.", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }
             }
@@ -272,9 +273,9 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
         when (fee.state) {
             "undated" -> Text("صفحة بلا تاريخ", fontSize = RafeeqType.caption, color = p.goldText)
             // Item 13 (2026-12-09): the fee state stays, the source name does not.
-            "unconfirmed" -> Text("القيمة مش منشورة في صفحة المصدر", fontSize = RafeeqType.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
-            "not_published" -> Text("السعر مش منشور في صفحة المصدر", fontSize = RafeeqType.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
-            "missing" -> Text("صفحة المصدر مش بتعرض قيمة للبند ده", fontSize = RafeeqType.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f))
+            "unconfirmed" -> Text("القيمة مش منشورة في صفحة المصدر", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "not_published" -> Text("السعر مش منشور في صفحة المصدر", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "missing" -> Text("صفحة المصدر مش بتعرض قيمة للبند ده", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
         }
         // Instinct 2026-12-09, answer 4: the SOURCE date under the price, plus our reading date.
         // No date is ever guessed: a source that states no date renders «غير مذكور», and a missing
@@ -282,7 +283,7 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
         // The «undated» amber tag above stays — it is a real warning.
         Text(
             "تاريخ المصدر: ${(fee.sourceDate ?: serviceSourceDate)?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"} · اتقرا يوم ${readAt?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"}",
-            fontSize = RafeeqType.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .62f)
+            fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
     }

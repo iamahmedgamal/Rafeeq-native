@@ -21,6 +21,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.core.PermState
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.mutedText
 
 /**
  * The copy of the first-run permissions screen, legacy components/FirstRunPermissions.jsx.
@@ -77,7 +78,7 @@ private fun PermRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-            Text(note, fontSize = 12.sp, lineHeight = 20.sp, color = scheme.onSurface.copy(alpha = 0.65f), modifier = Modifier.padding(top = 2.dp))
+            Text(note, fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.padding(top = 2.dp))
             if (!granted && action != null) {
                 Spacer(Modifier.height(8.dp))
                 RfButton(if (busy) PermsCopy.busy else action, onAction, Modifier.fillMaxWidth(), enabled = !busy)
@@ -121,7 +122,7 @@ fun FirstRunPermissions(
         ) {
             Text(PermsCopy.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
             Text(
-                PermsCopy.intro, fontSize = 12.sp, lineHeight = 20.sp, color = scheme.onSurface.copy(alpha = 0.65f),
+                PermsCopy.intro, fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
             )
             PermRow(
@@ -151,7 +152,7 @@ fun FirstRunPermissions(
                 )
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(PermsCopy.skip, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface.copy(alpha = 0.65f), modifier = Modifier.clickableNoRipple(onClose))
+                Text(PermsCopy.skip, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.clickableNoRipple(onClose))
                 RfButton(PermsCopy.start, onClose)
             }
         }

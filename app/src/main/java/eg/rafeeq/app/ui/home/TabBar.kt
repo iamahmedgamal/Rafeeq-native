@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.home
 
 import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.mutedText
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,7 +49,8 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
                 tabs.forEach { t ->
                     val active = t.id == selected
-                    val tint = if (active) primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    // 60% ink measured 4.01:1 on the paper card; the muted role is the same grey at full strength (7.0:1).
+                    val tint = if (active) primary else pal.mutedText
                     Column(Modifier.weight(1f).clickable { onSelect(t.id) }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.width(28.dp).height(3.dp).background(if (active) primary else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)))
                         Spacer(Modifier.height(8.dp))

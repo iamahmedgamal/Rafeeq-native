@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package eg.rafeeq.app.goals.ui
 
 import androidx.compose.foundation.background
@@ -37,6 +39,7 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.worship.WorshipDateFormat
 
 /**
