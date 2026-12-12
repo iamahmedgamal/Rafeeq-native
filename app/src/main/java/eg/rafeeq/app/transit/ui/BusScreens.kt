@@ -402,6 +402,25 @@ fun BusBoardScreen(vm: BusViewModel) {
                 b.groups.forEach { group ->
                     BusOperatorGroupSection(group, afterMinutes, vm)
                 }
+                // Live-seats boards per operator, under the trip results.
+                // Each engine fails alone; section hides itself without
+                // a concrete from/to (never «الكل»).
+                val fromPlace = from
+                val toPlace = to
+                if (fromPlace != null && toPlace != null) {
+                    val goBus = remember(fromPlace.displayName, toPlace.displayName) {
+                        BusLiveWiring.goBusEngine({ fromPlace.displayName }, { toPlace.displayName })
+                    }
+                    LiveSeatsBoardSection("المقاعد الحية — جو باص", goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date)
+                    val highJet = remember(fromPlace.displayName, toPlace.displayName) {
+                        BusLiveWiring.highJetEngine({ fromPlace.displayName }, { toPlace.displayName })
+                    }
+                    LiveSeatsBoardSection("المقاعد الحية — هاي جيت", highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date)
+                    val whiteBus = remember(fromPlace.displayName, toPlace.displayName) {
+                        BusLiveWiring.whiteBusEngine({ fromPlace.displayName }, { toPlace.displayName })
+                    }
+                    LiveSeatsBoardSection("المقاعد الحية — وايت باص", whiteBus, BusOperatorIds.WHITEBUS, fromPlace.displayName, toPlace.displayName, date)
+                }
                 // Handoff companies are part of «الكل»: their honest
                 // cards sit under the live results, never hidden.
                 if (operatorFilter == null) {

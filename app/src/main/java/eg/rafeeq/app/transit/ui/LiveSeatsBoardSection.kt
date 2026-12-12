@@ -24,6 +24,8 @@ fun LiveSeatsBoardSection(
     toId: String,
     date: LocalDate = LocalDate.now(),
 ) {
+    // No concrete route (blank or «الكل») = no board, no request.
+    if (fromId.isBlank() || toId.isBlank() || fromId == "الكل" || toId == "الكل") return
     var result by remember(operator, fromId, toId, date) {
         mutableStateOf<LiveSeatsResult?>(null)
     }
