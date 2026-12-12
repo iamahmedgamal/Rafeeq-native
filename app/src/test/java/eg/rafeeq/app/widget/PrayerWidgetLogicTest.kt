@@ -54,19 +54,22 @@ class PrayerWidgetLogicTest {
     fun `each row carries its own meridiem, never the same one for the whole card`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796634000000L) as WidgetState.Ready
         assertEquals(
-            listOf("٠٥:٠١ ص", "١١:٤٤ ص", "٠٢:٤٥ م", "٠٥:٠٤ م", "٠٦:٣٤ م"),
+            listOf("05:01 ص", "11:44 ص", "02:45 م", "05:04 م", "06:34 م"),
             state.rows.map { it.time }
         )
         assertEquals("02:45 م", state.nextTime)
     }
 
+    // This test used to protect the opposite rule: every number in the app, widget included, was written in
+    // Arabic-Indic digits. The owner changed that rule - Western digits everywhere except inside the Quran text -
+    // so the widget is checked against the rule that now holds. What it protects is unchanged: the widget follows
+    // the app's numeral rule rather than drifting on its own.
     @Test
-    fun `the widget's own text uses Arabic-Indic digits, like the rest of the app`() {
+    fun `the widget's own text uses Western digits, like the rest of the app`() {
         val arabicIndic = Regex("[\u0660-\u0669]")
         val latin = Regex("[0-9]")
-        assertTrue(arabicIndic.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
-        assertFalse(latin.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
-        assertFalse(latin.containsMatchIn(PrayerWidgetLogic.formatTime("05:01")))
+        assertFalse(arabicIndic.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
+        assertTrue(latin.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
         assertEquals("05:01 ص", PrayerWidgetLogic.formatTime("05:01"))
         assertEquals("02:45 م", PrayerWidgetLogic.formatTime("14:45"))
     }
