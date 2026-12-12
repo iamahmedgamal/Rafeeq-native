@@ -24,6 +24,7 @@ class FamilyMembersTest {
     private fun ui() = FamilyUi(
         members = FamilyUi.ensureSelf(listOf(self, child1, child2)),
         selId = "c1",
+        pro = true,
         growth = listOf(
             GrowthEntry(id = "g1", memberId = "c1", date = "2026-11-01", w = 9.2, h = 74.0),
             GrowthEntry(id = "g2", memberId = "c2", date = "2026-11-02", w = 13.1, h = 92.0)
