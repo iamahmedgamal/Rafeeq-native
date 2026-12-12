@@ -4,6 +4,7 @@ import eg.rafeeq.app.pro.billing.BillingAvailability
 import eg.rafeeq.app.pro.billing.BillingProduct
 import eg.rafeeq.app.pro.billing.EntitlementResolver
 import eg.rafeeq.app.pro.billing.EntitlementState
+import eg.rafeeq.app.pro.billing.GrantSource
 import eg.rafeeq.app.pro.billing.OwnedPurchase
 import eg.rafeeq.app.pro.billing.PlayBillingConfig
 import eg.rafeeq.app.pro.billing.PaywallModel
@@ -51,6 +52,17 @@ class PlayOwnershipGuardTest {
         val state = EntitlementResolver.resolve(emptyList(), manual, 0L, ownershipKnown = false)
         assertTrue("the grant still stands", state.isPro)
         assertFalse("but Play was never asked", state.ownershipKnown)
+    }
+
+    @Test fun aServerGrantThatCameFromAHouseholdStillStandsWhenPlayCannotBeRead() {
+        // The server record does not say where its grant came from, so a household-shared term arrives here as a plain
+        // server grant. It keeps granting Pro while Play is unreadable, and the paywall still shows no price.
+        val household = ServerSubscription(active = true, expiresAtMillis = 1_900_000_000_000L)
+        val state = EntitlementResolver.resolve(emptyList(), household, 1_800_000_000_000L, ownershipKnown = false)
+        assertTrue("the household term still counts", state.isPro)
+        assertTrue(GrantSource.SERVER_SUBSCRIPTION in state.sources)
+        assertFalse("but Play was never asked", state.ownershipKnown)
+        assertTrue(PaywallModel.state(state, BillingAvailability.READY, listOf(product)) is PaywallState.AlreadyPro)
     }
 
     @Test fun noPriceAndNoBuyButtonWhenOwnershipIsUnknown() {
