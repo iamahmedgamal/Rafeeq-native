@@ -6,6 +6,9 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.profile.*
+import eg.rafeeq.app.pro.billing.EntitlementStore
+import eg.rafeeq.app.pro.billing.PlayBillingGateway
+import eg.rafeeq.app.pro.ui.ProPaywallScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -140,6 +143,15 @@ object ProfileLane : LaneEntry {
                 } else null
             } catch (e: Exception) { null }
         }
+        if (route == "pro") {
+            val proContext = androidx.compose.ui.platform.LocalContext.current
+            val billingGateway = remember { PlayBillingGateway(proContext) }
+            val entitlementStore = remember {
+                EntitlementStore(billingGateway, serverSubscription = { null })
+            }
+            ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
+            return
+        }
         if (supportOpen) {
             eg.rafeeq.app.support.SupportScreen(services, onBack = { supportOpen = false }, source = remoteTickets)
             return
@@ -202,12 +214,12 @@ object ProfileLane : LaneEntry {
             signInBusy = gBusy, signInError = gErr, rewardsLive = services.flags.rewardsLive,
             unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
             onOpenSupport = { supportOpen = true },
-            onSubscribe = { proOpen = true },
+            onSubscribe = { nav.push("pro") },
             themeProWall = {
                 eg.rafeeq.app.pro.ui.ProWall(services, "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق برو.")
             },
             accountTools = {
-                eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { proOpen = true })
+                eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { nav.push("pro") })
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
                     // The account's own answer, not a build flag: a Pro user was once handed null here and saw the
                     // «اشترك عبر جوجل بلاي» prompt. The expiry date is not known on this screen, and the card says
