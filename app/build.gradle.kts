@@ -49,9 +49,7 @@ android {
   namespace = "eg.rafeeq.app"
   compileSdk = 36
   defaultConfig {
-    // The version the store already carries: the latest published build is 427 (on Ahmed's phone,
-    // 2026-12-10), so this build is the approved 2.10.59 / 428 and installs over it. It is read from
-    // here everywhere it is shown (profile line, support metadata).
+    // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
     applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.11.0"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
