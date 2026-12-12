@@ -102,7 +102,7 @@ service cloud.firestore {
     match /users/{uid}/sync/{docId} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)
-        && docId in ['vault', 'expenses', 'family', 'goals', 'settings', 'homeOrder', 'meta']
+        && docId in ['vault', 'expenses', 'family', 'goals', 'settings', 'homeOrder', 'worship', 'trips', 'chats', 'meta']
         && request.resource.data.keys().hasAll(['v', 'updatedAt', 'payload'])
         && request.resource.data.v == 1
         && request.resource.data.updatedAt is int

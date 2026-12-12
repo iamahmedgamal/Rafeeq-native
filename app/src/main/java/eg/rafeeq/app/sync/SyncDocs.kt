@@ -23,11 +23,20 @@ object SyncDocs {
     const val SETTINGS = "settings"
     const val HOME_ORDER = "homeOrder"
 
+    /** The prayer log and the khatma progress. Scheduled alarms are NOT here: they belong to the device. */
+    const val WORSHIP = "worship"
+
+    /** The trips a person saved in transit (rfq_metro_saved). */
+    const val TRIPS = "trips"
+
+    /** The assistant's saved conversations, newest fifteen. */
+    const val CHATS = "chats"
+
     /** FCM token only — written by [FcmTokenSync], read by whoever sends pushes later. */
     const val META = "meta"
 
     /** The user-data documents, in sync order. META is not user data and syncs separately. */
-    val ALL = listOf(VAULT, EXPENSES, FAMILY, GOALS, SETTINGS, HOME_ORDER)
+    val ALL = listOf(VAULT, EXPENSES, FAMILY, GOALS, SETTINGS, HOME_ORDER, WORSHIP, TRIPS, CHATS)
 
     /** Firestore allows 1 MiB per document. Stay safely under it; anything bigger is
      * skipped with a recorded reason instead of failing the write (see [SyncEngine]). */
