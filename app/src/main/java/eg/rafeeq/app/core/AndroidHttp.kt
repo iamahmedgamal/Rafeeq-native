@@ -28,6 +28,10 @@ class AndroidHttp(private val baseUrl: String = DEFAULT_BASE) : Http {
     override suspend fun postJson(path: String, body: JSONObject, headers: Map<String, String>): JSONObject? =
         call("POST", path, body, headers)
 
+    override suspend fun postJsonForStatus(
+        path: String, body: JSONObject, headers: Map<String, String>,
+    ): HttpReply? = callWithStatus("POST", path, body, headers)
+
     /** Raw bytes from wherever they live: the page rasters are on the Quran CDN, not on the deployment. */
     override suspend fun getBytes(url: String): ByteArray? =
         withContext(Dispatchers.IO) {
@@ -52,6 +56,12 @@ class AndroidHttp(private val baseUrl: String = DEFAULT_BASE) : Http {
     }
 
     private suspend fun call(method: String, path: String, body: JSONObject?, headers: Map<String, String>): JSONObject? =
+        callWithStatus(method, path, body, headers)?.body
+
+    /** The same request, keeping the status: some endpoints answer with the code, not only with the body. */
+    private suspend fun callWithStatus(
+        method: String, path: String, body: JSONObject?, headers: Map<String, String>,
+    ): HttpReply? =
         withContext(Dispatchers.IO) {
             val conn = open(method, path, headers).apply {
                 if (body != null) {
@@ -65,7 +75,8 @@ class AndroidHttp(private val baseUrl: String = DEFAULT_BASE) : Http {
                 val stream = if (code in 200..299) conn.inputStream else conn.errorStream
                 val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
                 // The endpoints answer JSON on success and on a refusal alike; anything else is not an answer.
-                try { JSONObject(text) } catch (e: Exception) { null }
+                val json = try { JSONObject(text) } catch (e: Exception) { null }
+                HttpReply(code, json)
             } catch (e: IOException) {
                 throw e
             } finally {

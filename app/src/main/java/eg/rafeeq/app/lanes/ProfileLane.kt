@@ -8,6 +8,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.profile.*
 import eg.rafeeq.app.pro.billing.EntitlementStore
 import eg.rafeeq.app.pro.billing.PlayBillingGateway
+import eg.rafeeq.app.pro.billing.PlayVerifyApi
 import eg.rafeeq.app.pro.billing.ServerSubscription
 import eg.rafeeq.app.pro.ui.ProPaywallScreen
 import kotlinx.coroutines.launch
@@ -182,14 +183,21 @@ object ProfileLane : LaneEntry {
             if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
                 val proContext = androidx.compose.ui.platform.LocalContext.current
                 val billingGateway = remember { PlayBillingGateway(proContext) }
+                // The construction site the paywall was missing: a Play purchase becomes Pro only when the server has
+                // verified the token with Google and written subscriptions/{uid}. This is that call.
+                val verifyApi = remember { PlayVerifyApi(services.http) { services.auth.idToken() } }
                 val entitlementStore = remember {
-                    EntitlementStore(billingGateway, serverSubscription = {
-                        // Merge, not replace: server subscription (Firestore
-                        // subscriptions/{uid} via services.entitlements) OR
-                        // Play purchase grants Pro. Refresh each open.
-                        val active = services.entitlements.refresh()
-                        if (active) ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true) else null
-                    })
+                    EntitlementStore(
+                        gateway = billingGateway,
+                        verifyPurchase = { purchase -> verifyApi.verify(purchase) },
+                        serverSubscription = {
+                            // The server record is the only source now. `Entitlements` answers a boolean, so this seam
+                            // cannot say whether the record came from a verified Play purchase; the label is the
+                            // generic server one until that interface carries the source.
+                            val active = services.entitlements.refresh()
+                            if (active) ServerSubscription(active = true, expiresAtMillis = null) else null
+                        },
+                    )
                 }
                 ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
             } else {

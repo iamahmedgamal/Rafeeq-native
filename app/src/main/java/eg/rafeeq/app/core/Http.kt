@@ -7,9 +7,21 @@ import org.json.JSONObject
  * absolute third-party URLs the data sources use); tests and previews use [FakeHttp], and [OfflineHttp] is
  * the default so a build with no network wiring still runs.
  */
+/** A response together with the status the server answered with, for endpoints where the code is the answer. */
+data class HttpReply(val status: Int, val body: JSONObject?)
+
 interface Http {
     suspend fun getJson(path: String, headers: Map<String, String> = emptyMap()): JSONObject?
     suspend fun postJson(path: String, body: JSONObject, headers: Map<String, String> = emptyMap()): JSONObject?
+
+    /**
+     * POST where the status code carries meaning: the promo endpoint answers 409 for "this token belongs to another
+     * account" and 503 for "ask again", and a body-only seam cannot tell those apart. The default returns null, which
+     * the caller reads as "this implementation cannot report a status" rather than as a refusal.
+     */
+    suspend fun postJsonForStatus(
+        path: String, body: JSONObject, headers: Map<String, String> = emptyMap(),
+    ): HttpReply? = null
 
     /**
      * Raw bytes of a public resource: the mushaf page rasters are PNG, not JSON. An implementation that
