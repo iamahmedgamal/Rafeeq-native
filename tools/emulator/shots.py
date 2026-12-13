@@ -68,6 +68,15 @@ def fail(message):
     sys.exit(1)
 
 
+def screencap_bytes():
+    """The raw PNG of the current frame, for comparing two frames by pixels rather than by their text."""
+    shot = subprocess.run(["adb", "-s", SERIAL, "exec-out", "screencap", "-p"], capture_output=True, timeout=120)
+    data = shot.stdout
+    if not data.startswith(b"\x89PNG"):
+        fail(f"screencap did not return a PNG ({len(data)} bytes), so the end of the page cannot be judged by pixels")
+    return data
+
+
 def dump():
     """The live screen as XML, with a unique path per call so a failed dump cannot reuse a stale tree."""
     path = f"/sdcard/shots-{int(time.time() * 1000)}.xml"
