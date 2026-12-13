@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Worship.jsx:1509-1518. The listening card's copy and its two end-of-list rules. */
+/** The listening card's short copy and its two end-of-list rules. */
 class ListenLogicTest {
 
     @Test fun previousFromTheFirstSurahGoesToTheLast() {
@@ -33,8 +33,8 @@ class ListenLogicTest {
         assertTrue(label.indexOf("\u2069") < label.indexOf("البقرة"))
     }
 
-    @Test fun theCardCopyIsLegacys() {
-        assertEquals("استماع للقرآن بدون فتح المصحف", LISTEN_TITLE)
-        assertEquals("اختر القارئ والسورة، وتنتقل للسورة التالية تلقائياً.", LISTEN_HELP)
+    @Test fun theCardCopyIsShort() {
+        assertEquals("استماع للقرآن", LISTEN_TITLE)
+        assertEquals("اختر القارئ والسورة.", LISTEN_HELP)
     }
 }
