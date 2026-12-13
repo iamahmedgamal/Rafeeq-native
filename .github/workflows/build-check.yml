@@ -52,7 +52,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafeeq-debug-apk
-          path: app/build/outputs/apk/debug/*/*.apk
+          # Two channels, two output trees: Gradle writes app/build/outputs/apk/<flavour>/debug/*.apk, so the flavour
+          # level belongs in the path. Both channels are uploaded rather than one being picked, and if neither
+          # produced an APK the step still fails, because a step that passes by finding nothing hides a broken build.
+          path: app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
 
       - name: verdict

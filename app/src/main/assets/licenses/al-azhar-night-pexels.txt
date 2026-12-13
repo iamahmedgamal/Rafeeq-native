@@ -1,0 +1,5 @@
+Night View of Historic Al-Azhar Mosque Minarets
+Photographer: Muhamad Guruh Budi Hartono
+Source: https://www.pexels.com/photo/night-view-of-historic-al-azhar-mosque-minarets-36692956/
+Licence: https://www.pexels.com/license/
+File in the app: app/src/main/res/drawable-nodpi/al_azhar_night.jpg
