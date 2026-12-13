@@ -214,6 +214,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     LaunchedEffect(Unit) { if (PrayerLaunch.fetches(calendar.size)) refresh() }
 
     val state = WorshipHelpers.getDatedPrayerState(snapshot, calendar, now)
+    // Hoisted out of the card below: the travel note after the prayer rows reads it too.
+    val displayGov = if (!autoMode && (countryKey.isEmpty() || countryKey == "EG")) gov.ifBlank { "القاهرة" }
+        else snapshot?.gov.orEmpty().ifBlank { gov }
     val todayLog = log[state.todayKey] ?: emptyMap()
     val doneCount = PrayerCalendar.PRAYER_KEYS.count { todayLog[it] == true }
 
@@ -365,8 +368,6 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // separator with nothing in front of it ("· توقيت مصر").
         // A cached snapshot from an earlier GPS fix must not rename the
         // default Cairo place (the «كاليفورنيا · توقيت مصر» line).
-        val displayGov = if (!autoMode && (countryKey.isEmpty() || countryKey == "EG")) gov.ifBlank { "القاهرة" }
-            else snapshot?.gov.orEmpty().ifBlank { gov }
         val tzLine = listOfNotNull(
             displayGov.takeIf { it.isNotBlank() },
             (if (tz == "Africa/Cairo") "توقيت مصر" else tz).takeIf { it.isNotBlank() }
