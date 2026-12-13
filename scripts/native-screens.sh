@@ -176,11 +176,13 @@ if [ -n "${ONLY:-}" ]; then
   # Relaunch rather than navigate home: go_home presses BACK when it cannot find the tab, and a BACK
   # from the home tab leaves the app on the launcher, where every later tap hits the app drawer.
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-  sleep 3
+  # Long enough for the first frame to be drawn and the sheet's entrance animation to finish: taps sent
+  # during that animation are swallowed, which is what left the sheet on screen in the earlier attempt.
+  sleep 7
   # The setup sheet is a long scrolling page at a narrow width, and its buttons sit at its end: at
   # 320dp they are below the fold, so the sheet is scrolled to its end before anything is tapped.
-  for _ in 1 2 3; do
-    if tap_any "يلا نبدأ" "تخطي دلوقتي" "تخطّي" "تخطي" "موافق" "فهمت"; then sleep 1; else
+  for _ in 1 2 3 4 5 6; do
+    if tap_any "يلا نبدأ" "تخطي دلوقتي" "تخطّي" "تخطي" "موافق" "فهمت"; then sleep 1.5; else
       adb shell input swipe 540 $(( H_PX * 4 / 5 )) 540 $(( H_PX / 4 )) 300
       sleep 0.9
       dump
