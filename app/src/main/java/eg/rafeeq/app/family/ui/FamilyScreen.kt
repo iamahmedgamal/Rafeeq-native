@@ -110,7 +110,7 @@ fun FamilyScreen(
     }
 
     ScreenScaffold("بيتك", nav) {
-        MutedText("القسم ده لتنظيم سجلات وتذكيرات أسرتك بس، مش نصيحة طبية. اسأل دكتورك في أي علاج. بياناتك محفوظة على جهازك.")
+        MutedText("أفراد بيتك وتذكيراتهم، وبياناتك على جهازك.")
         // R54: the screen had no search. It searches what the screen already holds, and nothing else: the
         // members of this household.
         SearchField(query, { query = it })

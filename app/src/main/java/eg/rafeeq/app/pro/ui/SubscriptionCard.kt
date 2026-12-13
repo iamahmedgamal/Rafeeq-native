@@ -227,7 +227,7 @@ fun SubscriptionCard(
                             }
                         }
                     }
-                    if (showPayment) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (showPayment && promo !== eg.rafeeq.app.pro.NoPromoRedeemer) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تفعيل كود برومو", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(paper).padding(start = 36.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
