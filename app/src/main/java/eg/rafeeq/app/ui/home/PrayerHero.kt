@@ -1,5 +1,8 @@
 package eg.rafeeq.app.ui.home
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,7 +22,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +83,23 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                     Text(timer, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1,
                         modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
+                }
+            }
+            // Ahmed reversed the removal: the thin bar that moves with time returns — 2dp, fully
+            // rounded, card-content width, directly under the countdown row and above the live
+            // line. No pulse, no repeating motion; the fill is the branch's own elapsed fraction
+            // (state.progress.pct) eased over one second so it walks with the clock. Route dots
+            // stay deleted.
+            val pr = state?.progress
+            if (pr != null) {
+                val frac by animateFloatAsState(
+                    targetValue = (pr.pct.coerceIn(0, 100)) / 100f,
+                    animationSpec = tween(durationMillis = 1000, easing = LinearEasing),
+                    label = "prayerProgress",
+                )
+                Box(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm).height(2.dp).clip(RoundedCornerShape(50)).background(p.mint.copy(alpha = .30f))
+                    .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(p.brass))
                 }
             }
             if (fastingTitle != null) Text(fastingTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White,
