@@ -7,10 +7,24 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Box
 import eg.rafeeq.app.R
+
+/**
+ * Arabic dots and hamzas sit above the letter body («الأقسام الرئيسية»,
+ * «بطاقة», «الخزنة»). Material3's default text style drops font padding and
+ * trims the line box, which clipped those marks on device — the home title
+ * rendered «الامسام الرئيسيه». Keep the font's own padding and never trim.
+ */
+val RafeeqPlatformTextStyle = PlatformTextStyle(includeFontPadding = true)
+val RafeeqLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.None,
+)
 
 val LocalRafeeq = staticCompositionLocalOf { RafeeqThemes.all.getValue("classic") }
 val LocalIsDark = staticCompositionLocalOf { false }
@@ -44,7 +58,11 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
         surface = p.paper, onSurface = p.ink, outline = p.line, secondary = p.brass
     )
     val base = Typography()
-    fun TextStyle.f() = copy(fontFamily = Alexandria)
+    fun TextStyle.f() = copy(
+        fontFamily = Alexandria,
+        platformStyle = RafeeqPlatformTextStyle,
+        lineHeightStyle = RafeeqLineHeightStyle,
+    )
     // One type scale (RafeeqType: 12/14/16/20/28) with Arabic line height
     // 1.5x throughout, so Alexandria never collides with itself. A bare
     // Text() (bodyLarge) is 16sp/24sp; small print (bodySmall/labelSmall)
