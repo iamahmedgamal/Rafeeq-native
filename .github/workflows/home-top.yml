@@ -53,8 +53,7 @@ jobs:
             adb shell am start -n eg.rafeeq.app/.MainActivity
             sleep 8
             adb shell uiautomator dump /sdcard/ui0.xml >/dev/null 2>&1; adb pull /sdcard/ui0.xml shots/ui-00-setup.xml >/dev/null 2>&1
-            read -r sx sy < <(python3 scripts/tap-label.py shots/ui-00-setup.xml "يلا نبدأ" "تخطي دلوقتي" || true)
-            if [ -n "${sx:-}" ]; then adb shell input tap "$sx" "$sy"; sleep 4; fi
+            xy=$(python3 scripts/tap-label.py shots/ui-00-setup.xml "يلا نبدأ" "تخطي دلوقتي" || true); if [ -n "$xy" ]; then set -- $xy; adb shell input tap "$1" "$2"; sleep 4; fi
             adb shell uiautomator dump /sdcard/ui1.xml >/dev/null 2>&1; adb pull /sdcard/ui1.xml shots/ui-01-after-setup.xml >/dev/null 2>&1
             sleep 2
             adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png shots/00-home-top.png
