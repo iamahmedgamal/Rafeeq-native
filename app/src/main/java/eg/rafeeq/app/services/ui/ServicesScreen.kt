@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.*
@@ -49,6 +47,7 @@ fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
     if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, nav)
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -86,7 +85,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
             RfChip("التصنيفات", selected = showCategories, onClick = { showCategories = !showCategories })
         }
         if (showCategories) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 sources.forEach { source ->
                     RfChip(source, selected = selectedSource == source, onClick = {
                         selectedSource = if (selectedSource == source) null else source
