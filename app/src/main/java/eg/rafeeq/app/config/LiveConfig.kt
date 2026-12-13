@@ -3,7 +3,7 @@ package eg.rafeeq.app.config
 import org.json.JSONObject
 
 /** Port of utils/liveControl.js. Source of truth is the Firestore doc settings/<kind>, cached on device (legacy: localStorage rfq_config_*; one-shot reads, 6h TTL). */
-val LIVE_CARD_IDS = listOf("community","services","transit","family","vault","worship","bills","schools","abroad","emergency","goals","products","cards","expenses")
+val LIVE_CARD_IDS = listOf("community","services","transit","vault","worship","bills","schools","abroad","emergency","goals","products","cards","expenses")
 val LIVE_SECTION_IDS = LIVE_CARD_IDS + listOf("inbox","profile","suggest","ask")
 val LIVE_STATES = listOf("active","maintenance","hidden")
 private val ALWAYS_VISIBLE = setOf("emergency","services","worship")
