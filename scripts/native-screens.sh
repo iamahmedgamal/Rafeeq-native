@@ -29,13 +29,18 @@ tap_any() {
   dump
   # A label in the bottom fifth of the page is under the tab bar or the assistant mark, and a tap
   # there lands on whatever is painted on top of it. The page is scrolled once to bring it up first.
-  local y0
-  y0=$(python3 scripts/uifind.py /tmp/ui.xml "$@" | head -1 | awk '{print $2}')
-  if [ -n "${y0:-}" ] && [ "$y0" -gt $(( H_PX * 4 / 5 )) ]; then
+  # Up to three scrolls: the home grid's last row sits under the tab bar and under the assistant
+  # mark, and one short swipe is not always enough to bring a card into the band where a tap lands
+  # on the card rather than on what is painted over it.
+  local tries y0
+  for tries in 1 2 3; do
+    y0=$(python3 scripts/uifind.py /tmp/ui.xml "$@" | head -1 | awk '{print $2}')
+    [ -z "${y0:-}" ] && break
+    [ "$y0" -le $(( H_PX * 3 / 5 )) ] && break
     adb shell input swipe 540 $(( H_PX * 3 / 5 )) 540 $(( H_PX * 2 / 5 )) 250
     sleep 0.9
     dump
-  fi
+  done
   local before; before=$(md5sum < /tmp/ui.xml)
   local x y area
   while read -r x y area; do
@@ -160,7 +165,7 @@ capture "02-waraq"      "ورقك"
 capture "03-transit"    "مواصلات"
 capture "04-worship"    "صلاتك"
 capture "05-account"    "حسابي"
-capture "06-family"     "حسابي" "بيتك" "الأسرة" "العيلة"
+capture "06-family"     "بيتك" "الأسرة" "العيلة"
 capture "07-plans"      "حسابي" "الباقات"
 capture "08-qibla"      "صلاتك" "القبلة"
 capture "09-listen"     "صلاتك" "الاستماع"
