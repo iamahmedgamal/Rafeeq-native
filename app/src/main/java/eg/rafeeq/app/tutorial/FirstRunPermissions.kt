@@ -32,7 +32,7 @@ import eg.rafeeq.app.ui.theme.mutedText
  */
 object PermsCopy {
     const val title = "أذونات رفيق"
-    const val intro = "للمواقيت والتنبيهات. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»."
+    const val intro = "شوية ظبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»."
     const val locationTitle = "الموقع (GPS)"
     const val locationNote = "عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط."
     const val notifTitle = "الإشعارات"
