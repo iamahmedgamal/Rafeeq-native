@@ -192,10 +192,13 @@ def bottom_clearance():
     live = [n for n in nodes(dump()) if n["package"] == PACKAGE]
     if not live:
         return None, None, None
+    # The tab bar is the lowest of these matches, not the highest: the page header prints the section's own name,
+    # and that name is also a tab label, so `min` picked the title at the top of the page (y=191) and then found no
+    # content above it. `max` is the row of tabs at the bottom, which is the thing this measures against.
     bar_tops = [n["top"] for n in live if any(label in (n["text"] + n["desc"]) for label, _ in NAV)]
     if not bar_tops:
         return None, None, None
-    bar_top = min(bar_tops)
+    bar_top = max(bar_tops)
     above = [n for n in live if n["bottom"] <= bar_top + 1]
     lowest = max((n["bottom"] for n in above), default=None)
     clearance = None if lowest is None else bar_top - lowest
