@@ -78,6 +78,10 @@ reach() {
 capture() {
   local name=$1; shift
   if reach "$@"; then
+    # A section opens behind its own first-run sheet on a fresh install. The sheet is not the screen,
+    # so it is dismissed here rather than photographed: a picture of an intro card is a wrong picture
+    # that still looks like a success.
+    if tap_any "فهمت"; then settle; fi
     shot "$name"
     log "captured $name ($*)"
   else
@@ -122,12 +126,12 @@ capture "02-waraq"      "ورقك"
 capture "03-transit"    "مواصلات"
 capture "04-worship"    "صلاتك"
 capture "05-account"    "حسابي"
-capture "06-family"     "الأسرة" "بيتك"
+capture "06-family"     "حسابي" "بيتك" "الأسرة"
 capture "07-plans"      "حسابي" "الباقات"
 capture "08-qibla"      "صلاتك" "القبلة"
 capture "09-listen"     "صلاتك" "الاستماع"
 capture "10-vault"      "الخزنة"
-capture "11-expenses"   "المصروفات" "مصروفاتي"
+capture "11-expenses"   "مصروفاتك" "المصروفات" "مصروفاتي"
 
 log "done"
 exit 0
