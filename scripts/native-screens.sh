@@ -95,9 +95,15 @@ reach() {
   local label
   for label in "$@"; do
     local found=1
-    for _ in 1 2 3 4; do
+    for attempt in 1 2 3; do
       if tap_any "$label"; then found=0; break; fi
-      adb shell input swipe 540 1800 540 900 250; sleep 0.8
+      # Walk the page to its end before trying again: a card in the last row is under the tab bar
+      # until the page has actually scrolled, and one short swipe does not always get there.
+      for _ in 1 2 3; do
+        adb shell input swipe 540 $(( H_PX * 4 / 5 )) 540 $(( H_PX / 5 )) 300
+        sleep 0.7
+      done
+      dump
     done
     [ "$found" -ne 0 ] && return 1
     settle
@@ -164,6 +170,13 @@ shot "00-after-onboarding"
 log "captured 00-after-onboarding (whatever the app opened on)"
 
 capture "01-home"       "الرئيسية"
+# The home grid's last row sits under the tab bar until the page scrolls, so the scrolled state is
+# captured too: a frame of the unscrolled page cannot say whether that row ever comes clear.
+go_home || true
+for _ in 1 2 3; do adb shell input swipe 540 $(( H_PX * 4 / 5 )) 540 $(( H_PX / 5 )) 300; sleep 0.7; done
+settle
+shot "01b-home-scrolled"
+log "captured 01b-home-scrolled (home scrolled to its end)"
 capture "02-waraq"      "ورقك"
 capture "03-transit"    "مواصلات"
 capture "04-worship"    "صلاتك"
