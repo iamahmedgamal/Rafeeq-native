@@ -1,12 +1,5 @@
 package eg.rafeeq.app.ui.home
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,22 +7,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -38,12 +33,11 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.worship.PrayerCalendar
-import eg.rafeeq.app.worship.WorshipDateFormat
 import eg.rafeeq.app.worship.WorshipHelpers
 
 /**
  * Prayer card. Ahmed: mosque-photo background (kept), no «الجاية» filler word,
- * next prayer name + «بعد X» countdown + time at the side, thin occasion line
+ * next prayer name + large digital timer with seconds (Ahmed) + time, thin live line
  * under. INTERIM background: no mosque photo asset exists in the tree
  * (binaries cannot ride snapshot-push; adding one needs a real checkout), so
  * the card wears the designed identity band — Nile→teal gradient + brass
@@ -66,47 +60,31 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = p.mint, modifier = Modifier.size(14.dp))
         }
         if (next != null) {
-            val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
-            Row(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-                if (narrow) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                    Text(next.label, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-                    next.minsLeft?.let { Text(WorshipDateFormat.remainingAr(it), fontSize = RafeeqType.caption, color = p.mint, maxLines = 1) }
-                } else Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    Text(next.label, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-                    next.minsLeft?.let { Text(WorshipDateFormat.remainingAr(it), fontSize = RafeeqType.caption, color = p.mint, maxLines = 1) }
-                }
-                val nextTime = PrayerCalendar.formatPrayerTime(next.time)
-                if (nextTime != "—") Text(nextTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-            }
-            PrayerRouteDots(dotColor = p.brass, trackColor = p.mint.copy(alpha = .55f))
-            val pr = state.progress
-            if (pr != null) {
-                val frac = (pr.pct.coerceIn(0, 100)) / 100f
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(p.mint.copy(alpha = .30f))
-                    .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(p.brass))
+            var nowMs by remember(next.at) { mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(next.at) {
+                while (true) {
+                    nowMs = System.currentTimeMillis()
+                    kotlinx.coroutines.delay(1000L)
                 }
             }
-            if (fastingTitle != null) Text(fastingTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brass,
+            val leftSec = ((next.at.toEpochMilli() - nowMs) / 1000L).coerceAtLeast(0L)
+            val timer = "%02d:%02d:%02d".format(java.util.Locale.US, leftSec / 3600, (leftSec % 3600) / 60, leftSec % 60)
+            Row(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column {
+                    Text(next.label, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                    val nextTime = PrayerCalendar.formatPrayerTime(next.time)
+                    if (nextTime != "—") Text(nextTime, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brass, maxLines = 1)
+                }
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                    Text(timer, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1,
+                        modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
+                }
+            }
+            if (fastingTitle != null) Text(fastingTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White,
                 modifier = Modifier.padding(top = RafeeqSpacing.sm), maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = RafeeqSpacing.xs))
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
-    }
-}
-
-/** Brass dotted route with one travelling dot — internal motion only, same pattern as transport bands. */
-@Composable
-private fun PrayerRouteDots(dotColor: Color, trackColor: Color) {
-    Canvas(Modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
     }
 }
 

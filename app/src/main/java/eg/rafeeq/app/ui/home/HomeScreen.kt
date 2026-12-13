@@ -105,6 +105,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
             }
             WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
+            // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
+            if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
+            if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") })
             SearchField(onOpen = onSearch)
             if (today.any && !edit) Surface(shape = RoundedCornerShape(20.dp), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
@@ -114,7 +117,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     TodayRowsList(today, onRow = { onOpen(it) })
                 }
             }
-            // One entry per section (Ahmed): no «سجّل مصروف»/«اسأل مجرب» quick cards above their own tiles.
+            // Prominent section cards above (Ahmed); tiles below remain the full section grid.
             if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it.isNotEmpty() && it !in disabledTabs }, onOpen)
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -159,5 +162,45 @@ fun LiveBannerCard(text: String, target: String?, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(RafeeqSpacing.md)) {
         if (target != null) Text(text, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onOpen(target) }.wrapContentHeight(Alignment.CenterVertically))
         else Text(text, fontSize = RafeeqType.body, color = if (dark) Color.White else p.ink)
+    }
+}
+
+/** «اسأل مجرب»: one line, speech-bubble-with-two-people icon (not the «بيتك» tab people icon), whole card clickable. */
+@Composable
+fun AskMojarrabCard(onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
+        .clickable(onClick = onClick).semantics { contentDescription = "اسأل مجرب، تجارب المجتمع" }
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(p.brand), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text("اسأل مجرب", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+            Text("اسأل ناس جرّبت الخدمة قبلك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Expenses: today's/month number + plus only, no amount input on Home (Ahmed). Whole card opens expenses. */
+@Composable
+fun ExpensesHomeCard(total: String?, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
+        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
+        .clickable(onClick = onClick).semantics { contentDescription = "المصروفات" }
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Column {
+            Text("مصروفات الشهر", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+            Text(total ?: "—", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+        }
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
+            Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) p.mint else p.brand)
+        }
     }
 }

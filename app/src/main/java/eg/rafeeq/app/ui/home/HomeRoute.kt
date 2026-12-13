@@ -22,8 +22,15 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val prayerState = remember(prayerSnapshot, prayerCalendar, now.epochSecond / 60) {
         eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(prayerSnapshot, prayerCalendar, now)
     }
+    // Live line, fixed place/size, app's own texts: Friday two parts on the card
+    // («الصلاة على النبي» stays its own notification in SmartTemplates); other
+    // days the fasting/occasion reminder in the app's wording.
     val fastingTitle = remember(prayerSnapshot, now.epochSecond / 60) {
-        eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(prayerSnapshot?.hijri ?: "", now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT)?.title
+        val cairoDate = java.time.LocalDate.ofInstant(now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT)
+        if (cairoDate.dayOfWeek == java.time.DayOfWeek.FRIDAY) "جمعة مباركة · لا تنسَ سورة الكهف"
+        else eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(prayerSnapshot?.hijri ?: "", now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT)?.let { r ->
+            if (r.kind == "sunnah" && r.title.startsWith("غداً")) "صيام ${r.title} · سُنة مستحبة" else r.title
+        }
     }
     // Item 10 (2026-12-09): the card of the day, computed from the Cairo calendar day alone.
     val dailyCard = remember(now.epochSecond / 86400) {
