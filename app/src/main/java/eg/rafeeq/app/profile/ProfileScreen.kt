@@ -132,7 +132,7 @@ fun ProfileScreen(
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         // Clearance for the tab bar and the floating R button, so the last
         // groups (starting with «الوضع») can scroll fully into view.
-        Spacer(Modifier.height(160.dp))
+        Spacer(Modifier.height(240.dp))
     }
     if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }
