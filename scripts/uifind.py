@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Find a node in a uiautomator dump by text or content description.
+"""List tap candidates for a label in a uiautomator dump.
 
-Prints "x y" for the centre of the first node whose text or content-desc contains any of the
-given needles, in the order the needles are given, or nothing when none matches. Matching is by
-text and description rather than by coordinates, so a layout change cannot silently point a tap
-at the wrong control.
+Every node whose text or content description contains one of the needles is printed as
+"x y area", biggest area first, and nodes with no area or outside the display are dropped. The
+caller taps them in that order and checks that the screen actually changed before it believes the
+tap landed: a label can match a node that is scrolled away, zero-sized, or a duplicate of the real
+control, and tapping that node leaves the app on the screen it was already showing.
 """
 import re
 import sys
@@ -16,13 +17,30 @@ try:
 except Exception:
     sys.exit(0)
 
-nodes = list(root.iter('node'))
-for needle in needles:
-    for node in nodes:
-        hay = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
-        if needle and needle in hay:
-            m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds') or '')
-            if m:
-                x1, y1, x2, y2 = map(int, m.groups())
-                print((x1 + x2) // 2, (y1 + y2) // 2)
-                sys.exit(0)
+screen = root.find('node')
+W = H = 0
+m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', (screen.get('bounds') if screen is not None else '') or '')
+if m:
+    W, H = int(m.group(3)), int(m.group(4))
+
+out = []
+for node in root.iter('node'):
+    hay = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
+    if not any(n and n in hay for n in needles):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if x2 - x1 < 8 or y2 - y1 < 8:
+        continue
+    if W and (x1 >= W or y1 >= H or x2 <= 0 or y2 <= 0):
+        continue
+    out.append(((x2 - x1) * (y2 - y1), (x1 + x2) // 2, (y1 + y2) // 2))
+
+seen = set()
+for area, x, y in sorted(out, reverse=True):
+    if (x, y) in seen:
+        continue
+    seen.add((x, y))
+    print(x, y, area)

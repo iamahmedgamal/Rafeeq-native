@@ -20,15 +20,25 @@ dump() {
   adb shell cat /sdcard/ui.xml 2>/dev/null > /tmp/ui.xml
 }
 
-# tap_any NEEDLE... — tap the first node matching any needle. 0 on success, 1 when nothing matched.
+# tap_any NEEDLE... — tap the node matching a needle, and only believe it when the screen changed.
+#
+# Every candidate is tried biggest first, and after each tap the hierarchy is compared with the one
+# before it. A tap that changes nothing is a tap that hit a label which is not the control, and
+# trying the next candidate is what stops the walk from photographing the screen it never left.
 tap_any() {
   dump
-  local coords
-  coords=$(python3 scripts/uifind.py /tmp/ui.xml "$@")
-  [ -z "$coords" ] && return 1
-  # shellcheck disable=SC2086
-  adb shell input tap $coords
-  return 0
+  local before; before=$(md5sum < /tmp/ui.xml)
+  local x y area
+  while read -r x y area; do
+    [ -z "${x:-}" ] && continue
+    adb shell input tap "$x" "$y"
+    sleep 1.1
+    dump
+    if [ "$(md5sum < /tmp/ui.xml)" != "$before" ]; then
+      return 0
+    fi
+  done < <(python3 scripts/uifind.py /tmp/ui.xml "$@")
+  return 1
 }
 
 settle() {
@@ -130,7 +140,7 @@ capture "02-waraq"      "ورقك"
 capture "03-transit"    "مواصلات"
 capture "04-worship"    "صلاتك"
 capture "05-account"    "حسابي"
-capture "06-family"     "حسابي" "بيتك" "الأسرة"
+capture "06-family"     "حسابي" "بيتك" "الأسرة" "العيلة"
 capture "07-plans"      "حسابي" "الباقات"
 capture "08-qibla"      "صلاتك" "القبلة"
 capture "09-listen"     "صلاتك" "الاستماع"
