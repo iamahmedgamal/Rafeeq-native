@@ -105,6 +105,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
             if (updateBanner != null) updateBanner()
+            SearchField(onOpen = onSearch)
             val dateLine = DateText.todayLine(now) + " · " + (hijriText ?: DateText.hijriWords(now))
             if (worshipActive) {
                 PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, onClick = { onOpen("worship") }, dateLine = dateLine)
@@ -115,7 +116,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
             if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") })
-            SearchField(onOpen = onSearch)
             if (today.any && !edit) Surface(shape = RoundedCornerShape(20.dp), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
                 Column {
