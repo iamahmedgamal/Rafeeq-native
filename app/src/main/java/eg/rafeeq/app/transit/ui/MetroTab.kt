@@ -240,7 +240,6 @@ private fun SwapGlyph(color: Color) {
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
-        MetroRouteDots(dotColor = p.brass, trackColor = p.mint)
         Muted(MetroFare.TIERS_LINE)
         // The published tiers are documented for the operator's lines (line 3);
         // lines 1/2 have no operator document, so their fare carries a caution

@@ -708,8 +708,6 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     )
                 }
             }
-            // The brass dotted route, travelling inside the card (preview).
-            BusRouteDots(dotColor = p.brass, trackColor = p.mint)
             Text(
                 "${trip.fromName} ← ${trip.toName}",
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
