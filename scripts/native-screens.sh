@@ -173,29 +173,6 @@ log "captured 00-after-onboarding (whatever the app opened on)"
 # the other ten are not worth the emulator time.
 if [ -n "${ONLY:-}" ]; then
   IFS='|' read -r one_name one_labels <<< "$ONLY"
-  # Relaunch rather than navigate home: go_home presses BACK when it cannot find the tab, and a BACK
-  # from the home tab leaves the app on the launcher, where every later tap hits the app drawer.
-  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-  # Long enough for the first frame to be drawn and the sheet's entrance animation to finish: taps sent
-  # during that animation are swallowed, which is what left the sheet on screen in the earlier attempt.
-  sleep 7
-  # The setup sheet is a long scrolling page at a narrow width, and its buttons sit at its end: at
-  # 320dp they are below the fold, so the sheet is scrolled to its end before anything is tapped.
-  for _ in 1 2 3 4 5 6; do
-    if tap_any "يلا نبدأ" "تخطي دلوقتي" "تخطّي" "تخطي" "موافق" "فهمت"; then sleep 1.5; else
-      adb shell input swipe 540 $(( H_PX * 4 / 5 )) 540 $(( H_PX / 4 )) 300
-      sleep 0.9
-      dump
-    fi
-  done
-  for _ in 1 2 3 4; do
-    if tap_any "يلا نبدأ" "تخطي دلوقتي" "تخطّي" "تخطي" "موافق" "فهمت" "تمام"; then sleep 1; else break; fi
-  done
-  # Bring the grid up from under the tab bar before looking for the card: the last row is clipped at
-  # the top of the page, and a tap there lands on the bar.
-  adb shell input swipe 540 $(( H_PX * 3 / 4 )) 540 $(( H_PX / 3 )) 300
-  sleep 1.2
-  dump
   IFS='|' read -r -a one_set <<< "$one_labels"
   if tap_any "${one_set[@]}"; then
     # The section opens behind its own «فهمت» sheet on a fresh install, and the screen under it is
@@ -215,6 +192,10 @@ if [ -n "${ONLY:-}" ]; then
     log "captured $one_name (${one_set[*]})"
   else
     shot "$one_name-unreachable"
+    # Keep the hierarchy that was on the device when the target could not be found: without it the
+    # only evidence is a picture, and a picture cannot say whether the label was missing or covered.
+    dump
+    cp /tmp/ui.xml "$OUT/ui-at-failure.xml" 2>/dev/null || true
     log "unreachable $one_name (${one_set[*]})"
   fi
   adb logcat -d > "$OUT/logcat-end.txt" 2>/dev/null || true
