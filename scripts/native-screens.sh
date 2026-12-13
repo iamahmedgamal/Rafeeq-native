@@ -187,7 +187,11 @@ if [ -n "${ONLY:-}" ]; then
   dump
   IFS='|' read -r -a one_set <<< "$one_labels"
   if tap_any "${one_set[@]}"; then
+    # The section opens behind its own «فهمت» sheet on a fresh install, and the screen under it is
+    # still drawing for a moment. Clear the sheet, give the screen a beat, and capture that.
+    if tap_any "فهمت"; then sleep 1.5; fi
     settle
+    sleep 1
     shot "$one_name"
     log "captured $one_name (${one_set[*]})"
   else
