@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.*
@@ -50,13 +52,17 @@ fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
 @Composable
 private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
     var query by rememberSaveable { mutableStateOf("") }
+    var showCategories by rememberSaveable { mutableStateOf(false) }
+    var selectedSource by rememberSaveable { mutableStateOf<String?>(null) }
     var entered by rememberSaveable { mutableStateOf(false) }
     val dark = LocalIsDark.current
     val p = LocalRafeeq.current
-    val filtered = remember(catalog, query) {
-        if (query.isBlank()) catalog else catalog.filter {
-            it.name.contains(query.trim(), ignoreCase = true) ||
-                it.source.contains(query.trim(), ignoreCase = true)
+    val sources = remember(catalog) { catalog.map { it.source }.filter { it.isNotBlank() }.distinct().sorted() }
+    val filtered = remember(catalog, query, selectedSource) {
+        catalog.filter { service ->
+            (selectedSource == null || service.source == selectedSource) &&
+                (query.isBlank() || service.name.contains(query.trim(), ignoreCase = true) ||
+                    service.source.contains(query.trim(), ignoreCase = true))
         }
     }
     LaunchedEffect(Unit) { entered = true }
@@ -76,11 +82,20 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
         }
         RfButton("دليل مواقع المكاتب", onClick = { nav.push("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RfChip("الكل", selected = query.isBlank(), onClick = { query = "" })
-            RfChip("التصنيفات", selected = false, onClick = {})
+            RfChip("الكل", selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
+            RfChip("التصنيفات", selected = showCategories, onClick = { showCategories = !showCategories })
+        }
+        if (showCategories) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                sources.forEach { source ->
+                    RfChip(source, selected = selectedSource == source, onClick = {
+                        selectedSource = if (selectedSource == source) null else source
+                    })
+                }
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(if (query.isBlank()) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
+            Text(if (query.isBlank() && selectedSource == null) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
             Text("${filtered.size} خدمة", fontSize = RafeeqType.caption, color = p.brand, fontWeight = FontWeight.Bold)
         }
         if (catalog.isEmpty()) {
