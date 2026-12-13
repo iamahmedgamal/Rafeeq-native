@@ -58,12 +58,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     val next = state?.next
     if (!showPrayer && !rows.any) return
     Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Brush.horizontalGradient(listOf(p.nile, p.brand)))) {
-      if (showPrayer) Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(listOfNotNull(place?.takeIf { it.isNotBlank() }, dateLine?.takeIf { it.isNotBlank() }).joinToString(" · "),
-                fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = p.mint, modifier = Modifier.size(14.dp))
-        }
+      if (showPrayer) Column(Modifier.fillMaxWidth().height(150.dp).clickable(onClick = onClick).padding(horizontal = 16.dp)) {
+        Spacer(Modifier.height(20.dp))
         if (next != null) {
             var nowMs by remember(next.at) { mutableLongStateOf(System.currentTimeMillis()) }
             LaunchedEffect(next.at) {
@@ -74,14 +70,16 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             }
             val leftSec = ((next.at.toEpochMilli() - nowMs) / 1000L).coerceAtLeast(0L)
             val timer = "%02d:%02d:%02d".format(java.util.Locale.US, leftSec / 3600, (leftSec % 3600) / 60, leftSec % 60)
-            Row(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Column {
-                    Text(next.label, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(next.label, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
                     val nextTime = PrayerCalendar.formatPrayerTime(next.time)
-                    if (nextTime != "—") Text(nextTime, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brass, maxLines = 1)
+                    if (nextTime != "—") Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4B942)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                        Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF123F46), maxLines = 1)
+                    }
                 }
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-                    Text(timer, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1,
+                    Text(timer, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1,
                         modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
                 }
             }
@@ -97,13 +95,23 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing),
                     label = "prayerProgress",
                 )
-                Box(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm).height(2.dp).clip(RoundedCornerShape(50)).background(p.mint.copy(alpha = .30f))
+                Spacer(Modifier.height(14.dp))
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
                     .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(p.brass))
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
                 }
             }
-            if (fastingTitle != null) Text(fastingTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White,
-                modifier = Modifier.padding(top = RafeeqSpacing.sm), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.CenterStart) {
+                if (fastingTitle != null) {
+                    val parts = fastingTitle.split(" · ", limit = 2)
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
+                        if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
+                    }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
         } else Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = RafeeqSpacing.xs))
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)

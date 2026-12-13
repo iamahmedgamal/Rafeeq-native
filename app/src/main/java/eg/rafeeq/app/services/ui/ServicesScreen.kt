@@ -70,6 +70,15 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
             placeholder = { Text("دوّر على خدمة أو إجراء", fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = "بحث", modifier = Modifier.size(20.dp)) }
         )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RfButton("مشاويري", onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
+            RfButton("أقرب مكتب", onClick = { nav.push("offices") }, modifier = Modifier.weight(1f).height(48.dp))
+        }
+        RfButton("دليل مواقع المكاتب", onClick = { nav.push("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RfChip("الكل", selected = query.isBlank(), onClick = { query = "" })
+            RfChip("التصنيفات", selected = false, onClick = {})
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(if (query.isBlank()) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
             Text("${filtered.size} خدمة", fontSize = RafeeqType.caption, color = p.brand, fontWeight = FontWeight.Bold)

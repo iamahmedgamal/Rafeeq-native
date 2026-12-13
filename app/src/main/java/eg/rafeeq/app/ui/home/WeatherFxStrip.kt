@@ -32,7 +32,7 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String)
  */
 @Composable
 fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
-    val showFx = abroadActive && usdRate != null && usdRate.isFinite() && usdRate > 0
+    val showFx = usdRate != null && usdRate.isFinite() && usdRate > 0
     if (weather == null && !showFx) return
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current

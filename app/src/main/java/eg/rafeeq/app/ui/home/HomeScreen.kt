@@ -5,6 +5,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.cards.DailyCardTile
 import eg.rafeeq.app.ui.theme.LocalIsDark
@@ -51,6 +54,7 @@ data class HomeCard(val id: String, val title: String, val desc: String, @Drawab
 
 fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(healthFeatures).first().cards
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false) {
     val p = LocalRafeeq.current
@@ -61,6 +65,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
     val scroll = rememberScrollState(startScrollPx)
     var edit by rememberSaveable { mutableStateOf(startInEdit) }
+    var orderHintSeen by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -122,12 +127,16 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText)
+                Column {
+                    Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
+                        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { edit = true; orderHintSeen = true }))
+                    if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = 12.sp, color = sub)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     val pill = Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
                     val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
-                    Box(pill.background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash).clickable { edit = !edit }.padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-                        Text(if (edit) "تم" else "رتّب الأقسام", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = brandText, maxLines = 1, softWrap = false)
+                    if (edit) Box(pill.background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash).clickable { edit = false }.padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
+                        Text("تم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = brandText, maxLines = 1, softWrap = false)
                     }
                     if (edit) Box(pill.alpha(if (userOrder == null) .4f else 1f).border(line, RoundedCornerShape(50))
                         .then(if (userOrder != null) Modifier.clickable { onSaveOrder(null); edit = false } else Modifier)

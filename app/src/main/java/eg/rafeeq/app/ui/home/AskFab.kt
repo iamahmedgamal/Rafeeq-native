@@ -87,7 +87,7 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
             Box(
                 Modifier.padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp)
                     .graphicsLayer { translationY = 56.dp.toPx() * t }.alpha(1f - t)
-                    .shadow(8.dp, CircleShape).size(44.dp).clip(CircleShape).background(if (dark) p.brand else p.nile)
+                    .shadow(8.dp, CircleShape).size(44.dp).clip(CircleShape).background(Color(0xFF123F46))
                     .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
                     .semantics { contentDescription = "اسأل رفيق"; role = Role.Button },
                 contentAlignment = Alignment.Center

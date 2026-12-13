@@ -24,6 +24,7 @@ import eg.rafeeq.app.R
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -233,11 +234,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             }
             Spacer(Modifier.height(8.dp))
             Box(
-                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (LocalIsDark.current) p.nightLine else p.line)
+                Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (LocalIsDark.current) p.nightLine else p.line)
             ) {
                 Box(
                     Modifier.fillMaxHeight().fillMaxWidth((progress.pct.coerceIn(0, 100)) / 100f)
-                        .background(if (urgent) p.brass else p.brand)
+                        .background(Color(0xFFF4B942))
                 )
             }
         } else {
@@ -245,6 +246,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         }
         Spacer(Modifier.height(10.dp))
 
+        var controlsOpen by rememberSaveable { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth().height(48.dp).clickable { controlsOpen = !controlsOpen }, verticalAlignment = Alignment.CenterVertically) {
+            Text("القاهرة · الطريقة المصرية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.body)
+        }
+        if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
         // a city select for a country that ships a city list, a plain note for one that does not, and the governorate
         // select for Egypt alone. Same labels, same aria-labels, same order of options.
@@ -347,6 +354,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     }
                 }
             }
+        }
         }
         Spacer(Modifier.height(6.dp))
         // 1.3 governorate + timezone

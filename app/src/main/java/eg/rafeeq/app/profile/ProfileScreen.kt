@@ -82,6 +82,11 @@ fun ProfileScreen(
         // pf-notif
         PfGroup(null) {
             PfRow(R.drawable.lucide_bell, "تنبيهات الصلاة", { onOpenSheet("notif") }, hint = "$prayersOn من 5 صلوات · ${if (silentAdhan) "صامت" else "صوتي"}")
+            Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
+                Text("الإشعارات مش مفعّلة", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("اسمح", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brand,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpenPermissions).padding(horizontal = 16.dp, vertical = 10.dp))
+            }
             PfRow(R.drawable.lucide_shield_check, "أذونات التطبيق", onOpenPermissions, hint = "الموقع والإشعارات والبطارية", last = true)
         }
         PfGroup("المظهر والاهتزاز") {
@@ -158,7 +163,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(bottom = RafeeqSpacing.md).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
             Text("سجّل دخولك", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
-            Text("التطبيق شغال من غير حساب. لو سجّلت بجوجل، تذاكرك وردودنا عليك تفضل معاك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
+            Text("سجّل دخولك عشان ردودك ورسائلك توصلك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
             Surface(Modifier.fillMaxWidth().clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(16.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
                 Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))

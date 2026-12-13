@@ -24,12 +24,13 @@ import eg.rafeeq.app.ui.kit.*
  * «قطارات مصر» / «سكك حديد مصر» never «السكة الحديدية».
  */
 private val SUBS = listOf(
+    "best" to "الأفضل",
     "metro" to "المترو",
     "trains" to "القطارات",
     "intercity" to "سوبر جيت",
-    "buses" to "الأتوبيسات والنقل العام",
+    "buses" to "النقل العام",
+    "stands" to "المواقف والميكروباص",
     "microbus" to "الميكروباصات",
-    "stands" to "المواقف واقتراح الخطوط",
     "brt" to "الترددي BRT",
     "lrt" to "قطار العاصمة",
     "monorail" to "المونوريل"
@@ -40,16 +41,23 @@ private val SUBS = listOf(
     val ctx = LocalContext.current
     val repo = remember { TransitRepo.load(ctx) }
     var sub by rememberSaveable {
-        mutableStateOf(when (initialSub) { "community" -> "microbus"; "suggest" -> "stands"; else -> initialSub?.takeIf { s -> SUBS.any { it.first == s } } } ?: "metro")
+        mutableStateOf(when (initialSub) { "community" -> "microbus"; "suggest" -> "stands"; else -> initialSub?.takeIf { s -> SUBS.any { it.first == s } } } ?: "best")
     }
     ScreenScaffold("المواصلات", nav, scroll = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> TChip(l, sub == k) { sub = k } } }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SUBS.chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k) { sub = k } } }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
             // Each section fails alone: a broken source shows its own
             // honest fallback, the section (and screen) never goes empty.
             SectionGuard(sub) {
             when (sub) {
-                "metro" -> MetroTab(repo, services.store)
+                "best", "metro" -> MetroTab(repo, services.store)
                 // The live trains tab (ENR day board + seats + timetable) from the trains module.
                 // The old static TrainsTab is no longer mounted.
                 "trains" -> eg.rafeeq.trains.TrainsScreenHost()
