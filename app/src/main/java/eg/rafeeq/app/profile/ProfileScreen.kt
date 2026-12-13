@@ -121,7 +121,9 @@ fun ProfileScreen(
             PfRow(R.drawable.lucide_log_out, "تسجيل خروج", { actions.signOut() }, showChevron = false)
             PfRow(R.drawable.lucide_trash_2, "حذف حسابي وبياناتي", onDeleteAccount, hint = "نهائي ومش بيرجع", danger = true, showChevron = false, last = true)
         }
-        Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
+        // The version line is the last thing on the page, so it owns the bottom clearance: at sm the line sat ~9dp
+        // above the tab bar and read as a crop next to the home screen's 28dp. Same gap as the rest of the app now.
+        Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.xl), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
     }
     if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }

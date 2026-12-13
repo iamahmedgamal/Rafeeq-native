@@ -56,7 +56,7 @@ ACCOUNT_PAGES = [
 ]
 
 SWIPES_FOR_BOTTOM = 4
-SWIPES_MAX = 12
+SWIPES_MAX = 30
 
 
 def adb(*args, timeout=120):
@@ -168,13 +168,17 @@ def scroll_to_end(max_swipes=SWIPES_MAX):
     are identical, nothing moved. Returns (swipes, settled) where settled is False when it hit the cap.
     """
     previous = None
+    previous_texts = None
     for i in range(max_swipes):
         swipe_up()
-        frame = screencap_bytes()
-        digest = hashlib.sha256(frame).hexdigest()
-        if digest == previous:
+        # Two signals, because one is not enough on a page that animates: the words on screen (a swipe that changes no
+        # text changed no content) and the pixels. The text set is the primary one - a running clock or a progress bar
+        # keeps the pixels moving forever, which is how a 101-row list reported "not settled" twelve swipes in.
+        texts = tuple(sorted(screen_texts(dump())))
+        digest = hashlib.sha256(screencap_bytes()).hexdigest()
+        if previous is not None and (texts == previous_texts or digest == previous):
             return i, True
-        previous = digest
+        previous, previous_texts = digest, texts
     return max_swipes, False
 
 
