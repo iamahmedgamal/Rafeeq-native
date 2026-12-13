@@ -190,6 +190,14 @@ if [ -n "${ONLY:-}" ]; then
     # The section opens behind its own «فهمت» sheet on a fresh install, and the screen under it is
     # still drawing for a moment. Clear the sheet, give the screen a beat, and capture that.
     if tap_any "فهمت"; then sleep 1.5; fi
+    # THEN=label|label opens a control on the screen itself before the shot, so the frame shows the
+    # thing being judged rather than the screen with it collapsed.
+    if [ -n "${THEN:-}" ]; then
+      IFS='|' read -r -a then_set <<< "$THEN"
+      for want in "${then_set[@]}"; do
+        if tap_any "$want"; then sleep 1.2; else log "could not open: $want"; fi
+      done
+    fi
     settle
     sleep 1
     shot "$one_name"
