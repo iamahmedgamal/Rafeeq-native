@@ -91,6 +91,10 @@ capture() {
 }
 
 adb wait-for-device
+# Dark mode before anything is captured: the app is used in the dark theme, and an emulator boots light.
+# The setting is read back and written into the report, so "it was dark" is a measured fact and not a hope.
+adb shell cmd uimode night yes >/dev/null 2>&1
+log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
 log "wm size: $(adb shell wm size | tr -d '\r')"
 log "wm density: $(adb shell wm density | tr -d '\r')"
 

@@ -8,6 +8,12 @@ on:
       - "shots/**"
   workflow_dispatch:
 
+# A newer push replaces the run in flight: two runs at once would leave two artifacts with no way to tell
+# which one belongs to the current script.
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   shots:
     runs-on: ubuntu-latest
