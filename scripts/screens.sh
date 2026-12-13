@@ -45,10 +45,32 @@ tap_label() {
   return 0
 }
 
+# dismiss_intro — every lane opens behind its own one-line intro sheet («فهمت»). The sheet is not the
+# screen: it is dismissed here, and a frame that still has it is never taken.
+dismiss_intro() {
+  local xy
+  dump
+  if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null; then
+    xy=$(python3 scripts/tap-label.py /tmp/ui.xml "فهمت" || true)
+    if [ -n "${xy:-}" ]; then
+      set -- $xy
+      adb shell input tap "$1" "$2"
+      sleep 1.5
+      dump
+    fi
+  fi
+}
+
 # capture NAME EXPECT... — capture only if the hierarchy holds one of the expected strings.
 capture() {
   local name=$1; shift
+  dismiss_intro
   dump
+  if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null; then
+    cp /tmp/ui.xml "$OUT/$name-unverified.xml" 2>/dev/null || true
+    log "SKIPPED $name (its intro sheet would not close)"
+    return 1
+  fi
   local hit=""
   for want in "$@"; do
     if grep -qF -- "$want" /tmp/ui.xml 2>/dev/null; then hit=$want; break; fi
@@ -73,7 +95,7 @@ sleep 8
 capture 01-home "الأقسام الرئيسية" "بطاقة اليوم"
 
 # Tabs, right to left: الرئيسية، ورقك، مواصلات، صلاتك، حسابي
-tap_frac 0.70 0.905; capture 02-waraq "خلّص ورقك" "دليل الخدمات" "دوّر على خدمة"
+tap_frac 0.70 0.905; capture 02-waraq "خلص ورقك" "دليل الخدمات" "دوّر على خدمة"
 tap_frac 0.50 0.905; capture 03-transit "أروح إزاي" "مترو" "المواصلات"
 tap_frac 0.30 0.905; capture 04-worship "صلاتك" "المصحف" "مواقيت"
 tap_frac 0.10 0.905; capture 05-account "حسابي" "الحساب" "الإعدادات"
