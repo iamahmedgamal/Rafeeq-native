@@ -114,6 +114,14 @@ reach() {
 # capture NAME LABEL... — capture one screen; a screen that will not open is still captured.
 capture() {
   local name=$1; shift
+  # The app opens on the home tab: tapping it changes nothing, and a walk that reads "no change" as a
+  # miss would call the first screen unreachable while it is on it.
+  if [ "$name" = "01-home" ]; then
+    settle
+    shot "$name"
+    log "captured $name (the screen the app opens on)"
+    return 0
+  fi
   if reach "$@"; then
     # A section opens behind its own first-run sheet on a fresh install. The sheet is not the screen,
     # so it is dismissed here rather than photographed: a picture of an intro card is a wrong picture
