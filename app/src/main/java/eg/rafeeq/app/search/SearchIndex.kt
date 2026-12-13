@@ -20,9 +20,18 @@ object SearchIndex {
     /** The order groups appear in, so the same query always reads the same way. */
     val GROUP_ORDER = listOf("الخدمات", "المواصلات", "المصحف", "المدارس", "المنتجات")
 
-    private fun norm(value: String): String = value.lowercase(java.util.Locale.ROOT)
-        .replace(Regex("[أإآ]"), "ا").replace("ة", "ه").replace("ى", "ي")
-        .replace(Regex("[\u064B-\u0652]"), "").trim()
+    private val alef = Regex("[أإآٱ]")
+    private val marks = Regex("[\u064B-\u065F\u0670\u0640]")
+    private val spaces = Regex("\\s+")
+    fun norm(value: String): String = value.lowercase(java.util.Locale.ROOT)
+        .replace(alef, "ا").replace("ة", "ه").replace("ى", "ي").replace("ؤ", "و").replace("ئ", "ي").replace("ء", "")
+        .replace(marks, "").trim().replace(spaces, " ").split(" ").joinToString(" ") { w -> if (w.length > 4 && w.startsWith("ال")) w.drop(2) else w }
+        .let { text ->
+            if (text.none { it in '٠'..'٩' || it in '۰'..'۹' }) text
+            else buildString(text.length) {
+                for (ch in text) append(if (ch in '٠'..'٩' || ch in '۰'..'۹') ch.digitToInt().digitToChar() else ch)
+            }
+        }
 
     /**
      * [perGroup] is the most items one group may show. Matching is "the title contains the query", ranked so a title

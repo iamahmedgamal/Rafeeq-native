@@ -49,9 +49,10 @@ fun ProWall(services: AppServices, title: String, description: String) {
     val request = rememberProRequest(services)
     val context = LocalContext.current
     val billing = remember(context) {
-        WallPlayBilling(PlayBillingGateway(context)) { context.findActivity() }
+        if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.NoPlayBilling
+        else WallPlayBilling(PlayBillingGateway(context)) { context.findActivity() }
     }
-    LaunchedEffect(state.resolved) { if (!state.pro) request.load() }
+    LaunchedEffect(state.resolved) { if (!state.pro && !eg.rafeeq.app.BuildConfig.PLAY_BUILD) request.load() }
     ProGate(
         isPro = state.pro,
         loading = !state.resolved,

@@ -18,12 +18,19 @@ object DateText {
 
     fun dmy(d: Date): String {
         val c = cairoCal(d)
-        return "%02d/%02d/%d".format(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR))
+        return "%02d/%02d/%d".format(java.util.Locale.US, c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR))
     }
 
     fun todayLine(d: Date) = "${weekdayAr(d)} ${dmy(d)}"
 
     /** Umm al-Qura, same calendar as Intl islamic-umalqura in the legacy app. «24 جمادى الآخرة 1448» */
+    fun hijriKey(d: Date): String {
+        val h = IslamicCalendar(TimeZone.getTimeZone(CAIRO), android.icu.util.ULocale("ar"))
+        h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA)
+        h.timeInMillis = d.time
+        return "${h.get(Calendar.DAY_OF_MONTH)}-${h.get(Calendar.MONTH) + 1}-${h.get(Calendar.YEAR)}"
+    }
+
     fun hijriWords(d: Date): String {
         val h = IslamicCalendar(TimeZone.getTimeZone(CAIRO), android.icu.util.ULocale("ar"))
         h.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA)

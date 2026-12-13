@@ -26,7 +26,9 @@ data class GovernmentService(
     val fees: List<ServiceFee>,
     val note: String,
     val sourceDate: String? = null,
-    val feesReadAt: String? = null
+    val feesReadAt: String? = null,
+    val phone: String = "",
+    val link: String = ""
 )
 
 /**
@@ -72,7 +74,9 @@ object ServiceCatalog {
                     office = item.optString("office"), documents = strings(item.optJSONArray("docs")),
                     steps = strings(item.optJSONArray("steps")), fees = fees, note = item.optString("note"),
                     sourceDate = item.optString("sourceDate").takeIf { it.isNotBlank() },
-                    feesReadAt = item.optString("feesReadAt").takeIf { it.isNotBlank() }
+                    feesReadAt = item.optString("feesReadAt").takeIf { it.isNotBlank() },
+                    phone = item.optString("phone").ifBlank { item.optString("hotline") },
+                    link = item.optString("link")
                 ))
             }
         }

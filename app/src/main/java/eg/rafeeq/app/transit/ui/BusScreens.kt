@@ -3,12 +3,6 @@ package eg.rafeeq.app.transit.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -147,22 +140,6 @@ private fun openPlaceDirections(
     openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=$destination")
 }
 
-/** The preview's brass dotted route with one dot travelling along it (trains pattern). */
-@Composable
-private fun BusRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    // Item 10: one bright dot rode the track forever (an infinite transition, so the card recomposed for as long as
-    // the screen was open) and read as a stray yellow dot on the card. The track stays, evenly, with no traveller.
-    Canvas(modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
-    }
-}
 
 /** Drawn swap glyph (two vertical arrows) — same glyph as trains, no text-as-icon. */
 @Composable
@@ -236,28 +213,26 @@ fun BusBoardScreen(vm: BusViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // The preview's designed band: Nile → teal, brass dotted
-                // route travelling inside it. Identity colours only.
+                // Solid Nile band, same as the other transit sections.
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+                        .background(p.nile)
                         .padding(RafeeqSpacing.md),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
-                            "رحلتك بسوبر جيت",
+                            "سوبر جيت والشركات",
                             color = p.paper,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = RafeeqType.title,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                         )
                         Text(
-                            "جو باص وهاي جيت وسوبر جيت وبلو باص — الرحلات والمقاعد بتتقرا دلوقتي من موقع كل شركة، من غير وسيط.",
+                            "الرحلات والمقاعد من موقع كل شركة.",
                             color = p.mint,
                             fontSize = RafeeqType.caption,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         )
-                        BusRouteDots(dotColor = p.brass, trackColor = p.mint)
                     }
                 }
                 // Company filter: «الكل» first (Ahmed: all / GoBus /
@@ -733,8 +708,6 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     )
                 }
             }
-            // The brass dotted route, travelling inside the card (preview).
-            BusRouteDots(dotColor = p.brass, trackColor = p.mint)
             Text(
                 "${trip.fromName} ← ${trip.toName}",
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,

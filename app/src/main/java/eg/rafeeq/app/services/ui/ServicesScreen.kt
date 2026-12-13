@@ -26,6 +26,9 @@ import eg.rafeeq.app.services.GovernmentService
 import eg.rafeeq.app.services.ServiceCaseFlows
 import eg.rafeeq.app.services.ServiceCatalog
 import eg.rafeeq.app.services.ServiceFee
+import eg.rafeeq.app.search.SearchAliases
+import eg.rafeeq.app.search.SearchIndex
+import org.json.JSONArray
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
@@ -44,12 +47,12 @@ fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
     val catalog = remember { ServiceCatalog.load(context) }
     val selectedId = route?.takeIf { it.startsWith("service:") }?.removePrefix("service:")
     val selected = remember(catalog, selectedId) { catalog.firstOrNull { it.id == selectedId } }
-    if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, nav)
+    if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, services, nav)
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
+private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServices, nav: Nav) {
     var query by rememberSaveable { mutableStateOf("") }
     var showCategories by rememberSaveable { mutableStateOf(false) }
     var selectedSource by rememberSaveable { mutableStateOf<String?>(null) }
@@ -57,11 +60,16 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
     val dark = LocalIsDark.current
     val p = LocalRafeeq.current
     val sources = remember(catalog) { catalog.map { it.source }.filter { it.isNotBlank() }.distinct().sorted() }
+    var recentIds by remember { mutableStateOf(loadRecent(services)) }
+    val recent = recentIds.mapNotNull { id -> catalog.firstOrNull { it.id == id } }
     val filtered = remember(catalog, query, selectedSource) {
+        val q = SearchIndex.norm(query)
+        val aliasIds = SearchAliases.MAP.entries.filter { q.isNotBlank() && q.contains(SearchIndex.norm(it.key)) }
+            .flatMap { it.value }.map { it.removePrefix("services:") }.toSet()
         catalog.filter { service ->
             (selectedSource == null || service.source == selectedSource) &&
-                (query.isBlank() || service.name.contains(query.trim(), ignoreCase = true) ||
-                    service.source.contains(query.trim(), ignoreCase = true))
+                (q.isBlank() || SearchIndex.norm(service.name).contains(q) ||
+                    SearchIndex.norm(service.source).contains(q) || service.id in aliasIds)
         }
     }
     LaunchedEffect(Unit) { entered = true }
@@ -75,6 +83,17 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
             placeholder = { Text("دوّر على خدمة أو إجراء", fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = "بحث", modifier = Modifier.size(20.dp)) }
         )
+        if (recent.isNotEmpty() && query.isBlank()) {
+            SectionTitle("خدماتي")
+            recent.forEach { service ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { ServiceListCard(service) { nav.push("service:${service.id}") } }
+                    RfChip("ذكّرني", selected = false, onClick = {
+                        services.notifier.scheduleDaily(9000 + (service.id.hashCode() and 0x3FF), 9, 0, "تذكير رفيق", service.name)
+                    })
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RfButton("مشاويري", onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
             RfButton("أقرب مكتب", onClick = { nav.push("offices") }, modifier = Modifier.weight(1f).height(48.dp))
@@ -140,6 +159,8 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun ServiceDetail(service: GovernmentService, services: AppServices, nav: Nav) {
     val p = LocalRafeeq.current
+    val context2 = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(service.id) { saveRecent(services, service.id) }
     // Item 19 (2026-12-09): case first, then type, then checklist. The docs/steps/fees stay hidden until
     // a case is picked; a case with a `goto` navigates to its target service instead.
     val flow = ServiceCaseFlows.flowFor(service.id)
@@ -159,6 +180,13 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     Text(service.name, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     Text(service.online.ifBlank { "راجع الجهة الرسمية لمعرفة طريقة التقديم." }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (service.phone.isNotBlank()) RfButton("اتصل", onClick = {
+                            context2.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + service.phone.filter { it.isDigit() || it == '+' })))
+                        }, modifier = Modifier.weight(1f).height(48.dp))
+                        val official = service.link.ifBlank { service.sourceUrl }
+                        if (official.startsWith("http")) RfButton("الموقع الرسمي", onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).height(48.dp))
+                    }
                     if (service.office.isNotBlank()) {
                         Spacer(Modifier.height(RafeeqSpacing.sm))
                         Text("مكان التقديم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
@@ -233,9 +261,9 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 }
                             }
                             Spacer(Modifier.height(RafeeqSpacing.sm))
-                            FeeLine(service.fees[typeIdx.coerceIn(service.fees.indices)], service.feesReadAt ?: service.checkedAt, service.sourceDate)
+                            FeeLine(service.fees[typeIdx.coerceIn(service.fees.indices)], service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle)
                         } else {
-                            service.fees.forEach { fee -> FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate) }
+                            service.fees.forEach { fee -> FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle) }
                         }
                         // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
                         // Instinct 2026-12-09, answer 4: the DATES now show under each fee line above — the
@@ -266,7 +294,7 @@ private fun dmy(iso: String): String {
 }
 
 @Composable
-private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?) {
+private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?, sourceTitle: String = "") {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
@@ -286,10 +314,21 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
         // No date is ever guessed: a source that states no date renders «غير مذكور», and a missing
         // reading date renders the same. The per-fee date wins; the service-level date is the fallback.
         // The «undated» amber tag above stays — it is a real warning.
+        if (sourceTitle.isNotBlank()) Text("المصدر: $sourceTitle", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
         Text(
             "تاريخ المصدر: ${(fee.sourceDate ?: serviceSourceDate)?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"} · اتقرا يوم ${readAt?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"}",
             fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
     }
+}
+
+private const val RECENT_KEY = "rfq_recent_services"
+private fun loadRecent(services: AppServices): List<String> = runCatching {
+    val a = JSONArray(services.store.get(RECENT_KEY) ?: "[]")
+    (0 until a.length()).mapNotNull { a.opt(it) as? String }.take(5)
+}.getOrDefault(emptyList())
+private fun saveRecent(services: AppServices, id: String) {
+    val next = (listOf(id) + loadRecent(services).filter { it != id }).take(5)
+    services.store.set(RECENT_KEY, JSONArray(next).toString())
 }

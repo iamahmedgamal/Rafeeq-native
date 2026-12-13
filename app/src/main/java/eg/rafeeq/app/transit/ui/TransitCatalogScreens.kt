@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalUriHandler
@@ -94,16 +93,12 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     }
 }
 
-/**
- * The preview's designed band (trains/SuperJet/metro pattern): Nile → teal
- * with the brass dotted route travelling inside it. Internal motion only;
- * the dot moves, the card never does.
- */
+/** Section header band: solid Nile, title and one line. */
 @Composable private fun TransitBand(title: String, subtitle: String) {
     val p = LocalRafeeq.current
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+            .background(p.nile)
             .padding(RafeeqSpacing.md),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
@@ -111,24 +106,10 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title))
             Text(subtitle, color = p.mint,
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
-            PublicRouteDots(dotColor = p.brass, trackColor = p.mint)
         }
     }
 }
 
-@Composable private fun PublicRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    val paper = LocalRafeeq.current.paper
-    Canvas(modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
-    }
-}
 
 /** Drawn swap glyph (two vertical arrows) — trains/SuperJet/metro pattern. */
 @Composable private fun PublicSwapGlyph(color: Color) {
@@ -227,7 +208,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                TransitBand("رحلتك بالنقل العام", "ميني باص وأتوبيسات بأرقام خطوطها — اختار هتركب منين وتنزل فين.")
+                TransitBand("النقل العام", "ميني باص وأتوبيسات بأرقام خطوطها.")
                 PlaceField("هتركب من", from) { picker = "from" }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { val t = from; from = to; to = t }, modifier = Modifier.height(48.dp)) {
@@ -321,7 +302,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     NileBusCard(repo)
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            if (standsMode) TransitBand("المواقف", "كل موقف والخطوط اللي بتطلع منه، وجهة وجهة.") else TransitBand("الميكروباصات", "خطوط الميكروباص من مواقفها، وجهة وجهة.")
+            if (standsMode) TransitBand("المواقف", "كل موقف والخطوط اللي بتطلع منه.") else TransitBand("الميكروباصات", "خطوط الميكروباص من مواقفها.")
             Muted("المواقف والميكروباصات (${f.size} سجل). راجع المكان والخط قبل التحرك.")
             SearchField(q, { q = it }, "ابحث باسم الموقف أو الوجهة...")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) { items(cities) { c -> TChip(c, city == c) { city = c } } }

@@ -59,6 +59,7 @@ fun SubscriptionCard(
     // The card itself enforces the channel, not only its callers: a manual route handed to the Play build
     // is never rendered there.
     val manualAvailable = manualAvailable && !eg.rafeeq.app.BuildConfig.PLAY_BUILD
+    val playEnabled = eg.rafeeq.app.BuildConfig.PLAY_BUILD && billing.available
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(startExpanded) }
@@ -73,8 +74,21 @@ fun SubscriptionCard(
     val isPro = status?.isPro == true
     val grace = status?.inRenewalGrace == true
     val showPayment = !loading && ProCopy.shouldShowPayment(isPro, grace)
-    LaunchedEffect(expanded, showPayment, onAndroid) {
-        if (expanded && showPayment && onAndroid) plans = try { billing.loadPlans() } catch (e: Exception) { emptyList() }
+    var retry by remember { mutableStateOf(0) }
+    var loadingPlans by remember { mutableStateOf(false) }
+    LaunchedEffect(expanded, showPayment, onAndroid, playEnabled, retry) {
+        if (expanded && showPayment && onAndroid && playEnabled) {
+            loadingPlans = true
+            try {
+                plans = kotlinx.coroutines.withTimeoutOrNull(15000L) { billing.loadPlans() }.orEmpty()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                plans = emptyList()
+            } finally {
+                loadingPlans = false
+            }
+        }
     }
     val ink = if (dark) p.paper else p.nile
     val muted = p.muted
@@ -153,11 +167,11 @@ fun SubscriptionCard(
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    if (billing.available) "اشترك في رفيق Pro عبر جوجل بلاي"
+                                    if (playEnabled) "اشترك في رفيق Pro عبر جوجل بلاي"
                                     else if (manualAvailable) "اشترك في رفيق Pro" else "الاشتراك مش مفتوح لسه",
                                     fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                                 )
-                                if (!billing.available) {
+                                if (!playEnabled) {
                                     if (manualAvailable) {
                                         // The APK build has no billing client and is not meant to have one: the owner
                                         // takes InstaPay or PayPal and activates the account himself, so the manual
@@ -172,8 +186,12 @@ fun SubscriptionCard(
                                         )
                                     }
                                 }
-                                if (onAndroid && billing.available) {
-                                    if (plans.isEmpty()) Text("جاري تحميل الباقات من جوجل بلاي...", fontSize = RafeeqType.caption, color = muted)
+                                if (onAndroid && playEnabled) {
+                                    if (plans.isEmpty() && !loadingPlans) {
+                                        androidx.compose.material3.TextButton(onClick = { retry++ }) {
+                                            Text("الباقات مش متاحة دلوقتي. حاول تاني")
+                                        }
+                                    } else if (plans.isEmpty()) Text("جاري تحميل الباقات من جوجل بلاي...", fontSize = RafeeqType.caption, color = muted)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         plans.forEach { plan ->
                                             Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(grad).clickable2(!playBusy) {
@@ -195,7 +213,7 @@ fun SubscriptionCard(
                                         }
                                     }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text("استرجاع اشتراكي", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = slate) }
                                     Text("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play.", fontSize = RafeeqType.caption, lineHeight = 20.sp, color = muted)
-                                } else if (billing.available) {
+                                } else if (playEnabled) {
                                     Row(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = p.paper)
                                         Text("الاشتراك من تطبيق رفيق على جوجل بلاي", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)

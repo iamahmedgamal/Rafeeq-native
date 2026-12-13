@@ -23,10 +23,10 @@ class AssistantChatTest {
         assertEquals("المساعد غير متاح حاليًا.", AssistantChat.nextFromReply(base, AiReply(reason = "section_disabled", answer = "x"), "L").last().text)
         val ai = AssistantChat.nextFromReply(base, AiReply(answer = "رد"), "L").last(); assertEquals("ai", ai.mode); assertEquals("رد", ai.text)
         val lim = AssistantChat.nextFromReply(base, AiReply(reason = "daily_limit"), "L").last()
-        assertEquals("local", lim.mode); assertEquals("L", lim.text); assertEquals("وصلت للحد اليومي للأسئلة الذكية. الإرشاد ده من دليل رفيق المحفوظ.", lim.note)
-        assertEquals("الإجابات الذكية مش مفعّلة لسه. الإرشاد ده من دليل رفيق المحفوظ.", AssistantChat.nextFromReply(base, AiReply(reason = "no_key"), "L").last().note)
+        assertEquals("local", lim.mode); assertEquals("L", lim.text); assertEquals("وصلت للحد اليومي للأسئلة. الإرشاد ده من دليل رفيق المحفوظ.", lim.note)
+        assertEquals("الرد الآلي مش مفعّل لسه. الإرشاد ده من دليل رفيق المحفوظ.", AssistantChat.nextFromReply(base, AiReply(reason = "no_key"), "L").last().note)
         assertEquals("boom الإرشاد ده من دليل رفيق المحفوظ.", AssistantChat.nextFromReply(base, AiReply(error = "boom"), "L").last().note)
-        assertEquals("الإجابات الذكية مش متاحة دلوقتي. الإرشاد ده من دليل رفيق المحفوظ.", AssistantChat.nextFromReply(base, AiReply(), "L").last().note)
+        assertEquals("الرد الآلي مش متاح دلوقتي. الإرشاد ده من دليل رفيق المحفوظ.", AssistantChat.nextFromReply(base, AiReply(), "L").last().note)
     }
     @Test fun failures() {
         val t = AssistantChat.nextFromFailure(base, "q", true).last(); assertTrue(t.error); assertEquals("q", t.retryText); assertEquals("الرد اتأخر أكتر من اللازم.", t.text)

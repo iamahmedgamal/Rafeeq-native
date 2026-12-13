@@ -13,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -64,7 +63,7 @@ fun ProfileScreen(
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenSheet: (String) -> Unit = {}, onOpenFamily: () -> Unit = {},
     actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = "https://rafeeq.app/", socials: List<Pair<String, String>> = emptyList(),
     referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
-    gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {},
+    gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {}, onOpenPackages: () -> Unit = {},
     modifier: Modifier = Modifier, scrollable: Boolean = true, rewardsLive: Boolean = false,
     /** The host's Nav. Null (the default, and what today's callers pass) keeps the old scrolling column with
      * no header of its own; a non-null Nav puts the screen in the shared [ScreenScaffold] frame — title
@@ -78,6 +77,11 @@ fun ProfileScreen(
         Box(Modifier.padding(bottom = 20.dp)) {
             if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
             else SignedOutCard(actions, gBusy, signInError, message)
+        }
+        // Packages entry near the top of the account, reachable without
+        // scrolling to the account tools at the page end.
+        PfGroup(null) {
+            PfRow(R.drawable.lucide_wallet, "باقات Pro", onOpenPackages, hint = "الاشتراك والمزايا", last = true)
         }
         // pf-notif
         PfGroup(null) {
@@ -126,6 +130,9 @@ fun ProfileScreen(
             PfRow(R.drawable.lucide_trash_2, "حذف حسابي وبياناتي", onDeleteAccount, hint = "نهائي ومش بيرجع", danger = true, showChevron = false, last = true)
         }
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
+        // Clearance for the tab bar and the floating R button, so the last
+        // groups (starting with «الوضع») can scroll fully into view.
+        Spacer(Modifier.height(240.dp))
     }
     if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }
@@ -162,7 +169,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(bottom = RafeeqSpacing.md).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
             Text("سجّل دخولك", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
-            Text("سجّل دخولك عشان ردودك ورسائلك توصلك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
+            Text("ردودك ورسائلك توصلك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
             Surface(Modifier.fillMaxWidth().clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(16.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
                 Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
@@ -192,7 +199,6 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = pfCard(), border = BorderStroke(1.dp, line)) {
         Column {
             Box(Modifier.fillMaxWidth().background(p.nile)) {
-                Box(Modifier.matchParentSize().background(Brush.radialGradient(listOf(p.brandLight.copy(alpha = 0.14f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, 0f), radius = 600f)))
                 Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
                     Column(Modifier.weight(1f)) {

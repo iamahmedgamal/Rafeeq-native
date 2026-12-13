@@ -18,31 +18,30 @@ class FirestoreEntitlements(
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : Entitlements {
 
-    @Volatile override var resolved: Boolean = false
-        private set
-    @Volatile override var pro: Boolean = false
-        private set
-
-    /** The whole computed status, so a screen can say the tier and the expiry instead of only "pro". */
-    @Volatile var status: SubscriptionStatus? = null
-        private set
+    // One atomic snapshot per account. Never show a previous account's subscription
+    // after sign-out or after a late network response for a different account.
+    private data class Answer(val uid: String, val document: SubscriptionDoc?)
+    @Volatile private var answer: Answer? = null
+    private val current: Answer? get() = answer?.takeIf { it.uid == auth.currentUser?.uid }
+    override val resolved: Boolean get() = auth.currentUser == null || current != null
+    val status: SubscriptionStatus? get() = current?.let { ProLogic.computeSubscriptionStatus(it.document, clock()) }
+    override val pro: Boolean get() = status?.isPro == true
 
     override suspend fun refresh(): Boolean {
         val uid = auth.currentUser?.uid
         if (uid.isNullOrBlank()) {
-            resolved = true; pro = false; status = null
+            answer = null
             return false
         }
         return try {
             val snap = firestore.collection(COLLECTION).document(uid).get().await()
-            val st = ProLogic.computeSubscriptionStatus(snap.data?.let { SubscriptionDocs.from(it) }, clock())
-            status = st
-            pro = st.isPro
-            resolved = true
+            if (auth.currentUser?.uid != uid) return false
+            answer = Answer(uid, snap.data?.let { SubscriptionDocs.from(it) })
             pro
-        } catch (e: Exception) {
-            // Keep what we knew: an unanswered check is not the same as a checked non-subscriber.
-            if (!resolved) resolved = true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            if (auth.currentUser?.uid == uid && current == null) answer = Answer(uid, null)
             pro
         }
     }

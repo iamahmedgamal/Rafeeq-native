@@ -26,6 +26,12 @@ object SearchAliases {
         "توكيل" to listOf("services:notary"),
         "شهر عقاري" to listOf("services:notary"),
         "تحركات" to listOf("services:travel-movements-cert"),
-        "اقامه" to listOf("services:address-change")
+        "اقامه" to listOf("services:address-change"),
+        // colloquial / typo variants (Instinct 2026-12-13)
+        "رخصة" to listOf("services:lost-driving-license"),
+        "الرخص" to listOf("services:lost-driving-license"),
+        "بطاقة" to listOf("services:id-card", "services:id-lost"),
+        "تجديد" to listOf("services:id-card", "services:passport", "services:lost-driving-license"),
+        "جديد" to listOf("services:id-card", "services:passport")
     )
 }

@@ -79,9 +79,8 @@ fun stepSurah(current: Int, delta: Int): Int {
  */
 fun surahLabel(number: Int, name: String): String = ltr(number.toString()) + ". " + name
 
-/** Worship.jsx:1509-1510, verbatim. */
+/** The player card title; the two fields below it carry their own labels. */
 const val LISTEN_TITLE = "استماع للقرآن"
-const val LISTEN_HELP = "اختر القارئ والسورة."
 
 /** 4. الاستماع: surah player + Cairo Quran radio (Worship.jsx:1442-1477, 622-780). */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -122,7 +121,6 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
     Spacer(Modifier.height(RafeeqSpacing.xs))
     RfCard {
         Text(LISTEN_TITLE, fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
-        MutedText(LISTEN_HELP)
         Spacer(Modifier.height(RafeeqSpacing.sm))
         // Worship.jsx:1514 - the reciter is a <select>, the same control as the surah picker below it. Changing
         // it while a surah plays restarts that surah with the new reciter, as legacy's go(sura, rec) does.
@@ -217,7 +215,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             Spacer(Modifier.height(10.dp))
             Text("إذاعة القرآن الكريم من القاهرة", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText("بث مباشر من القاهرة.")
+            MutedText("بث مباشر.")
             Spacer(Modifier.height(14.dp))
             RfButton(
                 if (radioLoading) "جاري التشغيل… اضغط للإلغاء"

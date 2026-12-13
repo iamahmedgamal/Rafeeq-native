@@ -87,11 +87,11 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 ) { content() }
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
-@Composable internal fun TChip(text: String, selected: Boolean, onClick: () -> Unit) {
+@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (eg.rafeeq.app.ui.theme.rafeeqCard()),
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(50), color = if (selected) p.brand else (eg.rafeeq.app.ui.theme.rafeeqCard()),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
-        Text(text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+        Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = 2.dp, vertical = 8.dp), fontSize = if (text.length >= 15) 10.5.sp else 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             color = if (selected || dark) Color.White else p.nile)
     }
 }

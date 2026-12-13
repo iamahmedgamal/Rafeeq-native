@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.background
@@ -23,8 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -169,12 +166,10 @@ fun CommunityTransitCard(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
-            // The preview's designed band (trains/SuperJet/metro pattern): Nile → teal
-            // with the brass dotted route travelling inside it. Identity colours
-            // only, both themes; the dot moves, the card never does.
+            // Solid Nile band, same as the other transit sections.
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                    .background(Brush.horizontalGradient(listOf(pal.nile, pal.brand)))
+                    .background(pal.nile)
                     .padding(RafeeqSpacing.md),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
@@ -189,7 +184,6 @@ fun CommunityTransitCard(
                         TransitCommunity.SUBTITLE, color = pal.mint,
                         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
-                    SuggestRouteDots(dotColor = pal.brass, trackColor = pal.mint)
                 }
             }
             // The approval award, stated exactly as the server pays it (10 points
@@ -415,21 +409,3 @@ private fun placesOf(repo: TransitRepo): TransitCommunity.Places {
     return TransitCommunity.Places(hubs, hubRoutes, train, metro, brt, lrt, monorail)
 }
 
-/**
- * The preview's brass dotted route with one dot travelling along it
- * (trains/SuperJet/metro pattern). Internal motion only: line and card stay
- * still, the dot moves right → left, like the Arabic reading direction.
- */
-@Composable
-private fun SuggestRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    Canvas(modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
-    }
-}

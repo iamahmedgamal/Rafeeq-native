@@ -19,7 +19,7 @@ object AssistantChat {
     const val STORE_KEY = "rfq_ai_chats_v1"
     const val MAX_LOCAL_CHATS = 15
     fun welcome(health: Boolean) = ChatMsg("assistant",
-        if (health) "أهلاً! أنا رفيق. اسألني عن أي مصلحة حكومية، مشوار مترو أو مواصلات، أو حاجة تخص الأسرة والأطفال." else "أهلاً! أنا رفيق. اسألني عن أي مصلحة حكومية، مشوار مترو أو مواصلات.",
+        "اسألني عن ورق حكومي، أو مشوار مترو أو مواصلات.",
         welcome = true)
 
     /** The last 12 user turns and AI answers as role/text pairs. No welcome text, no errors, no local answers. */
@@ -65,10 +65,10 @@ object AssistantChat {
         !r.answer.isNullOrEmpty() -> base + ChatMsg("assistant", r.answer, mode = "ai")
         else -> {
             val why = when {
-                r.reason == "daily_limit" -> "وصلت للحد اليومي للأسئلة الذكية."
-                r.reason == "no_key" -> "الإجابات الذكية مش مفعّلة لسه."
+                r.reason == "daily_limit" -> "وصلت للحد اليومي للأسئلة."
+                r.reason == "no_key" -> "الرد الآلي مش مفعّل لسه."
                 !r.error.isNullOrEmpty() -> r.error
-                else -> "الإجابات الذكية مش متاحة دلوقتي."
+                else -> "الرد الآلي مش متاح دلوقتي."
             }
             base + ChatMsg("assistant", local, mode = "local", note = "$why الإرشاد ده من دليل رفيق المحفوظ.")
         }
@@ -78,7 +78,7 @@ object AssistantChat {
     fun nextFromFailure(base: List<ChatMsg>, query: String, timedOut: Boolean): List<ChatMsg> =
         base + ChatMsg("assistant", if (timedOut) "الرد اتأخر أكتر من اللازم." else "مقدرتش أوصل للسيرفر. اتأكد من النت.", error = true, retryText = query)
 
-    fun remainingLine(remaining: Int, limit: Int) = "فاضل $remaining من $limit إجابة ذكية النهارده"
+    fun remainingLine(remaining: Int, limit: Int) = "فاضل $remaining من $limit سؤال النهارده"
     val REPORT_REASONS = listOf("wrong" to "غلط", "harmful" to "مؤذي", "private" to "بيانات خاصة", "other" to "غير ذلك")
     val CHIPS = listOf("بطاقتي ضاعت أعمل إيه؟", "أقرب مترو لرمسيس", "أرقام الطوارئ")
 }

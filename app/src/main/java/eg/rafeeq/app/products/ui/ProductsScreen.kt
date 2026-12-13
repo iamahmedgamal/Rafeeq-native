@@ -1,12 +1,5 @@
 package eg.rafeeq.app.products.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,9 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -284,22 +274,13 @@ private fun productKey(product: Product): String =
     product.gtin ?: product.id ?: product.name
 
 
-/** Designed band, same language as transport/home: Nile → teal, brass dotted route inside. */
+/** Section header band: solid Nile, title, one line, and the count. */
 @Composable
 private fun ProductsBand(total: Int) {
     val p = LocalRafeeq.current
-    val transition = rememberInfiniteTransition(label = "products-route")
-    val progress by transition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "products-dot",
-    )
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-            .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+            .background(p.nile)
             .padding(RafeeqSpacing.md),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
@@ -313,22 +294,6 @@ private fun ProductsBand(total: Int) {
                 color = p.mint, fontSize = RafeeqType.caption,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             )
-            Canvas(Modifier.fillMaxWidth().height(14.dp)) {
-                val y = size.height / 2f
-                val startX = size.width
-                val endX = 0f
-                var x = startX
-                while (x > endX) {
-                    drawLine(
-                        color = p.brass, start = Offset(x, y),
-                        end = Offset(maxOf(endX, x - 8f), y),
-                        strokeWidth = 3f, cap = StrokeCap.Round,
-                    )
-                    x -= 16f
-                }
-                val dotX = startX + (endX - startX) * progress
-                drawCircle(color = p.brass, radius = 6f, center = Offset(dotX, y))
-            }
             Text(
                 "$total منتج في الدليل", color = p.paper,
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,

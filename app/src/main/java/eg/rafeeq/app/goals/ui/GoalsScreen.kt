@@ -93,18 +93,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.nile).padding(20.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(19.dp), tint = p.mint)
-                Spacer(Modifier.width(6.dp))
-                Text("رحلتك خطوة بخطوة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.mint)
-            }
-            Spacer(Modifier.height(8.dp))
             Text("أهدافك وإنجازاتك", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "حوّل اللي في بالك لخطوات صغيرة تقدر تتابعها وتحتفل بإنجازها.",
-                fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.75f)
-            )
             if (items.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

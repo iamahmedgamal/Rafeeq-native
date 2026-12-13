@@ -185,7 +185,8 @@ object WorshipHelpers {
         val timezone: String,
         val today: PrayerDay?,
         val next: DatedPrayer?,
-        val progress: Progress?
+        val progress: Progress?,
+        val previousAt: Instant? = null
     )
 
     fun getDatedPrayerState(snapshot: PrayerDay?, calendar: List<PrayerDay>?, now: Instant): DatedState {
@@ -220,6 +221,6 @@ object WorshipHelpers {
             (100.0 * (now.toEpochMilli() - previous.at.toEpochMilli()) / (next.at.toEpochMilli() - previous.at.toEpochMilli())).roundToInt()
         } else null
         val progress = if (next == null || pct == null) null else Progress(next.label, next.minsLeft ?: 0, pct, urgencyColor(pct))
-        return DatedState(todayKey, timezone, days[todayKey], next, progress)
+        return DatedState(todayKey, timezone, days[todayKey], next, progress, previous?.at)
     }
 }

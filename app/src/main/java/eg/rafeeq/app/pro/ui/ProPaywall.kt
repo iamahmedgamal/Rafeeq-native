@@ -196,13 +196,6 @@ fun ProPaywallScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 Text(
-                    "رفيق Pro",
-                    color = Color.White,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = RafeeqType.title,
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                )
-                Text(
                     "الاشتراك بيتم وبيتجدد من جوجل بلاي، وتقدر تلغيه في أي وقت من حسابك هناك.",
                     color = p.mint,
                     fontSize = RafeeqType.caption,
@@ -219,9 +212,6 @@ fun ProPaywallScreen(
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 entitlement.sources.forEach { source ->
                     MutedText(ProPaywallCopy.sourceLabelAr(source), size = 13)
-                }
-                if (entitlement.sources.isEmpty()) {
-                    MutedText("اشتراكك مفعّل.", size = 13)
                 }
             }
 

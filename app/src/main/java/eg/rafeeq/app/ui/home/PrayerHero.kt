@@ -1,8 +1,5 @@
 package eg.rafeeq.app.ui.home
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,11 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +44,6 @@ import eg.rafeeq.app.worship.WorshipHelpers
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
     val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
     val shape = RoundedCornerShape(24.dp)
     val next = state?.next
     if (!showPrayer && !rows.any) return
@@ -74,59 +65,73 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           )
       )
       Column(Modifier.fillMaxWidth()) {
-      if (showPrayer) Column(Modifier.fillMaxWidth().height(150.dp).clickable(onClick = onClick).padding(horizontal = 16.dp)) {
+      if (showPrayer) Column(Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable(onClick = onClick).padding(horizontal = 16.dp)) {
         Spacer(Modifier.height(20.dp))
         if (next != null) {
-            var nowMs by remember(next.at) { mutableLongStateOf(System.currentTimeMillis()) }
-            LaunchedEffect(next.at) {
-                while (true) {
-                    nowMs = System.currentTimeMillis()
-                    kotlinx.coroutines.delay(1000L)
-                }
-            }
-            val leftSec = ((next.at.toEpochMilli() - nowMs) / 1000L).coerceAtLeast(0L)
-            val timer = "%02d:%02d:%02d".format(java.util.Locale.US, leftSec / 3600, (leftSec % 3600) / 60, leftSec % 60)
-            Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(next.label, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
-                    val nextTime = PrayerCalendar.formatPrayerTime(next.time)
-                    if (nextTime != "—") Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4B942)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                        Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF123F46), maxLines = 1)
+            val nowMs = homeClock(1000L) { System.currentTimeMillis() }
+            val target = next.at.toEpochMilli()
+            val timer = HomeTime.countdown(nowMs, target)
+            val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stack = maxWidth.value < 330f * scale
+                val title: @Composable () -> Unit = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(next.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        val nextTime = PrayerCalendar.formatPrayerTime(next.time)
+                        if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                                .background(Color(0xFFF4B942)).padding(horizontal = 10.dp, vertical = 4.dp))
                     }
                 }
-                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-                    Text(timer, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1,
+                val clock: @Composable () -> Unit = {
+                    Text(timer, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                         modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
                 }
-            }
-            val pr = state?.progress
-            if (pr != null) {
-                val frac by animateFloatAsState(
-                    targetValue = (pr.pct.coerceIn(0, 100)) / 100f,
-                    animationSpec = tween(durationMillis = 1000, easing = LinearEasing),
-                    label = "prayerProgress",
-                )
-                Spacer(Modifier.height(14.dp))
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
-                    .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+                if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    title()
+                    clock()
+                } else Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    title()
+                    clock()
                 }
-            } else {
-                // Keep the 150dp sum when progress is absent: 14 + 4 of air.
-                Spacer(Modifier.height(18.dp))
             }
+            val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
+            Spacer(Modifier.height(14.dp))
+            if (fraction != null) {
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
+                    .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+                }
+            } else Spacer(Modifier.height(4.dp))
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.CenterStart) {
-                if (fastingTitle != null) {
-                    val parts = fastingTitle.split(" · ", limit = 2)
+            Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
+                val line = fastingTitle ?: dateLine ?: place
+                if (line != null) {
+                    val parts = line.split(" · ", limit = 2)
                     Text(androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                    }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
             }
             Spacer(Modifier.height(16.dp))
-        } else Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = RafeeqSpacing.xs))
+        } else {
+            // First run, cache still empty: the home is fetching the default place (Cairo unless one was
+            // picked) with no location permission, so the card says that instead of asking for a city.
+            Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("بنجهّز مواقيت ${place?.takeIf { it.isNotBlank() } ?: "القاهرة"}…", color = Color.White, fontSize = 15.sp)
+            val line = fastingTitle ?: dateLine
+            if (line != null) {
+                val parts = line.split(" · ", limit = 2)
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
+                    if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
+                }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+            }
+        }
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
       }

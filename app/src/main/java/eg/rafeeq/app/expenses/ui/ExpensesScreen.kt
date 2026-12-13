@@ -391,7 +391,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     if (rowsUnreadable) "مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات."
                     else "لسه مفيش مصروفات في الشهر ده",
                     if (rowsUnreadable) "جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم."
-                    else "اكتب المبلغ فوق واختار النوع، وخلّصها في ثواني."
+                    else "اكتب المبلغ فوق واختار النوع."
                 )
             } else {
                 var lastDate = ""

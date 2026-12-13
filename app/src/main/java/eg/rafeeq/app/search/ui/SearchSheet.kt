@@ -52,14 +52,29 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
  * Tapping a result opens the lane it belongs to through [onOpen] and closes the sheet.
  */
 @Composable
-fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit) {
+fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit, disabled: Set<String> = emptySet()) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.ink
     val sub = if (dark) Color(0xFFCBD5E1) else Color(0xFF334155)
     var q by remember { mutableStateOf("") }
-    val items = remember { SearchItems.build(context) }
-    val result = remember(q, items) { SearchIndex.search(q, items, aliases = SearchAliases.MAP) }
+    var items by remember(context, disabled) { mutableStateOf<List<SearchItem>?>(null) }
+    LaunchedEffect(context, disabled) {
+        items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            SearchItems.build(context).filterNot { it.target.substringBefore(':') in disabled }
+        }
+    }
+    var last by remember(items) { mutableStateOf<eg.rafeeq.app.search.SearchResult?>(null) }
+    LaunchedEffect(q, items) {
+        val rows = items ?: return@LaunchedEffect
+        val query = q
+        if (query.isBlank()) return@LaunchedEffect
+        kotlinx.coroutines.delay(120)
+        last = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            SearchIndex.search(query, rows, aliases = SearchAliases.MAP)
+        }
+    }
+    val result = last?.takeIf { it.query == q }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -68,7 +83,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit)
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
-                        value = q, onValueChange = { q = it }, singleLine = true,
+                        value = q, onValueChange = { q = it.take(120) }, singleLine = true,
                         placeholder = { Text("خدمة، محطة، مدرسة، سورة…", fontSize = 13.sp) },
                         trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text("مسح", color = p.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
                         modifier = Modifier.weight(1f).focusRequester(focus)
@@ -81,6 +96,9 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit)
                         "اكتب اسم خدمة حكومية، محطة مترو أو قطار، مدرسة، أو سورة.",
                         fontSize = 13.sp, color = sub
                     )
+                    items == null -> Text("بنجهّز دليل البحث…", color = sub)
+                    items?.isEmpty() == true -> Text("الدليل مش متاح دلوقتي. اقفل البحث وافتحه تاني.", color = sub)
+                    result == null -> Text("بندوّر…", color = sub)
                     result.isEmpty && result.nearest.isEmpty() -> Text(
                         "ملقيناش حاجة اسمها «$q». جرّب كلمة أقصر أو جزء من الاسم.",
                         fontSize = 13.sp, color = sub
