@@ -39,7 +39,11 @@ jobs:
         continue-on-error: true
         # Two channels, one app: both builds have to compile, because the only thing that differs is what
         # each one offers (the Play channel sells through Play only).
-        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+        shell: bash
+        # The log is kept so the verdict can count the compile errors instead of guessing at them.
+        run: |
+          set -o pipefail
+          gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }} 2>&1 | tee "$RUNNER_TEMP/assemble.log"
 
       - name: unit tests
         id: tests
@@ -58,10 +62,37 @@ jobs:
           path: app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
 
+      # The two steps above carry continue-on-error, which makes GitHub report their *conclusion* as success even
+      # when the command failed: the run then shows green steps above a red verdict, and that reads as a broken
+      # verdict rather than a broken build. The outcome is the truth, so the verdict says it out loud: one
+      # ::error:: annotation per step that failed, and a job summary table with both outcomes and the number of
+      # Kotlin error lines the compiler printed.
       - name: verdict
         if: always()
+        shell: bash
         run: |
-          echo "assembleDebug: ${{ steps.assemble.outcome }}"
-          echo "unitTests: ${{ steps.tests.outcome }}"
-          test "${{ steps.assemble.outcome }}" = "success"
-          test "${{ steps.tests.outcome }}" = "success"
+          assemble="${{ steps.assemble.outcome }}"
+          tests="${{ steps.tests.outcome }}"
+          errors=$(grep -c '^e: ' "$RUNNER_TEMP/assemble.log" 2>/dev/null || true)
+          errors=${errors:-0}
+          echo "assembleDebug: $assemble"
+          echo "unitTests: $tests"
+          echo "kotlin error lines: $errors"
+          {
+            echo "## build-check verdict"
+            echo ""
+            echo "| step | outcome |"
+            echo "| --- | --- |"
+            echo "| assembleDebug | $assemble |"
+            echo "| unitTests | $tests |"
+            echo ""
+            echo "Kotlin compile errors in the assemble log (lines starting with \`e: \`): $errors"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$assemble" != "success" ]; then
+            echo "::error::assembleDebug $assemble — the app did not compile ($errors Kotlin error lines; see the assembleDebug step)"
+          fi
+          if [ "$tests" != "success" ]; then
+            echo "::error::unitTests $tests — the unit tests did not pass (see the unit tests step)"
+          fi
+          test "$assemble" = "success"
+          test "$tests" = "success"
