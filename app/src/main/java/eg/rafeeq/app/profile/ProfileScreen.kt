@@ -134,7 +134,7 @@ private fun SocialLinksSection(actions: ProfileActions) {
     // SocialLinks.jsx: heading "تابعنا", four tiles (Facebook, Instagram, Threads, X).
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     val items = listOf(Triple("Facebook", "https://www.facebook.com/app.rafeeq", R.drawable.lucide_facebook), Triple("Instagram", "https://www.instagram.com/app.rafeeq/", R.drawable.lucide_instagram),
-        Triple("Threads", "https://www.threads.com/@app.rafeeq", R.drawable.lucide_at_sign), Triple("X", "https://x.com/app_rafeeq", R.drawable.lucide_x))
+        Triple("Threads", "https://www.threads.com/@app.rafeeq", R.drawable.ic_threads), Triple("X", "https://x.com/app_rafeeq", R.drawable.lucide_x))
     Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         Text("تابعنا", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
         items.chunked(2).forEach { row ->
@@ -144,7 +144,9 @@ private fun SocialLinksSection(actions: ProfileActions) {
                     Surface(Modifier.weight(1f).heightIn(min = 52.dp).clickable { actions.openUrl(u) }, shape = RoundedCornerShape(12.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
                         Column(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.sm), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs, Alignment.CenterVertically)) {
                             if (n == "X") Text("𝕏", fontSize = RafeeqType.heading, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = tint) else Icon(painterResource(ic), null, Modifier.size(20.dp), tint = tint)
-                            Text(n, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = tint)
+                            // The X mark is the name, so the tile carries the mark alone: the word under it was the same
+                            // letter twice, and at caption size it read as a lowercase «x». Same rule as SocialLinks.jsx.
+                            if (n != "X") Text(n, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = tint)
                         }
                     }
                 }
