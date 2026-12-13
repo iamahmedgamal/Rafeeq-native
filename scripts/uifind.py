@@ -54,12 +54,16 @@ for node in root.iter('node'):
         continue
     if W and (x1 >= W or y1 >= H or x2 <= 0 or y2 <= 0):
         continue
-    centre = clickable_centre(node) or ((x2 - x1) * (y2 - y1), (x1 + x2) // 2, (y1 + y2) // 2)
     # The system navigation bar is not part of the app: a tap down there is Home or Recents, and the
-    # walk then photographs the launcher while reporting the screen it thought it opened.
-    if H and centre[2] > H - 140:
+    # walk then photographs the launcher while reporting the screen it thought it opened. A tab's
+    # clickable parent can reach under that bar, so the label's own centre is offered as well and only
+    # points clear of the bar are kept.
+    area = (x2 - x1) * (y2 - y1)
+    points = [clickable_centre(node) or (area, (x1 + x2) // 2, (y1 + y2) // 2), (area, (x1 + x2) // 2, (y1 + y2) // 2)]
+    kept = [pt for pt in points if not H or pt[2] <= H - 120]
+    if not kept:
         continue
-    out.append(centre)
+    out.append(kept[0])
 
 seen = set()
 for area, x, y in sorted(out, reverse=True):
