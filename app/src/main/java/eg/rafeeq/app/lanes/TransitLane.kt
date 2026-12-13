@@ -22,7 +22,9 @@ object TransitLane : LaneEntry {
         val ctx = LocalContext.current
         val transitCommunity: TransitCommunityRepository? = remember(services, ctx) {
             try {
-                if (com.google.firebase.FirebaseApp.getApps(ctx).isNotEmpty()) {
+                // A capture build reads no production Firestore: see CAPTURE_NO_COMMUNITY in app/build.gradle.kts.
+                if (!eg.rafeeq.app.BuildConfig.CAPTURE_NO_COMMUNITY &&
+                    com.google.firebase.FirebaseApp.getApps(ctx).isNotEmpty()) {
                     FirestoreTransitCommunityRepository(
                         com.google.firebase.firestore.FirebaseFirestore.getInstance(),
                         services.auth,

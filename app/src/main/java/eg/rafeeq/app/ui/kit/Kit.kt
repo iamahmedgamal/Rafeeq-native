@@ -238,7 +238,13 @@ import eg.rafeeq.app.ui.theme.selectedText
         Column(
             // Nav-bar + keyboard clearance for every scaffold screen
             // (expenses/community forms included); zero while decor fits.
-            Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).navigationBarsPadding().imePadding().padding(horizontal = RafeeqSpacing.lg),
+            // Bottom clearance, not just the tab bar's own inset: with edge-to-edge off the inset reports 0, so a
+            // scrolling page ended flush against the tab bar and its last card looked cut. One gap under the content
+            // is what makes the end of a page read as an end rather than as a crop.
+            Modifier.fillMaxSize()
+                .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .navigationBarsPadding().imePadding()
+                .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
     }
