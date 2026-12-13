@@ -1,0 +1,125 @@
+package eg.rafeeq.app.transit.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.transit.TransitCommunityRepository
+import eg.rafeeq.app.transit.TransitRepo
+import eg.rafeeq.app.transit.TransitWiringLogic
+import eg.rafeeq.app.ui.kit.*
+
+/**
+ * Section order (Ahmed, 2026-12-11): metro, trains (قطارات مصر), SuperJet,
+ * buses + public transport, microbuses, stands + suggest-a-line — then BRT,
+ * LRT and monorail after the six. Naming: «وايت باص» never «أبيض باص»;
+ * «قطارات مصر» / «سكك حديد مصر» never «السكة الحديدية».
+ */
+private val SUBS = listOf(
+    "best" to "الأفضل",
+    "metro" to "المترو",
+    "trains" to "القطارات",
+    "intercity" to "سوبر جيت",
+    "buses" to "النقل العام",
+    "stands" to "المواقف والميكروباص",
+    "microbus" to "الميكروباصات",
+    "brt" to "الترددي BRT",
+    "lrt" to "قطار العاصمة",
+    "monorail" to "المونوريل"
+)
+
+@Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null,
+                              transitCommunity: TransitCommunityRepository? = null) {
+    val ctx = LocalContext.current
+    val repo = remember { TransitRepo.load(ctx) }
+    var sub by rememberSaveable {
+        mutableStateOf(when (initialSub) { "community" -> "microbus"; "suggest" -> "stands"; else -> initialSub?.takeIf { s -> SUBS.any { it.first == s } } } ?: "best")
+    }
+    ScreenScaffold("المواصلات", nav, scroll = false) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SUBS.chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k) { sub = k } } }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+            // Each section fails alone: a broken source shows its own
+            // honest fallback, the section (and screen) never goes empty.
+            SectionGuard(sub) {
+            when (sub) {
+                "best", "metro" -> MetroTab(repo, services.store)
+                // The live trains tab (ENR day board + seats + timetable) from the trains module.
+                // The old static TrainsTab is no longer mounted.
+                "trains" -> eg.rafeeq.trains.TrainsScreenHost()
+                "buses" -> BusesTab(repo)
+                "microbus" -> HubsTab(repo, standsMode = false)
+                "stands" -> {
+                    HubsTab(repo, standsMode = true)
+                    // Own section, guarded on a real repository: with no Firebase
+                    // config the lane passes null and the section says so plainly
+                    // instead of carrying add/confirm/report controls that cannot save.
+                    val community = transitCommunity
+                    if (community != null) {
+                        val user = services.auth.user
+                        CommunityTransitCard(
+                            repo, community,
+                            canWrite = TransitWiringLogic.canWrite(user?.uid, user?.email)
+                        )
+                    } else {
+                        EmptyState(
+                            "افحص خط",
+                            "اقتراح الخطوط مش متاح في النسخة دي لإن إعدادات الخادم مش موجودة فيها."
+                        )
+                    }
+                }
+                "brt" -> BrtTab(repo, services.store)
+                "lrt", "monorail" -> key(sub) { LrtTab(repo, services.store, if (sub == "lrt") "lrt" else "monorail_east") }
+                "intercity" -> IntercityTab(repo)
+                else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
+            }
+            }
+            // Polish (2026-12-10): the source names lived here — sources live only in
+            // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
+            MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")
+        }
+    }
+}
+
+/**
+ * Per-section failure isolation: if a section's source throws while
+ * composing, that section alone degrades to an honest fallback card;
+ * the tab row, other sections and the sources pointer stay alive, so
+ * the transport section is never empty. Keyed by section so switching
+ * tabs retries cleanly.
+ */
+@Composable
+private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
+    var failed by rememberSaveable(sectionKey) { mutableStateOf(false) }
+    if (failed) {
+        EmptyState(
+            "القسم ده مش متاح دلوقتي",
+            "حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية."
+        )
+    } else {
+        // Composition-time guard: catches synchronous source failures
+        // (bad pack, missing asset) at first compose of the section.
+        val result = runCatching { content() }
+        if (result.isFailure) {
+            LaunchedEffect(sectionKey) { failed = true }
+            EmptyState(
+                "القسم ده مش متاح دلوقتي",
+                "حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية."
+            )
+        }
+    }
+}

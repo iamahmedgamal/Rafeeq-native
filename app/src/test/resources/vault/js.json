@@ -1,0 +1,333 @@
+{
+ "cases": [
+  {
+   "pin": "482913",
+   "salt": "MDEyMzQ1Njc4OWFiY2RlZg==",
+   "iterations": 1000,
+   "verifierIv": "aXYtMDEyMzQ1Njc4",
+   "verifierCt": "UBP9CoAONorPzzfjab4mCy/n8oOHKga9pQD/XIgsEQ7O",
+   "docIv": "QUJDREVGR0hJSktM",
+   "docCt": "zXCAZ8NCKrc8mXffi1ev4+nYZ8JNz09ngy7/WyxuhK+85+bJKwIOlaUgZ9G+V0tJbMa06RcV4QivKBLuPOA6C4H1uRL9Kv1i0I1ODphY5f4ILGkSXXq5qfTn9t/SocXpeYJnWGzHmzLmIWGATN+zsHmFJVNvXCV7M/ViimRc+GpdoEvk0S1pZ7H796kX",
+   "docSecretJson": "{\"cat\":\"هوية\",\"title\":\"بطاقة الرقم القومي\",\"expiry\":\"2030-05-01\",\"images\":[\"data:image/png;base64,AAAA\"]}",
+   "docPlain": {
+    "cat": "هوية",
+    "title": "بطاقة الرقم القومي",
+    "expiry": "2030-05-01",
+    "images": [
+     "data:image/png;base64,AAAA"
+    ],
+    "id": "doc_1",
+    "createdAt": 1765000000000
+   },
+   "sealed": {
+    "id": "doc_1",
+    "createdAt": 1765000000000,
+    "enc": {
+     "iv": "QUJDREVGR0hJSktM",
+     "ct": "zXCAZ8NCKrc8mXffi1ev4+nYZ8JNz09ngy7/WyxuhK+85+bJKwIOlaUgZ9G+V0tJbMa06RcV4QivKBLuPOA6C4H1uRL9Kv1i0I1ODphY5f4ILGkSXXq5qfTn9t/SocXpeYJnWGzHmzLmIWGATN+zsHmFJVNvXCV7M/ViimRc+GpdoEvk0S1pZ7H796kX"
+    }
+   },
+   "legacyHash": "4a8eec4925826f4b60526d7ac3c0a9b61ef54ac19233bafce2f4a13eb49395d2"
+  },
+  {
+   "pin": "0091",
+   "salt": "MDEyMzQ1Njc4OWFiY2RlZg==",
+   "iterations": 1000,
+   "verifierIv": "QUJDREVGR0hJSktM",
+   "verifierCt": "QKApDT+cmkM9nSKLYwaeL8v/qHLxPkuJ0JvoLwGnp1oz",
+   "docIv": "aXYtMDEyMzQ1Njc4",
+   "docCt": "kZ0jj2YVgpMjtqakThNBP6Pz1txZ09Z2JC7O6IvwiCOYvLLkQvQ5K9tg2oKbaahNVCqbEdFSibwTiV+CB7wyUzFR0bJt/XYO1FBK0TiseoTa4iViKod1+HI7ylSmhpR12QSpWV+N0aBB3mXCOhQuYYWkyO3F12l0S3ahjcQ5O1Kmgcs2WgiJrIu6vVwW",
+   "docSecretJson": "{\"cat\":\"هوية\",\"title\":\"بطاقة الرقم القومي\",\"expiry\":\"2030-05-01\",\"images\":[\"data:image/png;base64,AAAA\"]}",
+   "docPlain": {
+    "cat": "هوية",
+    "title": "بطاقة الرقم القومي",
+    "expiry": "2030-05-01",
+    "images": [
+     "data:image/png;base64,AAAA"
+    ],
+    "id": "doc_1",
+    "createdAt": 1765000000000
+   },
+   "sealed": {
+    "id": "doc_1",
+    "createdAt": 1765000000000,
+    "enc": {
+     "iv": "aXYtMDEyMzQ1Njc4",
+     "ct": "kZ0jj2YVgpMjtqakThNBP6Pz1txZ09Z2JC7O6IvwiCOYvLLkQvQ5K9tg2oKbaahNVCqbEdFSibwTiV+CB7wyUzFR0bJt/XYO1FBK0TiseoTa4iViKod1+HI7ylSmhpR12QSpWV+N0aBB3mXCOhQuYYWkyO3F12l0S3ahjcQ5O1Kmgcs2WgiJrIu6vVwW"
+    }
+   },
+   "legacyHash": "ec93c401eb906c3af6ecc3e1882436a8a4abb23ff2d7045e91e16f774eae4552"
+  },
+  {
+   "pin": "كلمة سر ٧٧",
+   "salt": "MDEyMzQ1Njc4OWFiY2RlZg==",
+   "iterations": 310000,
+   "verifierIv": "aXYtMDEyMzQ1Njc4",
+   "verifierCt": "+PuugTANuHTQ1sbjZgXfcI4TS9h0KygV61CYThdJQUXP",
+   "docIv": "QUJDREVGR0hJSktM",
+   "docCt": "2GWaRnkCM7F7VynYophaZnGLSLz2SOp2sS2g6oaTdPnGsRd8m8X7hYU3B7Y/UcrdjsZaLPZO0yQW9UbIdYbpVr4g9LY1+3KEP8QxMQiNQLDcq6TJvVCtsfOq0VGr3ctxbez3hkFp40gXt6X3HaMQp/tsRCsdNVQ+Mb7DGS3GN4+UCHnFULQRZlv/JZ2h",
+   "docSecretJson": "{\"cat\":\"هوية\",\"title\":\"بطاقة الرقم القومي\",\"expiry\":\"2030-05-01\",\"images\":[\"data:image/png;base64,AAAA\"]}",
+   "docPlain": {
+    "cat": "هوية",
+    "title": "بطاقة الرقم القومي",
+    "expiry": "2030-05-01",
+    "images": [
+     "data:image/png;base64,AAAA"
+    ],
+    "id": "doc_1",
+    "createdAt": 1765000000000
+   },
+   "sealed": {
+    "id": "doc_1",
+    "createdAt": 1765000000000,
+    "enc": {
+     "iv": "QUJDREVGR0hJSktM",
+     "ct": "2GWaRnkCM7F7VynYophaZnGLSLz2SOp2sS2g6oaTdPnGsRd8m8X7hYU3B7Y/UcrdjsZaLPZO0yQW9UbIdYbpVr4g9LY1+3KEP8QxMQiNQLDcq6TJvVCtsfOq0VGr3ctxbez3hkFp40gXt6X3HaMQp/tsRCsdNVQ+Mb7DGS3GN4+UCHnFULQRZlv/JZ2h"
+    }
+   },
+   "legacyHash": "00a8c41a541623e1c6df74d69fcc77f8e2e34728bce12d83d1c61e8e9cb15d53"
+  }
+ ],
+ "lockouts": [
+  {
+   "fails": 0,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 0
+  },
+  {
+   "fails": 0,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 0
+  },
+  {
+   "fails": 0,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 0
+  },
+  {
+   "fails": 0,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 0
+  },
+  {
+   "fails": 0,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  },
+  {
+   "fails": 3,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 0
+  },
+  {
+   "fails": 3,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 0
+  },
+  {
+   "fails": 3,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 0
+  },
+  {
+   "fails": 3,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 0
+  },
+  {
+   "fails": 3,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  },
+  {
+   "fails": 4,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 0
+  },
+  {
+   "fails": 4,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 0
+  },
+  {
+   "fails": 4,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 0
+  },
+  {
+   "fails": 4,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 0
+  },
+  {
+   "fails": 4,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  },
+  {
+   "fails": 5,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 30000
+  },
+  {
+   "fails": 5,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 15000
+  },
+  {
+   "fails": 5,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 0
+  },
+  {
+   "fails": 5,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 0
+  },
+  {
+   "fails": 5,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  },
+  {
+   "fails": 6,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 60000
+  },
+  {
+   "fails": 6,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 45000
+  },
+  {
+   "fails": 6,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 15000
+  },
+  {
+   "fails": 6,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 0
+  },
+  {
+   "fails": 6,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  },
+  {
+   "fails": 8,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 240000
+  },
+  {
+   "fails": 8,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 225000
+  },
+  {
+   "fails": 8,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 195000
+  },
+  {
+   "fails": 8,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 140000
+  },
+  {
+   "fails": 8,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  },
+  {
+   "fails": 12,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 3600000
+  },
+  {
+   "fails": 12,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 3585000
+  },
+  {
+   "fails": 12,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 3555000
+  },
+  {
+   "fails": 12,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 3500000
+  },
+  {
+   "fails": 12,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  },
+  {
+   "fails": 20,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000000000,
+   "expect": 3600000
+  },
+  {
+   "fails": 20,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000015000,
+   "expect": 3585000
+  },
+  {
+   "fails": 20,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000045000,
+   "expect": 3555000
+  },
+  {
+   "fails": 20,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765000100000,
+   "expect": 3500000
+  },
+  {
+   "fails": 20,
+   "lastFailMs": 1765000000000,
+   "nowMs": 1765007200000,
+   "expect": 0
+  }
+ ]
+}

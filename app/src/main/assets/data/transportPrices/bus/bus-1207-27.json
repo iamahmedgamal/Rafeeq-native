@@ -1,0 +1,16 @@
+[
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-e7b2d6",
+  "operator": "Express El Wadi",
+  "origin": "المنيب",
+  "originAr": "المنيب",
+  "destination": "الواحات البحرية",
+  "destinationAr": "الواحات البحرية",
+  "startFrom": 250.0,
+  "departureCount": 2,
+  "earliestDeparture": "03:00 عصراً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=4&to=5&date=2026-12-07&pax=0"
+ }
+]

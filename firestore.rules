@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// Firestore rules for the Rafeeq community lane (Instinct native brief, item 4)
+// plus the user-data sync lane (Instinct review, item 2: users/{uid}/sync/*).
+//
+// DANGER — READ BEFORE DEPLOYING: this file covers ONLY the community lane
+// (communityPosts + comments, users + bookmarks, communityReports). It is a NEW
+// file staged from the VM; whether the repo already has a firestore.rules was NOT
+// verified on-branch (GitHub search hit HTTP 429 before that check could run).
+// If a rules file already exists, MERGE these rules into it — deploying this file
+// alone would replace every other collection's rules (e.g. support tickets) with
+// "deny by default". Deployment itself is not doable from the VM; it needs a real
+// checkout / the Firebase console (`firebase deploy --only firestore:rules`).
+//
+// Policy summary:
+// - communityPosts: anyone may read ACTIVE posts; only a signed-in user may create
+//   one, as its own authorUid and with status == 'active'. The owner may edit/delete
+//   (delete is a soft delete in the app: status -> 'deleted'); any signed-in user
+//   may change ONLY likedBy/likeCount (like toggle) or ONLY commentCount (the app
+//   bumps it when a comment is added/removed). No hard deletes from clients.
+// - comments: readable only under an active post; create as own authorUid;
+//   owner may edit/delete; any signed-in user may change ONLY the vote fields.
+// - users/{uid}: public profile read; only that user may write their own doc.
+//   bookmarks under a user are readable/writable only by that user.
+// - communityReports: any signed-in user may file one as their own reporterUid;
+//   nobody may read/update/delete reports from a client (admins use the console).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /communityPosts/{postId} {
+      allow get: if resource.data.status == 'active';
+      // Clients always query with status == 'active'; the get rule above is the
+      // per-document check for single reads.
+      allow list: if true;
+      allow create: if signedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.keys().hasAll(
+          ['room', 'tag', 'title', 'body', 'authorUid', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.body is string;
+      allow update: if signedIn() && (
+        // Owner edits their own post (title/body/status soft-delete).
+        resource.data.authorUid == request.auth.uid
+        // Anyone signed in toggles a like: only the like fields may change.
+        || request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['likedBy', 'likeCount'])
+        // The app bumps the counter when a comment is added/removed.
+        || request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['commentCount'])
+      );
+      // No hard deletes from clients; the app soft-deletes via status.
+      allow delete: if false;
+
+      match /comments/{commentId} {
+        allow get, list: if get(
+          /databases/$(database)/documents/communityPosts/$(postId)
+        ).data.status == 'active';
+        allow create: if signedIn()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.status == 'active'
+          && request.resource.data.keys().hasAll(
+            ['authorUid', 'body', 'createdAt'])
+          && request.resource.data.body is string;
+        allow update: if signedIn() && (
+          resource.data.authorUid == request.auth.uid
+          || request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['upvoters', 'downvoters', 'voteCount'])
+        );
+        allow delete: if isOwner(resource.data.authorUid);
+      }
+    }
+
+    match /users/{uid} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOwner(uid);
+      allow delete: if false;
+
+      match /bookmarks/{postId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // User-data sync (Instinct review, item 2): one document per data group under
+    // users/{uid}/sync/{docId}. Owner-only read/write/delete; the envelope shape is
+    // enforced (v == 1, updatedAt millis, payload a string under the 1 MiB document
+    // limit) and docId must be one of the ids SyncDocs.kt writes. Nothing here is
+    // readable by anyone else — not even the vault ciphertext. The users/{uid}
+    // document rule above does NOT cascade to this subcollection: subcollections
+    // need their own match, and this is it.
+    // Deploying still needs a real checkout / the Firebase console
+    // (`firebase deploy --only firestore:rules`).
+    match /users/{uid}/sync/{docId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && docId in ['vault', 'expenses', 'family', 'goals', 'settings', 'homeOrder', 'worship', 'trips', 'chats', 'meta']
+        && request.resource.data.keys().hasAll(['v', 'updatedAt', 'payload'])
+        && request.resource.data.v == 1
+        && request.resource.data.updatedAt is int
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 900000;
+    }
+
+    match /communityReports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.keys().hasAll(
+          ['postId', 'reason', 'reporterUid', 'createdAt']);
+      // Reports are admin-only; clients never list or edit them.
+      allow read, update, delete: if false;
+    }
+  }
+}

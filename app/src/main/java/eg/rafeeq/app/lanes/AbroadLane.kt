@@ -1,0 +1,112 @@
+package eg.rafeeq.app.lanes
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Divider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.abroad.TravelPrep
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.LaneEntry
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.SectionTitle
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/** Lane G — travel preparation. Visa eligibility is never guessed without a verified country ruleset. */
+object AbroadLane : LaneEntry {
+    override val tabId = "abroad"
+
+    @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
+        var destination by remember { mutableStateOf("") }
+        var purpose by remember { mutableStateOf(TravelPrep.Purpose.TOURISM) }
+        var attempted by remember { mutableStateOf(false) }
+        var showSummary by remember { mutableStateOf(false) }
+        val checked = remember { mutableStateMapOf<String, Boolean>() }
+        val dark = LocalIsDark.current
+        val palette = LocalRafeeq.current
+        val done = TravelPrep.checklist.count { checked[it.id] == true }
+
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                MutedText("السفر برّه مصر", size = 12)
+                Text("قبل ما تحجز", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
+                MutedText("جهّز ورقك واسأل عن شروط الدخول من مصدر رسمي.", size = 12)
+            }
+
+            SectionTitle("رايح فين؟")
+            OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
+                modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("اسم البلد") }, placeholder = { Text("مثال: ألمانيا") })
+            if (attempted) TravelPrep.destinationError(destination)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+
+            SectionTitle("غرض السفر")
+            RfCard {
+                TravelPrep.Purpose.entries.forEachIndexed { index, item ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = purpose == item, onClick = { purpose = item })
+                        Text(item.label, fontSize = 13.sp)
+                    }
+                    if (index != TravelPrep.Purpose.entries.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+                }
+            }
+
+            RfCard {
+                Text("موقف التأشيرة", fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                Spacer(Modifier.height(6.dp))
+                Text(TravelPrep.statusLabel(destination), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.brand)
+                MutedText("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض.", size = 11)
+            }
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle("قائمة تجهز بيها السفر")
+                Spacer(Modifier.weight(1f))
+                Text("$done / ${TravelPrep.checklist.size}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            TravelPrep.checklist.forEach { item ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
+                    Checkbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
+                    Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(item.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        MutedText(item.note, size = 11)
+                    }
+                }
+            }
+            RfCard {
+                Text("قبل ما تدفع", fontWeight = FontWeight.Bold)
+                MutedText("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول.", size = 11)
+                MutedText("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك.", size = 11)
+            }
+            androidx.compose.material3.Button(onClick = {
+                attempted = true
+                showSummary = TravelPrep.destinationError(destination) == null
+            }, modifier = Modifier.fillMaxWidth()) {
+                Text("جهّز مراجعة السفر")
+            }
+            if (showSummary) {
+                RfCard {
+                    Text("مراجعة سفرك إلى ${TravelPrep.cleanDestination(destination)}", fontWeight = FontWeight.Bold)
+                    MutedText("الغرض: ${purpose.label}", size = 12)
+                    MutedText("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز.", size = 11)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}

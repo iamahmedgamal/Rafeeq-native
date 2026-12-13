@@ -1,0 +1,65 @@
+package eg.rafeeq.app.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.layout.Box
+import eg.rafeeq.app.R
+
+val LocalRafeeq = staticCompositionLocalOf { RafeeqThemes.all.getValue("classic") }
+val LocalIsDark = staticCompositionLocalOf { false }
+
+val Alexandria = FontFamily(
+    Font(R.font.alexandria_ar_400, FontWeight.Normal),
+    Font(R.font.alexandria_ar_500, FontWeight.Medium),
+    Font(R.font.alexandria_ar_600, FontWeight.SemiBold),
+    Font(R.font.alexandria_ar_700, FontWeight.Bold),
+)
+
+/** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */
+@Composable
+fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Boolean = false, followSystem: Boolean = false, mode: String? = null, content: @Composable () -> Unit) {
+    // Item 16: one resolver. When the caller passes the stored mode, the mode decides and nothing else can contradict
+    // it - «غامق» stays dark on a light phone, and «تلقائي» is the phone's own answer. The three flags stay for the
+    // screenshot lane, which paints a known theme without a store.
+    val systemDark = isSystemInDarkTheme()
+    val dark = if (mode != null) NightModes.isDark(mode, systemDark) else forceDark || amoled || ((theme == "auto" || followSystem) && systemDark)
+    val amoledOn = if (mode != null) NightModes.isAmoled(mode) else amoled
+    val base0 = RafeeqThemes.all[if (theme == "auto") "classic" else theme] ?: RafeeqThemes.all.getValue("classic")
+    // html.amoled: --c-night 0 0 0, --c-night-2 10 10 10, --c-night-line 38 38 38
+    val surface0 = if (amoledOn) base0.copy(night = androidx.compose.ui.graphics.Color.Black, night2 = androidx.compose.ui.graphics.Color(0xFF0A0A0A), nightLine = androidx.compose.ui.graphics.Color(0xFF262626)) else base0
+    // dark surfaces get the dark text tokens, so every screen reads p.danger / p.warning and is right on both
+    val p = if (dark) surface0.forDark() else surface0
+    val scheme = if (dark) darkColorScheme(
+        primary = p.brandLight, onPrimary = p.night, background = p.night, onBackground = p.paper,
+        surface = p.night2, onSurface = p.paper, outline = p.nightLine, secondary = p.brass
+    ) else lightColorScheme(
+        primary = p.brand, onPrimary = p.paper, background = p.paper, onBackground = p.ink,
+        surface = p.paper, onSurface = p.ink, outline = p.line, secondary = p.brass
+    )
+    val base = Typography()
+    fun TextStyle.f() = copy(fontFamily = Alexandria)
+    // One type scale (RafeeqType: 12/14/16/20/28) with Arabic line height
+    // 1.5x throughout, so Alexandria never collides with itself. A bare
+    // Text() (bodyLarge) is 16sp/24sp; small print (bodySmall/labelSmall)
+    // is 12sp/18sp — never below Ahmed's 12sp minimum.
+    val typo = Typography(
+        headlineMedium = base.headlineMedium.f().copy(fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display)),
+        titleLarge = base.titleLarge.f().copy(fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading)),
+        titleMedium = base.titleMedium.f().copy(fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)),
+        bodyLarge = base.bodyLarge.f().copy(fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)),
+        bodyMedium = base.bodyMedium.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
+        bodySmall = base.bodySmall.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
+        labelLarge = base.labelLarge.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
+        labelSmall = base.labelSmall.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+    )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(LocalRafeeq provides p, LocalIsDark provides dark) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
+    }
+}

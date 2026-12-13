@@ -1,0 +1,55 @@
+package eg.rafeeq.app.notif
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import eg.rafeeq.app.R
+
+/** Fires a scheduled prayer notification. The body is the legacy one (writeWorshipNotifications). */
+class NotifReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val id = intent.getIntExtra("id", 0)
+        val title = intent.getStringExtra("title") ?: return
+        val channel = intent.getStringExtra("channel") ?: return
+        val body = intent.getStringExtra("body") ?: DEFAULT_BODY
+        post(ctx, id, title, channel, body)
+        try {
+            // A daily reminder arms its own next occurrence: this is what makes "every day at 20:00" survive without
+            // the app being opened again.
+            if (intent.getBooleanExtra("repeatDaily", false)) {
+                eg.rafeeq.app.core.AndroidDailyNotifier(ctx.applicationContext ?: ctx)
+                    .scheduleDaily(id, intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), title, body)
+            }
+            if (intent.getBooleanExtra("repeatAdvice", false)) {
+                AdviceScheduler.rescheduleAfterFire(ctx, id, title, body, intent.getIntExtra("isoDay", 0), intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), channel)
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("RafeeqNotif", "could not re-arm notification $id", e)
+        }
+    }
+
+    companion object {
+        const val DEFAULT_BODY = "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة."
+
+        /**
+         * Posts a plain prayer notification — the one path for the notification alarm and for an adhan alarm
+         * whose recording cannot play (late, missing, or the service refused). A receiver must not crash, but
+         * a notification that never appeared used to leave nothing at all behind to diagnose. The swallow
+         * stays; the reason now survives.
+         */
+        fun post(ctx: Context, id: Int, title: String, channel: String, body: String = DEFAULT_BODY) {
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            try {
+                val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
+                val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+                if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
+                nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body).setAutoCancel(true).build())
+            } catch (e: Exception) {
+                android.util.Log.w("RafeeqNotif", "could not post notification $id", e)
+            }
+        }
+    }
+}

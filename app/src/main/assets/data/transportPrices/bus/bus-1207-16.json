@@ -1,0 +1,58 @@
+[
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-e0bb30",
+  "operator": "Express El Wadi",
+  "origin": "السيدة زينب",
+  "originAr": "السيدة زينب",
+  "destination": "الخارجة",
+  "destinationAr": "الخارجة",
+  "startFrom": 500.0,
+  "departureCount": 1,
+  "earliestDeparture": "09:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=3&to=8&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-53964a",
+  "operator": "Express El Wadi",
+  "origin": "السيدة زينب",
+  "originAr": "السيدة زينب",
+  "destination": "القصر",
+  "destinationAr": "القصر",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=3&to=13&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-df8071",
+  "operator": "Express El Wadi",
+  "origin": "السيدة زينب",
+  "originAr": "السيدة زينب",
+  "destination": "بلاط المستشفى",
+  "destinationAr": "بلاط المستشفى",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=3&to=14&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-d65d3a",
+  "operator": "Express El Wadi",
+  "origin": "السيدة زينب",
+  "originAr": "السيدة زينب",
+  "destination": "موط",
+  "destinationAr": "موط",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "10:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=3&to=12&date=2026-12-07&pax=0"
+ }
+]

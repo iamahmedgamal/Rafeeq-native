@@ -1,0 +1,71 @@
+package eg.rafeeq.app.config
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RemoteConfigTest {
+
+    @Test fun bundledDefaultsAreCurrentBehaviour() {
+        val cfg = RemoteConfig.BUNDLED
+        assertTrue(cfg.disabledIds(healthFeatures = true).isEmpty())
+        assertEquals(15, cfg.points.bestAnswer)
+        assertTrue(cfg.visibleCatalog().isEmpty())
+    }
+
+    @Test fun disabledSectionGatesAndAlwaysVisibleSurvives() {
+        val cfg = remoteConfig(JSONObject(
+            """{"schemaVersion":1,"sections":{
+                 "transit":{"enabled":false},
+                 "worship":{"enabled":false},
+                 "home":{"state":"hidden"},
+                 "goals":{"state":"maintenance","maintenance":"بنظبطها"}}}"""
+        ))!!
+        assertFalse(cfg.isEnabled("transit"))
+        assertTrue(cfg.isEnabled("worship")) // legacy always-visible
+        assertTrue(cfg.isEnabled("home")) // never trap the user
+        assertFalse(cfg.isEnabled("goals")) // maintenance is unreachable
+        assertEquals("بنظبطها", cfg.section("goals").maintenance)
+    }
+
+    /** Family is removed from both builds; a published family toggle is dropped. */
+    @Test fun theFamilySectionIsAbsentWhateverBuildAsks() {
+        val cfg = remoteConfig(JSONObject(
+            """{"schemaVersion":1,"sections":{"family":{"enabled":true}}}"""
+        ))!!
+        assertFalse(cfg.isEnabled("family", healthFeatures = true))
+        assertFalse(cfg.isEnabled("family", healthFeatures = false))
+        assertFalse("family" in cfg.sections)
+    }
+
+    @Test fun invalidPackRejectedWhole() {
+        assertNull(remoteConfig(null))
+        assertNull(remoteConfig(JSONObject("""{"schemaVersion":2}""")))
+        assertNull(remoteConfig(JSONObject(
+            """{"schemaVersion":1,"points":{"bestAnswer":-5}}""")))
+        assertNull(remoteConfig(JSONObject(
+            """{"schemaVersion":1,"catalog":[{"id":"a","cost":-1,"days":30}]}""")))
+        assertNull(remoteConfig(JSONObject(
+            """{"schemaVersion":1,"catalog":[{"id":"a","cost":10,"days":30},{"id":"a","cost":5,"days":7}]}""")))
+    }
+
+    @Test fun unknownSectionsDroppedPointsAndCatalogRead() {
+        val cfg = remoteConfig(JSONObject(
+            """{"schemaVersion":1,
+                "sections":{"nope":{"enabled":false},"abroad":{"title":"سفر"}},
+                "points":{"bestAnswer":20},
+                "catalog":[{"id":"frame_gold","kind":"frame","target":"gold",
+                            "title":"إطار ذهبي","days":90,"cost":120,"minXp":0},
+                           {"id":"hidden_one","kind":"theme","target":"x",
+                            "title":"مخفي","days":30,"cost":25,"visible":false}]}"""
+        ))!!
+        assertTrue(cfg.isEnabled("abroad"))
+        assertEquals("سفر", cfg.labels()["abroad"])
+        assertEquals(20, cfg.points.bestAnswer)
+        assertEquals(10, cfg.points.usefulPost) // untouched field keeps bundled default
+        assertEquals(listOf("frame_gold"), cfg.visibleCatalog().map { it.id })
+    }
+}

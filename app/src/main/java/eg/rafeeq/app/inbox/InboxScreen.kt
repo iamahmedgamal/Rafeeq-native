@@ -1,0 +1,29 @@
+package eg.rafeeq.app.inbox
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.ScreenScaffold
+
+/**
+ * The inbox portal (App.jsx 1524). The list is read from the local store under the legacy keys, so with nothing
+ * stored the screen shows the legacy empty state. Opening it marks every entry seen, as the legacy tab does.
+ */
+@Composable
+fun InboxScreen(services: AppServices, nav: Nav) {
+    // The store can answer three things, and only one of them is «مفيش رسائل». A corrupt document used to be drawn
+    // as an empty inbox, which told the person a fact about a list the app never managed to read.
+    val state = remember { InboxStore.loadState(services.store) }
+    val msgs = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state)
+    val now = services.clock().epochSecond
+    LaunchedEffect(msgs) { InboxStore.markSeen(services.store, msgs) }
+    ScreenScaffold("الإشعارات", nav) {
+        InboxBody(msgs, now, onOpenMsg = { m -> if (m.targetTab.isNotEmpty()) nav.open(m.targetTab) },
+            broken = state is eg.rafeeq.app.storage.Stored.Broken)
+    }
+}

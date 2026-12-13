@@ -1,0 +1,102 @@
+[
+ {
+  "id": "gobus-611-87-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Nozha Beach",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "earliestDeparture": "15:10",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-611-15-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Nozha Beach",
+  "destination": "Giza",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "earliestDeparture": "15:10",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=15&tripDate=12%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-611-8-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Nozha Beach",
+  "destination": "Tahrir",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "earliestDeparture": "15:10",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-611-43-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Nozha Beach",
+  "destination": "Madinaty",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "مدينتي"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "earliestDeparture": "15:10",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=43&tripDate=12%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-611-9-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Nozha Beach",
+  "destination": "Nady El sekka",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "earliestDeparture": "15:10",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=9&tripDate=12%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1
+ }
+]

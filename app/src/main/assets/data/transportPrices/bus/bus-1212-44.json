@@ -1,0 +1,182 @@
+[
+ {
+  "id": "gobus-42-1-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Hurghada",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "الغردقة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "earliestDeparture": "01:55",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=1&tripDate=12%2F12%2F2026",
+  "startFrom": 700,
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-42-30-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Mansoura",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "المنصورة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=30&tripDate=12%2F12%2F2026",
+  "startFrom": 265,
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-42-30-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Mansoura",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "المنصورة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 180,
+  "earliestDeparture": "17:45",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=30&tripDate=12%2F12%2F2026",
+  "startFrom": 265,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-42-378-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Port Said Downtown",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "earliestDeparture": "02:40",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=378&tripDate=12%2F12%2F2026",
+  "startFrom": 320,
+  "departureCount": 13
+ },
+ {
+  "id": "gobus-42-40-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Dahab",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "دهب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=40&tripDate=12%2F12%2F2026",
+  "startFrom": 620,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-42-64-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=64&tripDate=12%2F12%2F2026",
+  "startFrom": 370,
+  "departureCount": 18
+ },
+ {
+  "id": "gobus-42-64-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "earliestDeparture": "18:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=64&tripDate=12%2F12%2F2026",
+  "startFrom": 360,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-42-7-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "El Gouna",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "قرية الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "earliestDeparture": "01:55",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=7&tripDate=12%2F12%2F2026",
+  "startFrom": 700,
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-42-145-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "ElRehab",
+  "destination": "Miamy",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=145&tripDate=12%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 5
+ }
+]

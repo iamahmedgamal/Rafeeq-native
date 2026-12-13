@@ -1,0 +1,265 @@
+package eg.rafeeq.app.profile
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.community.ui.AvatarView
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.ScreenScaffold
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.rafeeqCard
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.action
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.premium
+
+/** Seams the Profile page talks to. The live Firebase auth, share sheet and clipboard come later; defaults do nothing. */
+interface ProfileActions {
+    fun signInWithGoogle() {}
+    fun signOut() {}
+    fun copy(text: String) {}
+    fun share(text: String, url: String) {}
+    fun openUrl(url: String) {}
+}
+object NoProfileActions : ProfileActions
+
+val HAPTIC_LEVELS = listOf("off" to "إيقاف", "light" to "خفيف", "medium" to "متوسط", "heavy" to "قوي")
+
+/**
+ * Port of function Profile (App.jsx 405-765), main page only so far. Built for the Play build (IS_PLAY_BUILD, HEALTH_FEATURES off,
+ * showPush on): no update-check row, no support-by-payment block. Sheets (edit, notif, themes, sources, official, privacy, widgets)
+ * and NotificationHealth are NOT built yet; their rows call [onOpenSheet].
+ */
+@Composable
+fun ProfileScreen(
+    user: ProfileUser?, themeMode: String, onThemeMode: (String) -> Unit, hapticLevel: String, onHaptic: (String) -> Unit,
+    themeName: String, prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
+    unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenSheet: (String) -> Unit = {}, onOpenFamily: () -> Unit = {},
+    actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = "https://rafeeq.app/", socials: List<Pair<String, String>> = emptyList(),
+    referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
+    gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {},
+    modifier: Modifier = Modifier, scrollable: Boolean = true, rewardsLive: Boolean = false,
+    /** The host's Nav. Null (the default, and what today's callers pass) keeps the old scrolling column with
+     * no header of its own; a non-null Nav puts the screen in the shared [ScreenScaffold] frame — title
+     * «حسابي», home logo, back when it can go back — like every other screen. */
+    nav: Nav? = null,
+) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    // The body is one lambda so both frames render exactly the same content.
+    val body: @Composable ColumnScope.() -> Unit = {
+        // pf-account
+        Box(Modifier.padding(bottom = 20.dp)) {
+            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
+            else SignedOutCard(actions, gBusy, signInError, message)
+        }
+        // pf-notif
+        PfGroup(null) {
+            PfRow(R.drawable.lucide_bell, "تنبيهات الصلاة", { onOpenSheet("notif") }, hint = "$prayersOn من 5 صلوات · ${if (silentAdhan) "صامت" else "صوتي"}")
+            Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
+                Text("الإشعارات مش مفعّلة", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("اسمح", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brand,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpenPermissions).padding(horizontal = 16.dp, vertical = 10.dp))
+            }
+            PfRow(R.drawable.lucide_shield_check, "أذونات التطبيق", onOpenPermissions, hint = "الموقع والإشعارات والبطارية", last = true)
+        }
+        PfGroup("المظهر والاهتزاز") {
+            Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+                Text("الوضع", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                // Dark vs black are two different icons: moon for «غامق», star for «أسود».
+                // (Lucide's moon-star would be the ideal black icon, but res/drawable has no
+                // lucide_moon_star.xml — only lucide_moon and lucide_star — so the star is the
+                // distinct night-sky marker. If lucide_moon_star.xml is ever added, swap it in.)
+                PfSegment(themeMode, onThemeMode, listOf(Triple("light", "فاتح", R.drawable.lucide_sun), Triple("dark", "غامق", R.drawable.lucide_moon), Triple("amoled", "أسود", R.drawable.lucide_star), Triple("system", "تلقائي", R.drawable.lucide_smartphone)))
+                Text("قوة الاهتزاز", Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                PfSegment(hapticLevel, onHaptic, HAPTIC_LEVELS.map { Triple(it.first, it.second, null) })
+            }
+            HorizontalDivider(color = pfLine())
+            PfRow(R.drawable.lucide_palette, "ثيمات الألوان", { onOpenSheet("themes") }, hint = themeName, last = true)
+        }
+        PfGroup("المساعدة") {
+            if (onOpenSupport != null) PfRow(R.drawable.lucide_message_square, "تواصل معانا والرسائل", onOpenSupport, hint = "سؤال، مشكلة، أو اقتراح", badge = unreadSupport)
+            // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no account entry.
+            PfRow(R.drawable.lucide_book_open, "مصادر المعلومات", { onOpenSheet("sources") }, hint = "مصادر الأسعار وطريقة التحقق")
+            PfRow(R.drawable.lucide_landmark, "المصادر الرسمية", { onOpenSheet("official") }, hint = "روابط المواقع الحكومية الرسمية")
+            PfRow(R.drawable.lucide_shield_check, "سياسة الخصوصية", { onOpenSheet("privacy") }, hint = "خصوصية بياناتك وحذف الحساب", last = true)
+        }
+        // SocialLinks box
+        Surface(Modifier.fillMaxWidth().padding(bottom = 20.dp), shape = RoundedCornerShape(16.dp), color = if (dark) p.night2 else p.paper) { SocialLinksSection(actions) }
+        if (accountTools != null) Column(Modifier.padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) { accountTools() }
+        if (socials.isNotEmpty()) Column(Modifier.padding(bottom = 20.dp)) {
+            Text("تابع رفيق", Modifier.padding(start = RafeeqSpacing.xs, end = RafeeqSpacing.xs, bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, color = pfMuted())
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
+                Row(Modifier.padding(RafeeqSpacing.lg), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    socials.forEach { (l, u) -> Text(l, Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) p.night else p.paper).clickable { actions.openUrl(u) }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk()) }
+                }
+            }
+        }
+        if (user != null) PfGroup("الحساب") {
+            PfRow(R.drawable.lucide_log_out, "تسجيل خروج", { actions.signOut() }, showChevron = false)
+            PfRow(R.drawable.lucide_trash_2, "حذف حسابي وبياناتي", onDeleteAccount, hint = "نهائي ومش بيرجع", danger = true, showChevron = false, last = true)
+        }
+        Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
+    }
+    if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
+    else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }
+}
+
+@Composable
+private fun SocialLinksSection(actions: ProfileActions) {
+    // SocialLinks.jsx: heading "تابعنا", four tiles (Facebook, Instagram, Threads, X).
+    val dark = LocalIsDark.current; val p = LocalRafeeq.current
+    val items = listOf(Triple("Facebook", "https://www.facebook.com/app.rafeeq", R.drawable.lucide_facebook), Triple("Instagram", "https://www.instagram.com/app.rafeeq/", R.drawable.lucide_instagram),
+        Triple("Threads", "https://www.threads.com/@app.rafeeq", R.drawable.lucide_at_sign), Triple("X", "https://x.com/app_rafeeq", R.drawable.lucide_x))
+    Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+        Text("تابعنا", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
+        items.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                row.forEach { (n, u, ic) ->
+                    val tint = if (dark) p.mint else p.nile
+                    Surface(Modifier.weight(1f).heightIn(min = 52.dp).clickable { actions.openUrl(u) }, shape = RoundedCornerShape(12.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
+                        Column(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.sm), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs, Alignment.CenterVertically)) {
+                            if (n == "X") Text("𝕏", fontSize = RafeeqType.heading, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = tint) else Icon(painterResource(ic), null, Modifier.size(20.dp), tint = tint)
+                            Text(n, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = tint)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String, message: String) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
+        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.padding(bottom = RafeeqSpacing.md).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
+            Text("سجّل دخولك", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
+            Text("سجّل دخولك عشان ردودك ورسائلك توصلك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
+            Surface(Modifier.fillMaxWidth().clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(16.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
+                Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
+                    Text(if (busy) "جاري الدخول..." else "المتابعة بجوجل", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = pfInk())
+                }
+            }
+            if (error.isNotEmpty()) Text(error, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = p.danger)
+            if (message.isNotEmpty()) Text(message, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+        }
+    }
+}
+
+@Composable
+private fun GoogleG() {
+    // The four-colour mark (res/drawable/ic_google_g.xml): Google's sign-in branding asks for the multicolour G,
+    // and a single-colour letter is the wrong mark rather than a stand-in.
+    // tint = Unspecified: Icon tints by content colour by default, which flattened the mark to one colour.
+    Icon(painterResource(R.drawable.ic_google_g), contentDescription = null, modifier = Modifier.size(20.dp), tint = Color.Unspecified)
+}
+
+@Composable
+private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, rewardsLive: Boolean, onEdit: () -> Unit) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    val tier = ProfileLogic.tier(points)
+    val code = u.referralCode.ifEmpty { ProfileLogic.referralCodeForUid(u.uid) }
+    val line = pfLine()
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = pfCard(), border = BorderStroke(1.dp, line)) {
+        Column {
+            Box(Modifier.fillMaxWidth().background(p.nile)) {
+                Box(Modifier.matchParentSize().background(Brush.radialGradient(listOf(p.brandLight.copy(alpha = 0.14f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, 0f), radius = 600f)))
+                Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
+                    Column(Modifier.weight(1f)) {
+                        Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = p.paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text(u.email, fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                    }
+                    Text("تعديل", Modifier.clip(RoundedCornerShape(12.dp)).background(p.paper.copy(alpha = 0.12f)).clickable(onClick = onEdit).padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
+                }
+            }
+            // Points, tier and invite count all come from the backend. While it is not live they would be three
+            // numbers that can never change, so they are not drawn at all rather than drawn as zero.
+            if (rewardsLive) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    StatCell(Modifier.weight(1f), "نقطة") { Text("${u.points}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                    VerticalDivider(color = line)
+                    StatCell(Modifier.weight(1f), "المستوى") { TierChip(tier.id, tier.label) }
+                    VerticalDivider(color = line)
+                    StatCell(Modifier.weight(1f), "دعوة") { Text("${u.referralsCount}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                }
+                HorizontalDivider(color = line)
+            }
+            if (code.isNotEmpty()) Column(Modifier.padding(RafeeqSpacing.lg)) {
+                Surface(shape = RoundedCornerShape(16.dp), color = if (dark) p.brand.copy(alpha = 0.10f) else p.mintWash.copy(alpha = 0.5f), border = BorderStroke(1.dp, p.brand.copy(alpha = 0.4f))) {
+                    Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+                        Icon(painterResource(R.drawable.lucide_gift), null, Modifier.size(20.dp), tint = p.brand)
+                        Column(Modifier.weight(1f)) {
+                            Text("كود الدعوة بتاعك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
+                            // The hint states what each side gets in points; without rewards there is nothing to state.
+                            Text(
+                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else "الكود شغال من غير نت",
+                                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted()
+                            )
+                        }
+                        Row(Modifier.clip(RoundedCornerShape(12.dp)).background(rafeeqCard()).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(code, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.brand, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
+                            Icon(painterResource(R.drawable.lucide_copy), "نسخ كود الدعوة", Modifier.size(13.dp), tint = p.brand)
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { actions.share(ProfileLogic.shareBase(shareMessage, code, rewardsLive), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.lucide_share_2), null, Modifier.size(15.dp), tint = p.paper); Spacer(Modifier.width(RafeeqSpacing.sm))
+                    Text("شارك رفيق مع صحابك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.paper)
+                }
+            }
+            if (message.isNotEmpty()) { HorizontalDivider(color = line); Text(message, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand) }
+        }
+    }
+}
+
+@Composable private fun StatCell(modifier: Modifier, label: String, top: @Composable () -> Unit) {
+    // Polish (2026-12-10): the label was a hard-coded light slate (0xFF475569) — unreadable
+    // on the dark card. It takes the profile muted token now, like every other label here.
+    Column(modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md), horizontalAlignment = Alignment.CenterHorizontally) { top(); Text(label, Modifier.padding(top = if (label == "المستوى") RafeeqSpacing.xs else 0.dp), fontSize = RafeeqType.caption, color = pfMuted()) }
+}
+
+@Composable private fun TierChip(id: String, label: String) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    // Tier colours are role tokens, not the tailwind pairs from communityProfile.js TIERS: the old
+    // «guide» purple wash and the «expert» amber are gone — purple is not in the brand, and the gold
+    // family (premium/goldText/goldSurface) carries both ranks now. «active» is the action colour.
+    val (bg, fg) = when (id) {
+        "active" -> p.action.copy(alpha = 0.15f) to p.brandText
+        "guide" -> p.premium.copy(alpha = 0.15f) to p.goldText
+        "expert" -> p.goldSurface to p.goldText
+        "ambassador" -> (if (dark) p.brass else p.nile) to (if (dark) p.nile else p.brass)
+        else -> (if (dark) p.night else p.paper) to p.onCardText
+    }
+    Text(label, Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, softWrap = false)
+}

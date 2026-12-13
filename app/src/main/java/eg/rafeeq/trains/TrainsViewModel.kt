@@ -1,0 +1,205 @@
+package eg.rafeeq.trains
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+/**
+ * Trains ViewModel — owns the search (one route + one day for the whole tab,
+ * ported from the React trains tab: before the React fix, the day board and the
+ * catalogue search each had their own pickers and two answers on one screen
+ * could be about two different journeys) and the [TrainsUiState] machine.
+ *
+ * State rules:
+ * - Loading → Live | Empty | Failed. Failed keeps the last good board when one
+ *   exists (shown under the error, with the date-free "نسخة محفوظة" chip).
+ * - Seat checks are per-train, on tap only, never on mount and never on a
+ *   timer: a count nobody asked for is a count that is already old.
+ * - No source line or source date is ever put into a UI state: provenance
+ *   travels in the models for the Sources tab only (Ahmed's rule).
+ * - Availability states (Instinct, 2026-12-09, applied as-is): seat checks
+ *   return Available / SoldOut / Uncertain as distinct states — a train
+ *   missing from the ENR answer is Uncertain ([SeatAvailability.NotFound]),
+ *   never sold out; only a returned count of 0 is sold out. No live GPS and
+ *   no GTFS-Realtime exist on ENR's side either, so there is no map and no
+ *   vehicle location anywhere in this tab; tracking is the rider's own phone
+ *   GPS only (see [followTrip]). Intercity-bus availability is wired at the
+ *   repository / API seam. Intercity-bus availability is live direct from the
+ *   operators now (GoBus / HighJet / SuperJet / BlueBus, no relay — solved
+ *   2026-12-10); White Bus has no API and the public-sector companies are a
+ *   handoff.
+ * - The default route is Cairo → Alexandria, today — the same default the
+ *   React tab opens on.
+ */
+class TrainsViewModel(
+    private val repository: TrainsRepository,
+    private val crowdReports: CrowdReportStore,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<TrainsUiState>(TrainsUiState.Idle)
+    val uiState: StateFlow<TrainsUiState> = _uiState.asStateFlow()
+
+    private val _from = MutableStateFlow(EnrStations.findById("606534187276566625")) // القاهرة
+    val from: StateFlow<EnrStation?> = _from.asStateFlow()
+
+    private val _to = MutableStateFlow(EnrStations.findById("606535384603557938")) // الإسكندرية
+    val to: StateFlow<EnrStation?> = _to.asStateFlow()
+
+    private val _date = MutableStateFlow(LocalDate.now(CAIRO_ZONE))
+    val date: StateFlow<LocalDate> = _date.asStateFlow()
+
+    /** Class filter chips: only the classes THIS answer actually carries. */
+    private val _classesPresent = MutableStateFlow<List<String>>(emptyList())
+    val classesPresent: StateFlow<List<String>> = _classesPresent.asStateFlow()
+
+    private val _selectedClass = MutableStateFlow("")
+    val selectedClass: StateFlow<String> = _selectedClass.asStateFlow()
+
+    private val _availableOnly = MutableStateFlow(false)
+    val availableOnly: StateFlow<Boolean> = _availableOnly.asStateFlow()
+
+    /** Per-train seat check, keyed "$number|$departIso". One open at a time. */
+    private val _seatChecks = MutableStateFlow<Map<String, SeatAvailability>>(emptyMap())
+    val seatChecks: StateFlow<Map<String, SeatAvailability>> = _seatChecks.asStateFlow()
+
+    private val _seatCheckBusy = MutableStateFlow<Set<String>>(emptySet())
+    val seatCheckBusy: StateFlow<Set<String>> = _seatCheckBusy.asStateFlow()
+
+    /** Per-train stop lists, keyed "$number|$departIso". Loaded on tap only. */
+    private val _stops = MutableStateFlow<Map<String, List<TrainStop>?>>(emptyMap())
+    val stops: StateFlow<Map<String, List<TrainStop>?>> = _stops.asStateFlow()
+
+    /** Confirmed crowd reports per train, keyed "$number|$date". */
+    private val _crowd = MutableStateFlow<Map<String, List<CrowdReport>>>(emptyMap())
+    val crowd: StateFlow<Map<String, List<CrowdReport>>> = _crowd.asStateFlow()
+
+    fun setRoute(from: EnrStation?, to: EnrStation?, date: LocalDate) {
+        _from.value = from
+        _to.value = to
+        _date.value = date
+        _selectedClass.value = ""
+        _seatChecks.value = emptyMap()
+        _stops.value = emptyMap()
+        loadBoard()
+    }
+
+    fun swapStations() {
+        val f = _from.value
+        _from.value = _to.value
+        _to.value = f
+        loadBoard()
+    }
+
+    fun setClassFilter(code: String) {
+        _selectedClass.value = code
+    }
+
+    fun setAvailableOnly(value: Boolean) {
+        _availableOnly.value = value
+    }
+
+    fun loadBoard() {
+        val from = _from.value ?: return
+        val to = _to.value ?: return
+        val date = _date.value
+        if (from.id == to.id) return // UI prevents this; the repository refuses it too
+        viewModelScope.launch {
+            _uiState.value = TrainsUiState.Loading
+            val state = repository.dayBoard(from, to, date)
+            if (state is TrainsUiState.Live) {
+                _classesPresent.value = state.board.onSale
+                    .flatMap { it.classes.map { c -> c.code } }
+                    .distinct()
+                    .sortedWith(
+                        compareBy(
+                            { EnrStations.CLASS_ORDER.indexOf(it).takeIf { i -> i >= 0 } ?: EnrStations.CLASS_ORDER.size },
+                            { it },
+                        ),
+                    )
+            }
+            _uiState.value = state
+        }
+    }
+
+    /**
+     * "Check seats now" for one train card. Asks the live API once; never
+     * cached. A [SeatAvailability.NotFound] answer is Uncertain ("غير مؤكد"),
+     * never sold out — only a Known answer with a 0 count is "نفدت"
+     * (rendered distinctly in TrainsScreens.kt).
+     */
+    fun checkSeats(train: Train) {
+        val key = "${train.number}|${train.departIso}"
+        if (_seatCheckBusy.value.contains(key)) return
+        viewModelScope.launch {
+            _seatCheckBusy.value = _seatCheckBusy.value + key
+            val answer = repository.seatAvailability(train.from, train.to, train.number, train.date)
+            _seatChecks.value = _seatChecks.value + (key to answer)
+            _seatCheckBusy.value = _seatCheckBusy.value - key
+        }
+    }
+
+    /** "Stations & times" for one train card. Timetable match, unique-match-only. */
+    fun loadStops(train: Train) {
+        val key = "${train.number}|${train.departIso}"
+        if (_stops.value.containsKey(key)) return
+        viewModelScope.launch {
+            _stops.value = _stops.value + (key to repository.trainStops(train))
+        }
+    }
+
+    fun loadCrowd(train: Train) {
+        val key = "${train.number}|${train.date}"
+        if (_crowd.value.containsKey(key)) return
+        viewModelScope.launch {
+            _crowd.value = _crowd.value + (key to crowdReports.confirmedFor(train.number, train.date.toString()))
+        }
+    }
+
+    /** Follow this trip: log it, GPS tracking + an exact-time reminder. Both are opt-in, per trip. */
+    fun followTrip(train: Train, context: android.content.Context) {
+        viewModelScope.launch {
+            repository.setFollowedTrip(SavedRoute(train.from, train.to))
+            repository.saveRoute(SavedRoute(train.from, train.to))
+            // The trip log is what the weekly summary reads: a followed trip is
+            // logged here, and GPS arrival at the destination (TrainTrackingService)
+            // upserts the same entry instead of counting it twice.
+            runCatching { repository.logTrip(train) }
+            val departMs = runCatching {
+                java.time.OffsetDateTime.parse(train.departIso).toInstant().toEpochMilli()
+            }.getOrNull() ?: return@launch
+            // Exact first: AlarmManager fires on time where the platform allows
+            // it (SCHEDULE_EXACT_ALARM, already in the manifest). The WorkManager
+            // nudge stays scheduled as the reboot safety net — exact alarms do
+            // not survive a reboot, WorkManager one-time work does — and the
+            // fired-guard in TrainsAutomations.kt makes sure only the first of
+            // the two ever notifies. When the exact grant is missing, the
+            // WorkManager nudge is the whole reminder (never a crash, never
+            // a silent exact-alarm throw).
+            runCatching { TrainsGraph.reminderScheduler(context).scheduleExactReminder(train, minutesBefore = 60) }
+            TrainsAutomations.scheduleTripReminder(
+                context, train.from, train.to, train.date, train.number, departMs, minutesBefore = 60,
+            )
+            // The tracking service is a foreground location service: it must
+            // never start without fine location (its own header rule). No
+            // permission means schedule view only — the reminder above still
+            // fires, tracking simply never starts.
+            val granted = context.checkSelfPermission(
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted) TrainTrackingService.start(context, train)
+        }
+    }
+
+    fun unfollowTrip(context: android.content.Context) {
+        viewModelScope.launch { repository.setFollowedTrip(null) }
+        TrainTrackingService.stop(context)
+        // The reminder belongs to the followed trip: cancel the exact alarm and
+        // the WorkManager nudge together, or the user keeps being reminded
+        // about a trip they unfollowed. Never throws.
+        runCatching { TrainsAutomations.cancelTripReminder(context) }
+    }
+}

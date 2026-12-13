@@ -1,0 +1,71 @@
+package eg.rafeeq.app.community.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/** Legacy REPORT_REASONS (Community.jsx 34-39). Keys go to the report action, labels are what the user picks. */
+val REPORT_REASONS: List<Pair<String, String>> = listOf(
+    "spam" to "إعلان أو سبام",
+    "abuse" to "ألفاظ غير لائقة أو إساءة",
+    "misleading" to "معلومة مضللة أو غير صحيحة",
+    "personal_info" to "نشر أرقام هواتف أو بيانات شخصية"
+)
+
+/** What is being reported: a post, or one comment inside a post. */
+data class ReportTarget(val postId: String, val commentId: String? = null, val targetUid: String? = null)
+
+/**
+ * Report sheet, port of the legacy modal (Community.jsx 1146-1160): the four reasons, the error line,
+ * the send button, and block/cancel. There is no free-text note in the legacy sheet, so there is none here.
+ * Content only: the host draws the scrim.
+ */
+@Composable fun ReportSheet(reason: String, sending: Boolean, error: String, canBlock: Boolean,
+                            onReason: (String) -> Unit, onSend: () -> Unit, onBlock: () -> Unit, onCancel: () -> Unit) {
+    val pal = LocalRafeeq.current; val dark = LocalIsDark.current
+    val ink = if (dark) Color.White else pal.nile
+    RfCard(Modifier.fillMaxWidth()) {
+        Text("إبلاغ عن مخالفة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            REPORT_REASONS.forEach { (key, label) ->
+                val on = reason == key
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(if (on) pal.brand.copy(alpha = 0.10f) else (if (dark) pal.night else pal.paper))
+                    .border(1.dp, if (on) pal.brand else (if (dark) pal.nightLine else pal.line), RoundedCornerShape(12.dp))
+                    .clickable(enabled = !sending) { onReason(key) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (on) pal.brand else ink)
+                }
+            }
+        }
+        if (error.isNotEmpty()) Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C))
+        Text(if (sending) "جاري الإرسال…" else "إرسال البلاغ",
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sending) Color(0xFFF87171) else Color(0xFFDC2626))
+                .clickable(enabled = !sending, onClick = onSend).padding(vertical = 10.dp),
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (canBlock) Text("حظر المستخدم",
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).border(1.dp, Color(0xFFFDA4AF), RoundedCornerShape(12.dp))
+                    .clickable(enabled = !sending, onClick = onBlock).padding(vertical = 10.dp),
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFBE123C), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text("إلغاء",
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper)
+                    .clickable(enabled = !sending, onClick = onCancel).padding(vertical = 10.dp),
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}

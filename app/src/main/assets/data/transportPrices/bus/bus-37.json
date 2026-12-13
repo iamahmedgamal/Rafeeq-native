@@ -1,0 +1,59 @@
+[
+ {
+  "id": "superjet-EGSSHSHL-EGCAICIG-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Sharm El Sheikh El Roysat",
+  "destination": "Cairo Abd Al Moneim Riad",
+  "originAr": "شرم الشيخ",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "شرم الشيخ",
+   "القاهرة"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGSSH&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGCAI&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 485.34,
+  "originStationAr": "الرويسات",
+  "destinationStationAr": "عبد المنعم رياض",
+  "departureCount": 3
+ },
+ {
+  "id": "superjet-EGSSHSHL-EGCAICRR-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Sharm El Sheikh El Roysat",
+  "destination": "Cairo Ring Rd",
+  "originAr": "شرم الشيخ",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "شرم الشيخ",
+   "القاهرة"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 300,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGSSH&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGCAI&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 485.34,
+  "originStationAr": "الرويسات",
+  "departureCount": 3
+ },
+ {
+  "id": "superjet-EGSSHSHL-EGETOELR-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Sharm El Sheikh El Roysat",
+  "destination": "El Tor Al-Mansheya Street",
+  "originAr": "شرم الشيخ",
+  "destinationAr": null,
+  "stopsAr": null,
+  "serviceClass": "5stars",
+  "durationMinutes": 75,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGSSH&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGETO&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 269.63,
+  "departureCount": 1
+ }
+]

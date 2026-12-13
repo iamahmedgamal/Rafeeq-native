@@ -1,0 +1,106 @@
+package eg.rafeeq.app.nav
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.activity.compose.BackHandler
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.ui.home.RafeeqTabBar
+import eg.rafeeq.app.ui.home.HomeScreen
+import eg.rafeeq.app.ui.home.homeCards
+import eg.rafeeq.app.ui.home.legacyTabs
+import eg.rafeeq.app.ui.home.AskFabHost
+import eg.rafeeq.app.ui.kit.StubScreen
+import eg.rafeeq.app.config.RemoteConfig
+import eg.rafeeq.app.config.RemoteConfigStore
+
+/** One back stack of (tab, route). Opening a bottom-bar tab resets the stack to that tab. Home cards open lane entries by card id. */
+class NavState : Nav {
+    data class Dest(val tab: String, val route: String?)
+    val stack = mutableStateListOf(Dest("home", null))
+    val current get() = stack.last()
+    override fun open(tab: String, route: String?) { if (tab in TABS) { stack.clear(); stack.add(Dest("home", null)); if (tab != "home") stack.add(Dest(tab, route)) } else stack.add(Dest(tab, route)) }
+    override fun push(route: String) { stack.add(Dest(current.tab, route)) }
+    override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    override val canGoBack get() = stack.size > 1
+    // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026); a stale family route lands on home below.
+    companion object { val TABS = setOf("home", "services", "transit", "worship", "profile") }
+}
+
+@Composable
+fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
+    val cur = nav.current
+    // Remote control: dashboard section toggles arrive as a data pack (local
+    // read only). A disabled section is unreachable — tile/tab hidden by the
+    // home and tab bar, and any deep link or restored stack landing on it
+    // gets the honest disabled screen below instead of the lane. The household
+    // page is no longer a tab, so a dashboard toggle cannot hide it: it is
+    // reached from «حسابي».
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val remote = remember { RemoteConfigStore.load(ctx) }
+    val health = services.flags.healthFeatures
+    val disabledIds = remember(remote, health) { remote.disabledIds(health) }
+    BackHandler(enabled = nav.canGoBack) { nav.back() }
+    // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
+    // The crash report needs to know where the person was; the shell is the one place that always knows.
+    eg.rafeeq.app.core.ScreenTrace.route = if (cur.route.isNullOrEmpty()) cur.tab else cur.tab + "/" + cur.route
+    Column(Modifier.fillMaxSize()) {
+    eg.rafeeq.app.core.CrashBanner()
+    eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
+    // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no
+    // route can be reached around it. Optional updates stay a banner on the home screen.
+    eg.rafeeq.app.profile.MandatoryUpdateGate(services)
+    Box(Modifier.weight(1f)) {
+    if (cur.tab == "home" || cur.tab == "family") {
+        // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
+        // string to nav.open made it a tab id nobody routes, so the button landed on a stub screen instead.
+        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
+            val cut = target.indexOf(':')
+            if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
+        }, onTab = { nav.open(it) })
+    } else {
+        val entry = Routes.entries[cur.tab]
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
+            Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                if (!remote.isEnabled(cur.tab, health)) DisabledSectionScreen(remote, cur.tab) { nav.open("home") }
+                else if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
+                else if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav)
+            }
+            eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store, healthFeatures = services.flags.healthFeatures)
+        }
+        // Ask Rafeeq circle on every non-home screen; home keeps its own
+        // scroll-aware FAB. Hidden on the permissions intro; the host
+        // itself hides it while the assistant sheet or keyboard is open.
+        if (cur.tab != "perms") AskFabHost(services, hidden = false)
+    }
+    }
+    }
+}
+
+/** Honest state for a dashboard-disabled section: named, explained, one way back. Never a crash, never a dead lane. */
+@Composable
+private fun DisabledSectionScreen(remote: RemoteConfig, tab: String, onHome: () -> Unit) {
+    val section = remote.section(tab)
+    Column(
+        Modifier.fillMaxSize().padding(androidx.compose.foundation.layout.PaddingValues(24.dp)),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.material3.Text(
+            section.title.ifBlank { "القسم ده مش متاح دلوقتي" },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+        androidx.compose.material3.Text(
+            section.maintenance.ifBlank { "القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي." },
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+        androidx.compose.material3.Button(onClick = onHome) {
+            androidx.compose.material3.Text("ارجع للرئيسية")
+        }
+    }
+}

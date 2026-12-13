@@ -1,0 +1,1782 @@
+{
+ "disclaimer": "معلومة عامة مش تشخيص ومش بديل للدكتور. لو حاسس بأعراض راجع دكتور.",
+ "maxReadings": 1000,
+ "types": [
+  {
+   "id": "bp",
+   "label": "ضغط الدم",
+   "unit": "mmHg",
+   "decimals": false,
+   "pulse": true,
+   "fields": [
+    {
+     "id": "sys",
+     "label": "الانقباضي (العالي)",
+     "min": 40,
+     "max": 300
+    },
+    {
+     "id": "dia",
+     "label": "الانبساطي (الواطي)",
+     "min": 20,
+     "max": 200
+    }
+   ],
+   "contexts": []
+  },
+  {
+   "id": "sugar",
+   "label": "السكر",
+   "unit": "mg/dL",
+   "decimals": false,
+   "pulse": false,
+   "fields": [
+    {
+     "id": "v",
+     "label": "القراءة",
+     "min": 10,
+     "max": 800
+    }
+   ],
+   "contexts": [
+    {
+     "id": "fasting",
+     "label": "صايم"
+    },
+    {
+     "id": "after",
+     "label": "بعد الأكل بساعتين"
+    },
+    {
+     "id": "random",
+     "label": "أي وقت"
+    }
+   ]
+  },
+  {
+   "id": "temp",
+   "label": "الحرارة",
+   "unit": "°C",
+   "decimals": true,
+   "pulse": false,
+   "fields": [
+    {
+     "id": "v",
+     "label": "القراءة",
+     "min": 30,
+     "max": 45
+    }
+   ],
+   "contexts": []
+  },
+  {
+   "id": "spo2",
+   "label": "الأكسجين",
+   "unit": "%",
+   "decimals": false,
+   "pulse": false,
+   "fields": [
+    {
+     "id": "v",
+     "label": "القراءة",
+     "min": 50,
+     "max": 100
+    }
+   ],
+   "contexts": []
+  },
+  {
+   "id": "pulse",
+   "label": "النبض",
+   "unit": "نبضة/د",
+   "decimals": false,
+   "pulse": false,
+   "fields": [
+    {
+     "id": "v",
+     "label": "القراءة",
+     "min": 20,
+     "max": 250
+    }
+   ],
+   "contexts": []
+  },
+  {
+   "id": "weight",
+   "label": "الوزن",
+   "unit": "كجم",
+   "decimals": true,
+   "pulse": false,
+   "fields": [
+    {
+     "id": "v",
+     "label": "القراءة",
+     "min": 1,
+     "max": 400
+    }
+   ],
+   "contexts": []
+  }
+ ],
+ "normCases": [
+  {
+   "name": "bp ok",
+   "type": "bp",
+   "memberId": "c1",
+   "raw": {
+    "sys": "120",
+    "dia": "80",
+    "pulse": "72"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "bp",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "sys": 120,
+     "dia": 80
+    },
+    "pulse": 72,
+    "ctx": null
+   }
+  },
+  {
+   "name": "bp comma decimal",
+   "type": "bp",
+   "memberId": "c1",
+   "raw": {
+    "sys": "12,0",
+    "dia": "8,0"
+   },
+   "now": 1796000000000,
+   "expected": null
+  },
+  {
+   "name": "bp below range",
+   "type": "bp",
+   "memberId": "c1",
+   "raw": {
+    "sys": "30",
+    "dia": "80"
+   },
+   "now": 1796000000000,
+   "expected": null
+  },
+  {
+   "name": "bp missing field",
+   "type": "bp",
+   "memberId": "c1",
+   "raw": {
+    "sys": "120"
+   },
+   "now": 1796000000000,
+   "expected": null
+  },
+  {
+   "name": "temp one decimal",
+   "type": "temp",
+   "memberId": "c1",
+   "raw": {
+    "v": "37.86"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "temp",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "v": 37.9
+    },
+    "pulse": null,
+    "ctx": null
+   }
+  },
+  {
+   "name": "temp rounds",
+   "type": "temp",
+   "memberId": "c1",
+   "raw": {
+    "v": "38.44"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "temp",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "v": 38.4
+    },
+    "pulse": null,
+    "ctx": null
+   }
+  },
+  {
+   "name": "sugar default ctx",
+   "type": "sugar",
+   "memberId": "c1",
+   "raw": {
+    "v": "95"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "sugar",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "v": 95
+    },
+    "pulse": null,
+    "ctx": "random"
+   }
+  },
+  {
+   "name": "sugar after meal",
+   "type": "sugar",
+   "memberId": "c1",
+   "raw": {
+    "v": "150",
+    "ctx": "after"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "sugar",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "v": 150
+    },
+    "pulse": null,
+    "ctx": "after"
+   }
+  },
+  {
+   "name": "sugar bad ctx",
+   "type": "sugar",
+   "memberId": "c1",
+   "raw": {
+    "v": "150",
+    "ctx": "nonsense"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "sugar",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "v": 150
+    },
+    "pulse": null,
+    "ctx": "random"
+   }
+  },
+  {
+   "name": "spo2 integer",
+   "type": "spo2",
+   "memberId": "c1",
+   "raw": {
+    "v": "97.4"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "spo2",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "v": 97
+    },
+    "pulse": null,
+    "ctx": null
+   }
+  },
+  {
+   "name": "pulse out of range",
+   "type": "pulse",
+   "memberId": "c1",
+   "raw": {
+    "v": "400"
+   },
+   "now": 1796000000000,
+   "expected": null
+  },
+  {
+   "name": "weight decimal",
+   "type": "weight",
+   "memberId": "c1",
+   "raw": {
+    "v": "12.34"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "weight",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "",
+    "values": {
+     "v": 12.3
+    },
+    "pulse": null,
+    "ctx": null
+   }
+  },
+  {
+   "name": "no member",
+   "type": "weight",
+   "memberId": "",
+   "raw": {
+    "v": "12"
+   },
+   "now": 1796000000000,
+   "expected": null
+  },
+  {
+   "name": "unknown type",
+   "type": "nope",
+   "memberId": "c1",
+   "raw": {
+    "v": "1"
+   },
+   "now": 1796000000000,
+   "expected": null
+  },
+  {
+   "name": "note trimmed and cut",
+   "type": "temp",
+   "memberId": "c1",
+   "raw": {
+    "v": "37",
+    "note": "  كلمة   كلمة  اااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااا"
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "temp",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": "كلمة كلمة اااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااا",
+    "values": {
+     "v": 37
+    },
+    "pulse": null,
+    "ctx": null
+   }
+  },
+  {
+   "name": "at kept",
+   "type": "temp",
+   "memberId": "c1",
+   "raw": {
+    "v": "37",
+    "at": 1795999999000
+   },
+   "now": 1796000000000,
+   "expected": {
+    "type": "temp",
+    "memberId": "c1",
+    "at": 1795999999000,
+    "note": "",
+    "values": {
+     "v": 37
+    },
+    "pulse": null,
+    "ctx": null
+   }
+  }
+ ],
+ "classify": [
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":118,\"dia\":76} adult",
+   "reading": {
+    "type": "bp",
+    "sys": 118,
+    "dia": 76,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي",
+    "note": "الضغط في المعدل الطبيعي للبالغين (أقل من 130/80).",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":132,\"dia\":84} adult",
+   "reading": {
+    "type": "bp",
+    "sys": 132,
+    "dia": 84,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "أعلى من المثالي",
+    "note": "قليل الملح والحركة بتفرق. كمّل القياس وراقب.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":145,\"dia\":92} adult",
+   "reading": {
+    "type": "bp",
+    "sys": 145,
+    "dia": 92,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "high",
+    "label": "ضغط مرتفع",
+    "note": "القراءة أعلى من المعدل. كرر القياس في أيام مختلفة واعرض السجل على دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":182,\"dia\":121} adult",
+   "reading": {
+    "type": "bp",
+    "sys": 182,
+    "dia": 121,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "ضغط مرتفع جدًا",
+    "note": "القراءة دي في مستوى خطر.",
+    "red": "اقعد ارتاح وقيس تاني بعد 5 دقايق. لو لسه كده أو معاك صداع شديد أو ألم صدر أو ضعف، روح الطوارئ."
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":76,\"dia\":45} adult",
+   "reading": {
+    "type": "bp",
+    "sys": 76,
+    "dia": 45,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "ضغط منخفض جدًا",
+    "note": "القراءة دي واطية جدًا.",
+    "red": "اقعد أو نام وارفع رجليك. لو معاك دوخة أو إغماء روح الطوارئ."
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":85,\"dia\":55} adult",
+   "reading": {
+    "type": "bp",
+    "sys": 85,
+    "dia": 55,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "منخفض نسبيًا",
+    "note": "لو معاك دوخة أو تعب اسأل دكتور. اشرب سوائل كفاية.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":41} adult",
+   "reading": {
+    "type": "temp",
+    "v": 41,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "حرارة عالية جدًا",
+    "note": "الحرارة 40 أو أكتر محتاجة تقييم طبي النهاردة.",
+    "red": "روح الطوارئ أو كلم دكتور فورًا."
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":39.2} adult",
+   "reading": {
+    "type": "temp",
+    "v": 39.2,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "high",
+    "label": "حمى عالية",
+    "note": "خد خافض حرارة مناسب لسنه ووزنه واشرب سوائل. لو مستمرة أكتر من يوم أو يومين كلم دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":37.9} adult",
+   "reading": {
+    "type": "temp",
+    "v": 37.9,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "حمى خفيفة",
+    "note": "ارتفاع بسيط. راقب الحرارة واشرب سوائل وارتاح.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":36.5} adult",
+   "reading": {
+    "type": "temp",
+    "v": 36.5,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعية",
+    "note": "الحرارة في المعدل الطبيعي.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":34.6} adult",
+   "reading": {
+    "type": "temp",
+    "v": 34.6,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "حرارة منخفضة",
+    "note": "الحرارة تحت 35 غير طبيعية، خصوصًا عند الأطفال وكبار السن.",
+    "red": "كلم دكتور أو روح الطوارئ."
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":35.5} adult",
+   "reading": {
+    "type": "temp",
+    "v": 35.5,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "حرارة أقل من المعتاد",
+    "note": "قيس تاني بعد شوية. لو معاها رعشة أو إرهاق كلم دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":88} adult",
+   "reading": {
+    "type": "spo2",
+    "v": 88,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "أكسجين منخفض",
+    "note": "تحت 92 محتاج تقييم طبي سريع، خصوصًا مع ضيق نفس.",
+    "red": "روح الطوارئ لو معاك ضيق نفس أو زرقة."
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":93} adult",
+   "reading": {
+    "type": "spo2",
+    "v": 93,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "أقل من المعتاد",
+    "note": "قيس تاني وإيدك دافية ومرتاحة. لو فضل أقل من 95 اسأل دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":98} adult",
+   "reading": {
+    "type": "spo2",
+    "v": 98,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي",
+    "note": "نسبة الأكسجين في المعدل الطبيعي.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":60,\"ctx\":\"fasting\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 60,
+    "ctx": "fasting",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "سكر منخفض",
+    "note": "تحت 70 ممكن يسبب رعشة وعرق وتشوش.",
+    "red": "خد 15 جم سكر سريع (عصير أو مكعبات سكر) وقيس بعد 15 دقيقة. لو مفيش تحسن أو في تشوش روح الطوارئ."
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":310,\"ctx\":\"random\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 310,
+    "ctx": "random",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "سكر مرتفع جدًا",
+    "note": "فوق 300 محتاج تقييم طبي.",
+    "red": "كلم دكتور النهاردة. لو معاك قيء أو عطش شديد أو نفس غريب روح الطوارئ."
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":210,\"ctx\":\"after\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 210,
+    "ctx": "after",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "high",
+    "label": "مرتفع بعد الأكل",
+    "note": "فوق 200 بعد ساعتين محتاج مراجعة دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":150,\"ctx\":\"after\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 150,
+    "ctx": "after",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "أعلى من الطبيعي",
+    "note": "بين 140 و199 بعد الأكل بيتسمى ما قبل السكر. اعرضه على دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":120,\"ctx\":\"after\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 120,
+    "ctx": "after",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي بعد الأكل",
+    "note": "أقل من 140 بعد ساعتين في المعدل الطبيعي.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":130,\"ctx\":\"fasting\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 130,
+    "ctx": "fasting",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "high",
+    "label": "مرتفع على الريق",
+    "note": "126 أو أكتر على الريق محتاج تأكيد وتقييم دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":90,\"ctx\":\"fasting\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 90,
+    "ctx": "fasting",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي على الريق",
+    "note": "من 70 لـ 99 على الريق هو المعدل الطبيعي.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":210,\"ctx\":\"random\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 210,
+    "ctx": "random",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "high",
+    "label": "مرتفع",
+    "note": "قراءة عشوائية 200 أو أكتر محتاجة تقييم دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":140,\"ctx\":\"random\"} adult",
+   "reading": {
+    "type": "sugar",
+    "v": 140,
+    "ctx": "random",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "ضمن المدى",
+    "note": "حدّد «صايم» أو «بعد الأكل» عشان تقييم أدق.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":35} adult",
+   "reading": {
+    "type": "pulse",
+    "v": 35,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "نبض خارج المعدل جدًا",
+    "note": "النبض ده محتاج تقييم سريع، خصوصًا مع دوخة أو ألم صدر.",
+    "red": "لو معاك أعراض روح الطوارئ."
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":160} adult",
+   "reading": {
+    "type": "pulse",
+    "v": 160,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "red",
+    "label": "نبض خارج المعدل جدًا",
+    "note": "النبض ده محتاج تقييم سريع، خصوصًا مع دوخة أو ألم صدر.",
+    "red": "لو معاك أعراض روح الطوارئ."
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":110} adult",
+   "reading": {
+    "type": "pulse",
+    "v": 110,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "نبض سريع",
+    "note": "ممكن من مجهود أو قلق أو كافيين أو حمى. ارتاح وقيس تاني.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":55} adult",
+   "reading": {
+    "type": "pulse",
+    "v": 55,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "نبض بطيء",
+    "note": "عند الرياضيين طبيعي. لو معاه دوخة اسأل دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":72} adult",
+   "reading": {
+    "type": "pulse",
+    "v": 72,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي",
+    "note": "النبض في المعدل الطبيعي للبالغين وهو راحة.",
+    "red": ""
+   }
+  },
+  {
+   "name": "weight {\"type\":\"weight\",\"v\":22.4} adult",
+   "reading": {
+    "type": "weight",
+    "v": 22.4,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "none",
+    "label": "تسجيل",
+    "note": "الوزن بيتقيّم من خلال التغيّر بمرور الوقت، مش رقم واحد.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":130,\"dia\":85} adult",
+   "reading": {
+    "type": "bp",
+    "sys": 130,
+    "dia": 85,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "watch",
+    "label": "أعلى من المثالي",
+    "note": "قليل الملح والحركة بتفرق. كمّل القياس وراقب.",
+    "red": ""
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":95} adult",
+   "reading": {
+    "type": "spo2",
+    "v": 95,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": true,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي",
+    "note": "نسبة الأكسجين في المعدل الطبيعي.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":118,\"dia\":76} child",
+   "reading": {
+    "type": "bp",
+    "sys": 118,
+    "dia": 76,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى ضغط الدم بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":132,\"dia\":84} child",
+   "reading": {
+    "type": "bp",
+    "sys": 132,
+    "dia": 84,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى ضغط الدم بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":145,\"dia\":92} child",
+   "reading": {
+    "type": "bp",
+    "sys": 145,
+    "dia": 92,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى ضغط الدم بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":182,\"dia\":121} child",
+   "reading": {
+    "type": "bp",
+    "sys": 182,
+    "dia": 121,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى ضغط الدم بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":76,\"dia\":45} child",
+   "reading": {
+    "type": "bp",
+    "sys": 76,
+    "dia": 45,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى ضغط الدم بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":85,\"dia\":55} child",
+   "reading": {
+    "type": "bp",
+    "sys": 85,
+    "dia": 55,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى ضغط الدم بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":41} child",
+   "reading": {
+    "type": "temp",
+    "v": 41,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "red",
+    "label": "حرارة عالية جدًا",
+    "note": "الحرارة 40 أو أكتر محتاجة تقييم طبي النهاردة.",
+    "red": "روح الطوارئ أو كلم دكتور فورًا."
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":39.2} child",
+   "reading": {
+    "type": "temp",
+    "v": 39.2,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "high",
+    "label": "حمى عالية",
+    "note": "خد خافض حرارة مناسب لسنه ووزنه واشرب سوائل. لو مستمرة أكتر من يوم أو يومين كلم دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":37.9} child",
+   "reading": {
+    "type": "temp",
+    "v": 37.9,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "watch",
+    "label": "حمى خفيفة",
+    "note": "ارتفاع بسيط. راقب الحرارة واشرب سوائل وارتاح.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":36.5} child",
+   "reading": {
+    "type": "temp",
+    "v": 36.5,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعية",
+    "note": "الحرارة في المعدل الطبيعي.",
+    "red": ""
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":34.6} child",
+   "reading": {
+    "type": "temp",
+    "v": 34.6,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "red",
+    "label": "حرارة منخفضة",
+    "note": "الحرارة تحت 35 غير طبيعية، خصوصًا عند الأطفال وكبار السن.",
+    "red": "كلم دكتور أو روح الطوارئ."
+   }
+  },
+  {
+   "name": "temp {\"type\":\"temp\",\"v\":35.5} child",
+   "reading": {
+    "type": "temp",
+    "v": 35.5,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "watch",
+    "label": "حرارة أقل من المعتاد",
+    "note": "قيس تاني بعد شوية. لو معاها رعشة أو إرهاق كلم دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":88} child",
+   "reading": {
+    "type": "spo2",
+    "v": 88,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "red",
+    "label": "أكسجين منخفض",
+    "note": "تحت 92 محتاج تقييم طبي سريع، خصوصًا مع ضيق نفس.",
+    "red": "روح الطوارئ لو معاك ضيق نفس أو زرقة."
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":93} child",
+   "reading": {
+    "type": "spo2",
+    "v": 93,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "watch",
+    "label": "أقل من المعتاد",
+    "note": "قيس تاني وإيدك دافية ومرتاحة. لو فضل أقل من 95 اسأل دكتور.",
+    "red": ""
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":98} child",
+   "reading": {
+    "type": "spo2",
+    "v": 98,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي",
+    "note": "نسبة الأكسجين في المعدل الطبيعي.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":60,\"ctx\":\"fasting\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 60,
+    "ctx": "fasting",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":310,\"ctx\":\"random\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 310,
+    "ctx": "random",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":210,\"ctx\":\"after\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 210,
+    "ctx": "after",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":150,\"ctx\":\"after\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 150,
+    "ctx": "after",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":120,\"ctx\":\"after\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 120,
+    "ctx": "after",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":130,\"ctx\":\"fasting\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 130,
+    "ctx": "fasting",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":90,\"ctx\":\"fasting\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 90,
+    "ctx": "fasting",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":210,\"ctx\":\"random\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 210,
+    "ctx": "random",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "sugar {\"type\":\"sugar\",\"v\":140,\"ctx\":\"random\"} child",
+   "reading": {
+    "type": "sugar",
+    "v": 140,
+    "ctx": "random",
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى السكر بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":35} child",
+   "reading": {
+    "type": "pulse",
+    "v": 35,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى النبض بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":160} child",
+   "reading": {
+    "type": "pulse",
+    "v": 160,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى النبض بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":110} child",
+   "reading": {
+    "type": "pulse",
+    "v": 110,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى النبض بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":55} child",
+   "reading": {
+    "type": "pulse",
+    "v": 55,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى النبض بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "pulse {\"type\":\"pulse\",\"v\":72} child",
+   "reading": {
+    "type": "pulse",
+    "v": 72,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى النبض بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "weight {\"type\":\"weight\",\"v\":22.4} child",
+   "reading": {
+    "type": "weight",
+    "v": 22.4,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "تسجيل",
+    "note": "الوزن بيتقيّم من خلال التغيّر بمرور الوقت، مش رقم واحد.",
+    "red": ""
+   }
+  },
+  {
+   "name": "bp {\"type\":\"bp\",\"sys\":130,\"dia\":85} child",
+   "reading": {
+    "type": "bp",
+    "sys": 130,
+    "dia": 85,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "none",
+    "label": "للأطفال مدى مختلف",
+    "note": "مدى ضغط الدم بيختلف حسب السن عند الأطفال. اعرض القراءة على دكتور الأطفال.",
+    "red": ""
+   }
+  },
+  {
+   "name": "spo2 {\"type\":\"spo2\",\"v\":95} child",
+   "reading": {
+    "type": "spo2",
+    "v": 95,
+    "id": "r",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "adult": false,
+   "expected": {
+    "level": "ok",
+    "label": "طبيعي",
+    "note": "نسبة الأكسجين في المعدل الطبيعي.",
+    "red": ""
+   }
+  }
+ ],
+ "format": [
+  {
+   "name": "format 0",
+   "reading": {
+    "type": "bp",
+    "sys": 118,
+    "dia": 76,
+    "id": "r0",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "expected": "118/76"
+  },
+  {
+   "name": "format 1",
+   "reading": {
+    "type": "bp",
+    "sys": 132,
+    "dia": 84,
+    "id": "r1",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "expected": "132/84"
+  },
+  {
+   "name": "format 2",
+   "reading": {
+    "type": "bp",
+    "sys": 145,
+    "dia": 92,
+    "id": "r2",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "expected": "145/92"
+  },
+  {
+   "name": "format 3",
+   "reading": {
+    "type": "bp",
+    "sys": 182,
+    "dia": 121,
+    "id": "r3",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "expected": "182/121"
+  },
+  {
+   "name": "format 4",
+   "reading": {
+    "type": "bp",
+    "sys": 76,
+    "dia": 45,
+    "id": "r4",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "expected": "76/45"
+  },
+  {
+   "name": "format 5",
+   "reading": {
+    "type": "bp",
+    "sys": 85,
+    "dia": 55,
+    "id": "r5",
+    "memberId": "c1",
+    "at": 1796000000000,
+    "note": ""
+   },
+   "expected": "85/55"
+  },
+  {
+   "name": "format null",
+   "reading": null,
+   "expected": ""
+  }
+ ],
+ "memberReadings": [
+  {
+   "id": "a",
+   "memberId": "c1",
+   "type": "bp",
+   "sys": 120,
+   "dia": 80,
+   "at": 1795999997000,
+   "note": ""
+  },
+  {
+   "id": "b",
+   "memberId": "c1",
+   "type": "bp",
+   "sys": 130,
+   "dia": 85,
+   "at": 1795999999000,
+   "note": ""
+  },
+  {
+   "id": "c",
+   "memberId": "c2",
+   "type": "bp",
+   "sys": 140,
+   "dia": 90,
+   "at": 1795999998000,
+   "note": ""
+  },
+  {
+   "id": "d",
+   "memberId": "c1",
+   "type": "temp",
+   "v": 37.5,
+   "at": 1795999999500,
+   "note": ""
+  }
+ ],
+ "readingsFor": [
+  {
+   "name": "member c1 all",
+   "memberId": "c1",
+   "type": null,
+   "ids": [
+    "d",
+    "b",
+    "a"
+   ]
+  },
+  {
+   "name": "member c1 bp",
+   "memberId": "c1",
+   "type": "bp",
+   "ids": [
+    "b",
+    "a"
+   ]
+  },
+  {
+   "name": "member c2",
+   "memberId": "c2",
+   "type": null,
+   "ids": [
+    "c"
+   ]
+  }
+ ],
+ "series": [
+  {
+   "name": "bp series",
+   "type": "bp",
+   "rows": [
+    {
+     "id": "b",
+     "memberId": "c1",
+     "type": "bp",
+     "sys": 130,
+     "dia": 85,
+     "at": 1795999999000,
+     "note": ""
+    },
+    {
+     "id": "a",
+     "memberId": "c1",
+     "type": "bp",
+     "sys": 120,
+     "dia": 80,
+     "at": 1795999997000,
+     "note": ""
+    }
+   ],
+   "expected": [
+    120,
+    130
+   ]
+  },
+  {
+   "name": "temp series",
+   "type": "temp",
+   "rows": [
+    {
+     "id": "d",
+     "memberId": "c1",
+     "type": "temp",
+     "v": 37.5,
+     "at": 1795999999500,
+     "note": ""
+    }
+   ],
+   "expected": [
+    37.5
+   ]
+  }
+ ],
+ "add": {
+  "size": 1,
+  "type": "temp",
+  "v": 38.2
+ },
+ "addBad": null
+}

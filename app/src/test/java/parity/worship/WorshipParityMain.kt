@@ -1,0 +1,209 @@
+package parity.worship
+
+import eg.rafeeq.app.worship.Khatma
+import eg.rafeeq.app.worship.MushafIndex
+import eg.rafeeq.app.worship.PrayerCalendar
+import eg.rafeeq.app.worship.PrayerCities
+import eg.rafeeq.app.worship.PrayerDay
+import eg.rafeeq.app.worship.WorshipDateFormat
+import eg.rafeeq.app.worship.AudioResume
+import eg.rafeeq.app.worship.WirdResumeReader
+import eg.rafeeq.app.worship.WorshipHelpers
+import eg.rafeeq.app.expenses.Json
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+
+/**
+ * Runs the Kotlin port over the same inputs the legacy JS was run on (WorshipCases.kt is
+ * generated from the same case list as out/js.json) and writes out/kt.json.
+ * compare.mjs diffs the two files; every value is a plain string.
+ */
+private val results = LinkedHashMap<String, String>()
+private val counters = HashMap<String, Int>()
+
+private fun emit(family: String, value: String?) {
+    val index = counters.getOrDefault(family, 0)
+    results["$family#$index"] = value ?: "null"
+    counters[family] = index + 1
+}
+
+private val TIMINGS = linkedMapOf(
+    "Fajr" to "04:52", "Sunrise" to "06:15", "Dhuhr" to "11:58",
+    "Asr" to "15:05", "Maghrib" to "16:58", "Isha" to "18:35"
+)
+
+private fun dayFromFullSpec(spec: String): PrayerDay {
+    val parts = spec.split("|")
+    val dateKey = parts[0]
+    val timezone = parts.getOrNull(1)?.ifBlank { null }
+    val times = parts.getOrNull(2)?.split(",") ?: emptyList()
+    val timings = LinkedHashMap<String, String>()
+    times.forEachIndexed { i, v -> if (i < PrayerCalendar.PRAYER_KEYS.size) timings[PrayerCalendar.PRAYER_KEYS[i]] = v }
+    return PrayerDay(dateKey, timezone, timings)
+}
+
+private fun dayFromShortSpec(spec: String): PrayerDay {
+    val parts = spec.split("|")
+    val timings = linkedMapOf<String, String>()
+    if (parts.size > 2) timings["Fajr"] = parts[2]
+    if (parts.size > 3) timings["Isha"] = parts[3]
+    return PrayerDay(parts[0], parts.getOrNull(1)?.ifBlank { null }, timings)
+}
+
+private fun monthLog(json: String): Map<String, Map<String, Boolean>> {
+    val out = LinkedHashMap<String, Map<String, Boolean>>()
+    Regex("\"(\\d{4}-\\d{2}-\\d{2})\"\\s*:\\s*\\{([^}]*)\\}").findAll(json).forEach { m ->
+        val flags = LinkedHashMap<String, Boolean>()
+        PrayerCalendar.PRAYER_KEYS.forEach { k ->
+            flags[k] = Regex("\"$k\"\\s*:\\s*true").containsMatchIn(m.groupValues[2])
+        }
+        out[m.groupValues[1]] = flags
+    }
+    return out
+}
+
+private class WStore(seed: Map<String, String> = emptyMap()) : eg.rafeeq.app.worship.WorshipStore {
+    val map = LinkedHashMap<String, String>(seed)
+    override fun get(key: String): String? = map[key]
+    override fun set(key: String, value: String) { map[key] = value }
+    override fun remove(key: String) { map.remove(key) }
+}
+
+private fun seedMap(json: String?): Map<String, String> {
+    val obj = Json.asObject(Json.parse(json ?: "{}")) ?: return emptyMap()
+    return obj.entries.associate { it.key to (it.value?.toString() ?: "") }
+}
+
+private fun audioSig(a: AudioResume?): String =
+    if (a == null) "none" else "${a.page},${a.ayah},${a.surah},${a.surahName},${a.mode},${a.reciter}"
+
+/** Every case, computed by the Kotlin port. Reused by the CLI below and by WorshipParityTest. */
+fun buildResults(): Map<String, String> {
+    results.clear()
+    counters.clear()
+
+    WorshipCases.localDateKey.forEach { c ->
+        emit("localDateKey", PrayerCalendar.localDateKey(Instant.ofEpochMilli(c[0].toLong()), ZoneId.of(c[1])))
+    }
+    WorshipCases.prayerInstant.forEach { c ->
+        val at = PrayerCalendar.prayerInstant(c[0], c[1], ZoneId.of(c[2]))
+        emit("prayerInstant", at?.toEpochMilli()?.toString())
+    }
+    WorshipCases.formatPrayerTime.forEach { c -> emit("formatPrayerTime", PrayerCalendar.formatPrayerTime(c[0], c[1])) }
+    WorshipCases.prayerMethodLabel.forEach { c ->
+        val id = Regex("\"id\"\\s*:\\s*(\\d+)").find(c[0])?.groupValues?.get(1)?.toIntOrNull()
+        emit("prayerMethodLabel", PrayerCalendar.prayerMethodLabel(id))
+    }
+    WorshipCases.upcomingPrayerDays.forEach { c ->
+        val days = if (c[1].isBlank()) emptyList() else c[1].split(";").map(::dayFromShortSpec)
+        val got = PrayerCalendar.upcomingPrayerDays(days, Instant.ofEpochMilli(c[0].toLong()))
+        emit("upcomingPrayerDays", got.joinToString(",") { it.dateKey })
+    }
+    WorshipCases.prayerCityLabel.forEach { c -> emit("prayerCityLabel", PrayerCities.label(c[0])) }
+    WorshipCases.qibla.forEach { c ->
+        val q = WorshipHelpers.calcQiblaAngle(c[0].toDouble(), c[1].toDouble())
+        emit("qibla", "${q.degrees}|${q.dirLabel}")
+    }
+    WorshipCases.fasting.forEach { c ->
+        val f = WorshipHelpers.getFastingReminder(c[0], Instant.ofEpochMilli(c[1].toLong()), ZoneId.of(c[2]))
+        emit("fasting", f?.let { "${it.kind}|${it.title}|${it.detail}" })
+    }
+    WorshipCases.nextPrayer.forEach { c ->
+        val now = OffsetDateTime.parse(c[0]).toInstant()
+        val np = if (c[1] == "no-timings") null else WorshipHelpers.getNextPrayer(TIMINGS, now, TIMINGS)
+        emit("nextPrayer", np?.let { "${it.key}|${it.label}|${it.time}|${it.minsLeft}" })
+    }
+    WorshipCases.monthCalendar.forEach { c ->
+        val cal = WorshipHelpers.getMonthPrayerCalendar(monthLog(c[0]), c[1].toInt(), c[2].toInt())
+        emit("monthCalendar", "${cal.startWeekday};" + cal.cells.joinToString(",") { "${it.day}:${it.done}/${it.total}" })
+    }
+    WorshipCases.intervalProgress.forEach { c ->
+        val p = WorshipHelpers.getPrayerIntervalProgress(TIMINGS, OffsetDateTime.parse(c[0]).toInstant(), TIMINGS)
+        emit("intervalProgress", p?.let { "${it.prevLabel}|${it.nextLabel}|${it.nextKey}|${it.nextTime}|${it.minsLeft}|${it.pct}|${it.urgencyColor}" })
+    }
+    WorshipCases.datedState.forEach { c ->
+        val snapshot = if (c[1].isBlank()) null else dayFromFullSpec(c[1])
+        val calendar = if (c[2].isBlank()) emptyList() else c[2].split(";").map(::dayFromFullSpec)
+        val st = WorshipHelpers.getDatedPrayerState(snapshot, calendar, Instant.ofEpochMilli(c[0].toLong()))
+        val next = st.next?.let { "${it.key},${it.label},${it.dateKey},${it.time},${it.minsLeft}" } ?: "none"
+        val prog = st.progress?.let { "${it.pct},${it.urgencyColor},${it.minsLeft},${it.nextLabel}" } ?: "none"
+        emit("datedState", "${st.todayKey}|${st.timezone}|$next|$prog|${st.today?.dateKey ?: "none"}")
+    }
+    WorshipCases.surahForPage.forEach { c -> emit("surahForPage", MushafIndex.surahForPage(c[0].toInt()).toString()) }
+    WorshipCases.juzForPage.forEach { c -> emit("juzForPage", MushafIndex.juzForPage(c[0].toInt()).toString()) }
+    WorshipCases.svgUrl.forEach { c -> emit("svgUrl", MushafIndex.mushafSvgUrl(c[0].toInt())) }
+    WorshipCases.pngUrl.forEach { c -> emit("pngUrl", MushafIndex.mushafPngUrl(c[0].toInt())) }
+    WorshipCases.firstSurahInSvg.forEach { c -> emit("firstSurahInSvg", MushafIndex.firstSurahInSvg(c[0]).toString()) }
+    WorshipCases.cropMushafSvg.forEach { c -> emit("cropMushafSvg", MushafIndex.cropMushafSvg(c[0])) }
+    WorshipCases.isValidMushafSvg.forEach { c -> emit("isValidMushafSvg", MushafIndex.isValidMushafSvg(c[0]).toString()) }
+    WorshipCases.dmy.forEach { c -> emit("dmy", WorshipDateFormat.dmy(c[0])) }
+    WorshipCases.isoToDmy.forEach { c -> emit("isoToDmy", WorshipDateFormat.isoToDmy(c[0])) }
+    WorshipCases.dmyToIso.forEach { c -> emit("dmyToIso", WorshipDateFormat.dmyToIso(c[0])) }
+    WorshipCases.maskDmy.forEach { c -> emit("maskDmy", WorshipDateFormat.maskDmy(c[0])) }
+    WorshipCases.hijriApiToWords.forEach { c -> emit("hijriApiToWords", WorshipDateFormat.hijriApiToWords(c[0])) }
+    WorshipCases.remainingAr.forEach { c -> emit("remainingAr", WorshipDateFormat.remainingAr(c[0].toInt())) }
+    WorshipCases.khatmaStreak.forEach { c ->
+        val done = Regex("\"(\\d{4}-\\d{2}-\\d{2})\"\\s*:\\s*true").findAll(c[0]).map { it.groupValues[1] }.toSet()
+        emit("khatmaStreak", Khatma.streak(done, LocalDate.parse(c[1])).toString())
+    }
+    WorshipCases.khatmaPlan.forEach { c ->
+        val days = c[0].toInt()
+        emit("khatmaPlan", "${Khatma.pagesPerDay(days)}|${Khatma.pagesPerSalah(days)}")
+    }
+
+    WorshipCases.readWirdResume.forEach { c ->
+        val store = WStore(seedMap(c[0]))
+        val r = WirdResumeReader.readWirdResume(store, Instant.ofEpochMilli(c[1].toLong()))
+        emit("readWirdResume", r?.let {
+            "${it.page}|${it.surahNum}|${it.surahName}|${audioSig(it.audio)}|${it.bookmarked}|${it.at}|${WirdResumeReader.wirdResumeLabel(it)}"
+        })
+    }
+    WorshipCases.readBookmarks.forEach { c ->
+        emit("readBookmarks", WirdResumeReader.readBookmarks(WStore(seedMap(c[0]))).joinToString(","))
+    }
+    WorshipCases.saveAudioResume.forEach { c ->
+        val store = WStore()
+        val entry = Json.asObject(Json.parse(c[0])) ?: emptyMap()
+        val ok = WirdResumeReader.saveAudioResume(
+            store,
+            AudioResume(
+                page = Json.number(entry["page"])?.toInt() ?: 0,
+                ayah = Json.number(entry["ayah"])?.toInt() ?: 0,
+                surah = Json.number(entry["surah"])?.toInt() ?: 0,
+                surahName = Json.string(entry["surahName"]) ?: "",
+                mode = Json.string(entry["mode"]) ?: "page",
+                reciter = Json.string(entry["reciter"]) ?: ""
+            ),
+            Instant.ofEpochMilli(c[1].toLong())
+        )
+        emit("saveAudioResume", "$ok|${store.get(WirdResumeReader.AUDIO_KEY) ?: ""}")
+    }
+    WorshipCases.markWirdRead.forEach { c ->
+        val store = WStore()
+        val ok = WirdResumeReader.markWirdRead(store, c[0].toInt(), 2, "البقرة", Instant.ofEpochMilli(c[1].toLong()))
+        emit("markWirdRead", "$ok|${store.get(WirdResumeReader.READ_KEY) ?: ""}")
+    }
+
+    return results
+}
+
+fun main(args: Array<String>) {
+    val outDir = File(if (args.isNotEmpty()) args[0] else "native/parity/worship/out")
+    outDir.mkdirs()
+    val results = buildResults()
+    File(outDir, "kt.json").writeText(jsonOf(results))
+    println("kotlin: ${results.size} cases -> ${File(outDir, "kt.json").path}")
+}
+
+private fun jsonOf(map: Map<String, String>): String =
+    map.entries.joinToString(",", "{", "}") { (k, v) -> "\"${esc(k)}\":\"${esc(v)}\"" }
+
+private fun esc(s: String): String = s
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\n", "\\n")
+    .replace("\r", "\\r")
+    .replace("\t", "\\t")

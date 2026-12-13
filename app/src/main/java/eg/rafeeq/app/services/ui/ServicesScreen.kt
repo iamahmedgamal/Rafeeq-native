@@ -1,0 +1,295 @@
+package eg.rafeeq.app.services.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.services.GovernmentService
+import eg.rafeeq.app.services.ServiceCaseFlows
+import eg.rafeeq.app.services.ServiceCatalog
+import eg.rafeeq.app.services.ServiceFee
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.kit.ScreenScaffold
+import eg.rafeeq.app.ui.kit.SectionTitle
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+@Composable
+fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val catalog = remember { ServiceCatalog.load(context) }
+    val selectedId = route?.takeIf { it.startsWith("service:") }?.removePrefix("service:")
+    val selected = remember(catalog, selectedId) { catalog.firstOrNull { it.id == selectedId } }
+    if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, nav)
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ServiceDirectory(catalog: List<GovernmentService>, nav: Nav) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var showCategories by rememberSaveable { mutableStateOf(false) }
+    var selectedSource by rememberSaveable { mutableStateOf<String?>(null) }
+    var entered by rememberSaveable { mutableStateOf(false) }
+    val dark = LocalIsDark.current
+    val p = LocalRafeeq.current
+    val sources = remember(catalog) { catalog.map { it.source }.filter { it.isNotBlank() }.distinct().sorted() }
+    val filtered = remember(catalog, query, selectedSource) {
+        catalog.filter { service ->
+            (selectedSource == null || service.source == selectedSource) &&
+                (query.isBlank() || service.name.contains(query.trim(), ignoreCase = true) ||
+                    service.source.contains(query.trim(), ignoreCase = true))
+        }
+    }
+    LaunchedEffect(Unit) { entered = true }
+    // The directory's own title row is the shared ScreenScaffold header now
+    // («خلّص ورقك», back, home logo); the subtitle, search and count stay,
+    // and the list owns the scrolling (scroll = false).
+    ScreenScaffold("خلّص ورقك", nav, scroll = false) {
+        OutlinedTextField(
+            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+            singleLine = true, shape = RoundedCornerShape(16.dp),
+            placeholder = { Text("دوّر على خدمة أو إجراء", fontSize = RafeeqType.caption) },
+            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = "بحث", modifier = Modifier.size(20.dp)) }
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RfButton("مشاويري", onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
+            RfButton("أقرب مكتب", onClick = { nav.push("offices") }, modifier = Modifier.weight(1f).height(48.dp))
+        }
+        RfButton("دليل مواقع المكاتب", onClick = { nav.push("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RfChip("الكل", selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
+            RfChip("التصنيفات", selected = showCategories, onClick = { showCategories = !showCategories })
+        }
+        if (showCategories) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                sources.forEach { source ->
+                    RfChip(source, selected = selectedSource == source, onClick = {
+                        selectedSource = if (selectedSource == source) null else source
+                    })
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(if (query.isBlank() && selectedSource == null) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
+            Text("${filtered.size} خدمة", fontSize = RafeeqType.caption, color = p.brand, fontWeight = FontWeight.Bold)
+        }
+        if (catalog.isEmpty()) {
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text("بيانات الخدمات مش متاحة", fontWeight = FontWeight.Bold)
+                Text("جرّب تفتح التطبيق بعد التحقق من ملفات البيانات.", fontSize = RafeeqType.caption)
+            }
+        } else if (filtered.isEmpty()) {
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text("ملقيناش خدمة بالاسم ده", fontWeight = FontWeight.Bold)
+                Text("جرّب كلمة تانية أو اسم الجهة.", fontSize = RafeeqType.caption)
+            }
+        } else {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = RafeeqSpacing.xl), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(filtered, key = { it.id }) { service ->
+                    AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                        ServiceListCard(service) { nav.push("service:${service.id}") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    RfCard(onClick = onClick) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(service.name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Polish (2026-12-10): the source title lived here — sources live only in
+                // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
+                if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.width(10.dp))
+            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = "فتح", modifier = Modifier.size(24.dp), tint = p.brand)
+        }
+    }
+}
+
+@Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+private fun ServiceDetail(service: GovernmentService, services: AppServices, nav: Nav) {
+    val p = LocalRafeeq.current
+    // Item 19 (2026-12-09): case first, then type, then checklist. The docs/steps/fees stay hidden until
+    // a case is picked; a case with a `goto` navigates to its target service instead.
+    val flow = ServiceCaseFlows.flowFor(service.id)
+    var caseId by rememberSaveable(service.id) { mutableStateOf<String?>(null) }
+    var typeIdx by rememberSaveable(service.id) { mutableStateOf(0) }
+    val pickedCase = flow?.cases?.firstOrNull { it.id == caseId }
+    val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+    val casePicked = flow == null || pickedCase != null
+    val docs = if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
+    val steps = if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
+    // The detail's own back row is the shared ScreenScaffold header now
+    // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
+    ScreenScaffold("تفاصيل الخدمة", nav, scroll = false) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(vertical = RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            item {
+                RfCard {
+                    Text(service.name, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(RafeeqSpacing.sm))
+                    Text(service.online.ifBlank { "راجع الجهة الرسمية لمعرفة طريقة التقديم." }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                    if (service.office.isNotBlank()) {
+                        Spacer(Modifier.height(RafeeqSpacing.sm))
+                        Text("مكان التقديم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+                        Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                    }
+                }
+            }
+            // Item 19 (2026-12-09): the case picker comes first. Until a case is picked, the papers,
+            // steps and fees stay hidden — the base lists mix the cases together.
+            if (flow != null) item {
+                SectionTitle("اختار حالتك")
+                RfCard {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                        flow.cases.forEach { c ->
+                            RfChip(c.label, selected = c.id == caseId, onClick = {
+                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+                                if (v?.goto != null) nav.push("service:${v.goto}")
+                                else { caseId = c.id; typeIdx = 0 }
+                            })
+                        }
+                    }
+                    if (pickedCase == null) {
+                        Spacer(Modifier.height(RafeeqSpacing.sm))
+                        Text("اختار حالتك الأول.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+                    }
+                }
+            }
+            // A case with no papers of its own shows its notice and nothing else (under-15 national ID:
+            // no card is issued before 15 — the birth certificate is the document).
+            // Instinct 2026-12-09, answer 3: hide «ضيف لمشاويري» while this notice-only state shows.
+            // Native has no trips button on this screen at all (no trip basket is ported), so there is
+            // nothing to hide here — if one is ever added, gate it on this same state.
+            if (pickedCase != null && pickedCase.notice != null && pickedCase.hideDocs) item {
+                RfCard { Text(pickedCase.notice, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)) }
+            }
+            if (casePicked && !(pickedCase != null && pickedCase.hideDocs)) {
+                if (docs.isNotEmpty()) item {
+                    SectionTitle("الأوراق المطلوبة")
+                    RfCard {
+                        docs.forEachIndexed { index, doc ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
+                                Text("${index + 1}.", color = p.brand, fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
+                                Spacer(Modifier.width(RafeeqSpacing.sm))
+                                Text(doc, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+                if (steps.isNotEmpty()) item {
+                    SectionTitle("تعمل إيه؟")
+                    RfCard {
+                        steps.forEachIndexed { index, step ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+                                Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                                    Text("${index + 1}", color = p.brand, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(Modifier.width(9.dp))
+                                Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+                if (service.fees.isNotEmpty()) item {
+                    SectionTitle("الرسوم المنشورة")
+                    RfCard {
+                        // The type step is the fee-options step: with several fee rows the user picks a type
+                        // first and sees its price; with one row there is no type to pick.
+                        if (service.fees.size > 1) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                                service.fees.forEachIndexed { i, fee ->
+                                    RfChip(fee.label, selected = i == typeIdx, onClick = { typeIdx = i })
+                                }
+                            }
+                            Spacer(Modifier.height(RafeeqSpacing.sm))
+                            FeeLine(service.fees[typeIdx.coerceIn(service.fees.indices)], service.feesReadAt ?: service.checkedAt, service.sourceDate)
+                        } else {
+                            service.fees.forEach { fee -> FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate) }
+                        }
+                        // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
+                        // Instinct 2026-12-09, answer 4: the DATES now show under each fee line above — the
+                        // source date plus our reading date — while the source itself stays in «مصادر المعلومات».
+                    }
+                }
+            }
+            if (casePicked && (variant?.note?.isNotBlank() == true || service.note.isNotBlank())) item {
+                SectionTitle("ملاحظات")
+                Spacer(Modifier.height(8.dp))
+                RfCard {
+                    if (variant?.note?.isNotBlank() == true) Text(variant.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 6, overflow = TextOverflow.Ellipsis)
+                    if (service.note.isNotBlank()) {
+                        if (variant?.note?.isNotBlank() == true) Spacer(Modifier.height(RafeeqSpacing.sm))
+                        Text(service.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 6, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(RafeeqSpacing.lg)) }
+        }
+    }
+}
+
+/** ISO yyyy-MM-dd to dd/MM/yyyy; anything else is shown as-is, never re-guessed. */
+private fun dmy(iso: String): String {
+    val m = Regex("^(\\d{4})-(\\d{2})-(\\d{2})$").matchEntire(iso.trim())
+    return if (m != null) "${m.groupValues[3]}/${m.groupValues[2]}/${m.groupValues[1]}" else iso
+}
+
+@Composable
+private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Text(fee.label, modifier = Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+            Spacer(Modifier.width(RafeeqSpacing.sm))
+            if (fee.price != null) Text(fee.price, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+        }
+        when (fee.state) {
+            "undated" -> Text("صفحة بلا تاريخ", fontSize = RafeeqType.caption, color = p.goldText)
+            // Item 13 (2026-12-09): the fee state stays, the source name does not.
+            "unconfirmed" -> Text("مش منشورة", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "not_published" -> Text("مش منشور", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "missing" -> Text("مفيش قيمة منشورة", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+        }
+        // Instinct 2026-12-09, answer 4: the SOURCE date under the price, plus our reading date.
+        // No date is ever guessed: a source that states no date renders «غير مذكور», and a missing
+        // reading date renders the same. The per-fee date wins; the service-level date is the fallback.
+        // The «undated» amber tag above stays — it is a real warning.
+        Text(
+            "تاريخ المصدر: ${(fee.sourceDate ?: serviceSourceDate)?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"} · اتقرا يوم ${readAt?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"}",
+            fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
+    }
+}

@@ -1,0 +1,69 @@
+package eg.rafeeq.app
+
+import eg.rafeeq.app.ui.theme.RafeeqThemes
+import eg.rafeeq.app.ui.theme.action
+import eg.rafeeq.app.ui.theme.destructive
+import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.premium
+import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedOnFill
+import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.warningTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The roles are the contract screens write against, so they have to stay separate: a chosen chip must not be the
+ * action colour, and a failure must not be either. Every theme is checked, light and dark, because a role that
+ * collapses in one palette is how the five-jobs green started.
+ */
+class ThemeRolesTest {
+
+    private fun contrast(a: androidx.compose.ui.graphics.Color, b: androidx.compose.ui.graphics.Color): Double {
+        fun lum(c: androidx.compose.ui.graphics.Color): Double {
+            fun ch(v: Float) = if (v <= 0.03928f) v / 12.92 else Math.pow(((v + 0.055) / 1.055).toDouble(), 2.4)
+            return 0.2126 * ch(c.red) + 0.7152 * ch(c.green) + 0.0722 * ch(c.blue)
+        }
+        val l1 = lum(a); val l2 = lum(b)
+        return (maxOf(l1, l2) + 0.05) / (minOf(l1, l2) + 0.05)
+    }
+
+    @Test fun everyThemeKeepsTheRolesApart() {
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+            assertNotEquals("$name/$variant: a chosen chip must not be the action colour", p.action, p.selectedFill)
+            assertNotEquals("$name/$variant: a failure must not be the action colour", p.action, p.failure)
+            assertNotEquals("$name/$variant: destructive must not be the action colour", p.action, p.destructive)
+            assertNotEquals("$name/$variant: premium must not be the action colour", p.action, p.premium)
+        }
+    }
+
+    @Test fun aChosenChipIsReadable() {
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+            val ratio = contrast(p.selectedText, p.selectedFill)
+            assertTrue("$name/$variant: selected label on the selected wash is $ratio, needs 4.5", ratio >= 4.5)
+        }
+    }
+
+    @Test fun aSegmentedChoiceIsReadableOnItsFill() {
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+            val ratio = contrast(p.selectedText, p.selectedOnFill)
+            assertTrue("$name/$variant: chosen segment label on mint is $ratio, needs 4.5", ratio >= 4.5)
+        }
+    }
+
+    @Test fun failureAndWarningAreDifferentJobs() {
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+            assertNotEquals("$name/$variant: urgency is not failure", p.failure, p.warningTime)
+        }
+    }
+
+    @Test fun actionIsStillTheThemesBrand() {
+        assertEquals(RafeeqThemes.all.getValue("classic").brand, RafeeqThemes.all.getValue("classic").action)
+        // The border of a chosen chip belongs to the state family, not to the action colour: the whole point is that
+        // a state never borrows the colour of a button.
+        assertEquals(RafeeqThemes.all.getValue("classic").selectedBorder, RafeeqThemes.all.getValue("classic").selectedText)
+    }
+}

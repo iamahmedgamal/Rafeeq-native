@@ -1,0 +1,297 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+package eg.rafeeq.app.offices.ui
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.offices.NoOfficesLocation
+import eg.rafeeq.app.offices.NoOfficesSource
+import eg.rafeeq.app.offices.Office
+import eg.rafeeq.app.offices.OfficesLocation
+import eg.rafeeq.app.offices.OfficesLogic
+import eg.rafeeq.app.offices.OfficesSource
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.util.HamzaFix
+import kotlinx.coroutines.launch
+
+/**
+ * دليل المكاتب, ported from legacy `components/OfficesDirectory.jsx` (plain list, no map pins)
+ * and `components/Places.jsx` (nearest + maps link), against the bundled `data/offices.json`.
+ * Strings live in OfficesCopy; data, search and nearest live in OfficesReader.
+ *
+ * Sources rule (Ahmed): source titles and URLs live ONLY in the Profile «مصادر المعلومات» tab.
+ * This screen shows only the official / more-than-one-source badge, never a source link.
+ * The bundled row already carries its full record, so opening a card needs no second load.
+ */
+@Composable
+fun OfficesScreen(
+    services: AppServices,
+    nav: Nav,
+    source: OfficesSource = NoOfficesSource,
+    location: OfficesLocation = NoOfficesLocation
+) {
+    var rows by remember { mutableStateOf<List<Office>>(emptyList()) }
+    var phase by remember { mutableStateOf(Phase.LOADING) }
+    var query by remember { mutableStateOf("") }
+    var cat by remember { mutableStateOf(OfficesLogic.ALL) }
+    var group by remember { mutableStateOf(OfficesLogic.ALL) }
+    var visible by remember { mutableStateOf(OfficesLogic.PAGE_SIZE) }
+    var card by remember { mutableStateOf<Office?>(null) }
+    var nearest by remember { mutableStateOf(NearestPhase.IDLE) }
+    var nearestId by remember { mutableStateOf<String?>(null) }
+    var nearestKm by remember { mutableStateOf<Double?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun refresh() {
+        phase = Phase.LOADING
+        scope.launch {
+            source.loadDirectory().fold(
+                onSuccess = { loaded ->
+                    rows = loaded
+                    phase = if (loaded.none { !it.hidden }) Phase.EMPTY else Phase.READY
+                },
+                onFailure = { phase = Phase.FAILED }
+            )
+        }
+    }
+
+    LaunchedEffect(Unit) { if (rows.isEmpty()) refresh() }
+
+    // Any filter change resets paging to the first page.
+    fun resetFilters(newCat: String = cat, newGroup: String = group, newQuery: String = query) {
+        cat = newCat; group = newGroup; query = newQuery
+        visible = OfficesLogic.PAGE_SIZE
+        nearest = NearestPhase.IDLE; nearestId = null; nearestKm = null
+    }
+
+    val filtered = remember(rows, cat, group, query) { OfficesLogic.filter(rows, cat, group, query) }
+    val shown = remember(filtered, visible) { OfficesLogic.page(filtered, visible) }
+    val catOptions = remember(rows, group, query) { OfficesLogic.catOptions(rows, group, query) }
+    val groupOptions = remember(rows, cat, query) { OfficesLogic.groupOptions(rows, cat, query) }
+
+    fun openMaps(row: Office) {
+        val url = row.mapsUrl() ?: return
+        services.urlOpener.open(url)
+    }
+
+    fun findNearest() {
+        nearest = NearestPhase.BUSY
+        scope.launch {
+            val coords = location.coords()
+            if (coords == null) {
+                nearest = NearestPhase.DENIED
+            } else {
+                val best = OfficesLogic.nearest(filtered, coords)
+                if (best == null) nearest = NearestPhase.EMPTY
+                else {
+                    nearestId = best.first.id; nearestKm = best.second
+                    nearest = NearestPhase.RESULT
+                }
+            }
+        }
+    }
+
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val ink = if (dark) p.paper else p.ink
+
+    ScreenScaffold(OfficesCopy.TITLE, nav) {
+        // The directory-wide honesty line, from the rows actually loaded:
+        // 970 of 978 official coordinates verified (2026-11-30); the 4,444
+        // directory rows carry no coordinates at all.
+        val verifiedCount = remember(rows) { rows.count { it.coordinatesVerified } }
+        val withCoordsCount = remember(rows) { rows.count { it.hasCoordinates } }
+        val verifiedDate = remember(rows) { rows.firstOrNull { it.coordinatesVerified }?.coordinateVerifiedAt ?: "" }
+        MutedText(OfficesCopy.verifiedLine(verifiedCount, withCoordsCount, verifiedDate))
+
+        when (phase) {
+            Phase.LOADING -> LoadingState(OfficesCopy.LOADING)
+            Phase.FAILED -> ErrorState(OfficesCopy.SOURCE_FAILED, { refresh() }, OfficesCopy.RETRY, OfficesCopy.SOURCE_FAILED_HINT)
+            Phase.EMPTY -> EmptyState("مفيش مكاتب مسجلة دلوقتي.")
+            Phase.READY -> {
+                MutedText(OfficesCopy.SOURCE_READY)
+                NearestBlock(
+                    nearest = nearest, nearestId = nearestId, nearestKm = nearestKm,
+                    rows = rows, onNearest = { findNearest() }, onOpenMaps = { openMaps(it) },
+                    ink = ink
+                )
+
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { resetFilters(newQuery = it) },
+                    label = { Text(OfficesCopy.SEARCH_LABEL, fontSize = 12.sp) },
+                    placeholder = { Text(OfficesCopy.SEARCH_HINT, fontSize = 12.sp) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Category chips: the filter compares codes, the chip shows the label.
+                androidx.compose.foundation.layout.FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    catOptions.forEach { option ->
+                        val label = if (option == OfficesLogic.ALL) OfficesCopy.CAT_ALL else OfficesLogic.catLabel(option)
+                        RfChip(label, cat == option, { resetFilters(newCat = option, newGroup = OfficesLogic.ALL) })
+                    }
+                }
+
+                // Governorate chips: up to ~107 options, so one scrollable row, not a wrapping wall.
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), // edge-gate: allow ~107 governorate chips; a wrapping wall is unreadable at 320dp
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    groupOptions.forEach { option ->
+                        val label = if (option == OfficesLogic.ALL) OfficesCopy.GROUP_ALL else option
+                        RfChip(label, group == option, { resetFilters(newGroup = option) })
+                    }
+                }
+
+                MutedText(OfficesCopy.countOf(shown.size, filtered.size))
+                if (filtered.isEmpty()) EmptyState(OfficesCopy.NO_RESULTS)
+
+                shown.forEach { row ->
+                    OfficeRow(
+                        row = row,
+                        marked = nearestId == row.id,
+                        km = if (nearestId == row.id) nearestKm else null,
+                        onCard = { card = row },
+                        ink = ink
+                    )
+                }
+
+                if (card != null) CardBlock(row = card!!, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink)
+
+                when {
+                    OfficesLogic.hasMore(filtered, visible) -> {
+                        RfButton(OfficesCopy.nearestRemaining(OfficesLogic.remaining(filtered, visible)), { visible = OfficesLogic.nextVisibleCount(visible) })
+                    }
+                    filtered.isNotEmpty() -> MutedText(OfficesCopy.PAGING_END)
+                }
+            }
+        }
+
+        MutedText(OfficesCopy.FOOTNOTE)
+        Spacer(Modifier.height(2.dp))
+    }
+}
+
+private enum class Phase { LOADING, READY, FAILED, EMPTY }
+
+private enum class NearestPhase { IDLE, BUSY, RESULT, DENIED, EMPTY }
+
+@Composable
+private fun NearestBlock(
+    nearest: NearestPhase,
+    nearestId: String?,
+    nearestKm: Double?,
+    rows: List<Office>,
+    onNearest: () -> Unit,
+    onOpenMaps: (Office) -> Unit,
+    ink: Color
+) {
+    RfCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            RfButton(
+                if (nearest == NearestPhase.BUSY) OfficesCopy.NEAREST_BUSY else OfficesCopy.NEAREST,
+                onNearest,
+                enabled = nearest != NearestPhase.BUSY
+            )
+        }
+        when (nearest) {
+            NearestPhase.RESULT -> {
+                val row = rows.firstOrNull { it.id == nearestId }
+                if (row != null) {
+                    Text(
+                        OfficesCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, OfficesLogic.formatKm(nearestKm)),
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                    )
+                    val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
+                    if (subtitle.isNotBlank()) MutedText(subtitle)
+                    // The nearest office always has coordinates; they are
+                    // verified on 970 of the 978 official rows, unverified
+                    // on the rest — the line says which.
+                    MutedText(
+                        if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
+                        else OfficesCopy.UNVERIFIED_COORDS_LINE
+                    )
+                    if (row.hasCoordinates) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
+                }
+            }
+            NearestPhase.DENIED, NearestPhase.EMPTY -> MutedText(
+                if (nearest == NearestPhase.DENIED) OfficesCopy.NEAREST_DENIED else OfficesCopy.NEAREST_EMPTY
+            )
+            NearestPhase.IDLE -> MutedText(OfficesCopy.NEAREST_HINT)
+            else -> Unit
+        }
+    }
+}
+
+@Composable
+private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> Unit, ink: Color) {
+    val p = LocalRafeeq.current
+    RfCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
+                if (subtitle.isNotBlank()) MutedText(subtitle)
+                if (row.address.isNotBlank()) MutedText(row.address)
+            }
+            Text(
+                if (row.official) OfficesCopy.OFFICIAL_BADGE else OfficesCopy.MULTI_SOURCE_BADGE,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                color = if (row.official) p.brand else p.ink.copy(alpha = 0.6f)
+            )
+            if (marked && km != null) {
+                Spacer(Modifier.width(6.dp))
+                Text("${OfficesLogic.formatKm(km)} كم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+            }
+        }
+        RfButton(OfficesCopy.CARD_BUTTON, onCard)
+    }
+}
+
+@Composable
+private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> Unit, ink: Color) {
+    RfCard(Modifier.fillMaxWidth()) {
+        Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+        val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
+        if (subtitle.isNotBlank()) MutedText(subtitle)
+        SectionTitle(OfficesCopy.CARD_SECTION)
+        if (row.address.isNotBlank()) MutedText(OfficesCopy.cardAddress(row.address))
+        if (row.hours.isNotBlank()) MutedText(OfficesCopy.cardHours(row.hours))
+        if (row.phone.isNotBlank()) MutedText(OfficesCopy.cardPhone(row.phone))
+        if (row.note.isNotBlank()) MutedText(OfficesCopy.cardNote(row.note))
+        // Coordinates: a direct maps link at the real coordinates when the row has them, and the
+        // verification line with it — verified rows say so with the date, unverified rows say
+        // so plainly. Never a name search, never a pin presented as verified.
+        // Rows without coordinates get the no-map line and no button at all.
+        if (row.hasCoordinates) {
+            MutedText(
+                if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
+                else OfficesCopy.UNVERIFIED_COORDS_LINE
+            )
+            RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
+        } else {
+            MutedText(OfficesCopy.NO_COORDS_LINE)
+        }
+        RfButton(OfficesCopy.CLOSE, onClose)
+    }
+}
+

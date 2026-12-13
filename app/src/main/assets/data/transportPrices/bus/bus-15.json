@@ -1,0 +1,282 @@
+[
+ {
+  "id": "gobus-76-146-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Asiut - Hellaly",
+  "originAr": "القللى",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "القللى",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=146&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "00:30",
+  "departureCount": 9
+ },
+ {
+  "id": "gobus-76-146-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Asiut - Hellaly",
+  "originAr": "القللى",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "القللى",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=146&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "09:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-57-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Luxor",
+  "originAr": "القللى",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "القللى",
+   "الاقصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 575,
+  "earliestDeparture": "23:58",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-3-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Royssat",
+  "originAr": "القللى",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "القللى",
+   "الرويسات"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "08:01",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-3-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Royssat",
+  "originAr": "القللى",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "القللى",
+   "الرويسات"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "22:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-1-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Hurghada",
+  "originAr": "القللى",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "القللى",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "10:30",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-76-26-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Porto El Sokhna",
+  "originAr": "القللى",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "القللى",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=26&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "10:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-378-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Port Said Downtown",
+  "originAr": "القللى",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "القللى",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=378&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "08:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-76-47-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Ras Sedr",
+  "originAr": "القللى",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "القللى",
+   "راس سدر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=47&tripDate=07%2F12%2F2026",
+  "startFrom": 300,
+  "earliestDeparture": "08:01",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-59-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Arabsat - Nabq",
+  "originAr": "القللى",
+  "destinationAr": "عرب سات - نبق",
+  "stopsAr": [
+   "القللى",
+   "عرب سات - نبق"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=59&tripDate=07%2F12%2F2026",
+  "startFrom": 660,
+  "earliestDeparture": "22:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-7-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "El Gouna",
+  "originAr": "القللى",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "القللى",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "12:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-63-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Qena",
+  "originAr": "القللى",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "القللى",
+   "قنا"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "23:58",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-51-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Sharm Gobus Station",
+  "originAr": "القللى",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "القللى",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "08:01",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-76-51-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Kolaly",
+  "destination": "Sharm Gobus Station",
+  "originAr": "القللى",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "القللى",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=76&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "22:00",
+  "departureCount": 1
+ }
+]

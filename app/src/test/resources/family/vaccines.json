@@ -1,0 +1,301 @@
+[
+ {
+  "stage": "birth",
+  "months": 0,
+  "label": "عند الولادة (أول 24 ساعة - أسبوعين)",
+  "mandatory": [
+   {
+    "id": "v_hbv0",
+    "name": "الالتهاب الكبدي الفيروسي (B) الجرعة الصفرية",
+    "method": "حقن بالعضل - أول 24 ساعة",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_opv0",
+    "name": "شلل الأطفال الفموي (الجرعة الصفرية)",
+    "method": "نقطتان بالفم",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_bcg",
+    "name": "الدرن (BCG)",
+    "method": "حقن بالجلد - الكتف الأيسر",
+    "place": "",
+    "supplement": false
+   }
+  ],
+  "optional": []
+ },
+ {
+  "stage": "2m",
+  "months": 2,
+  "label": "عمر شهرين",
+  "mandatory": [
+   {
+    "id": "v_p1",
+    "name": "التطعيم الخماسي (الجرعة الأولى)",
+    "method": "حقن بالعضل - الفخذ الأيمن",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_o1",
+    "name": "شلل الأطفال الفموي (الجرعة الأولى)",
+    "method": "نقطتان بالفم",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_i1",
+    "name": "شلل الأطفال بالحقن (سولك IPV)",
+    "method": "حقن بالعضل - الفخذ الأيسر",
+    "place": "",
+    "supplement": false
+   }
+  ],
+  "optional": [
+   {
+    "id": "v_r1",
+    "name": "لقاح فيروس الروتا - الجرعة الأولى",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_pc1",
+    "name": "لقاح المكورات الرئوية - الجرعة الأولى",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   }
+  ]
+ },
+ {
+  "stage": "4m",
+  "months": 4,
+  "label": "عمر 4 شهور",
+  "mandatory": [
+   {
+    "id": "v_p2",
+    "name": "التطعيم الخماسي (الجرعة الثانية)",
+    "method": "حقن بالعضل - الفخذ الأيمن",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_o2",
+    "name": "شلل الأطفال الفموي (الجرعة الثانية)",
+    "method": "نقطتان بالفم",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_i2",
+    "name": "شلل الأطفال بالحقن (IPV - الجرعة الثانية)",
+    "method": "حقن بالعضل - الفخذ الأيسر",
+    "place": "",
+    "supplement": false
+   }
+  ],
+  "optional": [
+   {
+    "id": "v_r2",
+    "name": "لقاح فيروس الروتا - الجرعة الثانية",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_pc2",
+    "name": "لقاح المكورات الرئوية - الجرعة الثانية",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   }
+  ]
+ },
+ {
+  "stage": "6m",
+  "months": 6,
+  "label": "عمر 6 شهور",
+  "mandatory": [
+   {
+    "id": "v_p3",
+    "name": "التطعيم الخماسي (الجرعة الثالثة)",
+    "method": "حقن بالعضل - الفخذ الأيمن",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_o3",
+    "name": "شلل الأطفال الفموي (الجرعة الثالثة)",
+    "method": "نقطتان بالفم",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_i3",
+    "name": "شلل الأطفال بالحقن (IPV - الجرعة الثالثة)",
+    "method": "حقن بالعضل - الفخذ الأيسر",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_va6",
+    "name": "كبسولة فيتامين (أ) 100 ألف وحدة (مكمّل غذائي مش تطعيم)",
+    "method": "بالفم - الجدول الرسمي ولوحة مركز بيتفقوا على 100 ألف عند 6 شهور",
+    "place": "",
+    "supplement": true
+   }
+  ],
+  "optional": [
+   {
+    "id": "v_pc3",
+    "name": "لقاح المكورات الرئوية - الجرعة الثالثة",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_r3",
+    "name": "لقاح فيروس الروتا - الجرعة الثالثة (روتاتك فقط)",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_flu",
+    "name": "لقاح الإنفلونزا الموسمية",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   }
+  ]
+ },
+ {
+  "stage": "9m",
+  "months": 9,
+  "label": "عمر 9 شهور",
+  "mandatory": [
+   {
+    "id": "v_o4",
+    "name": "شلل الأطفال الفموي (الجرعة الرابعة)",
+    "method": "نقطتان بالفم",
+    "place": "",
+    "supplement": false
+   }
+  ],
+  "optional": []
+ },
+ {
+  "stage": "12m",
+  "months": 12,
+  "label": "عمر سنة (12 شهراً)",
+  "mandatory": [
+   {
+    "id": "v_mmr1",
+    "name": "الثلاثي الفيروسي (MMR - الجرعة الأولى)",
+    "method": "تحت الجلد - الذراع الأيمن",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_o5",
+    "name": "شلل الأطفال الفموي (الجرعة الخامسة)",
+    "method": "نقطتان بالفم",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_va12",
+    "name": "فيتامين (أ) (مكمّل غذائي مش تطعيم)",
+    "method": "بالفم - الجرعة مختلفة بين المصادر: الدليل الرسمي 100 ألف، ولوحة مركز 200 ألف (كبسولتين 100 أو كبسولة 200). اسأل مركزك",
+    "place": "",
+    "supplement": true
+   }
+  ],
+  "optional": [
+   {
+    "id": "v_var1",
+    "name": "لقاح الجديري المائي - الجرعة الأولى",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_ha1",
+    "name": "لقاح الالتهاب الكبدي (أ) - الجرعة الأولى",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_pcb",
+    "name": "المنشطة للمكورات الرئوية",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_men",
+    "name": "لقاح الحمى الشوكية المقترن الرباعي",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   }
+  ]
+ },
+ {
+  "stage": "18m",
+  "months": 18,
+  "label": "عمر سنة ونصف (18 شهراً)",
+  "mandatory": [
+   {
+    "id": "v_dtp",
+    "name": "المنشطة للثلاثي البكتيري (DTP)",
+    "method": "حقن بالعضل - الفخذ الأيسر",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_mmr2",
+    "name": "الثلاثي الفيروسي (MMR - الجرعة الثانية)",
+    "method": "تحت الجلد - الذراع الأيمن",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_opvb18",
+    "name": "شلل الأطفال الفموي (الجرعة المنشطة)",
+    "method": "نقطتان بالفم",
+    "place": "",
+    "supplement": false
+   },
+   {
+    "id": "v_va18",
+    "name": "فيتامين (أ) 200 ألف وحدة (مكمّل غذائي مش تطعيم)",
+    "method": "بالفم - كبسولة 200 ألف أو كبسولتين 100 ألف حسب مركزك، وبعدها كل 6 شهور لحد 5 سنين",
+    "place": "",
+    "supplement": true
+   }
+  ],
+  "optional": [
+   {
+    "id": "v_ha2",
+    "name": "لقاح الالتهاب الكبدي (أ) - الجرعة الثانية",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   },
+   {
+    "id": "v_var2",
+    "name": "لقاح الجديري المائي - الجرعة الثانية",
+    "method": "",
+    "place": "المصل واللقاح (VACSERA)",
+    "supplement": false
+   }
+  ]
+ }
+]

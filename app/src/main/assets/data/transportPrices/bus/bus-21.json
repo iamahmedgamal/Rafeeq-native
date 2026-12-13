@@ -1,0 +1,182 @@
+[
+ {
+  "id": "gobus-245-87-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=87&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "13:25",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-87-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=87&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "12:50",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-15-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "Giza",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=15&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "13:35",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-61-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "Almaza",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=61&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "12:50",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-8-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "Tahrir",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "13:25",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-8-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "Tahrir",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "13:35",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-27-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "NasrCity Station",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=27&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "13:25",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-27-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "NasrCity Station",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=27&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "12:50",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-245-9-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Porto South Beach",
+  "destination": "Nady El sekka",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=245&To=9&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "12:50",
+  "departureCount": 1
+ }
+]

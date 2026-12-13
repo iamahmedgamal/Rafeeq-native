@@ -1,0 +1,58 @@
+[
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-ca284e",
+  "operator": "Express El Wadi",
+  "origin": "مجمع رمسيس",
+  "originAr": "مجمع رمسيس",
+  "destination": "الخارجة",
+  "destinationAr": "الخارجة",
+  "startFrom": 500.0,
+  "departureCount": 1,
+  "earliestDeparture": "09:30 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=23&to=8&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-8131a8",
+  "operator": "Express El Wadi",
+  "origin": "مجمع رمسيس",
+  "originAr": "مجمع رمسيس",
+  "destination": "القصر",
+  "destinationAr": "القصر",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "09:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=23&to=13&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-61ae71",
+  "operator": "Express El Wadi",
+  "origin": "مجمع رمسيس",
+  "originAr": "مجمع رمسيس",
+  "destination": "بلاط المستشفى",
+  "destinationAr": "بلاط المستشفى",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "09:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=23&to=14&date=2026-12-07&pax=0"
+ },
+ {
+  "id": "express-el-wadi-x-x-noclass-2026-12-07-61e8e4",
+  "operator": "Express El Wadi",
+  "origin": "مجمع رمسيس",
+  "originAr": "مجمع رمسيس",
+  "destination": "موط",
+  "destinationAr": "موط",
+  "startFrom": 500.0,
+  "departureCount": 2,
+  "earliestDeparture": "09:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://expresselwadi.com/search?from=23&to=12&date=2026-12-07&pax=0"
+ }
+]

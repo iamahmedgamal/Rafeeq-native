@@ -1,0 +1,266 @@
+{
+ "now": 1796000000000,
+ "fields": [
+  {
+   "id": "bloodType",
+   "label": "فصيلة الدم",
+   "max": 12
+  },
+  {
+   "id": "allergies",
+   "label": "الحساسية",
+   "max": 200
+  },
+  {
+   "id": "conditions",
+   "label": "أمراض مزمنة",
+   "max": 200
+  },
+  {
+   "id": "medicines",
+   "label": "أدوية مستمرة",
+   "max": 200
+  },
+  {
+   "id": "contactName",
+   "label": "اسم شخص للطوارئ",
+   "max": 60
+  },
+  {
+   "id": "contactPhone",
+   "label": "رقم الطوارئ",
+   "max": 20
+  }
+ ],
+ "durations": [
+  {
+   "hours": 1,
+   "label": "ساعة"
+  },
+  {
+   "hours": 24,
+   "label": "24 ساعة"
+  },
+  {
+   "hours": 168,
+   "label": "7 أيام"
+  }
+ ],
+ "normInputs": [
+  {
+   "name": "plain",
+   "raw": {
+    "bloodType": "O+",
+    "allergies": "بنسلين"
+   },
+   "expected": {
+    "bloodType": "O+",
+    "allergies": "بنسلين",
+    "conditions": "",
+    "medicines": "",
+    "contactName": "",
+    "contactPhone": ""
+   }
+  },
+  {
+   "name": "control chars",
+   "raw": {
+    "allergies": "بنسلين\u0000\u001fمكسرات"
+   },
+   "expected": {
+    "bloodType": "",
+    "allergies": "بنسلين مكسرات",
+    "conditions": "",
+    "medicines": "",
+    "contactName": "",
+    "contactPhone": ""
+   }
+  },
+  {
+   "name": "whitespace collapse",
+   "raw": {
+    "conditions": "  ضغط   وسكر  "
+   },
+   "expected": {
+    "bloodType": "",
+    "allergies": "",
+    "conditions": "ضغط وسكر",
+    "medicines": "",
+    "contactName": "",
+    "contactPhone": ""
+   }
+  },
+  {
+   "name": "truncated",
+   "raw": {
+    "contactName": "اااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااا"
+   },
+   "expected": {
+    "bloodType": "",
+    "allergies": "",
+    "conditions": "",
+    "medicines": "",
+    "contactName": "اااااااااااااااااااااااااااااااااااااااااااااااااااااااااااا",
+    "contactPhone": ""
+   }
+  },
+  {
+   "name": "unknown key ignored",
+   "raw": {
+    "nope": "x",
+    "bloodType": "A-"
+   },
+   "expected": {
+    "bloodType": "A-",
+    "allergies": "",
+    "conditions": "",
+    "medicines": "",
+    "contactName": "",
+    "contactPhone": ""
+   }
+  },
+  {
+   "name": "empty",
+   "raw": {},
+   "expected": {
+    "bloodType": "",
+    "allergies": "",
+    "conditions": "",
+    "medicines": "",
+    "contactName": "",
+    "contactPhone": ""
+   }
+  }
+ ],
+ "hasData": [
+  {
+   "name": "empty",
+   "card": {},
+   "expected": false
+  },
+  {
+   "name": "only spaces",
+   "card": {
+    "allergies": "   "
+   },
+   "expected": false
+  },
+  {
+   "name": "one field",
+   "card": {
+    "bloodType": "O+"
+   },
+   "expected": true
+  }
+ ],
+ "qr": [
+  {
+   "name": "empty card",
+   "nameArg": "يوسف",
+   "card": {},
+   "hours": 1,
+   "now": 1796000000000,
+   "expected": null
+  },
+  {
+   "name": "full one hour",
+   "nameArg": "يوسف",
+   "card": {
+    "bloodType": "O+",
+    "allergies": "بنسلين",
+    "conditions": "ربو",
+    "medicines": "فنتولين",
+    "contactName": "منى",
+    "contactPhone": "01000000000"
+   },
+   "hours": 1,
+   "now": 1796000000000,
+   "expected": {
+    "text": "بطاقة طوارئ طبية - رفيق\nالاسم: يوسف\nفصيلة الدم: O+\nالحساسية: بنسلين\nأمراض مزمنة: ربو\nأدوية مستمرة: فنتولين\nاسم شخص للطوارئ: منى\nرقم الطوارئ: 01000000000\nصالحة حتى: 30/11/2026 03:53",
+    "expiresAt": 1796003600000
+   }
+  },
+  {
+   "name": "full 24",
+   "nameArg": "يوسف",
+   "card": {
+    "bloodType": "O+",
+    "allergies": "بنسلين",
+    "conditions": "ربو",
+    "medicines": "فنتولين",
+    "contactName": "منى",
+    "contactPhone": "01000000000"
+   },
+   "hours": 24,
+   "now": 1796000000000,
+   "expected": {
+    "text": "بطاقة طوارئ طبية - رفيق\nالاسم: يوسف\nفصيلة الدم: O+\nالحساسية: بنسلين\nأمراض مزمنة: ربو\nأدوية مستمرة: فنتولين\nاسم شخص للطوارئ: منى\nرقم الطوارئ: 01000000000\nصالحة حتى: 01/12/2026 02:53",
+    "expiresAt": 1796086400000
+   }
+  },
+  {
+   "name": "unknown duration falls back to one hour",
+   "nameArg": "يوسف",
+   "card": {
+    "bloodType": "O+",
+    "allergies": "بنسلين",
+    "conditions": "ربو",
+    "medicines": "فنتولين",
+    "contactName": "منى",
+    "contactPhone": "01000000000"
+   },
+   "hours": 5,
+   "now": 1796000000000,
+   "expected": {
+    "text": "بطاقة طوارئ طبية - رفيق\nالاسم: يوسف\nفصيلة الدم: O+\nالحساسية: بنسلين\nأمراض مزمنة: ربو\nأدوية مستمرة: فنتولين\nاسم شخص للطوارئ: منى\nرقم الطوارئ: 01000000000\nصالحة حتى: 30/11/2026 03:53",
+    "expiresAt": 1796003600000
+   }
+  },
+  {
+   "name": "no name",
+   "nameArg": "",
+   "card": {
+    "bloodType": "A+"
+   },
+   "hours": 1,
+   "now": 1796000000000,
+   "expected": {
+    "text": "بطاقة طوارئ طبية - رفيق\nالاسم: -\nفصيلة الدم: A+\nصالحة حتى: 30/11/2026 03:53",
+    "expiresAt": 1796003600000
+   }
+  },
+  {
+   "name": "long name cut",
+   "nameArg": "اااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااا",
+   "card": {
+    "bloodType": "A+"
+   },
+   "hours": 1,
+   "now": 1796000000000,
+   "expected": {
+    "text": "بطاقة طوارئ طبية - رفيق\nالاسم: اااااااااااااااااااااااااااااااااااااااااااااااااااااااااااا\nفصيلة الدم: A+\nصالحة حتى: 30/11/2026 03:53",
+    "expiresAt": 1796003600000
+   }
+  }
+ ],
+ "expired": [
+  {
+   "name": "before",
+   "expiresAt": 1796000000001,
+   "now": 1796000000000,
+   "expected": false
+  },
+  {
+   "name": "exactly now",
+   "expiresAt": 1796000000000,
+   "now": 1796000000000,
+   "expected": true
+  },
+  {
+   "name": "after",
+   "expiresAt": 1795999999999,
+   "now": 1796000000000,
+   "expected": true
+  }
+ ]
+}

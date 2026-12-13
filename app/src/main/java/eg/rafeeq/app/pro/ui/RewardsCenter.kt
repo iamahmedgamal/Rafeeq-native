@@ -1,0 +1,249 @@
+package eg.rafeeq.app.pro.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/**
+ * Port of components/RewardsCenter.jsx: a collapsed section on the profile that shows the signed-in member's
+ * points balance, the visible leaderboard and the rewards store. Every action goes to the existing backend
+ * (`/api/community` with action points_store / points_board / points_visibility / points_redeem), never Firestore.
+ *
+ * PLACEHOLDER: [NoRewardsApi] is the default until the backend client is wired, so a real run shows the legacy
+ * load-failure state and its retry. The cosmetic preview beside a store row (AvatarSvg / utils/cosmetics) is not
+ * ported; only the row's own title, duration and cost are drawn.
+ */
+data class Reward(val id: String, val kind: String, val target: String, val title: String, val titleEn: String, val days: Int, val cost: Int, val minXp: Int)
+
+data class RewardsStore(val balance: Int, val xp: Int, val visible: Boolean, val rewards: List<Reward>)
+
+data class BoardRow(val name: String, val xp: Int)
+
+sealed interface RewardsResult<out T> {
+    data class Ok<T>(val value: T) : RewardsResult<T>
+    data class Err(val message: String) : RewardsResult<Nothing>
+}
+
+/** The backend seam. Actions mirror RewardsCenter.jsx exactly. */
+interface RewardsApi {
+    suspend fun store(): RewardsResult<RewardsStore>
+    suspend fun board(period: String): RewardsResult<List<BoardRow>>
+    suspend fun setVisible(visible: Boolean): RewardsResult<Unit>
+    suspend fun redeem(rewardId: String, requestId: String): RewardsResult<Unit>
+}
+
+object NoRewardsApi : RewardsApi {
+    private const val FAIL = "تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال."
+    override suspend fun store(): RewardsResult<RewardsStore> = RewardsResult.Err(FAIL)
+    override suspend fun board(period: String): RewardsResult<List<BoardRow>> = RewardsResult.Err(FAIL)
+    override suspend fun setVisible(visible: Boolean): RewardsResult<Unit> = RewardsResult.Err(FAIL)
+    override suspend fun redeem(rewardId: String, requestId: String): RewardsResult<Unit> = RewardsResult.Err(FAIL)
+}
+
+@Composable
+fun RewardsCenter(
+    authorized: Boolean,
+    modifier: Modifier = Modifier,
+    api: RewardsApi = NoRewardsApi,
+    startOpened: Boolean = false,
+    initialStore: RewardsStore? = null,
+    initialBoard: List<BoardRow>? = null,
+    initialError: Boolean = false,
+    initialMessage: String = "",
+    // Dashboard-published catalog from the remote-config pack: display-only
+    // fallback when the server store cannot load. Balances/redeem stay
+    // server-authoritative; nothing here can be redeemed offline.
+    fallbackCatalog: List<Reward> = emptyList(),
+) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    val ink = if (dark) Color.White else p.nile
+    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
+    val paper = if (dark) p.night else p.paper
+    val line = if (dark) p.nightLine else Color(0xFFE2E8F0)
+    val brand = if (dark) p.mint else p.brand
+    var opened by remember { mutableStateOf(startOpened) }
+    var view by remember { mutableStateOf("board") }
+    var period by remember { mutableStateOf("month") }
+    var data by remember { mutableStateOf(initialStore) }
+    var storeError by remember { mutableStateOf(initialError) }
+    var board by remember { mutableStateOf(initialBoard) }
+    var message by remember { mutableStateOf(initialMessage) }
+    var busy by remember { mutableStateOf(false) }
+    var storeAttempt by remember { mutableStateOf(0) }
+    var confirmRedeem by remember { mutableStateOf<Reward?>(null) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(opened, authorized, storeAttempt) {
+        if (!opened || !authorized) return@LaunchedEffect
+        data = null; storeError = false
+        when (val r = api.store()) {
+            is RewardsResult.Ok -> data = r.value
+            is RewardsResult.Err -> storeError = true
+        }
+    }
+    LaunchedEffect(opened, authorized, view, period) {
+        if (!opened || !authorized || view != "board") return@LaunchedEffect
+        when (val r = api.board(period)) {
+            is RewardsResult.Ok -> board = r.value
+            is RewardsResult.Err -> message = r.message
+        }
+    }
+
+    fun submit(f: suspend () -> RewardsResult<Unit>, refresh: Boolean = true) {
+        if (busy) return
+        busy = true; message = ""
+        scope.launch {
+            val out = f()
+            if (out is RewardsResult.Ok && refresh) {
+                when (val latest = api.store()) {
+                    is RewardsResult.Ok -> { data = latest.value; storeError = false; if (latest.value.rewards.isEmpty()) view = "board" }
+                    is RewardsResult.Err -> { data = null; storeError = true }
+                }
+            }
+            message = if (out is RewardsResult.Ok) "تم الحفظ." else (out as RewardsResult.Err).message
+            busy = false
+        }
+    }
+
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, line)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { opened = !opened }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = brand)
+                }
+                Text("المكافآت وترتيب المساهمين", Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Icon(painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(17.dp).rotate(if (opened) 180f else 0f), tint = ink)
+            }
+            if (opened) {
+                if (!authorized) {
+                    Text("سجّل دخول بجوجل عشان تتابع نقاطك.", fontSize = 14.sp, color = ink)
+                } else {
+                    if (storeError) {
+                        Text("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال.", fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                        Btn("إعادة التحميل", brand, ink, false) { storeAttempt += 1 }
+                        if (fallbackCatalog.isNotEmpty()) {
+                            Text("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                            fallbackCatalog.forEach { row ->
+                                Surface(shape = RoundedCornerShape(12.dp), color = paper) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                        Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                                        Text("${row.days} يوم · ${row.cost} نقطة", fontSize = 12.sp, color = muted)
+                                    }
+                                }
+                            }
+                        }
+                    } else if (data == null) {
+                        Text("جاري تحميل رصيدك والمكافآت…", fontSize = 14.sp, color = muted)
+                    }
+                    data?.let { d ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Stat("رصيد المكافآت", d.balance.toString(), paper, ink, muted, Modifier.weight(1f))
+                            Stat("السمعة", d.xp.toString(), paper, ink, muted, Modifier.weight(1f))
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Checkbox(d.visible, onCheckedChange = { v -> submit({ api.setVisible(v) }) }, enabled = !busy,
+                                colors = CheckboxDefaults.colors(checkedColor = brand))
+                            Text("إظهار اسم المستخدم في الترتيب", fontSize = 14.sp, color = ink)
+                        }
+                        if (d.rewards.isNotEmpty()) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Btn("الترتيب", brand, ink, view == "board") { message = ""; view = "board" }
+                                Btn("المتجر", brand, ink, view == "store") { message = ""; view = "store" }
+                            }
+                        }
+                    }
+                    if (view == "store" && data != null) {
+                        data!!.rewards.forEach { row ->
+                            Surface(shape = RoundedCornerShape(12.dp), color = paper) {
+                                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                                        Text("${row.days} يوم · ${row.cost} نقطة", fontSize = 12.sp, color = muted)
+                                    }
+                                    val can = data!!.balance >= row.cost && data!!.xp >= row.minXp && !busy
+                                    Btn("استبدال", brand, ink, false, enabled = can) { confirmRedeem = row }
+                                }
+                            }
+                        }
+                    } else if (view == "store" && message.isEmpty()) {
+                        Text("جاري تحميل المتجر…", fontSize = 14.sp, color = muted)
+                    }
+                    if (view == "board") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Btn("الشهر الحالي", brand, ink, period == "month") { if (period != "month") { board = null; message = ""; period = "month" } }
+                            Btn("من البداية", brand, ink, period == "all") { if (period != "all") { board = null; message = ""; period = "all" } }
+                        }
+                        val rows = board
+                        when {
+                            rows == null && message.isEmpty() -> Text("جاري تحميل الترتيب…", fontSize = 14.sp, color = muted)
+                            rows.isNullOrEmpty() -> if (message.isEmpty()) Text("مفيش مساهمين ظاهرين في الفترة دي.", fontSize = 14.sp, color = muted) else Unit
+                            else -> rows.forEachIndexed { i, r ->
+                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("${i + 1}.", fontSize = 14.sp, color = ink)
+                                    Text("@${r.name}", fontSize = 14.sp, color = ink, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
+                                    Text("· ${r.xp} XP", fontSize = 14.sp, color = muted, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
+                                }
+                            }
+                        }
+                    }
+                }
+                confirmRedeem?.let { row ->
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("تأكد استبدال النقاط بالمكافأة؟", fontSize = 14.sp, color = ink)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Btn("استبدال", brand, ink, true, enabled = !busy) {
+                                val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()
+                                confirmRedeem = null
+                                submit({ api.redeem(row.id, requestId) })
+                            }
+                            Btn("إلغاء", brand, ink, false) { confirmRedeem = null }
+                        }
+                    }
+                }
+                if (message.isNotEmpty()) Text(message, fontSize = 14.sp, color = ink)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: String, bg: Color, ink: Color, muted: Color, modifier: Modifier = Modifier) {
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(bg).padding(10.dp)) {
+        Text(label, fontSize = 12.sp, color = muted)
+        Text(value, Modifier.padding(top = 4.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
+    }
+}
+
+@Composable
+private fun Btn(label: String, brand: Color, ink: Color, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    val dark = LocalIsDark.current
+    val bg = if (selected) brand else Color.Transparent
+    val fg = if (selected) (if (dark) Color(0xFF06201C) else Color.White) else brand
+    Surface(shape = RoundedCornerShape(12.dp), color = bg, border = BorderStroke(1.dp, if (selected) brand else brand.copy(alpha = 0.4f)),
+        modifier = Modifier.clickable(enabled = enabled, onClick = onClick)) {
+        Text(label, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (enabled) fg else ink.copy(alpha = 0.4f))
+    }
+}

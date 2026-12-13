@@ -1,0 +1,33 @@
+# Parity classes the gate runs, one per line.
+# One file per lane. A lane adds or edits its own file and never touches another lane's, which is why this is not
+# a single string any more: two lanes adding a class to one line conflicts on every merge, and a union resolved by
+# hand is how a class goes missing. Lines starting with # and blank lines are ignored.
+parity.worship.WorshipParityTest
+parity.worship.WorshipDataTest
+parity.expenses.ExpensesParityTest
+parity.vault.VaultParityTest
+parity.goals.GoalsParityTest
+parity.expenses.SmartExpenseParityTest
+parity.expenses.CustomCategoriesParityTest
+parity.schools.SchoolsLogicParityTest
+parity.schools.SchoolsMergeParityTest
+parity.schools.SchoolsStatesTest
+parity.family.FamilyLogicParityTest
+parity.family.FamilyUiRulesTest
+parity.family.FamilyJsonTest
+parity.family.FamilyFeverTest
+parity.family.FamilyRecordsTest
+parity.family.FamilyGuidesTest
+parity.family.FamilyReportTest
+parity.family.FamilySafetyTest
+parity.family.FamilyDoseLogTest
+parity.family.VitalsParityTest
+parity.family.MedicalCardTest
+parity.family.InfantLogTest
+parity.schools.SchoolsLoaderTest
+parity.family.FamilyMembersTest
+parity.family.FamilyVaccinesUiTest
+parity.family.WeightChartGeometryTest
+parity.export.XlsxTest
+parity.export.FamilyWorkbooksTest
+parity.family.FamilyWorkbookRowsTest

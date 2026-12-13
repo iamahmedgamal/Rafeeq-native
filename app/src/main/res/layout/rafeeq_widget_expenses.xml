@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expenses widget, wide/rectangular. Identity colours only: Nile ground, porcelain text, brass add. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_exp_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#123F46"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_exp_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#BDE5D9"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/widget_exp_main"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#F4F7F6"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_exp_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#BDE5D9"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/widget_exp_today"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#F4B942"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_exp_add"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="#0F766E"
+        android:gravity="center"
+        android:text="+"
+        android:textColor="#F4F7F6"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+</LinearLayout>

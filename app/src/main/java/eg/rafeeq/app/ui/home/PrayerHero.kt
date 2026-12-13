@@ -1,0 +1,162 @@
+package eg.rafeeq.app.ui.home
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.worship.PrayerCalendar
+import eg.rafeeq.app.worship.WorshipHelpers
+
+/**
+ * Prayer card on the licensed Al-Azhar night photograph
+ * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
+ * Darkening is Nile #123F46 at 20% top to 55% bottom so the white timer
+ * and live line keep their margin over the lit minarets. Card is 150dp:
+ * 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16 = 150.
+ */
+@Composable
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
+    val p = LocalRafeeq.current
+    val shape = RoundedCornerShape(24.dp)
+    val next = state?.next
+    if (!showPrayer && !rows.any) return
+    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.nile)) {
+      Image(
+          painter = painterResource(R.drawable.al_azhar_night),
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.matchParentSize(),
+      )
+      Box(
+          Modifier.matchParentSize().background(
+              Brush.verticalGradient(
+                  listOf(
+                      Color(0xFF123F46).copy(alpha = 0.20f),
+                      Color(0xFF123F46).copy(alpha = 0.55f),
+                  )
+              )
+          )
+      )
+      Column(Modifier.fillMaxWidth()) {
+      if (showPrayer) Column(Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable(onClick = onClick).padding(horizontal = 16.dp)) {
+        Spacer(Modifier.height(20.dp))
+        if (next != null) {
+            val nowMs = homeClock(1000L) { System.currentTimeMillis() }
+            val target = next.at.toEpochMilli()
+            val timer = HomeTime.countdown(nowMs, target)
+            val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stack = maxWidth.value < 330f * scale
+                val title: @Composable () -> Unit = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(next.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        val nextTime = PrayerCalendar.formatPrayerTime(next.time)
+                        if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                                .background(Color(0xFFF4B942)).padding(horizontal = 10.dp, vertical = 4.dp))
+                    }
+                }
+                val clock: @Composable () -> Unit = {
+                    Text(timer, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                        modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
+                }
+                if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    title()
+                    clock()
+                } else Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    title()
+                    clock()
+                }
+            }
+            val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
+            Spacer(Modifier.height(14.dp))
+            if (fraction != null) {
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
+                    .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+                }
+            } else Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
+                val line = fastingTitle ?: dateLine ?: place
+                if (line != null) {
+                    val parts = line.split(" · ", limit = 2)
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
+                        if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
+                    }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        } else {
+            Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("اضغط لاختيار مدينتك وعرض المواقيت", color = Color.White, fontSize = 15.sp)
+            Text(fastingTitle ?: dateLine.orEmpty(), color = Color(0xFFF4B942), fontSize = 14.sp,
+                modifier = Modifier.padding(vertical = 12.dp))
+        }
+      }
+      if (rows.any) TodayRowsList(rows, onRow, onBand = true)
+      }
+    }
+}
+
+/** «النهارده» mini-list: the trip line. On the home it sits under search, outside the prayer card. */
+@Composable
+fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = false) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val ink = if (onBand) Color.White else if (dark) Color.White else p.ink
+    val sub = if (onBand) p.mint else p.mutedText
+    val brassInk = if (onBand || dark) p.brass else p.goldText
+    val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
+        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, brassInk to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+    }
+    Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
+        items.forEachIndexed { i, (target, icon, rest) ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(if (onBand) p.mint.copy(alpha = .25f) else if (dark) p.nightLine else p.line))
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(painterResource(icon), null, tint = rest.first, modifier = Modifier.size(14.dp))
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    append(rest.second.first)
+                    rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Normal, color = sub)); append("· $extra"); pop() }
+                }, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = sub, modifier = Modifier.size(13.dp))
+            }
+        }
+    }
+}
+
+data class NextTrip(val name: String?)
+data class TodayRows(val trip: NextTrip? = null) {
+    val any get() = trip != null
+}

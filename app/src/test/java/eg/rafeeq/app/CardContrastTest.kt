@@ -1,0 +1,77 @@
+package eg.rafeeq.app
+
+import androidx.compose.ui.graphics.Color
+import eg.rafeeq.app.ui.theme.RafeeqThemes
+import eg.rafeeq.app.ui.theme.cardSurface
+import eg.rafeeq.app.ui.theme.contrastRatio
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.subtleText
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The contrast gate for the paper card (Instinct items 15, 17 and 20).
+ *
+ * The light card stopped being #FFFFFF, and a paper tone is darker than white, so every grey that was only just
+ * passing on white lost margin: `subtleText` measured 4.76:1 on white and 4.41:1 on the classic paper, and a 60%
+ * ink label went from 4.12:1 to 4.01:1. Neither shows up as "broken" in a screenshot - it reads as slightly faded -
+ * which is exactly why it is measured here instead of being judged by eye.
+ *
+ * The rule this file holds: secondary and tertiary text on a card is at least 4.5:1, in every theme, on the card that
+ * theme actually paints. The greys written as `copy(alpha = 0.62f / 0.65f)` were the first casualties - 65% ink
+ * measures 4.30:1 on emerald_calm and 4.29:1 on warm_night - so those call sites take the muted token now and the
+ * composite pattern is gone rather than guarded.
+ */
+class CardContrastTest {
+
+    private fun fail(name: String, what: String, ratio: Float) =
+        "$name: $what is ${"%.2f".format(ratio)}:1, under the 4.5:1 floor"
+
+    @Test
+    fun `secondary text on a light card is readable`() {
+        for ((name, light) in RafeeqThemes.all) {
+            val card = light.cardSurface
+            val ratio = contrastRatio(light.mutedText, card)
+            assertTrue(fail(name, "mutedText on the card", ratio), ratio >= 4.5f)
+        }
+    }
+
+    @Test
+    fun `tertiary text on a light card is readable`() {
+        for ((name, light) in RafeeqThemes.all) {
+            val card = light.cardSurface
+            val ratio = contrastRatio(light.subtleText, card)
+            assertTrue(fail(name, "subtleText on the card", ratio), ratio >= 4.5f)
+        }
+    }
+
+    @Test
+    fun `secondary and tertiary text on a dark card is readable`() {
+        for ((name, light) in RafeeqThemes.all) {
+            val dark = light.forDark()
+            val card = dark.cardSurface
+            assertTrue(fail(name, "dark mutedText", contrastRatio(dark.mutedText, card)), contrastRatio(dark.mutedText, card) >= 4.5f)
+            assertTrue(fail(name, "dark subtleText", contrastRatio(dark.subtleText, card)), contrastRatio(dark.subtleText, card) >= 4.5f)
+        }
+    }
+
+    @Test
+    fun `the chosen chip reads on its own wash`() {
+        // Item 17: «تمت مراجعته» is a chosen chip. Its label and its wash are the pair that was called faded.
+        for ((name, light) in RafeeqThemes.all) {
+            for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+                val ratio = contrastRatio(p.selectedText, p.selectedFill)
+                assertTrue(fail(name, "$variant selected label on its wash", ratio), ratio >= 4.5f)
+            }
+        }
+    }
+
+    @Test
+    fun `no light card is pure white`() {
+        for ((name, light) in RafeeqThemes.all) {
+            assertTrue("$name still paints a card #FFFFFF", light.cardSurface != Color(0xFFFFFFFF))
+        }
+    }
+}

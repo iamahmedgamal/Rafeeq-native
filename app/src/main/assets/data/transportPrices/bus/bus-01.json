@@ -1,0 +1,78 @@
+[
+ {
+  "id": "superjet-EGESNESR-EGCAIKAO-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Esna Armant",
+  "destination": "Cairo Mourad",
+  "originAr": "اسنا",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "اسنا",
+   "القاهرة"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 345,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGESN&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGCAI&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 377.49,
+  "departureCount": 1
+ },
+ {
+  "id": "superjet-EGESNESR-EGCAIRAM-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Esna Armant",
+  "destination": "Cairo Ramses Square",
+  "originAr": "اسنا",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "اسنا",
+   "القاهرة"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 375,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGESN&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGCAI&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 377.49,
+  "departureCount": 1
+ },
+ {
+  "id": "superjet-EGESNESA-EGCAIRAM-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Esna Al Sheikh Fadil",
+  "destination": "Cairo Ramses Square",
+  "originAr": "اسنا",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "اسنا",
+   "القاهرة"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 450,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGESN&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGCAI&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 431.42,
+  "departureCount": 1
+ },
+ {
+  "id": "superjet-EGESNESA-EGCAIKAO-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Esna Al Sheikh Fadil",
+  "destination": "Cairo Mourad",
+  "originAr": "اسنا",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "اسنا",
+   "القاهرة"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGESN&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGCAI&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 431.42,
+  "departureCount": 1
+ }
+]

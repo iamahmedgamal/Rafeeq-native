@@ -1,0 +1,345 @@
+{
+ "now": 1796000000000,
+ "roles": [
+  {
+   "id": "husband",
+   "label": "الزوج",
+   "canAdmin": true,
+   "canLogMed": true
+  },
+  {
+   "id": "wife",
+   "label": "الزوجة",
+   "canAdmin": true,
+   "canLogMed": true
+  },
+  {
+   "id": "parent",
+   "label": "ولي أمر",
+   "canAdmin": true,
+   "canLogMed": true
+  },
+  {
+   "id": "caregiver",
+   "label": "مرافق / جليسة (صلاحية محدودة)",
+   "canAdmin": false,
+   "canLogMed": true
+  }
+ ],
+ "canManage": [
+  {
+   "role": "husband",
+   "ok": true
+  },
+  {
+   "role": "wife",
+   "ok": true
+  },
+  {
+   "role": "parent",
+   "ok": true
+  },
+  {
+   "role": "caregiver",
+   "ok": false
+  },
+  {
+   "role": "nope",
+   "ok": false
+  },
+  {
+   "role": null,
+   "ok": false
+  },
+  {
+   "role": "",
+   "ok": false
+  }
+ ],
+ "invites": [
+  {
+   "name": "fresh",
+   "invite": {
+    "expiresAt": "2026-11-30T01:53:20.000Z"
+   },
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "expired",
+   "invite": {
+    "expiresAt": "2026-11-30T00:53:19.999Z"
+   },
+   "ok": false,
+   "reason": "انتهت صلاحية كود الدعوة"
+  },
+  {
+   "name": "exactlyNow",
+   "invite": {
+    "expiresAt": "2026-11-30T00:53:20.000Z"
+   },
+   "ok": false,
+   "reason": "انتهت صلاحية كود الدعوة"
+  },
+  {
+   "name": "used",
+   "invite": {
+    "used": true,
+    "expiresAt": "2026-11-30T01:53:20.000Z"
+   },
+   "ok": false,
+   "reason": "الدعوة مستخدمة أو ملغاة"
+  },
+  {
+   "name": "revoked",
+   "invite": {
+    "revoked": true,
+    "expiresAt": "2026-11-30T01:53:20.000Z"
+   },
+   "ok": false,
+   "reason": "الدعوة مستخدمة أو ملغاة"
+  },
+  {
+   "name": "noExpiry",
+   "invite": {},
+   "ok": false,
+   "reason": "انتهت صلاحية كود الدعوة"
+  },
+  {
+   "name": "missing",
+   "invite": null,
+   "ok": false,
+   "reason": "الدعوة مستخدمة أو ملغاة"
+  }
+ ],
+ "logs": [
+  {
+   "id": "l1",
+   "childId": "c1",
+   "medId": "m1",
+   "administeredAt": "2026-11-30T00:23:20.000Z"
+  },
+  {
+   "id": "l2",
+   "childId": "c1",
+   "medId": "m1",
+   "administeredAt": "2026-11-29T19:53:20.000Z"
+  },
+  {
+   "id": "l3",
+   "childId": "c2",
+   "medId": "m1",
+   "administeredAt": "2026-11-30T00:43:20.000Z"
+  },
+  {
+   "id": "l4",
+   "childId": "c1",
+   "medId": "m2",
+   "administeredAt": "2026-11-30T00:43:20.000Z"
+  }
+ ],
+ "duplicates": [
+  {
+   "name": "recentSameChildSameMed",
+   "childId": "c1",
+   "medId": "m1",
+   "min": 120,
+   "logs": [
+    {
+     "id": "l1",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:23:20.000Z"
+    },
+    {
+     "id": "l2",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-29T19:53:20.000Z"
+    },
+    {
+     "id": "l3",
+     "childId": "c2",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    },
+    {
+     "id": "l4",
+     "childId": "c1",
+     "medId": "m2",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    }
+   ],
+   "duplicate": true,
+   "lastId": "l1",
+   "minutesAgo": 30
+  },
+  {
+   "name": "outsideWindow",
+   "childId": "c1",
+   "medId": "m1",
+   "min": 20,
+   "logs": [
+    {
+     "id": "l1",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:23:20.000Z"
+    },
+    {
+     "id": "l2",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-29T19:53:20.000Z"
+    },
+    {
+     "id": "l3",
+     "childId": "c2",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    },
+    {
+     "id": "l4",
+     "childId": "c1",
+     "medId": "m2",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    }
+   ],
+   "duplicate": false,
+   "lastId": "l1",
+   "minutesAgo": 30
+  },
+  {
+   "name": "otherChild",
+   "childId": "c2",
+   "medId": "m1",
+   "min": 120,
+   "logs": [
+    {
+     "id": "l1",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:23:20.000Z"
+    },
+    {
+     "id": "l2",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-29T19:53:20.000Z"
+    },
+    {
+     "id": "l3",
+     "childId": "c2",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    },
+    {
+     "id": "l4",
+     "childId": "c1",
+     "medId": "m2",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    }
+   ],
+   "duplicate": true,
+   "lastId": "l3",
+   "minutesAgo": 10
+  },
+  {
+   "name": "otherMed",
+   "childId": "c1",
+   "medId": "m2",
+   "min": 120,
+   "logs": [
+    {
+     "id": "l1",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:23:20.000Z"
+    },
+    {
+     "id": "l2",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-29T19:53:20.000Z"
+    },
+    {
+     "id": "l3",
+     "childId": "c2",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    },
+    {
+     "id": "l4",
+     "childId": "c1",
+     "medId": "m2",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    }
+   ],
+   "duplicate": true,
+   "lastId": "l4",
+   "minutesAgo": 10
+  },
+  {
+   "name": "noLogs",
+   "childId": "c1",
+   "medId": "m1",
+   "min": 120,
+   "logs": [],
+   "duplicate": false,
+   "lastId": null,
+   "minutesAgo": null
+  },
+  {
+   "name": "noLogForChild",
+   "childId": "c9",
+   "medId": "m1",
+   "min": 120,
+   "logs": [
+    {
+     "id": "l1",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:23:20.000Z"
+    },
+    {
+     "id": "l2",
+     "childId": "c1",
+     "medId": "m1",
+     "administeredAt": "2026-11-29T19:53:20.000Z"
+    },
+    {
+     "id": "l3",
+     "childId": "c2",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    },
+    {
+     "id": "l4",
+     "childId": "c1",
+     "medId": "m2",
+     "administeredAt": "2026-11-30T00:43:20.000Z"
+    }
+   ],
+   "duplicate": false,
+   "lastId": null,
+   "minutesAgo": null
+  },
+  {
+   "name": "futureEntry",
+   "childId": "c3",
+   "medId": "m1",
+   "min": 120,
+   "logs": [
+    {
+     "id": "l5",
+     "childId": "c3",
+     "medId": "m1",
+     "administeredAt": "2026-11-30T00:58:20.000Z"
+    }
+   ],
+   "duplicate": false,
+   "lastId": "l5",
+   "minutesAgo": -5
+  }
+ ]
+}

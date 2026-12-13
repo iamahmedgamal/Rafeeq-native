@@ -1,0 +1,28 @@
+package eg.rafeeq.app.family
+
+import eg.rafeeq.app.export.FamilyWorkbooks
+
+/**
+ * The family model as the two spreadsheets need it (utils/xlsx.js 2.10.53).
+ *
+ * This lives outside the screen so the mapping can be tested. A field that is recorded in the app and dropped on
+ * the way to the sheet is exactly the kind of bug a render cannot show and a test of the writer alone cannot
+ * catch: the workbook would still be valid, still match legacy for the fields it was given, and silently lose
+ * somebody's lab note. Every field here is carried in the model's own words, and nothing is computed.
+ */
+object FamilyWorkbookRows {
+
+    fun memberRows(members: List<FamilyMember>): List<FamilyWorkbooks.FamilyMemberRow> = members.map {
+        FamilyWorkbooks.FamilyMemberRow(
+            id = it.id,
+            name = it.name,
+            relation = it.relation,
+            birthDate = it.birthDate,
+        )
+    }
+
+    /** The whole family, as the health workbook: the household, member by member. */
+    fun healthWorkbook(members: List<FamilyMember>): ByteArray = FamilyWorkbooks.health(
+        members = memberRows(members)
+    )
+}

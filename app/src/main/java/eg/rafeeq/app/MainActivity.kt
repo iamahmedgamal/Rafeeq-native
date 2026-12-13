@@ -1,0 +1,156 @@
+package eg.rafeeq.app
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import eg.rafeeq.app.core.AndroidLocationProvider
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.AppHost
+import eg.rafeeq.app.storage.PrefsStore
+import eg.rafeeq.app.sync.SyncBootstrap
+import eg.rafeeq.app.sync.SyncingKeyValueStore
+import eg.rafeeq.app.ui.theme.RafeeqTheme
+import kotlinx.coroutines.CompletableDeferred
+class MainActivity : ComponentActivity() {
+  private var pending: CompletableDeferred<Boolean>? = null
+  private var googlePicker: eg.rafeeq.app.core.AndroidGooglePicker? = null
+  private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+    googlePicker?.deliver(r.data)
+  }
+  private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> pending?.complete(r.values.any { it }) }
+  private var pendingNotif: CompletableDeferred<Boolean>? = null
+  private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    pendingNotif?.complete(granted); pendingNotif = null
+  }
+  override fun onCreate(b: Bundle?) {
+    super.onCreate(b)
+    // Installed before the first screen exists, so a crash on the very first frame is still written down.
+    eg.rafeeq.app.core.CrashReports.install(this)
+    val location = AndroidLocationProvider(applicationContext) {
+      CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
+    }
+    // The account picker exists only when the app has a Firebase config; without one the sign-in row hides itself.
+    val picker: eg.rafeeq.app.core.GooglePicker = try {
+      if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() && eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID.isNotBlank()) {
+        val client = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(
+          this,
+          com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(
+            com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN
+          ).requestIdToken(eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID).requestEmail().build()
+        )
+        eg.rafeeq.app.core.AndroidGooglePicker({ client.signInIntent }, { googleSignIn.launch(it) })
+          .also { googlePicker = it }
+      } else eg.rafeeq.app.core.NoGooglePicker
+    } catch (e: Exception) { eg.rafeeq.app.core.NoGooglePicker }
+    // The store every lane reads and writes goes through this wrapper, so a local write can
+    // mark its sync document dirty without touching any lane (see SyncingKeyValueStore).
+    val syncStore = SyncingKeyValueStore(PrefsStore(applicationContext))
+    val services = AppServices(
+      flags = eg.rafeeq.app.core.Flags(playBuild = eg.rafeeq.app.BuildConfig.PLAY_BUILD),
+      googlePicker = picker,
+      store = syncStore,
+      // The live network seam: the same Pages deployment the web app talks to. Without it every backend call in the
+      // app falls through to its offline branch, which is why the Ask Rafeeq sheet had no engine.
+      http = eg.rafeeq.app.core.AndroidHttp(),
+      location = location,
+      exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
+      urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
+      appSettings = eg.rafeeq.app.core.AndroidAppSettings(applicationContext),
+      // Android 13+ will not let the app post anything until the system prompt is answered. Without this the seam's
+      // request() had nothing to ask with, so a first-run user was recorded as having refused a prompt that was
+      // never shown, and prayer notifications stayed off. Below 33 there is nothing to ask: the gate then reads
+      // DENIED and offers the route to system settings.
+      notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext) {
+        if (android.os.Build.VERSION.SDK_INT < 33) false
+        else CompletableDeferred<Boolean>().also { pendingNotif = it; askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS) }.await()
+      },
+      audio = eg.rafeeq.app.core.AndroidAudioEngine(applicationContext),
+      // The khatma reminder is the app's only repeating local notification. It had no implementation, so the control
+      // in WorshipScreen could only ever answer "not scheduled".
+      notifier = eg.rafeeq.app.core.AndroidDailyNotifier(applicationContext),
+      // Firebase auth when the app has a config (google-services.json is gitignored, so a machine without it builds
+      // with SignedOut instead of crashing). The picker above produces the Google ID token and this trades it for a
+      // Firebase session, so sign-in completes; what it still depends on is the APK's signing SHA-1 being registered
+      // in the Firebase project, which a CI debug build's throwaway keystore is not.
+      auth = run {
+        try {
+          if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() && eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID.isNotBlank()) {
+            val fb = com.google.firebase.auth.FirebaseAuth.getInstance()
+            eg.rafeeq.app.core.FirebaseAuthState(fb, eg.rafeeq.app.core.FirebaseGoogleExchange(fb), eg.rafeeq.app.BuildConfig.WEB_CLIENT_ID)
+          } else eg.rafeeq.app.core.SignedOut
+        } catch (e: Exception) { eg.rafeeq.app.core.SignedOut }
+      },
+      // The Pro answer the owner sets from the dashboard, read from subscriptions/{uid}. With no Firebase config there
+      // is nothing to read, and NoEntitlements keeps answering "free" rather than pretending otherwise.
+      entitlements = run {
+        try {
+          if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) {
+            eg.rafeeq.app.core.FirestoreEntitlements(
+              com.google.firebase.firestore.FirebaseFirestore.getInstance(),
+              com.google.firebase.auth.FirebaseAuth.getInstance()
+            )
+          } else eg.rafeeq.app.core.NoEntitlements
+        } catch (e: Exception) { eg.rafeeq.app.core.NoEntitlements }
+      }
+    ) // OfflineHttp until live wiring is added
+    // User-data sync (Instinct review, item 2): offline-first Firestore backup under
+    // users/{uid}/sync/*, local stores staying the source of truth. Runs in the
+    // background and never blocks launch; without a Firebase config the backend is
+    // a no-op, and the legacy one-shot import runs here too (no-op until a dump
+    // producer exists — see sync/LegacyRestore.kt). The vault documents live in
+    // the same file VaultLane reads (filesDir/vault_docs.json).
+    SyncBootstrap.ensure(
+      applicationContext, services, syncStore,
+      firestore = try {
+        if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) com.google.firebase.firestore.FirebaseFirestore.getInstance() else null
+      } catch (e: Exception) { null },
+      auth = try {
+        if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) com.google.firebase.auth.FirebaseAuth.getInstance() else null
+      } catch (e: Exception) { null },
+      vaultDocs = eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(applicationContext.filesDir, "vault_docs.json"))
+    )
+    // The alarm window is seven days long, and it used to be rebuilt only on a reboot or a settings change. A launch
+    // is the moment that reliably happens, so a user who never reboots still hears the next prayer after day seven.
+    // Off the main thread: it reads the store, parses the cached calendar and sets up to thirty-five alarms.
+    Thread {
+      try {
+        eg.rafeeq.app.notif.NotifReplan.fromStore(applicationContext, services.store, System.currentTimeMillis())
+      } catch (e: Exception) { }
+    }.start()
+    // And the six-hourly floor under it: WorkManager's store survives a reboot and its scheduler retries, so a window
+    // eaten by a battery manager or a force-stop comes back without the user touching the app.
+    eg.rafeeq.app.notif.ReplanWork.ensure(applicationContext)
+    // Data packs (Ahmed direction 2026-12-11): one small manifest check on
+    // start, throttled to six hours, diffs only. Never per screen, never
+    // Firebase, never blocking launch; bundled data is the floor.
+    eg.rafeeq.app.datapacks.DataPackUpdater.checkAsync(
+      applicationContext,
+      runCatching {
+        @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
+      }.getOrDefault(0)
+    )
+    // Mushaf pack (Ahmed final decision 2026-12-11): not in the APK;
+    // auto-downloads on first open into filesDir (survives APK updates,
+    // so updates never re-download it). Fire-and-forget, never blocks home.
+    eg.rafeeq.app.mushaf.MushafPackDownloader.startAsync(applicationContext)
+    // The trains module's daily refresh (saved routes only, Wi-Fi only) + weekly summary.
+    eg.rafeeq.trains.TrainsAutomations.scheduleAll(applicationContext)
+    setContent {
+      val st = services.settings
+      // A locked colour theme has to render for a Pro account, so this reads the live answer from the account rather
+      // than the build flag: the owner activates Pro from the dashboard and the theme follows.
+      val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
+      val unlocked = { _: String -> proNow }
+      RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode) {
+        // first run shows the permissions screen before the app, once (rfq_perms_done)
+        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services) }
+      }
+    }
+  }
+  override fun onResume() {
+    super.onResume()
+    // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
+    // picks up a restore after a sign-in that happened after launch.
+    SyncBootstrap.maybeSyncOnResume()
+  }
+}

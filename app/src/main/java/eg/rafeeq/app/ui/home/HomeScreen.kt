@@ -1,0 +1,217 @@
+package eg.rafeeq.app.ui.home
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.cards.DailyCardTile
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.cardSurface
+import eg.rafeeq.app.ui.theme.emergency
+import eg.rafeeq.app.ui.theme.mutedText
+
+/**
+ * Home, approved order (Instinct): header → prayer card → weather/dollar
+ * thin strip → compact search → «النهارده» mini-list (only when items
+ * exist) → live banner → «الأقسام الرئيسية» + رتّب → tiles equal size
+ * 3-col icon+title in user order (one entry per section: the expenses and
+ * community tiles are the only doors to those sections) → daily card
+ * (new user, or when today content is not covered above) → tour (new user
+ * only). Greeting filler and tile tiers deleted. Rewards store stays in
+ * account; no Play label on «بيتك».
+ */
+data class HomeCard(val id: String, val title: String, val desc: String, @DrawableRes val icon: Int)
+
+fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(healthFeatures).first().cards
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false, isPro: Boolean = false) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val nileText = if (dark) Color.White else p.nile
+    val sub = p.mutedText
+    val brandText = if (dark) p.mint else p.brand
+    val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
+    val scroll = rememberScrollState(startScrollPx)
+    var edit by rememberSaveable { mutableStateOf(startInEdit) }
+    var orderHintSeen by rememberSaveable { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        // Edge-to-edge: custom topBar gets no automatic status inset (only
+        // TopAppBar does), so the header pads itself; zero until the SDK
+        // batch enables edge-to-edge, correct after it.
+        topBar = {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                // Item 19: the logo sat at the far end of this bar (the LEFT in Arabic) while every other screen put
+                // it at the start, so it jumped across the phone between screens. It opens the bar here too, and the
+                // word «رفيق» follows it, so the header reads the same everywhere.
+                Box(Modifier.size(44.dp).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = "الرئيسية" }, contentAlignment = Alignment.Center) {
+                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
+                }
+                Text(if (isPro) "رفيق Pro" else "رفيق", Modifier.padding(start = RafeeqSpacing.xs), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText)
+                Spacer(Modifier.weight(1f))
+                if (unreadSupport > 0) Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم" }, contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.lucide_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(18.dp))
+                    Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp).clip(CircleShape).background(p.emergency))
+                }
+                Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) "الإشعارات غير المقروءة: $unreadInbox" else "الإشعارات والأخبار" }, contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.lucide_bell), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(19.dp))
+                    if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 1.dp, end = 1.dp).defaultMinSize(20.dp, 20.dp).clip(CircleShape).background(p.emergency).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = RafeeqSpacing.xs), contentAlignment = Alignment.Center) {
+                        Text(if (unreadInbox > 99) "\u200E99+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    }
+                }
+            }
+        },
+        bottomBar = { RafeeqTabBar(tabs = legacyTabs(disabledTabs), selected = "home", onSelect = onTab) }
+    ) { pad ->
+        Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md,
+            // Explicit bottom padding inside the scroll so the last grid row
+            // can scroll fully above the tab bar (390dp screenshot: the row
+            // sat cut under the tab bar and taps landed on the bar).
+            bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            // Above everything, like the build people are running today: an available update is the first
+            // thing on the screen, and it disappears for good once it is dismissed or installed.
+            if (updateBanner != null) updateBanner()
+            SearchField(onOpen = onSearch)
+            val dateLine = DateText.todayLine(now) + " · " + (hijriText ?: DateText.hijriWords(now))
+            if (worshipActive) {
+                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, onClick = { onOpen("worship") }, dateLine = dateLine)
+            } else {
+                Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
+            }
+            WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
+            // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
+            if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
+            if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") })
+            if (today.any && !edit) Surface(shape = RoundedCornerShape(20.dp), color = p.cardSurface,
+                border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    Text("النهارده", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
+                        modifier = Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md))
+                    TodayRowsList(today, onRow = { onOpen(it) })
+                }
+            }
+            // Prominent section cards above (Ahmed); tiles below remain the full section grid.
+            if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it.isNotEmpty() && it !in disabledTabs }, onOpen)
+
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                Column {
+                    Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
+                        modifier = Modifier.clickable { edit = true; orderHintSeen = true })
+                    if (!orderHintSeen && !edit) Text("اضغط هنا لترتيب الأقسام", fontSize = 12.sp, color = sub)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                    val pill = Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
+                    val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+                    if (edit) Box(pill.background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash).clickable { edit = false }.padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
+                        Text("تم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = brandText, maxLines = 1, softWrap = false)
+                    }
+                    if (edit) Box(pill.alpha(if (userOrder == null) .4f else 1f).border(line, RoundedCornerShape(50))
+                        .then(if (userOrder != null) Modifier.clickable { onSaveOrder(null); edit = false } else Modifier)
+                        .padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
+                        Text("رجّع الترتيب الأصلي", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+            if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            if (edit) Text("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه.", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+
+            if (edit) EditGrid(cards, onReorder = { onSaveOrder(it) }) else HomeCardGrid(cards, onOpen = onOpen)
+
+            dailyCard?.let { if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(it) }
+            if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(painterResource(R.drawable.lucide_help_circle), null, tint = brandText, modifier = Modifier.size(14.dp))
+                Text("جولة سريعة", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = brandText)
+            }
+        }
+    }
+    AskFab(scroll.value, onClick = onAsk, forceVisible = askFabForceVisible)
+    }
+}
+
+/** Live banner: with a usable target the text is a 44dp button. */
+@Composable
+fun LiveBannerCard(text: String, target: String?, onOpen: (String) -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val shape = RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(RafeeqSpacing.md)) {
+        if (target != null) Text(text, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onOpen(target) }.wrapContentHeight(Alignment.CenterVertically))
+        else Text(text, fontSize = RafeeqType.body, color = if (dark) Color.White else p.ink)
+    }
+}
+
+/** «اسأل مجرب»: one line, speech-bubble-with-two-people icon (not the «بيتك» tab people icon), whole card clickable. */
+@Composable
+fun AskMojarrabCard(onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
+        .clickable(onClick = onClick).semantics { contentDescription = "اسأل مجرب، تجارب المجتمع" }
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(p.brand), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text("اسأل مجرب", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+            Text("اسأل ناس جرّبت الخدمة قبلك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Expenses: today's/month number + plus only, no amount input on Home (Ahmed). Whole card opens expenses. */
+@Composable
+fun ExpensesHomeCard(total: String?, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
+        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
+        .clickable(onClick = onClick).semantics { contentDescription = "المصروفات" }
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Column {
+            Text("مصروفات النهارده", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+            Text(total ?: "لسه مفيش مصروفات", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+        }
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
+            Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) p.mint else p.brand)
+        }
+    }
+}

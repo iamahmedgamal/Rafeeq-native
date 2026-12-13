@@ -1,0 +1,53 @@
+package eg.rafeeq.app.community.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.community.*
+import kotlinx.coroutines.launch
+
+/** Compose form from Community.jsx (showNew form). Sending goes through [CommunityRepository.createPost]. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable fun PostComposer(repo: CommunityRepository, health: Boolean, isPro: Boolean, isAdmin: Boolean, onDone: () -> Unit, onMessage: (String) -> Unit) {
+    val rooms = CommunityData.ROOMS
+    var room by remember { mutableStateOf(rooms.first().id) }
+    var tag by remember { mutableStateOf(CommunityData.POST_TAGS.first().id) }
+    var title by remember { mutableStateOf("") }; var body by remember { mutableStateOf("") }
+    var official by remember { mutableStateOf(false) }; var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("موضوع المشاركة", fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            rooms.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(r.label, fontSize = 12.sp) }) }
+        }
+        Text(PostDraft.privacyNote(health), fontSize = 12.sp)
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            CommunityData.POST_TAGS.forEach { t -> FilterChip(tag == t.id, { tag = t.id }, { Text(t.label, fontSize = 12.sp) }) }
+        }
+        OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text("العنوان (اختياري)") }, singleLine = true)
+        OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text("اكتب البوست هنا...") }, minLines = 3)
+        if (!isPro) Text("تقدر تعدّل البوست أول 15 دقيقة بعد النشر.", fontSize = 12.sp)
+        if (isAdmin) Row { Checkbox(official, { official = it }); Text("النشر كحساب «رفيق» الرسمي الموثّق", fontSize = 12.sp) }
+        Button(onClick = {
+            val err = PostDraft.error(title, body)
+            if (err != null) { onMessage(err); return@Button }
+            busy = true; onMessage("")
+            scope.launch {
+                val r = repo.createPost(room, tag, title.trim(), body.trim(), isAdmin && official)
+                busy = false
+                if (r == null) onDone() else onMessage(r)
+            }
+        }, enabled = !busy && PostDraft.bodyReady(body), modifier = Modifier.fillMaxWidth()) { Text(if (busy) "جاري النشر..." else "نشر المشاركة") }
+    }
+}

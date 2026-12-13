@@ -1,0 +1,78 @@
+package eg.rafeeq.app
+
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.family.FamilyMember
+import eg.rafeeq.app.family.FamilyStore
+import eg.rafeeq.app.family.ui.FamilyScreen
+import eg.rafeeq.app.nav.NavState
+import eg.rafeeq.app.storage.MemoryStore
+import eg.rafeeq.app.ui.theme.RafeeqTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * 320dp renders for the lane D and lane F surface ledger, six surfaces per batch, light and dark.
+ *
+ * These need Paparazzi, so they run on the build box and not in the plain-kotlinc gate:
+ *   ./gradlew :app:testDebugUnitTest --tests 'eg.rafeeq.app.LaneDFSurfaceShots'
+ * PNGs land in app/build/reports/paparazzi/debug/images.
+ *
+ * 640px wide at XHIGH is 320dp, the narrow breakpoint the legacy layout cares about, the same device config
+ * LaneFD320ShotTest uses. Each snapshot name is the batch name, and the surface it shows is written above its
+ * test in the words of the ledger row.
+ */
+class LaneDF3xShots {
+
+    @get:Rule val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig.PIXEL_5.copy(
+            screenWidth = 960, screenHeight = 1000, density = com.android.resources.Density.XXHIGH
+        )
+    )
+
+    private val self = FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21")
+    private val child = FamilyMember(
+        "c1", "سلمى", "طفل", birthDate = "2026-10-01", vaccines = listOf("bcg", "hepb1")
+    )
+
+    private fun services(): AppServices {
+        val store = MemoryStore()
+        FamilyStore.writeMembers(store, listOf(self, child))
+        return AppServices(store = store)
+    }
+
+    private fun shot(
+        name: String,
+        dark: Boolean,
+        memberId: String?,
+        tab: String?,
+        scrollPx: Int = 0
+    ) = paparazzi.snapshot(name) {
+        RafeeqTheme(theme = "classic", forceDark = dark) {
+            Box(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.ScrollState(scrollPx))) {
+                Box(Modifier.requiredHeight(2600.dp)) {
+                    FamilyScreen(
+                        services(), NavState(),
+                        initialSel = memberId
+                    )
+                }
+            }
+        }
+    }
+
+    // Proof that the tab strip is one scrollable row and never wraps onto a second line.
+    @Test fun tabStrip3x() = shot("b1_tab_strip_3x", false, "self", null, scrollPx = 1000)
+    @Test fun tabStrip3xDark() = shot("b1_tab_strip_3x_dark", true, "self", null, scrollPx = 1000)
+
+    // Family — Member block: member list, free-children chooser, add form, edit form, delete confirm with cascade
+    @Test fun memberBlock320() = shot("b1_member_block_3x", false, "self", null)
+    @Test fun memberBlock320Dark() = shot("b1_member_block_3x_dark", true, "self", null)
+
+}

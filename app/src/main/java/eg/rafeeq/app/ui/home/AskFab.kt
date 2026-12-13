@@ -1,0 +1,141 @@
+package eg.rafeeq.app.ui.home
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+
+/**
+ * Ahmed's FAB rule: 44dp, physical right, low; SHOW at the top, hide on
+ * scroll DOWN, show on scroll UP (not merely on stop). Pure state machine
+ * below so the rule is unit-tested, not eyeballed.
+ */
+object AskFabRule {
+    const val NEAR_TOP_DP = 24f
+    const val DELTA_DP = 8f
+
+    /** Next visibility given previous state, current scroll offset and the delta since last event. */
+    fun nextVisible(previous: Boolean, scrollDp: Float, deltaDp: Float): Boolean = when {
+        scrollDp <= NEAR_TOP_DP -> true
+        deltaDp > DELTA_DP -> false
+        deltaDp < -DELTA_DP -> true
+        else -> previous
+    }
+}
+
+/**
+ * Icon-only 44dp circle: nile (brand in dark), white R logo, shadow.
+ * Placed bottom 84dp (+ nav inset) and physical right 12dp, even in RTL.
+ * Home bottom clearance (HomeModel.HomeLayout) reserves offset+44+gap so
+ * the FAB never covers the last tile row or the card below it.
+ * Accessible name «اسأل رفيق».
+ */
+@Composable
+fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = null) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val density = LocalDensity.current
+    var visible by rememberSaveable { mutableStateOf(true) }
+    var lastScrollPx by rememberSaveable { mutableStateOf(scrollPx) }
+    LaunchedEffect(scrollPx) {
+        val deltaDp = (scrollPx - lastScrollPx) / density.density
+        visible = AskFabRule.nextVisible(visible, scrollPx / density.density, deltaDp)
+        lastScrollPx = scrollPx
+    }
+    val shown = forceVisible ?: visible
+    val t by animateFloatAsState(if (shown) 0f else 1f, tween(200), label = "askfab")
+    val pulse = rememberInfiniteTransition(label = "askfab-pulse")
+    val pulseScale by pulse.animateFloat(1f, 1.45f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "askfab-pulse-scale")
+    val pulseAlpha by pulse.animateFloat(0.45f, 0f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "askfab-pulse-alpha")
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        // Nav inset counted once here (tab bar counts its own); offset math
+        // and the gap over the tab bar live in EdgeClearance, unit-tested.
+        // If the FAB moves into a Scaffold-padded shell, drop this padding
+        // or the nav inset double-counts and the FAB floats a bar too high.
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars), contentAlignment = Alignment.BottomEnd) {
+            Box(
+                Modifier.padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp)
+                    .graphicsLayer { translationY = 56.dp.toPx() * t }.alpha(1f - t)
+                    .shadow(8.dp, CircleShape).size(44.dp).clip(CircleShape).background(Color(0xFF123F46))
+                    .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
+                    .semantics { contentDescription = "اسأل رفيق"; role = Role.Button },
+                contentAlignment = Alignment.Center
+            ) {
+                if (shown) Box(Modifier.size(44.dp).graphicsLayer { scaleX = pulseScale; scaleY = pulseScale; alpha = pulseAlpha }.border(2.dp, if (dark) p.mint else p.brand, CircleShape))
+                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(22.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
+            }
+        }
+    }
+}
+
+/**
+ * Shell-level Ask Rafeeq entry: the same 44dp #123F46 circle, physical
+ * bottom-right, on every screen except the assistant sheet itself, any
+ * screen with the keyboard open, and the first-run permissions intro.
+ * No text pill beside it.
+ */
+@Composable
+fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean) {
+    var askOpen by remember { mutableStateOf(false) }
+    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
+    if (!hidden && !askOpen && imeBottom == 0) {
+        AskFab(scrollPx = 0, onClick = { askOpen = true }, forceVisible = true)
+    }
+    if (askOpen) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val guide = remember {
+            fun asset(path: String) = try { ctx.assets.open(path).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+            fun raw(id: Int) = try { ctx.resources.openRawResource(id).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+            eg.rafeeq.app.assistant.AssistantDataLoader.build(
+                servicesJson = asset("data/services.json"),
+                schoolsJson = asset("data/schools.json"),
+                transitJson = raw(R.raw.transit_data)
+            )
+        }
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { askOpen = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
+                services = services,
+                backend = remember(services) {
+                    eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http) { services.auth.idToken() }
+                },
+                data = guide,
+                health = services.flags.healthFeatures,
+                onClose = { askOpen = false },
+            )
+        }
+    }
+}

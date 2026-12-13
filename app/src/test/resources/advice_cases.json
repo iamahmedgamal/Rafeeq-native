@@ -1,0 +1,1672 @@
+{
+ "cases": [
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 5
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 4
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartGeneral",
+     "weekday": 5
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 7
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFasting",
+     "weekday": 1
+    },
+    {
+     "id": "t3",
+     "cat": "smartFasting",
+     "weekday": 6
+    },
+    {
+     "id": "t4",
+     "cat": "smartFasting",
+     "weekday": 1
+    },
+    {
+     "id": "t5",
+     "cat": "smartServices",
+     "weekday": 5
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t4",
+    "t5"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 6
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 5
+    }
+   ],
+   "max": 3,
+   "keep": [
+    "t0",
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 0
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 2
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartFasting",
+     "weekday": 7
+    },
+    {
+     "id": "t4",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartFasting",
+     "weekday": 3
+    },
+    {
+     "id": "t6",
+     "cat": "smartAdhkar",
+     "weekday": 4
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 6
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 0
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t0",
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 0
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 5
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 4
+    },
+    {
+     "id": "t4",
+     "cat": "smartFamily",
+     "weekday": 7
+    },
+    {
+     "id": "t5",
+     "cat": "smartFasting",
+     "weekday": 0
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t2",
+    "t5"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 5
+    }
+   ],
+   "max": 3,
+   "keep": [
+    "t0",
+    "t1",
+    "t2"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 2
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFasting",
+     "weekday": 5
+    },
+    {
+     "id": "t3",
+     "cat": "smartFasting",
+     "weekday": 3
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 5
+    },
+    {
+     "id": "t2",
+     "cat": "smartFasting",
+     "weekday": 7
+    },
+    {
+     "id": "t3",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t6",
+     "cat": "smartFamily",
+     "weekday": 0
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 0
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 3
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 5
+    },
+    {
+     "id": "t2",
+     "cat": "smartServices",
+     "weekday": 0
+    }
+   ],
+   "max": 3,
+   "keep": [
+    "t0",
+    "t1",
+    "t2"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartGeneral",
+     "weekday": 5
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 6
+    },
+    {
+     "id": "t4",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartFasting",
+     "weekday": 0
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 6
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 1
+    },
+    {
+     "id": "t2",
+     "cat": "smartGeneral",
+     "weekday": 3
+    },
+    {
+     "id": "t3",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 1
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 5
+    },
+    {
+     "id": "t2",
+     "cat": "smartServices",
+     "weekday": 0
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 2
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartFamily",
+     "weekday": 4
+    },
+    {
+     "id": "t4",
+     "cat": "smartGeneral",
+     "weekday": 0
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 6
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 1
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 3
+    },
+    {
+     "id": "t2",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartFasting",
+     "weekday": 3
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 6
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 7
+    },
+    {
+     "id": "t3",
+     "cat": "smartFamily",
+     "weekday": 3
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 2
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartGeneral",
+     "weekday": 5
+    },
+    {
+     "id": "t3",
+     "cat": "smartAdhkar",
+     "weekday": 7
+    },
+    {
+     "id": "t4",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t6",
+     "cat": "smartGeneral",
+     "weekday": 0
+    }
+   ],
+   "max": 3,
+   "keep": [
+    "t0",
+    "t1",
+    "t3",
+    "t4"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 2
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 5
+    },
+    {
+     "id": "t2",
+     "cat": "smartFamily",
+     "weekday": 6
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 1
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 7
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartServices",
+     "weekday": 0
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFasting",
+     "weekday": 2
+    },
+    {
+     "id": "t3",
+     "cat": "smartFasting",
+     "weekday": 2
+    },
+    {
+     "id": "t4",
+     "cat": "smartFasting",
+     "weekday": 5
+    },
+    {
+     "id": "t5",
+     "cat": "smartFasting",
+     "weekday": 7
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 5
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 1
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 7
+    },
+    {
+     "id": "t3",
+     "cat": "smartAdhkar",
+     "weekday": 3
+    },
+    {
+     "id": "t4",
+     "cat": "smartFamily",
+     "weekday": 3
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 3
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 3
+    },
+    {
+     "id": "t3",
+     "cat": "smartFamily",
+     "weekday": 7
+    }
+   ],
+   "max": 3,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartAdhkar",
+     "weekday": 4
+    },
+    {
+     "id": "t5",
+     "cat": "smartGeneral",
+     "weekday": 6
+    },
+    {
+     "id": "t6",
+     "cat": "smartGeneral",
+     "weekday": 0
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t2",
+    "t4"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    },
+    {
+     "id": "t4",
+     "cat": "smartFasting",
+     "weekday": 6
+    },
+    {
+     "id": "t5",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t6",
+     "cat": "smartServices",
+     "weekday": 7
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 6
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 0
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 3
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    },
+    {
+     "id": "t5",
+     "cat": "smartFasting",
+     "weekday": 6
+    },
+    {
+     "id": "t6",
+     "cat": "smartServices",
+     "weekday": 0
+    }
+   ],
+   "max": 3,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t4"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 3
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 0
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 4
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 3
+    },
+    {
+     "id": "t2",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t6",
+     "cat": "smartFasting",
+     "weekday": 0
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 3
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 2
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 6
+    },
+    {
+     "id": "t2",
+     "cat": "smartServices",
+     "weekday": 4
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 6
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 7
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    },
+    {
+     "id": "t2",
+     "cat": "smartFamily",
+     "weekday": 1
+    },
+    {
+     "id": "t3",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFasting",
+     "weekday": 7
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 6
+    },
+    {
+     "id": "t4",
+     "cat": "smartGeneral",
+     "weekday": 4
+    },
+    {
+     "id": "t5",
+     "cat": "smartServices",
+     "weekday": 5
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 7
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 7
+    },
+    {
+     "id": "t4",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t6",
+     "cat": "smartFamily",
+     "weekday": 0
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t4"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 5
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFasting",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t5",
+     "cat": "smartAdhkar",
+     "weekday": 5
+    }
+   ],
+   "max": 3,
+   "keep": [
+    "t1",
+    "t2",
+    "t5"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 1
+    },
+    {
+     "id": "t1",
+     "cat": "smartAdhkar",
+     "weekday": 6
+    },
+    {
+     "id": "t2",
+     "cat": "smartFamily",
+     "weekday": 4
+    },
+    {
+     "id": "t3",
+     "cat": "smartServices",
+     "weekday": 6
+    },
+    {
+     "id": "t4",
+     "cat": "smartFasting",
+     "weekday": 6
+    },
+    {
+     "id": "t5",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t6",
+     "cat": "smartFasting",
+     "weekday": 4
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0",
+    "t1",
+    "t6"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 0
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFamily",
+     "weekday": 2
+    },
+    {
+     "id": "t3",
+     "cat": "smartServices",
+     "weekday": 3
+    },
+    {
+     "id": "t4",
+     "cat": "smartServices",
+     "weekday": 3
+    },
+    {
+     "id": "t5",
+     "cat": "smartServices",
+     "weekday": 5
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 1
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t0",
+    "t2"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 7
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartFamily",
+     "weekday": 2
+    }
+   ],
+   "max": 4,
+   "keep": [
+    "t0",
+    "t1"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartGeneral",
+     "weekday": 2
+    },
+    {
+     "id": "t1",
+     "cat": "smartFasting",
+     "weekday": 7
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 0
+    }
+   ],
+   "max": 0,
+   "keep": []
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartGeneral",
+     "weekday": 4
+    },
+    {
+     "id": "t4",
+     "cat": "smartGeneral",
+     "weekday": 4
+    }
+   ],
+   "max": 1,
+   "keep": [
+    "t0"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartServices",
+     "weekday": 0
+    },
+    {
+     "id": "t1",
+     "cat": "smartGeneral",
+     "weekday": 0
+    },
+    {
+     "id": "t2",
+     "cat": "smartAdhkar",
+     "weekday": 0
+    },
+    {
+     "id": "t3",
+     "cat": "smartFamily",
+     "weekday": 0
+    },
+    {
+     "id": "t4",
+     "cat": "smartFasting",
+     "weekday": 3
+    },
+    {
+     "id": "t5",
+     "cat": "smartServices",
+     "weekday": 7
+    }
+   ],
+   "max": 5,
+   "keep": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5"
+   ]
+  },
+  {
+   "templates": [
+    {
+     "id": "t0",
+     "cat": "smartFamily",
+     "weekday": 0
+    }
+   ],
+   "max": 2,
+   "keep": [
+    "t0"
+   ]
+  }
+ ]
+}

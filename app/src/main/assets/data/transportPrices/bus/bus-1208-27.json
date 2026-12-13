@@ -1,0 +1,47 @@
+[
+ {
+  "id": "go-bus-port-said-station-cairo-tahrir-super-go-d-2026-12-08-12b783",
+  "operator": "Go Bus",
+  "origin": "Port Said Station",
+  "originAr": "بورسعيد",
+  "destination": "Cairo | Tahrir",
+  "destinationAr": "عبد المنعم رياض",
+  "serviceClass": "Super Go D",
+  "startFrom": 240,
+  "departureCount": 2,
+  "earliestDeparture": "2026-12-08T16:00:00",
+  "priceTravelDate": "2026-12-08",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=8&tripdate=08/12/2026"
+ },
+ {
+  "id": "go-bus-port-said-station-nasrcity-station-super-go-d-2026-12-08-f7c456",
+  "operator": "Go Bus",
+  "origin": "Port Said Station",
+  "originAr": "بورسعيد",
+  "destination": "NasrCity Station",
+  "destinationAr": "محطة مدينه نصر",
+  "serviceClass": "Super Go D",
+  "startFrom": 240,
+  "departureCount": 2,
+  "earliestDeparture": "2026-12-08T16:00:00",
+  "priceTravelDate": "2026-12-08",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=27&tripdate=08/12/2026"
+ },
+ {
+  "id": "go-bus-port-said-station-sixth-of-october-super-go-d-2026-12-08-49cd68",
+  "operator": "Go Bus",
+  "origin": "Port Said Station",
+  "originAr": "بورسعيد",
+  "destination": "Sixth of october",
+  "destinationAr": "السادس من اكتوبر",
+  "serviceClass": "Super Go D",
+  "startFrom": 240,
+  "departureCount": 2,
+  "earliestDeparture": "2026-12-08T16:00:00",
+  "priceTravelDate": "2026-12-08",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=98&tripdate=08/12/2026"
+ }
+]

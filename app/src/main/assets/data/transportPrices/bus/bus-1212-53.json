@@ -1,0 +1,402 @@
+[
+ {
+  "id": "gobus-145-87-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "ميامى",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "ميامى",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "04:40",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 370,
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-145-98-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Sixth of october",
+  "originAr": "ميامى",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ميامى",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "00:40",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=98&tripDate=12%2F12%2F2026",
+  "startFrom": 285,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-145-98-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Sixth of october",
+  "originAr": "ميامى",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ميامى",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=98&tripDate=12%2F12%2F2026",
+  "startFrom": 310,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-145-10099-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "الضبعة",
+  "originAr": "ميامى",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "ميامى",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=10099&tripDate=12%2F12%2F2026",
+  "startFrom": 280,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-145-1-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Hurghada",
+  "originAr": "ميامى",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "ميامى",
+   "الغردقة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=1&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-145-61-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Almaza",
+  "originAr": "ميامى",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "ميامى",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=61&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-145-61-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Almaza",
+  "originAr": "ميامى",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "ميامى",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=61&tripDate=12%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-145-30-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Mansoura",
+  "originAr": "ميامى",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "ميامى",
+   "المنصورة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "12:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=30&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-145-378-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Port Said Downtown",
+  "originAr": "ميامى",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "ميامى",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 240,
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=378&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-145-85-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Ramsis",
+  "originAr": "ميامى",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "ميامى",
+   "رمسيس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=85&tripDate=12%2F12%2F2026",
+  "startFrom": 365,
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-145-8-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Tahrir",
+  "originAr": "ميامى",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ميامى",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-145-8-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Tahrir",
+  "originAr": "ميامى",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ميامى",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-145-7-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "El Gouna",
+  "originAr": "ميامى",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "ميامى",
+   "قرية الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=7&tripDate=12%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-145-42-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "ElRehab",
+  "originAr": "ميامى",
+  "destinationAr": "مدينة الرحاب",
+  "stopsAr": [
+   "ميامى",
+   "مدينة الرحاب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "04:40",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=42&tripDate=12%2F12%2F2026",
+  "startFrom": 370,
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-145-43-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Madinaty",
+  "originAr": "ميامى",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "ميامى",
+   "مدينتي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "04:40",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=43&tripDate=12%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-145-68-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Marsa Matrouh",
+  "originAr": "ميامى",
+  "destinationAr": "مرسى مطروح",
+  "stopsAr": [
+   "ميامى",
+   "مرسى مطروح"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=68&tripDate=12%2F12%2F2026",
+  "startFrom": 280,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-145-9-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Nady El sekka",
+  "originAr": "ميامى",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "ميامى",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=9&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 7
+ },
+ {
+  "id": "gobus-145-9-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Nady El sekka",
+  "originAr": "ميامى",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "ميامى",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=9&tripDate=12%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-145-615-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Hyper one",
+  "originAr": "ميامى",
+  "destinationAr": "هايبر وان",
+  "stopsAr": [
+   "ميامى",
+   "هايبر وان"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "00:40",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=615&tripDate=12%2F12%2F2026",
+  "startFrom": 285,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-145-615-GoMini-Tawfeer-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Miamy",
+  "destination": "Hyper one",
+  "originAr": "ميامى",
+  "destinationAr": "هايبر وان",
+  "stopsAr": [
+   "ميامى",
+   "هايبر وان"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=615&tripDate=12%2F12%2F2026",
+  "startFrom": 310,
+  "departureCount": 1
+ }
+]

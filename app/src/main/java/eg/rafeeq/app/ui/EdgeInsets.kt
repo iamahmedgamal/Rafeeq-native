@@ -1,0 +1,111 @@
+package eg.rafeeq.app.ui
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.Build
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+
+/**
+ * Edge-to-edge batch 1 (home / Mushaf / header / Ask FAB), prepared ahead
+ * of the targetSdk 35/36 bump: insets padding is safe to land first —
+ * while the decor still fits system windows the reported insets are zero,
+ * so nothing moves until enableEdgeToEdge() arrives with the SDK batch.
+ *
+ * The one rule every surface here follows: a system-bar inset is counted
+ * exactly once. The tab bar pads itself by the navigation bar, the FAB
+ * pads itself by the navigation bar, and home content clearance subtracts
+ * the Scaffold bottom padding — nobody stacks two of those for one bar.
+ */
+object EdgeClearance {
+
+    /** Ask FAB geometry (Ahmed: 44dp, physical right, low). */
+    const val FAB_SIZE_DP = 44f
+
+    /**
+     * FAB bottom offset above the navigation-bar inset. The tab bar is
+     * ~58dp tall above its own nav padding (3 indicator + 8 + 19 icon +
+     * 4 + ~16 label + 8), so 84 leaves a ~26dp gap over the tab bar at
+     * any nav-bar height — gesture bar, 3-button, or none.
+     */
+    const val FAB_BOTTOM_OFFSET_DP = 84f
+    const val TAB_BAR_HEIGHT_DP = 58f
+    const val FAB_GAP_ABOVE_TAB_BAR_DP = FAB_BOTTOM_OFFSET_DP - TAB_BAR_HEIGHT_DP
+
+    /** Absolute FAB bottom edge distance from the physical screen bottom. */
+    fun fabBottomDp(navBarInsetDp: Float): Float =
+        navBarInsetDp.coerceAtLeast(0f) + FAB_BOTTOM_OFFSET_DP
+
+    /** Gap between FAB bottom edge and tab-bar top edge; nav inset cancels. */
+    fun fabGapAboveTabBarDp(navBarInsetDp: Float): Float =
+        fabBottomDp(navBarInsetDp) - (navBarInsetDp.coerceAtLeast(0f) + TAB_BAR_HEIGHT_DP)
+
+    /**
+     * Scroll-content bottom padding so the last row can scroll clear of
+     * the FAB: FAB offset + size + breathing gap, minus whatever bottom
+     * padding the Scaffold already applied (tab bar + nav inset). Never
+     * negative, never below the caller's minimum. Mirrors the formula
+     * HomeScreen already uses with HomeModel.HomeLayout.bottomClearance.
+     */
+    fun contentBottomClearanceDp(scaffoldBottomPaddingDp: Float, minDp: Float): Float {
+        val needed = FAB_BOTTOM_OFFSET_DP + FAB_SIZE_DP + 32f
+        return (needed - scaffoldBottomPaddingDp.coerceAtLeast(0f)).coerceAtLeast(minDp)
+    }
+}
+
+/**
+ * Mushaf literal full-screen (Ahmed): no status-bar clock/battery/signal,
+ * no nav bar, page image itself fills the screen. Hides both system bars
+ * while composed, swipe from an edge reveals them transiently, and the
+ * bars are restored on dispose so leaving the reader never strands the
+ * rest of the app without them. Platform APIs only — no new dependency.
+ * minSdk 26: WindowInsetsController from API 30, legacy flags below.
+ */
+@Composable
+fun ImmersiveSystemBars() {
+    val context = LocalContext.current
+    DisposableEffect(context) {
+        val activity = context.findActivity()
+        val window = activity?.window
+        if (window == null) {
+            onDispose { }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val controller = window.insetsController
+            controller?.systemBarsBehavior =
+                WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller?.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+            onDispose {
+                controller?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            val previous = window.decorView.systemUiVisibility
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = previous or
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            onDispose {
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility = previous
+            }
+        }
+    }
+}
+
+private fun Context.findActivity(): Activity? {
+    var ctx: Context? = this
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    return ctx as? Activity
+}

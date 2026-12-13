@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  «قدوة»: a person, and nothing over their head. It replaced a three-peak crown, which named a rank that no longer
+  exists and carried the regal cue R53 took out of the rest of the product. Same 24 grid, same 2-unit stroke, round
+  caps and joins as the chevrons and the star beside it, so the five still read as one hand at 18dp.
+
+  A second, smaller figure behind this one would say "followed" more literally, and it was drawn and rejected: at 18dp
+  the follower's head becomes a speck and its shoulders merge into the leader's, so the mark reads as a smudge. One
+  figure is what survives the size the insignia is actually used at.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <path android:pathData="M15.4 7.5A3.4 3.4 0 1 1 8.6 7.5A3.4 3.4 0 1 1 15.4 7.5" android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+  <path android:pathData="M5 19.5Q12 13.2 19 19.5" android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

@@ -1,0 +1,502 @@
+[
+ {
+  "id": "gobus-18-57-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Luxor",
+  "originAr": "محرم بك",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "محرم بك",
+   "الاقصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1155,
+  "earliestDeparture": "18:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-87-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=87&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "04:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-18-87-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=87&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "13:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-87-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=87&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "07:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-18-15-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Giza",
+  "originAr": "محرم بك",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "محرم بك",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=15&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "15:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-18-10099-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "الضبعة",
+  "originAr": "محرم بك",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "محرم بك",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=10099&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "07:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-1-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Hurghada",
+  "originAr": "محرم بك",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محرم بك",
+   "الغردقة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 750,
+  "earliestDeparture": "02:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-1-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Hurghada",
+  "originAr": "محرم بك",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محرم بك",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 800,
+  "earliestDeparture": "08:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-18-26-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Porto El Sokhna",
+  "originAr": "محرم بك",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "محرم بك",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=26&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-40-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Dahab",
+  "originAr": "محرم بك",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محرم بك",
+   "دهب"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 660,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "01:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-40-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Dahab",
+  "originAr": "محرم بك",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محرم بك",
+   "دهب"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 660,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 1300,
+  "earliestDeparture": "23:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-47-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Ras Sedr",
+  "originAr": "محرم بك",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "محرم بك",
+   "راس سدر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=47&tripDate=07%2F12%2F2026",
+  "startFrom": 600,
+  "earliestDeparture": "01:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-670-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Stoda",
+  "originAr": "محرم بك",
+  "destinationAr": "ستودا",
+  "stopsAr": [
+   "محرم بك",
+   "ستودا"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=670&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "10:31",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-8-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Tahrir",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "04:30",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-18-8-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Tahrir",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "13:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-18-8-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Tahrir",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "07:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-18-7-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "El Gouna",
+  "originAr": "محرم بك",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "محرم بك",
+   "قرية الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 750,
+  "earliestDeparture": "02:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-7-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "El Gouna",
+  "originAr": "محرم بك",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "محرم بك",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 800,
+  "earliestDeparture": "23:59",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-63-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Qena",
+  "originAr": "محرم بك",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "محرم بك",
+   "قنا"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 990,
+  "earliestDeparture": "18:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-51-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Sharm Gobus Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "محرم بك",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 800,
+  "earliestDeparture": "01:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-51-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Sharm Gobus Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "محرم بك",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 1200,
+  "earliestDeparture": "23:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-27-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "NasrCity Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=27&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "01:00",
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-18-27-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "NasrCity Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=27&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "13:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-18-27-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "NasrCity Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=27&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "07:00",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-18-68-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Moharam BK",
+  "destination": "Marsa Matrouh",
+  "originAr": "محرم بك",
+  "destinationAr": "مرسى مطروح",
+  "stopsAr": [
+   "محرم بك",
+   "مرسى مطروح"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=18&To=68&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "07:30",
+  "departureCount": 1
+ }
+]

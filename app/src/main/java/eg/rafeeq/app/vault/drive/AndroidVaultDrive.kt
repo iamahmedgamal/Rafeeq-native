@@ -1,0 +1,147 @@
+package eg.rafeeq.app.vault.drive
+
+import android.content.Context
+import android.content.Intent
+import com.google.android.gms.auth.GoogleAuthUtil
+import com.google.android.gms.auth.UserRecoverableAuthException
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import eg.rafeeq.app.expenses.Json
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The real Drive, over REST, with the `drive.file` scope only: the app sees the files it created itself and
+ * nothing else in the account.
+ *
+ * The scope is asked for when the vault is opened, not at launch, so a person who never opens the vault never
+ * sees a Drive prompt. The first ask comes back as a recoverable intent ([pendingConsent]); the screen launches
+ * it and calls again.
+ */
+class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
+
+    /** Set when Google wants the person to approve the scope: the screen launches this and retries. */
+    @Volatile var pendingConsent: Intent? = null
+
+    private val scope = "oauth2:https://www.googleapis.com/auth/drive.file"
+    private var cachedToken: String? = null
+
+    override suspend fun token(): String? = withContext(Dispatchers.IO) {
+        cachedToken?.let { return@withContext it }
+        val account = try { GoogleSignIn.getLastSignedInAccount(ctx)?.account } catch (e: Exception) { null }
+            ?: return@withContext null
+        try {
+            GoogleAuthUtil.getToken(ctx, account, scope).also { cachedToken = it }
+        } catch (e: UserRecoverableAuthException) {
+            pendingConsent = e.intent
+            null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun ensureFolder(): String? = withContext(Dispatchers.IO) {
+        val tok = cachedToken ?: return@withContext null
+        findId(tok, "mimeType = 'application/vnd.google-apps.folder' and name = '${VaultDriveBackup.FOLDER_NAME}' and trashed = false")
+            ?: createFolder(tok)
+    }
+
+    override suspend fun findBackup(): Pair<String, String>? = withContext(Dispatchers.IO) {
+        val tok = cachedToken ?: return@withContext null
+        val folder = ensureFolder() ?: return@withContext null
+        val q = "'$folder' in parents and name = '${VaultDriveBackup.FILE_NAME}' and trashed = false"
+        val url = "https://www.googleapis.com/drive/v3/files?q=${URLEncoder.encode(q, "UTF-8")}" +
+            "&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=1"
+        val body = get(tok, url) ?: return@withContext null
+        val first = Json.asArray(Json.asObject(Json.parse(body))?.get("files"))?.firstOrNull()
+        val id = Json.string(Json.asObject(first)?.get("id")) ?: return@withContext null
+        val modified = Json.string(Json.asObject(first)?.get("modifiedTime")) ?: ""
+        id to modified
+    }
+
+    override suspend fun upload(fileId: String?, json: String): String? = withContext(Dispatchers.IO) {
+        val tok = cachedToken ?: return@withContext null
+        val folder = ensureFolder() ?: return@withContext null
+        if (fileId != null) {
+            // send() answers the body on 2xx and null on anything else, so a body is the success test here.
+            val body = send(
+                tok, "https://www.googleapis.com/upload/drive/v3/files/$fileId?uploadType=media",
+                "PATCH", json.toByteArray(Charsets.UTF_8), "application/json"
+            )
+            return@withContext if (body != null) fileId else null
+        }
+        val meta = Json.write(mapOf("name" to VaultDriveBackup.FILE_NAME, "parents" to listOf(folder)))
+        val boundary = "rafiq" + System.nanoTime()
+        val head = ("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$meta\r\n" +
+            "--$boundary\r\nContent-Type: application/json\r\n\r\n").toByteArray(Charsets.UTF_8)
+        val tail = "\r\n--$boundary--\r\n".toByteArray(Charsets.UTF_8)
+        val body = head + json.toByteArray(Charsets.UTF_8) + tail
+        val response = send(
+            tok, "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+            "POST", body, "multipart/related; boundary=$boundary"
+        ) ?: return@withContext null
+        Json.string(Json.asObject(Json.parse(response))?.get("id"))
+    }
+
+    override suspend fun download(fileId: String): String? = withContext(Dispatchers.IO) {
+        val tok = cachedToken ?: return@withContext null
+        get(tok, "https://www.googleapis.com/drive/v3/files/$fileId?alt=media")
+    }
+
+    override suspend fun deleteBackup(): Boolean = withContext(Dispatchers.IO) {
+        val tok = cachedToken ?: return@withContext false
+        val folder = ensureFolder() ?: return@withContext false
+        val file = findBackup()?.first
+        var ok = true
+        if (file != null) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$file", "DELETE", null, null) != null
+        if (ok) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$folder", "DELETE", null, null) != null
+        ok
+    }
+
+    private fun findId(tok: String, q: String): String? {
+        val url = "https://www.googleapis.com/drive/v3/files?q=${URLEncoder.encode(q, "UTF-8")}&fields=files(id)&pageSize=1"
+        val body = get(tok, url) ?: return null
+        val first = Json.asArray(Json.asObject(Json.parse(body))?.get("files"))?.firstOrNull()
+        return Json.string(Json.asObject(first)?.get("id"))
+    }
+
+    private fun createFolder(tok: String): String? {
+        val meta = Json.write(mapOf("name" to VaultDriveBackup.FOLDER_NAME, "mimeType" to "application/vnd.google-apps.folder"))
+        val response = send(
+            tok, "https://www.googleapis.com/drive/v3/files?fields=id",
+            "POST", meta.toByteArray(Charsets.UTF_8), "application/json"
+        ) ?: return null
+        return Json.string(Json.asObject(Json.parse(response))?.get("id"))
+    }
+
+    private fun get(tok: String, url: String): String? = call(tok, url, "GET", null, null)?.first
+
+    /** Returns the body on 2xx and null on anything else: a failure is never read as an empty answer. */
+    private fun send(tok: String, url: String, method: String, body: ByteArray, contentType: String): String? =
+        call(tok, url, method, body, contentType)?.first
+
+    private fun call(tok: String, url: String, method: String, body: ByteArray?, contentType: String?): Pair<String, Int>? {
+        val conn = try { URL(url).openConnection() as HttpURLConnection } catch (e: Exception) { return null }
+        return try {
+            conn.requestMethod = method
+            conn.connectTimeout = 10_000
+            conn.readTimeout = 30_000
+            conn.setRequestProperty("Authorization", "Bearer $tok")
+            if (body != null) {
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", contentType ?: "application/json")
+                conn.outputStream.use { it.write(body) }
+            }
+            val code = conn.responseCode
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.use { String(it.readBytes(), Charsets.UTF_8) } ?: ""
+            if (code in 200..299) text to code else null
+        } catch (e: Exception) {
+            null
+        } finally {
+            conn.disconnect()
+        }
+    }
+}

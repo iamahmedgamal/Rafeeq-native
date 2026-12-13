@@ -1,0 +1,69 @@
+package eg.rafeeq.app.worship.ui
+
+import eg.rafeeq.app.core.Http
+import eg.rafeeq.app.worship.PrayerCalendar
+import eg.rafeeq.app.worship.PrayerDay
+import eg.rafeeq.app.worship.PrayerTimesUrl
+import org.json.JSONObject
+
+/**
+ * Live AlAdhan fetch over the shared Http seam (core/Services.kt). Same two months the legacy requests,
+ * and the same rejections: a non-Egypt timezone in manual mode, or a calendar that mixes zones, is a failure.
+ */
+class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean = false, private val lat: Double? = null, private val lng: Double? = null, private val method: Int? = null) : PrayerTimesSource {
+
+    override suspend fun month(city: String?, year: Int, month: Int): List<PrayerDay>? {
+        val first = fetch(city, year, month) ?: return null
+        val nextMonth = if (month == 12) 1 else month + 1
+        val nextYear = if (month == 12) year + 1 else year
+        val second = fetch(city, nextYear, nextMonth) ?: emptyList()
+        val days = first + second
+        if (days.isEmpty()) return null
+        val zones = days.mapNotNull { it.timezone?.takeIf { z -> z.isNotBlank() } }.toSet()
+        if (zones.size > 1) return null
+        return days.sortedBy { it.dateKey }
+    }
+
+    private suspend fun fetch(city: String?, year: Int, month: Int): List<PrayerDay>? {
+        val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month, method) ?: return null
+        // No signal, a dropped connection or a timeout is a missing month, not a crash: the screen already treats a
+        // null month as "could not load" and keeps the cached times it has.
+        val payload = try { http.getJson(url) } catch (e: Exception) { null } ?: return null
+        val data = payload.optJSONArray("data") ?: return null
+        val days = ArrayList<PrayerDay>(data.length())
+        for (i in 0 until data.length()) {
+            val day = data.optJSONObject(i) ?: continue
+            val parsed = parseDay(day) ?: continue
+            if (!byGps && parsed.timezone != null && parsed.timezone != PrayerCalendar.EGYPT.id) return null
+            days += parsed
+        }
+        return days
+    }
+
+    private fun parseDay(day: JSONObject): PrayerDay? {
+        val dateObj = day.optJSONObject("date")
+        val gregorian = dateObj?.optJSONObject("gregorian")?.optString("date").orEmpty()
+        val parts = gregorian.split("-")
+        if (parts.size != 3) return null
+        val dateKey = "${parts[2]}-${parts[1]}-${parts[0]}"
+        if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(dateKey)) return null
+        val timingsObj = day.optJSONObject("timings") ?: return null
+        val timings = LinkedHashMap<String, String>()
+        // Six rows from the API, sunrise included (Worship.jsx:800 prayerNames, not :801 fardNames).
+        for ((key, _) in PrayerCalendar.TIMES_LIST) {
+            val value = timingsObj.optString(key)
+            if (value.isNotBlank()) timings[key] = value
+        }
+        val meta = day.optJSONObject("meta")
+        val method = meta?.optJSONObject("method")
+        return PrayerDay(
+            dateKey = dateKey,
+            timezone = meta?.optString("timezone")?.takeIf { it.isNotBlank() },
+            timings = timings,
+            hijri = dateObj?.optJSONObject("hijri")?.optString("date").orEmpty(),
+            date = dateObj?.optString("readable").orEmpty(),
+            methodId = method?.optInt("id"),
+            methodName = method?.optString("name").orEmpty()
+        )
+    }
+}

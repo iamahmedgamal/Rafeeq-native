@@ -1,0 +1,366 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
+package eg.rafeeq.app.goals.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.goals.GoalsStore
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.worship.WorshipDateFormat
+
+/**
+ * أهدافك وإنجازاتك, ported from src/components/Goals.jsx (2.10.53).
+ * Copy is legacy verbatim; the logic lives in GoalsStore and is parity-tested.
+ */
+@Composable
+fun GoalsScreen(services: AppServices, nav: Nav) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val store = services.store
+    // «لسه مفيش أهداف» is a claim about the list. A payload that would not parse cannot support that claim, so the
+    // screen gets the read's own outcome instead of an empty list it did not read.
+    val goalState = remember { GoalsStore.readState(store.get(GoalsStore.KEY)) }
+    var items by remember { mutableStateOf(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(goalState)) }
+    val goalsUnreadable = goalState is eg.rafeeq.app.storage.Stored.Broken
+    var title by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf(GoalsStore.CATEGORIES.first()) }
+    var dueText by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf("all") }
+    var dueError by remember { mutableStateOf("") }
+    var confirmDelete by remember { mutableStateOf<GoalsStore.Goal?>(null) }
+    val titleFocus = remember { FocusRequester() }
+
+    fun save(next: List<GoalsStore.Goal>) {
+        items = next
+        store.set(GoalsStore.KEY, GoalsStore.write(next))
+    }
+
+    val stats = GoalsStore.stats(items)
+    val visible = GoalsStore.visible(items, filter)
+    val ink = if (dark) p.paper else p.ink
+    val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
+
+    confirmDelete?.let { doomed ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("تحذف الهدف؟", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
+            text = { Text("«${doomed.title}» هيتمسح نهائي، ومفيش رجوع.", fontSize = RafeeqType.caption) },
+            confirmButton = {
+                TextButton(onClick = { save(GoalsStore.remove(items, doomed.id)); confirmDelete = null }) { Text("احذف") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("إلغاء") } }
+        )
+    }
+
+    ScreenScaffold("أهدافك", nav) {
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+
+        // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.nile).padding(20.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(19.dp), tint = p.mint)
+                Spacer(Modifier.width(6.dp))
+                Text("رحلتك خطوة بخطوة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.mint)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("أهدافك وإنجازاتك", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "حوّل اللي في بالك لخطوات صغيرة تقدر تتابعها وتحتفل بإنجازها.",
+                fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.75f)
+            )
+            if (items.isNotEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text("${stats.done}", fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = p.paper)
+                            Text(" / ${items.size}", fontSize = RafeeqType.title, color = p.paper.copy(alpha = 0.6f))
+                        }
+                        Text("هدف تم إنجازه", fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.7f))
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("${stats.progress}%", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
+                        Text("نسبة التقدم", fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.7f))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Box(
+                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                        .background(p.paper.copy(alpha = 0.15f))
+                ) {
+                    Box(
+                        Modifier.fillMaxHeight().fillMaxWidth(stats.progress / 100f).background(p.mint)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(GoalsStore.activeLine(stats.active), fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.65f))
+            } else {
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    "لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق.",
+                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.8f)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // Add form (Goals.jsx:54-62).
+        RfCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brand)
+                Spacer(Modifier.width(6.dp))
+                Text("ضيف هدف جديد", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = title,
+                onValueChange = { if (it.length <= 100) title = it },
+                modifier = Modifier.fillMaxWidth().focusRequester(titleFocus),
+                singleLine = true,
+                placeholder = { Text("مثلاً: أخلص ورق تجديد الرخصة", fontSize = RafeeqType.body) }
+            )
+            Spacer(Modifier.height(8.dp))
+            for (row in GoalsStore.CATEGORIES.chunked(3)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (cat in row) {
+                        RfChip(cat, selected = category == cat, onClick = { category = cat })
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
+            // field. It has a label and a calendar that opens a real picker now; the masked form still types.
+            var showDuePicker by remember { mutableStateOf(false) }
+            OutlinedTextField(
+                value = dueText,
+                onValueChange = { dueText = WorshipDateFormat.maskDmy(it); dueError = "" },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("الموعد المستهدف (اختياري)", fontSize = RafeeqType.body) },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { showDuePicker = true },
+                        modifier = Modifier.semantics { contentDescription = "اختار الموعد المستهدف من التقويم" },
+                    ) { Icon(painterResource(R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = p.brand) }
+                }
+            )
+            if (showDuePicker) {
+                val duePicker = rememberDatePickerState()
+                DatePickerDialog(
+                    onDismissRequest = { showDuePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            duePicker.selectedDateMillis?.let { ms ->
+                                val d = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC).toLocalDate()
+                                dueText = "%02d/%02d/%04d".format(d.dayOfMonth, d.monthValue, d.year)
+                                dueError = ""
+                            }
+                            showDuePicker = false
+                        }) { Text("اختار", fontWeight = FontWeight.Bold) }
+                    },
+                    dismissButton = { TextButton(onClick = { showDuePicker = false }) { Text("إلغاء", fontWeight = FontWeight.Bold) } },
+                ) { DatePicker(state = duePicker) }
+            }
+            if (dueError.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(dueError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
+            }
+            Spacer(Modifier.height(10.dp))
+            // Item 32: the button was grey and silent. It says what it is waiting for instead of being a dead control.
+            if (title.isBlank()) {
+                Text("اكتب اسم الهدف الأول عشان «إضافة الهدف» يتفعّل.", fontSize = RafeeqType.caption, color = p.mutedText)
+                Spacer(Modifier.height(4.dp))
+            }
+            RfButton(
+                text = "إضافة الهدف",
+                enabled = title.isNotBlank(),
+                onClick = {
+                    // GoalsStore.add turns an unparsable due date into an empty one with no message, so the date is
+                    // checked here, before the goal is written, and the message sits under the field that is wrong.
+                    val due = WorshipDateFormat.dmyToIso(dueText)
+                    if (dueText.isNotBlank() && due.isBlank()) {
+                        dueError = "اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 20/12/2026)."
+                        return@RfButton
+                    }
+                    save(GoalsStore.add(items, title, category, due, services.clock().toEpochMilli()))
+                    title = ""
+                    dueText = ""
+                    dueError = ""
+                }
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // List + filters (Goals.jsx:64-71).
+        RfCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("قائمة أهدافك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RfChip("الكل", filter == "all") { filter = "all" }
+                    RfChip("لسه", filter == "active") { filter = "active" }
+                    RfChip("اتعملت", filter == "done") { filter = "done" }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            // A first-run empty list is already said once, in the header card above, and saying it twice makes the
+            // screen look unsure it is empty. This card speaks only when it has a different fact: a filter with no
+            // matches, or a store that could not be read (which is not the same as "no goals" and must never look
+            // like it). The "اكتب أول هدف" button went with the duplicate: the add form is right above it.
+            if (visible.isEmpty()) {
+                if (items.isNotEmpty() || goalsUnreadable) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brand)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده"
+                            else "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.",
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
+                        )
+                        if (items.isNotEmpty()) {
+                            Spacer(Modifier.height(4.dp))
+                            MutedText("جرّب فلتر تاني، أو أضف هدف جديد من الفورم فوق.")
+                        }
+                    }
+                }
+            } else {
+                for (goal in visible) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // A toggle, not a bare clickable icon: it announces its state, and the touch target is 48dp
+                        // around the 21dp glyph instead of being the glyph itself.
+                        Box(
+                            Modifier
+                                .size(48.dp)
+                                .toggleable(
+                                    value = goal.done,
+                                    role = Role.Checkbox,
+                                    onValueChange = { save(GoalsStore.toggle(items, goal.id, services.clock().toEpochMilli())) }
+                                )
+                                .semantics {
+                                    contentDescription = if (goal.done) "إلغاء الإنجاز" else "تحديد كمنجز"
+                                    stateDescription = if (goal.done) "منجز" else "مش منجز"
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
+                                contentDescription = null,
+                                Modifier.size(21.dp),
+                                tint = p.brand
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                goal.title,
+                                fontSize = RafeeqType.caption,
+                                fontWeight = FontWeight.Bold,
+                                color = if (goal.done) soft else ink,
+                                textDecoration = if (goal.done) TextDecoration.LineThrough else null
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            MutedText(
+                                goal.category + if (goal.due.isNotBlank()) " · الموعد ${WorshipDateFormat.isoToDmy(goal.due)}" else ""
+                            )
+                        }
+                        // One tap deletes a goal with no way back, so it asks first.
+                        Box(
+                            Modifier.size(48.dp).clickable { confirmDelete = goal }.semantics { contentDescription = "حذف الهدف" },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.lucide_trash_2),
+                                contentDescription = null,
+                                Modifier.size(15.dp),
+                                tint = soft
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // Milestones (Goals.jsx:73-77).
+        RfCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = p.brass)
+                Spacer(Modifier.width(6.dp))
+                Text("إنجازاتك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+            }
+            Spacer(Modifier.height(10.dp))
+            for (row in GoalsStore.MILESTONES.chunked(2)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (m in row) {
+                        val unlocked = stats.done >= m.count
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (unlocked) p.brass.copy(alpha = 0.1f)
+                                    else if (dark) p.night2 else p.paper
+                                )
+                                .padding(12.dp)
+                        ) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Icon(
+                                    painterResource(R.drawable.lucide_award), null, Modifier.size(18.dp),
+                                    tint = if (unlocked) p.brass else soft
+                                )
+                                Text("${minOf(stats.done, m.count)}/${m.count}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text(m.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
+                            Spacer(Modifier.height(2.dp))
+                            Text(m.detail, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = soft)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            MutedText("البيانات دي محفوظة على جهازك فقط، ومش بتظهر في لوحة الإدارة.")
+        }
+    }
+}
+}

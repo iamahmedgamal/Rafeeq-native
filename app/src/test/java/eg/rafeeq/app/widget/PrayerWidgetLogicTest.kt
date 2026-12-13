@@ -1,0 +1,177 @@
+package eg.rafeeq.app.widget
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The widget's brain, proved here rather than by reading it. Every expected value below comes from the
+ * real provider answers for these places and dates.
+ */
+class PrayerWidgetLogicTest {
+
+    private fun day(
+        dateKey: String,
+        fajr: String,
+        sunrise: String,
+        dhuhr: String,
+        asr: String,
+        maghrib: String,
+        isha: String,
+        hijri: String = ""
+    ) = WidgetDay(dateKey, hijri, fajr, sunrise, dhuhr, asr, maghrib, isha)
+
+    private fun snapshot(
+        days: List<WidgetDay>,
+        place: String = "السعودية · الرياض",
+        zone: String = "Asia/Riyadh",
+        dhikr: List<String> = listOf("ذكر أول", "ذكر ثاني", "ذكر ثالث")
+    ) = WidgetSnapshot(place, "أم القرى", zone, dhikr, days)
+
+    private val riyadh = listOf(
+        day("2026-12-07", "05:01", "06:24", "11:44", "14:45", "17:04", "18:34", "٢٦ جمادى الآخرة ١٤٤٨"),
+        day("2026-12-08", "05:02", "06:25", "11:45", "14:45", "17:05", "18:35", "٢٧ جمادى الآخرة ١٤٤٨")
+    )
+    private val tromsoJune = listOf(day("2027-06-21", "00:46", "00:46", "12:46", "17:58", "00:46", "00:46"))
+    private val tromsoDecember = listOf(day("2027-12-21", "06:28", "11:42", "11:42", "12:14", "11:42", "16:44"))
+    private val reykjavikJune = listOf(day("2027-06-21", "02:04", "02:55", "13:30", "18:22", "00:04", "00:52"))
+
+    @Test
+    fun `the widget shows the next prayer with the place, the method and the hijri date`() {
+        val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796634000000L) as WidgetState.Ready
+        assertEquals("السعودية · الرياض", state.place)
+        assertEquals("أم القرى", state.method)
+        assertEquals("٢٦ جمادى الآخرة ١٤٤٨", state.hijri)
+        assertEquals("العصر", state.nextLabel)
+        assertEquals("02:45 م", state.nextTime)
+        assertEquals(5, state.rows.size)
+        assertEquals(KEY_ASR, state.rows.first { it.isNext }.key)
+        assertFalse(state.polar)
+    }
+
+    @Test
+    fun `each row carries its own meridiem, never the same one for the whole card`() {
+        val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796634000000L) as WidgetState.Ready
+        assertEquals(
+            listOf("05:01 ص", "11:44 ص", "02:45 م", "05:04 م", "06:34 م"),
+            state.rows.map { it.time }
+        )
+        assertEquals("02:45 م", state.nextTime)
+    }
+
+    // This test used to protect the opposite rule: every number in the app, widget included, was written in
+    // Arabic-Indic digits. The owner changed that rule - Western digits everywhere except inside the Quran text -
+    // so the widget is checked against the rule that now holds. What it protects is unchanged: the widget follows
+    // the app's numeral rule rather than drifting on its own.
+    @Test
+    fun `the widget's own text uses Western digits, like the rest of the app`() {
+        val arabicIndic = Regex("[\u0660-\u0669]")
+        val latin = Regex("[0-9]")
+        assertFalse(arabicIndic.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
+        assertTrue(latin.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
+        assertEquals("05:01 ص", PrayerWidgetLogic.formatTime("05:01"))
+        assertEquals("02:45 م", PrayerWidgetLogic.formatTime("14:45"))
+    }
+
+    @Test
+    fun `after the last prayer it reaches into tomorrow, and no row of today claims to be next`() {
+        val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796662800000L) as WidgetState.Ready
+        assertEquals("الفجر", state.nextLabel)
+        assertEquals("05:02 ص", state.nextTime)
+        assertEquals(5, state.rows.size)
+        assertTrue(state.rows.none { it.isNext })
+    }
+
+    @Test
+    fun `before dawn the next prayer is today's fajr`() {
+        val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796605200000L) as WidgetState.Ready
+        assertEquals("الفجر", state.nextLabel)
+        assertEquals("05:01 ص", state.nextTime)
+        assertEquals(KEY_FAJR, state.rows.first { it.isNext }.key)
+    }
+
+    @Test
+    fun `a midnight sun day keeps only the prayers that are real events`() {
+        val state = PrayerWidgetLogic.state(snapshot(tromsoJune, zone = "Europe/Oslo"), 1813564800000L) as WidgetState.Ready
+        assertTrue(state.polar)
+        assertEquals(listOf(KEY_DHUHR, KEY_ASR), state.rows.map { it.key })
+        assertEquals("الظهر", state.nextLabel)
+        assertEquals("12:46 م", state.nextTime)
+    }
+
+    @Test
+    fun `a clamped prayer is never the next prayer, even when its clock time is later`() {
+        val state = PrayerWidgetLogic.state(snapshot(tromsoJune, zone = "Europe/Oslo"), 1813528800000L) as WidgetState.Ready
+        assertTrue(state.polar)
+        assertEquals("الظهر", state.nextLabel)
+    }
+
+    @Test
+    fun `a polar night drops only the maghrib the clamp created`() {
+        val state = PrayerWidgetLogic.state(snapshot(tromsoDecember, zone = "Europe/Oslo"), 1829376000000L) as WidgetState.Ready
+        assertTrue(state.polar)
+        assertEquals(listOf(KEY_FAJR, KEY_DHUHR, KEY_ASR, KEY_ISHA), state.rows.map { it.key })
+        assertEquals("الظهر", state.nextLabel)
+        assertEquals("11:42 ص", state.nextTime)
+    }
+
+    @Test
+    fun `a sunset after midnight belongs to the next day, not to yesterday`() {
+        val state = PrayerWidgetLogic.state(snapshot(reykjavikJune, zone = "Atlantic/Reykjavik"), 1813618800000L) as WidgetState.Ready
+        assertFalse(state.polar)
+        assertEquals("المغرب", state.nextLabel)
+        assertEquals(1813622640000L, state.nextAtMillis)
+    }
+
+    @Test
+    fun `a missing time prints nothing and a real one prints the app's own 12 hour form`() {
+        assertEquals("05:01 ص", PrayerWidgetLogic.formatTime("05:01"))
+        assertEquals("02:45 م", PrayerWidgetLogic.formatTime("14:45"))
+        assertEquals("12:46 ص", PrayerWidgetLogic.formatTime("00:46"))
+        assertEquals("12:46 م", PrayerWidgetLogic.formatTime("12:46"))
+        assertEquals("", PrayerWidgetLogic.formatTime(""))
+        assertEquals("", PrayerWidgetLogic.formatTime("—"))
+        assertEquals("", PrayerWidgetLogic.formatTime("25:00"))
+        assertFalse(PrayerWidgetLogic.hasTime("abc"))
+    }
+
+    @Test
+    fun `the dhikr turns over at the place's own midnight, not at UTC's`() {
+        assertEquals(4, PrayerWidgetLogic.dhikrIndex("2026-12-07", 30))
+        assertEquals(5, PrayerWidgetLogic.dhikrIndex("2026-12-08", 30))
+        assertEquals(0, PrayerWidgetLogic.dhikrIndex("1970-01-01", 30))
+        val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796634000000L) as WidgetState.Ready
+        assertEquals("ذكر ثاني", state.dhikr)
+    }
+
+    @Test
+    fun `with no place the widget names no city and shows no time`() {
+        assertEquals(WidgetState.NoPlace, PrayerWidgetLogic.state(snapshot(riyadh, place = ""), 1796634000000L))
+    }
+
+    @Test
+    fun `with no day for today, or a zone the app never used, it asks for a refresh instead of guessing`() {
+        assertTrue(PrayerWidgetLogic.state(snapshot(emptyList()), 1796634000000L) is WidgetState.NoTimes)
+        assertTrue(PrayerWidgetLogic.state(snapshot(riyadh, zone = ""), 1796634000000L) is WidgetState.NoTimes)
+        assertTrue(PrayerWidgetLogic.state(snapshot(riyadh, zone = "Not/AZone"), 1796634000000L) is WidgetState.NoTimes)
+        assertTrue(PrayerWidgetLogic.state(snapshot(riyadh), 1797000000000L) is WidgetState.NoTimes)
+    }
+
+    @Test
+    fun `the countdown never reads zero minutes while there is time left`() {
+        assertEquals("بعد 1س 12د", PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L))
+        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(30_000L))
+        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(60_000L))
+        assertEquals("", PrayerWidgetLogic.countdownLabel(0L))
+        assertEquals("", PrayerWidgetLogic.countdownLabel(-5L))
+    }
+
+    @Test
+    fun `the time splits into digits and a meridiem that can be drawn apart`() {
+        assertEquals("٠٥:٠١" to "ص", PrayerWidgetLogic.timeParts("٠٥:٠١ ص"))
+        assertEquals("٠٢:٤٥" to "م", PrayerWidgetLogic.timeParts("٠٢:٤٥ م"))
+        assertEquals("05:01" to "", PrayerWidgetLogic.timeParts("05:01"))
+        assertEquals("" to "", PrayerWidgetLogic.timeParts(""))
+    }
+}

@@ -1,0 +1,1190 @@
+{
+ "stats": [
+  {
+   "name": "empty",
+   "items": [],
+   "expected": {
+    "done": 0,
+    "active": 0,
+    "progress": 0,
+    "earned": [],
+    "line": "كل أهدافك الحالية خلصت — برافو عليك"
+   }
+  },
+  {
+   "name": "one",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": false,
+     "createdAt": 1,
+     "completedAt": null
+    }
+   ],
+   "expected": {
+    "done": 0,
+    "active": 1,
+    "progress": 0,
+    "earned": [],
+    "line": "فاضلك 1 هدف على قائمتك"
+   }
+  },
+  {
+   "name": "mixed",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "expected": {
+    "done": 2,
+    "active": 2,
+    "progress": 50,
+    "earned": [
+     1
+    ],
+    "line": "فاضلك 2 أهداف على قائمتك"
+   }
+  },
+  {
+   "name": "thirds",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    }
+   ],
+   "expected": {
+    "done": 1,
+    "active": 2,
+    "progress": 33,
+    "earned": [
+     1
+    ],
+    "line": "فاضلك 2 أهداف على قائمتك"
+   }
+  },
+  {
+   "name": "twoThirds",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 5,
+     "completedAt": null
+    }
+   ],
+   "expected": {
+    "done": 2,
+    "active": 1,
+    "progress": 67,
+    "earned": [
+     1
+    ],
+    "line": "فاضلك 1 هدف على قائمتك"
+   }
+  },
+  {
+   "name": "allDone",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "الأسرة",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    }
+   ],
+   "expected": {
+    "done": 2,
+    "active": 0,
+    "progress": 100,
+    "earned": [
+     1
+    ],
+    "line": "كل أهدافك الحالية خلصت — برافو عليك"
+   }
+  }
+ ],
+ "visible": [
+  {
+   "name": "empty",
+   "filter": "all",
+   "items": [],
+   "ids": []
+  },
+  {
+   "name": "empty",
+   "filter": "active",
+   "items": [],
+   "ids": []
+  },
+  {
+   "name": "empty",
+   "filter": "done",
+   "items": [],
+   "ids": []
+  },
+  {
+   "name": "one",
+   "filter": "all",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": false,
+     "createdAt": 1,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_1"
+   ]
+  },
+  {
+   "name": "one",
+   "filter": "active",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": false,
+     "createdAt": 1,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_1"
+   ]
+  },
+  {
+   "name": "one",
+   "filter": "done",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": false,
+     "createdAt": 1,
+     "completedAt": null
+    }
+   ],
+   "ids": []
+  },
+  {
+   "name": "mixed",
+   "filter": "all",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "ids": [
+    "goal_1",
+    "goal_2",
+    "goal_3",
+    "goal_4"
+   ]
+  },
+  {
+   "name": "mixed",
+   "filter": "active",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "ids": [
+    "goal_2",
+    "goal_3"
+   ]
+  },
+  {
+   "name": "mixed",
+   "filter": "done",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "ids": [
+    "goal_1",
+    "goal_4"
+   ]
+  },
+  {
+   "name": "thirds",
+   "filter": "all",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_1",
+    "goal_2",
+    "goal_3"
+   ]
+  },
+  {
+   "name": "thirds",
+   "filter": "active",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_2",
+    "goal_3"
+   ]
+  },
+  {
+   "name": "thirds",
+   "filter": "done",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_1"
+   ]
+  },
+  {
+   "name": "twoThirds",
+   "filter": "all",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 5,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_1",
+    "goal_2",
+    "goal_3"
+   ]
+  },
+  {
+   "name": "twoThirds",
+   "filter": "active",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 5,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_3"
+   ]
+  },
+  {
+   "name": "twoThirds",
+   "filter": "done",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    },
+    {
+     "id": "goal_3",
+     "title": "ج",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 5,
+     "completedAt": null
+    }
+   ],
+   "ids": [
+    "goal_1",
+    "goal_2"
+   ]
+  },
+  {
+   "name": "allDone",
+   "filter": "all",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "الأسرة",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    }
+   ],
+   "ids": [
+    "goal_1",
+    "goal_2"
+   ]
+  },
+  {
+   "name": "allDone",
+   "filter": "active",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "الأسرة",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    }
+   ],
+   "ids": []
+  },
+  {
+   "name": "allDone",
+   "filter": "done",
+   "items": [
+    {
+     "id": "goal_1",
+     "title": "أ",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "ب",
+     "category": "الأسرة",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 4
+    }
+   ],
+   "ids": [
+    "goal_1",
+    "goal_2"
+   ]
+  }
+ ],
+ "mutations": [
+  {
+   "name": "add-blank",
+   "input": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "expected": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ]
+  },
+  {
+   "name": "add-new",
+   "input": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "expected": [
+    {
+     "id": "goal_99",
+     "title": "هدف جديد",
+     "category": "الشغل",
+     "due": "2027-02-01",
+     "done": false,
+     "createdAt": 99
+    },
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ]
+  },
+  {
+   "name": "toggle-done",
+   "input": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "expected": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": true,
+     "createdAt": 3,
+     "completedAt": 77
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ]
+  },
+  {
+   "name": "toggle-undone",
+   "input": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "expected": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": false,
+     "createdAt": 1,
+     "completedAt": null
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ]
+  },
+  {
+   "name": "toggle-missing",
+   "input": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "expected": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ]
+  },
+  {
+   "name": "remove",
+   "input": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_3",
+     "title": "أتعلم إنجليزي",
+     "category": "التعليم",
+     "due": "2027-01-10",
+     "done": false,
+     "createdAt": 4,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ],
+   "expected": [
+    {
+     "id": "goal_1",
+     "title": "أخلص ورق الرخصة",
+     "category": "المستندات",
+     "due": "2026-12-20",
+     "done": true,
+     "createdAt": 1,
+     "completedAt": 2
+    },
+    {
+     "id": "goal_2",
+     "title": "أجمع مقدم الشقة",
+     "category": "شخصي",
+     "due": "",
+     "done": false,
+     "createdAt": 3,
+     "completedAt": null
+    },
+    {
+     "id": "goal_4",
+     "title": "أمشي 3 مرات في الأسبوع",
+     "category": "الصحة",
+     "due": "",
+     "done": true,
+     "createdAt": 5,
+     "completedAt": 6
+    }
+   ]
+  }
+ ]
+}

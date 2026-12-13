@@ -1,0 +1,918 @@
+[
+ {
+  "id": "gobus-15-36-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "الجيزة",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "الجيزة",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "06:15",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-36-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "الجيزة",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "الجيزة",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "01:45",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-36-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "الجيزة",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "الجيزة",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 600,
+  "earliestDeparture": "14:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-146-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Asiut - Hellaly",
+  "originAr": "الجيزة",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "الجيزة",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=146&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "07:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-146-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Asiut - Hellaly",
+  "originAr": "الجيزة",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "الجيزة",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=146&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "21:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-57-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Luxor",
+  "originAr": "الجيزة",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "الجيزة",
+   "الاقصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 575,
+  "earliestDeparture": "01:20",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-57-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Luxor",
+  "originAr": "الجيزة",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "الجيزة",
+   "الاقصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "13:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-57-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Luxor",
+  "originAr": "الجيزة",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "الجيزة",
+   "الاقصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "22:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-57-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Luxor",
+  "originAr": "الجيزة",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "الجيزة",
+   "الاقصر"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 1100,
+  "earliestDeparture": "00:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-3-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Royssat",
+  "originAr": "الجيزة",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "الجيزة",
+   "الرويسات"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "10:30",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-15-3-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Royssat",
+  "originAr": "الجيزة",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "الجيزة",
+   "الرويسات"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=3&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "03:00",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-15-10099-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "الضبعة",
+  "originAr": "الجيزة",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "الجيزة",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=10099&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "00:25",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-1-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Hurghada",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "03:00",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-15-1-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Hurghada",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "00:45",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-15-1-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Hurghada",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "22:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-635-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "الكيلو 21",
+  "originAr": "الجيزة",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "الجيزة",
+   "الكيلو 21"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=635&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "01:35",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-26-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Porto El Sokhna",
+  "originAr": "الجيزة",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "الجيزة",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=26&tripDate=07%2F12%2F2026",
+  "startFrom": 375,
+  "earliestDeparture": "09:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-245-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Porto South Beach",
+  "originAr": "الجيزة",
+  "destinationAr": "بورتو ساوث بيتش",
+  "stopsAr": [
+   "الجيزة",
+   "بورتو ساوث بيتش"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=245&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "09:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-378-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Port Said Downtown",
+  "originAr": "الجيزة",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "الجيزة",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=378&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "07:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-366-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Tavira_ Ras Sedr",
+  "originAr": "الجيزة",
+  "destinationAr": "تافيرا_ راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "تافيرا_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=366&tripDate=07%2F12%2F2026",
+  "startFrom": 430,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-188-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Grand Ocean",
+  "originAr": "الجيزة",
+  "destinationAr": "جراند اوشن",
+  "stopsAr": [
+   "الجيزة",
+   "جراند اوشن"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=188&tripDate=07%2F12%2F2026",
+  "startFrom": 385,
+  "earliestDeparture": "09:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-40-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Dahab",
+  "originAr": "الجيزة",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "الجيزة",
+   "دهب"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 680,
+  "earliestDeparture": "01:20",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-47-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Ras Sedr",
+  "originAr": "الجيزة",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "راس سدر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=47&tripDate=07%2F12%2F2026",
+  "startFrom": 300,
+  "earliestDeparture": "10:30",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-15-47-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Ras Sedr",
+  "originAr": "الجيزة",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=47&tripDate=07%2F12%2F2026",
+  "startFrom": 410,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-59-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Arabsat - Nabq",
+  "originAr": "الجيزة",
+  "destinationAr": "عرب سات - نبق",
+  "stopsAr": [
+   "الجيزة",
+   "عرب سات - نبق"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=59&tripDate=07%2F12%2F2026",
+  "startFrom": 660,
+  "earliestDeparture": "03:00",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-15-7-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "El Gouna",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "03:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-15-7-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "El Gouna",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "00:45",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-15-7-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "El Gouna",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "22:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-63-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Qena",
+  "originAr": "الجيزة",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "الجيزة",
+   "قنا"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "01:20",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-63-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Qena",
+  "originAr": "الجيزة",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "الجيزة",
+   "قنا"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 835,
+  "earliestDeparture": "13:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-63-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Qena",
+  "originAr": "الجيزة",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "الجيزة",
+   "قنا"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 835,
+  "earliestDeparture": "22:00",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-63-Royal-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Qena",
+  "originAr": "الجيزة",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "الجيزة",
+   "قنا"
+  ],
+  "serviceClass": "Royal",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "00:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-164-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Cancun",
+  "originAr": "الجيزة",
+  "destinationAr": "كانكون",
+  "stopsAr": [
+   "الجيزة",
+   "كانكون"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=164&tripDate=07%2F12%2F2026",
+  "startFrom": 395,
+  "earliestDeparture": "09:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-367-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Lahaisenda_ Ras Sedr",
+  "originAr": "الجيزة",
+  "destinationAr": "لاهاسيندا_ راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "لاهاسيندا_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=367&tripDate=07%2F12%2F2026",
+  "startFrom": 430,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-1164-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Mountain View 1 (Dayra Camp)",
+  "originAr": "الجيزة",
+  "destinationAr": "ماونتن فيو 1 (دايره كامب)",
+  "stopsAr": [
+   "الجيزة",
+   "ماونتن فيو 1 (دايره كامب)"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=1164&tripDate=07%2F12%2F2026",
+  "startFrom": 405,
+  "earliestDeparture": "09:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-18-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Moharam BK",
+  "originAr": "الجيزة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الجيزة",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=18&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "01:35",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-18-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Moharam BK",
+  "originAr": "الجيزة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الجيزة",
+   "محرم بك"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=18&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "06:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-15-51-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Sharm Gobus Station",
+  "originAr": "الجيزة",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "الجيزة",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "01:20",
+  "departureCount": 5
+ },
+ {
+  "id": "gobus-15-51-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Sharm Gobus Station",
+  "originAr": "الجيزة",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "الجيزة",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 650,
+  "earliestDeparture": "03:00",
+  "departureCount": 4
+ },
+ {
+  "id": "gobus-15-68-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Marsa Matrouh",
+  "originAr": "الجيزة",
+  "destinationAr": "مرسى مطروح",
+  "stopsAr": [
+   "الجيزة",
+   "مرسى مطروح"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=68&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "00:25",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-197-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Matarma Bay_ Ras Sedr",
+  "originAr": "الجيزة",
+  "destinationAr": "مطارما باي_ راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "مطارما باي_ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=197&tripDate=07%2F12%2F2026",
+  "startFrom": 415,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-606-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "El-Ahyaa",
+  "originAr": "الجيزة",
+  "destinationAr": "مكتب الأحياء",
+  "stopsAr": [
+   "الجيزة",
+   "مكتب الأحياء"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=606&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "23:29",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-15-611-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Giza",
+  "destination": "Nozha Beach",
+  "originAr": "الجيزة",
+  "destinationAr": "نزهة بيتش _ راس سدر",
+  "stopsAr": [
+   "الجيزة",
+   "نزهة بيتش _ راس سدر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=15&To=611&tripDate=07%2F12%2F2026",
+  "startFrom": 400,
+  "earliestDeparture": "08:00",
+  "departureCount": 1
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-5c447d",
+  "operator": "On Time Bus",
+  "origin": "الجيزة / الجيزة",
+  "originAr": "الجيزة",
+  "destination": "الاقصر / الاقصر",
+  "destinationAr": "الاقصر",
+  "startFrom": 350.0,
+  "departureCount": 1,
+  "earliestDeparture": "21:45 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=105&stTo=151&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-ddfabd",
+  "operator": "On Time Bus",
+  "origin": "الجيزة / الجيزة",
+  "originAr": "الجيزة",
+  "destination": "قفط / قفط",
+  "destinationAr": "قفط",
+  "startFrom": 350.0,
+  "departureCount": 1,
+  "earliestDeparture": "21:45 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=105&stTo=153&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-602e28",
+  "operator": "On Time Bus",
+  "origin": "الجيزة / الجيزة",
+  "originAr": "الجيزة",
+  "destination": "قنا / قنا",
+  "destinationAr": "قنا",
+  "startFrom": 350.0,
+  "departureCount": 1,
+  "earliestDeparture": "21:45 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=105&stTo=152&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-bdfeac",
+  "operator": "On Time Bus",
+  "origin": "الجيزة / الجيزة",
+  "originAr": "الجيزة",
+  "destination": "قوص(كوبرى المخزن ) / قوص",
+  "destinationAr": "قوص(كوبرى المخزن )",
+  "startFrom": 350.0,
+  "departureCount": 1,
+  "earliestDeparture": "21:45 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=105&stTo=154&findDate=07-12-2026&radio=one"
+ }
+]

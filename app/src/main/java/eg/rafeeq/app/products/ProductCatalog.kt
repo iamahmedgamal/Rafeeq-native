@@ -1,0 +1,274 @@
+package eg.rafeeq.app.products
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Products catalogue («بدّل منتجك») — batch 1: bundled data + directory.
+ *
+ * Data provenance: converted verbatim from legacy `src/data/productsSeed.js`
+ * (EGYPT_PRODUCTS_SEED), 375 items, pack `products-egypt` v1. The bundled
+ * asset is the floor; a dashboard diff may replace it later through the
+ * data-packs manifest (Ahmed's data direction: base data in the APK, server
+ * read is only the version manifest). No network read on screen open.
+ *
+ * Truth rules carried from legacy:
+ *  - a verdict is a sourced claim, never a ruling by the app: listed items
+ *    say «مدرج», reviewed items say they were reviewed and are not listed;
+ *    absence from the catalogue means «معندناش معلومات كفاية», never a
+ *    clean bill;
+ *  - alternatives have TWO layers with distinct labels: product-specific
+ *    entries from the review record, and category-level suggestions
+ *    labelled «بدائل من نفس التصنيف» — the category layer is never
+ *    presented as a direct alternative to the product itself.
+ */
+data class ProductAlternative(val name: String, val source: String?, val reason: String?)
+
+data class Product(
+    val id: String?,
+    val name: String,
+    val nameEn: String?,
+    val gtin: String?,
+    val brand: String?,
+    val parent: String?,
+    val origin: String?,
+    val manufacture: String?,
+    val ownership: String?,
+    /** "listed" (211) or "reviewed" (164) in the bundled pack. */
+    val classification: String,
+    /** "yes" when listed, "no" when reviewed-not-listed. */
+    val verdict: String,
+    val campaign: String?,
+    val reason: String?,
+    val campaignSource: String?,
+    val source: String?,
+    val verifiedAt: String?,
+    val category: String,
+    val aliases: List<String>,
+    val alternatives: List<ProductAlternative>,
+)
+
+object ProductCatalog {
+
+    const val PACK_ID = "products-egypt"
+    const val ASSET = "data/products.json"
+
+    /** Installed dashboard diff when present, otherwise the bundled asset. */
+    fun load(context: Context): List<Product> = runCatching {
+        val text = eg.rafeeq.app.datapacks.DataPacks.readText(context, PACK_ID)
+            ?: context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        parse(text)
+    }.getOrDefault(emptyList())
+
+    fun parse(text: String): List<Product> {
+        // Two on-disk shapes, same rows: the data-pack envelope
+        // ({"pack":...,"items":[...]}) and the seed file as generated for
+        // assets ({"EGYPT_PRODUCTS_SEED":[...]}, services.json style).
+        // Accept both so the screen works whichever file lands; pack
+        // shape wins if a file somehow carries both keys.
+        val root = JSONObject(text)
+        val items = root.optJSONArray("items")
+            ?: root.optJSONArray("EGYPT_PRODUCTS_SEED")
+            ?: JSONArray()
+        return buildList(items.length()) {
+            for (i in 0 until items.length()) {
+                val row = items.optJSONObject(i) ?: continue
+                val name = row.str("name") ?: continue
+                add(
+                    Product(
+                        id = row.str("id"),
+                        name = name,
+                        nameEn = row.str("nameEn"),
+                        gtin = row.str("gtin"),
+                        brand = row.str("brand"),
+                        parent = row.str("parent"),
+                        origin = row.str("origin"),
+                        manufacture = row.str("manufacture"),
+                        ownership = row.str("ownership"),
+                        classification = row.str("classification") ?: "reviewed",
+                        verdict = row.str("verdict") ?: "no",
+                        campaign = row.str("campaign"),
+                        reason = row.str("reason"),
+                        campaignSource = row.str("campaignSource"),
+                        source = row.str("source"),
+                        verifiedAt = row.str("verifiedAt"),
+                        category = ProductLogic.normaliseCategory(row.str("category") ?: ""),
+                        aliases = row.strings("aliases"),
+                        alternatives = row.alternatives(),
+                    )
+                )
+            }
+        }
+    }
+
+    private fun JSONObject.str(key: String): String? =
+        optString(key).takeIf { it.isNotBlank() && it != "null" }
+
+    private fun JSONObject.strings(key: String): List<String> {
+        val array = optJSONArray(key) ?: return emptyList()
+        return buildList(array.length()) {
+            for (i in 0 until array.length()) {
+                array.optString(i).takeIf { it.isNotBlank() }?.let(::add)
+            }
+        }
+    }
+
+    private fun JSONObject.alternatives(): List<ProductAlternative> {
+        val array = optJSONArray("alternatives") ?: return emptyList()
+        return buildList(array.length()) {
+            for (i in 0 until array.length()) {
+                val row = array.optJSONObject(i) ?: continue
+                val name = row.str("name") ?: continue
+                add(ProductAlternative(name, row.str("source"), row.str("reason")))
+            }
+        }
+    }
+}
+
+/** Pure directory logic — unit-tested without Android or org.json. */
+object ProductLogic {
+
+    const val CLASS_ALL = "all"
+    const val CLASS_LISTED = "listed"
+    const val CLASS_REVIEWED = "reviewed"
+    const val CATEGORY_ALL = "all"
+
+    /** Category keys in display order with Arabic labels. */
+    val CATEGORIES: List<Pair<String, String>> = listOf(
+        "food" to "أكل",
+        "drinks" to "مشروبات",
+        "snacks" to "سناكس",
+        "dairy" to "ألبان",
+        "personal" to "عناية شخصية",
+        "cleaning" to "تنظيف",
+        "baby" to "أطفال",
+        "water" to "مياه",
+        "canned" to "معلبات",
+    )
+
+    fun categoryLabel(key: String): String =
+        CATEGORIES.firstOrNull { it.first == key }?.second ?: key
+
+    /**
+     * Label normalisation only (documented in the conversion validation):
+     * the two Arabic-labelled strays and the personal/personal-care split
+     * fold into their canonical keys. No product changes category.
+     */
+    fun normaliseCategory(raw: String): String = when (raw.trim()) {
+        "سناكس" -> "snacks"
+        "معلبات" -> "canned"
+        "personal care" -> "personal"
+        else -> raw.trim()
+    }
+
+    /**
+     * Arabic/Latin search key: hamza/ya/ta-marbuta variants fold, diacritics
+     * and tatweel drop, Latin lowercases, punctuation becomes space. Digits
+     * stay Western. Matching is substring on the folded key — a search aid,
+     * never a verdict.
+     */
+    fun searchKey(raw: String?): String {
+        if (raw.isNullOrBlank()) return ""
+        val out = StringBuilder(raw.length)
+        for (ch in raw) {
+            when {
+                ch in '\u064B'..'\u0652' || ch == '\u0640' -> Unit // diacritics, tatweel
+                ch == 'إ' || ch == 'أ' || ch == 'آ' || ch == 'ٱ' -> out.append('ا')
+                ch == 'ة' -> out.append('ه')
+                ch == 'ى' || ch == 'ئ' -> out.append('ي')
+                ch == 'ؤ' -> out.append('و')
+                ch.isLetterOrDigit() -> out.append(ch.lowercaseChar())
+                else -> out.append(' ')
+            }
+        }
+        return out.toString().replace(Regex("\\s+"), " ").trim()
+    }
+
+    private fun haystack(product: Product): String = searchKey(
+        listOfNotNull(
+            product.name, product.nameEn, product.brand, product.parent,
+            product.gtin, product.aliases.joinToString(" "),
+        ).joinToString(" ")
+    )
+
+    fun matchesQuery(product: Product, query: String): Boolean {
+        val key = searchKey(query)
+        if (key.isEmpty()) return true
+        val digits = query.filter(Char::isDigit)
+        if (digits.length >= 6 && product.gtin?.contains(digits) == true) return true
+        return key.split(" ").all { token -> haystack(product).contains(token) }
+    }
+
+    fun filter(
+        products: List<Product>,
+        query: String,
+        classification: String,
+        category: String,
+    ): List<Product> = products.filter { product ->
+        (classification == CLASS_ALL || product.classification == classification) &&
+            (category == CATEGORY_ALL || product.category == category) &&
+            matchesQuery(product, query)
+    }
+
+    /** Categories actually present, in display order, with counts. */
+    fun categoryCounts(products: List<Product>): List<Pair<String, Int>> {
+        val counts = products.groupingBy { it.category }.eachCount()
+        val known = CATEGORIES.mapNotNull { (key, _) -> counts[key]?.let { key to it } }
+        val unknown = counts.keys.filter { key -> CATEGORIES.none { it.first == key } }
+            .sorted().map { it to (counts[it] ?: 0) }
+        return known + unknown
+    }
+
+    /**
+     * Category-level alternatives, ported verbatim from legacy
+     * `src/data/categoryAlternatives.js` (name + ownership source).
+     * Only five categories carry them; the rest honestly show none.
+     */
+    val CATEGORY_ALTERNATIVES: Map<String, List<ProductAlternative>> = mapOf(
+        "drinks" to listOf(
+            ProductAlternative("Juhayna", "https://english.mubasher.info/markets/EGX/stocks/JUFO/profile/", null),
+            ProductAlternative("Safi", "https://www.nspo.com.eg/nspo/ar/safi.html", null),
+            ProductAlternative("V7", "https://www.zawya.com/en/economy/north-africa/egypt-madbouly-inaugurates-factory-of-v7-owners-vitality-in-sadat-city-341519", null),
+        ),
+        "food" to listOf(
+            ProductAlternative("Edita", "https://ir.edita.com.eg/en/share-corporate-information-overview", null),
+            ProductAlternative("Domty", "https://albadeel.org/%d8%af%d9%88%d9%85%d8%aa%d9%89-domty/", null),
+            ProductAlternative("Obour Land", "https://english.mubasher.info/markets/EGX/stocks/OLFI/profile/", null),
+        ),
+        "snacks" to listOf(
+            ProductAlternative("Edita", "https://ir.edita.com.eg/en/share-corporate-information-overview", null),
+            ProductAlternative("Abu Auf", "https://albadeel.org/%d8%a3%d8%a8%d9%88-%d8%b9%d9%88%d9%81-abu-auf/", null),
+        ),
+        "dairy" to listOf(
+            ProductAlternative("Juhayna", "https://english.mubasher.info/markets/EGX/stocks/JUFO/profile/", null),
+            ProductAlternative("Domty", "https://albadeel.org/%d8%af%d9%88%d9%85%d8%aa%d9%89-domty/", null),
+            ProductAlternative("Dina Farms", "https://www.qalaaholdings.com/en/dina-farms", null),
+        ),
+        "cleaning" to listOf(
+            ProductAlternative("Oxi", "https://www.armagroupeg.com/about-us/", null),
+        ),
+    )
+
+    /** One labelled alternatives layer; the label is part of the contract. */
+    data class AlternativesLayer(val label: String, val items: List<ProductAlternative>)
+
+    const val INLINE_LABEL = "بدائل مذكورة في سجل المراجعة (مش تقييم حالي)"
+    const val CATEGORY_LABEL = "بدائل من نفس التصنيف"
+
+    /**
+     * The two layers, in order, empty layers dropped. The category layer
+     * only appears for listed products (legacy behaviour) and is always
+     * labelled «بدائل من نفس التصنيف» — never as a direct alternative.
+     */
+    fun alternativesLayers(product: Product): List<AlternativesLayer> = buildList {
+        if (product.alternatives.isNotEmpty()) {
+            add(AlternativesLayer(INLINE_LABEL, product.alternatives))
+        }
+        if (product.classification == CLASS_LISTED) {
+            CATEGORY_ALTERNATIVES[product.category]
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { add(AlternativesLayer(CATEGORY_LABEL, it)) }
+        }
+    }
+}

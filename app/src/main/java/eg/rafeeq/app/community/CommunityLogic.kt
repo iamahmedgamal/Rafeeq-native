@@ -1,0 +1,241 @@
+package eg.rafeeq.app.community
+
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.Instant
+import kotlin.math.floor
+import kotlin.math.max
+
+typealias JMap = Map<String, Any?>
+
+/** JS-compatible helpers. */
+internal object Js {
+    const val WS = "\\s\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff"
+    private fun isWs(c: Char) = c.isWhitespace() || c == '\u00a0' || c == '\ufeff' || c == '\u2028' || c == '\u2029' || c == '\u202f' || c == '\u205f' || c == '\u3000' || c == '\u1680' || c in '\u2000'..'\u200a'
+    fun trim(s: String): String { var a = 0; var b = s.length; while (a < b && isWs(s[a])) a++; while (b > a && isWs(s[b - 1])) b--; return s.substring(a, b) }
+    fun truthy(v: Any?) = !(v == null || v == false || v == "" || v == 0.0 || (v is Double && v.isNaN()))
+    fun number(v: Any?): Double = when (v) {
+        null -> 0.0; is Double -> v; is Int -> v.toDouble(); is Long -> v.toDouble(); is Boolean -> if (v) 1.0 else 0.0
+        is String -> { val t = trim(v); if (t.isEmpty()) 0.0 else t.toDoubleOrNull() ?: Double.NaN }
+        else -> Double.NaN
+    }
+    fun str(v: Any?): String = when (v) { null -> "null"; is Double -> if (v == floor(v) && kotlin.math.abs(v) < 1e15) v.toLong().toString() else v.toString(); else -> v.toString() }
+    fun round(x: Double) = floor(x + 0.5)
+    fun parseDate(v: Any?): Double = try { if (v is String) Instant.parse(v).toEpochMilli().toDouble() else Double.NaN } catch (e: Exception) { Double.NaN }
+}
+
+object CommunityProfile {
+    fun normalizeUsername(raw: Any? = ""): String {
+        val s = if (Js.truthy(raw)) Js.str(raw) else ""
+        return Js.trim(s).lowercase().replace(Regex("[${Js.WS}]+"), "_").replace(Regex("[^a-z0-9_]"), "").take(20)
+    }
+    fun pickDefaultAvatar(uid: String = ""): Avatar {
+        val free = CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }
+        return free[uid.sumOf { it.code } % free.size]
+    }
+    fun getAvatarById(id: String?) = CommunityData.AVATARS.find { it.id == id } ?: CommunityData.AVATARS[0]
+    fun getFrameById(id: String?) = CommunityData.FRAMES.find { it.id == id } ?: CommunityData.FRAMES[0]
+    fun tierForPoints(points: Any? = 0): Tier {
+        var p = Js.number(points); if (p.isNaN()) p = 0.0
+        var cur = CommunityData.TIERS[0]
+        for (t in CommunityData.TIERS) if (p >= t.min) cur = t
+        return cur
+    }
+    fun computeEarnedBadges(stats: JMap = emptyMap()): List<Any?> {
+        val out = ArrayList<Any?>((stats["manualBadges"] as? List<*>) ?: emptyList<Any?>())
+        fun n(k: String) = Js.number(if (Js.truthy(stats[k])) stats[k] else 0.0)
+        fun add(id: String) { if (!out.contains(id)) out.add(id) }
+        if (n("postsCount") >= 1) add("first_post")
+        if (n("commentsCount") >= 5) add("helper_5")
+        if (n("bestAnswersCount") >= 1) add("best_answer")
+        if (n("likesReceived") >= 10) add("liked_10")
+        if (n("points") >= 200) add("top_expert")
+        if (Js.truthy(stats["isPro"])) add("pro_supporter")
+        return out
+    }
+    fun suggestUsername(displayName: String = "", email: String = "", uid: String = "", minLen: Int = 5, withSuffix: Boolean = false, randomSuffix: () -> Int = { 100 + (Math.random() * 900).toInt() }): String {
+        val fromName = normalizeUsername(displayName)
+        val fromEmail = normalizeUsername(email.split("@")[0])
+        var base = (if (fromName.length >= 3) fromName else fromEmail).take(16)
+        if (base.length < 3) base = "rafeeq"
+        if (!withSuffix && base.length >= minLen) return base
+        val clean = uid.replace(Regex("[^a-zA-Z0-9]"), "")
+        val suffix = (if (clean.isEmpty()) "" else clean.takeLast(4).lowercase()).ifEmpty { randomSuffix().toString() }
+        return "${base}_$suffix".take(20)
+    }
+    fun formatPoints(n: Any? = 0): String {
+        var num = Js.number(n); if (num.isNaN() || num == 0.0) num = 0.0
+        val v = max(0.0, num)
+        if (v < 1000) return Js.round(v).toLong().toString()
+        val k = floor(v / 100) / 10
+        val s = if (k == floor(k)) k.toLong().toString() else BigDecimal(k).setScale(1, RoundingMode.HALF_UP).toPlainString().replace(Regex("\\.0$"), "")
+        return s + "k"
+    }
+}
+
+object Usernames {
+    private val STORED = Regex("^[a-z0-9_]{1,64}$")
+    fun isStored(v: Any?) = v is String && STORED.matches(v)
+    fun adminUsername(raw: Any?): String? { if (raw !is String) return null; val v = Js.trim(raw).lowercase(); return if (isStored(v)) v else null }
+    data class ProfileUsername(val ok: Boolean, val username: String, val retained: Boolean)
+    fun profileUsername(requested: Any?, current: String?, requestedGiven: Boolean = true, minLength: Int = 5): ProfileUsername {
+        val value = if (!requestedGiven) (current ?: "") else Js.trim(if (requested == null) "" else Js.str(requested)).lowercase()
+        if (isStored(current) && value == current) return ProfileUsername(true, current!!, true)
+        val username = CommunityProfile.normalizeUsername(value)
+        return ProfileUsername(value.length <= 20 && username.length >= minLength, username, false)
+    }
+    data class Part(val text: String, val handle: String? = null)
+    data class Mentions(val parts: List<Part>, val handles: List<String>)
+    private val MENTION = Regex("(^|[^a-z0-9_@])@([a-z0-9_]{1,64})(?![a-z0-9_])", RegexOption.IGNORE_CASE)
+    fun mentions(text: Any? = ""): Mentions {
+        val value = if (Js.truthy(text)) Js.str(text) else ""
+        val parts = ArrayList<Part>(); val handles = ArrayList<String>(); var end = 0
+        for (m in MENTION.findAll(value)) {
+            val start = m.range.first + m.groupValues[1].length
+            if (start > end) parts.add(Part(value.substring(end, start)))
+            val handle = m.groupValues[2].lowercase(); val shown = "@" + m.groupValues[2]
+            parts.add(Part(shown, handle)); handles.add(handle); end = start + shown.length
+        }
+        if (end < value.length) parts.add(Part(value.substring(end)))
+        return Mentions(parts, handles.distinct().take(5))
+    }
+    private val fixed = RESERVED_USERNAMES.toSet()
+    private fun spoof(n: String) = n.replace("_", "").replace("0", "o").replace(Regex("[1!]"), "i").replace("3", "e").replace("4", "a").replace("5", "s").replace("7", "t")
+    fun isReserved(value: Any?, configured: List<Any?> = emptyList()): Boolean {
+        val name = (if (Js.truthy(value)) Js.str(value) else "").lowercase()
+        if (name in fixed || configured.any { Js.trim(Js.str(it)).lowercase() == name }) return true
+        if (Regex("^_*(?:rafeeq|admin|superadmin|support|official|moderator)[a-z0-9_]*$").matches(name)) return true
+        if (Regex("^(?:rafeeq|administrator|admin|support|official|moderator)[a-z]*$").matches(spoof(name))) return true
+        if (Regex("^([a-z0-9_])\\1{2,}$").matches(name)) return true
+        return name.length >= 3 && listOf("0123456789", "1234567890", "9876543210", "abcdefghijklmnopqrstuvwxyz").any { it.startsWith(name) }
+    }
+}
+
+object Comments {
+    const val PAGE_SIZE = 25
+    data class Doc(val id: String, val data: JMap)
+    data class Page(val rows: List<JMap>, val cursor: String?, val hasMore: Boolean)
+    fun page(docs: List<Doc>): Page {
+        val sel = docs.take(PAGE_SIZE)
+        val rows = sel.map { LinkedHashMap(it.data).also { m -> m["id"] = it.id } as JMap }.filter { it["status"] == "active" && !Js.truthy(it["deletedByUser"]) }
+        return Page(rows, sel.lastOrNull()?.id, docs.size > PAGE_SIZE)
+    }
+    data class Threads(val roots: List<JMap>, val replies: Map<String, List<JMap>>)
+    fun threads(rows: List<JMap>): Threads {
+        val byId = LinkedHashMap<Any?, JMap>(); for (r in rows) byId[r["id"]] = r
+        val roots = ArrayList<JMap>(); val replies = LinkedHashMap<String, MutableList<JMap>>()
+        for (row in rows) {
+            val parent = byId[row["parentCommentId"]]
+            if (parent == null || Js.truthy(parent["parentCommentId"]) || parent["id"] == row["id"]) roots.add(row)
+            else replies.getOrPut(parent["id"] as String) { ArrayList() }.add(row)
+        }
+        return Threads(roots, replies)
+    }
+}
+
+object SavedPosts {
+    const val PAGE_SIZE = 25
+    data class Entry(val id: String, val postId: String)
+    data class Page(val checked: Int, val entries: List<Entry>, val cursor: String?, val hasMore: Boolean)
+    private val ID = Regex("^[A-Za-z0-9_-]{1,128}$")
+    fun bookmarkPage(docs: List<Comments.Doc>): Page {
+        val sel = docs.take(PAGE_SIZE)
+        return Page(sel.size, sel.mapNotNull { d -> (d.data["postId"] as? String)?.takeIf { ID.matches(it) }?.let { Entry(d.id, it) } }, sel.lastOrNull()?.id, docs.size > PAGE_SIZE)
+    }
+    fun merge(previous: List<JMap>, next: List<JMap>): List<JMap> { val m = LinkedHashMap<Any?, JMap>(); for (p in previous + next) m[p["id"]] = p; return m.values.toList() }
+}
+
+object PostEdit {
+    const val FREE_MINUTES = 15
+    const val LOCKED_MESSAGE = "التعديل مجاني لأول 15 دقيقة بعد النشر. بعد كده التعديل لمشتركي رفيق Pro."
+    /** createdAt: epoch ms Double, Map with "seconds" (Firestore Timestamp) or "toDateMs", or an ISO string. */
+    private fun toMs(v: Any?): Double {
+        if (!Js.truthy(v)) return Double.NaN
+        return when (v) {
+            is Map<*, *> -> (v["toDateMs"] as? Double) ?: (v["seconds"] as? Double)?.let { it * 1000 } ?: Double.NaN
+            is Double -> v
+            is String -> Js.parseDate(v)
+            else -> Double.NaN
+        }
+    }
+    fun allowed(createdAt: Any?, isPro: Boolean, now: Double): Boolean {
+        if (isPro) return true
+        val c = toMs(createdAt); if (!c.isFinite()) return false
+        val age = now - c
+        return age >= -60000 && age <= FREE_MINUTES * 60000
+    }
+}
+
+object Rooms {
+    fun filter(posts: List<JMap?>, roomFilter: String? = "all"): List<JMap?> = if (roomFilter.isNullOrEmpty() || roomFilter == "all") posts else posts.filter { it?.get("room") == roomFilter }
+}
+
+object FeedError {
+    fun text(code: String?, en: Boolean = false): String {
+        val base = if (en) "Could not load the feed." else "المشاركات ما اتحمّلتش."
+        return when (code) {
+            "failed-precondition" -> base + if (en) " The feed index is not ready yet (failed-precondition)." else " فهرس المشاركات لسه مش جاهز (failed-precondition)."
+            "permission-denied" -> base + if (en) " Read access was denied (permission-denied). The cause is not confirmed. Loaded posts are kept; retry." else " القراءة اترفضت (permission-denied). السبب مش مؤكد. المشاركات المحمّلة محفوظة؛ حاول تاني."
+            "unavailable" -> base + if (en) " Check your connection." else " اتأكد من الاتصال بالنت."
+            else -> base + if (en) " Try again." else " حاول تاني."
+        }
+    }
+}
+
+object Tags {
+    data class Tag(val id: String, val label: String, val color: String?)
+    fun normalize(input: Any?): List<Tag> {
+        val seen = HashSet<String>(); val out = ArrayList<Tag>()
+        for (t in (input as? List<*>) ?: emptyList<Any?>()) {
+            val m = t as? Map<*, *>
+            val id = Js.trim(if (m != null && Js.truthy(m["id"])) Js.str(m["id"]) else "")
+            val label = Js.trim(if (m != null && Js.truthy(m["label"])) Js.str(m["label"]) else "").take(40)
+            if (!Regex("^[a-z0-9_-]{2,32}$", RegexOption.IGNORE_CASE).matches(id) || label.isEmpty() || !seen.add(id)) continue
+            out.add(Tag(id, label, (m!!["color"] as? String)?.takeIf { it.isNotEmpty() }))
+        }
+        val tags = out.take(30)
+        return if (tags.isNotEmpty()) tags else CommunityData.POST_TAGS.map { Tag(it.id, it.label, null) }
+    }
+}
+
+object DeletePrompt {
+    data class Prompt(val title: String, val message: String, val confirmText: String)
+    fun build(targetType: String, preview: String? = ""): Prompt {
+        require(targetType == "post" || targetType == "comment") { "Unsupported community deletion target" }
+        val name = if (targetType == "comment") "التعليق" else "المنشور"
+        val text = Js.trim((preview ?: "").replace(Regex("[${Js.WS}]+"), " "))
+        val short = if (text.length > 70) text.take(70) + "…" else text
+        return Prompt("حذف $name", "تحذف $name${if (short.isNotEmpty()) " «$short»" else ""}؟ مش هتقدر ترجعه من التطبيق. قد تفضل نسخة في سجل الإدارة حسب سياسة الخصوصية.", "احذف $name")
+    }
+}
+
+object Cosmetics {
+    private val IMG = Regex("^data:image/jpeg;base64,/9j/[a-z0-9+/]+={0,2}$", RegexOption.IGNORE_CASE)
+    fun validAvatarImage(v: Any?) = v is String && v.length <= 40000 && IMG.matches(v)
+    data class Appearance(val isPro: Boolean, val avatarId: String?, val frameId: String?, val nameColor: String?, val badges: List<Any?>)
+    fun publicAppearance(profile: JMap, now: Double): Appearance {
+        val isPro = profile["isPro"] == true && Js.parseDate(profile["proAppearanceUntil"]) > now
+        val avatar = CommunityData.AVATARS.find { it.id == profile["avatarId"] }
+        val frame = CommunityData.FRAMES.find { it.id == profile["frameId"] }
+        fun visible(proOnly: Boolean?, vip: Boolean?, expiry: Any?) = proOnly != true || Js.parseDate(expiry) > now || (isPro && vip != true)
+        return Appearance(isPro,
+            if (visible(avatar?.proOnly, avatar?.vipOnly, profile["avatarRewardUntil"])) profile["avatarId"] as? String else "av_1",
+            if (visible(frame?.proOnly, frame?.vipOnly, profile["frameRewardUntil"])) profile["frameId"] as? String else "default",
+            if (isPro) profile["nameColor"] as? String else "",
+            ((profile["badges"] as? List<*>) ?: emptyList<Any?>()).filter { id -> isPro || !(id == "pro_supporter" || CommunityData.BADGES[id]?.proOnly == true) })
+    }
+}
+
+object ReportDraft {
+    val KINDS = listOf("info" to "غلط في معلومة", "bug" to "مشكلة في التطبيق", "idea" to "اقتراح")
+    const val MAX = 900
+    const val MIN = 5
+    data class Payload(val text: String, val kind: String, val appVersion: String)
+    data class Result(val ok: Boolean, val reason: String? = null, val payload: Payload? = null)
+    fun build(text: Any? = "", kind: String? = "info", appVersion: Any? = ""): Result {
+        val body = Js.trim((if (text == null) "" else Js.str(text)).replace("\r", "").replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{3,}"), "\n\n"))
+        if (body.length < MIN) return Result(false, "short")
+        val k = if (KINDS.any { it.first == kind }) kind!! else "info"
+        return Result(true, null, Payload(body.take(MAX), k, (if (Js.truthy(appVersion)) Js.str(appVersion) else "").take(30)))
+    }
+}

@@ -1,0 +1,432 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+package eg.rafeeq.app.schools.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.schools.NoSchoolsSource
+import eg.rafeeq.app.schools.SchoolsCache
+import eg.rafeeq.app.schools.SchoolsLogic
+import eg.rafeeq.app.schools.SchoolsLogic.School
+import eg.rafeeq.app.schools.SchoolsSource
+import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.util.HamzaFix
+import kotlinx.coroutines.launch
+
+/**
+ * دليل المدارس, built to docs/benchmark-spec.md (lane F). Strings live in SchoolsCopy, state in
+ * SchoolsUi; this file is layout only. Every state the spec lists is produced by SchoolsUi.phase,
+ * the card/append/nearest phases, or the wizard, and each one renders here.
+ */
+@Composable
+fun SchoolsScreen(
+    services: AppServices,
+    nav: Nav,
+    source: SchoolsSource = NoSchoolsSource,
+    location: SchoolsLocation = NoSchoolsLocation
+) {
+    val cached = remember { SchoolsCache.decode(services.store.get(SchoolsLogic.CACHE_KEY)) }
+    var ui by remember {
+        mutableStateOf(
+            if (cached.items.isNotEmpty()) SchoolsUi().fromCache(cached.items, cached.syncedAt) else SchoolsUi()
+        )
+    }
+    var section by remember { mutableStateOf(Section.DIR) }
+    val scope = rememberCoroutineScope()
+
+    val loader = remember { SchoolsLoader(source, services.store) { schoolsStamp(services) } }
+
+    fun refresh() { scope.launch { ui = loader.refresh(ui) } }
+    fun appendPage() { scope.launch { ui = loader.appendPage(ui) } }
+    fun openCard(row: School) { scope.launch { ui = loader.openCard(ui, row.id) } }
+
+    /** The card's own retry: the same id again, nothing else on the screen moves. */
+    fun retryCard() { ui.cardId?.let { id -> scope.launch { ui = loader.openCard(ui, id) } } }
+
+    /** The offline retry: re-read the device cache and never call the source. */
+    fun retryCache() { ui = loader.retryFromCache(ui) }
+
+    LaunchedEffect(Unit) { if (ui.rows.isEmpty()) refresh() }
+
+    SchoolsScaffold(
+        ui = ui,
+        nav = nav,
+        section = section,
+        onSection = { section = it },
+        onRefresh = { refresh() },
+        onAppend = { appendPage() },
+        onFilters = { ui = ui.withFilters(it) },
+        onNextPage = { appendPage() },
+        onOpenCard = { openCard(it) },
+        onCloseCard = { ui = ui.cardClosed() },
+        onRetryCard = { retryCard() },
+        onRetryCache = { retryCache() },
+        // Item 21 (2026-12-09): a direct maps link at the school's real coordinates — never a name search.
+        // Schools without coordinates get no button at all.
+        onOpenMaps = { row ->
+            if (row.lat != null && row.lng != null) services.urlOpener.open(
+                "https://www.google.com/maps/dir/?api=1&destination=${row.lat},${row.lng}"
+            )
+        },
+        onNearest = {
+            ui = ui.nearestBusy()
+            scope.launch {
+                val coords = location.coords()
+                ui = if (coords == null) {
+                    ui.nearestDenied()
+                } else {
+                    val best = nearestSchool(ui.rows, coords)
+                    if (best == null) ui.nearestEmpty() else ui.nearestResult(best.first, best.second)
+                }
+            }
+        },
+        onToggleDoc = { flowId, index, label -> ui = ui.copy(wizard = ui.wizard.toggle(flowId, index, label)) },
+        onFlow = { id -> ui = ui.copy(wizard = ui.wizard.copy(flowId = id)) }
+    )
+}
+
+private fun schoolsStamp(services: AppServices): String =
+    services.clock().toString().take(10)
+
+/** Layout entry point. Public so the state gallery can render one state at a time. */
+@Composable
+fun SchoolsScaffold(
+    ui: SchoolsUi,
+    nav: Nav,
+    section: Section,
+    onSection: (Section) -> Unit,
+    onRefresh: () -> Unit,
+    onAppend: () -> Unit,
+    onFilters: (Filters) -> Unit,
+    onNextPage: () -> Unit,
+    onOpenCard: (School) -> Unit,
+    onCloseCard: () -> Unit,
+    onRetryCard: () -> Unit,
+    onRetryCache: () -> Unit,
+    onNearest: () -> Unit,
+    onOpenMaps: (School) -> Unit = {},
+    onToggleDoc: (String, Int, String) -> Unit,
+    onFlow: (String) -> Unit
+) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val ink = if (dark) p.paper else p.ink
+    val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
+
+    ScreenScaffold(SchoolsCopy.TITLE, nav) {
+        SectionSwitch(ui = ui, section = section, onSection = onSection)
+        when (section) {
+            Section.WIZARD -> WizardBlock(ui, onFlow, onToggleDoc, ink, soft)
+            Section.PORTALS -> PortalsBlock(ink)
+            Section.DIR -> DirectoryBlock(
+                ui, onRefresh, onAppend, onFilters, onNextPage, onOpenCard, onCloseCard, onRetryCard, onRetryCache, onNearest, onOpenMaps, ink, soft
+            )
+        }
+        MutedText(SchoolsCopy.FOOTNOTE)
+    }
+}
+
+@Composable
+private fun SectionSwitch(ui: SchoolsUi, section: Section, onSection: (Section) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        MutedText(SchoolsCopy.WIZARD_SECTIONS)
+        androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+            RfChip(SchoolsCopy.WIZARD_STEPS, section == Section.WIZARD, { onSection(Section.WIZARD) })
+            RfChip(SchoolsCopy.WIZARD_PORTALS, section == Section.PORTALS, { onSection(Section.PORTALS) })
+            RfChip(SchoolsCopy.heading(ui.headingCount), section == Section.DIR, { onSection(Section.DIR) })
+        }
+    }
+}
+
+@Composable
+private fun DirectoryBlock(
+    ui: SchoolsUi,
+    onRefresh: () -> Unit,
+    onAppend: () -> Unit,
+    onFilters: (Filters) -> Unit,
+    onNextPage: () -> Unit,
+    onOpenCard: (School) -> Unit,
+    onCloseCard: () -> Unit,
+    onRetryCard: () -> Unit,
+    onRetryCache: () -> Unit,
+    onNearest: () -> Unit,
+    onOpenMaps: (School) -> Unit = {},
+    ink: Color,
+    soft: Color
+) {
+    val p = LocalRafeeq.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+
+        // Sync status line (state 1, 6, 11, 12).
+        when (ui.phase) {
+            DirectoryPhase.LOADING -> LoadingState(SchoolsCopy.LOADING)
+            // Offline, retry re-reads the cache and never reaches for the network.
+            DirectoryPhase.SOURCE_FAILED -> ErrorState(SchoolsCopy.SOURCE_FAILED, if (ui.offline) onRetryCache else onRefresh, SchoolsCopy.RETRY)
+            DirectoryPhase.OFFLINE_NO_CACHE -> {
+                EmptyState(SchoolsCopy.SOURCE_FAILED, SchoolsCopy.SOURCE_FAILED_HINT)
+                RfButton(SchoolsCopy.RETRY, onRetryCache)
+            }
+            DirectoryPhase.SOURCE_EMPTY -> EmptyState("مفيش مدارس مسجلة دلوقتي.")
+            else -> {
+                if (ui.cached && ui.syncedAt != null) MutedText(SchoolsCopy.syncStamp(ui.syncedAt))
+                else MutedText(SchoolsCopy.SOURCE_READY)
+            }
+        }
+
+        // Nearest-school control: states 17-19.
+        NearestBlock(ui, onNearest, onOpenMaps, ink, soft)
+
+        OutlinedTextField(
+            value = ui.filters.query,
+            onValueChange = { onFilters(ui.filters.copy(query = it)) },
+            label = { Text(SchoolsCopy.SEARCH_LABEL, fontSize = RafeeqType.caption) },
+            placeholder = { Text(SchoolsCopy.SEARCH_HINT, fontSize = RafeeqType.caption) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        ChipRow(SchoolsCopy.RESET, ui.filters.region, (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()) {
+            onFilters(ui.filters.copy(region = it))
+        }
+        ChipRow(SchoolsCopy.STAGE_ALL, ui.filters.stage, (listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES).distinct()) {
+            onFilters(ui.filters.copy(stage = it))
+        }
+        // The chip shows the label and the filter compares the canonical key: SchoolsLogic.filter matches
+        // typeKey(s.type) against the stored value, so passing the label made every type chip match nothing.
+        ChipRow(
+            ui.filters.type,
+            (listOf(SchoolsLogic.ALL to SchoolsCopy.TYPE_ALL) + SchoolsLogic.typeChips(SchoolsCopy.TYPES)).distinct()
+        ) { onFilters(ui.filters.copy(type = it)) }
+
+        // State 4.
+        if (ui.phase == DirectoryPhase.NO_RESULTS) EmptyState(SchoolsCopy.NO_RESULTS)
+
+        ui.shown.forEach { row ->
+            SchoolRow(
+                row = row,
+                marked = ui.nearestId == row.id,
+                km = if (ui.nearestId == row.id) ui.nearestKm else null,
+                onCard = { onOpenCard(row) },
+                ink = ink,
+                soft = soft
+            )
+        }
+
+        // Card: states 13, 14, 15.
+        if (ui.card != CardPhase.CLOSED) CardBlock(ui, onCloseCard, onRetryCard, onOpenMaps, ink, soft)
+
+        // Paging: states 7, 8, 9, 10.
+        when {
+            ui.append == AppendPhase.LOADING -> MutedText(SchoolsCopy.APPENDING)
+            ui.append == AppendPhase.FAILED -> {
+                MutedText(SchoolsCopy.APPEND_FAILED)
+                RfButton(SchoolsCopy.RETRY_APPEND, onAppend)
+            }
+            ui.hasMore -> {
+                MutedText(SchoolsCopy.PAGING_MORE + " " + SchoolsCopy.count(ui.remaining))
+                RfButton(SchoolsCopy.nearestRemaining(ui.remaining), onNextPage)
+            }
+            ui.rows.isNotEmpty() -> MutedText(SchoolsCopy.PAGING_END)
+        }
+        Spacer(Modifier.height(2.dp))
+    }
+}
+
+@Composable
+private fun ChipRow(selected: String, options: List<Pair<String, String>>, onPick: (String) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        options.forEach { (key, label) -> RfChip(label, selected == key, { onPick(key) }) }
+    }
+}
+
+@Composable
+private fun ChipRow(allLabel: String, selected: String, options: List<String>, onPick: (String) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        options.forEach { option ->
+            val label = if (option == SchoolsLogic.ALL) allLabel else option
+            RfChip(label, selected == option, { onPick(option) })
+        }
+    }
+}
+
+@Composable
+private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> Unit, ink: Color, soft: Color) {
+    val p = LocalRafeeq.current
+    RfCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
+                val subtitle = SchoolsCopy.subtitle(row.type, row.area)
+                if (subtitle.isNotBlank()) MutedText(subtitle)
+            }
+            if (marked && km != null) {
+                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+            }
+        }
+        RfButton(SchoolsCopy.CARD_BUTTON, onCard)
+    }
+}
+
+@Composable
+private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, onOpenMaps: (School) -> Unit = {}, ink: Color, soft: Color) {
+    RfCard(Modifier.fillMaxWidth()) {
+        when (ui.card) {
+            // State 13 shows which row is loading, not just a spinner on a nameless card.
+            CardPhase.BUSY -> {
+                val name = ui.rows.firstOrNull { it.id == ui.cardId }?.name
+                if (name != null) Text(HamzaFix.fixHamza(name) ?: name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                LoadingState()
+            }
+            CardPhase.FAILED -> ErrorState(SchoolsCopy.CARD_FAILED, onRetry, SchoolsCopy.RETRY)
+            CardPhase.LOADED -> {
+                val row = ui.cardRow
+                if (row != null) {
+                    Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
+                    val subtitle = SchoolsCopy.subtitle(row.type, row.area)
+                    if (subtitle.isNotBlank()) MutedText(subtitle)
+                    SectionTitle(SchoolsCopy.CARD_SECTION)
+                    if (row.address.isNotBlank()) MutedText(SchoolsCopy.cardAddress(row.address))
+                    if (row.fees.isNotBlank()) MutedText(SchoolsCopy.cardFees(row.fees))
+                    if (row.phone.isNotBlank()) MutedText(SchoolsCopy.cardPhone(row.phone))
+                    // Item 21 (2026-12-09): a direct maps link at the real coordinates. The coordinates are
+                    // unverified, so the note says to confirm the address first; without coordinates there
+                    // is no button at all.
+                    if (row.lat != null && row.lng != null) {
+                        MutedText("إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح.")
+                        RfButton("افتحها في الخرائط", { onOpenMaps(row) })
+                    }
+                }
+                RfButton(SchoolsCopy.CLOSE, onClose)
+            }
+            CardPhase.CLOSED -> Unit
+        }
+    }
+}
+
+@Composable
+private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (School) -> Unit = {}, ink: Color, soft: Color) {
+    RfCard(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            RfButton(
+                if (ui.nearest == NearestPhase.BUSY) SchoolsCopy.NEAREST_BUSY else SchoolsCopy.NEAREST,
+                onNearest,
+                enabled = ui.nearest != NearestPhase.BUSY
+            )
+        }
+        when (ui.nearest) {
+            NearestPhase.RESULT -> {
+                val row = ui.rows.firstOrNull { it.id == ui.nearestId }
+                if (row != null) {
+                    Text(SchoolsCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, formatKm(ui.nearestKm)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
+                    val subtitle = SchoolsCopy.subtitle(row.type, row.area)
+                    if (subtitle.isNotBlank()) MutedText(subtitle)
+                    // Item 21 (2026-12-09): the nearest school opens its maps link directly.
+                    if (row.lat != null && row.lng != null) RfButton("افتحها في الخرائط", { onOpenMaps(row) })
+                }
+            }
+            NearestPhase.DENIED, NearestPhase.EMPTY -> MutedText(ui.nearestMessage ?: SchoolsCopy.NEAREST_DENIED)
+            NearestPhase.IDLE -> MutedText(SchoolsCopy.NEAREST_HINT)
+            else -> Unit
+        }
+    }
+}
+
+private fun formatKm(km: Double?): String {
+    if (km == null) return ""
+    val scaled = Math.round(km * 10.0)
+    return "${scaled / 10}.${Math.abs(scaled % 10)}"
+}
+
+@Composable
+private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (String, Int, String) -> Unit, ink: Color, soft: Color) {
+    val p = LocalRafeeq.current
+    val flow = ui.wizard.flow
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        RfCard(Modifier.fillMaxWidth()) {
+            SectionTitle(SchoolsCopy.FLOW_HEADING)
+            androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+                SchoolsFlows.all.forEach { f -> RfChip(f.label, f.id == flow?.id, { onFlow(f.id) }) }
+            }
+            // Item 19 (2026-12-09): no case picked yet — the steps and papers stay hidden behind the hint.
+            if (flow == null) MutedText("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك.")
+        }
+        if (flow != null) RfCard(Modifier.fillMaxWidth()) {
+            Text(flow.label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+            MutedText(flow.age)
+            SectionTitle(SchoolsCopy.STEPS_HEADING)
+            flow.steps.forEach { step -> MutedText("• $step") }
+            SectionTitle(SchoolsCopy.DOCS_HEADING)
+            flow.docs.forEachIndexed { index, doc ->
+                val checked = ui.wizard.isChecked(flow.id, index, doc.label)
+                Row(
+                    Modifier.fillMaxWidth().clickable { onToggleDoc(flow.id, index, doc.label) },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        doc.label,
+                        fontSize = RafeeqType.caption,
+                        color = if (checked) soft else ink,
+                        textDecoration = if (checked) TextDecoration.LineThrough else null
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PortalsBlock(ink: Color) {
+    val p = LocalRafeeq.current
+    val uri = LocalUriHandler.current
+    RfCard(Modifier.fillMaxWidth()) {
+        // Polish (2026-12-10): the portal URLs were dead text — shown, never tappable. Each
+        // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
+        SchoolsFlows.portals.forEach { portal ->
+            Row(
+                Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
+                Text("افتح ↗", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+            }
+        }
+    }
+}
