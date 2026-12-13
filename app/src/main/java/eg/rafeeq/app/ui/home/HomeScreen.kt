@@ -97,8 +97,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
         bottomBar = { RafeeqTabBar(tabs = legacyTabs(disabledTabs), selected = "home", onSelect = onTab) }
     ) { pad ->
         Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-            // 102dp inside the scroll: last grid row scrolls fully above tab bar + FAB (see HomeLayout).
-            bottom = HomeModel.HomeLayout.bottomClearance),
+            // Bottom clearance reserves FAB offset+size+gap so the FAB never covers the last tile row or the card below.
+            bottom = (HomeModel.HomeLayout.bottomClearance - pad.calculateBottomPadding()).coerceAtLeast(RafeeqSpacing.md)),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
