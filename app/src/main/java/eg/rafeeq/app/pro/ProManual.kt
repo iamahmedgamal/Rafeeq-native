@@ -115,7 +115,7 @@ object ManualPro {
     const val SIGNED_OUT = "سجّل دخولك بحساب Google الأول عشان نربط الطلب بحسابك."
     const val SEND_FAILED = "الطلب ما اتبعتش. جرّب تاني."
     const val ROUTES_MISSING = "روابط الدفع مش متاحة من لوحة التحكم لسه."
-    const val TITLE = "الاشتراك في رفيق برو"
+    const val TITLE = "الاشتراك في رفيق Pro"
     const val HOW = "اختار الباقة، حوّل المبلغ على إنستاباي أو باي بال، وارفع صورة التحويل. بنفعّل حسابك بعد ما نتأكد."
     const val DEFAULT_NOTE = "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل."
 
@@ -248,7 +248,7 @@ object ManualPaymentRules {
     /** One line a human reads in the ticket list. No dash and no zero where a value does not exist. */
     fun summary(r: ManualPaymentRequest): String {
         val amount = String.format(Locale.US, if (r.amount == kotlin.math.floor(r.amount)) "%.0f" else "%.2f", r.amount)
-        val parts = mutableListOf("طلب تفعيل برو", r.planLabel)
+        val parts = mutableListOf("طلب تفعيل Pro", r.planLabel)
         parts += "$amount ${ManualPro.CURRENCY_AR}"
         if (r.methodLabel.isNotBlank()) parts += r.methodLabel
         parts += "تاريخ التحويل " + ProDateFormat.dmy(r.paidAtMs)

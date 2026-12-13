@@ -212,7 +212,7 @@ fun FamilyScreen(
             eg.rafeeq.app.pro.ui.ProWall(
                 services,
                 "بيانات كل الأطفال",
-                "الباقة المجانية بتفتح بيانات طفل واحد. برو بتفتح لحد " + FamilyPolicy.DEFAULTS.proMembers + " أفراد في الأسرة.",
+                "الباقة المجانية بتفتح بيانات طفل واحد. Pro بتفتح لحد " + FamilyPolicy.DEFAULTS.proMembers + " أفراد في الأسرة.",
             )
         }
 

@@ -28,7 +28,7 @@ class SubShotTest {
     }
     private val fake0 = listOf(PlayPlan("monthly", "m", "EGP 34.99 (test)"), PlayPlan("yearly", "y", "EGP 299.99 (test)"))
     private val free = SubscriptionStatus(false, "free", 0, false, null, null, "الباقة المجانية")
-    private val pro = SubscriptionStatus(true, "pro", 12, false, "2026-11-01T10:00:00.000Z", "2026-12-17T10:00:00.000Z", "رفيق برو شهري")
+    private val pro = SubscriptionStatus(true, "pro", 12, false, "2026-11-01T10:00:00.000Z", "2026-12-17T10:00:00.000Z", "رفيق Pro شهري")
     @Test fun freeCollapsed() = both("free_collapsed") { SubscriptionCard(free, false, false) }
     @Test fun loadingCollapsed() = both("loading") { SubscriptionCard(null, true, false) }
     @Test fun expired() = both("expired") { SubscriptionCard(free.copy(tier = "expired"), false, false) }

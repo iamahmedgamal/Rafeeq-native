@@ -94,12 +94,12 @@ fun SubscriptionCard(
                         when {
                             loading -> Text("جاري التحقق من الباقة...", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted)
                             isPro -> Text(buildString {
-                                append(status!!.packageName.ifEmpty { "رفيق برو" }); append(" ✓")
+                                append(status!!.packageName.ifEmpty { "رفيق Pro" }); append(" ✓")
                                 // The expiry is only stated when it is known: «حتى» with nothing after it is a
                                 // claim about a date nobody read.
                                 status.expiresAt?.let { append(" ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(it)); append("\u2069") }
                             }, fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-                            else -> Text(if (status?.tier == "expired") "انتهت باقة برو" else "الباقة الأساسية", fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = ink)
+                            else -> Text(if (status?.tier == "expired") "انتهت باقة Pro" else "الباقة الأساسية", fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = ink)
                         }
                     }
                 }
@@ -117,9 +117,9 @@ fun SubscriptionCard(
                     // comparison. Those exist to sell a subscription he already has.
                     if (!isPro) Surface(shape = RoundedCornerShape(16.dp), color = paper) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text("مزايا رفيق برو:", fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
+                            Text("مزايا رفيق Pro:", fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = slate) }
-                            if (viaFamily) Text("• برو مفتوح لك من اشتراك الأسرة اللي انت عضو فيه، فمش محتاج تدفع ولا تشترك لوحدك.", Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                            if (viaFamily) Text("• Pro مفتوح لك من اشتراك الأسرة اللي انت عضو فيه، فمش محتاج تدفع ولا تشترك لوحدك.", Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
                         }
                     }
                     if (!isPro) {
@@ -153,8 +153,8 @@ fun SubscriptionCard(
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    if (billing.available) "اشترك في رفيق برو عبر جوجل بلاي"
-                                    else if (manualAvailable) "اشترك في رفيق برو" else "الاشتراك مش مفتوح لسه",
+                                    if (billing.available) "اشترك في رفيق Pro عبر جوجل بلاي"
+                                    else if (manualAvailable) "اشترك في رفيق Pro" else "الاشتراك مش مفتوح لسه",
                                     fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                                 )
                                 if (!billing.available) {

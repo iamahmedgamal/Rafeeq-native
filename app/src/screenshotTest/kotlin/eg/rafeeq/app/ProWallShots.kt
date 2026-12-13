@@ -73,7 +73,7 @@ class ProWallShots {
             ThemesSheetBody(
                 appTheme = "classic", isPro = false, grantedThemes = emptySet(),
                 message = "هذه السمة متاحة للمشتركين فقط.", onPick = {}, onLockedTap = {},
-                proWall = { ProWall(free(), "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق برو.") },
+                proWall = { ProWall(free(), "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق Pro.") },
                 startWall = true,
             )
         }

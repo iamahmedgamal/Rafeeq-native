@@ -31,13 +31,13 @@ object ProCopy {
     /** kind: child, member, medication, document. Unknown kinds fall back like the JS (child, then document). */
     fun limitMessage(kind: String, p: ProPolicy, health: Boolean, isPro: Boolean = false): String {
         val key = if (isPro && kind == "child") "member" else kind
-        val doc = if (health) "الباقة المجانية بتحفظ ${p.freeDocuments} مستند في الخزنة. مع رفيق برو لحد ${p.proDocuments} مستند. مستنداتك الحالية بتفضل محفوظة."
+        val doc = if (health) "الباقة المجانية بتحفظ ${p.freeDocuments} مستند في الخزنة. مع رفيق Pro لحد ${p.proDocuments} مستند. مستنداتك الحالية بتفضل محفوظة."
         else "الباقة المجانية بتحفظ ${p.freeDocuments} مستند في الخزنة. مع الاشتراك لحد ${p.proDocuments} مستند. مستنداتك الحالية بتفضل محفوظة."
         if (!health) return doc // the Play build has only the document text, every kind falls back to it
         return when (key) {
-            "child" -> "وصلت لحد ملفات الأسرة المجانية (${p.freeChildren} طفل). مع رفيق برو تضيف لحد ${p.proMembers} فرد. بياناتك الحالية بتفضل محفوظة."
+            "child" -> "وصلت لحد ملفات الأسرة المجانية (${p.freeChildren} طفل). مع رفيق Pro تضيف لحد ${p.proMembers} فرد. بياناتك الحالية بتفضل محفوظة."
             "member" -> "وصلت لحد ملفات الأسرة في باقتك (${p.proMembers} فرد)."
-            "medication" -> "وصلت لحد تذكيرات الدواء النشطة (${p.freeReminders} في المجاني). مع رفيق برو لحد ${p.proReminders}. تقدر كمان توقف جدول انتهى."
+            "medication" -> "وصلت لحد تذكيرات الدواء النشطة (${p.freeReminders} في المجاني). مع رفيق Pro لحد ${p.proReminders}. تقدر كمان توقف جدول انتهى."
             "document" -> doc
             else -> limitMessage("child", p, health, false)
         }
@@ -47,7 +47,7 @@ object ProCopy {
         if (health) add("مشاركة الأسرة مع شريكك، وأفراد أكتر في الملفات.")
         add(if (health) "مستندات أكتر في الخزنة (لحد $proDocuments) وجداول أدوية أكتر، مع فلتر حسب نوع المستند." else "مستندات أكتر في الخزنة (لحد $proDocuments) مع فلتر حسب نوع المستند.")
         add("حد يومي أعلى لأسئلة مساعد رفيق.")
-        add("سمات ألوان وأفاتارات وإطارات حصرية، اسم متوهج، وشارة «رفيق برو».")
+        add("سمات ألوان وأفاتارات وإطارات حصرية، اسم متوهج، وشارة «رفيق Pro».")
         add("أشكال إضافية لبطاقات رفيق (ذهبي، زمردي، ليلي).")
         add("تعديل منشوراتك في المجتمع في أي وقت (المجاني: أول 15 دقيقة بعد النشر).")
         add(if (health) "تصدير مصروفاتك كملف CSV وتقرير PDF شهري، وتقرير PDF للتطعيمات والنمو، ونسخة احتياطية مشفرة للأسرة والمصروفات." else "تصدير مصروفاتك كملف CSV وتقرير PDF شهري، ونسخة احتياطية مشفرة للمصروفات.")

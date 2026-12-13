@@ -48,7 +48,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
         }
         Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             colors = ButtonDefaults.buttonColors(containerColor = p.brand, contentColor = Color.White)) {
-            Text(if (health) "شوف رفيق برو" else "شوف المزايا", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(if (health) "شوف رفيق Pro" else "شوف المزايا", fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
     }
@@ -56,7 +56,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
 
 /** ProGate: children when Pro, a loading state while checking, otherwise the locked card plus the subscription card slot. */
 @Composable
-fun ProGate(isPro: Boolean, loading: Boolean, title: String = "ميزة رفيق برو", description: String = "", subscriptionCard: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+fun ProGate(isPro: Boolean, loading: Boolean, title: String = "ميزة رفيق Pro", description: String = "", subscriptionCard: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
     if (loading) { LoadingState("جاري التحقق من حالة الاشتراك..."); return }
     if (isPro) { content(); return }
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
@@ -84,11 +84,11 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
-                    Text("رفيق برو", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+                    Text("رفيق Pro", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
                 }
                 IconButton(onClick = onDismiss, Modifier.size(44.dp)) { Icon(painterResource(R.drawable.lucide_x), "إغلاق", Modifier.size(16.dp)) }
             }
-            Text("الميزة دي ضمن رفيق برو. الاشتراك من «حسابي»:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
+            Text("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate600()) }
             }
@@ -109,7 +109,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
 @Composable
 fun ProLockIcon(upsellEnabled: Boolean, size: Int = 12) {
     if (!upsellEnabled) return
-    Icon(painterResource(R.drawable.lucide_lock), "رفيق برو", Modifier.size(size.dp), tint = BRASS)
+    Icon(painterResource(R.drawable.lucide_lock), "رفيق Pro", Modifier.size(size.dp), tint = BRASS)
 }
 
 /** ProBanner: top-of-account banner for Free users, direct APK only. */
@@ -122,7 +122,7 @@ fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick:
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
-            Text("رفيق برو", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+            Text("رفيق Pro", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
             Text("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات.", fontSize = 12.sp, color = slate600())
         }
     }

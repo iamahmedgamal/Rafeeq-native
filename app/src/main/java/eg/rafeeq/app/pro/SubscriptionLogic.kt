@@ -45,12 +45,12 @@ object SubscriptionLogic {
         } catch (e: Exception) { "Invalid Date" }
     }
 
-    fun playBoughtMessage(expiresAt: String?) = "تم تفعيل رفيق برو بنجاح حتى ${fmtDate(expiresAt)}"
+    fun playBoughtMessage(expiresAt: String?) = "تم تفعيل رفيق Pro بنجاح حتى ${fmtDate(expiresAt)}"
     fun playRestoredMessage(expiresAt: String?) = "تم استرجاع اشتراكك حتى ${fmtDate(expiresAt)}"
     const val PLAY_RESTORE_NONE = "مش لاقيين اشتراك نربطه من الموبايل ده. لو اشتركت بحساب رفيق تاني، سجّل الدخول بيه وهيظهر اشتراكك تلقائي."
     const val PLAY_RESTORE_FAILED = "تعذر استرجاع الاشتراك"
     const val PLAY_BUY_FAILED = "العملية اتلغت أو ما اكتملتش"
-    fun redeemedMessage(r: RedeemResult) = "تم تفعيل باقة ${if (r.packageName.isNullOrEmpty()) "Pro" else r.packageName} بنجاح حتى ${fmtDate(r.expiresAt)}"
+    fun redeemedMessage(r: RedeemResult) = "تم تفعيل باقة ${if (r.packageName.isNullOrEmpty()) "Pro" else ProLogic.displayPackageName(r.packageName)} بنجاح حتى ${fmtDate(r.expiresAt)}"
     const val REDEEM_FAILED = "تعذر تفعيل الكود"
     /**
      * The plan row's own name. A Play subscription id is the full Console id (rafeeq_pro_yearly), while the manual

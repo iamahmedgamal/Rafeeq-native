@@ -270,7 +270,7 @@ object ProfileLane : LaneEntry {
             onOpenSupport = { supportOpen = true },
             onSubscribe = { nav.push("pro") },
             themeProWall = {
-                eg.rafeeq.app.pro.ui.ProWall(services, "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق برو.")
+                eg.rafeeq.app.pro.ui.ProWall(services, "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق Pro.")
             },
             accountTools = {
                 if (delState == "requested") {
@@ -295,7 +295,7 @@ object ProfileLane : LaneEntry {
                     // the tier without inventing one.
                     status = if (proNow) eg.rafeeq.app.pro.SubscriptionStatus(
                         isPro = true, tier = "pro", daysRemaining = 0, isExpiringSoon = false,
-                        startsAt = null, expiresAt = null, packageName = "رفيق برو"
+                        startsAt = null, expiresAt = null, packageName = "رفيق Pro"
                     ) else null,
                     loading = false, viaFamily = false, startExpanded = proOpen,
                     // The store link is gone on purpose: it opened a listing that could not complete a purchase.

@@ -147,7 +147,7 @@ object SavedPosts {
 
 object PostEdit {
     const val FREE_MINUTES = 15
-    const val LOCKED_MESSAGE = "التعديل مجاني لأول 15 دقيقة بعد النشر. بعد كده التعديل لمشتركي رفيق برو."
+    const val LOCKED_MESSAGE = "التعديل مجاني لأول 15 دقيقة بعد النشر. بعد كده التعديل لمشتركي رفيق Pro."
     /** createdAt: epoch ms Double, Map with "seconds" (Firestore Timestamp) or "toDateMs", or an ISO string. */
     private fun toMs(v: Any?): Double {
         if (!Js.truthy(v)) return Double.NaN

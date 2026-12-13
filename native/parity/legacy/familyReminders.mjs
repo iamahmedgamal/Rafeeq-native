@@ -76,10 +76,10 @@ export function proExpiryReminders(expiresAt, graceDays, policy={}, opts={}) {
   const first=policy.proNoticeLeadDays??7
   const final=policy.proNoticeFinalDays??1
   const out=[]
-  if(HEALTH_FEATURES&&opts.affected&&first>0)out.push([first,`اشتراك رفيق برو هينتهي بعد ${first} يوم. راجع جدول تذكيرات الأدوية والبدائل.`])
-  if(opts.optIn&&final>0)out.push([final,HEALTH_FEATURES?`اشتراك رفيق برو هينتهي بعد ${final} يوم. راجع جدول تذكيرات الأدوية والبدائل.`:`اشتراكك هينتهي بعد ${final} يوم. راجع خيارات التجديد من حسابك.`])
+  if(HEALTH_FEATURES&&opts.affected&&first>0)out.push([first,`اشتراك رفيق Pro هينتهي بعد ${first} يوم. راجع جدول تذكيرات الأدوية والبدائل.`])
+  if(opts.optIn&&final>0)out.push([final,HEALTH_FEATURES?`اشتراك رفيق Pro هينتهي بعد ${final} يوم. راجع جدول تذكيرات الأدوية والبدائل.`:`اشتراكك هينتهي بعد ${final} يوم. راجع خيارات التجديد من حسابك.`])
   return out.sort(([a],[b])=>b-a)
-    .map(([days,body])=>({key:'pro:'+end+':-'+days,at:new Date(end-days*day),title:HEALTH_FEATURES?'اشتراك رفيق برو':'انتهاء الاشتراك',body,extra:{targetTab:'profile'}}))
+    .map(([days,body])=>({key:'pro:'+end+':-'+days,at:new Date(end-days*day),title:HEALTH_FEATURES?'اشتراك رفيق Pro':'انتهاء الاشتراك',body,extra:{targetTab:'profile'}}))
 }
 
 // True when the person has schedules or family members beyond the Free limits (what expiry would affect).

@@ -161,7 +161,7 @@ fun ManualProBlock(
             // The request is reviewed by hand and nothing here activates anything. Said before the button rather than
             // after the tap, so nobody pays expecting the feature to unlock the moment they submit.
             Text(
-                "الطلب بيتبعت للمراجعة، وبنفعّل رفيق برو على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري.",
+                "الطلب بيتبعت للمراجعة، وبنفعّل رفيق Pro على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري.",
                 fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted()
             )
 

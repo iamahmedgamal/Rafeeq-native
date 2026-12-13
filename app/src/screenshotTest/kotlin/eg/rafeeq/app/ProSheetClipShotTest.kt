@@ -42,7 +42,7 @@ class ProSheetClipShotTest {
         RafeeqTheme {
             Surface(Modifier.fillMaxSize()) {
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
-                    eg.rafeeq.app.profile.PfSheetPanel("رفيق برو", {}, Modifier.heightIn(max = 640.dp)) {
+                    eg.rafeeq.app.profile.PfSheetPanel("رفيق Pro", {}, Modifier.heightIn(max = 640.dp)) {
                         SubscriptionCard(status = null, loading = false, viaFamily = false, startExpanded = true, onOpenPlayStore = {})
                     }
                 }
