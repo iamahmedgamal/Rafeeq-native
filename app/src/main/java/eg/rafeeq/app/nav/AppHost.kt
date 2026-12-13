@@ -13,6 +13,7 @@ import eg.rafeeq.app.ui.home.RafeeqTabBar
 import eg.rafeeq.app.ui.home.HomeScreen
 import eg.rafeeq.app.ui.home.homeCards
 import eg.rafeeq.app.ui.home.legacyTabs
+import eg.rafeeq.app.ui.home.AskFabHost
 import eg.rafeeq.app.ui.kit.StubScreen
 import eg.rafeeq.app.config.RemoteConfig
 import eg.rafeeq.app.config.RemoteConfigStore
@@ -72,6 +73,10 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
             }
             eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store, healthFeatures = services.flags.healthFeatures)
         }
+        // Ask Rafeeq circle on every non-home screen; home keeps its own
+        // scroll-aware FAB. Hidden on the permissions intro; the host
+        // itself hides it while the assistant sheet or keyboard is open.
+        if (cur.tab != "perms") AskFabHost(services, hidden = false)
     }
     }
     }

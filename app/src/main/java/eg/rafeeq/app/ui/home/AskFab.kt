@@ -98,3 +98,44 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         }
     }
 }
+
+/**
+ * Shell-level Ask Rafeeq entry: the same 44dp #123F46 circle, physical
+ * bottom-right, on every screen except the assistant sheet itself, any
+ * screen with the keyboard open, and the first-run permissions intro.
+ * No text pill beside it.
+ */
+@Composable
+fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean) {
+    var askOpen by remember { mutableStateOf(false) }
+    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
+    if (!hidden && !askOpen && imeBottom == 0) {
+        AskFab(scrollPx = 0, onClick = { askOpen = true }, forceVisible = true)
+    }
+    if (askOpen) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val guide = remember {
+            fun asset(path: String) = try { ctx.assets.open(path).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+            fun raw(id: Int) = try { ctx.resources.openRawResource(id).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+            eg.rafeeq.app.assistant.AssistantDataLoader.build(
+                servicesJson = asset("data/services.json"),
+                schoolsJson = asset("data/schools.json"),
+                transitJson = raw(R.raw.transit_data)
+            )
+        }
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { askOpen = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
+                services = services,
+                backend = remember(services) {
+                    eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http) { services.auth.idToken() }
+                },
+                data = guide,
+                health = services.flags.healthFeatures,
+                onClose = { askOpen = false },
+            )
+        }
+    }
+}
