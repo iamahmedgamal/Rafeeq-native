@@ -41,8 +41,15 @@ tap_any() {
   while read -r x y area; do
     [ -z "${x:-}" ] && continue
     adb shell input tap "$x" "$y"
-    sleep 1.1
+    # A screen transition takes longer than a beat, and a dump taken too early reads as "nothing
+    # happened" while the app is still opening. Two looks, a second and a half apart, before the
+    # candidate is called a miss.
+    sleep 1.5
     dump
+    if [ "$(md5sum < /tmp/ui.xml)" = "$before" ]; then
+      sleep 1.5
+      dump
+    fi
     if [ "$(md5sum < /tmp/ui.xml)" != "$before" ]; then
       return 0
     fi
