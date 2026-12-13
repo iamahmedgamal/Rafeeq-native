@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Walk eleven screens of the app on a booted emulator and capture each one.
+#
+# Every tap is found by the text or content description on the node, never by a hard-coded
+# coordinate: a coordinate rots on the next layout change and the job then captures the wrong
+# screen while still reporting success. A screen that cannot be reached is captured as it stands
+# and named unreachable; the script always exits 0 so one missing screen never fails the run.
+set -uo pipefail
+
+OUT=${OUT:-shots}
+PKG=${PKG:-eg.rafeeq.app}
+mkdir -p "$OUT"
+REPORT="$OUT/report.txt"
+: > "$REPORT"
+
+log() { echo "[shots] $*" | tee -a "$REPORT"; }
+
+dump() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb shell cat /sdcard/ui.xml 2>/dev/null > /tmp/ui.xml
+}
+
+# tap_any NEEDLE... — tap the first node matching any needle. 0 on success, 1 when nothing matched.
+tap_any() {
+  dump
+  local coords
+  coords=$(python3 scripts/uifind.py /tmp/ui.xml "$@")
+  [ -z "$coords" ] && return 1
+  # shellcheck disable=SC2086
+  adb shell input tap $coords
+  return 0
+}
+
+settle() {
+  # Wait for the window to stop changing, then a beat longer: a screenshot taken mid-transition
+  # is a picture of a fade, not of a screen.
+  adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1
+  local prev="" cur=""
+  for _ in 1 2 3 4 5 6; do
+    sleep 0.7
+    adb shell uiautomator dump /sdcard/b.xml >/dev/null 2>&1
+    cur=$(adb shell cat /sdcard/b.xml 2>/dev/null | md5sum)
+    [ "$cur" = "$prev" ] && break
+    prev=$cur
+  done
+  sleep 0.6
+}
+
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+
+# go_home — back to the home tab from wherever we are, by the tab label, falling back to back presses.
+go_home() {
+  for _ in 1 2 3; do
+    if tap_any "الرئيسية"; then settle; return 0; fi
+    adb shell input keyevent KEYCODE_BACK; sleep 0.6
+  done
+  return 1
+}
+
+# reach LABEL... — from the home screen, tap each label in turn, scrolling the page when a label
+# is not on it yet. Returns 0 when the last label was tapped.
+reach() {
+  go_home || true
+  local label
+  for label in "$@"; do
+    local found=1
+    for _ in 1 2 3 4; do
+      if tap_any "$label"; then found=0; break; fi
+      adb shell input swipe 540 1800 540 900 250; sleep 0.8
+    done
+    [ "$found" -ne 0 ] && return 1
+    settle
+  done
+  return 0
+}
+
+# capture NAME LABEL... — capture one screen; a screen that will not open is still captured.
+capture() {
+  local name=$1; shift
+  if reach "$@"; then
+    shot "$name"
+    log "captured $name ($*)"
+  else
+    shot "${name}-unreachable"
+    log "unreachable $name (could not find: $*; captured the device as it stands as ${name}-unreachable.png)"
+  fi
+}
+
+adb wait-for-device
+log "wm size: $(adb shell wm size | tr -d '\r')"
+log "wm density: $(adb shell wm density | tr -d '\r')"
+
+adb shell am force-stop "$PKG"
+adb shell pm clear "$PKG" >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+sleep 6
+
+# Onboarding and the permissions sheet stand between a fresh install and the app. Dismiss what is
+# there by its own words, and do not insist: a screen that does not offer them is already past.
+for _ in 1 2 3 4 5 6 7 8; do
+  if tap_any "تخطّي" "تخطي" "موافق" "فهمت" "تمام" "التالي" "اسمح" "مش دلوقتي" "بعدين"; then
+    sleep 1.2
+  else
+    break
+  fi
+done
+settle
+shot "00-after-onboarding"
+log "captured 00-after-onboarding (whatever the app opened on)"
+
+capture "01-home"       "الرئيسية"
+capture "02-waraq"      "ورقك"
+capture "03-transit"    "مواصلات"
+capture "04-worship"    "صلاتك"
+capture "05-account"    "حسابي"
+capture "06-family"     "الأسرة" "بيتك"
+capture "07-plans"      "حسابي" "الباقات"
+capture "08-qibla"      "صلاتك" "القبلة"
+capture "09-listen"     "صلاتك" "الاستماع"
+capture "10-vault"      "الخزنة"
+capture "11-expenses"   "المصروفات" "مصروفاتي"
+
+log "done"
+exit 0
