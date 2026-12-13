@@ -159,7 +159,10 @@ for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
               "WHILE USING THE APP" "ONLY THIS TIME" "Allow" "DON\'T ALLOW" "OK" "Got it"; then
     sleep 1.2
   else
-    break
+    # At a narrow width this sheet wraps into a long page and its buttons fall below the fold, so a
+    # miss is followed by a scroll rather than by giving up on the sheet.
+    adb shell input swipe 540 $(( H_PX * 4 / 5 )) 540 $(( H_PX / 4 )) 300
+    sleep 0.9
   fi
 done
 # If the app is not on screen at this point it either crashed or never started, and the frames that
