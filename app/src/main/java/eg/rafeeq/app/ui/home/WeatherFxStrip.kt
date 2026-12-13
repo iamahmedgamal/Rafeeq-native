@@ -24,16 +24,16 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String)
 
 /**
  * Ahmed's thin line under the prayer card — no card, no fill, no border:
- * «الجيزة 25° صافي» at one end, «1 دولار = 54.33 جنيه» at the far end, no
- * timestamp. Place opens prayer times; dollar opens سفر وفلوس. The city
- * ellipsises first; the rate figure is never cut. Weather shows whenever it
- * exists (it used to vanish with the abroad section); the dollar end shows
- * only when abroad is active and a usable rate exists.
+ * weather at the right end («القاهرة 15° غائم جزئياً»), the dollar at the far
+ * left end («1 دولار = 47.85 جنيه»), no timestamp. Place opens prayer times;
+ * the dollar opens سفر وفلوس. The city ellipsises first; the rate figure is
+ * never cut. The dollar end is always there and always clickable: the rate
+ * itself needs a signed-in token on the server, so signed out (or offline with
+ * no cache) it reads «الدولار» with no invented figure, and the number joins
+ * it as soon as a real rate loads.
  */
 @Composable
 fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
-    val showFx = usdRate != null && usdRate.isFinite() && usdRate > 0
-    if (weather == null && !showFx) return
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
@@ -47,13 +47,12 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
             Text("${weather.city} ${weather.tempC}° ${weather.label}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.weight(1f))
-        if (showFx) {
-            val fxLabel = ExchangeDisplay.rateLabel(usdRate!!)
-            if (fxLabel.isNotEmpty()) Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = fxColor, modifier = Modifier.size(11.dp))
-                Text("1 دولار = $fxLabel جنيه", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = fxColor, maxLines = 1, softWrap = false)
-            }
+        val fxLabel = ExchangeDisplay.rateLabel(usdRate)
+        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = fxColor, modifier = Modifier.size(11.dp))
+            Text(if (fxLabel.isNotEmpty()) "1 دولار = $fxLabel جنيه" else "الدولار",
+                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = fxColor, maxLines = 1, softWrap = false)
         }
     }
 }

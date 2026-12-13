@@ -8,31 +8,31 @@ import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.storage.HomeOrderStore
 
-/** Home with its state read from AppServices.store (same legacy keys). Item 5 (2026-12-09): the prayer hero
- * reads the cached prayer day (the same cache the worship screen shows), so the countdown and the fasting line
- * are live offline; a fresh fetch still belongs to the worship screen. Weather and exchange have no live
- * source yet, so the strip still shows its empty state until one lands. */
+/** Home with its state read from AppServices.store (same legacy keys). The prayer hero reads the cached
+ * prayer day (the same cache the worship screen shows), so the countdown and the fasting line are live
+ * offline. On a first run with nothing cached it fetches the picked place — Cairo by default, no location
+ * permission asked — through the same AlAdhan source the worship screen uses, and writes it to that cache,
+ * so the card shows the next prayer, its time and the countdown instead of asking for a city. */
 @Composable
 fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -> Unit) {
     val health = services.flags.healthFeatures
     var order by remember { mutableStateOf(HomeOrderStore.load(services.store)) }
     val now = java.time.Instant.ofEpochMilli(homeClock(60_000L) { services.clock().toEpochMilli() })
     val cairoDate = now.atZone(eg.rafeeq.app.worship.PrayerCalendar.EGYPT).toLocalDate()
-    // Cached prayer day only: no network from the home. When nothing is cached yet the hero keeps its
-    // «اضغط لعرض مواقيت الصلاة» empty state.
     val prayerSnapshot = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.snapshot(services.store) }
     val prayerCalendar = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.calendar(services.store) }
-    val prayerState = remember(prayerSnapshot, prayerCalendar, now.epochSecond / 60) {
-        eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(prayerSnapshot, prayerCalendar, now)
+    // Days fetched by the home itself on a cache miss (first run). They join the cached calendar below and
+    // are written back through WorshipCache.saveDays, the one writer the worship screen also uses.
+    var fetchedDays by remember { mutableStateOf<List<eg.rafeeq.app.worship.PrayerDay>>(emptyList()) }
+    val prayerState = remember(prayerSnapshot, prayerCalendar, fetchedDays, now.epochSecond / 60) {
+        eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(prayerSnapshot, prayerCalendar + fetchedDays, now)
     }
     val hijri = prayerCalendar.orEmpty().firstOrNull { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
         ?: prayerSnapshot?.takeIf { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
         ?: DateText.hijriKey(java.util.Date.from(now))
     val fastingTitle = remember(hijri, cairoDate) {
         val reminder = eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(hijri, now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT)
-        val title = reminder?.let {
-            if (it.kind == "sunnah" && it.title.startsWith("غداً")) "${it.title} · صيام التطوع سُنّة مستحبة" else it.title
-        }
+        val title = reminder?.let { HomePrayerText.fastingLine(it.kind, it.title) }
         HomeTime.occasion(hijri, cairoDate.dayOfWeek == java.time.DayOfWeek.FRIDAY, title)
     }
     val dailyCard = remember(cairoDate) {
@@ -41,8 +41,40 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val prayerPlace = remember(prayerSnapshot) {
         prayerSnapshot?.gov?.takeIf { it.isNotBlank() }
             ?: eg.rafeeq.app.worship.PrayerCities.label(eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)).ifBlank { null })
+                .ifBlank { "القاهرة" }
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Cache miss: fetch the picked place, Cairo when nothing was picked. No GPS fix is read here, so no
+    // location permission is asked; a picked country still travels its coordinate path, exactly as on the
+    // worship screen. A failed fetch leaves the card on its preparing line and the next launch retries.
+    LaunchedEffect(Unit) {
+        val cached = eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(prayerSnapshot, prayerCalendar, now)
+        if (cached.next == null) {
+            val cityKey = eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store))
+            val place = eg.rafeeq.app.worship.PrayerPicker.resolve(
+                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_KEY).orEmpty(),
+                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_CITY_KEY).orEmpty(),
+                cityKey, null,
+            )
+            val source = if (place.byCoords) eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method)
+                else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http)
+            val window = eg.rafeeq.app.worship.PrayerMonthWindow.start(cairoDate)
+            val days = try { source.month(place.city, window.year, window.monthValue) } catch (e: Exception) { null }
+            if (!days.isNullOrEmpty()) {
+                fetchedDays = days
+                val snapshot = (days.firstOrNull { it.dateKey == cairoDate.toString() } ?: days.firstOrNull())
+                    ?.copy(gov = prayerPlace)
+                eg.rafeeq.app.worship.ui.WorshipCache.saveDays(services.store, days, snapshot) { fresh, snap ->
+                    eg.rafeeq.app.widget.PrayerWidgetPush.save(
+                        ctx, fresh,
+                        place = snap?.gov ?: prayerPlace,
+                        method = snap?.methodName.orEmpty(),
+                        dhikr = eg.rafeeq.app.worship.WorshipData.ADHKAR.map { it.text },
+                    )
+                }
+            }
+        }
+    }
     // Remote control pack (local read): disabled tiles hidden, title overrides
     // applied; bundled defaults change nothing until the dashboard publishes.
     val remote = remember { eg.rafeeq.app.config.RemoteConfigStore.load(ctx) }

@@ -9,6 +9,15 @@ object HomePrayerText {
             else "حسب موقع الجهاز"
         } else eg.rafeeq.app.worship.PrayerCities.label(if (!city.isNullOrEmpty()) city else gov)
 
+    /**
+     * The prayer card's live line for a voluntary-fast reminder. Tomorrow's fast reads
+     * «صيام غدًا الاثنين · سُنة مستحبة» — one short line, occasion first in gold, reason after the dot.
+     * Every other reminder keeps its own title.
+     */
+    fun fastingLine(kind: String, title: String): String =
+        if (kind == "sunnah" && title.startsWith("غداً")) "صيام ${title.replace("غداً", "غدًا")} · سُنة مستحبة"
+        else title
+
     /** Cache date wins when it is today's; the device Umm al-Qura date otherwise. */
     fun hijri(cacheDateKey: String?, cacheHijri: String?, todayKey: String, device: String): String =
         if (cacheDateKey == todayKey && !cacheHijri.isNullOrEmpty()) DateText.hijriApiToWords(cacheHijri) else device
