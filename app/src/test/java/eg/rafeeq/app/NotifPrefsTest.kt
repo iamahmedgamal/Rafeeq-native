@@ -14,7 +14,7 @@ class NotifPrefsTest {
     private fun canon(o: Any?): String = when (o) {
         is JSONObject -> o.keys().asSequence().sorted().joinToString(",", "{", "}") { "${JSONObject.quote(it)}:${canon(o.get(it))}" }
         is org.json.JSONArray -> (0 until o.length()).joinToString(",", "[", "]") { canon(o.get(it)) }
-        else -> JSONObject.valueToString(o)
+        else -> JSONObject.wrap(o).toString()
     }
 
     /** Canonical form of a raw stored string: parsed as JSON when it parses, otherwise compared as text. */
