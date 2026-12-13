@@ -230,6 +230,7 @@ private fun NearestBlock(
                         if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
                         else OfficesCopy.UNVERIFIED_COORDS_LINE
                     )
+                    NearestMetroLine(row)
                     if (row.hasCoordinates) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
                 }
             }
@@ -295,3 +296,21 @@ private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> 
     }
 }
 
+
+@Composable
+private fun NearestMetroLine(row: Office) {
+    val lat = row.lat; val lng = row.lng
+    if (lat == null || lng == null) return
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val nearest = remember(row.id) {
+        runCatching {
+            eg.rafeeq.app.transit.TransitRepo.load(context).metroStations.mapNotNull { st ->
+                val slat = (st["lat"] as? Number)?.toDouble(); val slng = (st["lng"] as? Number)?.toDouble()
+                val name = st["name"] as? String
+                if (slat == null || slng == null || name.isNullOrBlank()) null
+                else Triple(name, (st["lines"] as? List<*>)?.joinToString("، ") { when(it.toString()){"line1"->"الخط الأول";"line2"->"الخط الثاني";"line3"->"الخط الثالث";"line4"->"الخط الرابع";else->it.toString()} } ?: "", OfficesLogic.haversineKm(lat, lng, slat, slng))
+            }.minByOrNull { it.third }
+        }.getOrNull()
+    }
+    if (nearest != null) MutedText("أقرب محطة مترو: ${nearest.first}" + (if (nearest.second.isNotBlank()) " · ${nearest.second}" else "") + " · ${OfficesLogic.formatKm(nearest.third)} كم")
+}

@@ -239,7 +239,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             LazyRow(contentPadding = PaddingValues(horizontal = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 item { CChip("الكل", room == "all") { room = "all" } }
-                items(CommunityData.ROOMS.filter { !(eg.rafeeq.app.BuildConfig.PLAY_BUILD && it.id == "family") }) { r -> CChip(r.label, room == r.id) { room = r.id } }
+                items(CommunityData.ROOMS.filter { it.id != "family" }) { r -> CChip(r.label, room == r.id) { room = r.id } }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 CChip("الأحدث", sort == "latest") { sort = "latest" }; CChip("الأكثر فائدة", sort == "helpful") { sort = "helpful" }

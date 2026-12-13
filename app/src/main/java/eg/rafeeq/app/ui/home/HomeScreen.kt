@@ -89,7 +89,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) "الإشعارات غير المقروءة: $unreadInbox" else "الإشعارات والأخبار" }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_bell), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(19.dp))
                     if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 1.dp, end = 1.dp).defaultMinSize(20.dp, 20.dp).clip(CircleShape).background(p.emergency).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = RafeeqSpacing.xs), contentAlignment = Alignment.Center) {
-                        Text(if (unreadInbox > 99) "\u200E99+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text(if (unreadInbox > 9) "\u200E9+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = Color.White)
                     }
                 }
             }
@@ -131,8 +131,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Column {
                     Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
-                        modifier = Modifier.clickable { edit = true; orderHintSeen = true })
-                    if (!orderHintSeen && !edit) Text("اضغط هنا لترتيب الأقسام", fontSize = 12.sp, color = sub)
+                        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { edit = true; orderHintSeen = true }))
+                    if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = 12.sp, color = sub)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     val pill = Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))

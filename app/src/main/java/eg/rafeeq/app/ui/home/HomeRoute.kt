@@ -80,6 +80,28 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     LaunchedEffect(account, entitlement) {
         if (account != null && !entitlement.resolved) showPro = entitlement.refresh()
     }
+    var weather by remember { mutableStateOf<WeatherNow?>(null) }
+    var usdRate by remember { mutableStateOf<Double?>(null) }
+    LaunchedEffect(Unit) {
+        weather = eg.rafeeq.app.weather.Weather.fetchLocal(null, null, null, System.currentTimeMillis(),
+            http = object : eg.rafeeq.app.weather.WeatherHttp { override suspend fun get(url: String) = runCatching { services.http.getJson(url) }.getOrNull() },
+            cache = object : eg.rafeeq.app.weather.WeatherCache {
+                override fun read() = services.store.get("rafeeq_weather_cache_v2")?.let { runCatching { val o = org.json.JSONObject(it); eg.rafeeq.app.weather.WeatherPayload(o.optInt("temp"), o.optString("label"), o.optString("city"), o.optString("coordTag"), o.optBoolean("isGps"), o.optLong("ts")) }.getOrNull() }
+                override fun write(p: eg.rafeeq.app.weather.WeatherPayload) { services.store.set("rafeeq_weather_cache_v2", org.json.JSONObject().put("temp", p.temp).put("label", p.label).put("city", p.city).put("coordTag", p.coordTag).put("isGps", p.isGps).put("ts", p.ts).toString()) }
+            },
+            resolver = object : eg.rafeeq.app.weather.CityResolver { override suspend fun resolve(lat: Double, lng: Double) = "" }
+        )?.let { WeatherNow(it.city, it.temp, it.label) }
+        usdRate = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
+            cache = object : eg.rafeeq.app.fx.FxCache {
+                override fun read() = services.store.get("rafeeq_fx_cache_v4_geneh")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+                override fun write(snapshotWithTs: org.json.JSONObject) { services.store.set("rafeeq_fx_cache_v4_geneh", snapshotWithTs.toString()) }
+            },
+            backend = object : eg.rafeeq.app.fx.FxBackend {
+                override suspend fun token() = services.auth.idToken()
+                override suspend fun get(token: String) = services.http.getJson("/api/ip?action=exchange_rates_geneh_v1", mapOf("Authorization" to "Bearer $token"))
+            }
+        )?.usd
+    }
     var searchOpen by remember { mutableStateOf(false) }
     var tourStep by remember { mutableStateOf(-1) }
     HomeScreen(
@@ -88,7 +110,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         disabledTabs = remote.disabledIds(health),
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
-        expensesThisMonth = expenses,
+        expensesThisMonth = expenses, weather = weather, usdRate = usdRate,
         now = java.util.Date.from(now),
         isPro = showPro && entitlement.pro,
         hijriText = DateText.hijriApiToWords(hijri),
