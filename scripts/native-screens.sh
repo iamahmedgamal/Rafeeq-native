@@ -27,6 +27,15 @@ dump() {
 # trying the next candidate is what stops the walk from photographing the screen it never left.
 tap_any() {
   dump
+  # A label in the bottom fifth of the page is under the tab bar or the assistant mark, and a tap
+  # there lands on whatever is painted on top of it. The page is scrolled once to bring it up first.
+  local y0
+  y0=$(python3 scripts/uifind.py /tmp/ui.xml "$@" | head -1 | awk '{print $2}')
+  if [ -n "${y0:-}" ] && [ "$y0" -gt $(( H_PX * 4 / 5 )) ]; then
+    adb shell input swipe 540 $(( H_PX * 3 / 5 )) 540 $(( H_PX * 2 / 5 )) 250
+    sleep 0.9
+    dump
+  fi
   local before; before=$(md5sum < /tmp/ui.xml)
   local x y area
   while read -r x y area; do
@@ -107,6 +116,10 @@ adb shell cmd uimode night yes >/dev/null 2>&1
 log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
 log "wm size: $(adb shell wm size | tr -d '\r')"
 log "wm density: $(adb shell wm density | tr -d '\r')"
+H_PX=$(adb shell wm size | tr -d '\r' | sed -n 's/.*Override size: [0-9]*x\([0-9]*\).*/\1/p')
+[ -z "${H_PX:-}" ] && H_PX=$(adb shell wm size | tr -d '\r' | sed -n 's/.*Physical size: [0-9]*x\([0-9]*\).*/\1/p')
+[ -z "${H_PX:-}" ] && H_PX=2532
+log "page height used for the scroll rule: $H_PX px"
 
 adb shell am force-stop "$PKG"
 adb shell pm clear "$PKG" >/dev/null 2>&1
