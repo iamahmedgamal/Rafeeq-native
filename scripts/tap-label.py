@@ -14,7 +14,7 @@ try:
 except Exception:
     sys.exit(0)
 
-parent = {child: node for node in root.iter('node') for node in node}
+parent = {child: node for node in root.iter('node') for child in node}
 
 
 def centre(node):
