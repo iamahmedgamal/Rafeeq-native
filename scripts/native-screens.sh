@@ -156,6 +156,9 @@ for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
     break
   fi
 done
+# If the app is not on screen at this point it either crashed or never started, and the frames that
+# follow are pictures of the launcher. The log is kept beside them so the reason travels with them.
+adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
 settle
 shot "00-after-onboarding"
 log "captured 00-after-onboarding (whatever the app opened on)"
@@ -172,5 +175,6 @@ capture "09-listen"     "صلاتك" "الاستماع"
 capture "10-vault"      "الخزنة"
 capture "11-expenses"   "مصروفاتك" "المصروفات" "مصروفاتي"
 
+adb logcat -d > "$OUT/logcat-end.txt" 2>/dev/null || true
 log "done"
 exit 0
