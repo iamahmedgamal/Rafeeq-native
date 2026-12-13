@@ -92,13 +92,22 @@ log "wm density: $(adb shell wm density | tr -d '\r')"
 
 adb shell am force-stop "$PKG"
 adb shell pm clear "$PKG" >/dev/null 2>&1
+# Grant the runtime permissions the manifest asks for before the app starts. Left to itself the app
+# raises the system dialog on first open, and a system dialog is drawn in the device's own language:
+# the walk then never reaches a single screen and every shot is the same dialog.
+for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
+  adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+done
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
 sleep 6
 
 # Onboarding and the permissions sheet stand between a fresh install and the app. Dismiss what is
 # there by its own words, and do not insist: a screen that does not offer them is already past.
-for _ in 1 2 3 4 5 6 7 8; do
-  if tap_any "تخطّي" "تخطي" "موافق" "فهمت" "تمام" "التالي" "اسمح" "مش دلوقتي" "بعدين"; then
+# The app's own sheet first, then anything the system put on top of it, in either language: a
+# permission dialog is drawn in the device locale and would otherwise sit there forever.
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  if tap_any "يلا نبدأ" "تخطّي دلوقتي" "تخطي دلوقتي" "تخطّي" "تخطي" "موافق" "فهمت" "تمام" "التالي" "اسمح" "مش دلوقتي" "بعدين" \
+              "WHILE USING THE APP" "ONLY THIS TIME" "Allow" "DON\'T ALLOW" "OK" "Got it"; then
     sleep 1.2
   else
     break
