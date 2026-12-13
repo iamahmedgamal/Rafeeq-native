@@ -207,8 +207,8 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit) {
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
-            Text("مصروفات الشهر", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
-            Text(total ?: "—", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+            Text("مصروفات النهارده", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+            Text(total ?: "لسه مفيش مصروفات", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
         }
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
             Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) p.mint else p.brand)

@@ -33,7 +33,7 @@ import org.json.JSONObject
 
 /** Dashboard's nine toggles mapped to native ids, plus every other lane id. */
 val REMOTE_SECTION_IDS = listOf(
-    "home", "worship", "transit", "services", "family", "abroad", "goals",
+    "home", "worship", "transit", "services", "abroad", "goals",
     "community", "profile",
     "expenses", "bills", "vault", "products", "schools", "offices",
     "emergency", "cards", "inbox", "ask", "suggest",
@@ -77,13 +77,9 @@ data class RemoteConfig(
 ) {
     fun section(id: String): RemoteSection = sections[id] ?: RemoteSection()
 
-    /**
-     * Gate decision. [healthFeatures] is the Play-variant switch: family is
-     * absent in the Play build whatever the dashboard publishes.
-     */
+    /** Gate decision. Unknown/removed section ids (including family) stay off. */
     fun isEnabled(id: String, healthFeatures: Boolean = true): Boolean {
-        // Emergency is a tab of the family/health section: same Play-variant gate as family,
-        // checked before REMOTE_ALWAYS_ENABLED so it can never surface as a dead section in Play.
+        if (id !in REMOTE_SECTION_IDS) return false
         if (id in REMOTE_ALWAYS_ENABLED) return true
         val s = section(id)
         return s.enabled && s.state != "hidden" && s.state != "maintenance"

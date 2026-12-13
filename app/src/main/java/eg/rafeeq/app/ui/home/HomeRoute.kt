@@ -56,7 +56,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // A store that will not parse is not «0.00 ج.م». The read seam keeps "nothing recorded" and "cannot read it"
     // apart, and on the second the card states no total at all rather than a false one.
     val expenses = if (ExpensesLog.loadExpensesState(KvExpenses(services.store), now) is eg.rafeeq.app.storage.Stored.Broken) null
-    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expMain"]
+    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expToday"]?.removePrefix("النهارده ")
     // The offline guide answers from the app's own data, and it was handed five empty lists, so a service, a metro
     // station, a bus route, a school and the emergency numbers all came back "not in the directory" about things the
     // app ships. Read once: the services and schools assets and the bundled transit data.

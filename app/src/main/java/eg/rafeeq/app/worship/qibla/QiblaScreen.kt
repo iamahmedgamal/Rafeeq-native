@@ -134,6 +134,16 @@ fun QiblaScreen(
                 val radius = size.minDimension / 2 - 8.dp.toPx()
                 drawCircle(color = p.mint, radius = radius, center = center)
                 drawCircle(color = p.brass, radius = radius, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
+                drawCircle(color = p.brand.copy(alpha = .35f), radius = radius * .72f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()))
+                // Degree ticks every 30 degrees; longer at the cardinal points.
+                for (deg in 0 until 360 step 30) {
+                    val a = Math.toRadians(deg - (h ?: 0.0) - 90.0)
+                    val inner = radius - if (deg % 90 == 0) 16.dp.toPx() else 10.dp.toPx()
+                    drawLine(color = p.nile.copy(alpha = .55f),
+                        start = Offset(center.x + inner * cos(a).toFloat(), center.y + inner * sin(a).toFloat()),
+                        end = Offset(center.x + radius * cos(a).toFloat(), center.y + radius * sin(a).toFloat()),
+                        strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+                }
                 // North tick, rotates opposite heading so it stays true.
                 val northAngle = Math.toRadians((-(h ?: 0.0)) - 90.0)
                 drawLine(
@@ -161,7 +171,10 @@ fun QiblaScreen(
                     strokeWidth = 6.dp.toPx(),
                     cap = StrokeCap.Round,
                 )
-                drawCircle(color = p.brass, radius = 10.dp.toPx(), center = Offset(center.x + (radius - 24.dp.toPx()) * cos(needleAngle).toFloat(), center.y + (radius - 24.dp.toPx()) * sin(needleAngle).toFloat()))
+                // Kaaba marker: a small dark square with a brass band at the needle tip.
+                val tip = Offset(center.x + (radius - 24.dp.toPx()) * cos(needleAngle).toFloat(), center.y + (radius - 24.dp.toPx()) * sin(needleAngle).toFloat())
+                drawRect(color = p.nile, topLeft = Offset(tip.x - 11.dp.toPx(), tip.y - 11.dp.toPx()), size = androidx.compose.ui.geometry.Size(22.dp.toPx(), 22.dp.toPx()))
+                drawRect(color = p.brass, topLeft = Offset(tip.x - 11.dp.toPx(), tip.y - 4.dp.toPx()), size = androidx.compose.ui.geometry.Size(22.dp.toPx(), 5.dp.toPx()))
                 drawCircle(color = p.nile, radius = 6.dp.toPx(), center = center)
             }
         }

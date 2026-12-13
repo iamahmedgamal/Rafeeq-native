@@ -56,7 +56,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit)
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.ink
-    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
+    val sub = if (dark) Color(0xFFCBD5E1) else Color(0xFF334155)
     var q by remember { mutableStateOf("") }
     val items = remember { SearchItems.build(context) }
     val result = remember(q, items) { SearchIndex.search(q, items, aliases = SearchAliases.MAP) }
@@ -70,6 +70,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit)
                     OutlinedTextField(
                         value = q, onValueChange = { q = it }, singleLine = true,
                         placeholder = { Text("خدمة، محطة، مدرسة، سورة…", fontSize = 13.sp) },
+                        trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text("مسح", color = p.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
                         modifier = Modifier.weight(1f).focusRequester(focus)
                     )
                     TextButton(onClick = onClose) { Text("إغلاق", color = p.brand, fontSize = 14.sp, fontWeight = FontWeight.Bold) }

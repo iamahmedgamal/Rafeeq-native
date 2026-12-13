@@ -191,9 +191,14 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             }, modifier = Modifier.weight(1.2f), contentPadding = tight)
             RfButtonSecondary("التالية", onClick = { playSurah(stepSurah(surah, 1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
         }
+        if (playing) {
+            Spacer(Modifier.height(6.dp))
+            MutedText("بيتشغّل دلوقتي: ${current?.name ?: ""}")
+        }
         if (error.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
+            RfButtonSecondary("حاول تاني", onClick = { playSurah(surah) })
         }
     }
 
@@ -239,6 +244,10 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             if (radioError.isNotEmpty() && !radioPlaying && !radioLoading) {
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 Text(radioError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
+                RfButtonSecondary("حاول تاني", onClick = {
+                    radioError = ""; radioPlaying = true
+                    player.play(WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة") { msg -> radioError = msg; radioPlaying = false; radioLoading = false }
+                })
             }
         }
     }
