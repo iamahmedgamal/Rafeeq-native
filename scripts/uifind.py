@@ -36,7 +36,7 @@ for node in root.iter('node'):
         continue
     if W and (x1 >= W or y1 >= H or x2 <= 0 or y2 <= 0):
         continue
-    out.append(((x2 - x1) * (y2 - y1), (x1 + x2) // 2, (y1 + y2) // 2))
+    out.append(clickable_centre(node) or ((x2 - x1) * (y2 - y1), (x1 + x2) // 2, (y1 + y2) // 2))
 
 seen = set()
 for area, x, y in sorted(out, reverse=True):
