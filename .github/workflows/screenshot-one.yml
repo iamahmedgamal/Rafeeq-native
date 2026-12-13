@@ -1,0 +1,63 @@
+name: screenshot-one
+
+# One screen, one frame: the same capture script with ONLY set, on its own trigger so the eleven-screen
+# walk is not re-run for a single picture.
+on:
+  push:
+    branches:
+      - "shots-one/**"
+  workflow_dispatch:
+    inputs:
+      screen:
+        description: 'name|label|label, e.g. 11-expenses|المصروفات|مصروفاتي'
+        required: true
+        default: '11-expenses|المصروفات|مصروفاتي|مصروفاتك'
+
+concurrency:
+  group: screenshot-one-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  one:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: assemble website debug
+        run: gradle :app:assembleWebsiteDebug --stacktrace
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: one screen at 390dp
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ONLY: ${{ inputs.screen || '11-expenses|المصروفات|مصروفاتي|مصروفاتك' }}
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb shell wm size 1170x2532
+            adb shell wm density 480
+            adb install -r app/build/outputs/apk/website/debug/*.apk
+            bash scripts/native-screens.sh
+      - name: upload the frame
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: one-screen-390dp
+          path: shots/
+          if-no-files-found: error

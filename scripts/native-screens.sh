@@ -169,6 +169,30 @@ settle
 shot "00-after-onboarding"
 log "captured 00-after-onboarding (whatever the app opened on)"
 
+# ONLY=name|label|label — capture one screen and stop. Used when one frame is owed on its own and
+# the other ten are not worth the emulator time.
+if [ -n "${ONLY:-}" ]; then
+  IFS='|' read -r one_name one_labels <<< "$ONLY"
+  go_home || true
+  # Bring the grid up from under the tab bar before looking for the card: the last row is clipped at
+  # the top of the page, and a tap there lands on the bar.
+  adb shell input swipe 540 $(( H_PX * 3 / 4 )) 540 $(( H_PX / 3 )) 300
+  sleep 1.2
+  dump
+  IFS='|' read -r -a one_set <<< "$one_labels"
+  if tap_any "${one_set[@]}"; then
+    settle
+    shot "$one_name"
+    log "captured $one_name (${one_set[*]})"
+  else
+    shot "$one_name-unreachable"
+    log "unreachable $one_name (${one_set[*]})"
+  fi
+  adb logcat -d > "$OUT/logcat-end.txt" 2>/dev/null || true
+  log "done"
+  exit 0
+fi
+
 capture "01-home"       "الرئيسية"
 # The home grid's last row sits under the tab bar until the page scrolls, so the scrolled state is
 # captured too: a frame of the unscrolled page cannot say whether that row ever comes clear.
