@@ -23,6 +23,24 @@ m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', (screen.get('bounds') if screen 
 if m:
     W, H = int(m.group(3)), int(m.group(4))
 
+# A label is usually a TextView inside the clickable control that owns it, and the label's own centre
+# can sit off that control. Tapping the nearest clickable ancestor is tapping the control itself.
+parent = {child: node for node in root.iter('node') for child in node}
+
+
+def clickable_centre(node):
+    cur = node
+    while cur is not None:
+        if cur.get('clickable') == 'true':
+            m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', cur.get('bounds') or '')
+            if m:
+                x1, y1, x2, y2 = map(int, m.groups())
+                if x2 > x1 and y2 > y1:
+                    return ((x2 - x1) * (y2 - y1), (x1 + x2) // 2, (y1 + y2) // 2)
+        cur = parent.get(cur)
+    return None
+
+
 out = []
 for node in root.iter('node'):
     hay = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
