@@ -317,6 +317,20 @@ object ExpensesLog {
         return Summary(spent, today, list.size, cats, sortExpenses(list))
     }
 
+    data class DayTotal(val date: String, val total: Double)
+
+    /** Real recorded spending for the last [days] days ending [todayKey], oldest first. */
+    fun dailyTotals(rows: List<Expense>?, todayKey: String, days: Int = 7): List<DayTotal> {
+        if (!isDateKey(todayKey) || days <= 0) return emptyList()
+        val end = LocalDate.parse(todayKey)
+        val byDay = clean(rows).filter { it.kind != "income" }.groupBy { it.date }
+            .mapValues { (_, list) -> cents(list.sumOf { it.amount }) }
+        return (days - 1 downTo 0).map { offset ->
+            val date = end.minusDays(offset.toLong()).toString()
+            DayTotal(date, byDay[date] ?: 0.0)
+        }
+    }
+
     /** JS String(number): a whole number keeps no decimal part. */
     fun jsNum(value: Double): String {
         if (value.isNaN()) return "NaN"

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.CustomCategories
+import eg.rafeeq.app.expenses.BudgetTotals
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.nav.Nav
@@ -120,6 +121,16 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
     val sum = ExpensesLog.summarize(rows, period, todayKey)
     val lastDay = period?.let { periodEndMinusOne(it.end) } ?: ""
     val maxCat = sum.cats.firstOrNull()?.total ?: 1.0
+    val daily = ExpensesLog.dailyTotals(rows, todayKey)
+    val maxDaily = daily.maxOfOrNull { it.total }?.takeIf { it > 0 } ?: 1.0
+    val elapsedDays = period?.let {
+        (java.time.LocalDate.parse(todayKey).toEpochDay() - java.time.LocalDate.parse(it.start).toEpochDay() + 1)
+            .toInt().coerceAtLeast(1)
+    } ?: 1
+    val dailyAverage = sum.spent / elapsedDays
+    // Same stored monthly limit the budget panel below edits: one budget, shown in the header too.
+    val budgetLimit = BudgetTotals.parseAmount(kv.get("rfq_monthly_budget_limit")?.trim('"'))
+        .let { if (it.isNaN() || it <= 0) null else it }
 
     fun persist(next: List<ExpensesLog.Expense>): Boolean {
         rows = next
@@ -191,11 +202,50 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 Spacer(Modifier.width(6.dp))
                 MutedText("ج.م")
             }
-            val periodLine = buildString {
-                if (period != null) append("من ${ExpensesLog.fmtDay(period.start)} لحد ${ExpensesLog.fmtDay(lastDay)}")
-                if (sum.today > 0) append(" · النهارده \u2066${ExpensesLog.fmtMoney(sum.today)}\u2069 ج.م")
+            if (period != null) MutedText("من ${ExpensesLog.fmtDay(period.start)} لحد ${ExpensesLog.fmtDay(lastDay)}")
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    MutedText("النهارده")
+                    Text("\u2066${ExpensesLog.fmtMoney(sum.today)}\u2069 ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                }
+                Column(Modifier.weight(1f)) {
+                    MutedText("متوسط اليوم")
+                    Text("\u2066${ExpensesLog.fmtMoney(dailyAverage)}\u2069 ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                }
             }
-            if (periodLine.isNotBlank()) MutedText(periodLine)
+            if (budgetLimit != null) {
+                val remaining = budgetLimit - sum.spent
+                val pct = ((sum.spent / budgetLimit) * 100).toInt().coerceIn(0, 100)
+                Spacer(Modifier.height(8.dp))
+                MutedText(
+                    if (remaining >= 0) "الميزانية \u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069 · فاضل \u2066${ExpensesLog.fmtMoney(remaining)}\u2069 ج.م"
+                    else "الميزانية \u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069 · عدّيتها بـ\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069 ج.م"
+                )
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 90) p.danger else p.brand))
+                }
+            }
+            if (daily.any { it.total > 0 }) {
+                Spacer(Modifier.height(10.dp))
+                MutedText("آخر 7 أيام")
+                Spacer(Modifier.height(4.dp))
+                Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                    for (day in daily) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                            Box(
+                                Modifier.fillMaxWidth()
+                                    .height((8 + 40 * (day.total / maxDaily)).dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(if (day.date == todayKey) p.brand else if (dark) p.nightLine else p.mintWash)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(day.date.substring(8, 10).toInt().toString(), fontSize = RafeeqType.caption, color = onInk())
+                        }
+                    }
+                }
+            }
             if (settings) {
                 Spacer(Modifier.height(8.dp))
                 MutedText("الشهر عندي بيبدأ يوم")
