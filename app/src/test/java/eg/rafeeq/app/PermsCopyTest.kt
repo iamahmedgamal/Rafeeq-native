@@ -33,6 +33,9 @@ class PermsCopyTest {
     }
 
     @Test fun theIntroKeepsLegacysSkipLine() {
-        assertEquals("تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي».", PermsCopy.intro.substringAfter("للتنبيهات. "))
+        assertEquals(
+            "شوية ظبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي».",
+            PermsCopy.intro
+        )
     }
 }
