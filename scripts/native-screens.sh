@@ -173,7 +173,13 @@ log "captured 00-after-onboarding (whatever the app opened on)"
 # the other ten are not worth the emulator time.
 if [ -n "${ONLY:-}" ]; then
   IFS='|' read -r one_name one_labels <<< "$ONLY"
-  go_home || true
+  # Relaunch rather than navigate home: go_home presses BACK when it cannot find the tab, and a BACK
+  # from the home tab leaves the app on the launcher, where every later tap hits the app drawer.
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+  sleep 3
+  for _ in 1 2 3 4 5 6; do
+    if tap_any "تخطّي" "تخطي" "موافق" "فهمت" "تمام" "يلا نبدأ" "تخطي دلوقتي"; then sleep 1; else break; fi
+  done
   # Bring the grid up from under the tab bar before looking for the card: the last row is clipped at
   # the top of the page, and a tap there lands on the bar.
   adb shell input swipe 540 $(( H_PX * 3 / 4 )) 540 $(( H_PX / 3 )) 300
