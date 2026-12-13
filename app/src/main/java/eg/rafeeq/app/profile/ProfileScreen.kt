@@ -64,7 +64,7 @@ fun ProfileScreen(
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenSheet: (String) -> Unit = {}, onOpenFamily: () -> Unit = {},
     actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = "https://rafeeq.app/", socials: List<Pair<String, String>> = emptyList(),
     referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
-    gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {},
+    gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {}, onOpenPackages: () -> Unit = {},
     modifier: Modifier = Modifier, scrollable: Boolean = true, rewardsLive: Boolean = false,
     /** The host's Nav. Null (the default, and what today's callers pass) keeps the old scrolling column with
      * no header of its own; a non-null Nav puts the screen in the shared [ScreenScaffold] frame — title
@@ -78,6 +78,11 @@ fun ProfileScreen(
         Box(Modifier.padding(bottom = 20.dp)) {
             if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
             else SignedOutCard(actions, gBusy, signInError, message)
+        }
+        // Packages entry near the top of the account, reachable without
+        // scrolling to the account tools at the page end.
+        PfGroup(null) {
+            PfRow(R.drawable.lucide_wallet, "باقات Pro", onOpenPackages, hint = "الاشتراك والمزايا", last = true)
         }
         // pf-notif
         PfGroup(null) {
@@ -128,7 +133,7 @@ fun ProfileScreen(
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         // Clearance for the tab bar and the floating R button, so the last
         // groups (starting with «الوضع») can scroll fully into view.
-        Spacer(Modifier.height(96.dp))
+        Spacer(Modifier.height(160.dp))
     }
     if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }

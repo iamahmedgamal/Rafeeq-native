@@ -116,6 +116,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
             if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") })
+            if ("vault" !in disabledTabs) VaultHomeCard(onClick = { onOpen("vault") })
             if (today.any && !edit) Surface(shape = RoundedCornerShape(20.dp), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
                 Column {
@@ -213,5 +214,26 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
             Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) p.mint else p.brand)
         }
+    }
+}
+
+/** Vault entry on Home, above the sections grid, so it is reachable without scrolling the grid. */
+@Composable
+fun VaultHomeCard(onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
+        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
+        .clickable(onClick = onClick).semantics { contentDescription = "الخزنة" }
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text("الخزنة", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+            Text("مستنداتك بأمان على جهازك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+        }
+        Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = p.mutedText, modifier = Modifier.size(18.dp))
     }
 }

@@ -16,6 +16,7 @@ object HomePrayerText {
      */
     fun fastingLine(kind: String, title: String): String =
         if (kind == "sunnah" && title.startsWith("غداً")) "صيام ${title.replace("غداً", "غدًا")} · سُنة مستحبة"
+        else if (kind == "sunnah") "$title · سُنة مستحبة"
         else title
 
     /** Cache date wins when it is today's; the device Umm al-Qura date otherwise. */

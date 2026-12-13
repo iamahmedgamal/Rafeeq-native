@@ -68,7 +68,7 @@ fun ProfileHost(
     var upsell by rememberSaveable { mutableStateOf(false) }
     val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
     ProfileScreen(user, themeMode, onThemeMode, hapticLevel, onHaptic, themeName, prayersOn, silentAdhan, versionName, buildNo,
-        unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, onOpenFamily = onOpenFamily, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true },
+        unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, onOpenFamily = onOpenFamily, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true }, onOpenPackages = onSubscribe,
         gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive, nav = nav)
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة", { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
