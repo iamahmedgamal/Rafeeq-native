@@ -32,6 +32,9 @@ OUT = Path("shots") / FLAVOUR
 # the two controls that leave it. «يلا نبدأ» comes after the permissions resolve, «تخطى دلوقتي» skips them.
 FIRST_RUN_TITLE = "خلينا نظبط رفيق على موبايلك"
 FIRST_RUN_LEAVE = ["يلا نبدأ", "تخطى دلوقتي"]
+# How long a cold start gets to draw the sheet before it counts as missing. A loaded runner took longer than the
+# ten seconds this used to sleep.
+FIRST_RUN_WAIT = 40
 
 # The five bottom-bar tabs, in the order they sit on the bar, with an ASCII file slug each.
 NAV = [
@@ -277,16 +280,30 @@ def main():
         adb("shell", "settings", "put", "global", scale, "0")
 
     launch()
-    time.sleep(10)
 
-    # A cold start on a loaded runner can show the launcher for a moment before the app draws its sheet, so a missing
-    # title is retried once with a fresh launch before it counts as missing. A slow first frame is not a finding.
-    if FIRST_RUN_TITLE not in " ".join(screen_texts(dump())):
+    # A cold start on a loaded runner can show the launcher, or a splash, for a while before the app draws its sheet.
+    # So this waits for the sheet instead of sleeping a fixed number of seconds and calling it missing: it polls the
+    # screen for up to 40 seconds, and if the sheet still is not there it says what IS there - the focused window and
+    # the words on screen - because "the sheet did not appear" without that is a report nobody can act on.
+    def wait_for_sheet(seconds=FIRST_RUN_WAIT):
+        deadline = time.time() + seconds
+        while time.time() < deadline:
+            if FIRST_RUN_TITLE in " ".join(screen_texts(dump())):
+                return True
+            time.sleep(2)
+        return False
+
+    if not wait_for_sheet():
         print("the first-run sheet was not on screen yet; relaunching once before calling it missing")
         launch()
-        time.sleep(10)
-    if FIRST_RUN_TITLE not in " ".join(screen_texts(dump())):
-        fail(f"the first-run sheet «{FIRST_RUN_TITLE}» did not appear after a clear and one relaunch, so there is no first screen to review")
+        if not wait_for_sheet():
+            focus = adb("shell", "dumpsys", "window", "windows").stdout
+            current = next((ln.strip() for ln in focus.splitlines() if "mCurrentFocus" in ln), "no focused window reported")
+            seen = screen_texts(dump())
+            print("focused window:", current)
+            print("what was on screen:", seen[:12])
+            fail(f"the first-run sheet «{FIRST_RUN_TITLE}» did not appear within {FIRST_RUN_WAIT}s of two launches; "
+                 f"focused window: {current}; screen said: {seen[:6]}")
     index.append(capture("01-first-run"))
 
     leave = next((label for label in FIRST_RUN_LEAVE if find(dump(), label, clickable_only=False)), None)
