@@ -2,12 +2,6 @@ package eg.rafeeq.app.transit.ui
 
 import eg.rafeeq.app.ui.ltr
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
@@ -64,30 +57,28 @@ private const val RECENT_KEY = "rfq_metro_recent"
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // The preview's designed band (trains/SuperJet pattern): Nile → teal
-                // with the brass dotted route travelling inside it. Identity colours
-                // only, both themes; the dot moves, the card never does.
+                // Solid Nile band, same as the other transit sections. No gradient,
+                // no dotted decoration: the title and one line are the whole header.
                 val p = LocalRafeeq.current
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+                        .background(p.nile)
                         .padding(RafeeqSpacing.md),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
-                            "رحلتك بالمترو",
+                            "المترو",
                             color = p.paper,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = RafeeqType.title,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                         )
                         Text(
-                            "اختار محطة الركوب والنزول، وهنحسبلك المسار والأجرة وعدد المحطات.",
+                            "اختار محطة الركوب والنزول، وهنحسب المسار والأجرة وعدد المحطات.",
                             color = p.mint,
                             fontSize = RafeeqType.caption,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         )
-                        MetroRouteDots(dotColor = p.brass, trackColor = p.mint)
                     }
                 }
                 // Item 4: the station list is empty in this build, so the two pickers were two empty boxes asking to
@@ -108,9 +99,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
             }
         }
         if (route != null) RouteSummary(route, repo, onExpense = { logExpense(store, "مترو: $from ← $to", route.fare.toDouble()) }, onSave = { saved = TransitModel.saveTrip(saved, route); store.set(SAVED_KEY, MiniJson.write(saved)) }, uri = { uri.openUri(it) })
-        if (route == null) Muted(if (from.isNotEmpty() && to.isNotEmpty() && from == to) "محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين." else "اختار من أنهي محطة هتركب وفين هتنزل، وهنحسبلك المسار والأجرة وعدد المحطات.")
+        if (route == null && from.isNotEmpty() && from == to) Muted("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين.")
         RfCard {
-            SmallButton(if (options) "خيارات إضافية ▲" else "خيارات إضافية ▼", { options = !options })
+            SmallButton(if (options) "خيارات إضافية ▴" else "خيارات إضافية ▾", { options = !options })
             if (options) Row(Modifier.fillMaxWidth().clickable { includeLine4 = !includeLine4 }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.Checkbox(includeLine4, { includeLine4 = it }); Body("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)")
             }
@@ -192,27 +183,6 @@ private const val RECENT_KEY = "rfq_metro_recent"
     }
 }
 
-/**
- * The preview's brass dotted route with one dot travelling along it
- * (trains/SuperJet pattern). Internal motion only: line and card stay
- * still, the dot moves right → left, like the Arabic reading direction.
- */
-@Composable
-private fun MetroRouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    // Item 10, the same defect as the SuperJet band: a bright dot rode the track on an infinite transition, so the
-    // card recomposed for as long as the screen was open and the dot read as a stray yellow mark. Even track, no
-    // traveller.
-    Canvas(modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        drawCircle(dotColor, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), y))
-    }
-}
 
 /** Drawn swap glyph (two vertical arrows) — no text-as-icon, no new drawable. */
 @Composable

@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -86,7 +85,7 @@ fun QiblaScreen(
     ) {
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+                .background(p.nile)
                 .padding(RafeeqSpacing.md),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {

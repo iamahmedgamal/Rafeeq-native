@@ -378,13 +378,13 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically) {
-            Text("👍 ${p.n("likesCount").toInt()}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
+            Text("${p.n("likesCount").toInt()} إعجاب", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
             Row(Modifier.clickable(onClick = onToggleComments), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Text("💬 ${p.n("commentsCount").toInt()}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
+                Text("${p.n("commentsCount").toInt()} تعليق", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
                 Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
             }
             Spacer(Modifier.weight(1f))
-            Text(if (bookmarked) "🔖 محفوظة" else "🔖 احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText)
+            Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText)
             if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
             if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.failure)
             Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)

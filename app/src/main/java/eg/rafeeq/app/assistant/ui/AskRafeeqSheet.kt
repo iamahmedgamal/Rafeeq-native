@@ -119,7 +119,7 @@ fun AskRafeeqSheet(
                 Box { RafeeqAvatar(38); Box(Modifier.align(Alignment.BottomEnd).size(12.dp).background(p.action, CircleShape).border(2.dp, sheetBg, CircleShape)) }
                 Column(Modifier.weight(1f)) {
                     Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1)
-                    Text(if (busy) "بيكتب…" else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: "المساعد الذكي", fontSize = RafeeqType.caption, color = muted, maxLines = 1)
+                    Text(if (busy) "بيكتب…" else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: "اسأل عن ورقك ومشاويرك", fontSize = RafeeqType.caption, color = muted, maxLines = 1)
                 }
                 IconBtn(R.drawable.lucide_history, "المحادثات") { view = if (view == "history") "chat" else "history" }
                 IconBtn(R.drawable.lucide_plus, "محادثة جديدة") { startNew() }
@@ -170,7 +170,7 @@ fun AskRafeeqSheet(
                                     else SmallAction(if (copied == idx) R.drawable.lucide_check else R.drawable.lucide_copy, if (copied == idx) "اتنسخ" else "نسخ", p.mutedText) {
                                         clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
                                     if (m.mode == "ai") {
-                                        Row(verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.size(11.dp), tint = p.mutedText); Spacer(Modifier.width(RafeeqSpacing.xs)); Text("إجابة ذكية", fontSize = RafeeqType.caption, color = p.mutedText) }
+                                        Text("رد آلي", fontSize = RafeeqType.caption, color = p.mutedText)
                                         if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, "اتبلّغ، شكرًا", p.brand)
                                         // A failed report used to fall through to the same chips, so a send that never left
                                         // the phone looked like one that did. Say it did not, and offer the reasons again.
@@ -201,7 +201,7 @@ fun AskRafeeqSheet(
             }
             HorizontalDivider(color = line)
             Column(Modifier.fillMaxWidth().background(sheetBg).navigationBarsPadding().imePadding().padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = 10.dp, bottom = 10.dp)) {
-                Text("إجابات المساعد الذكي مولّدة بالذكاء الاصطناعي، للإرشاد فقط وقد تكون غير دقيقة. مش بديل عن طبيب أو محامي.", Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
+                Text("الردود دي مولّدة آليًا وممكن تغلط. اتأكد من الجهة نفسها قبل ما تعتمد عليها.", Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(21.dp)).border(1.dp, line, RoundedCornerShape(21.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
                         BasicTextField(q, { if (it.length <= 400) q = it }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) p.paper else p.ink), cursorBrush = SolidColor(p.brand), maxLines = 4)

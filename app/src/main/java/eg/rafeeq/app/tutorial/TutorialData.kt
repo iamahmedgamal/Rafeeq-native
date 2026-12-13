@@ -5,7 +5,7 @@ data class Tutorial(val tab: String, val title: String, val subtitle: String, va
 
 object TutorialData {
     val ALL: Map<String, Tutorial> = linkedMapOf(
-        "expenses" to Tutorial("expenses", "مصروفاتك", "سجّل مصروفك في ثواني", listOf("اضغط إضافة، اكتب المبلغ واختار التصنيف."), "سجّل مصروفك في ثواني"),
+        "expenses" to Tutorial("expenses", "مصروفاتك", "سجّل مصروفك", listOf("اضغط إضافة، اكتب المبلغ واختار التصنيف."), "سجّل مصروفك"),
         "products" to Tutorial("products", "بدّل منتجك", "ابحث بالاسم أو الباركود", listOf("اكتب اسم المنتج أو امسح الباركود، وهتشوف البدائل لو موجودة."), "ابحث بالاسم أو الباركود"),
         "services" to Tutorial("services", "خلص ورقك", "الأوراق والرسوم قبل ما تنزل", listOf("ابحث عن الخدمة واختار حالتك، وهتظهر الأوراق المطلوبة."), "الأوراق والرسوم وأقرب مكتب"),
         "transit" to Tutorial("transit", "المواصلات", "مترو وقطارات وسوبر جيت", listOf("اختار منين لفين، وهتشوف السعر والمواعيد."), "مترو، ترددي، وقطارات"),
@@ -15,7 +15,7 @@ object TutorialData {
         "schools" to Tutorial("schools", "المدارس", "ابحث بالمحافظة والمنطقة", listOf("فلتر بالمحافظة والنوع، واضغط أي مدرسة لتفاصيلها."), "بوابات ومواقع"),
         "vault" to Tutorial("vault", "الخزنة", "مستنداتك على جهازك بس", listOf("احفظ صور مستنداتك برقم سري أو بصمة."), "مستنداتك بقفل"),
         "bills" to Tutorial("bills", "فواتيرك بكام؟", "كهرباء ومياه", listOf("ادخل الاستهلاك وهتعرف التكلفة التقديرية."), "حاسبة شرائح الكهرباء والمياه"),
-        "emergency" to Tutorial("emergency", "أرقام الطوارئ", "اتصال بضغطة واحدة", listOf("اضغط على الرقم للاتصال فورًا."), "أرقام ساخنة"),
+        "emergency" to Tutorial("emergency", "أرقام الطوارئ", "اضغط الرقم للاتصال", listOf("اضغط على الرقم للاتصال."), "أرقام ساخنة"),
     )
 
     fun all(healthFeatures: Boolean): Map<String, Tutorial> = ALL

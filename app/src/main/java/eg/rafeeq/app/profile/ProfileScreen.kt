@@ -13,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -170,7 +169,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(bottom = RafeeqSpacing.md).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
             Text("سجّل دخولك", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
-            Text("سجّل دخولك عشان ردودك ورسائلك توصلك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
+            Text("ردودك ورسائلك توصلك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
             Surface(Modifier.fillMaxWidth().clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(16.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
                 Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
@@ -200,7 +199,6 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = pfCard(), border = BorderStroke(1.dp, line)) {
         Column {
             Box(Modifier.fillMaxWidth().background(p.nile)) {
-                Box(Modifier.matchParentSize().background(Brush.radialGradient(listOf(p.brandLight.copy(alpha = 0.14f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, 0f), radius = 600f)))
                 Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
                     Column(Modifier.weight(1f)) {

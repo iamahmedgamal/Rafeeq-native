@@ -5,12 +5,6 @@ import eg.rafeeq.app.ui.ltr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -174,33 +167,6 @@ private fun openStationDirections(context: Context, station: EnrStation) {
     openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=$destination")
 }
 
-/**
- * The preview's brass dotted route with one dot travelling along it.
- * Internal motion only: the line and card stay still, the dot moves.
- */
-@Composable
-private fun RouteDots(modifier: Modifier = Modifier, dotColor: Color, trackColor: Color) {
-    val transition = rememberInfiniteTransition(label = "train-route")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
-        label = "train-route-progress",
-    )
-    Canvas(modifier.fillMaxWidth().height(14.dp)) {
-        val y = size.height / 2f
-        val step = 14.dp.toPx()
-        var x = 4.dp.toPx()
-        while (x < size.width - 2.dp.toPx()) {
-            drawCircle(trackColor, radius = 2.dp.toPx(), center = Offset(x, y))
-            x += step
-        }
-        // RTL reading: the train travels right → left, like the times row.
-        val trainX = size.width - progress * size.width
-        drawCircle(dotColor, radius = 5.dp.toPx(), center = Offset(trainX, y))
-        drawCircle(Color.White, radius = 2.dp.toPx(), center = Offset(trainX, y))
-    }
-}
 
 /** Drawn swap glyph (two vertical arrows) — no text-as-icon, no new drawable. */
 @Composable
@@ -385,16 +351,15 @@ fun TrainsSearchCard(
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            // The preview's designed band: Nile → teal with the brass dotted
-            // route travelling inside it. Identity colours only, both themes.
+            // Solid Nile band, same as the other transit sections.
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                    .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+                    .background(p.nile)
                     .padding(RafeeqSpacing.md),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Text(
-                        "رحلتك بالقطار",
+                        "القطارات",
                         color = Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = RafeeqType.title,
@@ -406,7 +371,6 @@ fun TrainsSearchCard(
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
-                    RouteDots(dotColor = p.brass, trackColor = p.mint)
                 }
             }
             StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) })
@@ -653,8 +617,6 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     )
                 }
             }
-            // The brass dotted route, travelling inside the card (preview).
-            RouteDots(dotColor = p.brass, trackColor = p.mint)
             Text(
                 "${train.from.displayAr()} ← ${train.to.displayAr()}" +
                     (if (isNextDay(train)) " (وصول اليوم التالي)" else "") +

@@ -1,6 +1,5 @@
 package eg.rafeeq.app.worship
 
-import eg.rafeeq.app.worship.ui.LISTEN_HELP
 import eg.rafeeq.app.worship.ui.LISTEN_TITLE
 import eg.rafeeq.app.worship.ui.stepSurah
 import eg.rafeeq.app.worship.ui.surahLabel
@@ -8,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The listening card's short copy and its two end-of-list rules. */
+/** The listening card's title and its two end-of-list rules. The reciter/surah fields label themselves. */
 class ListenLogicTest {
 
     @Test fun previousFromTheFirstSurahGoesToTheLast() {
@@ -35,6 +34,5 @@ class ListenLogicTest {
 
     @Test fun theCardCopyIsShort() {
         assertEquals("استماع للقرآن", LISTEN_TITLE)
-        assertEquals("اختر القارئ والسورة.", LISTEN_HELP)
     }
 }

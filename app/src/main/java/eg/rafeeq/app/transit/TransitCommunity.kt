@@ -129,8 +129,8 @@ object TransitCommunity {
     const val REPORT_COOLDOWN_MS = 10_000L
 
     /** Legacy route card and form strings, kept here so the composable holds no literals of its own. */
-    const val TITLE = "خطوط المواصلات المجتمعية واقتراح الخطوط"
-    const val SUBTITLE = "اختر نوع المواصلة (ميكروباص، نقل عام، سوبر جيت) وحدد البداية والوصول والأجرة بضغطة زر."
+    const val TITLE = "اقترح خط مواصلات"
+    const val SUBTITLE = "اختار نوع المواصلة، وحدد البداية والوصول والأجرة."
     const val ADD = "أضف خط مواصلات"
     const val CANCEL = "إلغاء"
     const val STEP1 = "1. اختر نوع المواصلة:"

@@ -372,13 +372,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             displayGov.takeIf { it.isNotBlank() },
             (if (tz == "Africa/Cairo") "توقيت مصر" else tz).takeIf { it.isNotBlank() }
         ).joinToString(" · ")
-        MutedText(tzLine)
-        // 1.4 method line
-        // Worship.jsx:1263 - the method's own name from the id table wins; the fallbacks only cover a day
-        // cached before the method came back.
-        val mLabel = methodLabel(state.today?.methodId)
-            .ifBlank { if (cityKey.isBlank() && autoMode) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة" }
-        MutedText("المواقيت حسب طريقة $mLabel")
+        // The header row above already names the place and the Egyptian method, and the
+        // method line under the prayer rows states the calculation method in full, so
+        // neither is repeated inside the card. The timezone line stays only when it
+        // says something the header does not: a place outside Egypt.
+        if (tz != "Africa/Cairo" && tzLine.isNotBlank()) MutedText(tzLine)
         // Worship.jsx:1264-1266, native wording only: the browser sentences describe a browser we are not.
         val placeName = displayGov.ifBlank { "القاهرة" }
         val panels = prayerPermissionPanels(
