@@ -148,7 +148,7 @@ fun VaultScreen(
             val current = meta
             if (current == null) {
                 RfCard {
-                    SectionTitle("أهلاً بيك في الخزنة المحلية")
+                    SectionTitle("الخزنة")
                     MutedText("كل المستندات بتتحفظ محلياً جوه تليفونك ومش بتترفع على أي سيرفر.")
                     Spacer(Modifier.height(8.dp))
                     MutedText("عيّن رقم سري للخزنة")
@@ -221,7 +221,7 @@ fun VaultScreen(
                                     // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
                                     // person's memory. Nothing here deletes anything, so the line says only that.
                                     lock.saveAttempts(0, 0)
-                                    error = "الخزنة على الجهاز ده مش قابلة للفتح دلوقتي، والمشكلة في ملف الخزنة نفسه مش في الرقم السري. مفيش حاجة اتمسحت، وممكن ترجّع نسخة احتياطية من خيار الاسترجاع."
+                                    error = "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع."
                                 }
                             }
                         }

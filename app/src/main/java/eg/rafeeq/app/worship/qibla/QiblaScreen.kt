@@ -108,7 +108,7 @@ fun QiblaScreen(
 
         if (lat == null || lng == null) {
             Text(
-                "مش عارفين موقعك، فمش هنخترع اتجاه. فعّل الموقع أو اختار مدينتك من إعدادات الصلاة.",
+                "فعّل الموقع أو اختار مدينتك من إعدادات الصلاة.",
                 fontSize = RafeeqType.body,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             )
@@ -133,6 +133,7 @@ fun QiblaScreen(
                 val center = Offset(size.width / 2, size.height / 2)
                 val radius = size.minDimension / 2 - 8.dp.toPx()
                 drawCircle(color = p.mint, radius = radius, center = center)
+                drawCircle(color = p.brass, radius = radius, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
                 // North tick, rotates opposite heading so it stays true.
                 val northAngle = Math.toRadians((-(h ?: 0.0)) - 90.0)
                 drawLine(
@@ -160,6 +161,7 @@ fun QiblaScreen(
                     strokeWidth = 6.dp.toPx(),
                     cap = StrokeCap.Round,
                 )
+                drawCircle(color = p.brass, radius = 10.dp.toPx(), center = Offset(center.x + (radius - 24.dp.toPx()) * cos(needleAngle).toFloat(), center.y + (radius - 24.dp.toPx()) * sin(needleAngle).toFloat()))
                 drawCircle(color = p.nile, radius = 6.dp.toPx(), center = center)
             }
         }
@@ -172,7 +174,7 @@ fun QiblaScreen(
         )
         Text(
             when {
-                h == null -> "جهازك مفيهوش حساس بوصلة شغال، فالاتجاه ثابت فوق ومش بيتحرك معاك."
+                h == null -> "مفيش حساس بوصلة، فالاتجاه ثابت."
                 aligned -> "انت مواجه القبلة دلوقتي."
                 needle > 0 -> "لف يمين لحد ما الإبرة تستقر فوق."
                 else -> "لف شمال لحد ما الإبرة تستقر فوق."

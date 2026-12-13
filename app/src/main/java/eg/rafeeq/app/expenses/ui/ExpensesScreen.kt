@@ -221,7 +221,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 onValueChange = { amount = it; error = "" },
                 modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
                 singleLine = true,
-                placeholder = { Text("0", fontSize = RafeeqType.heading) }
+                placeholder = { Text("مثال: 150", fontSize = RafeeqType.heading) }
             )
             Spacer(Modifier.height(8.dp))
             MutedText("التاريخ")

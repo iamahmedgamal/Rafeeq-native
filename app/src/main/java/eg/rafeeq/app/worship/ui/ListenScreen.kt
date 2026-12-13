@@ -80,8 +80,8 @@ fun stepSurah(current: Int, delta: Int): Int {
 fun surahLabel(number: Int, name: String): String = ltr(number.toString()) + ". " + name
 
 /** Worship.jsx:1509-1510, verbatim. */
-const val LISTEN_TITLE = "استماع للقرآن بدون فتح المصحف"
-const val LISTEN_HELP = "اختر القارئ والسورة، وتنتقل للسورة التالية تلقائياً."
+const val LISTEN_TITLE = "استماع للقرآن"
+const val LISTEN_HELP = "اختر القارئ والسورة."
 
 /** 4. الاستماع: surah player + Cairo Quran radio (Worship.jsx:1442-1477, 622-780). */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -212,10 +212,10 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             Spacer(Modifier.height(10.dp))
             Text("إذاعة القرآن الكريم من القاهرة", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText("بث صوتي مباشر مع دعم أزرار التحكم من شاشة القفل وإشعارات النظام.")
+            MutedText("بث مباشر من القاهرة.")
             Spacer(Modifier.height(14.dp))
             RfButton(
-                if (radioLoading) "جاري التشغيل… قد ياخد لحظات · اضغط للإلغاء"
+                if (radioLoading) "جاري التشغيل… اضغط للإلغاء"
                 else if (radioPlaying) "إيقاف مؤقت" else "تشغيل البث المباشر",
                 onClick = {
                     if (radioPlaying) {
