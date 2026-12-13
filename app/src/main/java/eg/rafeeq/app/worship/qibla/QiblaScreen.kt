@@ -68,8 +68,8 @@ object SensorHeadingSource : HeadingSource {
  * correct on targetSdk 36 from day one); never mount inside
  * ScreenScaffold or the inset double-counts.
  *
- * Honest states: no location = no bearing invented; no sensor =
- * static bearing shown, needle does not pretend to move.
+ * The caller resolves the place (explicit GPS, chosen city, or Cairo by
+ * default); no sensor = static bearing shown, needle does not pretend to move.
  */
 @Composable
 fun QiblaScreen(
@@ -98,7 +98,7 @@ fun QiblaScreen(
                     lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                 )
                 Text(
-                    locationLabelAr ?: "الموقع مش معروف",
+                    locationLabelAr ?: "القاهرة",
                     color = p.mint,
                     fontSize = RafeeqType.caption,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),

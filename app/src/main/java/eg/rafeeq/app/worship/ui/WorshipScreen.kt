@@ -128,7 +128,10 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     val store = services.store
     var gpsFix by remember { mutableStateOf<eg.rafeeq.app.core.GeoFix?>(null) }
     var gpsEnableError by remember { mutableStateOf("") }
-    val autoMode = WorshipCache.cityPreference(KvWorship(services.store)).isEmpty()
+    // GPS only when the person explicitly chose «حسب موقعي» (mode "auto").
+    // A fresh install defaults to Cairo; it must not silently adopt the
+    // device fix (an emulator's California) as the prayer place.
+    val autoMode = store.get(WorshipCache.CITY_MODE_KEY) == "auto"
     LaunchedEffect(autoMode) { if (autoMode && services.location.permitted) gpsFix = services.location.current() }
     val scope = rememberCoroutineScope()
     var cityKey by remember { mutableStateOf(WorshipCache.cityPreference(kv)) }
@@ -164,9 +167,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             countryKey.isNotEmpty() && countryKey != "EG" -> PrayerPicker.placeLabel(countryKey, countryCity, cityKey, false)
             cityKey.isNotBlank() -> PrayerCities.label(cityKey)
             fix != null -> eg.rafeeq.app.worship.DeviceCity.resolve(services.http, fix.lat, fix.lng)
-            // No fix and no city: legacy leaves this blank (prayerCityLabel('') is ''), so the line is the
-            // timezone alone rather than a claim about a device position we do not have.
-            else -> ""
+            // No explicit GPS choice and no chosen city: the default place is Cairo.
+            else -> "القاهرة"
         }
     }
 
@@ -198,7 +200,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         } else {
             calendar = days
             snapshot = (days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull())?.let { day ->
-                day.copy(gov = gov.ifBlank { PrayerCities.label(cityKey.ifBlank { null }) })
+                day.copy(gov = gov.ifBlank { PrayerCities.label(cityKey.ifBlank { "Cairo" }) })
             }
             WorshipCache.saveDays(kv, days, snapshot) { fresh, snap -> pushWidget(fresh, snap) }
             // Fresh days are the only moment the alarm window can be rebuilt from real times rather than the cache
@@ -324,7 +326,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
             // Item 25: the field showed «حسب موقعي» and the menu's first row said it again, one above the other. The
             // field names the state now («موقعي الحالي»); the row keeps the words of the choice itself.
-            val cityFieldText = if (cityKey.isBlank()) "موقعي الحالي" else cityOptions.firstOrNull { it.first == cityKey }?.second ?: "موقعي الحالي"
+            val cityFieldText = if (cityKey.isBlank()) (if (autoMode) "موقعي الحالي" else "القاهرة") else cityOptions.firstOrNull { it.first == cityKey }?.second ?: "القاهرة"
             ExposedDropdownMenuBox(expanded = cityMenu, onExpandedChange = { cityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" }) {
                 OutlinedTextField(
                     value = cityFieldText,
@@ -361,8 +363,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         val tz = state.timezone
         // Built from the parts that exist: in auto mode there is no city name, and joining a blank one left a
         // separator with nothing in front of it ("· توقيت مصر").
+        // A cached snapshot from an earlier GPS fix must not rename the
+        // default Cairo place (the «كاليفورنيا · توقيت مصر» line).
+        val displayGov = if (!autoMode && (countryKey.isEmpty() || countryKey == "EG")) gov.ifBlank { "القاهرة" }
+            else snapshot?.gov.orEmpty().ifBlank { gov }
         val tzLine = listOfNotNull(
-            (snapshot?.gov.orEmpty().ifBlank { gov }).takeIf { it.isNotBlank() },
+            displayGov.takeIf { it.isNotBlank() },
             (if (tz == "Africa/Cairo") "توقيت مصر" else tz).takeIf { it.isNotBlank() }
         ).joinToString(" · ")
         MutedText(tzLine)
@@ -370,12 +376,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // Worship.jsx:1263 - the method's own name from the id table wins; the fallbacks only cover a day
         // cached before the method came back.
         val mLabel = methodLabel(state.today?.methodId)
-            .ifBlank { if (cityKey.isBlank()) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة" }
+            .ifBlank { if (cityKey.isBlank() && autoMode) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة" }
         MutedText("المواقيت حسب طريقة $mLabel")
         // Worship.jsx:1264-1266, native wording only: the browser sentences describe a browser we are not.
-        val placeName = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "القاهرة" }
+        val placeName = displayGov.ifBlank { "القاهرة" }
         val panels = prayerPermissionPanels(
-            cityChosen = cityKey.isNotBlank(), hasFix = gpsFix != null,
+            cityChosen = cityKey.isNotBlank() || !autoMode, hasFix = gpsFix != null,
             location = services.location.state, notifications = services.notifPermission.state
         )
         if (panels.locationRefused || panels.locationNotGranted) {
@@ -432,7 +438,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // 1.11 hijri + date
     if (snapshot != null) {
         val hijri = WorshipDateFormat.hijriApiToWords(snapshot!!.hijri)
-        val readable = WorshipDateFormat.dmy(snapshot!!.date)
+        val readable = WorshipDateFormat.arabicDate(snapshot!!.date)
         val line = listOfNotNull(hijri.takeIf { it.isNotBlank() }, readable).joinToString(" · ")
         if (line.isNotBlank()) MutedText(line)
         Spacer(Modifier.height(8.dp))
@@ -462,7 +468,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     Spacer(Modifier.height(10.dp))
 
     // 1.13 / 1.14 the two notes legacy keeps collapsed under the card (Worship.jsx:1281 and :1289)
-    val placeNameEarly = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "موقعك" }
+    val placeNameEarly = displayGov.ifBlank { "موقعك" }
     val tzRaw = state.timezone
     val tzText = if (tzRaw == "Africa/Cairo") "توقيت مصر (Africa/Cairo)" else tzRaw
     RfDisclosure("الصلاة في السفر") {

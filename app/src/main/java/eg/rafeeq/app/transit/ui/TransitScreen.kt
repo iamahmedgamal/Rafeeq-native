@@ -18,19 +18,19 @@ import eg.rafeeq.app.transit.TransitWiringLogic
 import eg.rafeeq.app.ui.kit.*
 
 /**
- * Section order (Ahmed, 2026-12-11): metro, trains (قطارات مصر), SuperJet,
- * buses + public transport, microbuses, stands + suggest-a-line — then BRT,
- * LRT and monorail after the six. Naming: «وايت باص» never «أبيض باص»;
+ * Section order (Ahmed, 2026-12-11/12): best, metro, trains (قطارات مصر),
+ * SuperJet, public transport, stands/microbuses last of the main sections —
+ * then BRT, LRT and monorail. Stands and microbuses are one section, never
+ * two chips for the same thing. Naming: «وايت باص» never «أبيض باص»;
  * «قطارات مصر» / «سكك حديد مصر» never «السكة الحديدية».
  */
-private val SUBS = listOf(
+internal val TRANSIT_SUBS = listOf(
     "best" to "الأفضل",
     "metro" to "المترو",
     "trains" to "القطارات",
     "intercity" to "سوبر جيت",
     "buses" to "النقل العام",
-    "stands" to "المواقف والميكروباص",
-    "microbus" to "الميكروباصات",
+    "stands" to "مواقف وميكروباص",
     "brt" to "الترددي BRT",
     "lrt" to "قطار العاصمة",
     "monorail" to "المونوريل"
@@ -41,14 +41,14 @@ private val SUBS = listOf(
     val ctx = LocalContext.current
     val repo = remember { TransitRepo.load(ctx) }
     var sub by rememberSaveable {
-        mutableStateOf(when (initialSub) { "community" -> "microbus"; "suggest" -> "stands"; else -> initialSub?.takeIf { s -> SUBS.any { it.first == s } } } ?: "best")
+        mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "best")
     }
     ScreenScaffold("المواصلات", nav, scroll = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SUBS.chunked(3).forEach { row ->
+                TRANSIT_SUBS.chunked(3).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k) { sub = k } } }
+                        row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k, Modifier.fillMaxWidth()) { sub = k } } }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
@@ -62,7 +62,6 @@ private val SUBS = listOf(
                 // The old static TrainsTab is no longer mounted.
                 "trains" -> eg.rafeeq.trains.TrainsScreenHost()
                 "buses" -> BusesTab(repo)
-                "microbus" -> HubsTab(repo, standsMode = false)
                 "stands" -> {
                     HubsTab(repo, standsMode = true)
                     // Own section, guarded on a real repository: with no Firebase

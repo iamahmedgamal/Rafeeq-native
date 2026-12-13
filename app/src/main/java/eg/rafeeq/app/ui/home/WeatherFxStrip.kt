@@ -27,10 +27,10 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String)
  * weather at the right end («القاهرة 15° غائم جزئياً»), the dollar at the far
  * left end («1 دولار = 47.85 جنيه»), no timestamp. Place opens prayer times;
  * the dollar opens سفر وفلوس. The city ellipsises first; the rate figure is
- * never cut. The dollar end is always there and always clickable: the rate
- * itself needs a signed-in token on the server, so signed out (or offline with
- * no cache) it reads «الدولار» with no invented figure, and the number joins
- * it as soon as a real rate loads.
+ * never cut. The rate itself needs a signed-in token on the server, so for a
+ * guest (or offline with no cache) the dollar end is hidden entirely rather
+ * than shown as a bare «الدولار» label with no figure; it appears, clickable,
+ * as soon as a real rate loads.
  */
 @Composable
 fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
@@ -48,10 +48,10 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
             Text("${weather.city} ${weather.tempC}° ${weather.label}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.weight(1f))
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
-        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
+        if (fxLabel.isNotEmpty()) Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = fxColor, modifier = Modifier.size(11.dp))
-            Text(if (fxLabel.isNotEmpty()) "1 دولار = $fxLabel جنيه" else "الدولار",
+            Text("1 دولار = $fxLabel جنيه",
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = fxColor, maxLines = 1, softWrap = false)
         }
     }
