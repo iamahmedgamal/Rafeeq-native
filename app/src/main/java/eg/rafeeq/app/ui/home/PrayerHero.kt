@@ -3,6 +3,7 @@ package eg.rafeeq.app.ui.home
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -41,23 +43,37 @@ import eg.rafeeq.app.worship.PrayerCalendar
 import eg.rafeeq.app.worship.WorshipHelpers
 
 /**
- * Prayer card. Ahmed: mosque-photo background (kept), no «الجاية» filler word,
- * next prayer name + large digital timer with seconds (Ahmed) + time, thin live line
- * under. INTERIM background: no mosque photo asset exists in the tree
- * (binaries cannot ride snapshot-push; adding one needs a real checkout), so
- * the card wears the designed identity band — Nile→teal gradient + brass
- * dotted route, same language as the transport cards — until the photo lands.
- * Today-rows moved OUT to the home's «النهارده» mini-list; the rows params
- * stay for existing callers/tests that pass them explicitly.
+ * Prayer card on the licensed Al-Azhar night photograph
+ * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
+ * Darkening is Nile #123F46 at 20% top to 55% bottom so the white timer
+ * and live line keep their margin over the lit minarets. Card is 150dp:
+ * 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16 = 150.
  */
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(24.dp)
     val next = state?.next
     if (!showPrayer && !rows.any) return
-    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Brush.horizontalGradient(listOf(p.nile, p.brand)))) {
+    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.nile)) {
+      Image(
+          painter = painterResource(R.drawable.al_azhar_night),
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.matchParentSize(),
+      )
+      Box(
+          Modifier.matchParentSize().background(
+              Brush.verticalGradient(
+                  listOf(
+                      Color(0xFF123F46).copy(alpha = 0.20f),
+                      Color(0xFF123F46).copy(alpha = 0.55f),
+                  )
+              )
+          )
+      )
+      Column(Modifier.fillMaxWidth()) {
       if (showPrayer) Column(Modifier.fillMaxWidth().height(150.dp).clickable(onClick = onClick).padding(horizontal = 16.dp)) {
         Spacer(Modifier.height(20.dp))
         if (next != null) {
@@ -83,11 +99,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
                 }
             }
-            // Ahmed reversed the removal: the thin bar that moves with time returns — 2dp, fully
-            // rounded, card-content width, directly under the countdown row and above the live
-            // line. No pulse, no repeating motion; the fill is the branch's own elapsed fraction
-            // (state.progress.pct) eased over one second so it walks with the clock. Route dots
-            // stay deleted.
             val pr = state?.progress
             if (pr != null) {
                 val frac by animateFloatAsState(
@@ -100,6 +111,9 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     .semantics { contentDescription = "الوقت المنقضي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(pr.pct.toFloat(), 0f..100f) }) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
                 }
+            } else {
+                // Keep the 150dp sum when progress is absent: 14 + 4 of air.
+                Spacer(Modifier.height(18.dp))
             }
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.CenterStart) {
@@ -115,6 +129,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         } else Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = RafeeqSpacing.xs))
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
+      }
     }
 }
 
