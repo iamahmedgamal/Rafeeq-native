@@ -263,8 +263,6 @@ object ProfileLane : LaneEntry {
             adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
-            // «بيتك» is not a tab any more: the household page opens from here and back returns to «حسابي».
-            onOpenFamily = { nav.open("family") },
             signInBusy = gBusy, signInError = gErr, rewardsLive = services.flags.rewardsLive,
             unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
             onOpenSupport = { supportOpen = true },

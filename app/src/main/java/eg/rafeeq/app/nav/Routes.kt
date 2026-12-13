@@ -18,7 +18,7 @@ object Routes {
     val entries: Map<String, LaneEntry> by lazy {
         listOf<LaneEntry>(
             eg.rafeeq.app.lanes.ServicesLane, eg.rafeeq.app.lanes.TransitLane, eg.rafeeq.app.lanes.WorshipLane,
-            eg.rafeeq.app.lanes.FamilyLane, eg.rafeeq.app.lanes.ProfileLane,
+            eg.rafeeq.app.lanes.ProfileLane,
             eg.rafeeq.app.lanes.CommunityLane, eg.rafeeq.app.lanes.VaultLane, eg.rafeeq.app.lanes.ExpensesLane,
             eg.rafeeq.app.lanes.ProductsLane, eg.rafeeq.app.lanes.SchoolsLane, eg.rafeeq.app.lanes.OfficesLane, eg.rafeeq.app.lanes.BillsLane,
             eg.rafeeq.app.lanes.GoalsLane, eg.rafeeq.app.lanes.AbroadLane,

@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 /** Compose form from Community.jsx (showNew form). Sending goes through [CommunityRepository.createPost]. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun PostComposer(repo: CommunityRepository, health: Boolean, isPro: Boolean, isAdmin: Boolean, onDone: () -> Unit, onMessage: (String) -> Unit) {
-    val rooms = if (health) CommunityData.ROOMS else CommunityData.ROOMS.filter { it.id != "family" && !it.label.contains("بيتك") }
+    val rooms = CommunityData.ROOMS
     var room by remember { mutableStateOf(rooms.first().id) }
     var tag by remember { mutableStateOf(CommunityData.POST_TAGS.first().id) }
     var title by remember { mutableStateOf("") }; var body by remember { mutableStateOf("") }

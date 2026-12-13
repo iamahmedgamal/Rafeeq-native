@@ -27,8 +27,7 @@ class NavState : Nav {
     override fun push(route: String) { stack.add(Dest(current.tab, route)) }
     override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     override val canGoBack get() = stack.size > 1
-    // «بيتك» is not a tab any more (12 Dec 2026): it is a page inside «حسابي», so opening it pushes onto the
-    // stack instead of clearing it, and back returns to the account screen the person came from.
+    // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026); a stale family route lands on home below.
     companion object { val TABS = setOf("home", "services", "transit", "worship", "profile") }
 }
 
@@ -56,7 +55,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
     // route can be reached around it. Optional updates stay a banner on the home screen.
     eg.rafeeq.app.profile.MandatoryUpdateGate(services)
     Box(Modifier.weight(1f)) {
-    if (cur.tab == "home" || (eg.rafeeq.app.BuildConfig.PLAY_BUILD && cur.tab == "family")) {
+    if (cur.tab == "home" || cur.tab == "family") {
         // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
         // string to nav.open made it a tab id nobody routes, so the button landed on a stub screen instead.
         eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->

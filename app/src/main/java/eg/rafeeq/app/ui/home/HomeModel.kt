@@ -2,7 +2,6 @@ package eg.rafeeq.app.ui.home
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eg.rafeeq.app.BuildConfig
 import eg.rafeeq.app.R
 import eg.rafeeq.app.config.LiveConfig
 import eg.rafeeq.app.config.applyLiveCards
@@ -23,9 +22,7 @@ object HomeModel {
         Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
         Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
     ) + listOf(
-        // «بيتك» tile is filtered out of the Play build in groups() below (Ahmed, 28 Nov: whole tab
-        // hidden from Play, kept in the website APK).
-        Base("family", "بيتك", "البيت والعيلة", R.drawable.lucide_house),
+        // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no home tile in Play or website.
         Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
         Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
         Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
@@ -39,7 +36,6 @@ object HomeModel {
     private fun i18n(health: Boolean): Map<String, String> = mapOf(
         "card_services_t" to "خلّص ورقك", "card_services_d" to "الأوراق والرسوم وأقرب مكتب",
         "card_transit_t" to "أروح إزاي؟", "card_transit_d" to "مترو، ترددي، وقطارات",
-        "card_family_t" to "بيتك", "card_family_d" to "البيت والعيلة",
         "card_worship_t" to "صلاتك ومصحفك", "card_worship_d" to "مصحف أوفلاين، مواقيت، وأذكار",
         "card_community_t" to "اسأل مجرب", "card_community_d" to "تجارب الناس ونصائح حقيقية",
         "card_products_t" to "بدّل منتجك", "card_products_d" to "ابحث بالاسم أو الباركود وراجع المصادر المتاحة",
@@ -55,7 +51,7 @@ object HomeModel {
 
     /** One default order for the home (Instinct item 6): the two lists disagreed, so the order a user saw
      * depended on which code path built it. This is the order users actually saw before the merge. */
-    private val DEFAULT_ORDER = listOf("services", "worship", "transit", "family", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals")
+    private val DEFAULT_ORDER = listOf("services", "worship", "transit", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals")
 
     /** One grid system for the home, view mode and edit mode alike: all 14 tiles EQUAL size,
      * 3 columns, icon + title, no description (Instinct: 2-col with desc = 7 rows of scroll;
@@ -86,7 +82,7 @@ object HomeModel {
      * @param userOrder rfq_home_order from storage, or null
      */
     fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null): List<Group> {
-        val base = homeCardsBase(health).filter { !(BuildConfig.PLAY_BUILD && it.id == "family") }
+        val base = homeCardsBase(health)
         val tx = i18n(health)
         fun title(b: Base, liveTitle: String?): String {
             val c = when (b.id) {
