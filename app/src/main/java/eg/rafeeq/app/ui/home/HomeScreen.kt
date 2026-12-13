@@ -56,7 +56,7 @@ fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(health
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = true, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, prayerEmptyText: String = "اضغط لعرض مواقيت الصلاة", onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -97,15 +97,15 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
         bottomBar = { RafeeqTabBar(tabs = legacyTabs(disabledTabs), selected = "home", onSelect = onTab) }
     ) { pad ->
         Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-            // Bottom clearance reserves FAB offset+size+gap so the FAB never covers the last tile row or the card below.
-            bottom = (HomeModel.HomeLayout.bottomClearance - pad.calculateBottomPadding()).coerceAtLeast(RafeeqSpacing.md)),
+            // 102dp inside the scroll: last grid row scrolls fully above tab bar + FAB (see HomeLayout).
+            bottom = HomeModel.HomeLayout.bottomClearance),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
             if (updateBanner != null) updateBanner()
             val dateLine = DateText.todayLine(now) + " · " + (hijriText ?: DateText.hijriWords(now))
             if (worshipActive) {
-                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, onClick = { onOpen("worship") }, dateLine = dateLine)
+                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, onClick = { onOpen("worship") }, dateLine = dateLine, emptyText = prayerEmptyText)
             } else {
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
             }

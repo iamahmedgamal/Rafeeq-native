@@ -8,19 +8,65 @@ import eg.rafeeq.app.storage.HomeOrderStore
 
 /** Home with its state read from AppServices.store (same legacy keys). Item 5 (2026-12-09): the prayer hero
  * reads the cached prayer day (the same cache the worship screen shows), so the countdown and the fasting line
- * are live offline; a fresh fetch still belongs to the worship screen. Weather and exchange have no live
+ * are live offline; when the cache has no next prayer (fresh install) Home fetches once through the worship
+ * screen's own source so the first card is never empty. Weather and exchange have no live
  * source yet, so the strip still shows its empty state until one lands. */
 @Composable
 fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -> Unit) {
     val health = services.flags.healthFeatures
     var order by remember { mutableStateOf(HomeOrderStore.load(services.store)) }
     val now = services.clock()
-    // Cached prayer day only: no network from the home. When nothing is cached yet the hero keeps its
-    // «اضغط لعرض مواقيت الصلاة» empty state.
-    val prayerSnapshot = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.snapshot(services.store) }
-    val prayerCalendar = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.calendar(services.store) }
+    // Cached prayer day first (live offline), but a fresh install has no cache
+    // and the first card on Home must not be a bare title (390dp screenshot
+    // 2026-12-13): when the cache yields no next prayer, fetch through the
+    // same source/place resolution the worship screen uses and save through
+    // the same writer, so Home, worship and the widget agree.
+    var prayerSnapshot by remember { mutableStateOf(eg.rafeeq.app.worship.ui.WorshipCache.snapshot(services.store)) }
+    var prayerCalendar by remember { mutableStateOf(eg.rafeeq.app.worship.ui.WorshipCache.calendar(services.store)) }
+    var prayerLoading by remember { mutableStateOf(false) }
+    var prayerFailed by remember { mutableStateOf(false) }
     val prayerState = remember(prayerSnapshot, prayerCalendar, now.epochSecond / 60) {
         eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(prayerSnapshot, prayerCalendar, now)
+    }
+    val fetchCtx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(prayerState.next == null) {
+        if (prayerState.next != null || prayerLoading) return@LaunchedEffect
+        prayerLoading = true
+        try {
+            val kv = eg.rafeeq.app.lanes.KvWorship(services.store)
+            val cityKey = eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(kv)
+            val fix = if (cityKey.isEmpty() && services.location.permitted) services.location.current() else null
+            val place = eg.rafeeq.app.worship.PrayerPicker.resolve(
+                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_KEY).orEmpty(),
+                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_CITY_KEY).orEmpty(),
+                cityKey, fix,
+            )
+            val source = if (place.byCoords)
+                eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method)
+            else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http)
+            val today = eg.rafeeq.app.worship.PrayerToday.today(now, place, prayerSnapshot?.timezone)
+            val window = eg.rafeeq.app.worship.PrayerMonthWindow.start(today)
+            val days = try { source.month(place.city, window.year, window.monthValue) } catch (e: Exception) { null }
+            if (days.isNullOrEmpty()) {
+                prayerFailed = true
+            } else {
+                val snap = (days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull())?.let { day ->
+                    day.copy(gov = day.gov.ifBlank { eg.rafeeq.app.worship.PrayerCities.label(cityKey.ifBlank { null }) })
+                }
+                prayerCalendar = days
+                prayerSnapshot = snap
+                eg.rafeeq.app.worship.ui.WorshipCache.saveDays(kv, days, snap) { fresh, s ->
+                    eg.rafeeq.app.widget.PrayerWidgetPush.save(
+                        fetchCtx, fresh,
+                        place = s?.gov.orEmpty(),
+                        method = s?.methodName.orEmpty(),
+                        dhikr = eg.rafeeq.app.worship.WorshipData.ADHKAR.map { it.text },
+                    )
+                }
+            }
+        } finally {
+            prayerLoading = false
+        }
     }
     // Live line, fixed place/size, app's own texts: Friday two parts on the card
     // («الصلاة على النبي» stays its own notification in SmartTemplates); other
@@ -79,6 +125,11 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
         expensesThisMonth = expenses,
+        prayerEmptyText = when {
+            prayerLoading -> "بنحمّل مواقيت الصلاة…"
+            prayerFailed -> "اضغط لعرض مواقيت الصلاة"
+            else -> "اضغط لعرض مواقيت الصلاة"
+        },
         now = java.util.Date.from(now),
         // No Pro badge on the home: Pro identity lives in «حسابي» only.
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),

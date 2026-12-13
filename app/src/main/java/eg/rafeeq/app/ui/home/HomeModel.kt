@@ -69,13 +69,19 @@ object HomeModel {
         val radius = 18.dp
     }
 
-    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 44dp circle sitting
-     * 84dp above the bottom) plus a 32dp gap, so the last tile row and the card below it clear the FAB. */
+    /** Bottom clearance INSIDE the scroll content, above the tab bar.
+     * The FAB top sits fabBottomOffset + fabSize above the nav inset; the
+     * tab bar already occupies tabBarHeight of that, and the nav inset
+     * cancels (tab bar and FAB both pad by it). So the scroll content owes
+     * 84 + 44 + 32 - 58 = 102dp, not 160 minus the Scaffold padding --
+     * subtracting the full Scaffold pad (tab + nav) left the last grid row
+     * under the FAB on a 390dp phone (screenshot 2026-12-13). */
     object HomeLayout {
         val fabSize = 44.dp
         val fabBottomOffset = 84.dp
         val fabClearanceGap = 32.dp
-        val bottomClearance: Dp get() = fabBottomOffset + fabSize + fabClearanceGap
+        val tabBarHeight = 58.dp
+        val bottomClearance: Dp get() = fabBottomOffset + fabSize + fabClearanceGap - tabBarHeight
     }
 
     data class Group(val title: String, val cards: List<HomeCard>)

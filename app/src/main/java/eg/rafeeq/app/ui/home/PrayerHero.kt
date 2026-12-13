@@ -50,7 +50,7 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16 = 150.
  */
 @Composable
-fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, emptyText: String = "اضغط لعرض مواقيت الصلاة") {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(24.dp)
@@ -126,7 +126,18 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 }
             }
             Spacer(Modifier.height(16.dp))
-        } else Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = RafeeqSpacing.xs))
+        } else {
+            // Never a bare title on the first card: while the home fetch runs
+            // (or if it fails) the card says what is happening and stays tappable.
+            Text("مواقيت الصلاة", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            Spacer(Modifier.height(14.dp))
+            Text(emptyText, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF4B942), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val sub = listOfNotNull(place?.takeIf { it.isNotBlank() }, dateLine?.takeIf { it.isNotBlank() }).joinToString(" · ")
+            if (sub.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                Text(sub, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
       }
