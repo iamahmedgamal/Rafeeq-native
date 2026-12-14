@@ -16,9 +16,7 @@
         android:maxLines="1"
         android:textColor="#BDE5D9"
         android:textSize="13sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end" />
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_hijri"
