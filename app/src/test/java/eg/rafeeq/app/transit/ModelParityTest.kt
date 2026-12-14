@@ -19,7 +19,10 @@ fun runModelParity(): Int {
     for ((i, c) in (fx["enrFor"] as List<JMap>).withIndex()) {
         val t = trains[i]; val g = enr.sampleFor(t, trains); val e = c["r"] as List<JMap>?
         chk((g == null) == (e == null) && (g == null || (g.size == e!!.size && g.indices.all { k -> g[k].to == e[k]["to"] && g[k].dep == e[k]["dep"] && g[k].type == e[k]["type"] && g[k].classes == e[k]["classes"] && g[k].depKnown == e[k]["depKnown"] && g[k].depDiffers == e[k]["depDiffers"] }))) { "enrFor ${c["no"]}" }
-        chk(enr.note(t) == c["note"]) { "enrNote ${c["no"]} '${enr.note(t)}' vs '${c["note"]}'" }
+        // Legacy notes carry the read date; Ahmed's rule keeps source dates in «حسابي» only,
+        // so the parity expectation drops that segment (same as LogicParityTest).
+        val expNote = (c["note"] as? String)?.replace(Regex(" \\(اتراجع [0-9/]+\\)"), "")
+        chk(enr.note(t) == expNote) { "enrNote ${c["no"]} '${enr.note(t)}' vs '$expNote'" }
         chk(enr.recordFlag(t) == c["flag"]) { "enrFlag ${c["no"]}" }
     }
     for (c in fx["enrFmt"] as List<List<Any?>>) chk(enr.formatClasses(c[0] as List<List<Any?>>) == c[1]) { "enrFmt $c" }
