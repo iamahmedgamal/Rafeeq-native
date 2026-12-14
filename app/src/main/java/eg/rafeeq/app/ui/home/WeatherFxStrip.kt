@@ -27,10 +27,10 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String)
  * weather at the right end («القاهرة 15° غائم جزئياً»), the dollar at the far
  * left end («1 دولار = 47.85 جنيه»), no timestamp. Place opens prayer times;
  * the dollar opens سفر وفلوس. The city ellipsises first; the rate figure is
- * never cut. The rate itself needs a signed-in token on the server, so for a
- * guest (or offline with no cache) the dollar end is hidden entirely rather
- * than shown as a bare «الدولار» label with no figure; it appears, clickable,
- * as soon as a real rate loads.
+ * never cut. The dollar is for guests too: HomeRoute asks for the rate with
+ * no token when signed out, and the strip shows it as soon as a real rate
+ * loads. Only when no rate has loaded at all (offline, empty cache) is the
+ * dollar end absent, rather than a bare «الدولار» label with no figure.
  */
 @Composable
 fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {

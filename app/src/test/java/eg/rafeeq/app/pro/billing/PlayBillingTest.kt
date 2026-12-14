@@ -85,6 +85,19 @@ class PlayBillingTest {
         assertEquals(listOf("token-pro_monthly"), fake.acknowledged)
     }
 
+    @Test fun planSwitchReplacesTheOwnedSubscription() {
+        val monthly = OwnedPurchase(listOf("rafeeq_pro_monthly"), "token-monthly", true, autoRenewing = true)
+        val yearly = OwnedPurchase(listOf("rafeeq_pro_yearly"), "token-yearly", true, autoRenewing = true)
+        // Upgrade and downgrade both link the old token; Play prorates.
+        assertEquals("token-monthly", SubscriptionUpgrade.oldTokenToReplace(listOf(monthly), "rafeeq_pro_yearly"))
+        assertEquals("token-yearly", SubscriptionUpgrade.oldTokenToReplace(listOf(yearly), "rafeeq_pro_monthly"))
+        // Same plan is not a switch, and a first purchase replaces nothing.
+        assertEquals(null, SubscriptionUpgrade.oldTokenToReplace(listOf(monthly), "rafeeq_pro_monthly"))
+        assertEquals(null, SubscriptionUpgrade.oldTokenToReplace(emptyList(), "rafeeq_pro_yearly"))
+        // An unrelated owned product is never linked into a Pro purchase.
+        assertEquals(null, SubscriptionUpgrade.oldTokenToReplace(listOf(owned("other_app")), "rafeeq_pro_yearly"))
+    }
+
     @Test fun theConsoleIdsAreTheOnesTheAppAsks() {
         // The ids the Play Console publishes for Rafeeq Pro. A placeholder here would leave the paywall saying
         // «غير متاح» however the Console is set up, so the config has to read configured and the ids have to be

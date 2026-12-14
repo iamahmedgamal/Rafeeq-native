@@ -84,15 +84,21 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     // A Pro member may edit a post at any time; a free one has the first 15 minutes. The composer needs the real
     // answer, and it was being handed a literal false.
     val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
+    // Community is account-only: the rules let only a signed-in account with
+    // an email read posts/comments. A guest gets the sign-in state below and
+    // no load is ever attempted for them (no loading, no permission error).
+    var canRead by remember { mutableStateOf(CommunityGate.canRead(services.auth.user?.email)) }
+    var signInBusy by rememberSaveable { mutableStateOf(false) }
     var posts by remember { mutableStateOf<List<JMap>>(emptyList()) }
     var loading by rememberSaveable { mutableStateOf(false) }; var more by rememberSaveable { mutableStateOf(false) }; var error by rememberSaveable { mutableStateOf("") }
     var room by rememberSaveable { mutableStateOf("all") }; var sort by rememberSaveable { mutableStateOf("latest") }
     var showNew by rememberSaveable { mutableStateOf(false) }; var msg by rememberSaveable { mutableStateOf("") }
     var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(reload) {
+    LaunchedEffect(reload, canRead) {
+        if (!canRead) return@LaunchedEffect
         loading = true; error = ""
         val page = repo.loadFeed(afterId)
-        if (page.errorCode != null) error = FeedError.text(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
+        if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
         loading = false
     }
     var blockedUids by remember { mutableStateOf(readBlocked(services.store)) }
@@ -130,7 +136,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         commentsLoading = true; commentsError = ""
         scope.launch {
             val page = repo.loadComments(postId)
-            if (page.errorCode != null) commentsError = FeedError.text(page.errorCode) else commentsByPost = commentsByPost + (postId to page.comments)
+            if (page.errorCode != null) commentsError = CommunityGate.errorText(page.errorCode) else commentsByPost = commentsByPost + (postId to page.comments)
             commentsLoading = false
         }
     }
@@ -183,12 +189,12 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
     }
 
-    LaunchedEffect(Unit) { bookmarks = repo.loadBookmarkIds() }
-    LaunchedEffect(savedMode, savedAfterId) {
-        if (!savedMode) return@LaunchedEffect
+    LaunchedEffect(canRead) { if (canRead) bookmarks = repo.loadBookmarkIds() }
+    LaunchedEffect(savedMode, savedAfterId, canRead) {
+        if (!savedMode || !canRead) return@LaunchedEffect
         savedLoading = true; savedError = ""
         val page = repo.loadSaved(savedAfterId)
-        if (page.errorCode != null) savedError = FeedError.text(page.errorCode)
+        if (page.errorCode != null) savedError = CommunityGate.errorText(page.errorCode)
         else { savedPosts = if (savedAfterId == null) page.posts else SavedPosts.merge(savedPosts, page.posts); savedMore = page.hasMore }
         savedLoading = false
     }
@@ -221,7 +227,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         profileUid = uid; profile = null
         scope.launch {
             val r = repo.loadProfile(uid)
-            if (r.errorCode != null) { msg = FeedError.text(r.errorCode); profileUid = null } else profile = r.profile
+            if (r.errorCode != null) { msg = CommunityGate.errorText(r.errorCode); profileUid = null } else profile = r.profile
         }
     }
 
@@ -234,7 +240,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         scope.launch {
             val out = repo.report(target.postId, target.commentId, reportReason)
             reportSending = false
-            if (!out.accepted) reportError = out.message ?: FeedError.text(null)
+            if (!out.accepted) reportError = out.message ?: CommunityGate.errorText(null)
             else {
                 reportTarget = null
                 msg = if (out.autoHidden) "تم إرسال البلاغ وتعليق المحتوى للمراجعة." else "تم إرسال البلاغ للإدارة بنجاح."
@@ -248,8 +254,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     }
 
     // Legacy opens a post from a deep link (rfq_focus_post); the same entry point lets a render show the thread in context.
-    LaunchedEffect(initialOpenPostId) {
-        if (initialOpenPostId != null && commentsByPost[initialOpenPostId] == null) loadComments(initialOpenPostId)
+    LaunchedEffect(initialOpenPostId, canRead) {
+        if (canRead && initialOpenPostId != null && commentsByPost[initialOpenPostId] == null) loadComments(initialOpenPostId)
     }
 
     if (!repo.available) {
@@ -257,6 +263,28 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // with a composer that can never publish.
         ScreenScaffold("المجتمع", nav) {
             EmptyState("المجتمع غير متاح حاليًا", "المشاركات والتعليقات محتاجة اتصال بخادم رفيق، وهو مش متاح في النسخة دي.")
+        }
+        return
+    }
+    if (!canRead) {
+        // Guest (or an account without an email): the rules would refuse the
+        // read, so say what is needed and offer the sign-in, nothing else.
+        ScreenScaffold("المجتمع", nav) {
+            EmptyState(CommunityGate.SIGN_IN_TITLE, null) {
+                RfButton(CommunityGate.SIGN_IN_BUTTON, {
+                    if (!signInBusy) {
+                        signInBusy = true
+                        scope.launch {
+                            val token = runCatching { services.googlePicker.idToken() }.getOrNull()
+                            val signedIn = token != null && runCatching { services.auth.signInWithGoogle(token) }.getOrDefault(false)
+                            signInBusy = false
+                            canRead = CommunityGate.canRead(services.auth.user?.email)
+                            // No picker / refused: the account screen owns the full sign-in.
+                            if (!signedIn || !canRead) nav.open("profile")
+                        }
+                    }
+                }, enabled = !signInBusy)
+            }
         }
         return
     }
@@ -280,7 +308,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             val shown = if (savedMode) savedPosts.filter { it.s("uid") !in blockedUids } else visible
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
-            if (shownLoading && shown.isEmpty()) LoadingState()
+            if (shownLoading && shown.isEmpty()) LoadingState(if (savedMode) CommunityGate.LOADING_SAVED else CommunityGate.LOADING_POSTS)
             if (shownError.isNotEmpty()) ErrorState(shownError, onRetry = { if (savedMode) savedAfterId = null else reload++ })
             if (!shownLoading && shownError.isEmpty() && shown.isEmpty()) EmptyState(if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات", null)
             shown.forEach { p ->
@@ -426,7 +454,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
         if (expanded) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
-            if (commentsLoading) LoadingState()
+            if (commentsLoading) LoadingState(CommunityGate.LOADING_COMMENTS)
             else if (commentsError.isNotEmpty()) ErrorState(commentsError, onRetry = onRetryComments)
             else if (comments.isEmpty()) MutedText("لسه مفيش تعليقات على المشاركة دي. ابدأ إنت.")
             else CommentThread(

@@ -355,7 +355,11 @@ private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (Scho
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
                     // Item 21 (2026-12-09): the nearest school opens its maps link directly.
-                    if (row.lat != null && row.lng != null) RfButton("افتحها في الخرائط", { onOpenMaps(row) })
+                    // Same precision honesty as the card: the coordinates are unverified.
+                    if (row.lat != null && row.lng != null) {
+                        MutedText("إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح.")
+                        RfButton("افتحها في الخرائط", { onOpenMaps(row) })
+                    }
                 }
             }
             NearestPhase.DENIED, NearestPhase.EMPTY -> MutedText(ui.nearestMessage ?: SchoolsCopy.NEAREST_DENIED)

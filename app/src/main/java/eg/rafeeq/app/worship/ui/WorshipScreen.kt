@@ -291,8 +291,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     displayGov.ifBlank { "القاهرة" },
                     methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }
                 ).joinToString(" · "),
+                // Weight, not intrinsic width: the long method name must ellipsize
+                // in the remaining space instead of squeezing «غيّر المكان» onto
+                // two lines (sweep 04-worship).
+                modifier = Modifier.weight(1f),
                 fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
-                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             // The chevron sits beside the place it expands, with its job named:
             // alone at the far edge it read as a stray glyph (sweep 04-worship).
@@ -300,7 +304,6 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.body, color = onAccent())
             Spacer(Modifier.width(4.dp))
             MutedText(if (controlsOpen) "اقفل" else "غيّر المكان")
-            Spacer(Modifier.weight(1f))
         }
         if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,

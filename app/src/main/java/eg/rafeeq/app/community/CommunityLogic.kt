@@ -170,6 +170,36 @@ object Rooms {
     fun filter(posts: List<JMap?>, roomFilter: String? = "all"): List<JMap?> = if (roomFilter.isNullOrEmpty() || roomFilter == "all") posts else posts.filter { it?.get("room") == roomFilter }
 }
 
+/**
+ * Who may read the community. Firestore rules allow reading posts/comments
+ * only to a signed-in account with an email (authed() && email != null), so
+ * a guest must never be sent into a load that can only fail with
+ * permission-denied: the screen shows the sign-in state instead, and no
+ * loading or error state is shown for a load that was never attempted.
+ * The rules are NOT loosened for guests.
+ */
+object CommunityGate {
+    const val SIGN_IN_TITLE = "سجّل دخولك عشان تشوف مشاركات المجتمع وتشارك"
+    const val SIGN_IN_BUTTON = "سجّل دخولك"
+    const val LOADING_POSTS = "جارٍ تحميل المشاركات..."
+    const val LOADING_SAVED = "جارٍ تحميل المشاركات المحفوظة..."
+    const val LOADING_COMMENTS = "جارٍ تحميل التعليقات..."
+
+    /** True only for a signed-in account carrying an email, matching the rules. */
+    fun canRead(email: String?): Boolean = !email.isNullOrBlank()
+
+    /**
+     * User-facing load error. Internal codes (permission-denied,
+     * failed-precondition) never reach the screen; FeedError keeps the legacy
+     * parity text for the other codes.
+     */
+    fun errorText(code: String?): String = when (code) {
+        "permission-denied" -> "المشاركات ما اتحمّلتش. سجّل دخولك بحسابك وحاول تاني."
+        "failed-precondition" -> "المشاركات ما اتحمّلتش دلوقتي. حاول تاني بعد شوية."
+        else -> FeedError.text(code)
+    }
+}
+
 object FeedError {
     fun text(code: String?, en: Boolean = false): String {
         val base = if (en) "Could not load the feed." else "المشاركات ما اتحمّلتش."

@@ -55,6 +55,22 @@ data class OwnedPurchase(
     val autoRenewing: Boolean,
 )
 
+/**
+ * Switching plans (monthly <-> yearly) must replace the owned subscription,
+ * not stack a second one beside it: Play only links the two when the flow
+ * carries the old purchase token as a subscription update. Pure so the
+ * choice is testable without a BillingClient.
+ */
+object SubscriptionUpgrade {
+    /** The owned Pro token to replace when buying [productId], or null for a first purchase / same plan. */
+    fun oldTokenToReplace(owned: List<OwnedPurchase>, productId: String): String? {
+        if (owned.any { productId in it.productIds }) return null
+        return owned.firstOrNull { purchase ->
+            purchase.productIds.any { it in PlayBillingConfig.PRO_PRODUCT_IDS }
+        }?.purchaseToken?.takeIf { it.isNotBlank() }
+    }
+}
+
 sealed interface PurchaseOutcome {
     data class Success(val purchase: OwnedPurchase) : PurchaseOutcome
     data object UserCancelled : PurchaseOutcome
@@ -169,9 +185,12 @@ class PlayBillingGateway(context: Context) : BillingGateway {
             ?: return PurchaseOutcome.Failed(-1, "Product not found: $productId")
         val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
             ?: return PurchaseOutcome.Failed(-1, "No offer for $productId")
+        // Plan switch: link the owned subscription so Play replaces it
+        // (prorated) instead of billing both plans side by side.
+        val oldToken = SubscriptionUpgrade.oldTokenToReplace(queryOwnedPurchases(), productId)
         return suspendCancellableCoroutine { cont ->
             pendingPurchase = { outcome -> if (cont.isActive) cont.resume(outcome) }
-            val flowParams = BillingFlowParams.newBuilder()
+            val builder = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(
                     listOf(
                         BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -179,7 +198,18 @@ class PlayBillingGateway(context: Context) : BillingGateway {
                             .setOfferToken(offerToken)
                             .build()
                     )
-                ).build()
+                )
+            if (oldToken != null) {
+                builder.setSubscriptionUpdateParams(
+                    BillingFlowParams.SubscriptionUpdateParams.newBuilder()
+                        .setOldPurchaseToken(oldToken)
+                        .setSubscriptionReplacementMode(
+                            BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION
+                        )
+                        .build()
+                )
+            }
+            val flowParams = builder.build()
             val result = client.launchBillingFlow(activity, flowParams)
             if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                 pendingPurchase = null

@@ -39,9 +39,11 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
  * Darkening is Nile #123F46 at 20% top to 68% bottom so the white timer
  * and live line keep their margin over the lit minarets. The time capsule
- * is white with Nile text and the progress fill is Afternoon Sun #F4B942:
- * Mint on the lit photograph read as pale-on-pale in the sweep. Card is
- * 150dp at one live-line: 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16;
+ * is white with Nile text. The progress bar is two solid segments, never a
+ * thin line with a dot: Mint #BDE5D9 is the time already gone (it grows from
+ * the start edge) and Afternoon Sun #F4B942 is the time still left, split by
+ * a 3dp gap so both parts read at a glance over the photograph. Card is
+ * 150dp at one live-line: 20 + 52 row + 10 + 10 bar + 10 + 32 live line + 16;
  * a two-line live line grows the card instead of truncating.
  */
 @Composable
@@ -103,14 +105,23 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 }
             }
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             if (fraction != null) {
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .35f))
-                    .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+                // Two solid parts: elapsed (Mint, from the start edge) and
+                // remaining (gold). The visual weights are floored so neither
+                // part collapses to a dot at the ends of the interval; the
+                // semantics keep the true remaining fraction.
+                val remainingWeight = fraction.coerceIn(0.03f, 0.97f)
+                Row(
+                    Modifier.fillMaxWidth().height(10.dp)
+                        .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) },
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Box(Modifier.weight(1f - remainingWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
+                    Box(Modifier.weight(remainingWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
                 }
-            } else Spacer(Modifier.height(4.dp))
-            Spacer(Modifier.height(12.dp))
+            } else Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(10.dp))
             Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
                 val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
                 val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine ?: place
