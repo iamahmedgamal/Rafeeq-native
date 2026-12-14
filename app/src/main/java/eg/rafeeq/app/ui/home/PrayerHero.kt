@@ -39,8 +39,10 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
  * Darkening is Nile #123F46 at 20% top to 68% bottom so the white timer
  * and live line keep their margin over the lit minarets. The time capsule
- * is white with Nile text and the progress fill is Afternoon Sun #F4B942:
- * Mint on the lit photograph read as pale-on-pale in the sweep. Card is
+ * is white with Nile text. Progress is two solid segments, never a pale
+ * track with a gold dot: Afternoon Sun #F4B942 is the time still remaining
+ * and Mint #BDE5D9 is the time already elapsed, split by a 3dp gap so both
+ * sides stay readable over the photograph at any fraction. Card is
  * 150dp at one live-line: 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16;
  * a two-line live line grows the card instead of truncating.
  */
@@ -105,9 +107,23 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
             Spacer(Modifier.height(14.dp))
             if (fraction != null) {
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .35f))
-                    .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+                // Two explicit segments in RTL order: remaining (gold, from the
+                // start edge) then elapsed (mint). A translucent track under a
+                // shrinking gold fill read as a thin line with a dot in the
+                // sweep once only a couple of minutes remained.
+                Row(
+                    Modifier.fillMaxWidth().height(4.dp)
+                        .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) },
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    if (fraction > 0f) Box(
+                        Modifier.weight(fraction).fillMaxHeight().clip(RoundedCornerShape(50))
+                            .background(Color(0xFFF4B942))
+                    )
+                    if (fraction < 1f) Box(
+                        Modifier.weight(1f - fraction).fillMaxHeight().clip(RoundedCornerShape(50))
+                            .background(Color(0xFFBDE5D9))
+                    )
                 }
             } else Spacer(Modifier.height(4.dp))
             Spacer(Modifier.height(12.dp))
