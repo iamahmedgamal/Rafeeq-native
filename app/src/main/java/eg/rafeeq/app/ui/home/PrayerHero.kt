@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.kit.PrayerProgressBar
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -105,23 +106,16 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 }
             }
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             if (fraction != null) {
-                // Two solid parts: elapsed (Mint, from the start edge) and
-                // remaining (gold). The visual weights are floored so neither
-                // part collapses to a dot at the ends of the interval; the
-                // semantics keep the true remaining fraction.
-                val remainingWeight = fraction.coerceIn(0.03f, 0.97f)
-                Row(
-                    Modifier.fillMaxWidth().height(10.dp)
-                        .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) },
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Box(Modifier.weight(1f - remainingWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
-                    Box(Modifier.weight(remainingWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
-                }
-            } else Spacer(Modifier.height(10.dp))
-            Spacer(Modifier.height(10.dp))
+                // The shared bar: Mint elapsed, gold remaining — the same
+                // component and meaning as the worship screen.
+                PrayerProgressBar(
+                    elapsedFraction = 1f - fraction,
+                    description = "الوقت المتبقي حتى صلاة ${next.label}",
+                )
+            } else Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
                 val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
                 val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine ?: place

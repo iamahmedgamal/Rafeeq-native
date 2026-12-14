@@ -77,13 +77,26 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
     // («خلّص ورقك», back, home logo); the subtitle, search and count stay,
     // and the list owns the scrolling (scroll = false).
     ScreenScaffold("خلّص ورقك", nav, scroll = false) {
+        // ONE LazyColumn owns the whole directory — search, buttons,
+        // chips and the 101 services. The old shape (fixed rows above a
+        // weighted LazyColumn inside the scaffold column) left the list
+        // a short viewport cut mid-card that did not scroll at all in
+        // the sweep (02-vault top and bottom byte-identical).
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(bottom = 102.dp),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+        ) {
+        item {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(16.dp),
             placeholder = { Text("دوّر على خدمة أو إجراء", fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = "بحث", modifier = Modifier.size(20.dp)) }
         )
-        if (recent.isNotEmpty() && query.isBlank()) {
+        }
+        if (recent.isNotEmpty() && query.isBlank()) item {
+          Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTitle("خدماتي")
             recent.forEach { service ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -93,17 +106,22 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                     })
                 }
             }
+          }
         }
+        item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RfButton("مشاويري", onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
             RfButton("أقرب مكتب", onClick = { nav.push("offices") }, modifier = Modifier.weight(1f).height(48.dp))
         }
-        RfButton("دليل مواقع المكاتب", onClick = { nav.push("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp))
+        }
+        item { RfButton("دليل مواقع المكاتب", onClick = { nav.push("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp)) }
+        item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RfChip("الكل", selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
             RfChip("التصنيفات", selected = showCategories, onClick = { showCategories = !showCategories })
         }
-        if (showCategories) {
+        }
+        if (showCategories) item {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 sources.forEach { source ->
                     RfChip(source, selected = selectedSource == source, onClick = {
@@ -112,29 +130,30 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                 }
             }
         }
+        item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(if (query.isBlank() && selectedSource == null) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Text("${filtered.size} خدمة", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brand, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (catalog.isEmpty()) {
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        }
+        if (catalog.isEmpty()) item {
+            Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Text("بيانات الخدمات مش متاحة", fontWeight = FontWeight.Bold)
                 Text("جرّب تفتح التطبيق بعد التحقق من ملفات البيانات.", fontSize = RafeeqType.caption)
             }
-        } else if (filtered.isEmpty()) {
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        } else if (filtered.isEmpty()) item {
+            Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Text("ملقيناش خدمة بالاسم ده", fontWeight = FontWeight.Bold)
                 Text("جرّب كلمة تانية أو اسم الجهة.", fontSize = RafeeqType.caption)
             }
         } else {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(filtered, key = { it.id }) { service ->
-                    AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
-                        ServiceListCard(service) { nav.push("service:${service.id}") }
-                    }
+            items(filtered, key = { it.id }) { service ->
+                AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                    ServiceListCard(service) { nav.push("service:${service.id}") }
                 }
             }
+        }
         }
     }
 }

@@ -214,12 +214,20 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     }
                 }
                 PlaceField("هتنزل في", to) { picker = "to" }
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                    items(listOf(
+                // FlowRow, not LazyRow: a lazy row inside this scrolling
+                // card measured at a clipped height and the card border
+                // cut the chips in half (sweep 09-buses). Three chips
+                // wrap inside the card instead of being sliced by it.
+                androidx.compose.foundation.layout.FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                ) {
+                    listOf(
                         PublicTransitLogic.KIND_ALL to "الكل",
                         PublicTransitLogic.KIND_MINIBUS to "ميني باص",
                         PublicTransitLogic.KIND_REGULAR to "أتوبيس عادي",
-                    )) { (k, label) -> TChip(label, kind == k) { kind = k; shownCount = 60 } }
+                    ).forEach { (k, label) -> TChip(label, kind == k) { kind = k; shownCount = 60 } }
                 }
                 SearchField(q, { q = it; shownCount = 60 }, "ابحث برقم الأتوبيس أو المنطقة...")
                 // The line used to read «(505 خط) — المعروض 505» while sixty rows were on screen: a total printed

@@ -21,6 +21,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.nav.Nav
@@ -276,7 +280,13 @@ import eg.rafeeq.app.ui.theme.selectedText
             // inset is this column's own (forms: expenses/community): it
             // shrinks the viewport above the keyboard instead of padding
             // inside the scroll.
-            Modifier.fillMaxSize()
+            // weight(1f), not fillMaxSize(): inside the outer Column a
+            // fillMaxSize child is measured at the FULL column height and
+            // then placed below the header, so its bottom (and the bottom
+            // of any weighted LazyColumn inside it) hangs off-screen —
+            // lists looked cut mid-card and would not scroll (sweep
+            // 02-vault / 09-buses). The content area is what remains.
+            Modifier.weight(1f).fillMaxWidth()
                 .imePadding()
                 .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(
@@ -289,6 +299,29 @@ import eg.rafeeq.app.ui.theme.selectedText
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
     }
+    }
+}
+
+/** The one prayer progress bar, home card and worship screen alike:
+ * two solid segments — Mint #BDE5D9 for the time already gone (from the
+ * start edge), Afternoon Sun #F4B942 for the time still left — 6dp tall
+ * with a 3dp split. Never a thin grey track with a gold fill, and never
+ * gold meaning elapsed on one screen and remaining on the other (sweep
+ * 01-home vs 04-worship). Weights are floored so neither segment
+ * collapses to a dot at the ends of the interval. */
+@Composable fun PrayerProgressBar(elapsedFraction: Float, modifier: Modifier = Modifier, description: String? = null) {
+    val elapsed = elapsedFraction.coerceIn(0f, 1f)
+    val elapsedWeight = elapsed.coerceIn(0.03f, 0.97f)
+    Row(
+        modifier.fillMaxWidth().height(6.dp)
+            .semantics {
+                if (description != null) contentDescription = description
+                progressBarRangeInfo = ProgressBarRangeInfo(elapsed, 0f..1f)
+            },
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
+        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
     }
 }
 
