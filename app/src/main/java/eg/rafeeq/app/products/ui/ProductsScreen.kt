@@ -1,16 +1,13 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.products.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,7 +30,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +59,11 @@ import eg.rafeeq.app.ui.theme.brandText
  * Replaces the placeholder screen that said no verified catalogue ships:
  * the bundled pack (375 products) now loads through the data-packs floor.
  * Search covers name/English name/aliases/brand/parent and barcode digits;
- * classification and category chips filter; tapping a product opens the
+ * verdict chips («مقاطعة» / «مش في قائمة المقاطعة») and category chips filter,
+ * results are ordered by category then verdict then name (closest name first
+ * when searching) with category section headers while browsing, and each card
+ * carries the product's own image from its record or a clean placeholder.
+ * Tapping a product opens the
  * full product sheet (batch 2) in place, back returns to the directory
  * with query/filters intact.
  * Batch 3 adds barcode scan/manual lookup: a found code opens the sheet,
@@ -124,6 +124,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         ProductLogic.filter(products, query, classification, category)
     }
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
+    val verdictCounts = remember(products) { ProductLogic.classificationCounts(products) }
 
     ScreenScaffold("بدّل منتجك", nav, scroll = false) {
         selected?.let { product ->
@@ -138,7 +139,18 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
-            item { ProductsBand(total = products.size) }
+            item {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text("اسم المنتج أو العلامة أو الباركود") },
+                    leadingIcon = {
+                        Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                )
+            }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     if (scanning) {
@@ -176,26 +188,14 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 }
             }
             item {
-                OutlinedTextField(
-                    value = query, onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("اسم المنتج أو العلامة أو الباركود") },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                )
-            }
-            item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    RfChip("الكل", classification == ProductLogic.CLASS_ALL) {
+                    RfChip("الكل ${products.size}", classification == ProductLogic.CLASS_ALL) {
                         classification = ProductLogic.CLASS_ALL
                     }
-                    RfChip("مدرج", classification == ProductLogic.CLASS_LISTED) {
+                    RfChip("مقاطعة ${verdictCounts.first}", classification == ProductLogic.CLASS_LISTED) {
                         classification = ProductLogic.CLASS_LISTED
                     }
-                    RfChip("تمت مراجعته", classification == ProductLogic.CLASS_REVIEWED) {
+                    RfChip("مش في قائمة المقاطعة ${verdictCounts.second}", classification == ProductLogic.CLASS_REVIEWED) {
                         classification = ProductLogic.CLASS_REVIEWED
                     }
                 }
@@ -242,12 +242,34 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         body = "عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة — معناه إن معندناش معلومات كفاية عنه لسه. جرّب اسم تاني أو امسح الفلاتر.",
                     )
                 }
+            } else if (query.isBlank() && category == ProductLogic.CATEGORY_ALL) {
+                // Browsing: one clear section per category, in display order
+                // (filter() already sorted category → verdict → name).
+                val groups = results.groupBy { it.category }
+                groups.forEach { (key, group) ->
+                    item(key = "header:$key") {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                ProductLogic.categoryLabel(key),
+                                fontSize = RafeeqType.body,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = LocalRafeeq.current.brandText,
+                            )
+                            Spacer(Modifier.width(RafeeqSpacing.sm))
+                            MutedText(group.size.toString())
+                        }
+                    }
+                    itemsIndexed(
+                        group,
+                        key = { index, product -> "$key:${productKey(product)}:$index" },
+                    ) { _, product ->
+                        ProductCard(product) { selectedKey = productKey(product) }
+                    }
+                }
             } else {
                 itemsIndexed(
                     results,
-                    key = { index, product ->
-                        product.gtin ?: product.id ?: "${product.name}:$index"
-                    },
+                    key = { index, product -> "${productKey(product)}:$index" },
                 ) { _, product ->
                     ProductCard(product) { selectedKey = productKey(product) }
                 }
@@ -263,57 +285,40 @@ private fun productKey(product: Product): String =
     product.gtin ?: product.id ?: product.name
 
 
-/** Section header band: solid Nile, title, one line, and the count. */
-@Composable
-private fun ProductsBand(total: Int) {
-    val p = LocalRafeeq.current
-    Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-            .background(p.nile)
-            .padding(RafeeqSpacing.md),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(
-                "بدّل منتجك", color = p.paper, fontWeight = FontWeight.ExtraBold,
-                fontSize = RafeeqType.title,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-            )
-            Text(
-                "ابحث بالاسم أو الباركود",
-                color = p.mint, fontSize = RafeeqType.caption,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            )
-            Text(
-                "$total منتج في الدليل", color = p.paper,
-                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
-            )
-        }
-    }
-}
-
+/**
+ * One product, clearly: its own image (or the clean placeholder), name, one meta
+ * line, and the verdict badge under the name — «مقاطعة» in solid red, or the calm
+ * «مش في قائمة المقاطعة». The barcode lives on the sheet, not cluttering every card.
+ */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {
-    val p = LocalRafeeq.current
     RfCard(onClick = onClick) {
         Row(
             Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
-            Text(
-                product.name, fontSize = RafeeqType.body,
-                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-            )
-            Spacer(Modifier.width(RafeeqSpacing.sm))
-            ProductVerdictBadge(product)
+            ProductImage(product, size = 56.dp)
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+            ) {
+                Text(
+                    ProductLogic.displayName(product.name), fontSize = RafeeqType.body,
+                    fontWeight = FontWeight.Bold, maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                )
+                val meta = listOfNotNull(
+                    product.brand?.takeIf { it.isNotBlank() },
+                    ProductLogic.categoryLabel(product.category).takeIf { it.isNotBlank() },
+                    product.origin?.takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                if (meta.isNotBlank()) {
+                    MutedText(meta)
+                }
+                ProductVerdictBadge(product)
+            }
         }
-        val meta = listOfNotNull(
-            product.brand?.takeIf { it.isNotBlank() },
-            ProductLogic.categoryLabel(product.category),
-            product.origin?.takeIf { it.isNotBlank() },
-        ).joinToString(" · ")
-        if (meta.isNotBlank()) MutedText(meta)
-        product.gtin?.let { MutedText("باركود: $it") }
     }
 }
 

@@ -11,8 +11,9 @@ import java.security.MessageDigest
  *
  * Truth rules:
  *  - a verdict is a sourced claim, never a ruling by the app: listed items
- *    say «مدرج», reviewed items say they were reviewed and are not listed,
- *    with the legacy hedge «ده مش معناه إنه مش مقاطعة.»;
+ *    say «مقاطعة» in red, reviewed items say «مش في قائمة المقاطعة» (Ahmed,
+ *    2026-12-14: no bureaucratic listing wording), with the hedge
+ *    «ده مش معناه إنه مش مقاطعة.» so not-listed never reads as a clean bill;
  *  - absent fields hide their row — manufacture is missing on 341/375 and
  *    ownership on 358/375 in the bundled pack, so blanks must never print;
  *  - the campaign/reason block only shows for listed products (legacy:
@@ -50,20 +51,19 @@ object ProductSheetLogic {
     val isListed: (Product) -> Boolean =
         { it.classification == ProductLogic.CLASS_LISTED }
 
-    /** Badge wording, consistent with the batch-1 directory badge. */
+    /** Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else. */
     fun verdictLabel(product: Product): String =
-        if (isListed(product)) "مدرج" else "تمت مراجعته"
+        if (isListed(product)) "مقاطعة" else "مش في قائمة المقاطعة"
 
     /**
-     * The sentence under the badge. Reviewed-not-listed carries the legacy
-     * hedge verbatim (ProductSheet.jsx); listed states the sourced-claim
-     * framing the directory footer already uses.
+     * The sentence under the badge. Not-listed keeps the hedge so it never
+     * reads as a clean bill; listed states the sourced-claim framing.
      */
     fun verdictNote(product: Product): String =
         if (isListed(product)) {
             "التصنيف منقول، مش حكم من رفيق."
         } else {
-            "اتراجع ومش مدرج في الدليل. ده مش معناه إنه مش مقاطعة."
+            "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة."
         }
 
     /** Legacy brand-level record note, when the record is the brand itself. */
@@ -81,9 +81,18 @@ object ProductSheetLogic {
         val sourceUrl: String?,
     )
 
+    /** Display wording only: the data's bureaucratic listing word never reaches the screen. */
+    fun cleanReason(raw: String?): String? = present(raw)
+        ?.replace(Regex("غير مدرج[ةه]? في دليل المقاطعة( الأولي)?( لحركة)?"), "مش في قائمة المقاطعة")
+        ?.replace(Regex("غير مدرج[ةه]? في دليل"), "مش في قائمة")
+        ?.replace(Regex("مدرج[ةه]? في دليل المقاطعة( الأولي)?( لحركة)?"), "في قائمة المقاطعة")
+        ?.replace(Regex("مدرج[ةه]? في دليل"), "في قائمة")
+        ?.replace("مدرجة", "في القائمة")
+        ?.replace("مدرج", "في القائمة")
+
     fun campaignBlock(product: Product): CampaignBlock? {
         if (!isListed(product)) return null
-        val reason = present(product.reason)
+        val reason = cleanReason(product.reason)
         val campaign = present(product.campaign)
         if (reason == null && campaign == null) return null
         return CampaignBlock(reason, campaign, httpsUrl(product.campaignSource))

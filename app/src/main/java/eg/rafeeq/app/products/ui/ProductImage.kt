@@ -1,0 +1,118 @@
+package eg.rafeeq.app.products.ui
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.LruCache
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.products.Product
+import eg.rafeeq.app.products.ProductLogic
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.calmCard
+import eg.rafeeq.app.ui.theme.calmCardAccent
+import eg.rafeeq.app.ui.theme.dividerLine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * The product's own image from its record ([Product.imageUrl] — the data's
+ * `imageUrl`/`logo`, never invented), or a clean placeholder: the calm wash with
+ * the product's first letter. No image library ships in the app, so this is a
+ * small loader: https only, sampled decode, memory cache, and a failed or absent
+ * image simply stays the placeholder — never a broken-image glyph. Only visible
+ * rows load (the directory is a LazyColumn).
+ */
+@Composable
+fun ProductImage(product: Product, size: Dp = 56.dp) {
+    val p = LocalRafeeq.current
+    val shape = RoundedCornerShape(12.dp)
+    val url = product.imageUrl
+    var bitmap by remember(url) { mutableStateOf(url?.let { ProductImageCache.get(it) }) }
+    LaunchedEffect(url) {
+        if (url != null && bitmap == null) {
+            bitmap = withContext(Dispatchers.IO) { ProductImageCache.load(url) }
+        }
+    }
+    Box(
+        Modifier.size(size).clip(shape).background(p.calmCard)
+            .border(1.dp, p.dividerLine, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        val loaded = bitmap
+        if (loaded != null) {
+            Image(
+                loaded.asImageBitmap(), contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(size).padding(4.dp),
+            )
+        } else {
+            Text(
+                ProductLogic.displayName(product.name).trim().firstOrNull()?.toString() ?: "؟",
+                fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.ExtraBold,
+                color = p.calmCardAccent,
+            )
+        }
+    }
+}
+
+private object ProductImageCache {
+    // ~48 sampled thumbnails; each is at most 512×512.
+    private val cache = LruCache<String, Bitmap>(48)
+
+    fun get(url: String): Bitmap? = cache.get(url)
+
+    fun load(url: String): Bitmap? {
+        cache.get(url)?.let { return it }
+        val bitmap = runCatching {
+            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 5_000
+                readTimeout = 5_000
+                instanceFollowRedirects = true
+            }
+            try {
+                if (connection.responseCode !in 200..299) return@runCatching null
+                val bytes = connection.inputStream.use { it.readBytes() }
+                decodeSampled(bytes)
+            } finally {
+                connection.disconnect()
+            }
+        }.getOrNull()
+        if (bitmap != null) cache.put(url, bitmap)
+        return bitmap
+    }
+
+    private fun decodeSampled(bytes: ByteArray): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= 256 && bounds.outHeight / (sample * 2) >= 256) {
+            sample *= 2
+        }
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+    }
+}

@@ -12,8 +12,10 @@ import java.time.format.DateTimeParseException
  * Rotation is a port of the React dailyCardRotation.js: the pool caps 4 cards per source,
  * families interleave so no family runs twice in a row, every 5th day is a devotional (ayah)
  * card, and the pick is computed from the calendar day alone — today is never yesterday's
- * card, and a card returns only after the cycle ends. The home tile renders title + body
- * only; the `source` string is data for the Sources page, never shown on the tile.
+ * card, and a card returns only after the cycle ends. The tile renders title + body
+ * with the kind label and short attribution from DailyCardLabel (dua: book + number,
+ * ayah: surah:ayah, advice: the not-a-hadith guard); the full `source` with its link
+ * stays data for the Sources page.
  *
  * 2026-12-10 duas audit («تدقيق الأدعية والأذكار في رفيق», §6): every dua card now
  * carries book + number + sunnah.com link in `source` (audit §2); the 2 incomplete texts
@@ -40,7 +42,7 @@ data class DailyCard(
     val body: String,
     val kind: String, // dua | devotional (ayah) | advice
     val palette: String, // nile | sand | sea | night
-    val source: String, // data only, for the Sources page — never rendered on the tile
+    val source: String, // full citation + link for the Sources page; the tile shows its short form
 )
 
 object DailyCardDeck {

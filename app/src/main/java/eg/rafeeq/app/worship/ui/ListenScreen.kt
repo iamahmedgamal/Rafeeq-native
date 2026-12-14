@@ -92,12 +92,23 @@ const val LISTEN_TITLE = "استماع للقرآن"
 fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, startError: String = "", startRadioError: String = "") {
     val kv = remember { KvWorship(services.store) }
     val p = LocalRafeeq.current
-    var reciter by remember { mutableStateOf(kv.get("rafeeq_listen_reciter") ?: WorshipData.RECITERS.first().id) }
-    var surah by remember { mutableStateOf(kv.get("rafeeq_listen_surah")?.toIntOrNull() ?: 1) }
-    var playing by rememberSaveable { mutableStateOf(false) }
+    // A saved id from an older list (or a corrupt surah number) used to show a
+    // blank reciter field and silently play the fallback voice. Validate both
+    // against the current list on the way in.
+    var reciter by remember {
+        mutableStateOf(
+            kv.get("rafeeq_listen_reciter")?.takeIf { id -> WorshipData.RECITERS.any { it.id == id } }
+                ?: WorshipData.RECITERS.first().id
+        )
+    }
+    var surah by remember { mutableStateOf((kv.get("rafeeq_listen_surah")?.toIntOrNull() ?: 1).coerceIn(1, 114)) }
+    // Not saveable: leaving or rotating stops the player (DisposableEffect
+    // below), so a restored "playing" would claim audio that is not there.
+    var playing by remember { mutableStateOf(false) }
+    var surahLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(startError) }
-    var radioLoading by rememberSaveable { mutableStateOf(false) }
-    var radioPlaying by rememberSaveable { mutableStateOf(false) }
+    var radioLoading by remember { mutableStateOf(false) }
+    var radioPlaying by remember { mutableStateOf(false) }
     var radioServer by rememberSaveable { mutableStateOf(0) }
     var radioError by remember { mutableStateOf(startRadioError) }
     var surahMenu by rememberSaveable { mutableStateOf(false) }
@@ -106,19 +117,59 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
     // recitation or the live stream running with no control on screen anywhere.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { player.stop() } }
 
-    fun surahUrl(reciterId: String, surahNumber: Int): String {
-        val base = WorshipData.RECITER_URLS[reciterId] ?: WorshipData.AUDIO_CDN
-        return "$base/${surahNumber.toString().padStart(3, '0')}.mp3"
-    }
-
     fun playSurah(next: Int, reciterId: String = reciter) {
         val target = if (next in 1..114) next else stepSurah(surah, if (next < 1) -1 else 1)
         surah = target
         kv.set("rafeeq_listen_surah", target.toString())
         error = ""
-        playing = true
+        // One player serves both cards: starting a surah stops the radio, so
+        // its card must stop claiming to play (and the other way round below).
+        radioPlaying = false
+        radioLoading = false
+        val url = WorshipData.surahAudioUrl(reciterId, target)
+        if (url == null) {
+            // No complete collection for this reciter. Say so; the old code
+            // silently substituted another reciter's voice here.
+            playing = false
+            surahLoading = false
+            player.stop()
+            error = "التلاوة الكاملة مش متاحة للقارئ ده حالياً. جرّب قارئ تاني."
+            return
+        }
+        // «بيتشغّل دلوقتي» only once audio actually starts, not while the
+        // stream is still connecting.
+        playing = false
+        surahLoading = true
         val name = WorshipData.SURAHS.getOrNull(target - 1)?.name ?: ""
-        player.play(surahUrl(reciterId, target), name, onError = { msg -> error = msg; playing = false })
+        player.play(
+            url, name,
+            onError = { msg -> error = msg; playing = false; surahLoading = false },
+            onPrepared = { playing = true; surahLoading = false },
+        )
+    }
+
+    // Try the chosen server, then walk the rest of the list before showing an
+    // error: one dead edge host used to mean "the radio does not work" even
+    // though the next server was fine. An empty message is not a failure
+    // (audio focus lost) and must not trigger a reconnect.
+    fun playRadio(server: Int, attemptsLeft: Int) {
+        radioServer = server
+        radioLoading = true
+        radioPlaying = false
+        radioError = ""
+        playing = false
+        surahLoading = false
+        player.play(
+            WorshipData.RADIO_FALLBACKS[server], "إذاعة القرآن الكريم من القاهرة",
+            onError = { msg ->
+                if (msg.isNotEmpty() && attemptsLeft > 1) {
+                    playRadio((server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1)
+                } else {
+                    radioError = msg; radioPlaying = false; radioLoading = false
+                }
+            },
+            onPrepared = { radioPlaying = true; radioLoading = false },
+        )
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -145,7 +196,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                             reciterMenu = false
                             reciter = rec.id
                             kv.set("rafeeq_listen_reciter", rec.id)
-                            if (playing) playSurah(surah, rec.id)
+                            if (playing || surahLoading) playSurah(surah, rec.id)
                         }
                     )
                 }
@@ -168,7 +219,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                         text = { Text(surahLabel(s.number, s.name), fontSize = RafeeqType.body) },
                         onClick = {
                             surahMenu = false
-                            if (playing) playSurah(s.number) else {
+                            if (playing || surahLoading) playSurah(s.number) else {
                                 surah = s.number
                                 kv.set("rafeeq_listen_surah", s.number.toString())
                             }
@@ -188,9 +239,13 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             RfButtonSecondary("السابقة", onClick = { playSurah(stepSurah(surah, -1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
-            RfButton(if (playing) "إيقاف" else "تشغيل", onClick = {
-                if (playing) { playing = false; player.stop() } else playSurah(surah)
-            }, modifier = Modifier.weight(1.2f), contentPadding = tight)
+            RfButton(
+                if (surahLoading) "جاري التشغيل… اضغط للإلغاء" else if (playing) "إيقاف" else "تشغيل",
+                onClick = {
+                    if (playing || surahLoading) { playing = false; surahLoading = false; player.stop() }
+                    else playSurah(surah)
+                }, modifier = Modifier.weight(1.2f), contentPadding = tight
+            )
             RfButtonSecondary("التالية", onClick = { playSurah(stepSurah(surah, 1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
         }
         if (playing) {
@@ -230,40 +285,29 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                         radioLoading = false
                         player.stop()
                     } else {
-                        radioLoading = true
-                        radioError = ""
-                        radioServer = 0
-                        radioPlaying = false
-                        player.play(
-                            WorshipData.RADIO_FALLBACKS[0], "إذاعة القرآن الكريم من القاهرة",
-                            onError = { msg -> radioError = msg; radioPlaying = false; radioLoading = false },
-                            onPrepared = { radioPlaying = true; radioLoading = false },
-                        )
+                        // The server the person picked with «تبديل السيرفر» is
+                        // the one that plays; this used to reset to server 0,
+                        // so switching then pressing play changed nothing.
+                        playRadio(radioServer, WorshipData.RADIO_FALLBACKS.size)
                     }
                 }
             )
             Spacer(Modifier.height(RafeeqSpacing.sm))
             RfButtonSecondary("تبديل السيرفر", onClick = {
-                radioServer = (radioServer + 1) % WorshipData.RADIO_FALLBACKS.size
+                val next = (radioServer + 1) % WorshipData.RADIO_FALLBACKS.size
                 if (radioPlaying || radioLoading) {
-                    radioLoading = true; radioPlaying = false; radioError = ""
-                    player.play(
-                        WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة",
-                        onError = { msg -> radioError = msg; radioPlaying = false; radioLoading = false },
-                        onPrepared = { radioPlaying = true; radioLoading = false },
-                    )
+                    playRadio(next, WorshipData.RADIO_FALLBACKS.size)
+                } else {
+                    radioServer = next
                 }
             })
+            Spacer(Modifier.height(RafeeqSpacing.xs))
+            MutedText("السيرفر ${radioServer + 1} من ${WorshipData.RADIO_FALLBACKS.size}")
             if (radioError.isNotEmpty() && !radioPlaying && !radioLoading) {
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 Text(radioError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
                 RfButtonSecondary("حاول تاني", onClick = {
-                    radioError = ""; radioLoading = true; radioPlaying = false
-                    player.play(
-                        WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة",
-                        onError = { msg -> radioError = msg; radioPlaying = false; radioLoading = false },
-                        onPrepared = { radioPlaying = true; radioLoading = false },
-                    )
+                    playRadio(radioServer, WorshipData.RADIO_FALLBACKS.size)
                 })
             }
         }

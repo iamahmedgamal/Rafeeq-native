@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import java.time.DayOfWeek
+
 /** HomeHub.jsx:172-175 prayerPlace and :188-190 hijriToday, as pure functions. */
 object HomePrayerText {
     fun place(locationIsGps: Boolean, weatherIsGps: Boolean, weatherCoordMatches: Boolean, weatherCity: String?, gov: String?, city: String?): String =
@@ -11,13 +13,60 @@ object HomePrayerText {
 
     /**
      * The prayer card's live line for a voluntary-fast reminder. Tomorrow's fast reads
-     * «صيام غدًا الاثنين · سُنة مستحبة» — one short line, occasion first in gold, reason after the dot.
+     * «صيام غدًا الاثنين · سُنة مستحبة» — one short line, occasion first, reason after
+     * the dot. Today's fast reads «صيام الاثنين · سُنة مستحبة», never «غدًا».
      * Every other reminder keeps its own title.
      */
     fun fastingLine(kind: String, title: String): String =
         if (kind == "sunnah" && title.startsWith("غداً")) "صيام ${title.replace("غداً", "غدًا")} · سُنة مستحبة"
         else if (kind == "sunnah") "$title · سُنة مستحبة"
         else title
+
+    /**
+     * The same line checked against the actual weekday (Ahmed, 2026-12-14: on Monday
+     * the card must read «صيام الاثنين · سُنة مستحبة», not «غدًا»). The reminder title
+     * and the displayed day can disagree — a stale cache, a midnight rollover — so
+     * the weekday decides: Monday/Thursday is today's fast, Sunday/Wednesday is
+     * tomorrow's. Any other day, or a title naming neither, keeps [fastingLine].
+     */
+    fun fastingLine(kind: String, title: String, today: DayOfWeek): String {
+        if (kind != "sunnah") return fastingLine(kind, title)
+        val dayName = when {
+            title.contains("الاثنين") -> "الاثنين"
+            title.contains("الخميس") -> "الخميس"
+            else -> return fastingLine(kind, title)
+        }
+        val isToday = (dayName == "الاثنين" && today == DayOfWeek.MONDAY) ||
+            (dayName == "الخميس" && today == DayOfWeek.THURSDAY)
+        val isTomorrow = (dayName == "الاثنين" && today == DayOfWeek.SUNDAY) ||
+            (dayName == "الخميس" && today == DayOfWeek.WEDNESDAY)
+        return when {
+            isToday -> "صيام $dayName · سُنة مستحبة"
+            isTomorrow -> "صيام غدًا $dayName · سُنة مستحبة"
+            else -> fastingLine(kind, title)
+        }
+    }
+
+    /**
+     * A live line already composed upstream, re-checked against [today]: a Monday
+     * line that still says «غدًا الاثنين» (or a Sunday line missing it) is corrected
+     * in place; Eid/Friday/date lines pass through untouched. This is the guard the
+     * prayer card applies at render time, so the wording is right for the day the
+     * user is actually looking at.
+     */
+    fun liveLine(line: String?, today: DayOfWeek): String? {
+        if (line == null) return null
+        val dayName = when {
+            line.contains("الاثنين") && line.contains("صيام") -> "الاثنين"
+            line.contains("الخميس") && line.contains("صيام") -> "الخميس"
+            else -> return line
+        }
+        val relevant = (dayName == "الاثنين" && today in setOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY)) ||
+            (dayName == "الخميس" && today in setOf(DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY))
+        // A Monday fast line still showing on Tuesday is stale: drop it and let
+        // the caller fall back to the date line instead of showing a wrong day.
+        return if (relevant) fastingLine("sunnah", "صيام $dayName", today) else null
+    }
 
     /** Cache date wins when it is today's; the device Umm al-Qura date otherwise. */
     fun hijri(cacheDateKey: String?, cacheHijri: String?, todayKey: String, device: String): String =

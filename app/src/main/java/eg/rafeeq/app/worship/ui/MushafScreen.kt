@@ -289,8 +289,14 @@ fun MushafScreen(
                             .clickable { openPage(pg) }.padding(horizontal = RafeeqSpacing.md, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(ltr("${s.number}") + ". ${s.name}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
-                        Text("ص ${ltr("$pg")}", fontSize = RafeeqType.caption, color = p.onCardText.copy(alpha = 0.6f))
+                        Text(
+                            ltr("${s.number}") + ". ${s.name}",
+                            modifier = Modifier.weight(1f).padding(end = RafeeqSpacing.sm),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            fontWeight = FontWeight.Bold, color = p.onCardText,
+                            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                        Text("ص ${ltr("$pg")}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.onCardText.copy(alpha = 0.6f), maxLines = 1, softWrap = false)
                     }
                 }
             }

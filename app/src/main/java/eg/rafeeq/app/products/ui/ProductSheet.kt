@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.products.Product
 import eg.rafeeq.app.products.ProductLogic
 import eg.rafeeq.app.products.ProductReporter
@@ -41,9 +41,9 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.goldSurface
-import eg.rafeeq.app.ui.theme.goldText
-import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.boycottFill
+import eg.rafeeq.app.ui.theme.boycottText
+import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import kotlinx.coroutines.launch
@@ -88,11 +88,17 @@ fun ProductSheetContent(
 @Composable
 private fun SheetHeader(product: Product) {
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-        Text(
-            product.name, fontSize = RafeeqType.title,
-            fontWeight = FontWeight.ExtraBold,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+        ) {
+            ProductImage(product, size = 72.dp)
+            Text(
+                ProductLogic.displayName(product.name), fontSize = RafeeqType.title,
+                fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f),
+                lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+            )
+        }
         product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
             ?.let { MutedText(it) }
         Row(
@@ -115,13 +121,13 @@ internal fun ProductVerdictBadge(product: Product) {
     val listed = ProductSheetLogic.isListed(product)
     Box(
         Modifier.clip(RoundedCornerShape(50))
-            .background(if (listed) p.goldSurface else p.selectedFill)
+            .background(if (listed) p.boycottFill else p.selectedFill)
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
             ProductSheetLogic.verdictLabel(product),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
-            color = if (listed) p.goldText else p.selectedText,
+            color = if (listed) p.boycottText else p.selectedText,
             maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
@@ -135,7 +141,7 @@ private fun FactRows(product: Product) {
         rows.forEachIndexed { index, row ->
             if (index > 0) {
                 HorizontalDivider(
-                    color = LocalRafeeq.current.mutedText,
+                    color = LocalRafeeq.current.dividerLine,
                     modifier = Modifier.padding(vertical = RafeeqSpacing.xs),
                 )
             }
@@ -176,7 +182,7 @@ private fun AlternativesCards(product: Product) {
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                alternative.reason?.takeIf { it.isNotBlank() }
+                ProductSheetLogic.cleanReason(alternative.reason)
                     ?.let { MutedText(it) }
             }
         }
@@ -210,7 +216,7 @@ private fun ReportCard(product: Product, reporter: ProductReporter?) {
             reporter == null -> MutedText(ProductSheetLogic.REPORT_UNAVAILABLE)
             state == "sending" -> MutedText(ProductSheetLogic.REPORT_SENDING)
             state == "sent" -> MutedText(ProductSheetLogic.REPORT_SENT)
-            state == "already" -> MutedText(ProductSheetLogic.REPORT_SENT)
+            state == "already" -> MutedText("المنتج ده مبلغ عنه قبل كده وهو في قائمة المراجعة.")
             state == "limit" -> MutedText(ProductSheetLogic.REPORT_LIMIT)
             state == "signin" -> MutedText(ProductSheetLogic.REPORT_SIGNIN)
             state == "failed" -> {

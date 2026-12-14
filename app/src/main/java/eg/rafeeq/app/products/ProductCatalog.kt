@@ -15,7 +15,8 @@ import org.json.JSONObject
  *
  * Truth rules carried from legacy:
  *  - a verdict is a sourced claim, never a ruling by the app: listed items
- *    say «مدرج», reviewed items say they were reviewed and are not listed;
+ *    say «مقاطعة» (red, Ahmed 2026-12-14), reviewed items say
+ *    «مش في قائمة المقاطعة» with the hedge that this is not a clean bill;
  *    absence from the catalogue means «معندناش معلومات كفاية», never a
  *    clean bill;
  *  - alternatives have TWO layers with distinct labels: product-specific
@@ -47,6 +48,12 @@ data class Product(
     val category: String,
     val aliases: List<String>,
     val alternatives: List<ProductAlternative>,
+    /**
+     * The product image from the data itself (`imageUrl`, or the bundled pack's
+     * `logo` path resolved to the site host) — never invented. Null when the
+     * record carries none; the UI shows a clean placeholder then.
+     */
+    val imageUrl: String? = null,
 )
 
 object ProductCatalog {
@@ -96,6 +103,9 @@ object ProductCatalog {
                         category = ProductLogic.normaliseCategory(row.str("category") ?: ""),
                         aliases = row.strings("aliases"),
                         alternatives = row.alternatives(),
+                        imageUrl = ProductLogic.resolveImageUrl(
+                            row.str("imageUrl") ?: row.str("logo")
+                        ),
                     )
                 )
             }
@@ -148,7 +158,35 @@ object ProductLogic {
     )
 
     fun categoryLabel(key: String): String =
-        CATEGORIES.firstOrNull { it.first == key }?.second ?: key
+        CATEGORIES.firstOrNull { it.first == key }?.second
+            ?: key.trim().ifEmpty { "أخرى" }
+
+    /** Site host the bundled pack's relative `logo` paths (`/product-logos/…`) live on. */
+    const val IMAGE_HOST = "https://rafeeq-eg.pages.dev"
+
+    /**
+     * The image URL a record actually carries, or null. Absolute https passes;
+     * a site-relative path resolves against [IMAGE_HOST]; anything else (http,
+     * javascript:, a bare word) is refused rather than guessed at.
+     */
+    fun resolveImageUrl(raw: String?): String? {
+        val value = raw?.trim()?.takeIf { it.isNotEmpty() && it != "null" } ?: return null
+        return when {
+            value.startsWith("https://") && value.length > 8 -> value
+            value.startsWith("/") -> IMAGE_HOST + value
+            value.startsWith("product-logos/") -> "$IMAGE_HOST/$value"
+            else -> null
+        }
+    }
+
+    /** Display name with Western digits (the digits rule: Arabic-Indic only in the Mushaf). */
+    fun displayName(name: String): String = name.map { ch ->
+        when (ch) {
+            in '٠'..'٩' -> '0' + (ch - '٠')
+            in '۰'..'۹' -> '0' + (ch - '۰')
+            else -> ch
+        }
+    }.joinToString("")
 
     /**
      * Label normalisation only (documented in the conversion validation):
@@ -200,16 +238,64 @@ object ProductLogic {
         return key.split(" ").all { token -> haystack(product).contains(token) }
     }
 
+    /**
+     * Filtered and clearly ordered (Ahmed, 2026-12-14: «ترتيب واضح» — the seed
+     * order mixed categories and verdicts). Browsing: category in display order,
+     * then «مقاطعة» before «مش في قائمة المقاطعة», then name. Searching: the
+     * closest name first (exact, then prefix, then contains), then verdict, name.
+     */
     fun filter(
         products: List<Product>,
         query: String,
         classification: String,
         category: String,
-    ): List<Product> = products.filter { product ->
-        (classification == CLASS_ALL || product.classification == classification) &&
-            (category == CATEGORY_ALL || product.category == category) &&
-            matchesQuery(product, query)
+    ): List<Product> {
+        val matched = products.filter { product ->
+            (classification == CLASS_ALL || product.classification == classification) &&
+                (category == CATEGORY_ALL || product.category == category) &&
+                matchesQuery(product, query)
+        }
+        val key = searchKey(query)
+        fun verdictRank(product: Product) =
+            if (product.classification == CLASS_LISTED) 0 else 1
+        fun categoryRank(product: Product): Int {
+            val index = CATEGORIES.indexOfFirst { it.first == product.category }
+            return if (index >= 0) index else CATEGORIES.size
+        }
+        fun relevanceRank(product: Product): Int {
+            val name = searchKey(product.name)
+            return when {
+                name == key -> 0
+                name.startsWith(key) -> 1
+                name.contains(key) -> 2
+                else -> 3
+            }
+        }
+        return if (key.isEmpty()) {
+            matched.sortedWith(
+                compareBy(
+                    { categoryRank(it) },
+                    { verdictRank(it) },
+                    { searchKey(it.name) },
+                    { it.name },
+                )
+            )
+        } else {
+            matched.sortedWith(
+                compareBy(
+                    { relevanceRank(it) },
+                    { verdictRank(it) },
+                    { searchKey(it.name) },
+                    { it.name },
+                )
+            )
+        }
     }
+
+    /** «مقاطعة» count to «مش في قائمة المقاطعة» count, for the filter chips. */
+    fun classificationCounts(products: List<Product>): Pair<Int, Int> =
+        products.count { it.classification == CLASS_LISTED } to
+            products.count { it.classification != CLASS_LISTED }
 
     /** Categories actually present, in display order, with counts. */
     fun categoryCounts(products: List<Product>): List<Pair<String, Int>> {

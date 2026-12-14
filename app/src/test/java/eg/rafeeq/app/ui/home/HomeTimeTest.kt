@@ -20,6 +20,10 @@ class HomeTimeTest {
         assertTrue(HomeTime.occasion("01-10-1448",true,"")!!.contains("الفطر"))
         assertTrue(HomeTime.occasion("11-12-1448",false,null)!!.contains("الأضحى"))
         assertTrue(HomeTime.occasion("",true,null)!!.contains("الكهف"))
+        assertTrue(HomeTime.occasion("",true,null)!!.contains("جمعة مباركة"))
+        // Arafah/Ramadan on a Friday beats the weekly Friday line.
+        assertEquals("صيام يوم عرفة", HomeTime.occasion("09-12-1448",true,"صيام يوم عرفة"))
+        assertEquals("شهر رمضان المبارك", HomeTime.occasion("05-09-1448",true,"شهر رمضان المبارك"))
         assertNull(HomeTime.occasion("",false,null))
     }
 }

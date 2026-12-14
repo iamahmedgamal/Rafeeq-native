@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -31,6 +34,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -48,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
@@ -58,6 +63,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.theme.RafeeqType
+
+/**
+ * Opaque reader colours per mode (the legacy reader palette). The reader
+ * is mounted as an overlay ABOVE the worship tab, so it must paint its
+ * own background and set its own content colour: without them the tab
+ * underneath (resume card, surah list) showed through every transparent
+ * area — letterbox, ayah rows, control strip — and its text sat inside
+ * the page's text («النصوص داخلة في بعض», Ahmed on Al-Fatiha / «كمّل من
+ * هنا»). Night is the default mode, so the chrome ink is light there.
+ */
+internal data class ReaderColors(val bg: Color, val ink: Color, val accentText: Color)
+
+internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when (mode) {
+    MushafSettings.ReaderMode.DAY ->
+        ReaderColors(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFF0E7C66))
+    MushafSettings.ReaderMode.SEPIA ->
+        ReaderColors(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFF0E7C66))
+    MushafSettings.ReaderMode.NIGHT ->
+        ReaderColors(Color(0xFF091A1D), Color(0xFFE8F0EE), Color(0xFF9BE8C9))
+}
 
 /**
  * Compose reader screen for the Mushaf.
@@ -166,7 +191,9 @@ fun MushafReaderScreen(
     state: MushafReader.ReaderState,
     modifier: Modifier = Modifier,
     /** Null until the host wires a [MushafTafsirRepository]; the tafsir button hides then. */
-    tafsir: MushafTafsirRepository? = null
+    tafsir: MushafTafsirRepository? = null,
+    /** Visible way out («رجوع» in the top bar); Back alone left users stranded in the overlay. */
+    onClose: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var brightness by remember(state.page) {
@@ -191,6 +218,13 @@ fun MushafReaderScreen(
     // stays visible while a selection exists, so a long-press selection
     // is always actionable.
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    // Reading mode is live state, not a dead setting: the top-bar button
+    // cycles نهاري/ورقي/ليلي and persists through settings (the old reader
+    // had this button; the new screen dropped it, so the night default
+    // could never be changed from inside the reader).
+    var mode by remember { mutableStateOf(settings.mode) }
+    val colors = readerColors(mode)
+    val outlinedColors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
     val ayahs = state.meta?.ayahs.orEmpty()
     // Ahmed: Mushaf is literal full-screen — system bars hidden while the
     // reader is composed, restored on leave. The page Box below takes no
@@ -198,7 +232,14 @@ fun MushafReaderScreen(
     // and nothing is eaten at the edges; only the chrome rows pad for the
     // bars (zero while hidden, correct if a swipe reveals them).
     eg.rafeeq.app.ui.ImmersiveSystemBars()
-    Column(modifier = modifier.fillMaxSize()) {
+    // Opaque surface over the worship tab (see ReaderColors): nothing
+    // underneath may show through, in any mode, chrome shown or hidden.
+    androidx.compose.material3.Surface(
+        modifier = modifier.fillMaxSize(),
+        color = colors.bg,
+        contentColor = colors.ink
+    ) {
+    Column(modifier = Modifier.fillMaxSize()) {
         // Top bar: where am I. One line, no clutter. Hidden with the
         // chrome (tap the page to bring it back).
         if (chromeVisible) {
@@ -210,15 +251,43 @@ fun MushafReaderScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (onClose != null) {
+                    TextButton(onClick = onClose, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                        Text("رجوع", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                    }
+                }
                 val meta = state.meta
                 Text(
                     text = meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
                         ?: "سورة ${MushafConfig.surahForPage(state.page)}",
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                     fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                Spacer(Modifier.width(4.dp))
+                TextButton(
+                    onClick = {
+                        val next = when (mode) {
+                            MushafSettings.ReaderMode.DAY -> MushafSettings.ReaderMode.SEPIA
+                            MushafSettings.ReaderMode.SEPIA -> MushafSettings.ReaderMode.NIGHT
+                            MushafSettings.ReaderMode.NIGHT -> MushafSettings.ReaderMode.DAY
+                        }
+                        mode = next
+                        settings.mode = next
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)
+                ) {
+                    Text(
+                        when (mode) {
+                            MushafSettings.ReaderMode.DAY -> "نهاري"
+                            MushafSettings.ReaderMode.SEPIA -> "ورقي"
+                            MushafSettings.ReaderMode.NIGHT -> "ليلي"
+                        },
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        maxLines = 1, softWrap = false
+                    )
+                }
             }
         }
 
@@ -252,7 +321,7 @@ fun MushafReaderScreen(
                     if (file != null && state.format == MushafPageFormat.PNG) {
                         // Item 18 (2026-12-09): the matrix takes the live slider value, so the page dims
                         // while dragging — the persisted value only lands on release.
-                        val bitmap = remember(file, settings.mode) {
+                        val bitmap = remember(file, mode) {
                             BitmapFactory.decodeFile(file.path)
                         }
                         if (bitmap != null) {
@@ -394,7 +463,12 @@ fun MushafReaderScreen(
                                 svgText = svgText,
                                 settings = settings,
                                 brightness = brightness.toInt(),
-                                modifier = Modifier.fillMaxSize(),
+                                // Tap toggles the chrome on SVG too — without
+                                // it an SVG page could neither go full-screen
+                                // nor bring hidden chrome back.
+                                modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                                    detectTapGestures(onTap = { chromeVisible = !chromeVisible })
+                                },
                                 contentDescription = "صفحة ${state.page} من المصحف"
                             )
                         } else {
@@ -429,22 +503,25 @@ fun MushafReaderScreen(
                         onClick = {
                             tafsirTargetIndex = first
                             tafsirOpen = true
-                        }
+                        },
+                        colors = outlinedColors
                     ) {
                         Text("تفسير")
                     }
                 }
                 OutlinedButton(
-                    onClick = { shareAyahs(context, ayahs, selectionRange) }
+                    onClick = { shareAyahs(context, ayahs, selectionRange) },
+                    colors = outlinedColors
                 ) {
                     Text("مشاركة")
                 }
                 OutlinedButton(
-                    onClick = { copyAyahs(context, ayahs, selectionRange) }
+                    onClick = { copyAyahs(context, ayahs, selectionRange) },
+                    colors = outlinedColors
                 ) {
                     Text("نسخ")
                 }
-                TextButton(onClick = { selection = null }) {
+                TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
                     Text("إلغاء التحديد")
                 }
             }
@@ -453,7 +530,11 @@ fun MushafReaderScreen(
         // Ayah list (the no-DB path, and the accessible path with a DB).
         // Hidden with the chrome; tap the page to bring it back.
         if (chromeVisible && ayahs.isNotEmpty()) {
-            LazyColumn(modifier = Modifier.weight(1f)) {
+            // Bounded, not weight(1f): an equal split with the page Box
+            // shrank the printed page to half the screen and duplicated
+            // its text underneath at the same visual weight. The page is
+            // the screen; the list is a strip that scrolls inside itself.
+            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 176.dp)) {
                 itemsIndexed(ayahs) { index, ayah ->
                     val isSelected = selectionRange != null && index in selectionRange
                     Row(
@@ -507,24 +588,54 @@ fun MushafReaderScreen(
         // Control strip: tafsir + one play/stop toggle + play-from-page-start.
         // Hidden with the chrome; tap the page to bring it back.
         if (chromeVisible) {
-            Column(modifier = Modifier.navigationBarsPadding().padding(12.dp)) {
-                if (tafsir != null) {
+            Column(
+                modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Page turning was unreachable: nextPage/previousPage
+                // existed on the reader but no control called them, so
+                // the only way forward was the tafsir sheet's ص n+1.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     OutlinedButton(
-                        onClick = {
-                            tafsirTargetIndex = state.activeAyahIndex
-                            tafsirOpen = true
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("تفسير آيات هذه الصفحة")
-                    }
+                        onClick = { reader.previousPage() },
+                        enabled = state.page > 1,
+                        colors = outlinedColors,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("الصفحة السابقة", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                    OutlinedButton(
+                        onClick = { reader.nextPage() },
+                        enabled = state.page < MushafConfig.TOTAL_PAGES,
+                        colors = outlinedColors,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("الصفحة التالية", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
-                if (!state.isPlaying && ayahs.isNotEmpty()) {
-                    OutlinedButton(
-                        onClick = { reader.playFromPageStart() },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("تشغيل من أول هذه الصفحة")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (tafsir != null) {
+                        OutlinedButton(
+                            onClick = {
+                                tafsirTargetIndex = state.activeAyahIndex
+                                tafsirOpen = true
+                            },
+                            colors = outlinedColors,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("تفسير آيات هذه الصفحة", maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                    if (!state.isPlaying && ayahs.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = { reader.playFromPageStart() },
+                            colors = outlinedColors,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("تشغيل من أول هذه الصفحة", maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
                     }
                 }
                 Button(
@@ -564,6 +675,7 @@ fun MushafReaderScreen(
                 if (resume != null && resume.page != state.page) {
                     OutlinedButton(
                         onClick = { reader.openPage(resume.page) },
+                        colors = outlinedColors,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("كمّل من هنا — صفحة ${resume.page}")
@@ -580,8 +692,10 @@ fun MushafReaderScreen(
             tafsir = tafsir,
             state = state,
             targetIndex = tafsirTargetIndex,
+            colors = colors,
             onDismiss = { tafsirOpen = false }
         )
+    }
     }
 }
 
@@ -599,6 +713,7 @@ private fun TafsirSheet(
     tafsir: MushafTafsirRepository,
     state: MushafReader.ReaderState,
     targetIndex: Int,
+    colors: ReaderColors,
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
@@ -626,6 +741,11 @@ private fun TafsirSheet(
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        // The sheet follows the reader mode, not the app theme: a white
+        // sheet over the night page (the default mode) glared and its
+        // default ink was chosen for a different background.
+        containerColor = colors.bg,
+        contentColor = colors.ink,
         modifier = Modifier.fillMaxWidth(),
         // Explicit: sheet content clears the nav bar; no text input in
         // this sheet, so no IME inset. Default already, pinned so a
@@ -647,7 +767,7 @@ private fun TafsirSheet(
                 val surahName = state.meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
                     ?: "سورة ${MushafConfig.surahForPage(state.page)}"
                 Text("تفسير آيات صفحة ${state.page} ($surahName)", Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
                     Text("إغلاق")
                 }
             }
@@ -664,7 +784,9 @@ private fun TafsirSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (ed in MushafTafsirRepository.EDITIONS) {
                         if (tafsir.edition.id == ed.id) {
-                            Button(onClick = { /* already selected */ }) {
+                            // Selected edition: pressing re-reads it (a
+                            // refresh), never a dead button.
+                            Button(onClick = { tafsir.load(state.page) }) {
                                 Text(ed.nameAr)
                             }
                         } else {
@@ -672,7 +794,8 @@ private fun TafsirSheet(
                                 onClick = {
                                     tafsir.edition = ed
                                     tafsir.load(state.page)
-                                }
+                                },
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
                             ) {
                                 Text(ed.nameAr)
                             }
@@ -682,13 +805,15 @@ private fun TafsirSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(
                         onClick = { reader.openPage(state.page - 1) },
-                        enabled = state.page > 1
+                        enabled = state.page > 1,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
                     ) {
                         Text("ص ${state.page - 1}")
                     }
                     OutlinedButton(
                         onClick = { reader.openPage(state.page + 1) },
-                        enabled = state.page < MushafConfig.TOTAL_PAGES
+                        enabled = state.page < MushafConfig.TOTAL_PAGES,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
                     ) {
                         Text("ص ${state.page + 1}")
                     }
@@ -734,7 +859,8 @@ private fun TafsirSheet(
                                     } ?: -1
                                     if (ayahIndex >= 0) {
                                         OutlinedButton(
-                                            onClick = { reader.playAyahAt(ayahIndex) }
+                                            onClick = { reader.playAyahAt(ayahIndex) },
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
                                         ) {
                                             Text("استمع للآية")
                                         }

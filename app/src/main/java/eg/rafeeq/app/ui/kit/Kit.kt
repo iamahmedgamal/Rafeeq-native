@@ -77,7 +77,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 /** Primary button: bg-brand, white text, min 44dp (rf-tap). */
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper)) { Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -94,7 +94,7 @@ import eg.rafeeq.app.ui.theme.selectedText
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, p.line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
-    ) { Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+    ) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
@@ -106,7 +106,9 @@ import eg.rafeeq.app.ui.theme.selectedText
     val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) p.paper else p.nile)
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
-        Text(text, Modifier.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp), fontSize = RafeeqType.caption, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
+        // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
+        // against the tile edge — the squeezed-tile complaint.
+        Text(text, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
     }
 }
 

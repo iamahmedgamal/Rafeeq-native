@@ -17,10 +17,17 @@ object HomeTime {
         val parts = hijri.trim().split("-")
         val day = parts.firstOrNull()?.toIntOrNull() ?: 0
         val month = parts.getOrNull(1)?.toIntOrNull()
+        // A once-a-year occasion beats the weekly Friday line: Arafah, Ashura,
+        // the white days or Ramadan falling on a Friday must not be hidden by it.
+        val special = reminder?.takeIf { line ->
+            listOf("عرفة", "عاشوراء", "تاسوعاء", "الأيام البيض", "رمضان")
+                .any { line.contains(it) }
+        }
         return when {
             month == 10 && day == 1 -> "عيد الفطر · كل سنة وأنتم طيبين"
             month == 12 && day in 10..13 -> "عيد الأضحى · كل سنة وأنتم طيبين"
-            friday -> "الجمعة · لا تنسَ سورة الكهف"
+            special != null -> special
+            friday -> "جمعة مباركة · نور سورة الكهف"
             else -> reminder
         }
     }

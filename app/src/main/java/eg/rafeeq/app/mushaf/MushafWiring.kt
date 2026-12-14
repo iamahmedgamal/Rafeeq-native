@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -343,10 +344,19 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     }
     val current = state
     if (current != null) {
-        MushafReaderScreen(reader = reader, settings = module.settings, state = current, tafsir = module.tafsir)
+        MushafReaderScreen(
+            reader = reader, settings = module.settings, state = current, tafsir = module.tafsir,
+            onClose = { reader.stopPlayback(); onClose() }
+        )
     } else {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("جارٍ تحميل المصحف…")
+        // Opaque like the reader itself: a transparent loading box let
+        // the worship tab's text show through around the loading line.
+        val colors = readerColors(module.settings.mode)
+        Box(
+            Modifier.fillMaxSize().background(colors.bg),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("جارٍ تحميل المصحف…", color = colors.ink)
         }
     }
 }

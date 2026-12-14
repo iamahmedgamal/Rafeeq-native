@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import eg.rafeeq.app.R
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
@@ -111,6 +110,12 @@ private const val RECENT_KEY = "rfq_metro_recent"
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("calc" to "احسب تكلفة مشوارك", "subs" to "باقات المترو", "timeline" to "مسار الخطوط").forEach { (k, l) -> TChip(l, panel == k) { panel = if (panel == k) null else k } }
         }
+        // «احسب تكلفة مشوارك» with no route chosen used to toggle a panel
+        // that never appeared — a dead button. It now says what to do first.
+        if (panel == "calc" && route == null) RfCard {
+            Bold("حاسبة تكلفة التذاكر", 12)
+            Muted("اختار محطة الركوب ومحطة النزول الأول، وهنحسب تكلفة مشوارك حسب عدد الركاب.")
+        }
         if (panel == "calc" && route != null) RfCard {
             Bold("حاسبة تكلفة التذاكر ($from ← $to)", 12)
             listOf(Triple("الجمهور", route.fare, 0), Triple("كبار السن (60–70 سنة)", TransitModel.seniorFare(route.fare), 1), Triple("أصحاب الهمم", 5, 2)).forEach { (lbl, unit, i) ->
@@ -120,12 +125,17 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     Bold("$lbl ($unit ج)", 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }); Bold("$v", 14); SmallButton("+", { set(v + 1) }, filled = true) } }
             }
             val total = TransitModel.calcTotal(route.fare, paxReg, paxSen, paxDis)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Bold("الإجمالي: $total جنيه", 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SmallButton("+ سجل في مصاريف مشاويري", { logExpense(store, "مترو: $from ← $to", total.toDouble()) }, filled = true) }
+            // FlowRow, not Row: the long «+ سجل في مصاريف مشاويري» tile
+            // squeezed the total into the leftover width; it now wraps
+            // under the total when both cannot breathe on one line.
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Bold("الإجمالي: $total جنيه", 12, maxLines = 2)
+                SmallButton("+ سجل في مصاريف مشاويري", { logExpense(store, "مترو: $from ← $to", total.toDouble()) }, filled = true) }
         }
         if (panel == "subs") RfCard {
             Bold("اشتراكات المترو وقطار العاصمة الرسمية (شهري / ربع سنوي / سنوي)", 12)
             SmallButton("دليل الاشتراكات PDF ↗", { uri.openUri("https://files2.mobilitycairo.com/s3fs-public/documents/V2024.05.14%20V1_%20Subscription%20Guide%20.pdf") })
+            if (repo.subscriptions.isEmpty()) Muted("باقات المترو مش متاحة في النسخة دي لسه.")
             repo.subscriptions.forEach { g -> Inner {
                 Bold(T.strOr(g["group"]), 12)
                 T.jmaps(g["items"]).forEach { it2 ->
@@ -138,7 +148,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
             var tl by rememberSaveable { mutableStateOf("line1") }
             RfCard {
                         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to "الخط الأول", "line2" to "الخط الثاني", "line3" to "الخط الثالث").forEach { (k, l) -> TChip(l, tl == k) { tl = k } } }
-                repo.metroStations.filter { T.jlist(it["lines"]).contains(tl) }.forEach { s ->
+                val lineStations = repo.metroStations.filter { T.jlist(it["lines"]).contains(tl) }
+                if (lineStations.isEmpty()) Muted("محطات الخط ده مش متاحة في النسخة دي لسه.")
+                lineStations.forEach { s ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold("● ${T.strOr(s["name"])}", 12, modifier = Modifier.weight(1f), maxLines = 2); if (T.jlist(s["lines"]).size > 1) { Spacer(Modifier.width(6.dp)); SoftPill("محطة تبادلية") } } }
             }
         }
@@ -147,7 +159,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
             saved.forEach { t -> Inner(onClick = { from = T.strOr(t["from"]); to = T.strOr(t["to"]) }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Body("${t["from"]} ← ${t["to"]} (${T.strOr(t["fare"])} ج · ${T.strOr(t["count"])} محطة)", 12, bold = true, modifier = Modifier.weight(1f))
-                    Icon16(R.drawable.lucide_trash_2, mutedColor(), 14).also { }
+                    // No decorative trash icon beside «حذف»: it looked
+                    // tappable and did nothing.
+                    Spacer(Modifier.width(6.dp))
                     SmallButton("حذف", { saved = saved.filter { x -> x["id"] != t["id"] }; store.set(SAVED_KEY, MiniJson.write(saved)) })
                 } } }
         }

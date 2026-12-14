@@ -379,9 +379,9 @@ private fun StatusPill(label: String, tone: String) {
     Text(
         label, Modifier.clip(RoundedCornerShape(50))
             .background(background)
-            .padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp),
+            .padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = foreground,
-        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
+        maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
     )
 }
 

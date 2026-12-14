@@ -1,58 +1,100 @@
 package eg.rafeeq.app.cards
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.calmCard
+import eg.rafeeq.app.ui.theme.calmCardAccent
+import eg.rafeeq.app.ui.theme.calmCardMuted
+import eg.rafeeq.app.ui.theme.calmCardText
+import eg.rafeeq.app.ui.theme.dividerLine
 
 /**
- * بطاقة اليوم بالتصميم المتفق عليه: خلفية غامقة، عنوان «حاجة واحدة»،
- * سطر المحتوى، وفوتر «نصيحة من رفيق، مش حديث ولا آية» مع اللوجو.
- * The footer is part of the card, not decoration: it keeps advice from
- * ever being read as a hadith or an ayah.
+ * بطاقة اليوم: calm mint-wash card (Ahmed, 2026-12-14 — no yellow header over
+ * the card, and no advice footer under a dua). The kind label and the attribution
+ * follow the card's real kind via [DailyCardLabel]: a dua says «دعاء من السنة» with
+ * its source, an ayah says «آية من القرآن» with surah:ayah, and only advice carries
+ * «نصيحة من رفيق، مش حديث ولا آية». The dark-tile logo sits on the light wash in
+ * both themes, per the brand rule.
+ *
+ * [onShare], when given, adds the share affordance in the footer (the cards lane
+ * shares the story image; format/save choices live under the card there).
  */
 @Composable
-fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null) {
+fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(20.dp)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(p.nile)
+        Modifier.fillMaxWidth().clip(shape).background(p.calmCard)
+            .border(1.dp, p.dividerLine, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Text("حاجة واحدة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brass)
+        Text(
+            DailyCardLabel.kindLabel(card), fontSize = 12.sp,
+            fontWeight = FontWeight.Bold, color = p.calmCardAccent,
+        )
         Spacer(Modifier.height(4.dp))
         // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
-        // broken dua. The card grows; the footer below keeps its one-line guard.
-        Text(card.title, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        // broken dua. The card grows; the attribution below keeps its own lines.
+        Text(card.title, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, color = p.calmCardText)
         Spacer(Modifier.height(4.dp))
-        Text(card.body, fontSize = 14.sp, lineHeight = 24.sp, color = p.mint)
+        Text(card.body, fontSize = 14.sp, lineHeight = 24.sp, color = p.calmCardText)
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("نصيحة من رفيق، مش حديث ولا آية", fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                color = p.mint, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Image(painterResource(R.drawable.ic_rafeeq_logo), null,
-                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)))
+        Row(
+            Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                DailyCardLabel.attribution(card), fontSize = 11.sp, lineHeight = 16.sp,
+                fontWeight = FontWeight.Medium, color = p.calmCardMuted,
+                modifier = Modifier.weight(1f),
+            )
+            if (onShare != null) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onShare)
+                        .heightIn(min = 36.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .semantics { contentDescription = "مشاركة البطاقة كصورة" },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        painterResource(R.drawable.lucide_share_2), null,
+                        tint = p.calmCardAccent, modifier = Modifier.size(16.dp),
+                    )
+                    Text("مشاركة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
+                }
+            }
+            Image(
+                painterResource(R.drawable.ic_rafeeq_logo), null,
+                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
+            )
         }
     }
 }

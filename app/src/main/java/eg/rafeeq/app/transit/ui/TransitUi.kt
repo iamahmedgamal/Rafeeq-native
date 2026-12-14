@@ -43,20 +43,35 @@ import eg.rafeeq.app.ui.theme.rafeeqCard
 /** Rounded inner block (bg-paper, 16dp radius). */
 @Composable internal fun Inner(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg()).let { if (onClick != null) it.clickable(onClick = onClick) else it }
-    Column(m.padding(horizontal = 8.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    // 12dp sides: at 8dp the text sat against the tile edge («الخط زنق
+    // في البلاطة», Ahmed on the transport tiles).
+    Column(m.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
 }
 
 @Composable internal fun BrandPill(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 10.dp, vertical = 5.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Pills breathe (12dp sides) and may wrap to a second line instead of
+    // ellipsising a fare/label away inside a tight row.
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SoftPill(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 3.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brand, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
     val p = LocalRafeeq.current
-    Text(text, modifier.clip(RoundedCornerShape(12.dp)).background(if (filled) p.brand else p.brand.copy(alpha = 0.10f)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
-        fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = if (filled) Color.White else p.brand)
+    // A real button tile: 14dp sides, 44dp minimum height, centred label
+    // that wraps instead of squeezing («احسب تكلفة مشوارك» family).
+    Box(
+        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (filled) p.brand else p.brand.copy(alpha = 0.10f))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+            color = if (filled) Color.White else p.brand, maxLines = 2,
+            overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
 }
 
 @Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
@@ -69,7 +84,7 @@ import eg.rafeeq.app.ui.theme.rafeeqCard
 @Composable internal fun SelectField(options: List<String>, selected: String, onSelect: (String) -> Unit, label: (String) -> String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable { open = true }.padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label(selected), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(6.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
@@ -94,11 +109,18 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 ) { content() }
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
-@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(50), color = if (selected) p.brand else rafeeqCard(),
+    // The tile Ahmed called squeezed («الخط زنق في البلاطة» on «احسب
+    // تكلفة مشوارك»): 8dp sides put the label against the pill edge and
+    // the whole chip was 34dp tall. Now 16dp sides, 44dp minimum height,
+    // label centred; grid callers pass maxLines = 2 so a long section
+    // name wraps inside its tile instead of ellipsising.
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(50), color = if (selected) p.brand else rafeeqCard(),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
-        Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = 8.dp, vertical = 8.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            color = if (selected || dark) Color.White else p.nile)
+        Box(contentAlignment = Alignment.Center) {
+            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = 16.dp, vertical = 10.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = if (selected || dark) Color.White else p.nile)
+        }
     }
 }

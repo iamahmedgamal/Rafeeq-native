@@ -29,7 +29,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
-import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.worship.PrayerCalendar
 import eg.rafeeq.app.worship.WorshipHelpers
@@ -38,8 +38,10 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * Prayer card on the licensed Al-Azhar night photograph
  * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
  * Darkening is Nile #123F46 at 20% top to 68% bottom so the white timer
- * and live line keep their margin over the lit minarets. Card is 150dp:
- * 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16 = 150.
+ * and live line keep their margin over the lit minarets. Accents are calm
+ * Mint #BDE5D9 (Ahmed, 2026-12-14: no bright yellow on the card). Card is
+ * 150dp at one live-line: 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16;
+ * a two-line live line grows the card instead of truncating.
  */
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
@@ -82,7 +84,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         val nextTime = PrayerCalendar.formatPrayerTime(next.time)
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFF4B942)).padding(horizontal = 12.dp, vertical = 4.dp))
+                                .background(Color(0xFFBDE5D9)).padding(horizontal = 12.dp, vertical = 4.dp))
                     }
                 }
                 val clock: @Composable () -> Unit = {
@@ -104,18 +106,19 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             if (fraction != null) {
                 Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
                     .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
                 }
             } else Spacer(Modifier.height(4.dp))
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
-                val line = fastingTitle ?: dateLine ?: place
+                val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
+                val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine ?: place
                 if (line != null) {
                     val parts = line.split(" · ", limit = 2)
                     Text(androidx.compose.ui.text.buildAnnotatedString {
-                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFBDE5D9))); append(parts[0]); pop()
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                    }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                    }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -124,15 +127,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             // picked) with no location permission, so the card says that instead of asking for a city.
             Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
             Text("بنجهّز مواقيت ${place?.takeIf { it.isNotBlank() } ?: "القاهرة"}…", color = Color.White, fontSize = 15.sp)
-            val line = fastingTitle ?: dateLine
+            val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
+            val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine
             if (line != null) {
                 val parts = line.split(" · ", limit = 2)
                 Text(androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFBDE5D9))); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                 }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
+            Spacer(Modifier.height(20.dp))
         }
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
@@ -147,9 +152,9 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     val dark = LocalIsDark.current
     val ink = if (onBand) Color.White else if (dark) Color.White else p.ink
     val sub = if (onBand) p.mint else p.mutedText
-    val brassInk = if (onBand || dark) p.brass else p.goldText
+    val calmInk = if (onBand || dark) p.mint else p.brandText
     val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
-        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, brassInk to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, calmInk to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
     }
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->

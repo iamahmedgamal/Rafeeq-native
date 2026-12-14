@@ -128,9 +128,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable private fun GoldPill(text: String) {
     val p = LocalRafeeq.current
     Text(text, Modifier.clip(RoundedCornerShape(50)).background(p.goldSurface)
-        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+        .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-        fontWeight = FontWeight.ExtraBold, color = p.goldText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        fontWeight = FontWeight.ExtraBold, color = p.goldText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
 /** Tappable from/to field; chosen state uses the Roles selected* extensions. */

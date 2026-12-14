@@ -73,6 +73,13 @@ class MushafReader(
     private var activeAyahIndex: Int = 0
     private val listeners = mutableSetOf<Listener>()
 
+    // Monotonic load generation: openPage runs on a worker thread, and a
+    // slow load for page N must never land after the user already turned
+    // to page N+1 — that painted the old page's file/meta (and marked it
+    // read) under the new page number, so the texts on screen belonged
+    // to two different pages at once. Only the latest generation writes.
+    @Volatile private var loadGeneration: Int = 0
+
     private val playbackListener = object : MushafPlaybackController.Listener {
         override fun onPlaybackChanged(
             state: MushafPlaybackController.State,
@@ -152,6 +159,7 @@ class MushafReader(
         // reader is NOT playing must never start sound — autoplay is false
         // on every UI path, by construction.
         page = p
+        val generation = ++loadGeneration
         pageState = PageState.LOADING
         pageFile = null
         format = null
@@ -166,6 +174,7 @@ class MushafReader(
         Thread {
             val probe = source.probePng()
             val result = downloader.fetchPage(p, probe)
+            if (generation != loadGeneration) return@Thread
             if (result.file != null) {
                 pageFile = result.file
                 format = result.format
@@ -174,11 +183,13 @@ class MushafReader(
                 pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
                 else PageState.ERROR
             }
-            meta = try {
+            val fetchedMeta = try {
                 fetchPageMeta(p)
             } catch (_: Exception) {
                 null
             }
+            if (generation != loadGeneration) return@Thread
+            meta = fetchedMeta
             meta?.let {
                 settings.markRead(p, it.firstSurah, it.firstSurahNameAr)
             }

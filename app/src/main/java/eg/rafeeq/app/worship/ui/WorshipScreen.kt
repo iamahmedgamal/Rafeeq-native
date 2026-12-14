@@ -94,7 +94,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
             "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache)
-            "listen" -> ListenScreen(services, player = remember { MediaListenPlayer() })
+            "listen" -> ListenScreen(services, player = remember { MediaListenPlayer(context) })
             else -> Text("", color = onInk())
         }
     }
@@ -195,6 +195,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         val window = PrayerMonthWindow.start(today)
         val days = try {
             times.month(place.city, window.year, window.monthValue)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) { null }
         refreshing = false
         if (days.isNullOrEmpty()) {
@@ -213,7 +215,10 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         }
     }
     // A launch always fetches, cache or no cache: cached days are the offline fallback, not a reason to skip.
-    LaunchedEffect(Unit) { if (PrayerLaunch.fetches(calendar.size)) refresh() }
+    // Keyed on the place, not Unit: picking another city/country (or a GPS fix
+    // arriving) used to leave the old place's times on screen until the tab was
+    // re-entered. The effect cancels the previous fetch when the place changes.
+    LaunchedEffect(place) { if (PrayerLaunch.fetches(calendar.size)) refresh() }
 
     val state = WorshipHelpers.getDatedPrayerState(snapshot, calendar, now)
     // Hoisted out of the card below: the travel note after the prayer rows reads it too.
@@ -256,7 +261,16 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
 
         var controlsOpen by rememberSaveable { mutableStateOf(false) }
         Row(Modifier.fillMaxWidth().height(48.dp).clickable { controlsOpen = !controlsOpen }, verticalAlignment = Alignment.CenterVertically) {
-            Text("القاهرة · الطريقة المصرية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(
+                // The chosen place and its method, not a hardcoded Cairo: with
+                // another city or country picked this line used to lie.
+                listOf(
+                    displayGov.ifBlank { "القاهرة" },
+                    methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }
+                ).joinToString(" · "),
+                fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
             Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.body)
         }
         if (controlsOpen) {
@@ -463,9 +477,15 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold, color = onInk(), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // One size and weight for every row, name and time alike
+                // (Ahmed: morning and evening rows looked like different
+                // fonts — the time was 20sp against the name's 16sp, and the
+                // next prayer was ExtraBold against SemiBold/Bold, so the
+                // "different" row moved through the day). The next prayer is
+                // marked by its background and accent colour only.
+                Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = onInk(), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 val shown = PrayerCalendar.formatPrayerTime(time)
-                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.Bold, color = if (isNext) onAccent() else onInk(), maxLines = 1, softWrap = false)
+                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = if (isNext) onAccent() else onInk(), maxLines = 1, softWrap = false)
             }
         }
     }
@@ -740,15 +760,21 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
     val todayKey = remember(tick) { PrayerCalendar.localDateKey(services.clock(), PrayerCalendar.EGYPT) }
-    var counts by remember { mutableStateOf(WorshipCache.dhikrCounts(store, todayKey)) }
+    // Keyed on the day: left open across midnight, yesterday's counts used to
+    // carry into today and then be saved under today's key.
+    var counts by remember(todayKey) { mutableStateOf(WorshipCache.dhikrCounts(store, todayKey)) }
 
     // Worship.jsx:811 - a search runs across every category (text, reference and category name); only with
     // no search does the chosen category decide what is listed.
     val filtered = remember(query, cat) {
-        val q = query.trim()
+        val q = normalizeArabicSearch(query)
         WorshipData.ADHKAR.filter { d ->
             if (q.isNotEmpty()) {
-                d.text.contains(q, true) || d.ref.contains(q, true) || d.cat.contains(q, true)
+                // The texts are vocalised («اللَّهُمَّ») and people type plain
+                // («اللهم»): a raw contains found nothing for most searches.
+                normalizeArabicSearch(d.text).contains(q) ||
+                    normalizeArabicSearch(d.ref).contains(q) ||
+                    normalizeArabicSearch(d.cat).contains(q)
             } else {
                 d.cat == cat
             }
@@ -879,8 +905,10 @@ fun TasbihScreen(services: AppServices) {
     val store = services.store
     val p = LocalRafeeq.current
     val haptic = LocalHapticFeedback.current
-    var target by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_TARGET_KEY)?.toIntOrNull() ?: 33) }
-    var count by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_COUNT_KEY)?.toIntOrNull() ?: 0) }
+    var target by remember {
+        mutableStateOf(kv.get(WorshipCache.TASBEEH_TARGET_KEY)?.toIntOrNull()?.takeIf { it in listOf(33, 100, 1000) } ?: 33)
+    }
+    var count by remember { mutableStateOf((kv.get(WorshipCache.TASBEEH_COUNT_KEY)?.toIntOrNull() ?: 0).coerceAtLeast(0)) }
 
     RfCard {
         // Worship.jsx:1419 - the label, the target and the reset all live in the card's header row; the big
@@ -966,3 +994,23 @@ private fun onAccent(): androidx.compose.ui.graphics.Color {
 }
 
 
+
+/**
+ * Search normalisation for the adhkar list: strip tashkeel and tatweel, unify
+ * alef/ya/ta-marbuta forms, so plain typing matches the vocalised texts.
+ */
+internal fun normalizeArabicSearch(text: String): String {
+    val out = StringBuilder(text.length)
+    for (ch in text) {
+        when {
+            ch in '\u064B'..'\u0652' || ch == '\u0670' || ch == '\u0640' -> Unit
+            ch == 'إ' || ch == 'أ' || ch == 'آ' || ch == 'ٱ' -> out.append('ا')
+            ch == 'ى' -> out.append('ي')
+            ch == 'ة' -> out.append('ه')
+            ch == 'ؤ' -> out.append('و')
+            ch == 'ئ' -> out.append('ي')
+            else -> out.append(ch.lowercaseChar())
+        }
+    }
+    return out.toString().trim()
+}

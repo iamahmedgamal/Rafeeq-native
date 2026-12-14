@@ -13,10 +13,16 @@ object WorshipData {
     const val TAFSIR_EDITION = "ar.muyassar"
     const val AUDIO_CDN = "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy"
     const val PRAYER_API = "https://api.aladhan.com/v1/timingsByCity"
-    const val RADIO_STREAM = "https://n0a.radiojar.com/8s5u5tpdtwzuv"
+    const val RADIO_STREAM = "https://stream.radiojar.com/8s5u5tpdtwzuv"
     const val RADIO_API = "https://www.mp3quran.net/api/v3/radios?language=ar"
     const val SOURCE = "مجمع الملك فهد لطباعة المصحف الشريف (عبر AlQuran Cloud & EveryAyah) · الهيئة المصرية العامة للمساحة (عبر AlAdhan) · حصن المسلم"
 
+    // Cairo Quran radio on radiojar. Every entry 302-redirects to an http://
+    // edge host with a short-lived token; Android (targetSdk 36, no cleartext
+    // opt-in) refuses the downgrade, which is why the radio never played.
+    // MediaListenPlayer resolves the redirect and upgrades it back to https
+    // (verified live 2026-12-14: 200 audio/mpeg, 80 kbps) before handing the
+    // URL to MediaPlayer. Do not "fix" this by enabling cleartext app-wide.
     val RADIO_FALLBACKS = listOf("https://n12.radiojar.com/8s5u5tpdtwzuv", "https://n02.radiojar.com/8s5u5tpdtwzuv", "https://stream.radiojar.com/8s5u5tpdtwzuv")
 
     val SURAHS = listOf(
@@ -226,60 +232,71 @@ object WorshipData {
         Dhikr("r_qunoot", "الرقية والأدعية النبوية", 1, "دعاء قنوت الوتر — أبو داود والترمذي والنسائي", "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، إِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ.")
     )
 
-    // dec10 (src/data/worship.js RECITERS): the same 39 rows as MushafReciters.ALL.
-    // This mirror is unreferenced by the live screens (MushafReciters is the live
-    // registry); it is kept in sync so it cannot rot with wrong data.
+    // 2026-12-14 (Ahmed: the old recordings, Sudais above all, sound dated):
+    // modern clear voices first, classics after; ids unchanged so saved
+    // preferences and the mushaf ayah folders keep working. Whole-surah bases
+    // below are mp3quran's CDN (api.mp3quran.net v3 reciters, surah_total=114)
+    // except the three mp3quran does not carry, which keep quranicaudio.
+    // Every base was range-checked live 2026-12-14 (001+114 -> 206 audio/mpeg).
+    // NOTE: this file says GENERATED - the generator must be updated to match,
+    // or a regeneration will silently restore the old list and old recordings.
     val RECITERS = listOf(
-        Reciter("ar.husary", "محمود خليل الحصري"),
-        Reciter("ar.shaatree", "أبو بكر الشاطري"),
-        Reciter("ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net", "أحمد بن علي العجمي"),
-        Reciter("ar.ayman-sowaid-64kbps", "أيمن سويد"),
-        Reciter("ar.khaalid-abdullaah-al-qahtaanee-192kbps", "خالد القحطاني"),
-        Reciter("ar.khalefa-al-tunaiji-64kbps", "خليفة الطنيجي"),
-        Reciter("ar.ghamadi-40kbps", "سعد الغامدي"),
-        Reciter("ar.shuraym", "سعود الشريم"),
-        Reciter("ar.sahl-yassin-128kbps", "سهل ياسين"),
-        Reciter("ar.parhizgar-48kbps", "شهريار پرهيزكار"),
-        Reciter("ar.salah-al-budair-128kbps", "صلاح البدير"),
-        Reciter("ar.salaah-abdulrahman-bukhatir-128kbps", "صلاح بوخاطر"),
-        Reciter("ar.abdul-basit-mujawwad-128kbps", "عبد الباسط عبد الصمد - مجود"),
-        Reciter("ar.abdulbasit", "عبد الباسط عبد الصمد - مرتل"),
-        Reciter("ar.muhsin-al-qasim-192kbps", "عبد المحسن القاسم"),
-        Reciter("ar.sudais", "عبدالرحمن السديس"),
-        Reciter("ar.abdullah-basfar-192kbps", "عبدالله بصفر"),
-        Reciter("ar.ali-jaber-64kbps", "عبدالله علي جابر - ستديو"),
-        Reciter("ar.abdullaah-3awwaad-al-juhaynee-128kbps", "عبدالله عواد الجهني"),
-        Reciter("ar.aziz-alili-128kbps", "عزيز عليلي"),
-        Reciter("ar.hudhaify-128kbps", "علي عبدالرحمن الحذيفي"),
-        Reciter("ar.fares-abbad-64kbps", "فارس عباد"),
-        Reciter("ar.karim-mansoori-40kbps", "كريم منصوري"),
         Reciter("ar.muaiqly", "ماهر المعيقلي"),
+        Reciter("ar.sudais", "عبدالرحمن السديس"),
+        Reciter("ar.dussary", "ياسر الدوسري"),
+        Reciter("ar.alafasy", "مشاري راشد العفاسي"),
+        Reciter("ar.shaatree", "أبو بكر الشاطري"),
+        Reciter("ar.ghamadi-40kbps", "سعد الغامدي"),
+        Reciter("ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net", "أحمد بن علي العجمي"),
+        Reciter("ar.abdullaah-3awwaad-al-juhaynee-128kbps", "عبدالله عواد الجهني"),
+        Reciter("ar.khaalid-abdullaah-al-qahtaanee-192kbps", "خالد القحطاني"),
+        Reciter("ar.salah-al-budair-128kbps", "صلاح البدير"),
+        Reciter("ar.shuraym", "سعود الشريم"),
+        Reciter("ar.fares-abbad-64kbps", "فارس عباد"),
+        Reciter("ar.hani-rifai-192kbps", "هاني الرفاعي"),
+        Reciter("ar.abdullah-basfar-192kbps", "عبدالله بصفر"),
+        Reciter("ar.hudhaify-128kbps", "علي عبدالرحمن الحذيفي"),
+        Reciter("ar.muhsin-al-qasim-192kbps", "عبد المحسن القاسم"),
+        Reciter("ar.sahl-yassin-128kbps", "سهل ياسين"),
+        Reciter("ar.salaah-abdulrahman-bukhatir-128kbps", "صلاح بوخاطر"),
+        Reciter("ar.ali-jaber-64kbps", "عبدالله علي جابر - ستديو"),
         Reciter("ar.muhammad-ayyoub-128kbps", "محمد أيوب"),
-        Reciter("ar.mohammad-al-tablaway-128kbps", "محمد الطبلاوي"),
         Reciter("ar.muhammad-jibreel-128kbps", "محمد جبريل"),
-        Reciter("ar.minshawi", "محمد صديق المنشاوي"),
-        Reciter("ar.minshawy-teacher-128kbps", "محمد صديق المنشاوي (معلم)"),
-        Reciter("ar.minshawy-mujawwad-192kbps", "محمد صديق المنشاوي - مجود"),
+        Reciter("ar.mohammad-al-tablaway-128kbps", "محمد الطبلاوي"),
         Reciter("ar.muhammad-abdulkareem-128kbps", "محمد عبدالكريم"),
+        Reciter("ar.aziz-alili-128kbps", "عزيز عليلي"),
+        Reciter("ar.khalefa-al-tunaiji-64kbps", "خليفة الطنيجي"),
+        Reciter("ar.ayman-sowaid-64kbps", "أيمن سويد"),
+        Reciter("ar.yaser-salamah-128kbps", "ياسر سلامة"),
+        Reciter("ar.nabil-rifa3i-48kbps", "نبيل الرفاعي"),
+        Reciter("ar.husary", "محمود خليل الحصري"),
         Reciter("ar.husary-128kbps-mujawwad", "محمود خليل الحصري (مجوّد)"),
         Reciter("ar.husary-muallim-128kbps", "محمود خليل الحصري (معلم)"),
-        Reciter("ar.alafasy", "مشاري راشد العفاسي"),
+        Reciter("ar.minshawi", "محمد صديق المنشاوي"),
+        Reciter("ar.minshawy-mujawwad-192kbps", "محمد صديق المنشاوي - مجود"),
+        Reciter("ar.minshawy-teacher-128kbps", "محمد صديق المنشاوي (معلم)"),
+        Reciter("ar.abdulbasit", "عبد الباسط عبد الصمد - مرتل"),
+        Reciter("ar.abdul-basit-mujawwad-128kbps", "عبد الباسط عبد الصمد - مجود"),
         Reciter("ar.mustafa-ismail-48kbps", "مصطفى إسماعيل"),
-        Reciter("ar.nabil-rifa3i-48kbps", "نبيل الرفاعي"),
-        Reciter("ar.hani-rifai-192kbps", "هاني الرفاعي"),
-        Reciter("ar.dussary", "ياسر الدوسري"),
-        Reciter("ar.yaser-salamah-128kbps", "ياسر سلامة")
+        Reciter("ar.parhizgar-48kbps", "شهريار پرهيزكار"),
+        Reciter("ar.karim-mansoori-40kbps", "كريم منصوري")
     )
 
-    // dec10 RECITER_URLS: the quranicaudio gapless base per reciter, 32 entries —
-    // the 7 reciters without a whole-surah file have no entry here, exactly as in
-    // React (surahAudioUrls returns empty for them).
-    val RECITER_URLS = mapOf("ar.husary" to "https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree", "ar.shaatree" to "https://download.quranicaudio.com/quran/abu_bakr_ash-shaatree", "ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net" to "https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy", "ar.khaalid-abdullaah-al-qahtaanee-192kbps" to "https://download.quranicaudio.com/quran/khaalid_al-qahtaanee", "ar.ghamadi-40kbps" to "https://download.quranicaudio.com/quran/sa3d_al-ghaamidi/complete", "ar.shuraym" to "https://download.quranicaudio.com/quran/sa3ood_al-shuraym", "ar.sahl-yassin-128kbps" to "https://download.quranicaudio.com/quran/sahl_yaaseen", "ar.salah-al-budair-128kbps" to "https://download.quranicaudio.com/quran/salahbudair", "ar.salaah-abdulrahman-bukhatir-128kbps" to "https://download.quranicaudio.com/quran/salaah_bukhaatir", "ar.abdul-basit-mujawwad-128kbps" to "https://download.quranicaudio.com/quran/abdulbaset_mujawwad", "ar.abdulbasit" to "https://download.quranicaudio.com/quran/abdul_basit_murattal", "ar.muhsin-al-qasim-192kbps" to "https://download.quranicaudio.com/quran/abdul_muhsin_alqasim", "ar.sudais" to "https://download.quranicaudio.com/quran/abdurrahmaan_as-sudays", "ar.abdullah-basfar-192kbps" to "https://download.quranicaudio.com/quran/abdullaah_basfar", "ar.ali-jaber-64kbps" to "https://download.quranicaudio.com/quran/abdullaah_alee_jaabir_studio", "ar.abdullaah-3awwaad-al-juhaynee-128kbps" to "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee", "ar.aziz-alili-128kbps" to "https://download.quranicaudio.com/quran/aziz_alili", "ar.hudhaify-128kbps" to "https://download.quranicaudio.com/quran/huthayfi", "ar.fares-abbad-64kbps" to "https://download.quranicaudio.com/quran/fares", "ar.muaiqly" to "https://download.quranicaudio.com/quran/maher_256", "ar.muhammad-ayyoub-128kbps" to "https://download.quranicaudio.com/quran/muhammad_ayyoob", "ar.mohammad-al-tablaway-128kbps" to "https://download.quranicaudio.com/quran/mohammad_altablawi", "ar.muhammad-jibreel-128kbps" to "https://download.quranicaudio.com/quran/muhammad_jibreel/complete", "ar.minshawi" to "https://download.quranicaudio.com/quran/muhammad_siddeeq_al-minshaawee", "ar.minshawy-mujawwad-192kbps" to "https://download.quranicaudio.com/quran/minshawi_mujawwad", "ar.muhammad-abdulkareem-128kbps" to "https://download.quranicaudio.com/quran/muhammad_abdulkareem", "ar.husary-muallim-128kbps" to "https://download.quranicaudio.com/quran/husary_muallim", "ar.alafasy" to "https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee", "ar.mustafa-ismail-48kbps" to "https://download.quranicaudio.com/quran/mostafa_ismaeel", "ar.nabil-rifa3i-48kbps" to "https://download.quranicaudio.com/quran/nabil_rifa3i", "ar.hani-rifai-192kbps" to "https://download.quranicaudio.com/quran/rifai", "ar.dussary" to "https://download.quranicaudio.com/quran/yasser_ad-dussary")
+    // Whole-surah base per reciter (…/NNN.mp3). 37 of 39: شهريار پرهيزكار and
+    // كريم منصوري have no complete whole-surah collection on either host, so
+    // they have no entry and the listen screen says so instead of silently
+    // playing another reciter (the old AUDIO_CDN fallback played العفاسي).
+    val RECITER_URLS = mapOf("ar.muaiqly" to "https://cdn.mp3quran.net/audio/maher-muaiqly/r1", "ar.sudais" to "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1", "ar.dussary" to "https://cdn.mp3quran.net/audio/yasser-dosari/r1", "ar.alafasy" to "https://cdn.mp3quran.net/audio/mishary-alafasy/r1", "ar.shaatree" to "https://cdn.mp3quran.net/audio/abubakr-shatri/r1", "ar.ghamadi-40kbps" to "https://cdn.mp3quran.net/audio/saad-ghamdi/r1", "ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net" to "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1", "ar.abdullaah-3awwaad-al-juhaynee-128kbps" to "https://cdn.mp3quran.net/audio/abdullah-juhani/r1", "ar.khaalid-abdullaah-al-qahtaanee-192kbps" to "https://cdn.mp3quran.net/audio/khalid-qahtani/r1", "ar.salah-al-budair-128kbps" to "https://cdn.mp3quran.net/audio/salah-budair/r1", "ar.shuraym" to "https://cdn.mp3quran.net/audio/saud-shuraim/r1", "ar.fares-abbad-64kbps" to "https://cdn.mp3quran.net/audio/fares-abbad/r1", "ar.hani-rifai-192kbps" to "https://cdn.mp3quran.net/audio/hani-rifai/r1", "ar.abdullah-basfar-192kbps" to "https://cdn.mp3quran.net/audio/abdullah-basfar/r1", "ar.hudhaify-128kbps" to "https://cdn.mp3quran.net/audio/ali-hudhaifi/r1", "ar.muhsin-al-qasim-192kbps" to "https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1", "ar.sahl-yassin-128kbps" to "https://cdn.mp3quran.net/audio/sahl-yassin/r1", "ar.salaah-abdulrahman-bukhatir-128kbps" to "https://download.quranicaudio.com/quran/salaah_bukhaatir", "ar.ali-jaber-64kbps" to "https://cdn.mp3quran.net/audio/ali-jaber/r1", "ar.muhammad-ayyoub-128kbps" to "https://cdn.mp3quran.net/audio/muhammad-ayyub/r1", "ar.muhammad-jibreel-128kbps" to "https://cdn.mp3quran.net/audio/muhammad-jibreel/r1", "ar.mohammad-al-tablaway-128kbps" to "https://cdn.mp3quran.net/audio/muhammad-tablawi/r1", "ar.muhammad-abdulkareem-128kbps" to "https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r1", "ar.aziz-alili-128kbps" to "https://download.quranicaudio.com/quran/aziz_alili", "ar.khalefa-al-tunaiji-64kbps" to "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1", "ar.ayman-sowaid-64kbps" to "https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1", "ar.yaser-salamah-128kbps" to "https://cdn.mp3quran.net/audio/yasser-salama/r1", "ar.nabil-rifa3i-48kbps" to "https://cdn.mp3quran.net/audio/nabil-rifai/r1", "ar.husary" to "https://cdn.mp3quran.net/audio/mahmoud-husary/r1", "ar.husary-128kbps-mujawwad" to "https://cdn.mp3quran.net/audio/mahmoud-husary/r2", "ar.husary-muallim-128kbps" to "https://download.quranicaudio.com/quran/husary_muallim", "ar.minshawi" to "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1", "ar.minshawy-mujawwad-192kbps" to "https://cdn.mp3quran.net/audio/muhammad-minshawi/r2", "ar.minshawy-teacher-128kbps" to "https://cdn.mp3quran.net/audio/muhammad-minshawi/r3", "ar.abdulbasit" to "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3", "ar.abdul-basit-mujawwad-128kbps" to "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1", "ar.mustafa-ismail-48kbps" to "https://cdn.mp3quran.net/audio/mustafa-ismail/r1")
 
     val TAFSIR_EDITIONS = listOf(
         TafsirEdition("ar.muyassar", "التفسير الميسر (مجمع الملك فهد)", "مجمع الملك فهد لطباعة المصحف الشريف"),
         TafsirEdition("ar.jalalayn", "تفسير الجلالين (المحلي والسيوطي)", "تفسير الجلالين — AlQuran Cloud")
     )
+
+    /** Whole-surah MP3 for the listen screen, or null when this reciter has no
+     * complete collection — never another reciter's voice in its place. */
+    fun surahAudioUrl(reciterId: String, surah: Int): String? =
+        RECITER_URLS[reciterId]?.let { "$it/${surah.coerceIn(1, 114).toString().padStart(3, '0')}.mp3" }
 
     /**
      * EveryAyah CDN urls for one ayah, primary then mirror (buildEveryAyahUrls in

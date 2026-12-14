@@ -78,6 +78,27 @@ val RafeeqPalette.failureText: Color get() = failureDeep
 val RafeeqPalette.failureBorder: Color get() = failureLine
 
 /**
+ * The calm card (daily card, product placeholder): the mint wash in both themes, with
+ * dark-on-light text tokens that stay dark in dark mode too — [mutedText]/[brandText]
+ * swap to light values for night surfaces and would vanish on the wash. The wash is
+ * also what the dark-tile logo needs under it (brand rule: never the dark tile on dark).
+ */
+val RafeeqPalette.calmCard: Color get() = mintWash
+val RafeeqPalette.calmCardText: Color get() = ink
+val RafeeqPalette.calmCardMuted: Color get() = readable(muted, mintWash)
+val RafeeqPalette.calmCardAccent: Color get() = readable(brand, mintWash)
+
+/**
+ * The boycott verdict («مقاطعة»): one solid red pill with white text in both themes,
+ * so the verdict reads at a glance. Not [failure] (that is an error) and not the pale
+ * failure wash (Ahmed, 2026-12-14: red and clear). [danger] alone cannot carry white
+ * text in dark mode — it swaps to red-300 there — so the fill is fixed per theme;
+ * the light/dark tell is the same one [cardSurface] uses (light card is white).
+ */
+val RafeeqPalette.boycottFill: Color get() = if (card == Color.White) Color(0xFFB91C1C) else Color(0xFF991B1B)
+val RafeeqPalette.boycottText: Color get() = Color.White
+
+/**
  * WCAG 2.1 contrast, here so a token can be measured where it is defined instead of being eyeballed on a screen.
  *
  * Why it lives in the theme: the light card stopped being #FFFFFF (Instinct item 15), and a paper tone is darker than

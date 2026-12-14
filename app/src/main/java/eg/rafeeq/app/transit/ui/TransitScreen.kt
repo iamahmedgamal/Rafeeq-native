@@ -52,7 +52,10 @@ internal val TRANSIT_SUBS = listOf(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     TRANSIT_SUBS.chunked(columns).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k, Modifier.fillMaxWidth()) { sub = k } } }
+                            // maxLines = 2: «مواقف وميكروباص» in a third of
+                            // 393dp cannot fit one line with breathing
+                            // padding — it wraps inside its tile, never clips.
+                            row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k, Modifier.fillMaxWidth(), maxLines = 2) { sub = k } } }
                             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }

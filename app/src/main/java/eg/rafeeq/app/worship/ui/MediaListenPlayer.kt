@@ -1,7 +1,14 @@
 package eg.rafeeq.app.worship.ui
 
+import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * The real [ListenPlayer]: one MediaPlayer streaming the surah MP3 or the
@@ -11,10 +18,25 @@ import android.media.MediaPlayer
  * A generation counter guards every callback: switching surah/server or
  * pressing stop invalidates the previous player's prepared/error events, so
  * a late callback can never flip the screen back to «playing».
+ *
+ * Radiojar (the Cairo Quran radio) 302-redirects every https entry point to
+ * an http:// edge host carrying a short-lived token. Android refuses the
+ * cleartext downgrade (targetSdk 36, no cleartext opt-in in the manifest)
+ * and MediaPlayer does not follow it either, so the radio could never play:
+ * «جاري التشغيل» then the unavailable line, on every server. The redirect
+ * target serves the same stream over https (verified live 2026-12-14:
+ * 200 audio/mpeg), so the redirect is resolved here, upgraded back to
+ * https, and only then handed to MediaPlayer. The token is short-lived,
+ * which is why this resolves fresh on every play instead of storing a URL.
  */
-class MediaListenPlayer : ListenPlayer {
+class MediaListenPlayer(context: Context? = null) : ListenPlayer {
+    private val appContext = context?.applicationContext
     private var player: MediaPlayer? = null
     private var generation = 0
+    private val main = Handler(Looper.getMainLooper())
+    private var timeout: Runnable? = null
+    private var focusRequest: AudioFocusRequest? = null
+    private var currentOnError: ((String) -> Unit)? = null
     override var playing: Boolean = false
         private set
 
@@ -22,6 +44,28 @@ class MediaListenPlayer : ListenPlayer {
         stop()
         val gen = ++generation
         val radio = url.contains("radiojar")
+        currentOnError = onError
+        // A stream that neither prepares nor errors used to leave the button
+        // on «جاري التشغيل…» forever; the timeout copy existed but was never
+        // wired. 20s covers a slow mobile handshake without hanging the UI.
+        val giveUp = Runnable {
+            if (gen != generation) return@Runnable
+            stop()
+            onError(if (radio) ListenCopy.RADIO_TIMEOUT else ListenCopy.SURAH_CHECK_CONNECTION)
+        }
+        timeout = giveUp
+        main.postDelayed(giveUp, PREPARE_TIMEOUT_MS)
+        if (radio) {
+            Thread {
+                val resolved = resolveRadioUrl(url)
+                main.post { if (gen == generation) startPlayer(resolved, radio, gen, onError, onPrepared) }
+            }.start()
+        } else {
+            startPlayer(url, radio, gen, onError, onPrepared)
+        }
+    }
+
+    private fun startPlayer(url: String, radio: Boolean, gen: Int, onError: (String) -> Unit, onPrepared: () -> Unit) {
         val mp = MediaPlayer()
         player = mp
         try {
@@ -34,20 +78,24 @@ class MediaListenPlayer : ListenPlayer {
             mp.setDataSource(url)
             mp.setOnPreparedListener {
                 if (gen != generation) return@setOnPreparedListener
+                cancelTimeout()
+                requestFocus()
                 playing = true
                 it.start()
                 onPrepared()
             }
             mp.setOnCompletionListener {
                 if (gen != generation) return@setOnCompletionListener
-                playing = false
-                // Empty message: a finished surah is not an error; the screen
-                // clears its playing state and shows no error line.
-                onError("")
+                // A finished surah is not an error (empty message clears the
+                // screen's playing state). A live stream "completing" means
+                // the server dropped it — say so, and the screen reconnects
+                // on the next server instead of going silently quiet.
+                stop()
+                onError(if (radio) ListenCopy.RADIO_STOPPED else "")
             }
             mp.setOnErrorListener { _, _, _ ->
                 if (gen == generation) {
-                    playing = false
+                    stop()
                     onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_PLAY_FAILED)
                 }
                 true
@@ -55,21 +103,95 @@ class MediaListenPlayer : ListenPlayer {
             mp.prepareAsync()
         } catch (e: Exception) {
             if (gen == generation) {
-                playing = false
+                stop()
                 onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_NO_INTERNET)
+            } else {
+                runCatching { mp.release() }
             }
-            runCatching { mp.release() }
-            if (player === mp) player = null
         }
     }
 
     override fun stop() {
         generation++
         playing = false
+        cancelTimeout()
+        abandonFocus()
         player?.let { mp ->
             runCatching { if (mp.isPlaying) mp.stop() }
             runCatching { mp.release() }
         }
         player = null
+    }
+
+    private fun cancelTimeout() {
+        timeout?.let { main.removeCallbacks(it) }
+        timeout = null
+    }
+
+    /**
+     * Follow radiojar's redirect by hand and upgrade the http edge URL back
+     * to https. Any failure returns the original URL, so the player reports
+     * the usual unavailable line rather than a new kind of silence.
+     */
+    private fun resolveRadioUrl(url: String): String {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android)")
+            }
+            val location = conn.getHeaderField("Location") ?: return url
+            when {
+                location.startsWith("http://") -> "https://" + location.removePrefix("http://")
+                location.startsWith("https://") -> location
+                else -> url
+            }
+        } catch (e: Exception) {
+            url
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    // Without audio focus the recitation talked over calls, alarms and other
+    // apps, and nothing else ducked for it. Losing focus stops playback and
+    // clears the screen through the same empty-message path as a finished
+    // surah, so the button never claims to be playing when it is not.
+    private fun requestFocus() {
+        val ctx = appContext ?: return
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build()
+            )
+            .setOnAudioFocusChangeListener { change ->
+                if (change == AudioManager.AUDIOFOCUS_LOSS ||
+                    change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+                ) {
+                    val notify = currentOnError
+                    stop()
+                    notify?.invoke("")
+                }
+            }
+            .build()
+        focusRequest = request
+        runCatching { am.requestAudioFocus(request) }
+    }
+
+    private fun abandonFocus() {
+        val ctx = appContext ?: return
+        val request = focusRequest ?: return
+        focusRequest = null
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        runCatching { am.abandonAudioFocusRequest(request) }
+    }
+
+    private companion object {
+        const val PREPARE_TIMEOUT_MS = 20_000L
     }
 }

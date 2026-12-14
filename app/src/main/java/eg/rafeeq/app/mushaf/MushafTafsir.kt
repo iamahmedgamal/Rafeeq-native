@@ -103,6 +103,11 @@ class MushafTafsirRepository(
     private var state: State = State.Loading
     private val listeners = mutableSetOf<Listener>()
 
+    // Same stale-load guard as MushafReader: switching page or edition
+    // while a fetch is in flight must not let the older fetch overwrite
+    // the sheet with the previous page's/edition's tafsir.
+    @Volatile private var loadGeneration: Int = 0
+
     fun snapshot(): State = state
 
     fun addListener(l: Listener) {
@@ -127,16 +132,19 @@ class MushafTafsirRepository(
     fun load(page: Int) {
         val p = page.coerceIn(1, MushafConfig.TOTAL_PAGES)
         val ed = edition
+        val generation = ++loadGeneration
         state = State.Loading
         emit()
         Thread {
             val cached = readCached(ed.id, p)
+            if (generation != loadGeneration) return@Thread
             if (cached != null) {
                 state = State.Ready(cached)
                 emit()
                 return@Thread
             }
             val entries = fetch(ed, p)
+            if (generation != loadGeneration) return@Thread
             if (entries != null) {
                 writeCached(ed.id, p, entries)
                 state = State.Ready(entries)

@@ -188,9 +188,9 @@ private fun BusPill(text: String) {
     Box(
         Modifier.clip(RoundedCornerShape(999.dp))
             .background(p.actionSoft)
-            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+            .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
     ) {
-        Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -675,14 +675,16 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
     val isSnapshot = trip.originKind == BusTripOrigin.SNAPSHOT
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            Row(
+            // FlowRow: two 28sp times + «اليوم التالي» + the company pill
+            // cannot all breathe on one 393dp line — the pill wraps under
+            // the times instead of squeezing them.
+            FlowRow(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
                 if (trip.departAt != null) {
                     Row(
-                        Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                     ) {
@@ -701,13 +703,13 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     Text(
                         "الموعد غير مذكور في العينة",
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(999.dp))
                         .background(p.goldSurface)
-                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                        .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
                 ) {
                     Text(
                         companyNameAr,

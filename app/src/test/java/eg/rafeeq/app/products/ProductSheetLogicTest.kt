@@ -59,9 +59,13 @@ class ProductSheetLogicTest {
     }
 
     @Test fun verdictWordingAndHedge() {
-        assertEquals("مدرج", ProductSheetLogic.verdictLabel(product()))
+        // Ahmed, 2026-12-14: «مقاطعة» / «مش في قائمة المقاطعة», never
+        // «مدرج» / «تمت مراجعته».
+        assertEquals("مقاطعة", ProductSheetLogic.verdictLabel(product()))
         val reviewed = product(classification = "reviewed")
-        assertEquals("تمت مراجعته", ProductSheetLogic.verdictLabel(reviewed))
+        assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(reviewed))
+        assertFalse(ProductSheetLogic.verdictNote(product()).contains("مدرج"))
+        assertFalse(ProductSheetLogic.verdictNote(reviewed).contains("مدرج"))
         assertTrue(
             ProductSheetLogic.verdictNote(reviewed)
                 .contains("ده مش معناه إنه مش مقاطعة.")
