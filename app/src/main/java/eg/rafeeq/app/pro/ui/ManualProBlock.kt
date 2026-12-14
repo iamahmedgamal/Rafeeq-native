@@ -235,8 +235,10 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
                 color = LocalRafeeq.current.brand,
                 modifier = Modifier.clickable { onBack() }.padding(horizontal = 8.dp, vertical = 10.dp),
             )
-            Spacer(Modifier.weight(1f))
-            Text(ManualPro.TITLE, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = mpInk())
+            // No weighted spacer: it squeezed the title into half the row
+            // and broke «Pro» onto its own line (sweep #26). The title
+            // takes the rest of the row and stays on one line.
+            Text(ManualPro.TITLE, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = mpInk(), maxLines = 1)
         }
         // HOW is printed once, inside the block below — not again here.
         ManualProBlock(
