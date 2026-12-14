@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Light ("white") brand icon, rafeeq-icon-light: dark R + teal leg + gold dot on the
-     #E4F2EE ground (ic_launcher_background). Same geometry as before: ink centred on the
-     54dp layer centre, scale 0.34, inside the adaptive safe zone; not shifted, not cropped. -->
+     #E4F2EE ground (ic_launcher_background). Colours and logo geometry unchanged.
+     Sized for the launcher's actual crop, not the full 108dp layer: only the inner
+     72dp (18..90) is shown, so scale 0.359 puts the ink at 55.6% x 63.6% of the
+     visible icon, matching the brand kit tile (55.9% x 63.9%). The ink bbox centre
+     sits at (57.96, 56.02) instead of the layer centre (54, 54): the R mass is on
+     the left and the gold dot low-right, so arithmetic centring left the visual
+     centroid at 44.5% of the visible width; this offset puts the centroid at
+     49.7% x 49.9%. Farthest ink (gold dot edge) is 32.9dp from centre, inside the
+     66dp safe-zone circle, so no mask shape (circle / rounded square) clips it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-  <group android:scaleX="0.34" android:scaleY="0.34"
-      android:translateX="14.815" android:translateY="18.215">
+  <group android:scaleX="0.359" android:scaleY="0.359"
+      android:translateX="16.585" android:translateY="18.235">
     <path android:strokeColor="#123F46" android:strokeWidth="17" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M68,152 V50 H108 A29,29 0 0 1 108,108 H68"/>
     <path android:strokeColor="#0F766E" android:strokeWidth="17" android:strokeLineCap="round" android:pathData="M108,108 C130,112 128,138 148,150"/>
     <path android:fillColor="#F4B942" android:pathData="M149,158 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z"/>
