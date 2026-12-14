@@ -76,15 +76,15 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 val stack = maxWidth.value < 330f * scale
                 val title: @Composable () -> Unit = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(next.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text(next.label, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                         val nextTime = PrayerCalendar.formatPrayerTime(next.time)
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFF4B942)).padding(horizontal = 10.dp, vertical = 4.dp))
+                                .background(Color(0xFFF4B942)).padding(horizontal = 12.dp, vertical = 4.dp))
                     }
                 }
                 val clock: @Composable () -> Unit = {
-                    Text(timer, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                    Text(timer, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
                         style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                         modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
                 }

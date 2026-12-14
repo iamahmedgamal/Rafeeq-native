@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="rtl"
-    android:background="#06201B"
+    android:background="@drawable/rafeeq_widget_bg"
     android:orientation="vertical"
     android:padding="12dp">
 
@@ -14,8 +14,11 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="#BFD6D1"
-        android:textSize="12sp" />
+        android:textColor="#BDE5D9"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
 
     <TextView
         android:id="@+id/widget_hijri"
@@ -48,7 +51,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:textColor="#7FE3C4"
+            android:background="@drawable/rafeeq_widget_time_capsule"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:textColor="#123F46"
             android:textSize="24sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -57,8 +65,11 @@
         android:id="@+id/widget_countdown"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="#BFD6D1"
-        android:textSize="12sp" />
+        android:textColor="#BDE5D9"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
 
     <TextView
         android:id="@+id/widget_row_0"

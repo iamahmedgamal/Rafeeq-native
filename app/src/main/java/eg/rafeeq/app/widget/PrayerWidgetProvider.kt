@@ -213,6 +213,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             }
 
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+                ?.putExtra("rafeeq_route", "worship")
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (launch != null) {
                 val tap = PendingIntent.getActivity(
                     context, REQUEST_REFRESH, launch,

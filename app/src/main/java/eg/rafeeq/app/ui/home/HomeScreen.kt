@@ -115,7 +115,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
-            if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") })
+            if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") }, onAdd = { onOpen("expenses:add") })
             if ("vault" !in disabledTabs) VaultHomeCard(onClick = { onOpen("vault") })
             if (today.any && !edit) Surface(shape = RoundedCornerShape(20.dp), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
@@ -151,7 +151,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (edit) Text("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه.", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
-            if (edit) EditGrid(cards, onReorder = { onSaveOrder(it) }) else HomeCardGrid(cards, onOpen = onOpen)
+            // Prominent cards above are the doors to community/expenses/vault;
+            // repeating them as grid tiles only crowds the sections.
+            val gridCards = cards.filter { it.id !in setOf("community", "expenses", "vault") }
+            if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it) }) else HomeCardGrid(gridCards, onOpen = onOpen)
 
             dailyCard?.let { if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(it) }
             if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),
@@ -199,7 +202,7 @@ fun AskMojarrabCard(onClick: () -> Unit) {
 
 /** Expenses: today's/month number + plus only, no amount input on Home (Ahmed). Whole card opens expenses. */
 @Composable
-fun ExpensesHomeCard(total: String?, onClick: () -> Unit) {
+fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
@@ -211,8 +214,9 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit) {
             Text("مصروفات النهارده", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
             Text(total ?: "لسه مفيش مصروفات", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
         }
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
-            Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) p.mint else p.brand)
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(p.brand)
+            .clickable(onClick = onAdd).semantics { contentDescription = "سجّل مصروف" }, contentAlignment = Alignment.Center) {
+            Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = Color.White)
         }
     }
 }

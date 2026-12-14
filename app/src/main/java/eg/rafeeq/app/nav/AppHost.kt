@@ -32,7 +32,12 @@ class NavState : Nav {
 }
 
 @Composable
-fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
+fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, initialRoute: String? = null, routeRequest: String? = null) {
+    // Widget deep links land on their own screen, not home. Only known
+    // section ids are honoured; anything else stays on home.
+    val knownRoutes = setOf("worship", "expenses")
+    LaunchedEffect(initialRoute) { initialRoute?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
+    LaunchedEffect(routeRequest) { routeRequest?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
     val cur = nav.current
     // Remote control: dashboard section toggles arrive as a data pack (local
     // read only). A disabled section is unreachable — tile/tab hidden by the

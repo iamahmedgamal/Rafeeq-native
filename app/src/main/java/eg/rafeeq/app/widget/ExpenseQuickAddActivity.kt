@@ -23,7 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -55,9 +58,11 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                 var category by rememberSaveable { mutableStateOf("food") }
                 var dayOffset by rememberSaveable { mutableStateOf(0) }
                 var error by rememberSaveable { mutableStateOf("") }
-                Surface {
+                val amountFocus = androidx.compose.runtime.remember { FocusRequester() }
+                LaunchedEffect(Unit) { amountFocus.requestFocus() }
+                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(20.dp)) {
-                        Text("سجّل مصروف")
+                        Text("سجّل مصروف", style = androidx.compose.material3.MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(
                             value = amount,
@@ -65,11 +70,11 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             label = { Text("المبلغ (جنيه)") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().focusRequester(amountFocus)
                         )
                         if (error.isNotEmpty()) {
                             Spacer(Modifier.height(6.dp))
-                            Text(error)
+                            Text(error, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
                         }
                         Spacer(Modifier.height(12.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -89,7 +94,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                         Spacer(Modifier.height(16.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { finish() }) { Text("إلغاء") }
-                            Button(onClick = {
+                            Button(modifier = Modifier.height(48.dp), onClick = {
                                 val now = Instant.now()
                                 val date = LocalDate.ofInstant(now, ZoneId.of("Africa/Cairo"))
                                     .plusDays(dayOffset.toLong()).toString()

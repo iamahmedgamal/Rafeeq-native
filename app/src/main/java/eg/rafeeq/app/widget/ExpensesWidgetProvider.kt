@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import eg.rafeeq.app.expenses.ExpensesLog
@@ -47,8 +48,12 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.widget_exp_title, "مصروفاتك")
             views.setTextViewText(R.id.widget_exp_main, data["expMain"] ?: "افتح رفيق عشان تبدأ")
-            views.setTextViewText(R.id.widget_exp_sub, data["expSub"] ?: "")
-            views.setTextViewText(R.id.widget_exp_today, data["expToday"] ?: "")
+            val sub = data["expSub"].orEmpty()
+            val today = data["expToday"].orEmpty()
+            views.setTextViewText(R.id.widget_exp_sub, sub)
+            views.setViewVisibility(R.id.widget_exp_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
+            views.setTextViewText(R.id.widget_exp_today, today)
+            views.setViewVisibility(R.id.widget_exp_today, if (today.isEmpty()) View.GONE else View.VISIBLE)
 
             val addIntent = Intent(context, ExpenseQuickAddActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -60,6 +65,8 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 )
             )
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+                ?.putExtra("rafeeq_route", "expenses")
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (launch != null) {
                 views.setOnClickPendingIntent(
                     R.id.widget_exp_root,

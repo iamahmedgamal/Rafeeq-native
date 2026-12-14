@@ -12,6 +12,12 @@ import eg.rafeeq.app.sync.SyncingKeyValueStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.CompletableDeferred
 class MainActivity : ComponentActivity() {
+  private val widgetRoute = androidx.compose.runtime.mutableStateOf<String?>(null)
+  override fun onNewIntent(intent: android.content.Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    widgetRoute.value = intent.getStringExtra("rafeeq_route")
+  }
   private var pending: CompletableDeferred<Boolean>? = null
   private var googlePicker: eg.rafeeq.app.core.AndroidGooglePicker? = null
   private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -143,7 +149,7 @@ class MainActivity : ComponentActivity() {
       val unlocked = { _: String -> proNow }
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
-        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services) }
+        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value) }
       }
     }
   }
@@ -152,5 +158,9 @@ class MainActivity : ComponentActivity() {
     // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
     // picks up a restore after a sign-in that happened after launch.
     SyncBootstrap.maybeSyncOnResume()
+    // Widgets are snapshots: refresh both whenever the app comes forward so
+    // expenses saved in the app and the prayer snapshot never sit stale.
+    try { eg.rafeeq.app.widget.ExpensesWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
+    try { eg.rafeeq.app.widget.PrayerWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
   }
 }

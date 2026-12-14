@@ -35,7 +35,7 @@
          scheduled alongside it as the reboot safety net, and the fired-guard keeps the two from notifying twice.
          No intent filter — the PendingIntent is explicit, so nothing outside the app can fire it. -->
     <receiver android:name="eg.rafeeq.trains.TrainReminderReceiver" android:exported="false"/>
-    <receiver android:name=".widget.PrayerWidgetProvider" android:exported="false" android:label="@string/app_name">
+    <receiver android:name=".widget.PrayerWidgetProvider" android:exported="false" android:label="@string/widget_prayer_label">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>
@@ -45,7 +45,14 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_prayer_widget_info"/>
     </receiver>
-    <activity android:name=".MainActivity" android:exported="true">
+    <receiver android:name=".widget.ExpensesWidgetProvider" android:exported="false" android:label="@string/widget_expenses_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_widget_expenses_info"/>
+    </receiver>
+    <activity android:name=".widget.ExpenseQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
   </application>
