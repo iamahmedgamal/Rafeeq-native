@@ -21,7 +21,9 @@ class DailyCardLabelTest {
             title = "دعاء الرضا",
         )
         assertEquals("دعاء من السنة", DailyCardLabel.kindLabel(dua))
-        assertEquals("سنن ابن ماجه 3846 — صحيح (دار السلام)", DailyCardLabel.attribution(dua))
+        // Book + number + grade only: the grader parenthesis wrapped and left
+        // «(السلام)» alone on its own line in Ahmed's video; full citation stays in source.
+        assertEquals("سنن ابن ماجه 3846 — صحيح", DailyCardLabel.attribution(dua))
     }
 
     @Test fun ayahIsLabelledAyahWithSurahAndAyah() {

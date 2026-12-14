@@ -11,6 +11,9 @@ import java.util.TimeZone
  * The gate for lane A logic: the legacy JS result for every case (app/src/test/resources/worship/js.json,
  * generated from the legacy repo by native/parity/worship/gen-fixtures.mjs) must equal what the Kotlin
  * port computes now. A behaviour change without a matching legacy change fails here.
+ * One deliberate divergence (Ahmed video, 2026-12-14): prayerMethodLabel#0 is
+ * «الطريقة المصرية», shortened from the legacy «الهيئة المصرية العامة للمساحة»
+ * which clipped in the worship header; the fixture carries the new label.
  */
 class WorshipParityTest {
 

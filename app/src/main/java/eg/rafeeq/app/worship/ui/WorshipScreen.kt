@@ -84,7 +84,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
         // One scrolling row: wrapping left «المسبحة» alone on a second line (video,
         // 2026-12-14). The row scrolls instead, so every tab keeps its full label.
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()) // edge-gate: allow worship sub-tabs scroll sideways by design so every tab keeps its full label instead of «المسبحة» wrapping alone; the half-visible chip at the edge is the cue
                 .semantics { contentDescription = "أقسام العبادات" },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
