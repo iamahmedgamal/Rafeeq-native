@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import eg.rafeeq.app.community.CommunityDeepLink
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.ScreenScaffold
@@ -26,9 +27,15 @@ fun InboxScreen(services: AppServices, nav: Nav) {
     LaunchedEffect(msgs) { InboxStore.markSeen(services.store, msgs) }
     ScreenScaffold("الإشعارات", nav) {
         InboxBody(msgs, now, onOpenMsg = { m ->
-            // Every actionable row must land somewhere: a tab row opens its tab, a post/community
-            // row opens the community (there is no post deep-link to land on).
-            NotificationRouting.effectiveTargetTab(m).takeIf { it.isNotEmpty() }?.let { nav.open(it) }
+            // Every actionable row lands on what it points at: a post row
+            // carries its post (and comment) into the community lane as the
+            // deep-link route, a tab row opens its tab.
+            when (val dest = NotificationRouting.destination(m)) {
+                is NotificationRouting.Destination.Post ->
+                    nav.open(dest.tab, CommunityDeepLink.route(dest.postId, dest.commentId))
+                is NotificationRouting.Destination.Tab -> nav.open(dest.tab)
+                NotificationRouting.Destination.None -> Unit
+            }
         }, broken = state is eg.rafeeq.app.storage.Stored.Broken)
         androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(96.dp)) // clear of the floating R button
     }

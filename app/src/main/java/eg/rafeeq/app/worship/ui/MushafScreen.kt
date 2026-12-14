@@ -66,10 +66,22 @@ fun MushafScreen(
     val kv = remember { KvWorship(services.store) }
     val p = LocalRafeeq.current
     val now = services.clock()
-    var resume by remember { mutableStateOf(WirdResumeReader.readWirdResume(kv, now)) }
-    var bookmarks by remember { mutableStateOf(WirdResumeReader.readBookmarks(kv)) }
+    // Read fresh on every composition, not remembered: returning from the
+    // reader (which saves the last-read page/ayah locally, offline too)
+    // must show the new position, not the one from first composition.
+    val resume = WirdResumeReader.readWirdResume(kv, services.clock())
+    val bookmarks = WirdResumeReader.readBookmarks(kv)
     var settingsOpen by remember { mutableStateOf(startSettingsOpen) }
-    var reciter by remember { mutableStateOf(kv.get("rafeeq_reciter") ?: WorshipData.RECITERS.first().id) }
+    // Default = the voice playback actually uses (MushafReciters.default),
+    // and a saved legacy id resolves to its canonical id — the name shown
+    // here must be the voice the reader plays (2026-12-15).
+    var reciter by remember {
+        mutableStateOf(
+            kv.get("rafeeq_reciter")
+                ?.let { eg.rafeeq.app.mushaf.MushafReciters.byId(it)?.id }
+                ?: eg.rafeeq.app.mushaf.MushafReciters.default().id
+        )
+    }
     var jump by rememberSaveable { mutableStateOf("") }
     var query by remember { mutableStateOf(startQuery) }
     var juz by rememberSaveable { mutableStateOf(1) }
@@ -96,8 +108,6 @@ fun MushafScreen(
         val surahNum = MushafIndex.surahForPage(page)
         val name = WorshipData.SURAHS.getOrNull(surahNum - 1)?.name
         WirdResumeReader.markWirdRead(kv, page, surahNum, name, now)
-        resume = WirdResumeReader.readWirdResume(kv, now)
-        bookmarks = WirdResumeReader.readBookmarks(kv)
         onOpenPage?.invoke(page)
     }
 
@@ -117,7 +127,23 @@ fun MushafScreen(
     val packState = eg.rafeeq.app.mushaf.MushafPackDownloader.state.collectAsState().value
     val packDownloading = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Downloading
     val packIncomplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Incomplete
-    if (cached < Khatma.TOTAL_PAGES || packDownloading != null) {
+    val packComplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Complete
+    // `cached` is a composition-time snapshot: refresh it when a pack run
+    // finishes, and let the live state outrank the snapshot while it runs
+    // — otherwise the card stayed up after completion offering a retry
+    // (2026-12-15). Not on every progress tick: counting validates files.
+    LaunchedEffect(packComplete, packIncomplete) {
+        if (packComplete != null || packIncomplete != null) cached = cache.cachedPages()
+    }
+    val packStatePages = packDownloading?.done ?: packComplete?.cachedPages ?: packIncomplete?.cachedPages
+    val effectiveCached = eg.rafeeq.app.mushaf.MushafPackLogic.effectiveCachedPages(cached, packStatePages)
+    if (eg.rafeeq.app.mushaf.MushafPackLogic.showDownloadCard(
+            snapshotCached = cached,
+            statePages = packStatePages,
+            downloading = packDownloading != null,
+            complete = packComplete != null
+        )
+    ) {
         RfCard {
             Text("المصحف كامل، أوفلاين بعد أول تحميل", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
@@ -137,11 +163,11 @@ fun MushafScreen(
             } else {
                 MutedText(
                     "الـ${ltr("604")} صفحة بيتحمّلوا تلقائياً أول ما تفتح المصحف (حوالي ${ltr("80")} ميجا، يُفضل على واي فاي) " +
-                        "وبعدها القراءة من غير نت. المحفوظ عندك ${ltr("$cached")} صفحة ومش بيضيع مع تحديث التطبيق."
+                        "وبعدها القراءة من غير نت. المحفوظ عندك ${ltr("$effectiveCached")} صفحة ومش بيضيع مع تحديث التطبيق."
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButton(
-                    if (packIncomplete != null || cached > 0) "كمّل تحميل المصحف" else "تحميل المصحف كاملاً",
+                    if (packIncomplete != null || effectiveCached > 0) "كمّل تحميل المصحف" else "تحميل المصحف كاملاً",
                     onClick = { eg.rafeeq.app.mushaf.MushafPackDownloader.retry(packContext) }
                 )
             }
@@ -163,9 +189,9 @@ fun MushafScreen(
         val page = r?.page ?: 1
         // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
         // empty state, so neither do we.
-        Text("${r?.surahName ?: "الفاتحة"} · صفحة ${eg.rafeeq.app.core.ArabicDigits.of(page)}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+        Text("${r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: "الفاتحة"} · صفحة ${eg.rafeeq.app.core.ArabicDigits.of(page)}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
-        MutedText(if (cached > 0) "${eg.rafeeq.app.core.ArabicDigits.of(cached)} صفحة محفوظة أوفلاين" else "حمّل جزءاً للقراءة بدون إنترنت")
+        MutedText(if (effectiveCached > 0) "${eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)} صفحة محفوظة أوفلاين" else "حمّل جزءاً للقراءة بدون إنترنت")
         Spacer(Modifier.height(RafeeqSpacing.sm))
         // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -211,7 +237,7 @@ fun MushafScreen(
         RfCard {
             Text("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            Text("${ltr("${eg.rafeeq.app.core.ArabicDigits.of(cached)} / ${eg.rafeeq.app.core.ArabicDigits.of(604)}")} صفحة محفوظة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            Text("${ltr("${eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)} / ${eg.rafeeq.app.core.ArabicDigits.of(604)}")} صفحة محفوظة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
             Spacer(Modifier.height(RafeeqSpacing.sm))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Select(

@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
@@ -81,8 +83,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
  * The author row opens the profile sheet through [CommunityRepository.loadProfile].
  * Still not ported: bookmarks and the saved view, edit post, delete confirm prompt, search, badges.
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable fun CommunityFeedScreen(nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double = { System.currentTimeMillis().toDouble() }, initialOpenPostId: String? = null) {
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable fun CommunityFeedScreen(nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double = { System.currentTimeMillis().toDouble() }, initialOpenPostId: String? = null, initialHighlightCommentId: String? = null) {
     val health = services.flags.healthFeatures
     // A Pro member may edit a post at any time; a free one has the first 15 minutes. The composer needs the real
     // answer, and it was being handed a literal false.
@@ -97,18 +99,19 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var room by rememberSaveable { mutableStateOf("all") }; var sort by rememberSaveable { mutableStateOf("latest") }
     var showNew by rememberSaveable { mutableStateOf(false) }; var msg by rememberSaveable { mutableStateOf("") }
     var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable { mutableStateOf<String?>(null) }
+    var feedLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(reload, canRead) {
         if (!canRead) return@LaunchedEffect
         loading = true; error = ""
         val page = repo.loadFeed(afterId)
         if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
-        loading = false
+        loading = false; feedLoaded = true
     }
     var blockedUids by remember { mutableStateOf(readBlocked(services.store)) }
-    val visible = Rooms.filter(posts, room).filterNotNull().filter { it.s("uid") !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
+    val visible = Rooms.filter(posts, room).filterNotNull().filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
 
     val scope = rememberCoroutineScope()
-    var openPostId by remember { mutableStateOf(initialOpenPostId) }
+    var openPostId by remember(initialOpenPostId) { mutableStateOf(initialOpenPostId) }
     var commentsByPost by remember { mutableStateOf<Map<String, List<JMap>>>(emptyMap()) }
     var commentsLoading by rememberSaveable { mutableStateOf(false) }
     var commentsError by rememberSaveable { mutableStateOf("") }
@@ -148,11 +151,40 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         openPostId = postId; commentsError = ""
         if (commentsByPost[postId] == null) loadComments(postId)
     }
-    fun submitComment(postId: String, parentId: String?, body: String) {
-        val text = body.trim(); if (text.isEmpty()) return
+    // The draft belongs to the thread until this reports success: onResult
+    // (false) leaves the typed reply in place instead of eating it.
+    fun submitComment(postId: String, parentId: String?, body: String, onResult: (Boolean) -> Unit) {
+        val text = body.trim()
+        if (text.isEmpty()) { onResult(false); return }
         scope.launch {
             val err = repo.addComment(postId, parentId, text)
-            if (err != null) msg = err else loadComments(postId)
+            if (err != null) { msg = err; onResult(false) }
+            else {
+                val patch: (List<JMap>) -> List<JMap> = { list ->
+                    list.map { if (it.s("id") == postId) CommunityDoc.withCommentDelta(it, 1) else it }
+                }
+                posts = patch(posts); savedPosts = patch(savedPosts)
+                loadComments(postId); onResult(true)
+            }
+        }
+    }
+    var likingIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    fun toggleLike(p: JMap) {
+        val uid = services.auth.user?.uid
+        if (uid.isNullOrBlank()) { msg = "سجّل الدخول أولاً لاستخدام المجتمع."; return }
+        val id = p.s("id")
+        if (id.isEmpty() || id in likingIds) return
+        likingIds = likingIds + id
+        // Optimistic patch through the same arithmetic the transaction
+        // uses; a failure toggles it back, so the count never lies.
+        val patch: (List<JMap>) -> List<JMap> = { list ->
+            list.map { if (it.s("id") == id) CommunityDoc.applyLikeToggle(it, uid) else it }
+        }
+        posts = patch(posts); savedPosts = patch(savedPosts)
+        scope.launch {
+            val err = repo.toggleLike(id)
+            likingIds = likingIds - id
+            if (err != null) { posts = patch(posts); savedPosts = patch(savedPosts); msg = err }
         }
     }
     fun voteComment(postId: String, commentId: String, vote: Int) {
@@ -187,7 +219,13 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             if (err != null) deleteError = err
             else {
                 deleteTarget = null
-                if (target.commentId != null) loadComments(target.postId) else { afterId = null; reload++ }
+                if (target.commentId != null) {
+                    val patch: (List<JMap>) -> List<JMap> = { list ->
+                        list.map { if (it.s("id") == target.postId) CommunityDoc.withCommentDelta(it, -1) else it }
+                    }
+                    posts = patch(posts); savedPosts = patch(savedPosts)
+                    loadComments(target.postId)
+                } else { afterId = null; reload++ }
             }
         }
     }
@@ -256,9 +294,34 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         blockedUids = next; writeBlocked(services.store, next); reportTarget = null
     }
 
-    // Legacy opens a post from a deep link (rfq_focus_post); the same entry point lets a render show the thread in context.
+    // Notification deep link: open the target post's thread, fetch the post
+    // itself when the first feed page does not hold it, then scroll to it
+    // (the comment, when named, scrolls/highlights inside the thread).
+    val focusRequester = remember { BringIntoViewRequester() }
+    var focusTried by remember(initialOpenPostId) { mutableStateOf(false) }
     LaunchedEffect(initialOpenPostId, canRead) {
-        if (canRead && initialOpenPostId != null && commentsByPost[initialOpenPostId] == null) loadComments(initialOpenPostId)
+        if (canRead && initialOpenPostId != null) {
+            // The target must be in the shown list: a leftover room filter
+            // or saved view would hide the very post the tap pointed at.
+            room = "all"; savedMode = false
+            openPostId = initialOpenPostId
+            if (commentsByPost[initialOpenPostId] == null) loadComments(initialOpenPostId)
+        }
+    }
+    LaunchedEffect(initialOpenPostId, canRead, feedLoaded, posts) {
+        val target = initialOpenPostId ?: return@LaunchedEffect
+        if (!canRead || !feedLoaded || focusTried) return@LaunchedEffect
+        if (CommunityDeepLink.indexOfPost(posts, target) >= 0) { focusTried = true; return@LaunchedEffect }
+        focusTried = true
+        val post = repo.loadPost(target)
+        if (post != null) posts = listOf(post) + posts
+        else msg = "المشاركة اللي جالك إشعار عنها مش متاحة أو اتحذفت."
+    }
+    LaunchedEffect(initialOpenPostId, posts, openPostId) {
+        val target = initialOpenPostId ?: return@LaunchedEffect
+        if (CommunityDeepLink.indexOfPost(posts, target) >= 0) {
+            runCatching { focusRequester.bringIntoView() }
+        }
     }
 
     if (!repo.available) {
@@ -308,7 +371,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             RfButton(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك...", { showNew = !showNew })
             if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.goldText)
             if (showNew) PostComposer(repo, health, proNow, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msg = it })
-            val shown = if (savedMode) savedPosts.filter { it.s("uid") !in blockedUids } else visible
+            val shown = if (savedMode) savedPosts.filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids } else visible
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
             if (shownLoading && shown.isEmpty()) LoadingState(if (savedMode) CommunityGate.LOADING_SAVED else CommunityGate.LOADING_POSTS)
@@ -318,6 +381,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 val id = p.s("id")
                 PostCard(
                     p, health, nowMs(),
+                    highlighted = id == initialOpenPostId,
+                    highlightCommentId = if (id == initialOpenPostId) initialHighlightCommentId else null,
+                    focusModifier = if (id == initialOpenPostId) Modifier.bringIntoViewRequester(focusRequester) else Modifier,
+                    onToggleLike = { toggleLike(p) },
                     expanded = openPostId == id,
                     comments = commentsByPost[id].orEmpty(),
                     commentsLoading = commentsLoading && openPostId == id,
@@ -326,24 +393,24 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     myUid = services.auth.user?.uid,
                     onToggleComments = { toggleComments(id) },
                     onRetryComments = { loadComments(id) },
-                    onSubmitComment = { parentId, body -> submitComment(id, parentId, body) },
+                    onSubmitComment = { parentId, body, onResult -> submitComment(id, parentId, body, onResult) },
                     onVoteComment = { commentId, v -> voteComment(id, commentId, v) },
                     onDeleteComment = { commentId ->
                         val c = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }
                         openDelete(DeleteTarget(postId = id, commentId = commentId, targetType = "comment", preview = c?.s("body").orEmpty()))
                     },
-                    onOpenProfile = { openProfile(p.s("uid")) },
+                    onOpenProfile = { openProfile(CommunityDoc.authorUid(p)) },
                     bookmarked = id in bookmarks, onToggleBookmark = { toggleBookmark(id) },
-                    canEdit = services.auth.user?.uid != null && p.s("uid") == services.auth.user?.uid && PostEdit.allowed(p["createdAtMs"], proNow, nowMs()),
-                    canDelete = services.auth.user?.uid != null && p.s("uid") == services.auth.user?.uid,
+                    canEdit = CommunityDoc.isMine(p, services.auth.user?.uid) && PostEdit.allowed(p["createdAtMs"], proNow, nowMs()),
+                    canDelete = CommunityDoc.isMine(p, services.auth.user?.uid),
                     editing = editingId == id, editTitle = editTitle, editBody = editBody, editBusy = editBusy, editError = editError,
                     onStartEdit = { startEdit(p) }, onEditTitle = { editTitle = it }, onEditBody = { editBody = it },
                     onSaveEdit = { saveEdit() }, onCancelEdit = { editingId = null; editError = "" },
                     onDeletePost = { openDelete(DeleteTarget(postId = id, targetType = "post", preview = p.s("title").ifEmpty { p.s("body") })) },
-                    onReportPost = { openReport(ReportTarget(postId = id, targetUid = p.s("uid").takeIf { it.isNotEmpty() })) },
+                    onReportPost = { openReport(ReportTarget(postId = id, targetUid = CommunityDoc.authorUid(p).takeIf { it.isNotEmpty() })) },
                     onBestComment = { commentId -> toggleBest(p, commentId) },
                     onReportComment = { commentId ->
-                        val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.s("uid")?.takeIf { it.isNotEmpty() }
+                        val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.let { CommunityDoc.authorUid(it) }?.takeIf { it.isNotEmpty() }
                         openReport(ReportTarget(postId = id, commentId = commentId, targetUid = uid))
                     }
                 )
@@ -383,10 +450,12 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun PostCard(
     p: JMap, health: Boolean, now: Double,
+    highlighted: Boolean = false, highlightCommentId: String? = null,
+    focusModifier: Modifier = Modifier, onToggleLike: () -> Unit = {},
     expanded: Boolean, comments: List<JMap>, commentsLoading: Boolean, commentsError: String,
     commentVotes: Map<String, Int>, myUid: String?,
     onToggleComments: () -> Unit, onRetryComments: () -> Unit,
-    onSubmitComment: (String?, String) -> Unit, onVoteComment: (String, Int) -> Unit,
+    onSubmitComment: (String?, String, (Boolean) -> Unit) -> Unit, onVoteComment: (String, Int) -> Unit,
     onDeleteComment: (String) -> Unit, onReportComment: (String) -> Unit, onOpenProfile: () -> Unit,
     onBestComment: (String) -> Unit,
     onReportPost: () -> Unit,
@@ -400,8 +469,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     val tier = CommunityProfile.tierForPoints(p["authorPoints"] ?: 0.0)
     val official = p["isOfficialRafeeq"] == true
     val tag = CommunityData.POST_TAGS.firstOrNull { it.id == (p.s("tag").ifEmpty { "question" }) } ?: CommunityData.POST_TAGS[0]
-    val border = if (p["pinned"] == true) pal.brass else if (dark) pal.nightLine else pal.line
-    RfCard(Modifier.border(1.dp, border, RoundedCornerShape(24.dp))) {
+    // A deep-linked post is ringed in brass so the eye lands on it after
+    // the scroll; pinned keeps its ring, everything else the hairline.
+    val border = if (highlighted || p["pinned"] == true) pal.brass else if (dark) pal.nightLine else pal.line
+    RfCard(focusModifier.border(if (highlighted) 2.dp else 1.dp, border, RoundedCornerShape(24.dp))) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
@@ -459,7 +530,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // each label into vertical letters, and counts are bidi-isolated
         // with ltr() so number/word order cannot flip.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(ltr("${p.n("likesCount").toInt()} إعجاب"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+            val likedByMe = p["likedByMe"] == true || (myUid != null && myUid in CommunityDoc.stringList(p["likedBy"]))
+            Text(ltr("${p.n("likesCount").toInt()} إعجاب") + if (likedByMe) " ✓" else "", Modifier.clickable(onClick = onToggleLike).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
             Text(if (expanded) "إخفاء التعليقات" else ltr("${p.n("commentsCount").toInt()} تعليق"), Modifier.clickable(onClick = onToggleComments).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
             Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
             if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
@@ -473,8 +545,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             else if (comments.isEmpty()) MutedText("لسه مفيش تعليقات على المشاركة دي. ابدأ إنت.")
             else CommentThread(
                 post = p, comments = comments, myVotes = commentVotes, isAdmin = false, myUid = myUid,
+                highlightCommentId = highlightCommentId,
                 onVote = { commentId, v -> onVoteComment(commentId, v) },
-                onSubmit = { parentId, body -> onSubmitComment(parentId, body) },
+                onSubmit = { parentId, body, onResult -> onSubmitComment(parentId, body, onResult) },
                 onDelete = { commentId -> onDeleteComment(commentId) },
                 onReport = { commentId -> onReportComment(commentId) },
                 onBest = { commentId -> onBestComment(commentId) }

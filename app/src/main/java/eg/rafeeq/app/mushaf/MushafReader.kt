@@ -93,6 +93,14 @@ class MushafReader(
             activeAyahIndex = meta?.ayahs?.indexOfFirst {
                 it.sura == track?.sura && it.numberInSurah == track?.ayah
             }?.takeIf { it >= 0 } ?: activeAyahIndex
+            // The ayah being heard is the last-read position too — saved
+            // locally, so reopening offline resumes at this ayah.
+            if (track != null) {
+                val name = meta?.ayahs?.firstOrNull {
+                    it.sura == track.sura && it.numberInSurah == track.ayah
+                }?.surahNameAr ?: ""
+                settings.markRead(track.page, track.sura, name, track.ayah)
+            }
             emit()
         }
     }
@@ -189,6 +197,19 @@ class MushafReader(
                 pageFile = result.file
                 format = result.format
                 pageState = PageState.READY
+                // Save the last-read page NOW, from local knowledge only
+                // (surah from the bundled start-page table). Before
+                // 2026-12-15 this waited for the network page-meta below,
+                // so turning pages offline never saved the position and
+                // reopening went back to the last online page. A page
+                // that failed to load is not saved — it was never read.
+                val previous = settings.readResume()
+                val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
+                    previous.surahNum
+                } else {
+                    MushafConfig.surahForPage(p)
+                }
+                settings.markRead(p, surah, "")
             } else {
                 pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
                 else PageState.ERROR
@@ -205,7 +226,26 @@ class MushafReader(
             if (generation != loadGeneration) return@Thread
             meta = fetchedMeta
             meta?.let {
-                settings.markRead(p, it.firstSurah, it.firstSurahNameAr)
+                // Restore the saved ayah on this page (offline reopen
+                // included: the position came from the local store, only
+                // the ayah list needed the network). Then re-save with
+                // the real surah name, keeping that ayah.
+                val saved = settings.readResume()
+                val savedAyah = if (saved != null && saved.page == p) saved.ayah else 0
+                if (savedAyah > 0) {
+                    val idx = it.ayahs.indexOfFirst { a ->
+                        a.sura == saved?.surahNum && a.numberInSurah == savedAyah
+                    }
+                    if (idx >= 0) activeAyahIndex = idx
+                }
+                val savedAyahEntry = it.ayahs.getOrNull(activeAyahIndex)
+                    ?.takeIf { a -> savedAyah > 0 && a.numberInSurah == savedAyah }
+                settings.markRead(
+                    p,
+                    savedAyahEntry?.sura ?: it.firstSurah,
+                    savedAyahEntry?.surahNameAr ?: it.firstSurahNameAr,
+                    savedAyah
+                )
             }
             emit()
             // Warm the next page so swiping feels instant (Phase 1 L454).
@@ -254,8 +294,14 @@ class MushafReader(
         val ayahs = meta?.ayahs ?: return
         if (index !in ayahs.indices) return
         activeAyahIndex = index
+        val ayah = ayahs[index]
+        settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
         playback.playFromAyah(
-            reciterId = currentReciterId,
+            // Read fresh from the store on every play: the reciter select
+            // lives in the Mushaf section and may have changed after this
+            // reader was built (2026-12-15 — it previously never reached
+            // the reader at all).
+            reciterId = settings.reciterId,
             page = page,
             pageAyahs = ayahs,
             startIndex = index
@@ -277,7 +323,13 @@ class MushafReader(
         val idx = meta?.ayahs?.indexOfFirst {
             it.sura == hit.sura && it.numberInSurah == hit.ayah
         } ?: -1
-        if (idx >= 0) activeAyahIndex = idx
+        if (idx >= 0) {
+            activeAyahIndex = idx
+            val ayah = meta?.ayahs?.getOrNull(idx)
+            if (ayah != null) {
+                settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
+            }
+        }
         emit()
         return hit
     }
@@ -298,8 +350,16 @@ class MushafReader(
         emit()
     }
 
-    /** The reciter currently selected in the reader (persisted by the UI). */
-    var currentReciterId: String = MushafReciters.default().id
+    /**
+     * The reciter currently selected in the Mushaf section, backed by
+     * [MushafSettings.reciterId] (the select's own key) so reads are
+     * always current and writes persist where the select reads them.
+     */
+    var currentReciterId: String
+        get() = settings.reciterId
+        set(value) {
+            settings.reciterId = value
+        }
 
     /** Highlights for the current page, for the highlight overlay. */
     fun highlightsForPage(): List<MushafAyahinfo.AyahHighlight> =

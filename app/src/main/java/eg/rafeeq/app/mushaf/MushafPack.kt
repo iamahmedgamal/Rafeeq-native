@@ -64,4 +64,35 @@ object MushafPackLogic {
 
     fun percent(done: Int, total: Int): Int =
         if (total <= 0) 0 else (done.coerceIn(0, total) * 100 / total)
+
+    /**
+     * Cached-page count the download card should believe. The section
+     * screen snapshots the disk count once at composition; while the pack
+     * downloads that snapshot goes stale, and when the download completes
+     * it still says «not complete» — the card stayed on screen offering a
+     * retry for a finished download (2026-12-15). The live pack state is
+     * fresher than the snapshot, so the card takes the max of both.
+     * [statePages] is the state's own count (Downloading.done,
+     * Complete/Incomplete.cachedPages), null while Idle.
+     */
+    fun effectiveCachedPages(
+        snapshotCached: Int,
+        statePages: Int?,
+        totalPages: Int = MushafConfig.TOTAL_PAGES,
+    ): Int = maxOf(snapshotCached, statePages ?: 0).coerceIn(0, totalPages)
+
+    /**
+     * Whether the download card shows at all: while pages are missing or
+     * a download is running — and never once the pack reports Complete,
+     * even if the screen's cached-count snapshot is stale.
+     */
+    fun showDownloadCard(
+        snapshotCached: Int,
+        statePages: Int?,
+        downloading: Boolean,
+        complete: Boolean,
+        totalPages: Int = MushafConfig.TOTAL_PAGES,
+    ): Boolean =
+        !complete &&
+            (downloading || effectiveCachedPages(snapshotCached, statePages, totalPages) < totalPages)
 }

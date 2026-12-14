@@ -8,6 +8,12 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
+  <!-- Barcode scan («بدّل منتجك», products/ui/BarcodeScan.kt) requests CAMERA at runtime;
+       without the declaration here the request is denied instantly and the scanner can
+       never open. The feature is optional: manual entry stays, and devices without a
+       camera must still install the app. -->
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <!-- Foreground trip tracking (trains module, TrainTrackingService): location type, Android 14+. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>

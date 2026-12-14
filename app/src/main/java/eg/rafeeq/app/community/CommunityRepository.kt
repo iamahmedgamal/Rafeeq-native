@@ -17,6 +17,9 @@ interface CommunityRepository {
     /** Legacy action report. accepted=false carries the message the sheet shows; autoHidden is the legacy "content held for review" case. */
     data class ReportOutcome(val accepted: Boolean, val autoHidden: Boolean = false, val message: String? = null)
     suspend fun loadFeed(afterPostId: String?): FeedPage
+    /** One post by id, normalised like a feed row — the notification deep link lands here when
+     *  the post is not on the first feed page. Null when it does not exist or is deleted/hidden. */
+    suspend fun loadPost(postId: String): JMap? = null
     /** Legacy action create_post. Returns null on success or an Arabic error message. */
     suspend fun createPost(room: String, tag: String, title: String, body: String, asOfficial: Boolean): String? = OFFLINE
     suspend fun toggleLike(postId: String): String? = OFFLINE

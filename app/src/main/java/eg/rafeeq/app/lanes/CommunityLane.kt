@@ -3,6 +3,7 @@ package eg.rafeeq.app.lanes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import eg.rafeeq.app.community.CommunityDeepLink
 import eg.rafeeq.app.community.FirestoreCommunityRepository
 import eg.rafeeq.app.community.NoBackendCommunityRepository
 import eg.rafeeq.app.community.ui.CommunityFeedScreen
@@ -28,6 +29,14 @@ object CommunityLane : LaneEntry {
                 } else NoBackendCommunityRepository
             } catch (e: Exception) { NoBackendCommunityRepository }
         }
-        CommunityFeedScreen(nav, services, repo)
+        // A notification tap arrives as the lane route (post:<id>[:comment:<id>],
+        // see CommunityDeepLink): open that post's thread, scroll to it and
+        // highlight the named comment instead of landing on the plain feed.
+        val target = CommunityDeepLink.parse(route)
+        CommunityFeedScreen(
+            nav, services, repo,
+            initialOpenPostId = target?.postId,
+            initialHighlightCommentId = target?.commentId
+        )
     }
 }

@@ -8,7 +8,7 @@ import org.json.JSONObject
  * Products catalogue («بدّل منتجك») — batch 1: bundled data + directory.
  *
  * Data provenance: converted verbatim from legacy `src/data/productsSeed.js`
- * (EGYPT_PRODUCTS_SEED), 375 items, pack `products-egypt` v1. The bundled
+ * (EGYPT_PRODUCTS_SEED), 375 items, pack `products` v1. The bundled
  * asset is the floor; a dashboard diff may replace it later through the
  * data-packs manifest (Ahmed's data direction: base data in the APK, server
  * read is only the version manifest). No network read on screen open.
@@ -58,7 +58,15 @@ data class Product(
 
 object ProductCatalog {
 
-    const val PACK_ID = "products-egypt"
+    /**
+     * The one pack id for this catalogue — the same id registered in
+     * `DataPacks.REGISTRY` (`Pack("products", "data/products.json")`), which
+     * is what the dashboard manifest downloads against. This used to read
+     * "products-egypt": `DataPacks.readText` returned null for the unknown
+     * id, so every load silently fell back to the bundled asset and a
+     * dashboard diff could never reach the screen.
+     */
+    const val PACK_ID = "products"
     const val ASSET = "data/products.json"
 
     /** Installed dashboard diff when present, otherwise the bundled asset. */

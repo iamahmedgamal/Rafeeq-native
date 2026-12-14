@@ -38,6 +38,17 @@ class MushafSettings(
         const val KEY_BOOKMARKS = "rafeeq_mushaf_bookmarks"
         const val KEY_READ = "rafeeq_wird_read"
         const val KEY_AUDIO_RESUME = "rafeeq_audio_resume"
+        /** The reciter the Mushaf section select saves (MushafScreen). The
+         *  reader MUST read this same key — before 2026-12-15 it never did,
+         *  so the select changed nothing audible and every ayah played in
+         *  the default voice. */
+        const val KEY_RECITER = "rafeeq_reciter"
+        /** Canonical wird-resume record the Mushaf section / home shortcut
+         *  read (WirdResumeReader.READ_KEY, JSON). markRead writes BOTH
+         *  this and the legacy pipe record under [KEY_READ]: before
+         *  2026-12-15 the reader wrote only its own key, so page turns
+         *  inside the reader never moved the section's «كمّل من هنا». */
+        const val KEY_WIRD_READ = "rfq_wird_last_read"
 
         const val BRIGHTNESS_MIN = 60
         const val BRIGHTNESS_MAX = 130
@@ -78,6 +89,24 @@ class MushafSettings(
         }
         set(value) {
             store.set(KEY_MODE, value.name.lowercase())
+        }
+
+    // ---- Reciter (the Mushaf section select, [KEY_RECITER]) -----------------
+    // One source of truth for «القارئ المختار»: the select writes this key,
+    // the reader reads it fresh on every play (so changing it while the
+    // reader module is already built still takes effect), and an unset or
+    // unknown id resolves to [MushafReciters.default] — the same default
+    // the select now displays, never a different voice than the one shown.
+    // Legacy ids from the old 16-row table resolve through
+    // [MushafReciters.byId] to their canonical id.
+    var reciterId: String
+        get() = store.get(KEY_RECITER)
+            ?.let { MushafReciters.byId(it)?.id }
+            ?: MushafReciters.default().id
+        set(value) {
+            val canonical = MushafReciters.byId(value)?.id
+                ?: MushafReciters.default().id
+            store.set(KEY_RECITER, canonical)
         }
 
     /**
@@ -212,37 +241,119 @@ class MushafSettings(
         val surahNum: Int,
         val surahNameAr: String,
         val bookmarked: Boolean,
-        val atMillis: Long
+        val atMillis: Long,
+        /** Last ayah reached on [page] (1-based in its surah), 0 = page only. */
+        val ayah: Int = 0
     )
 
-    fun markRead(page: Int, surahNum: Int, surahNameAr: String) {
+    /**
+     * Records the last-read position. Pure local store writes — no network
+     * anywhere on this path, so it works fully offline. Writes every key
+     * any surface reads: [KEY_LAST_PAGE], the canonical wird JSON
+     * ([KEY_WIRD_READ], the Mushaf section / home «كمّل من هنا») and the
+     * legacy pipe record ([KEY_READ], this class's own older format).
+     * A blank [surahNameAr] (offline page turn, meta not fetched) keeps
+     * the previous name when the surah is unchanged instead of erasing it.
+     */
+    fun markRead(page: Int, surahNum: Int, surahNameAr: String, ayah: Int = 0) {
         if (page !in 1..MushafConfig.TOTAL_PAGES) return
+        val surah = surahNum.coerceIn(0, 114)
+        val previous = readResume()
+        val name = surahNameAr.ifBlank {
+            if (previous != null && previous.surahNum == surah) previous.surahNameAr else ""
+        }
+        // Moving to a new page without an ayah must not keep the old page's
+        // ayah; staying on the same page without one keeps it.
+        val keptAyah = when {
+            ayah > 0 -> ayah
+            previous != null && previous.page == page -> previous.ayah
+            else -> 0
+        }
+        val at = clock.nowMillis()
         store.set(KEY_LAST_PAGE, page.toString())
+        store.set(KEY_READ, "$page|$surah|$name|$at|$keptAyah")
         store.set(
-            KEY_READ,
-            "$page|${surahNum.coerceIn(0, 114)}|$surahNameAr|${clock.nowMillis()}"
+            KEY_WIRD_READ,
+            "{\"page\":$page,\"surahNum\":$surah," +
+                "\"surahName\":${jsonString(name)},\"ayah\":$keptAyah,\"at\":$at}"
         )
     }
 
     fun readResume(): ResumePoint? {
-        val read = store.get(KEY_READ)?.split("|")
-        val readPage = read?.getOrNull(0)?.toIntOrNull()
+        // Canonical wird JSON first (written by the Mushaf section and, now,
+        // by markRead), then the legacy pipe record, then the bare last
+        // page — whichever a given install actually has.
+        val wird = store.get(KEY_WIRD_READ)
+        val wirdPage = wird?.let { jsonInt(it, "page") }
             ?.takeIf { it in 1..MushafConfig.TOTAL_PAGES }
-        var page = readPage
+        val read = store.get(KEY_READ)?.split("|")
+        val pipePage = read?.getOrNull(0)?.toIntOrNull()
+            ?.takeIf { it in 1..MushafConfig.TOTAL_PAGES }
+        var page = wirdPage ?: pipePage
         if (page == null) {
             val stored = store.get(KEY_LAST_PAGE)?.toIntOrNull()
                 ?.takeIf { it in 1..MushafConfig.TOTAL_PAGES }
             if (stored != null && (stored > 1 || bookmarks().isNotEmpty())) page = stored
         }
         if (page == null) return null
-        val surahNum = read?.getOrNull(1)?.toIntOrNull() ?: 0
-        val surahName = read?.getOrNull(2) ?: ""
-        val at = read?.getOrNull(3)?.toLongOrNull() ?: 0L
+        // Fields come from the record that supplied the page; the other
+        // record only fills gaps (e.g. a name the offline write lacked).
+        val surahNum = (if (wirdPage != null) wird?.let { jsonInt(it, "surahNum") } else null)
+            ?.takeIf { it > 0 }
+            ?: (if (pipePage == page) read?.getOrNull(1)?.toIntOrNull() else null) ?: 0
+        // Gap-filling from the pipe record only when it is about the SAME
+        // page — an older record's name/ayah must not leak onto a new page.
+        val pipeSamePage = pipePage == page
+        val surahName = (if (wirdPage != null) wird?.let { jsonStringField(it, "surahName") } else null)
+            ?.takeIf { it.isNotBlank() }
+            ?: (if (pipeSamePage) read?.getOrNull(2) else null) ?: ""
+        val at = (if (wirdPage != null) wird?.let { jsonLong(it, "at") } else null)
+            ?: read?.getOrNull(3)?.toLongOrNull() ?: 0L
+        val ayah = (if (wirdPage != null) wird?.let { jsonInt(it, "ayah") } else null)
+            ?.takeIf { it > 0 }
+            ?: (if (pipeSamePage) read?.getOrNull(4)?.toIntOrNull()?.takeIf { it > 0 } else null) ?: 0
         return ResumePoint(
             page = page, surahNum = surahNum, surahNameAr = surahName,
-            bookmarked = bookmarks().contains(page), atMillis = at
+            bookmarked = bookmarks().contains(page), atMillis = at, ayah = ayah
         )
     }
+
+    // Minimal JSON field scans for the one flat record above — same
+    // dependency-free style as MushafAyahinfo.parsePageAyahs.
+    private fun jsonInt(json: String, key: String): Int? = jsonLong(json, key)?.toInt()
+
+    private fun jsonLong(json: String, key: String): Long? {
+        val idx = json.indexOf("\"$key\"")
+        if (idx < 0) return null
+        val colon = json.indexOf(':', idx + key.length + 2)
+        if (colon < 0) return null
+        return json.substring(colon + 1).trimStart()
+            .takeWhile { it.isDigit() || it == '-' }
+            .toLongOrNull()
+    }
+
+    private fun jsonStringField(json: String, key: String): String? {
+        val idx = json.indexOf("\"$key\"")
+        if (idx < 0) return null
+        val colon = json.indexOf(':', idx + key.length + 2)
+        if (colon < 0) return null
+        val quote = json.indexOf('"', colon + 1)
+        if (quote < 0) return null
+        val out = StringBuilder()
+        var i = quote + 1
+        while (i < json.length) {
+            when (val c = json[i]) {
+                '\\' -> if (i + 1 < json.length) { out.append(json[i + 1]); i++ }
+                '"' -> return out.toString()
+                else -> out.append(c)
+            }
+            i++
+        }
+        return null
+    }
+
+    private fun jsonString(value: String): String =
+        "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
     /** The one page «كمّل من هنا» must open, or 0 when the person never read. */
     fun resumePage(): Int = readResume()?.page ?: 0
@@ -254,6 +365,10 @@ class MushafSettings(
     // ---- Bookmarks ----------------------------------------------------------
     fun bookmarks(): List<Int> =
         store.get(KEY_BOOKMARKS)
+            // The Mushaf section stores bookmarks as a JSON array
+            // (WirdResumeReader), this class as a comma list — read both,
+            // so the resume card's bookmarked flag agrees with the section.
+            ?.trim('[', ']')
             ?.split(",")
             ?.mapNotNull { it.toIntOrNull() }
             ?.filter { it in 1..MushafConfig.TOTAL_PAGES }

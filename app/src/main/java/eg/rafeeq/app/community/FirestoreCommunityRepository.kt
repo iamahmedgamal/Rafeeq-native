@@ -25,16 +25,14 @@ import kotlinx.coroutines.tasks.await
  * (firebase-bom 33.1.2, firebase-firestore-ktx and firebase-auth-ktx are already present,
  * so no dependency was added).
  *
- * NOT verified on-branch (GitHub search hit HTTP 429 while looking up the wiring site,
- * so no further GitHub reads were made): the exact UI keys the community screens read
- * from each post/comment map, and the [JMap] concrete type. This file therefore keeps
- * Firestore document data untouched and only adds "id" (see [toJMap]), and uses the
- * field names below. Confirm the keys against the community UI before relying on it:
- * post — room, tag, title, body, authorUid, authorName, official, status, createdAt,
- * likeCount, likedBy, commentCount, bestAnswerId; comment — authorUid, authorName, body,
- * parentCommentId, status, createdAt, upvoters, downvoters, voteCount; bookmark —
- * postId, savedAt; report — postId, commentId, reason, reporterUid, status, createdAt;
- * profile — the users/{uid} document plus "recentPosts".
+ * Write keys are the canonical ones the rules allow: post — room, tag, title, body,
+ * authorUid, authorName, official, status, createdAt, likeCount, likedBy, commentCount,
+ * bestAnswerId; comment — authorUid, authorName, body, parentCommentId, status, createdAt,
+ * upvoters, downvoters, voteCount; bookmark — postId, savedAt; report — postId, commentId,
+ * reason, reporterUid, status, createdAt; profile — the users/{uid} document plus its
+ * recent posts. The screens read the legacy spellings (uid, likesCount, commentsCount,
+ * createdAtMs…), so reads are normalised through [CommunityDoc] — which also accepts
+ * old documents written with either spelling — and writes never carry the legacy keys.
  *
  * Composite indexes required (see firestore.indexes.json at the repo root):
  * communityPosts (status ASC, createdAt DESC) for the feed, and communityPosts
@@ -65,10 +63,20 @@ class FirestoreCommunityRepository(
                 base.startAfter(anchor)
             }
             val snap = query.get().await()
-            val posts = snap.documents.map { toJMap(it) }
+            val posts = snap.documents.map { toPostJMap(it) }.filter { CommunityDoc.isVisible(it) }
             CommunityRepository.FeedPage(posts, posts.size == FEED_PAGE_SIZE)
         } catch (e: Exception) {
             CommunityRepository.FeedPage(emptyList(), false, FEED_ERROR)
+        }
+    }
+
+    override suspend fun loadPost(postId: String): JMap? {
+        return try {
+            val snap = firestore.collection(POSTS).document(postId).get().await()
+            if (!snap.exists()) null
+            else toPostJMap(snap).takeIf { CommunityDoc.isVisible(it) }
+        } catch (e: Exception) {
+            null
         }
     }
 
@@ -114,11 +122,14 @@ class FirestoreCommunityRepository(
             // lose each other's like or drift likeCount away from likedBy.
             firestore.runTransaction { tx ->
                 val current = tx.get(ref)
-                val likedBy = stringList(current, "likedBy")
-                val updated = if (uid in likedBy) likedBy - uid else likedBy + uid
+                // Only likedBy/likeCount change — the two fields the rules
+                // let a non-author touch. The count moves by delta so a
+                // legacy count recorded before likedBy existed survives.
+                val stored = ((current.get("likeCount") as? Number) ?: (current.get("likesCount") as? Number))?.toInt() ?: 0
+                val t = CommunityDoc.toggleLike(stringList(current, "likedBy"), stored, uid)
                 tx.update(
                     ref,
-                    mapOf("likedBy" to updated, "likeCount" to updated.size)
+                    mapOf("likedBy" to t.likedBy, "likeCount" to t.likeCount)
                 )
             }.await()
             null
@@ -170,13 +181,18 @@ class FirestoreCommunityRepository(
                 "voteCount" to 0
             )
             if (parentCommentId != null) comment["parentCommentId"] = parentCommentId
-            // Comment + counter go together, as FirestoreTicketSource.reply batches a
-            // thread message with its ticket update: a comment without the count
-            // moving would leave the post badge wrong.
-            val batch = firestore.batch()
-            batch.set(postRef.collection(COMMENTS).document(), comment)
-            batch.update(postRef, "commentCount", FieldValue.increment(1))
-            batch.commit().await()
+            // Comment + counter go together in one transaction: a comment
+            // without the count moving would leave the post badge wrong.
+            // The counter is computed from whichever spelling the post
+            // carries — a plain increment would start commentCount at 1 on
+            // a legacy post whose commentsCount already says 10.
+            val commentRef = postRef.collection(COMMENTS).document()
+            firestore.runTransaction { tx ->
+                val post = tx.get(postRef)
+                val stored = ((post.get("commentCount") as? Number) ?: (post.get("commentsCount") as? Number))?.toInt() ?: 0
+                tx.set(commentRef, comment)
+                tx.update(postRef, "commentCount", stored + 1)
+            }.await()
             null
         } catch (e: Exception) {
             FailureText.failureText(e, "ar", "تعذّر إضافة التعليق، حاول مرة أخرى.")
@@ -203,8 +219,14 @@ class FirestoreCommunityRepository(
                 base.startAfter(anchor)
             }
             val snap = query.get().await()
-            val comments = snap.documents.map { toJMap(it) }
-            CommunityRepository.CommentPage(comments, comments.size == COMMENT_PAGE_SIZE)
+            // Deleted/hidden comments never reach the thread. The query has
+            // no status condition (that would need its own composite index),
+            // so the filter is here; hasMore still counts the raw page, or
+            // a page of hidden comments would end paging early.
+            val comments = CommunityDoc.visibleComments(
+                snap.documents.map { toCommentJMap(it) }
+            )
+            CommunityRepository.CommentPage(comments, snap.documents.size == COMMENT_PAGE_SIZE)
         } catch (e: Exception) {
             CommunityRepository.CommentPage(emptyList(), false, COMMENTS_ERROR)
         }
@@ -255,11 +277,13 @@ class FirestoreCommunityRepository(
             val ref = postRef.collection(COMMENTS).document(commentId)
             val snap = ref.get().await()
             if (!snap.exists()) return "التعليق غير موجود."
-            if (snap.getString("authorUid") != uid) return "لا يمكنك حذف تعليق لا يخصّك."
-            val batch = firestore.batch()
-            batch.delete(ref)
-            batch.update(postRef, "commentCount", FieldValue.increment(-1))
-            batch.commit().await()
+            if (!CommunityDoc.isMine(snap.data.orEmpty(), uid)) return "لا يمكنك حذف تعليق لا يخصّك."
+            firestore.runTransaction { tx ->
+                val post = tx.get(postRef)
+                val stored = ((post.get("commentCount") as? Number) ?: (post.get("commentsCount") as? Number))?.toInt() ?: 0
+                tx.delete(ref)
+                tx.update(postRef, "commentCount", (stored - 1).coerceAtLeast(0))
+            }.await()
             null
         } catch (e: Exception) {
             FailureText.failureText(e, "ar", "تعذّر حذف التعليق، حاول مرة أخرى.")
@@ -273,7 +297,7 @@ class FirestoreCommunityRepository(
             val ref = firestore.collection(POSTS).document(postId)
             val snap = ref.get().await()
             if (!snap.exists()) return "المنشور غير موجود."
-            if (snap.getString("authorUid") != uid) return "لا يمكنك تعديل منشور لا يخصّك."
+            if (!CommunityDoc.isMine(snap.data.orEmpty(), uid)) return "لا يمكنك تعديل منشور لا يخصّك."
             ref.update(
                 mapOf(
                     "title" to title.trim(),
@@ -293,7 +317,7 @@ class FirestoreCommunityRepository(
             val ref = firestore.collection(POSTS).document(postId)
             val snap = ref.get().await()
             if (!snap.exists()) return "المنشور غير موجود."
-            if (snap.getString("authorUid") != uid) return "لا يمكنك حذف منشور لا يخصّك."
+            if (!CommunityDoc.isMine(snap.data.orEmpty(), uid)) return "لا يمكنك حذف منشور لا يخصّك."
             // Soft delete: the feed only lists status == active, and keeping the
             // document preserves its comments and reports for review.
             ref.update(
@@ -342,7 +366,7 @@ class FirestoreCommunityRepository(
             val posts = marks.mapNotNull { mark ->
                 val postId = mark.getString("postId") ?: mark.id
                 val post = firestore.collection(POSTS).document(postId).get().await()
-                if (post.exists() && post.getString("status") == ACTIVE) toJMap(post) else null
+                if (post.exists()) toPostJMap(post).takeIf { CommunityDoc.isVisible(it) } else null
             }
             CommunityRepository.FeedPage(posts, marks.size == SAVED_PAGE_SIZE)
         } catch (e: Exception) {
@@ -405,7 +429,7 @@ class FirestoreCommunityRepository(
             val ref = firestore.collection(POSTS).document(postId)
             val snap = ref.get().await()
             if (!snap.exists()) return "المنشور غير موجود."
-            if (snap.getString("authorUid") != uid) {
+            if (!CommunityDoc.isMine(snap.data.orEmpty(), uid)) {
                 return "فقط صاحب المنشور يختار أفضل إجابة."
             }
             if (commentId != null) {
@@ -425,7 +449,7 @@ class FirestoreCommunityRepository(
             if (!snap.exists()) {
                 return CommunityRepository.ProfileResult(null, PROFILE_ERROR)
             }
-            val profile = toJMap(snap).toMutableMap()
+            val profile = (snap.data.orEmpty()).toMutableMap()
             // Recent posts ride inside the profile map; if that query fails (e.g.
             // its composite index is not deployed yet) the profile still loads.
             try {
@@ -434,25 +458,26 @@ class FirestoreCommunityRepository(
                     .whereEqualTo("status", ACTIVE)
                     .orderBy("createdAt", Query.Direction.DESCENDING)
                     .limit(5).get().await()
-                profile["recentPosts"] = recent.documents.map { toJMap(it) }
+                profile["recentPosts"] = recent.documents.map { toPostJMap(it) }
             } catch (ignored: Exception) {
             }
-            CommunityRepository.ProfileResult(profile)
+            CommunityRepository.ProfileResult(CommunityDoc.normalizeProfile(profile, uid))
         } catch (e: Exception) {
             CommunityRepository.ProfileResult(null, PROFILE_ERROR)
         }
     }
 
     /**
-     * Document data untouched, plus the document id — the UI reads posts/comments
-     * as maps and needs the id to page, like, and open them. Timestamps stay as
-     * Firestore Timestamps, exactly as legacy stored them.
+     * A post document in the shape the screens read (see [CommunityDoc]):
+     * canonical and legacy keys side by side, createdAtMs derived from the
+     * server timestamp, isMine/likedByMe resolved for the signed-in user.
      */
-    private fun toJMap(doc: DocumentSnapshot): JMap {
-        val map = doc.data.orEmpty().toMutableMap()
-        map["id"] = doc.id
-        return map
-    }
+    private fun toPostJMap(doc: DocumentSnapshot): JMap =
+        CommunityDoc.normalizePost(doc.data.orEmpty(), doc.id, auth.currentUser?.uid)
+
+    /** A comment document in the shape the thread reads (see [CommunityDoc]). */
+    private fun toCommentJMap(doc: DocumentSnapshot): JMap =
+        CommunityDoc.normalizeComment(doc.data.orEmpty(), doc.id, auth.currentUser?.uid)
 
     private fun stringList(doc: DocumentSnapshot, field: String): List<String> {
         @Suppress("UNCHECKED_CAST")

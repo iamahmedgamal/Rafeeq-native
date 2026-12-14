@@ -46,7 +46,7 @@ data class InboxMsg(
  */
 object InboxHint {
     fun forMsg(m: InboxMsg): String = when {
-        m.postId.isNotEmpty() -> "اضغط لفتح المجتمع ←" // no post deep-link exists; the hint names the real destination
+        m.postId.isNotEmpty() -> "اضغط لفتح المشاركة ←" // the tap deep-links to this post (and comment) in the community
         m.targetTab.isNotEmpty() -> "اضغط لفتح القسم ←"
         m.from.startsWith("community") -> "اضغط لفتح المجتمع ←"
         else -> ""
