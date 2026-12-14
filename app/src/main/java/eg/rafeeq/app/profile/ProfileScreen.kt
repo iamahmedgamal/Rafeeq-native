@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -142,10 +144,11 @@ fun ProfileScreen(
             PfRow(R.drawable.lucide_log_out, "تسجيل خروج", { actions.signOut() }, showChevron = false)
             PfRow(R.drawable.lucide_trash_2, "حذف حسابي وبياناتي", onDeleteAccount, hint = "نهائي ومش بيرجع", danger = true, showChevron = false, last = true)
         }
-        Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
-        // Clearance for the tab bar and the floating R button, so the last
-        // groups (starting with «الوضع») can scroll fully into view.
-        Spacer(Modifier.height(96.dp))
+        Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.md), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
+        // Clearance for the tab bar and the floating R button: «تسجيل خروج»
+        // and the account group must scroll fully clear of the bottom edge
+        // (video 2026-12-14, logout cut at the screen bottom).
+        Spacer(Modifier.height(140.dp))
     }
     if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }
@@ -163,10 +166,14 @@ private fun SocialLinksSection(actions: ProfileActions) {
             Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 row.forEach { (n, u, ic) ->
                     val tint = if (dark) p.mint else p.nile
-                    Surface(Modifier.weight(1f).heightIn(min = 52.dp).clickable { actions.openUrl(u) }, shape = RoundedCornerShape(12.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
+                    Surface(Modifier.weight(1f).heightIn(min = 52.dp).semantics { if (n == "X") contentDescription = "X" }.clickable { actions.openUrl(u) }, shape = RoundedCornerShape(12.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
                         Column(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.sm), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs, Alignment.CenterVertically)) {
-                            if (n == "X") Text("𝕏", fontSize = RafeeqType.heading, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = tint) else Icon(painterResource(ic), null, Modifier.size(20.dp), tint = tint)
-                            Text(n, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = tint)
+                            // The 𝕏 glyph IS the name: no second small «X»
+                            // label under it (video 2026-12-14).
+                            if (n == "X") Text("𝕏", fontSize = RafeeqType.heading, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = tint) else {
+                                Icon(painterResource(ic), null, Modifier.size(20.dp), tint = tint)
+                                Text(n, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.SemiBold, color = tint)
+                            }
                         }
                     }
                 }

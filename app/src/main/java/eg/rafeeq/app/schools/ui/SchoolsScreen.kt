@@ -288,7 +288,9 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // Full name, wraps as many lines as it needs — the 2-line
+                // ellipsis cut names at the screen edge (video 2026-12-14).
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, Modifier.fillMaxWidth(), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = ink)
                 val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                 if (subtitle.isNotBlank()) MutedText(subtitle)
             }
@@ -297,7 +299,13 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
                 Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        RfButton(SchoolsCopy.CARD_BUTTON, onCard)
+        // Quiet outlined button at the start edge, not a full-width green
+        // block repeated on every card (video 2026-12-14).
+        RfButtonSecondary(
+            SchoolsCopy.CARD_BUTTON, onCard,
+            modifier = Modifier.align(Alignment.Start),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+        )
     }
 }
 

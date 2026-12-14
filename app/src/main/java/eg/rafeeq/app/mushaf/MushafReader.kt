@@ -163,6 +163,9 @@ class MushafReader(
         pageState = PageState.LOADING
         pageFile = null
         format = null
+        // The previous page's ayahs must not sit under the new page number
+        // while it loads (the early emit below would paint them there).
+        meta = null
         activeAyahIndex = 0
         emit()
         // The load below does blocking network I/O (PNG probe, page
@@ -172,7 +175,14 @@ class MushafReader(
         // style as the prefetch below. Never call this on the main thread
         // expecting the page to be loaded when it returns.
         Thread {
-            val probe = source.probePng()
+            // A cached page needs no network probe: probing first put up to
+            // seconds of «جارٍ تحميل الصفحة…» in front of a page already on
+            // disk. The probe only matters for a page that must be fetched.
+            val probe = if (cache.cachedPage(p) != null) {
+                MushafPageSource.PngProbeResult.NotProbed
+            } else {
+                source.probePng()
+            }
             val result = downloader.fetchPage(p, probe)
             if (generation != loadGeneration) return@Thread
             if (result.file != null) {
@@ -183,6 +193,10 @@ class MushafReader(
                 pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
                 else PageState.ERROR
             }
+            // Paint the page NOW. The ayah meta below is a separate network
+            // fetch; waiting for it kept the loading line on screen long
+            // after the page file itself was ready (Ahmed's video).
+            emit()
             val fetchedMeta = try {
                 fetchPageMeta(p)
             } catch (_: Exception) {
@@ -198,7 +212,14 @@ class MushafReader(
             if (p < MushafConfig.TOTAL_PAGES) {
                 Thread {
                     try {
-                        downloader.fetchPage(p + 1, probe)
+                        // The probe was skipped for a cached page; the
+                        // background warm-up is where it can afford to run.
+                        val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
+                            source.probePng()
+                        } else {
+                            probe
+                        }
+                        downloader.fetchPage(p + 1, warmProbe)
                     } catch (_: Exception) {
                     }
                 }.start()

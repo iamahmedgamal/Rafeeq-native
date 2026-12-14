@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,6 +35,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -218,13 +220,25 @@ fun MushafReaderScreen(
     // stays visible while a selection exists, so a long-press selection
     // is always actionable.
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    // The ayah list duplicates the printed page underneath it; shown by
+    // default it stole ~176dp from the page and shrank it to a thumbnail
+    // at the top of a dark void (Ahmed's video). It is opt-in now via the
+    // «آيات الصفحة» toggle in the control strip — the accessible path and
+    // the no-DB selection path stay one tap away, the page gets the height.
+    var ayahsVisible by rememberSaveable { mutableStateOf(false) }
     // Reading mode is live state, not a dead setting: the top-bar button
     // cycles نهاري/ورقي/ليلي and persists through settings (the old reader
     // had this button; the new screen dropped it, so the night default
     // could never be changed from inside the reader).
     var mode by remember { mutableStateOf(settings.mode) }
     val colors = readerColors(mode)
-    val outlinedColors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+    // Disabled outlined buttons (page 1's «الصفحة السابقة») keep a readable
+    // label: the Material default disabled content colour is near-invisible
+    // on the night page (dark on dark in Ahmed's video).
+    val outlinedColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = colors.accentText,
+        disabledContentColor = colors.ink.copy(alpha = 0.6f)
+    )
     val ayahs = state.meta?.ayahs.orEmpty()
     // Ahmed: Mushaf is literal full-screen — system bars hidden while the
     // reader is composed, restored on leave. The page Box below takes no
@@ -299,7 +313,10 @@ fun MushafReaderScreen(
             contentAlignment = Alignment.Center
         ) {
             when (state.pageState) {
-                MushafReader.PageState.LOADING -> Text("جارٍ تحميل الصفحة…", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                MushafReader.PageState.LOADING -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator(color = colors.accentText)
+                    Text("جارٍ تحميل الصفحة…", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                }
                 MushafReader.PageState.OFFLINE_EMPTY -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         "لا توجد صفحات محفوظة بعد. حمّل المصحف أول مرة من الإنترنت.",
@@ -328,9 +345,15 @@ fun MushafReaderScreen(
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
                                 contentDescription = "صفحة ${state.page} من المصحف",
-                                contentScale = ContentScale.Fit,
+                                // Fill the screen width at the page's own ratio:
+                                // Fit inside the old chrome-squeezed box was
+                                // height-limited and left the page small in a
+                                // dark void. aspectRatio keeps the printed
+                                // page uncropped; FillWidth does the scaling.
+                                contentScale = ContentScale.FillWidth,
                                 modifier = Modifier
-                                    .fillMaxSize()
+                                    .fillMaxWidth()
+                                    .aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat())
                                     .onSizeChanged { pageImageSize = it }
                                     .pointerInput(bitmap, state.meta, state.isPlaying) {
                                         // Quran-app gestures (2026-12-10,
@@ -466,7 +489,10 @@ fun MushafReaderScreen(
                                 // Tap toggles the chrome on SVG too — without
                                 // it an SVG page could neither go full-screen
                                 // nor bring hidden chrome back.
-                                modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                                // Same full-width framing as the PNG path
+                                // (printed page ratio 1280x2071); the renderer
+                                // fits the ink box inside this frame.
+                                modifier = Modifier.fillMaxWidth().aspectRatio(1280f / 2071f).pointerInput(Unit) {
                                     detectTapGestures(onTap = { chromeVisible = !chromeVisible })
                                 },
                                 contentDescription = "صفحة ${state.page} من المصحف"
@@ -529,12 +555,12 @@ fun MushafReaderScreen(
 
         // Ayah list (the no-DB path, and the accessible path with a DB).
         // Hidden with the chrome; tap the page to bring it back.
-        if (chromeVisible && ayahs.isNotEmpty()) {
+        if (chromeVisible && ayahsVisible && ayahs.isNotEmpty()) {
             // Bounded, not weight(1f): an equal split with the page Box
             // shrank the printed page to half the screen and duplicated
             // its text underneath at the same visual weight. The page is
             // the screen; the list is a strip that scrolls inside itself.
-            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 176.dp)) {
+            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp)) {
                 itemsIndexed(ayahs) { index, ayah ->
                     val isSelected = selectionRange != null && index in selectionRange
                     Row(
@@ -611,6 +637,20 @@ fun MushafReaderScreen(
                         colors = outlinedColors,
                         modifier = Modifier.weight(1f)
                     ) { Text("الصفحة التالية", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                    // Play/stop shares the page-turn row instead of owning a
+                    // full-width row: every chrome row is height taken from
+                    // the printed page above it.
+                    Button(
+                        onClick = { reader.togglePlayback() },
+                        enabled = state.isPlaying || ayahs.isNotEmpty(),
+                        modifier = Modifier.weight(1.3f)
+                    ) {
+                        Text(
+                            if (state.isPlaying) "إيقاف التلاوة" else "استماع للتلاوة",
+                            maxLines = 1, softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -625,7 +665,7 @@ fun MushafReaderScreen(
                             colors = outlinedColors,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("تفسير آيات هذه الصفحة", maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text("التفسير", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                     if (!state.isPlaying && ayahs.isNotEmpty()) {
@@ -634,16 +674,21 @@ fun MushafReaderScreen(
                             colors = outlinedColors,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("تشغيل من أول هذه الصفحة", maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text("من أول الصفحة", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
-                }
-                Button(
-                    onClick = { reader.togglePlayback() },
-                    enabled = state.isPlaying || ayahs.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(if (state.isPlaying) "إيقاف التلاوة" else "استماع للتلاوة")
+                    OutlinedButton(
+                        onClick = { ayahsVisible = !ayahsVisible },
+                        enabled = ayahs.isNotEmpty(),
+                        colors = outlinedColors,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            if (ayahsVisible) "إخفاء الآيات" else "آيات الصفحة",
+                            maxLines = 1, softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 // Brightness: 50–100, step 5, % shown. Dims/restores the page
                 // inside the chosen mode only.

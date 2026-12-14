@@ -22,6 +22,22 @@ class QiblaTest {
         assertEquals(-20.0, Qibla.needleDeg(350.0, 10.0), 0.001)
     }
 
+    @Test fun staticNeedleShowsBearingNotNorth() {
+        // No sensor: the needle itself must read 135 (south-east), not 0 (north).
+        assertEquals(135.0, Qibla.displayNeedleDeg(135.0, null), 0.001)
+        assertEquals(45.0, Qibla.canvasAngleDeg(Qibla.displayNeedleDeg(135.0, null)), 0.001)
+    }
+
+    @Test fun needleCanvasQuadrantsAreNotMirrored() {
+        // Facing north, qibla 135 is down-right on the canvas (cos +, sin +).
+        val se = Math.toRadians(Qibla.canvasAngleDeg(Qibla.displayNeedleDeg(135.0, 0.0)))
+        assertTrue(kotlin.math.cos(se) > 0 && kotlin.math.sin(se) > 0)
+        // Facing south (180), the same qibla is up-left: turn left 45, never up-right.
+        assertEquals(-45.0, Qibla.displayNeedleDeg(135.0, 180.0), 0.001)
+        val nw = Math.toRadians(Qibla.canvasAngleDeg(Qibla.displayNeedleDeg(135.0, 180.0)))
+        assertTrue(kotlin.math.cos(nw) < 0 && kotlin.math.sin(nw) < 0)
+    }
+
     @Test fun alignmentTolerance() {
         assertTrue(Qibla.isAligned(136.0, 138.0))
         assertFalse(Qibla.isAligned(136.0, 145.0))

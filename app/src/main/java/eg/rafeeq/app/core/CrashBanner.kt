@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,7 +46,9 @@ fun CrashBanner(modifier: Modifier = Modifier) {
     }
     val pending = file ?: return
     Row(
-        modifier.fillMaxWidth().background(pal.brass.copy(alpha = 0.18f)).padding(horizontal = 12.dp, vertical = 8.dp),
+        // Solid Nile ground with light text: the old brass wash over the page read as an
+        // olive strip with dark, unreadable words on it (video, 2026-12-14).
+        modifier.fillMaxWidth().background(pal.nile).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -53,14 +56,14 @@ fun CrashBanner(modifier: Modifier = Modifier) {
             "رفيق قفل آخر مرة. تشارك تفاصيل العطل عشان نصلحه؟",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = pal.nile,
+            color = Color.White,
             modifier = Modifier.weight(1f),
         )
         androidx.compose.material3.Text(
             "شارك",
             fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = pal.brand,
+            color = pal.brass,
             modifier = Modifier.clickable {
                 val report = CrashReports.text(pending)
                 CrashReports.markOffered(ctx, pending)
@@ -78,7 +81,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
         androidx.compose.material3.Icon(
             androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_x),
             contentDescription = "إغلاق",
-            tint = pal.nile.copy(alpha = 0.55f),
+            tint = Color.White.copy(alpha = 0.8f),
             modifier = Modifier.clickable {
                 // «مش عايز» is an answer too: no share sheet, and no second ask on the next launch.
                 CrashReports.markOffered(ctx, pending)

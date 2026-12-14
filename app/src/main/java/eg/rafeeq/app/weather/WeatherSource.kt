@@ -37,8 +37,12 @@ object Weather {
         return try {
             val json = http.get(url(lat, lng)) ?: throw IllegalStateException("weather_http")
             val cur = json.optJSONObject("current")
-            val temp = Math.floor((if (cur != null && cur.has("temperature_2m") && !cur.isNull("temperature_2m")) cur.getDouble("temperature_2m") else 0.0) + 0.5).toInt()
-            val code = cur?.optDouble("weather_code", 0.0)?.takeIf { !it.isNaN() }?.toInt() ?: 0
+            // Missing readings are missing, not 0 degrees under a clear sky: fail the
+            // fetch so the caller hides the strip (or keeps a same-place stale cache).
+            if (cur == null || !cur.has("temperature_2m") || cur.isNull("temperature_2m") ||
+                !cur.has("weather_code") || cur.isNull("weather_code")) throw IllegalStateException("weather_missing")
+            val temp = Math.floor(cur.getDouble("temperature_2m") + 0.5).toInt()
+            val code = cur.getDouble("weather_code").takeIf { !it.isNaN() }?.toInt() ?: throw IllegalStateException("weather_missing")
             var city = if (hasCoords) (coordsCity?.takeIf { it.isNotEmpty() } ?: if (cached?.coordTag == tag) cached.city else "") else "القاهرة"
             if (hasCoords && city.isEmpty()) city = resolver.resolve(lat, lng)
             if (city.isEmpty()) city = if (hasCoords) "موقعك الحالي" else "القاهرة"

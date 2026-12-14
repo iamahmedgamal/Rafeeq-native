@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -245,10 +246,24 @@ private fun SwapGlyph(color: Color) {
     RfCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Muted("ملخص مشوارك", Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(if (route.interchanges.isNotEmpty()) "${route.interchanges.size} تبديل" else "مباشر بدون تبديل") }
         Muted("من محطة"); Bold(HamzaFix.fixHamza(route.from) ?: route.from, 16); Muted("إلى محطة"); Bold(HamzaFix.fixHamza(route.to) ?: route.to, 16)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("التذكرة المسجلة" to "${ltr("${route.fare} ج.م")}", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Muted(l, maxLines = 2); Bold(v, 16, maxLines = 2) } }
-        }
         val p = LocalRafeeq.current
+        // The three stats sit in their own padded band: bare label/value
+        // columns in the card's spaced column had their lower half cut by
+        // the next row (video 2026-12-14). Own background + vertical
+        // padding + full 1.5x line heights keep every glyph inside.
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                .background(p.brand.copy(alpha = 0.06f))
+                .padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf("التذكرة المسجلة" to "${ltr("${route.fare} ج.م")}", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(l, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedColor(), textAlign = TextAlign.Center)
+                    Text(v, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold, color = tx(), textAlign = TextAlign.Center)
+                }
+            }
+        }
         Text(
             "${TransitModel.ticketTierName(route.count)} · ${MetroFare.tierLabel(route.count)}",
             Modifier.clip(RoundedCornerShape(50)).background(p.goldSurface)

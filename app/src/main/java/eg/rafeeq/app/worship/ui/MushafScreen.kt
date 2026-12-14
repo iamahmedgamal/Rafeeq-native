@@ -101,11 +101,18 @@ fun MushafScreen(
         onOpenPage?.invoke(page)
     }
 
-    // 2.1 Mushaf pack state (Ahmed final decision 2026-12-11): pages auto-download
-    // on first app open into app storage; this card shows progress honestly,
-    // names the size, and offers retry when incomplete. Never a blank page:
-    // downloaded pages are readable while the rest arrive.
+    // 2.1 Mushaf pack state: pages auto-download on first opening the
+    // Mushaf (this section, or the reader) into app storage — never at app
+    // launch. This card shows progress honestly, names the size, and offers
+    // retry when incomplete. Never a blank page: downloaded pages are
+    // readable while the rest arrive. The NoMushafCache test double never
+    // starts a real download from a render test.
     val packContext = androidx.compose.ui.platform.LocalContext.current
+    if (cache !== NoMushafCache) {
+        LaunchedEffect(Unit) {
+            eg.rafeeq.app.mushaf.MushafPackDownloader.startAsync(packContext)
+        }
+    }
     val packState = eg.rafeeq.app.mushaf.MushafPackDownloader.state.collectAsState().value
     val packDownloading = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Downloading
     val packIncomplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Incomplete
@@ -128,7 +135,7 @@ fun MushafScreen(
                 )
             } else {
                 MutedText(
-                    "الـ${ltr("604")} صفحة بيتحمّلوا تلقائياً أول مرة (حوالي ${ltr("80")} ميجا، يُفضل على واي فاي) " +
+                    "الـ${ltr("604")} صفحة بيتحمّلوا تلقائياً أول ما تفتح المصحف (حوالي ${ltr("80")} ميجا، يُفضل على واي فاي) " +
                         "وبعدها القراءة من غير نت. المحفوظ عندك ${ltr("$cached")} صفحة ومش بيضيع مع تحديث التطبيق."
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))

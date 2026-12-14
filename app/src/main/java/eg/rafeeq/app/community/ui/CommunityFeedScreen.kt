@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
@@ -404,10 +405,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             Column(Modifier.weight(1f)) {
                 Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    // Never show an email on the card: accounts whose
+                    // username is their email rendered «@ahmed@…» clipped
+                    // (video 2026-12-14). The name above is enough.
+                    if (p.s("authorUsername").isNotEmpty() && "@" !in p.s("authorUsername")) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
-                    if (p["pinned"] == true) Text("مثبت", fontSize = RafeeqType.caption, color = pal.goldText, maxLines = 1, softWrap = false)
-                    if (p["locked"] == true) Text("مغلق", fontSize = RafeeqType.caption, color = pal.onCardText, maxLines = 1, softWrap = false)
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
@@ -416,7 +418,13 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             }
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        // Tag + one combined status pill on their own row: «مثبت مغلق»
+        // squeezed into the author meta line crowded it (video 2026-12-14).
+        Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            val status = listOfNotNull(if (p["pinned"] == true) "مثبت" else null, if (p["locked"] == true) "مغلق" else null).joinToString(" · ")
+            if (status.isNotEmpty()) Text(status, Modifier.clip(RoundedCornerShape(6.dp)).background(pal.goldSurface).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
+        }
         Spacer(Modifier.height(RafeeqSpacing.sm))
         if (editing) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -439,18 +447,17 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        // FlowRow, not Row: at large font scales the actions wrap to a second line
-        // instead of squeezing each label into vertical letters.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text("${p.n("likesCount").toInt()} إعجاب", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
-            Row(Modifier.clickable(onClick = onToggleComments), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Text("${p.n("commentsCount").toInt()} تعليق", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
-                Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
-            }
-            Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
-            if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
-            if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
-            Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+        // One compact row (video 2026-12-14: the FlowRow wrapped and left
+        // «إبلاغ» alone on a second line). The comments count IS the toggle
+        // label — no second «التعليقات» word beside it — and spacing is
+        // tight, so likes/comments/save/report share one line.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("${p.n("likesCount").toInt()} إعجاب", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+            Text(if (expanded) "إخفاء التعليقات" else "${p.n("commentsCount").toInt()} تعليق", Modifier.clickable(onClick = onToggleComments).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
+            if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
+            Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
         }
         if (expanded) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
