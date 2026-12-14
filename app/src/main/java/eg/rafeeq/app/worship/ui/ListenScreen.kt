@@ -118,7 +118,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
         error = ""
         playing = true
         val name = WorshipData.SURAHS.getOrNull(target - 1)?.name ?: ""
-        player.play(surahUrl(reciterId, target), name) { msg -> error = msg; playing = false }
+        player.play(surahUrl(reciterId, target), name, onError = { msg -> error = msg; playing = false })
     }
 
     Column(Modifier.fillMaxWidth()) {
