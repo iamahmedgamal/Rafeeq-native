@@ -12,6 +12,7 @@ import android.location.Location
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import eg.rafeeq.app.R
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -212,7 +213,7 @@ class TrainTrackingService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_TRIP)
             .setContentTitle("تتبّع رحلة القطار")
             .setContentText(text)
-            .setSmallIcon(android.R.drawable.ic_dialog_map)
+            .setSmallIcon(R.drawable.ic_stat_rafeeq)
             .setOngoing(true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف التتبّع", stopIntent)
             .build()

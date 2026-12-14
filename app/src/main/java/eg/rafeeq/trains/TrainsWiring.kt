@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
+import eg.rafeeq.app.R
 import eg.rafeeq.app.transit.TransportPriceAssets
 import eg.rafeeq.app.transit.bus.BusWiring
 import org.json.JSONArray
@@ -365,7 +366,7 @@ class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
             manager.notify(
                 id,
                 NotificationCompat.Builder(context, channel)
-                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setSmallIcon(R.drawable.ic_stat_rafeeq)
                     .setContentTitle(title)
                     .setContentText(body)
                     .setAutoCancel(true)
