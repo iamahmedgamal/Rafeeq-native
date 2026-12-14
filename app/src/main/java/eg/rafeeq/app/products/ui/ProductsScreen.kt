@@ -1,6 +1,5 @@
-package eg.rafeeq.app.products.ui
-
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+package eg.rafeeq.app.products.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

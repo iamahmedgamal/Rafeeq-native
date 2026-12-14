@@ -1,6 +1,5 @@
-package eg.rafeeq.app.mushaf
-
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+package eg.rafeeq.app.mushaf
 
 import android.content.ClipData
 import android.content.ClipboardManager
