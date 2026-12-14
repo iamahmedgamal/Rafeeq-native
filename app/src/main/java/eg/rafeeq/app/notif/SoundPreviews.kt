@@ -54,8 +54,14 @@ class SoundPreviews(private val ctx: Context) {
         return try {
             stop()
             val resId = ctx.resources.getIdentifier(rawName, "raw", ctx.packageName)
-            if (resId == 0) return false
-            val player = android.media.MediaPlayer.create(ctx, resId) ?: return false
+            val player = when {
+                AdhanAudioStore.isReady(ctx, rawName) -> android.media.MediaPlayer().apply {
+                    setDataSource(AdhanAudioStore.file(ctx, rawName).absolutePath)
+                    prepare()
+                }
+                resId != 0 -> android.media.MediaPlayer.create(ctx, resId) ?: return false
+                else -> return false
+            }
             media = player
             player.setOnCompletionListener { stop(); onEnd() }
             player.start()

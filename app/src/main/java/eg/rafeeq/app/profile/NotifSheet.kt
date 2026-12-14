@@ -283,7 +283,7 @@ fun NotifSheetBody(
                         )
                         if (available.isEmpty()) {
                             HorizontalDivider(color = pfLine())
-                            Text("مفيش تسجيلات أذان متاحة في النسخة دي — التنبيه الصوتي باسم الصلاة هو اللي شغّال.",
+                            Text("مفيش تسجيلات أذان متاحة — التنبيه الصوتي باسم الصلاة هو اللي شغّال.",
                                 Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = pfMuted())
                         }
                         available.forEach { sound ->
@@ -324,8 +324,6 @@ fun NotifSheetBody(
                             }
                         }
                     }
-                    Text("الأذان اختيار — التنبيه الصوتي باسم الصلاة هو الافتراضي، ومفيش تحديث هيشغّل تسجيل لوحده.",
-                        Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = pfMuted())
                 }
             }
         }

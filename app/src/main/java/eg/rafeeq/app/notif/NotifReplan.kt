@@ -42,7 +42,7 @@ object NotifReplan {
             // that rebuilds the window, so a changed choice is a changed plan on the next run. The lookup is the
             // picker's rule (a recording listed but not bundled is not offered — and not scheduled either).
             val adhanChoice = AdhanSounds.loadChoice(store)
-            val rawExists: (String) -> Boolean = { name -> ctx.resources.getIdentifier(name, "raw", ctx.packageName) != 0 }
+            val rawExists: (String) -> Boolean = { name -> AdhanAudioStore.isAvailable(ctx, name) }
             val prayers = PrayerScheduler.plan(days, prefs, nowMillis, adhanChoice = adhanChoice, rawExists = rawExists)
             // A plan with nothing in the future is a failure to schedule, not a success with an empty list: it cancels
             // the old alarms and sets none, so the state is recorded and the notification settings say it out loud.

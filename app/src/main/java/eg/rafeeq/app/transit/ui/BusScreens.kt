@@ -378,21 +378,21 @@ fun BusBoardScreen(vm: BusViewModel) {
                     val goBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.goBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    LiveSeatsBoardSection("المقاعد الحية — جو باص", goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date)
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.GOBUS) LiveSeatsBoardSection("المقاعد الحية — جو باص", goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://go-bus.com")
                     val highJet = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.highJetEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    LiveSeatsBoardSection("المقاعد الحية — هاي جيت", highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date)
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.HIGHJET) LiveSeatsBoardSection("المقاعد الحية — هاي جيت", highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://new.highjet-eg.com")
                     // سوبر جيت: المشغّل الحيّ التالت. نداءاته لكل زوج محطات، فالبطاقة بتجمّع الرحلة الواحدة
                     // اللي بتظهر من أكتر من محطة صعود تحت معاد واحد ومحطات الصعود كقائمة.
                     val superJet = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.superJetEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    LiveSeatsBoardSection("المقاعد الحية — سوبر جيت", superJet, BusOperatorIds.SUPERJET, fromPlace.displayName, toPlace.displayName, date)
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.SUPERJET) LiveSeatsBoardSection("المقاعد الحية — سوبر جيت", superJet, BusOperatorIds.SUPERJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://superjet-eg.com")
                     val whiteBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.whiteBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    LiveSeatsBoardSection("المقاعد الحية — وايت باص", whiteBus, BusOperatorIds.WHITEBUS, fromPlace.displayName, toPlace.displayName, date)
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.WHITEBUS) LiveSeatsBoardSection("المقاعد الحية — وايت باص", whiteBus, BusOperatorIds.WHITEBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://whitebusegypt.com")
                 }
                 // Handoff companies are part of «الكل»: their honest
                 // cards sit under the live results, never hidden.

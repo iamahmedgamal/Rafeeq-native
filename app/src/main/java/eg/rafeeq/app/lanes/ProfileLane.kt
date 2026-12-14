@@ -60,7 +60,11 @@ object ProfileLane : LaneEntry {
         // that travels to the account. The picker offers only recordings actually bundled in this build.
         var adhanChoice by remember { mutableStateOf(AdhanSounds.loadChoice(services.store)) }
         var adhanPreviewId by rememberSaveable { mutableStateOf<String?>(null) }
-        val rawExists: (String) -> Boolean = remember { { name: String -> ctx.resources.getIdentifier(name, "raw", ctx.packageName) != 0 } }
+        val adhanScope = rememberCoroutineScope()
+        // The catalogue is offered in full: a recording downloads once when picked
+        // (AdhanAudioStore) and then plays offline. The default row stays selected
+        // until the user picks a recording — nothing downloads or sounds by itself.
+        val rawExists: (String) -> Boolean = remember { { _: String -> true } }
         // Android 13+ needs the runtime notification permission before the test notification can post.
         val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) notifActions.testNotification()
@@ -79,7 +83,14 @@ object ProfileLane : LaneEntry {
                     previewPlaying = false
                     val sound = AdhanSounds.soundById(id) ?: return
                     adhanPreviewId = id
-                    if (!sounds.recorded(sound.rawName) { adhanPreviewId = null }) adhanPreviewId = null
+                    adhanScope.launch {
+                        val ready = eg.rafeeq.app.notif.AdhanAudioStore.ensure(ctx, sound.rawName)
+                        if (adhanPreviewId != id) return@launch
+                        if (!ready || !sounds.recorded(sound.rawName) { adhanPreviewId = null }) {
+                            adhanPreviewId = null
+                            if (!ready) notifMsg = "تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني."
+                        }
+                    }
                 }
                 override fun stopAdhanSound() {
                     sounds.stop()
@@ -259,7 +270,28 @@ object ProfileLane : LaneEntry {
             // Saving the choice alone used to leave the old alarms in place until the next launch, boot, or
             // six-hourly replan: the recording only took effect days later. A choice change is a notification
             // setting change, so it rebuilds the window now, forced, like every other setting in this sheet.
-            onAdhanChange = { adhanChoice = it; AdhanSounds.saveChoice(services.store, it); reschedule(ctx, services, prefs) },
+            onAdhanChange = { choice ->
+                // Save only after the recording (and the after-adhan dua) are on the
+                // device, so a failed download never schedules a silent prayer or
+                // replaces a working choice. Clearing back to the default is instant.
+                val wanted = listOfNotNull(
+                    AdhanSounds.soundById(choice.sound),
+                    AdhanSounds.SOUNDS.firstOrNull { it.afterOnly },
+                ) + choice.perPrayer.values.mapNotNull { AdhanSounds.soundById(it) }
+                if (choice.sound == AdhanSounds.ADHAN_NONE && choice.perPrayer.isEmpty()) {
+                    adhanChoice = choice; AdhanSounds.saveChoice(services.store, choice); reschedule(ctx, services, prefs)
+                } else adhanScope.launch {
+                    var ok = true
+                    for (sound in wanted.distinctBy { it.id }) {
+                        if (!eg.rafeeq.app.notif.AdhanAudioStore.ensure(ctx, sound.rawName)) ok = false
+                    }
+                    if (ok) {
+                        adhanChoice = choice; AdhanSounds.saveChoice(services.store, choice); reschedule(ctx, services, prefs)
+                    } else {
+                        notifMsg = "تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني."
+                    }
+                }
+            },
             adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },

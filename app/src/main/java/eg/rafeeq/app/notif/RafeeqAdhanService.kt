@@ -54,34 +54,31 @@ class RafeeqAdhanService : Service() {
     private fun startAdhan(intent: Intent) {
         releasePlayer()
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() } ?: run { finish(); return }
-        val resId = resources.getIdentifier(rawName, "raw", packageName)
-        if (resId == 0) { finish(); return }
+        if (!AdhanAudioStore.isAvailable(this, rawName)) { finish(); return }
         afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
         val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: "حان الآن وقت الصلاة"
         val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: "الأذان"
         // Foreground first: startForegroundService gives the service only a short window to call this.
         NotifChannels.ensure(this)
         startForeground(FGS_ID, playingNotification(title, soundLabel))
-        playRaw(resId, onEnd = { onAdhanEnded(title) })
+        playNamed(rawName, onEnd = { onAdhanEnded(title) })
     }
 
     /** The adhan ended: the dua after it, when bundled — otherwise stop. */
     private fun onAdhanEnded(title: String) {
-        val duaResId = afterRawName
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { resources.getIdentifier(it, "raw", packageName) }
-            ?.takeIf { it != 0 }
+        val duaName = afterRawName?.takeIf { it.isNotEmpty() && AdhanAudioStore.isAvailable(this, it) }
         afterRawName = null
-        if (duaResId == null) { finish(); return }
+        if (duaName == null) { finish(); return }
         // The row now says what is actually playing.
         try {
             val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
             nm.notify(FGS_ID, playingNotification(title, "دعاء بعد الأذان"))
         } catch (e: Exception) { }
-        playRaw(duaResId, onEnd = { finish() })
+        playNamed(duaName, onEnd = { finish() })
     }
 
-    private fun playRaw(resId: Int, onEnd: () -> Unit) {
+    /** Plays a recording by name: the downloaded file when present, else the bundled raw resource. */
+    private fun playNamed(rawName: String, onEnd: () -> Unit) {
         releasePlayer()
         val mp = MediaPlayer()
         player = mp
@@ -92,7 +89,12 @@ class RafeeqAdhanService : Service() {
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .build()
             )
-            mp.setDataSource(this, Uri.parse("android.resource://$packageName/$resId"))
+            val local = AdhanAudioStore.file(this, rawName)
+            if (AdhanAudioStore.isReady(this, rawName)) mp.setDataSource(local.absolutePath)
+            else {
+                val resId = resources.getIdentifier(rawName, "raw", packageName)
+                mp.setDataSource(this, Uri.parse("android.resource://$packageName/$resId"))
+            }
             mp.setOnCompletionListener { if (player === mp) onEnd() }
             mp.setOnErrorListener { _, _, _ ->
                 if (player === mp) finish()
@@ -101,7 +103,7 @@ class RafeeqAdhanService : Service() {
             mp.prepare()
             mp.start()
         } catch (e: Exception) {
-            android.util.Log.w("RafeeqAdhan", "could not play raw $resId", e)
+            android.util.Log.w("RafeeqAdhan", "could not play adhan $rawName", e)
             finish()
         }
     }

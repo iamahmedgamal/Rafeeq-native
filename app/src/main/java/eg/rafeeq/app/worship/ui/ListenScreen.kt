@@ -37,8 +37,12 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 /** Playback. The live implementation owns the audio session and the media notification; until it exists nothing plays. */
 interface ListenPlayer {
     val playing: Boolean
-    /** [onError] is called with one of the [ListenCopy] lines when the stream does not start or drops. */
-    fun play(url: String, title: String, onError: (String) -> Unit = {})
+    /**
+     * [onPrepared] fires when audio actually starts; [onError] with one of the
+     * [ListenCopy] lines when the stream does not start or drops (empty when a
+     * surah simply finished, so the screen clears its playing state).
+     */
+    fun play(url: String, title: String, onError: (String) -> Unit = {}, onPrepared: () -> Unit = {})
     fun stop()
 }
 
@@ -55,7 +59,7 @@ object ListenCopy {
 
 object SilentPlayer : ListenPlayer {
     override val playing = false
-    override fun play(url: String, title: String, onError: (String) -> Unit) {}
+    override fun play(url: String, title: String, onError: (String) -> Unit, onPrepared: () -> Unit) {}
     override fun stop() {}
 }
 
@@ -221,30 +225,45 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 if (radioLoading) "جاري التشغيل… اضغط للإلغاء"
                 else if (radioPlaying) "إيقاف مؤقت" else "تشغيل البث المباشر",
                 onClick = {
-                    if (radioPlaying) {
+                    if (radioPlaying || radioLoading) {
                         radioPlaying = false
+                        radioLoading = false
                         player.stop()
                     } else {
                         radioLoading = true
                         radioError = ""
                         radioServer = 0
-                        radioPlaying = true
-                        player.play(WorshipData.RADIO_FALLBACKS[0], "إذاعة القرآن الكريم من القاهرة") { msg -> radioError = msg; radioPlaying = false; radioLoading = false }
-                        radioLoading = false
+                        radioPlaying = false
+                        player.play(
+                            WorshipData.RADIO_FALLBACKS[0], "إذاعة القرآن الكريم من القاهرة",
+                            onError = { msg -> radioError = msg; radioPlaying = false; radioLoading = false },
+                            onPrepared = { radioPlaying = true; radioLoading = false },
+                        )
                     }
                 }
             )
             Spacer(Modifier.height(RafeeqSpacing.sm))
             RfButtonSecondary("تبديل السيرفر", onClick = {
                 radioServer = (radioServer + 1) % WorshipData.RADIO_FALLBACKS.size
-                if (radioPlaying) player.play(WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة") { msg -> radioError = msg; radioPlaying = false; radioLoading = false }
+                if (radioPlaying || radioLoading) {
+                    radioLoading = true; radioPlaying = false; radioError = ""
+                    player.play(
+                        WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة",
+                        onError = { msg -> radioError = msg; radioPlaying = false; radioLoading = false },
+                        onPrepared = { radioPlaying = true; radioLoading = false },
+                    )
+                }
             })
             if (radioError.isNotEmpty() && !radioPlaying && !radioLoading) {
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 Text(radioError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
                 RfButtonSecondary("حاول تاني", onClick = {
-                    radioError = ""; radioPlaying = true
-                    player.play(WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة") { msg -> radioError = msg; radioPlaying = false; radioLoading = false }
+                    radioError = ""; radioLoading = true; radioPlaying = false
+                    player.play(
+                        WorshipData.RADIO_FALLBACKS[radioServer], "إذاعة القرآن الكريم من القاهرة",
+                        onError = { msg -> radioError = msg; radioPlaying = false; radioLoading = false },
+                        onPrepared = { radioPlaying = true; radioLoading = false },
+                    )
                 })
             }
         }

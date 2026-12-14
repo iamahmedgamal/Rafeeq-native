@@ -6,8 +6,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.liveseats.LiveSeatsEngine
 import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
+import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.kit.RfCard
 import java.time.LocalDate
 
 /**
@@ -23,6 +30,7 @@ fun LiveSeatsBoardSection(
     fromId: String,
     toId: String,
     date: LocalDate = LocalDate.now(),
+    bookingUrl: String? = null,
 ) {
     // No concrete route (blank or «الكل») = no board, no request.
     if (fromId.isBlank() || toId.isBlank() || fromId == "الكل" || toId == "الكل") return
@@ -32,5 +40,22 @@ fun LiveSeatsBoardSection(
     LaunchedEffect(operator, fromId, toId, date) {
         result = engine.board(operator, fromId, toId, date)
     }
-    result?.let { LiveSeatsBoardCard(titleAr, it) }
+    val current = result
+    if (current != null) {
+        LiveSeatsBoardCard(titleAr, current)
+    } else {
+        // While the operator answers, the board and its booking link are
+        // already on screen — a slow or hanging source never hides the way
+        // to book.
+        val uri = LocalUriHandler.current
+        RfCard {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                MutedText(titleAr, size = 14)
+                MutedText("جارٍ قراءة المقاعد…")
+                if (!bookingUrl.isNullOrBlank()) {
+                    RfButtonSecondary("الحجز من موقع المشغل", onClick = { uri.openUri(bookingUrl) })
+                }
+            }
+        }
+    }
 }

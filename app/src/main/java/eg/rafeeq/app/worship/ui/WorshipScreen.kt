@@ -92,7 +92,7 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
             "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache)
-            "listen" -> ListenScreen(services)
+            "listen" -> ListenScreen(services, player = remember { MediaListenPlayer() })
             else -> Text("", color = onInk())
         }
     }

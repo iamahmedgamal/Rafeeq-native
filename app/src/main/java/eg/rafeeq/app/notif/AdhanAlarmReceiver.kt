@@ -30,8 +30,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val scheduledAt = intent.getLongExtra(EXTRA_AT, 0L)
         val now = System.currentTimeMillis()
         val late = scheduledAt > 0L && now - scheduledAt > AdhanScheduler.GRACE_MILLIS
-        val resId = if (rawName.isEmpty()) 0
-            else ctx.resources.getIdentifier(rawName, "raw", ctx.packageName)
+        val resId = if (rawName.isNotEmpty() && AdhanAudioStore.isAvailable(ctx, rawName)) 1 else 0
         if (late || resId == 0) {
             postPlain(ctx, intent)
             return
