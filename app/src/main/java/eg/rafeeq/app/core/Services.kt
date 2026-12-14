@@ -32,7 +32,10 @@ data class Flags(
      * Off until a real account has moved a point end to end.
      */
     val rewardsLive: Boolean = false
-) { val healthFeatures get() = !playBuild }
+) {
+    /** «بيتك»/medical is cancelled in BOTH variants (Ahmed, 2026-12-13): always off, website included. */
+    val healthFeatures get() = false
+}
 
 /** Voice entry, for the screens that let the user speak an expense or a search. Nothing is recorded without a tap. */
 interface VoiceInput {

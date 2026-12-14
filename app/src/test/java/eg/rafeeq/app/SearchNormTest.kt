@@ -10,7 +10,7 @@ class SearchNormTest {
     @Test fun colloquialAndTyposNormalize() {
         assertEquals(SearchIndex.norm("بطاقة"), SearchIndex.norm("بطاقه"))
         assertEquals(SearchIndex.norm("الرخصة"), SearchIndex.norm("رخصة"))
-        val items = listOf(SearchItem("الخدمات", "بدل فاقد رخصة القيادة", "", "services:lost-driving-license"))
+        val items = listOf(SearchItem("الخدمات", "بدل فاقد رخصة القيادة", "", "service:lost-driving-license"))
         val r = SearchIndex.search("الرخص", items, aliases = eg.rafeeq.app.search.SearchAliases.MAP)
         assertTrue(r.groups.flatMap { it.items }.isNotEmpty())
     }

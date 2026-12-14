@@ -8,9 +8,10 @@ import eg.rafeeq.app.storage.HomeOrderStore
 
 /** Home with its state read from AppServices.store (same legacy keys). The prayer hero reads the cached
  * prayer day (the same cache the worship screen shows), so the countdown and the fasting line are live
- * offline. On a first run with nothing cached it fetches the picked place — Cairo by default, no location
- * permission asked — through the same AlAdhan source the worship screen uses, and writes it to that cache,
- * so the card shows the next prayer, its time and the countdown instead of asking for a city. */
+ * offline, and every launch also fetches the picked place fresh — Cairo by default, no location
+ * permission asked — through the same AlAdhan source the worship screen uses, writing it back to that
+ * cache, so home and worship never disagree and the card shows the next prayer, its time and the
+ * countdown instead of asking for a city. */
 @Composable
 fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -> Unit) {
     val health = services.flags.healthFeatures
@@ -64,7 +65,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // A launch always fetches, cache or no cache — the same rule, place and source
     // as the worship screen, so home and worship can never sit a minute apart on
     // different fetches (Fajr 05:11 home / 05:10 worship, video 2026-12-14). The
-    // cache stays on screen while the fetch runs; a failed fetch keeps it.
+    // cache stays on screen while the fetch runs; a failed fetch keeps it
+    // (on a first run with no cache the card stays on its preparing line
+    // and the next launch retries — report39).
     LaunchedEffect(Unit) {
         run {
             val place = resolvePlace()
@@ -89,10 +92,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         }
     }
     // Remote control pack (local read): disabled tiles hidden, title overrides
-    // applied; bundled defaults change nothing until the dashboard publishes.
+    // and the dashboard's home-card order applied (remote.live, item 21 — this
+    // call used to omit live=, so applyLiveCards never saw a dashboard order);
+    // bundled defaults change nothing until the dashboard publishes. A user's
+    // own saved order still wins over the dashboard's inside groups().
     val remote = remember { eg.rafeeq.app.config.RemoteConfigStore.load(ctx) }
     val group = remember(order, health, remote) {
-        HomeModel.groups(health, remoteLabels = remote.labels(), disabledTabs = remote.disabledIds(health), userOrder = order).first()
+        HomeModel.groups(health, live = remote.live, remoteLabels = remote.labels(), disabledTabs = remote.disabledIds(health), userOrder = order).first()
     }
     val rows = remember(now.epochSecond / 60) {
         TodayRows(
@@ -127,23 +133,34 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     }
     var weather by remember { mutableStateOf<WeatherNow?>(null) }
     var usdRate by remember { mutableStateOf<Double?>(null) }
-    LaunchedEffect(Unit) {
-        // Weather follows the prayer place (الجيزة when the prayer city is الجيزة),
-        // never a hardcoded Cairo: the old null/null call always landed on Cairo's
-        // coordinates and label. No coordinates for the place = no strip at all.
+    // Weather follows the prayer place, never a hardcoded Cairo: the old
+    // null/null call always landed on Cairo's coordinates and label. The
+    // place is resolvePlace() — the exact place the prayer card fetched
+    // for, device fix only in explicit auto mode with permission already
+    // granted, never a prompt from Home (video2). Re-runs when the prayer
+    // place changes, e.g. the fresh fetch lands with a new governorate
+    // (report39). Coordinates come as a pair: the place's own lat/lng when
+    // it carries them, else the picked city's; no coordinates for the
+    // place = no strip at all.
+    LaunchedEffect(prayerPlace) {
         val place = resolvePlace()
-        val weatherLat = place.latitude ?: eg.rafeeq.app.worship.PrayerCities.coordsOf(place.city)?.first
-        val weatherLng = place.longitude ?: eg.rafeeq.app.worship.PrayerCities.coordsOf(place.city)?.second
-        val weatherCity = eg.rafeeq.app.worship.PrayerCities.label(place.city).ifBlank { prayerPlace }
-        weather = if (weatherLat == null || weatherLng == null) null
-        else eg.rafeeq.app.weather.Weather.fetchLocal(weatherLat, weatherLng, weatherCity, System.currentTimeMillis(),
+        val coords = place.latitude?.let { lat -> place.longitude?.let { lng -> lat to lng } }
+            ?: eg.rafeeq.app.worship.PrayerCities.coordsOf(place.city)
+        val label = eg.rafeeq.app.worship.PrayerCities.label(place.city).ifBlank { prayerPlace }
+        weather = if (coords == null) null
+        else eg.rafeeq.app.weather.Weather.fetchLocal(coords.first, coords.second, label, System.currentTimeMillis(),
             http = object : eg.rafeeq.app.weather.WeatherHttp { override suspend fun get(url: String) = runCatching { services.http.getJson(url) }.getOrNull() },
             cache = object : eg.rafeeq.app.weather.WeatherCache {
-                override fun read() = services.store.get("rafeeq_weather_cache_v2")?.let { runCatching { val o = org.json.JSONObject(it); eg.rafeeq.app.weather.WeatherPayload(o.optInt("temp"), o.optString("label"), o.optString("city"), o.optString("coordTag"), o.optBoolean("isGps"), o.optLong("ts")) }.getOrNull() }
+                override fun read() = services.store.get("rafeeq_weather_cache_v2")?.let { runCatching { val o = org.json.JSONObject(it); if (!o.has("temp") || o.optString("label").isBlank() || o.optString("city").isBlank()) null else eg.rafeeq.app.weather.WeatherPayload(o.optInt("temp"), o.optString("label"), o.optString("city"), o.optString("coordTag"), o.optBoolean("isGps"), o.optLong("ts")) }.getOrNull() }
                 override fun write(p: eg.rafeeq.app.weather.WeatherPayload) { services.store.set("rafeeq_weather_cache_v2", org.json.JSONObject().put("temp", p.temp).put("label", p.label).put("city", p.city).put("coordTag", p.coordTag).put("isGps", p.isGps).put("ts", p.ts).toString()) }
             },
             resolver = object : eg.rafeeq.app.weather.CityResolver { override suspend fun resolve(lat: Double, lng: Double) = "" }
         )?.let { WeatherNow(it.city, it.temp, it.label) }
+    }
+    // The dollar is its own effect: a slow/failed weather fetch can never
+    // hold it back, and a guest asks with no token (idToken() is null
+    // signed out, so no Authorization header is sent).
+    LaunchedEffect(Unit) {
         usdRate = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
             cache = object : eg.rafeeq.app.fx.FxCache {
                 override fun read() = services.store.get("rafeeq_fx_cache_v4_geneh")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }

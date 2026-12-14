@@ -53,6 +53,9 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     val remote = remember { RemoteConfigStore.load(ctx) }
     val health = services.flags.healthFeatures
     val disabledIds = remember(remote, health) { remote.disabledIds(health) }
+    // While the first-visit guide is open the Ask circle hides: it floats over the
+    // Scaffold content, and the guide's «فهمت» row is exactly where it sits.
+    var tutorialOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
     // The crash report needs to know where the person was; the shell is the one place that always knows.
@@ -77,8 +80,15 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
         // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
         // string to nav.open made it a tab id nobody routes, so the button landed on a stub screen instead.
         eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
-            val cut = target.indexOf(':')
-            if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
+            // A service detail target is «service:<id>» (search, aliases); the
+            // lane is «services» and ServicesScreen reads the whole route.
+            // Splitting it like «expenses:add» would open a «service» tab
+            // that does not exist and the tap would silently do nothing.
+            if (target.startsWith("service:")) nav.open("services", target)
+            else {
+                val cut = target.indexOf(':')
+                if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
+            }
         }, onTab = { nav.open(it) })
     } else {
         val entry = Routes.entries[cur.tab]
@@ -95,12 +105,23 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
                 else if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
                 else if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav)
             }
-            eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store, healthFeatures = services.flags.healthFeatures)
+            // Bounded to the Scaffold content padding: the guide overlay stops
+            // above the tab bar, so the tabs stay visible and tappable while it
+            // is open (a Dialog used to cover them and eat the tap).
+            eg.rafeeq.app.tutorial.TutorialHost(
+                cur.tab, services.store, healthFeatures = services.flags.healthFeatures,
+                modifier = Modifier.padding(pad),
+                onOpenChange = { tutorialOpen = it },
+            )
         }
         // Ask Rafeeq circle on every non-home screen; home keeps its own
-        // scroll-aware FAB. Hidden on the permissions intro; the host
-        // itself hides it while the assistant sheet or keyboard is open.
-        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(services, hidden = false)
+        // scroll-aware FAB. Not composed at all on the permissions intro
+        // or while the Mushaf reader is open (video2 — it covered the
+        // page and its slider); hidden while the first-visit guide is
+        // open (report39 — it floats over the guide's «فهمت» row); the
+        // host itself hides it while the assistant sheet or keyboard is
+        // open. The circle never moves; these are visibility rules only.
+        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(services, hidden = tutorialOpen)
     }
     }
     }

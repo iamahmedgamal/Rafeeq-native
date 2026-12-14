@@ -144,7 +144,19 @@ fun SchoolsScaffold(
             )
         }
         MutedText(SchoolsCopy.FOOTNOTE)
-        Spacer(Modifier.height(102.dp))
+        // Bottom clearance so the last school row / paging button can
+        // scroll clear of the Ask FAB (which does not move — Ahmed,
+        // 2026-12-14): FAB offset + size + gap, minus the tab-bar height
+        // the scaffold already applied. ScreenScaffold adds the same
+        // clearance under this column; this spacer is the list's own.
+        Spacer(
+            Modifier.height(
+                eg.rafeeq.app.ui.EdgeClearance
+                    .contentBottomClearanceDp(
+                        eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, 16f,
+                    ).dp,
+            ),
+        )
     }
 }
 

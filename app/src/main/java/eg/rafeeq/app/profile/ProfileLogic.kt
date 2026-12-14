@@ -12,9 +12,9 @@ data class ProfileUser(
 
 /** Share text and link pieces from Profile (App.jsx 475-478). */
 object ProfileLogic {
-    const val DEFAULT_SHARE = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، المصحف أوفلاين بعد أول تحميل، ورعاية الأسرة! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقط هدية فوراً:"
+    const val DEFAULT_SHARE = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقط هدية فوراً:"
     /** The same invitation with no promise of points, for as long as rewards are not live. */
-    const val DEFAULT_SHARE_NO_POINTS = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، المصحف أوفلاين بعد أول تحميل، ورعاية الأسرة! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE}:"
+    const val DEFAULT_SHARE_NO_POINTS = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE}:"
 
     /**
      * `rewards` decides which text the code is shared with: the legacy one promises gift points, so it is only used

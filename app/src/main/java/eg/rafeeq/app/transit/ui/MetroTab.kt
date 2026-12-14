@@ -32,6 +32,7 @@ import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.cardSurface
+import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.goldSurface
@@ -224,8 +225,20 @@ private fun SwapGlyph(color: Color) {
     var q by rememberSaveable { mutableStateOf("") }; var line by rememberSaveable { mutableStateOf("all") }
     val lines = listOf("all" to "الكل", "line1" to "الخط 1", "line2" to "الخط 2", "line3" to "الخط 3") + if (line4) listOf("line4" to "الخط 4") else emptyList()
     val list = repo.metroStations.filter { s -> (line == "all" || T.jlist(s["lines"]).contains(line)) && (T.trim(q).isEmpty() || T.strOr(s["name"]).contains(T.trim(q))) }
-    Dialog(onClose) {
-        Column(Modifier.clip(RoundedCornerShape(24.dp)).background(LocalRafeeq.current.cardSurface).padding(horizontal = 12.dp, vertical = 16.dp).heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Dialog(onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        // Opaque, full-width sheet: the picker column used to wrap its
+        // content inside a default-width dialog, so the page text showed
+        // around/through it (Ahmed's video, 2026-12-14). cardSurface is
+        // the theme's opaque card colour in both modes; the border
+        // separates it from the page behind the scrim.
+        val pal = LocalRafeeq.current
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                .clip(RoundedCornerShape(24.dp)).background(pal.cardSurface)
+                .border(1.dp, pal.dividerLine, RoundedCornerShape(24.dp))
+                .padding(horizontal = 12.dp, vertical = 16.dp).heightIn(max = 560.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(title, 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SmallButton("إغلاق", onClose) }
             SearchField(q, { q = it }, "اكتب اسم المحطة...")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }

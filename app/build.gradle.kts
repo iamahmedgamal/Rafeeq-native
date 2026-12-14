@@ -50,7 +50,7 @@ android {
   compileSdk = 36
   defaultConfig {
     // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
-    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.11.0"
+    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.11.1"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
   // Two channels, one app. Both carry the same applicationId and the same signing key, so a phone never ends up

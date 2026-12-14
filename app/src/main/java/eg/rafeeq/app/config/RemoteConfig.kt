@@ -24,8 +24,14 @@ import org.json.JSONObject
  *                 "referralInviter": 15, "referralInvitee": 5, "dailyCap": 10 },
  *   "catalog":  [ {"id": "…", "kind": "…", "target": "…", "title": "…",
  *                  "titleEn": "…", "days": 90, "cost": 30, "minXp": 0,
- *                  "visible": true} ]
+ *                  "visible": true} ],
+ *   "cards":    [ {"id": "…", "hidden": false, "state": "active",
+ *                  "title": "…", "description": "…"} ]
  * }
+ * `cards` is the legacy live-control array (config/LiveConfig.kt): its order
+ * IS the dashboard's home-card order, applied by applyLiveCards() in
+ * HomeModel.groups(). It was parsed nowhere and groups() was called without
+ * live=, so a dashboard reorder never reached the home screen (item 21).
  * Unknown section ids are dropped, out-of-range numbers reject the whole
  * pack, and the always-visible sections below can never be switched off —
  * a bad publish must fail closed to bundled behaviour, never trap the user.
@@ -74,18 +80,20 @@ data class RemoteConfig(
     val points: PointsRules = PointsRules(),
     /** Dashboard-published display catalog; empty bundled = server store only. */
     val catalog: List<CatalogItem> = emptyList(),
+    /** Dashboard home-card order/titles from the pack's `cards` array; null = no dashboard order published. */
+    val live: LiveConfig? = null,
 ) {
     fun section(id: String): RemoteSection = sections[id] ?: RemoteSection()
 
     /** Gate decision. Unknown/removed section ids (including family) stay off. */
-    fun isEnabled(id: String, healthFeatures: Boolean = true): Boolean {
+    fun isEnabled(id: String, healthFeatures: Boolean = false): Boolean {
         if (id !in REMOTE_SECTION_IDS) return false
         if (id in REMOTE_ALWAYS_ENABLED) return true
         val s = section(id)
         return s.enabled && s.state != "hidden" && s.state != "maintenance"
     }
 
-    fun disabledIds(healthFeatures: Boolean = true): Set<String> =
+    fun disabledIds(healthFeatures: Boolean = false): Set<String> =
         REMOTE_SECTION_IDS.filter { !isEnabled(it, healthFeatures) }.toSet()
 
     /** Title overrides for home tiles (blank ignored downstream). */
@@ -168,5 +176,11 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
         }
     }
 
-    return RemoteConfig(sections, points, catalog)
+    // The dashboard's home-card order rides the same pack as the legacy
+    // live-control `cards` array; liveConfiguration() already validates it
+    // (unknown/duplicate ids dropped, always-visible sections unhideable).
+    // Absent or empty = no dashboard order, bundled behaviour stands.
+    val live = liveConfiguration(raw)?.takeIf { it.cards.isNotEmpty() }
+
+    return RemoteConfig(sections, points, catalog, live)
 }

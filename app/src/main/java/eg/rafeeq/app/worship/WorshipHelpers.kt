@@ -197,13 +197,18 @@ object WorshipHelpers {
         val todayKey = PrayerCalendar.localDateKey(now, PrayerCalendar.zoneOf(timezone))
         val date = LocalDate.parse(todayKey)
         val nearbyKeys = listOf(-1L, 0L, 1L).map { LocalDate.ofInstant(date.atStartOfDay(ZoneId.of("UTC")).toInstant().plusSeconds(it * 86400), ZoneId.of("UTC")).toString() }
+        // One source per day: the calendar (the month fetch) wins over the
+        // snapshot for the same date. The snapshot used to overwrite it, so a
+        // stale snapshot from an earlier place/method could put one Fajr on
+        // the home card while the worship rows read the calendar's another.
+        // The snapshot remains the fallback for a day the calendar lacks.
+        if (snapshot != null && snapshot.timings.isNotEmpty() && snapshot.dateKey in nearbyKeys) {
+            days[snapshot.dateKey] = snapshot
+        }
         if (calendar != null) {
             for (day in calendar) {
                 if (day.timings.isNotEmpty() && day.dateKey in nearbyKeys) days[day.dateKey] = day
             }
-        }
-        if (snapshot != null && snapshot.timings.isNotEmpty() && snapshot.dateKey in nearbyKeys) {
-            days[snapshot.dateKey] = snapshot
         }
         val prayers = days.values.flatMap { day ->
             PrayerCalendar.PRAYER_LIST.mapNotNull { (key, label) ->

@@ -55,7 +55,7 @@ object OfflineEssentials {
 }
 
 @Composable
-fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = true, startExpanded: Boolean = false) {
+fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpanded: Boolean = false) {
     if (!offline) return
     val dark = LocalIsDark.current
     val amberInk = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF451A03)
@@ -132,7 +132,7 @@ private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
 
 /** The banner with the live answer behind it, for the app shell. */
 @Composable
-fun OfflineNoticeHost(connectivity: Connectivity, healthFeatures: Boolean = true) {
+fun OfflineNoticeHost(connectivity: Connectivity, healthFeatures: Boolean = false) {
     var offline by remember { mutableStateOf(connectivity.isOffline()) }
     DisposableEffect(connectivity) {
         val stop = connectivity.observe { offline = it }

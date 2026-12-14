@@ -30,6 +30,7 @@ import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.MiniJson
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import kotlinx.coroutines.launch
@@ -39,7 +40,6 @@ import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
-import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.subtleText
 
 private const val BLOCKED_KEY = "rfq_blocked_uids"
@@ -68,7 +68,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         mins < 60 -> "منذ " + arabicCount(mins, "دقيقة", "دقيقتين", "دقائق")
         mins < 1440 -> "منذ " + arabicCount(mins / 60, "ساعة", "ساعتين", "ساعات")
         mins < 10080 -> "منذ " + arabicCount(mins / 1440, "يوم", "يومين", "أيام")
-        else -> java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong()))
+        // Date isolated LTR: inside an Arabic sentence the bidi algorithm
+        // reversed its parts (Ahmed's video, 2026-12-14).
+        else -> ltr(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong())))
     }
 }
 
@@ -408,8 +410,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     // Never show an email on the card: accounts whose
                     // username is their email rendered «@ahmed@…» clipped
                     // (video 2026-12-14). The name above is enough.
+                    // Points bidi-isolated with ltr() so the number/word
+                    // order cannot flip inside the Arabic meta line.
                     if (p.s("authorUsername").isNotEmpty() && "@" !in p.s("authorUsername")) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${ltr("${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة")}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
@@ -447,13 +451,16 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        // One compact row (video 2026-12-14: the FlowRow wrapped and left
-        // «إبلاغ» alone on a second line). The comments count IS the toggle
-        // label — no second «التعليقات» word beside it — and spacing is
-        // tight, so likes/comments/save/report share one line.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("${p.n("likesCount").toInt()} إعجاب", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
-            Text(if (expanded) "إخفاء التعليقات" else "${p.n("commentsCount").toInt()} تعليق", Modifier.clickable(onClick = onToggleComments).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+        // One compact action line (video 2026-12-14: the old FlowRow wrapped
+        // and left «إبلاغ» alone on a second line). The comments count IS the
+        // toggle label — no second «التعليقات» word beside it — and spacing
+        // is tight, so likes/comments/save/report share one line. Still a
+        // FlowRow so at large font scales actions wrap instead of squeezing
+        // each label into vertical letters, and counts are bidi-isolated
+        // with ltr() so number/word order cannot flip.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            Text(ltr("${p.n("likesCount").toInt()} إعجاب"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+            Text(if (expanded) "إخفاء التعليقات" else ltr("${p.n("commentsCount").toInt()} تعليق"), Modifier.clickable(onClick = onToggleComments).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
             Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
             if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
             if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)

@@ -560,7 +560,17 @@ fun MushafReaderScreen(
             // shrank the printed page to half the screen and duplicated
             // its text underneath at the same visual weight. The page is
             // the screen; the list is a strip that scrolls inside itself.
-            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp)) {
+            LazyColumn(
+                // 160dp cap (video2): the list is opt-in now and the page
+                // keeps the height; the strip scrolls inside itself.
+                modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp),
+                // Bottom clearance inside the list (report39): the last
+                // ayah row can scroll clear of the bottom chrome instead
+                // of sitting flush against it. The Ask circle itself
+                // does not move — Ahmed, 2026-12-14; it hides only while
+                // this reader is open (AppHost).
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 78.dp),
+            ) {
                 itemsIndexed(ayahs) { index, ayah ->
                     val isSelected = selectionRange != null && index in selectionRange
                     Row(
@@ -615,7 +625,14 @@ fun MushafReaderScreen(
         // Hidden with the chrome; tap the page to bring it back.
         if (chromeVisible) {
             Column(
-                modifier = Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+                // Bottom clearance for the Ask FAB: it floats 84dp above
+                // the nav inset at 44dp tall, and this strip's viewport
+                // ends at the tab-bar top (58dp), so the FAB covers the
+                // strip's bottom 70dp at the right edge. 78dp of bottom
+                // padding lifts the last control row clear of it; the FAB
+                // itself stays where Ahmed settled it.
+                modifier = Modifier.navigationBarsPadding()
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 78.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Page turning was unreachable: nextPage/previousPage

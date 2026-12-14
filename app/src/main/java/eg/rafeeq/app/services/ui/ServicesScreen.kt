@@ -65,7 +65,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
     val filtered = remember(catalog, query, selectedSource) {
         val q = SearchIndex.norm(query)
         val aliasIds = SearchAliases.MAP.entries.filter { q.isNotBlank() && q.contains(SearchIndex.norm(it.key)) }
-            .flatMap { it.value }.map { it.removePrefix("services:") }.toSet()
+            .flatMap { it.value }.map { it.removePrefix("service:") }.toSet()
         catalog.filter { service ->
             (selectedSource == null || service.source == selectedSource) &&
                 (q.isBlank() || SearchIndex.norm(service.name).contains(q) ||
@@ -174,10 +174,12 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
     RfCard(onClick = onClick) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // No line cap: the 2-line ellipsis cut long names/descriptions
+                // mid-word. The card grows instead — a lazy list item can.
+                Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
                 // Polish (2026-12-10): the source title lived here — sources live only in
                 // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
-                if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
             Spacer(Modifier.width(10.dp))
             Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = "فتح", modifier = Modifier.size(24.dp), tint = p.brand)

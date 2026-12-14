@@ -29,8 +29,9 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String)
  * the dollar opens سفر وفلوس. The city ellipsises first; the rate figure is
  * never cut. The dollar is for guests too: HomeRoute asks for the rate with
  * no token when signed out, and the strip shows it as soon as a real rate
- * loads. Only when no rate has loaded at all (offline, empty cache) is the
- * dollar end absent, rather than a bare «الدولار» label with no figure.
+ * loads. Until then (loading, offline, empty cache) its place stays
+ * reserved with «1 دولار = … جنيه» instead of vanishing silently.
+ * Incomplete weather (blank city/label) is hidden, never a fake reading.
  */
 @Composable
 fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
@@ -43,7 +44,8 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
     ) {
         // No real reading, no weather end: a blank city/label is missing data,
-        // not a place to print next to a degree figure.
+        // not a place to print next to a degree figure. The local val also
+        // smart-casts for the row below (a delegated state prop would not).
         val shownWeather = weather?.takeIf { it.city.isNotBlank() && it.label.isNotBlank() }
         if (shownWeather != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -51,11 +53,11 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
             Text("${shownWeather.city} ${shownWeather.tempC}° ${shownWeather.label}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.weight(1f))
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
-        if (fxLabel.isNotEmpty()) Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
+        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = fxColor, modifier = Modifier.size(11.dp))
-            Text("1 دولار = $fxLabel جنيه",
-                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = fxColor, maxLines = 1, softWrap = false)
+            Text(if (fxLabel.isNotEmpty()) "1 دولار = $fxLabel جنيه" else "1 دولار = … جنيه",
+                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = 0.55f), maxLines = 1, softWrap = false)
         }
     }
 }

@@ -100,7 +100,12 @@ object HomeModel {
         fun card(b: Base, lt: String?, ld: String?) = HomeCard(b.id, title(b, lt), desc(b, ld), b.icon)
         val byId = base.associateBy { it.id }
         val hasLive = !live?.cards.isNullOrEmpty()
-        val liveItems: List<HomeCard> by lazy { applyLiveCards(base, { it.id }, live, false).map { card(it.card, it.liveTitle, it.liveDescription) } }
+        // Dashboard order first (applyLiveCards), then the cards it did not name
+        // in DEFAULT_ORDER — feeding applyLiveCards the raw base list made the
+        // unnamed remainder jump to source order, a second silent reorder.
+        // A user's own saved order still wins over the dashboard's (below).
+        val defaultOrdered = DEFAULT_ORDER.mapNotNull { byId[it] } + base.filter { it.id !in DEFAULT_ORDER }
+        val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, false).map { card(it.card, it.liveTitle, it.liveDescription) } }
         val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }).filter { it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {
             userOrder != null -> "ترتيبي" to (userOrder.mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })

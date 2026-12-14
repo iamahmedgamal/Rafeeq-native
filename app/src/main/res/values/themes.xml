@@ -5,5 +5,9 @@
         <item name="android:windowBackground">#F4F7F6</item>
         <item name="android:statusBarColor">#F4F7F6</item>
         <item name="android:navigationBarColor">#F4F7F6</item>
+        <!-- Light bars need dark icons: without these the status/nav icons stay
+             white on porcelain and are barely readable. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

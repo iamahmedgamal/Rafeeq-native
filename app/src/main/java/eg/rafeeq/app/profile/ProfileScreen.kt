@@ -111,11 +111,13 @@ fun ProfileScreen(
         PfGroup("المظهر والاهتزاز") {
             Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                 Text("الوضع", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                // «تلقائي» is the sliders (system setting), not the smartphone outline:
+                // at 14dp that outline is an empty rectangle (Ahmed's video, 2026-12-14).
                 // Dark vs black are two different icons: moon for «غامق», star for «أسود».
                 // (Lucide's moon-star would be the ideal black icon, but res/drawable has no
                 // lucide_moon_star.xml — only lucide_moon and lucide_star — so the star is the
                 // distinct night-sky marker. If lucide_moon_star.xml is ever added, swap it in.)
-                PfSegment(themeMode, onThemeMode, listOf(Triple("light", "فاتح", R.drawable.lucide_sun), Triple("dark", "غامق", R.drawable.lucide_moon), Triple("amoled", "أسود", R.drawable.lucide_star), Triple("system", "تلقائي", R.drawable.lucide_smartphone)))
+                PfSegment(themeMode, onThemeMode, listOf(Triple("light", "فاتح", R.drawable.lucide_sun), Triple("dark", "غامق", R.drawable.lucide_moon), Triple("amoled", "أسود", R.drawable.lucide_star), Triple("system", "تلقائي", R.drawable.lucide_settings_2)))
                 Text("قوة الاهتزاز", Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 PfSegment(hapticLevel, onHaptic, HAPTIC_LEVELS.map { Triple(it.first, it.second, null) })
             }

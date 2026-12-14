@@ -37,12 +37,17 @@ object Weather {
         return try {
             val json = http.get(url(lat, lng)) ?: throw IllegalStateException("weather_http")
             val cur = json.optJSONObject("current")
-            // Missing readings are missing, not 0 degrees under a clear sky: fail the
-            // fetch so the caller hides the strip (or keeps a same-place stale cache).
-            if (cur == null || !cur.has("temperature_2m") || cur.isNull("temperature_2m") ||
-                !cur.has("weather_code") || cur.isNull("weather_code")) throw IllegalStateException("weather_missing")
-            val temp = Math.floor(cur.getDouble("temperature_2m") + 0.5).toInt()
-            val code = cur.getDouble("weather_code").takeIf { !it.isNaN() }?.toInt() ?: throw IllegalStateException("weather_missing")
+            // Missing readings are missing, never 0° / «سماء صافية»: fail
+            // the fetch into the stale same-place cache below, or null so
+            // the caller hides the strip. Non-finite values (NaN/Infinity
+            // from a malformed payload) count as missing too.
+            val tempRaw = cur?.takeIf { it.has("temperature_2m") && !it.isNull("temperature_2m") }
+                ?.optDouble("temperature_2m")?.takeIf { it.isFinite() }
+                ?: throw IllegalStateException("weather_no_temp")
+            val temp = Math.floor(tempRaw + 0.5).toInt()
+            val code = cur?.takeIf { it.has("weather_code") && !it.isNull("weather_code") }
+                ?.optDouble("weather_code")?.takeIf { it.isFinite() }?.toInt()
+                ?: throw IllegalStateException("weather_no_code")
             var city = if (hasCoords) (coordsCity?.takeIf { it.isNotEmpty() } ?: if (cached?.coordTag == tag) cached.city else "") else "القاهرة"
             if (hasCoords && city.isEmpty()) city = resolver.resolve(lat, lng)
             if (city.isEmpty()) city = if (hasCoords) "موقعك الحالي" else "القاهرة"

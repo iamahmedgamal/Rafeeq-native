@@ -77,9 +77,22 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
 /**
  * Opens the section guide on the first visit (and marks it seen then, as the legacy does), and again whenever
  * [openSignal] increases (the app-bar help button).
+ *
+ * Not a Dialog: a dialog window covers the whole screen including the tab bar, so a tap aimed at a tab
+ * landed on «فهمت» (or the backdrop) and the person could not leave the section until they dismissed the
+ * guide. This renders as an overlay inside the caller's content area instead — AppHost bounds it to the
+ * Scaffold content padding, above the tab bar — so the tabs stay visible and their taps reach them.
+ * First-visit behaviour is unchanged: shown once, marked seen when shown.
  */
 @Composable
-fun TutorialHost(tab: String?, store: KeyValueStore, openSignal: Int = 0, healthFeatures: Boolean = true) {
+fun TutorialHost(
+    tab: String?,
+    store: KeyValueStore,
+    openSignal: Int = 0,
+    healthFeatures: Boolean = false,
+    modifier: Modifier = Modifier,
+    onOpenChange: (Boolean) -> Unit = {},
+) {
     val data = TutorialData.get(tab, healthFeatures)
     var open by rememberSaveable(tab) { mutableStateOf(false) }
     LaunchedEffect(tab) {
@@ -90,12 +103,26 @@ fun TutorialHost(tab: String?, store: KeyValueStore, openSignal: Int = 0, health
         }
     }
     LaunchedEffect(openSignal) { if (openSignal > 0 && data != null) open = true }
-    if (data != null && open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        // Dim scrim, sheet wraps its content at the bottom: the old opaque
-        // paper backdrop made the top half of the screen a blank white
-        // block (vault, video 2026-12-14). The panel itself stays opaque,
-        // so the guide text never mixes with the screen behind it.
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable { open = false }.navigationBarsPadding().padding(bottom = 12.dp), contentAlignment = Alignment.BottomCenter) {
+    val showing = data != null && open
+    LaunchedEffect(showing) { onOpenChange(showing) }
+    // The dialog used to own the back press; the overlay keeps that: back closes the guide first.
+    androidx.activity.compose.BackHandler(enabled = showing) { open = false }
+    if (data != null && open) {
+        // Not a Dialog (report39): a dialog window covers the tab bar and
+        // eats the tab tap. This overlay stops where the caller's
+        // modifier stops — AppHost bounds it above the tab bar — so the
+        // tabs stay visible and tappable. A real modal over the section,
+        // not a veil: at 55% black (the video2 scrim) the screen's own
+        // text read through the guide and the two were legible at once.
+        // The backdrop is the app's own surface colour, fully opaque, so
+        // nothing behind it is readable while the guide is open, and it
+        // still closes on any touch inside it. The panel wraps its
+        // content at the bottom (video2 — no half-empty stretched sheet,
+        // «فهمت» always on screen); no navigationBarsPadding here, the
+        // caller's padding already ends above the tab bar.
+        val backdrop = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.night
+        else eg.rafeeq.app.ui.theme.LocalRafeeq.current.paper
+        Box(modifier.fillMaxSize().background(backdrop).clickable { open = false }, contentAlignment = Alignment.BottomCenter) {
             TutorialPanel(data, { open = false }, Modifier.widthIn(max = 448.dp).clickable(enabled = false) {})
         }
     }

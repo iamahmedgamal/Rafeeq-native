@@ -2,12 +2,14 @@ package eg.rafeeq.app.core
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -45,10 +48,17 @@ fun CrashBanner(modifier: Modifier = Modifier) {
         }
     }
     val pending = file ?: return
+    // An in-content card, not a strip glued over the header: the margin
+    // keeps it clear of the header below it. Solid Nile ground with white
+    // text and a brass «شارك»/edge, readable in both modes — the old brass
+    // wash at 18% over the page read as an olive strip with dark,
+    // unreadable words on it, dark green on dark in night mode (Ahmed's
+    // video, 2026-12-14).
     Row(
-        // Solid Nile ground with light text: the old brass wash over the page read as an
-        // olive strip with dark, unreadable words on it (video, 2026-12-14).
-        modifier.fillMaxWidth().background(pal.nile).padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(16.dp)).background(pal.nile)
+            .border(1.dp, pal.brass, RoundedCornerShape(16.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {

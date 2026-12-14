@@ -103,10 +103,11 @@ fun MushafScreen(
 
     // 2.1 Mushaf pack state: pages auto-download on first opening the
     // Mushaf (this section, or the reader) into app storage — never at app
-    // launch. This card shows progress honestly, names the size, and offers
-    // retry when incomplete. Never a blank page: downloaded pages are
-    // readable while the rest arrive. The NoMushafCache test double never
-    // starts a real download from a render test.
+    // launch (Muse review 2026-12-14). This card shows progress honestly,
+    // names the size, and offers retry when incomplete. Never a blank
+    // page: downloaded pages are readable while the rest arrive. The
+    // NoMushafCache test double never starts a real download from a
+    // render test.
     val packContext = androidx.compose.ui.platform.LocalContext.current
     if (cache !== NoMushafCache) {
         LaunchedEffect(Unit) {
