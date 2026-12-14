@@ -22,7 +22,7 @@ class ExchangeRatesTest {
     }
     class Mem(var v: JSONObject?) : FxCache { override fun read() = v; override fun write(snapshotWithTs: JSONObject) { v = snapshotWithTs } }
     private fun snap(name: String) = doc.getJSONArray("cases").let { a -> (0 until a.length()).map { a.getJSONObject(it) }.first { it.getString("name") == name }.getJSONObject("snapshot") }
-    private class Backend(val resp: JSONObject?, val tok: String? = "t") : FxBackend { var calls = 0; override suspend fun token() = tok; override suspend fun get(token: String): JSONObject? { calls++; return resp } }
+    private class Backend(val resp: JSONObject?, val tok: String? = "t") : FxBackend { var calls = 0; override suspend fun token() = tok; override suspend fun get(token: String?): JSONObject? { calls++; return resp } }
     // Loader behaviour follows freeApis.js loadExchangeRates; not run against JS (needs Firebase auth), so these are written from the source.
     @Test fun loader() = runBlocking {
         val b = Backend(null); val r = FxLoader.load(now, Mem(snap("ok")), b)!!
@@ -31,7 +31,7 @@ class ExchangeRatesTest {
         val r2 = FxLoader.load(now, old, b2)!!; assertFalse(r2.fromCache); assertEquals(1, b2.calls); assertEquals(now, old.v!!.getLong("ts"))
         val r3 = FxLoader.load(now, Mem(snap("old-cache")), Backend(null))!!; assertTrue(r3.fromCache && r3.stale)
         assertNull(FxLoader.load(now, Mem(null), Backend(null)))
-        assertNull(FxLoader.load(now, Mem(null), Backend(JSONObject().put("snapshot", snap("ok")), tok = null)))
+        assertEquals("a guest with no token still gets the dollar for the home strip", 50.1, FxLoader.load(now, Mem(null), Backend(JSONObject().put("snapshot", snap("ok")), tok = null))!!.usd!!, 0.001)
         Unit
     }
 }

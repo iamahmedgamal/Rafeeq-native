@@ -15,8 +15,8 @@ import java.util.Locale
 /** One plan a person can buy by hand. `months` is only used to name the plan; the price is what is charged. */
 data class ManualPlan(val id: String, val label: String, val amount: Double, val currency: String, val months: Int) {
     /**
-     * «34.99 ج.م» and «89 ج.م». A whole price keeps no decimals on purpose: «89.00» reads like a number nobody
-     * chose, and the owner set 89.
+     * «34.99 ج.م» and «89.99 ج.م». A whole price keeps no decimals on purpose: «90.00» reads like a number nobody
+     * chose.
      */
     val priceText: String
         get() {
@@ -114,25 +114,25 @@ object ManualPro {
     const val PICK_FAILED = "الصورة ما اتقريتش. جرّب صورة تانية."
     const val SIGNED_OUT = "سجّل دخولك بحساب Google الأول عشان نربط الطلب بحسابك."
     const val SEND_FAILED = "الطلب ما اتبعتش. جرّب تاني."
-    const val ROUTES_MISSING = "روابط الدفع مش متاحة من لوحة التحكم لسه."
+    const val ROUTES_MISSING = "الدفع مش متاح دلوقتي، جرّب بعد شوية."
     const val TITLE = "الاشتراك في رفيق Pro"
     const val HOW = "اختار الباقة، حوّل المبلغ على إنستاباي أو باي بال، وارفع صورة التحويل. بنفعّل حسابك بعد ما نتأكد."
     const val DEFAULT_NOTE = "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل."
 
     /**
      * The fallback when neither document has answered. The amounts are the ones in settings/pricing today
-     * (89 for three months since 12 Dec, the owner's decision); the price of record still wins whenever it arrives.
+     * (89.99 for three months, the owner's decision of 14 Dec); the price of record still wins whenever it arrives.
      */
     val DEFAULT_PLANS: List<ManualPlan> = listOf(
         ManualPlan("monthly", "شهري", 34.99, CURRENCY_CODE, 1),
-        ManualPlan("quarterly", "تلات شهور", 89.0, CURRENCY_CODE, 3),
+        ManualPlan("quarterly", "تلات شهور", 89.99, CURRENCY_CODE, 3),
         ManualPlan("yearly", "سنوي", 299.99, CURRENCY_CODE, 12),
     )
 
     /**
      * The amounts come from settings/pricing - the document a receipt is checked against, written only by the owner
      * through the API - and not from settings/pro, which used to carry its own copy of the numbers. Two copies of a
-     * price is how the dashboard showed 89 while the app still said 129. Anything missing or impossible in pricing
+     * price is how the dashboard showed one price while the app still said 129. Anything missing or impossible in pricing
      * leaves the plan as it was, so a half-written document cannot zero a price.
      */
     fun withPricingAmounts(cfg: ManualProConfig, pricing: JSONObject?): ManualProConfig {
@@ -171,7 +171,7 @@ object ManualPro {
                 val months = o.optInt("months", 0).takeIf { it in 1..24 } ?: 1
                 val fallback = base.plans.firstOrNull { it.id == id }
                 // Amounts are settings/pricing's alone (withPricingAmounts overlays them); a copy in
-                // settings/pro is how the app kept asking 129 after the owner set 89, so it is ignored.
+                // settings/pro is how the app kept asking 129 after the owner set the price, so it is ignored.
                 plans += ManualPlan(id, label.ifEmpty { fallback?.label ?: id }, fallback?.amount ?: 0.0, CURRENCY_CODE, months)
             }
         }

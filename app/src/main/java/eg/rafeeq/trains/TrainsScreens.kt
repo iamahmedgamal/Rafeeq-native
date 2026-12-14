@@ -377,26 +377,33 @@ fun TrainsSearchCard(
                 }
             }
             StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) })
-            // Directions belong to the field above them, full-width and named
-            // with the station — floating text buttons read as stray lines.
-            if (from != null) {
-                RfButtonSecondary(
-                    text = "اتجاه محطة القيام (${from.displayAr()}) على الخريطة",
-                    onClick = { openStationDirections(context, from) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Row {
+            // Directions belong to the field above them and are named with
+            // the station — floating text buttons read as stray lines. The
+            // departure directions share one row with swap: as two stacked
+            // rows they pushed the arrival field half-cut at the card's
+            // visible edge in the sweep screenshot.
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (from != null) {
+                    RfButtonSecondary(
+                        text = "اتجاه ${from.displayAr()} على الخريطة",
+                        onClick = { openStationDirections(context, from) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 TextButton(onClick = onSwap, modifier = Modifier.height(48.dp)) {
                     SwapGlyph(color = p.brand)
                     Spacer(Modifier.size(RafeeqSpacing.sm))
-                    Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+                    Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
                 }
             }
             StationPickerRow(label = "محطة النزول", station = to, onPick = { onRouteChange(from, it, date) })
             if (to != null) {
                 RfButtonSecondary(
-                    text = "اتجاه محطة النزول (${to.displayAr()}) على الخريطة",
+                    text = "اتجاه ${to.displayAr()} على الخريطة",
                     onClick = { openStationDirections(context, to) },
                     modifier = Modifier.fillMaxWidth(),
                 )

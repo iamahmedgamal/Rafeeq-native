@@ -38,8 +38,9 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * Prayer card on the licensed Al-Azhar night photograph
  * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
  * Darkening is Nile #123F46 at 20% top to 68% bottom so the white timer
- * and live line keep their margin over the lit minarets. Accents are calm
- * Mint #BDE5D9 (Ahmed, 2026-12-14: no bright yellow on the card). Card is
+ * and live line keep their margin over the lit minarets. The time capsule
+ * is white with Nile text and the progress fill is Afternoon Sun #F4B942:
+ * Mint on the lit photograph read as pale-on-pale in the sweep. Card is
  * 150dp at one live-line: 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16;
  * a two-line live line grows the card instead of truncating.
  */
@@ -84,7 +85,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         val nextTime = PrayerCalendar.formatPrayerTime(next.time)
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFBDE5D9)).padding(horizontal = 12.dp, vertical = 4.dp))
+                                .background(Color.White).padding(horizontal = 12.dp, vertical = 4.dp))
                     }
                 }
                 val clock: @Composable () -> Unit = {
@@ -104,9 +105,9 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
             Spacer(Modifier.height(14.dp))
             if (fraction != null) {
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .25f))
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .35f))
                     .semantics { contentDescription = "الوقت المتبقي حتى صلاة ${next.label}"; progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
                 }
             } else Spacer(Modifier.height(4.dp))
             Spacer(Modifier.height(12.dp))

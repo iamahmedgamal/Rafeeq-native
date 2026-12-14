@@ -50,6 +50,7 @@ fun ManualProBlock(
     onOpen: (String) -> Unit,
     onSubmit: (ManualPlan, ManualPayRoute, ScreenshotPick.Ok) -> Unit,
     modifier: Modifier = Modifier,
+    showTitle: Boolean = true,
 ) {
     // Defence in depth: callers already gate this, but the manual route must be absent from the Play build
     // even if a future caller forgets - Google refuses a digital sale outside Play billing.
@@ -65,12 +66,20 @@ fun ManualProBlock(
 
     val plans = config?.plans.orEmpty()
     val routes = config?.routes.orEmpty()
+    // A plan and a route start selected (both stay one tap from changing),
+    // so the screenshot is the only gate left: pick the image and the send
+    // button opens. Without this the button stayed grey after the image
+    // for a choice the screen never said was still missing.
+    LaunchedEffect(plans, routes) {
+        if (planId.isEmpty()) plans.firstOrNull()?.let { planId = it.id }
+        if (methodId.isEmpty()) routes.firstOrNull()?.let { methodId = it.id }
+    }
     val plan = plans.firstOrNull { it.id == planId }
     val route = routes.firstOrNull { it.id == methodId }
     val ready = plan != null && route != null && shot != null && !busy && !sent
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(ManualPro.TITLE, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = mpInk())
+        if (showTitle) Text(ManualPro.TITLE, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = mpInk())
         Text(ManualPro.HOW, fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
         if (config != null && config.note.isNotBlank()) {
             Text(config.note, fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
@@ -142,8 +151,10 @@ fun ManualProBlock(
                         scope.launch {
                             when (val picked = picker.pick()) {
                                 is ScreenshotPick.Ok -> { shot = picked; shotMsg = "" }
-                                ScreenshotPick.TooBig -> { shot = null; shotMsg = ManualPro.TOO_BIG }
-                                ScreenshotPick.Failed -> { shot = null; shotMsg = ManualPro.PICK_FAILED }
+                                // A cancelled or unreadable pick never throws away
+                                // an image that was already ready to send.
+                                ScreenshotPick.TooBig -> if (shot == null) shotMsg = ManualPro.TOO_BIG
+                                ScreenshotPick.Failed -> if (shot == null) shotMsg = ManualPro.PICK_FAILED
                             }
                         }
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -235,6 +246,9 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             sent = request.sent,
             onOpen = request.openUrl,
             onSubmit = request.submit,
+            // The screen header above already carries the title; the block
+            // repeating it printed «الاشتراك في رفيق Pro» twice.
+            showTitle = false,
         )
         Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }

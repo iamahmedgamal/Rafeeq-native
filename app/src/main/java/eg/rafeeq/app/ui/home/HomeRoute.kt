@@ -128,7 +128,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             },
             backend = object : eg.rafeeq.app.fx.FxBackend {
                 override suspend fun token() = services.auth.idToken()
-                override suspend fun get(token: String) = services.http.getJson("/api/ip?action=exchange_rates_geneh_v1", mapOf("Authorization" to "Bearer $token"))
+                override suspend fun get(token: String?) = services.http.getJson("/api/ip?action=exchange_rates_geneh_v1", if (token.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))
             }
         )?.usd
     }

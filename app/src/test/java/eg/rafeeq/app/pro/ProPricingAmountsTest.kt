@@ -6,16 +6,16 @@ import org.junit.Test
 
 /**
  * The amounts come from settings/pricing, the document a receipt is checked against. settings/pro used to carry its
- * own copy of the numbers, and that copy is how the dashboard showed 89 while the app still asked for 129.
+ * own copy of the numbers, and that copy is how the dashboard showed one price while the app still asked for 129.
  */
 class ProPricingAmountsTest {
 
     private val base = ManualPro.defaults()
 
     @Test fun thePriceOfRecordWins() {
-        val pricing = JSONObject().put("monthlyEgp", 34.99).put("quarterlyEgp", 89).put("yearlyEgp", 299.99)
+        val pricing = JSONObject().put("monthlyEgp", 34.99).put("quarterlyEgp", 89.99).put("yearlyEgp", 299.99)
         val cfg = ManualPro.withPricingAmounts(base, pricing)
-        assertEquals("three months is the owner's price", 89.0, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
+        assertEquals("three months is the owner's price", 89.99, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
         assertEquals("monthly is untouched", 34.99, cfg.plans.first { it.id == "monthly" }.amount, 0.001)
     }
 
@@ -27,13 +27,13 @@ class ProPricingAmountsTest {
     @Test fun anImpossibleAmountCannotZeroAPrice() {
         val pricing = JSONObject().put("quarterlyEgp", 0).put("monthlyEgp", -5).put("yearlyEgp", "299.99")
         val cfg = ManualPro.withPricingAmounts(base, pricing)
-        assertEquals("a zero is not a price", 89.0, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
+        assertEquals("a zero is not a price", 89.99, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
         assertEquals("a negative is not a price", 34.99, cfg.plans.first { it.id == "monthly" }.amount, 0.001)
         assertEquals("a string is not a number", 299.99, cfg.plans.first { it.id == "yearly" }.amount, 0.001)
     }
 
     @Test fun theLinksAndTheNoteSurvive() {
-        val pricing = JSONObject().put("quarterlyEgp", 89)
+        val pricing = JSONObject().put("quarterlyEgp", 89.99)
         val cfg = ManualPro.withPricingAmounts(base, pricing)
         assertEquals("the note is settings/pro's business", base.note, cfg.note)
         assertEquals("the routes are settings/pro's business", base.routes, cfg.routes)
@@ -44,6 +44,6 @@ class ProPricingAmountsTest {
             """{"plans":[{"id":"quarterly","label":"تلات شهور","amount":129,"months":3}]}""",
         )
         val cfg = ManualPro.configFrom(pro)
-        assertEquals("the stale copy in settings/pro is ignored", 89.0, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
+        assertEquals("the stale copy in settings/pro is ignored", 89.99, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
     }
 }
