@@ -44,12 +44,9 @@ internal val TRANSIT_SUBS = listOf(
         mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "best")
     }
     ScreenScaffold("المواصلات", nav, scroll = false) {
-        // Scaffold already pads 16dp horizontally; a second 12dp here (plus card
-        // 12dp) triple-padded and clipped the right edge. Only bottom clearance
-        // for the floating R button remains.
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Flexible section grid: 2 columns on narrow screens, 3 otherwise —
-            // long labels («مواقف وميكروباص») never clip at 320dp.
+        // Flexible section grid: 2 columns on narrow screens, 3 otherwise —
+        // long labels («مواقف وميكروباص») never clip at 320dp.
+        val sectionGrid: @Composable () -> Unit = {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val columns = if (maxWidth < 340.dp) 2 else 3
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -61,14 +58,35 @@ internal val TRANSIT_SUBS = listOf(
                     }
                 }
             }
+        }
+        if (sub == "trains") {
+            // CRASH FIX (sweep 07-trains, process died): TrainsScreen is a
+            // LazyColumn with fillMaxSize. Mounting it inside this screen's
+            // verticalScroll Column measured it with infinite max height —
+            // IllegalStateException at layout time, which SectionGuard's
+            // composition-time runCatching cannot catch, so the whole app
+            // died to the launcher. The trains section therefore gets a
+            // bounded height (weight in a non-scrolling Column) and its
+            // LazyColumn is the one scroller. Do not move it back inside
+            // the verticalScroll branch below.
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                sectionGrid()
+                Box(Modifier.weight(1f)) {
+                    SectionGuard(sub) { eg.rafeeq.trains.TrainsScreenHost() }
+                }
+                MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")
+            }
+        } else {
+        // Scaffold already pads 16dp horizontally; a second 12dp here (plus card
+        // 12dp) triple-padded and clipped the right edge. Only bottom clearance
+        // for the floating R button remains.
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            sectionGrid()
             // Each section fails alone: a broken source shows its own
             // honest fallback, the section (and screen) never goes empty.
             SectionGuard(sub) {
             when (sub) {
                 "best", "metro" -> MetroTab(repo, services.store)
-                // The live trains tab (ENR day board + seats + timetable) from the trains module.
-                // The old static TrainsTab is no longer mounted.
-                "trains" -> eg.rafeeq.trains.TrainsScreenHost()
                 "buses" -> BusesTab(repo)
                 "stands" -> {
                     HubsTab(repo, standsMode = true)
@@ -98,6 +116,7 @@ internal val TRANSIT_SUBS = listOf(
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
             MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")
+        }
         }
     }
 }

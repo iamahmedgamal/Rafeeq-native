@@ -37,7 +37,7 @@ import eg.rafeeq.app.worship.WorshipHelpers
 /**
  * Prayer card on the licensed Al-Azhar night photograph
  * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
- * Darkening is Nile #123F46 at 20% top to 55% bottom so the white timer
+ * Darkening is Nile #123F46 at 20% top to 68% bottom so the white timer
  * and live line keep their margin over the lit minarets. Card is 150dp:
  * 20 + 52 row + 14 + 4 bar + 12 + 32 live line + 16 = 150.
  */
@@ -59,13 +59,15 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               Brush.verticalGradient(
                   listOf(
                       Color(0xFF123F46).copy(alpha = 0.20f),
-                      Color(0xFF123F46).copy(alpha = 0.55f),
+                      Color(0xFF123F46).copy(alpha = 0.68f),
                   )
               )
           )
       )
       Column(Modifier.fillMaxWidth()) {
-      if (showPrayer) Column(Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable(onClick = onClick).padding(horizontal = 16.dp)) {
+      if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
+        // the card image's edge over the lit minaret (sweep 01-home).
+        Column(Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable(onClick = onClick).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(20.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
@@ -113,7 +115,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     Text(androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                    }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                    }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -128,7 +130,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
             }
         }
