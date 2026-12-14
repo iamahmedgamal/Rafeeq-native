@@ -54,9 +54,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     val idx = TransitModel.filterIntercity(all, company, from, to, q)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        RfCard { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) { Bold("سوبر جيت", 14); Muted("اختر من وإلى أو ابحث بالشركة") }
-            SoftPill("${idx.size} خط") }
+        RfCard { Column(Modifier.fillMaxWidth()) { Bold("سوبر جيت", 14); Muted("اختر من وإلى أو ابحث بالشركة") }
             SelectField(opts.froms, from, { from = it }, { if (it == "الكل") "من: الكل" else "من: $it" })
             SelectField(opts.tos, to, { to = it }, { if (it == "الكل") "إلى: الكل" else "إلى: $it" })
             SelectField(opts.companies, company, { company = it }, { if (it == "الكل") "الشركة: الكل" else it })

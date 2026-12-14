@@ -2,6 +2,7 @@ package eg.rafeeq.app.worship.ui
 
 import eg.rafeeq.app.ui.ltr
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
@@ -26,7 +27,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -87,7 +91,25 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
         // Qibla entry lives inside the screen (under the tab strip), not in a lane
         // wrapper above the scaffold header where it pushed the whole screen down.
         if (onOpenQibla != null) {
-            RfButtonSecondary("اتجاه القبلة", onClick = onOpenQibla, modifier = Modifier.fillMaxWidth())
+            // A real entry card, not an empty-looking outlined button: compass
+            // dial, what it does, and a chevron — the sweep shot read as a
+            // blank card with a title floating in it.
+            RfCard(onClick = onOpenQibla) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Canvas(Modifier.size(44.dp)) {
+                        val c = Offset(size.width / 2, size.height / 2)
+                        drawCircle(color = p.brand, radius = size.minDimension / 2 - 2.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
+                        drawLine(p.brand, c, Offset(c.x + size.width * 0.22f, c.y - size.height * 0.30f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+                        drawLine(p.goldText, c, Offset(c.x - size.width * 0.16f, c.y + size.height * 0.22f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+                        drawCircle(color = p.nile, radius = 3.dp.toPx(), center = c)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("اتجاه القبلة", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold, color = onInk())
+                        MutedText("افتح البوصلة واعرف اتجاه الكعبة من مكانك.")
+                    }
+                    Text("‹", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = onAccent())
+                }
+            }
         }
         when (tab) {
             "prayers" -> PrayersScreen(services, onOpenPage = { readerPage = it; tab = "quran" })
@@ -268,10 +290,16 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     displayGov.ifBlank { "القاهرة" },
                     methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }
                 ).joinToString(" · "),
-                fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
-            Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.body)
+            // The chevron sits beside the place it expands, with its job named:
+            // alone at the far edge it read as a stray glyph (sweep 04-worship).
+            Spacer(Modifier.width(6.dp))
+            Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.body, color = onAccent())
+            Spacer(Modifier.width(4.dp))
+            MutedText(if (controlsOpen) "اقفل" else "غيّر المكان")
+            Spacer(Modifier.weight(1f))
         }
         if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
@@ -488,6 +516,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 if (shown != "\u2014") Text(shown, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = if (isNext) onAccent() else onInk(), maxLines = 1, softWrap = false)
             }
         }
+        // Breathing room under the last row so it never sits flush against
+        // the card edge / tab bar at the resting scroll position.
+        Spacer(Modifier.height(10.dp))
     }
 
     Spacer(Modifier.height(10.dp))

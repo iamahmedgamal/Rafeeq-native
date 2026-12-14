@@ -284,22 +284,21 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 vm = vm,
                                 onPick = { vm.selectFrom(it) },
                             )
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                            from?.let { f ->
+                                RfButtonSecondary(
+                                    text = "اتجاه محطة القيام (${f.displayName}) على الخريطة",
+                                    onClick = {
+                                        val coords = f.coordinates()
+                                        openPlaceDirections(context, f.displayName, coords?.first, coords?.second)
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            Row {
                                 TextButton(onClick = { vm.swapPlaces() }, modifier = Modifier.height(48.dp)) {
                                     BusSwapGlyph(color = p.brand)
                                     Spacer(Modifier.size(RafeeqSpacing.sm))
                                     Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
-                                }
-                                from?.let { f ->
-                                    TextButton(
-                                        onClick = {
-                                            val coords = f.coordinates()
-                                            openPlaceDirections(context, f.displayName, coords?.first, coords?.second)
-                                        },
-                                        modifier = Modifier.height(48.dp),
-                                    ) {
-                                        Text("اتجاه محطة القيام", fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
-                                    }
                                 }
                             }
                             BusPlacePickerRow(
@@ -310,18 +309,14 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 onPick = { vm.selectTo(it) },
                             )
                             to?.let { t ->
-                                Row {
-                                    Spacer(Modifier.weight(1f))
-                                    TextButton(
-                                        onClick = {
-                                            val coords = t.coordinates()
-                                            openPlaceDirections(context, t.displayName, coords?.first, coords?.second)
-                                        },
-                                        modifier = Modifier.height(48.dp),
-                                    ) {
-                                        Text("اتجاه محطة النزول", fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
-                                    }
-                                }
+                                RfButtonSecondary(
+                                    text = "اتجاه محطة النزول (${t.displayName}) على الخريطة",
+                                    onClick = {
+                                        val coords = t.coordinates()
+                                        openPlaceDirections(context, t.displayName, coords?.first, coords?.second)
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
                             }
                             // Date calendar + departure-time filter, same
                             // pattern as trains. Past dates are never offered.

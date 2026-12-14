@@ -376,28 +376,29 @@ fun TrainsSearchCard(
                 }
             }
             StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) })
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            // Directions belong to the field above them, full-width and named
+            // with the station — floating text buttons read as stray lines.
+            if (from != null) {
+                RfButtonSecondary(
+                    text = "اتجاه محطة القيام (${from.displayAr()}) على الخريطة",
+                    onClick = { openStationDirections(context, from) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Row {
                 TextButton(onClick = onSwap, modifier = Modifier.height(48.dp)) {
                     SwapGlyph(color = p.brand)
                     Spacer(Modifier.size(RafeeqSpacing.sm))
                     Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
                 }
-                if (from != null) {
-                    TextButton(
-                        onClick = { openStationDirections(context, from) },
-                        modifier = Modifier.height(48.dp),
-                    ) { Text("اتجاه محطة القيام", fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption) }
-                }
             }
             StationPickerRow(label = "محطة النزول", station = to, onPick = { onRouteChange(from, it, date) })
             if (to != null) {
-                Row {
-                    Spacer(Modifier.weight(1f))
-                    TextButton(
-                        onClick = { openStationDirections(context, to) },
-                        modifier = Modifier.height(48.dp),
-                    ) { Text("اتجاه محطة النزول", fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption) }
-                }
+                RfButtonSecondary(
+                    text = "اتجاه محطة النزول (${to.displayAr()}) على الخريطة",
+                    onClick = { openStationDirections(context, to) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             // The travel date is a real picker, not display-only text:
             // Material 3 DatePickerDialog, past dates rejected (the

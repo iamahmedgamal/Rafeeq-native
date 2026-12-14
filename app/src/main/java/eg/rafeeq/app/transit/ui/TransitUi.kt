@@ -96,7 +96,9 @@ import eg.rafeeq.app.ui.theme.rafeeqCard
 }
 
 @Composable internal fun Dot(color: Color, size: Int = 10) { Box(Modifier.size(size.dp).clip(CircleShape).background(color)) }
-internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(0xFF2563EB); "line2" -> Color(0xFFDC2626); "line3" -> Color(0xFF168B78); "line4" -> Color(0xFFB45309); else -> Color(0xFF94A3B8) }
+// App palette only (Nile/teal/clay/gold-dark): the old line-1 blue was a
+// default-looking blue that belongs to no Rafeeq surface.
+internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(0xFF0F766E); "line2" -> Color(0xFF9A3412); "line3" -> Color(0xFF123F46); "line4" -> Color(0xFF92400E); else -> Color(0xFF94A3B8) }
 /**
  * An opaque card, not a transparent frame. A panel whose legibility depends on whatever happens to be behind it
  * is a defect waiting for the first person who mounts it somewhere else: rendered alone it put its text straight
@@ -119,7 +121,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     Surface(onClick = onClick, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(50), color = if (selected) p.brand else rafeeqCard(),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = 16.dp, vertical = 10.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 10.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 color = if (selected || dark) Color.White else p.nile)
         }
     }
