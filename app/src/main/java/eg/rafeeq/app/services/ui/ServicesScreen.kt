@@ -155,8 +155,11 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             }
         } else {
             items(filtered, key = { it.id }) { service ->
-                AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
-                    ServiceListCard(service) { nav.push("service:${service.id}") }
+                // A lazy item is not a ColumnScope, and AnimatedVisibility here is the ColumnScope overload.
+                Column {
+                    AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                        ServiceListCard(service) { nav.push("service:${service.id}") }
+                    }
                 }
             }
         }
