@@ -19,8 +19,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -83,7 +85,10 @@ fun QiblaScreen(
     val p = LocalRafeeq.current
     val heading by headingSource.headingDeg()
     Column(
-        Modifier.fillMaxSize().fullScreenInsets().padding(RafeeqSpacing.md),
+        // Extra bottom room: the floating R button overlays the bottom corner,
+        // and the last guidance line used to run underneath it.
+        Modifier.fillMaxSize().fullScreenInsets()
+            .padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = RafeeqSpacing.md, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
         Box(
@@ -142,12 +147,15 @@ fun QiblaScreen(
             }.getOrDefault(0f)
         }
         val h = heading?.let { Qibla.trueHeading(it.toDouble(), declination.toDouble()) }
-        val needle = if (h != null) Qibla.needleDeg(bearing, h) else 0.0
+        val needle = Qibla.displayNeedleDeg(bearing, h)
         val aligned = h != null && Qibla.isAligned(bearing, h)
 
         // weight(1f): the compass takes the room the screen actually has and centres
         // in it, instead of a fixed block leaving dead space under the texts.
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            // A compass is not text: under RTL the canvas mirrors horizontally
+            // and the needle pointed to the wrong side of north. Pin LTR.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Canvas(Modifier.size(260.dp)) {
                 val center = Offset(size.width / 2, size.height / 2)
                 val radius = size.minDimension / 2 - 8.dp.toPx()
@@ -179,7 +187,7 @@ fun QiblaScreen(
                     cap = StrokeCap.Round,
                 )
                 // Qibla needle, brass; brand teal when aligned.
-                val needleAngle = Math.toRadians(needle - 90.0)
+                val needleAngle = Math.toRadians(Qibla.canvasAngleDeg(needle))
                 drawLine(
                     color = if (aligned) p.brand else p.brass,
                     start = center,
@@ -190,11 +198,17 @@ fun QiblaScreen(
                     strokeWidth = 6.dp.toPx(),
                     cap = StrokeCap.Round,
                 )
-                // Kaaba marker: a small dark square with a brass band at the needle tip.
+                // Kaaba marker at the needle tip: a clear dark cube — brass band
+                // across the top, a brass door, and a light outline so it reads
+                // at a glance against the mint dial.
                 val tip = Offset(center.x + (radius - 24.dp.toPx()) * cos(needleAngle).toFloat(), center.y + (radius - 24.dp.toPx()) * sin(needleAngle).toFloat())
-                drawRect(color = p.nile, topLeft = Offset(tip.x - 11.dp.toPx(), tip.y - 11.dp.toPx()), size = androidx.compose.ui.geometry.Size(22.dp.toPx(), 22.dp.toPx()))
-                drawRect(color = p.brass, topLeft = Offset(tip.x - 11.dp.toPx(), tip.y - 4.dp.toPx()), size = androidx.compose.ui.geometry.Size(22.dp.toPx(), 5.dp.toPx()))
+                val half = 14.dp.toPx()
+                drawRect(color = p.nile, topLeft = Offset(tip.x - half, tip.y - half), size = androidx.compose.ui.geometry.Size(half * 2, half * 2))
+                drawRect(color = p.brass, topLeft = Offset(tip.x - half, tip.y - half + 5.dp.toPx()), size = androidx.compose.ui.geometry.Size(half * 2, 6.dp.toPx()))
+                drawRect(color = p.brass, topLeft = Offset(tip.x + 2.dp.toPx(), tip.y + 1.dp.toPx()), size = androidx.compose.ui.geometry.Size(7.dp.toPx(), half - 1.dp.toPx()))
+                drawRect(color = Color.White, topLeft = Offset(tip.x - half, tip.y - half), size = androidx.compose.ui.geometry.Size(half * 2, half * 2), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
                 drawCircle(color = p.nile, radius = 6.dp.toPx(), center = center)
+            }
             }
         }
 
@@ -203,6 +217,7 @@ fun QiblaScreen(
             fontWeight = FontWeight.ExtraBold,
             fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
         Text(
             when {
@@ -213,11 +228,13 @@ fun QiblaScreen(
             },
             fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
         Text(
             "بعيد عن المعادن والمغناطيس، وحرّك الموبايل على شكل 8 لو الاتجاه بيهتز.",
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
     }
 }

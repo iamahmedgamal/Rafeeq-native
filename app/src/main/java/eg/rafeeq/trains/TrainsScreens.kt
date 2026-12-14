@@ -206,7 +206,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     // horizontal lg here double-padded and clipped the right edge.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 102.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
         item {
@@ -335,6 +335,9 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 }
             }
         }
+        // Last scrolling item, not a fixed footer under the list: the fixed
+        // line sat over the second card and cut it (video 2026-12-14).
+        item { MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.") }
     }
 }
 
@@ -615,10 +618,18 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Departure first (right in RTL), arrival second, each
+                // labelled — «20:30 ← 00:15» alone read either way.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(timeOf(train.departIso), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold)
-                Text(" ← ", fontSize = RafeeqType.heading, color = p.mutedText)
-                Text(timeOf(train.arriveIso), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(timeOf(train.departIso), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.ExtraBold)
+                        Text("قيام", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    }
+                    Text(" ← ", fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), color = p.mutedText)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(timeOf(train.arriveIso), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.ExtraBold)
+                        Text("وصول", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    }
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(999.dp))
@@ -795,18 +806,21 @@ fun TimetableOnlyCard(train: Train) {
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(timeOf(train.departIso), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
-                Text(" ← ", fontSize = RafeeqType.body, color = p.mutedText)
-                Text(timeOf(train.arriveIso), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(timeOf(train.departIso), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
+                    Text("قيام", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                }
+                Text(" ← ", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.mutedText)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(timeOf(train.arriveIso), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
+                    Text("وصول", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                }
                 Spacer(Modifier.weight(1f))
                 Text("قطار ${train.number}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
-            Text(
-                "التوافر غير مؤكد — غيابه من رد الحجز مش معناه إن التذاكر نفدت.",
-                fontSize = RafeeqType.caption, color = p.mutedText,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            )
+            // One short line. The long «غيابه من رد الحجز…» sentence repeated
+            // on every card; the header above the section carries the detail.
+            Text("مش معروض للبيع دلوقتي · التوافر غير مؤكد", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
         }
     }
 }

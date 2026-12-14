@@ -318,6 +318,20 @@ class MushafModule private constructor(
 }
 
 /**
+ * Whether the Mushaf reader overlay is on screen. The reader is mounted
+ * inside the worship tab, so the shell (AppHost) cannot see it from the
+ * route alone; this flag is how the shell knows to hide the bottom tab
+ * bar and the Ask-Rafeeq circle while the reader is open — both sat on
+ * top of the page/slider in Ahmed's video. Set only by [MushafReaderHost].
+ */
+object MushafReaderVisibility {
+    var open by mutableStateOf(false)
+        private set
+
+    internal fun set(value: Boolean) { open = value }
+}
+
+/**
  * Mounts the new reader for [startPage] over the worship tab. The old
  * reader overlay in WorshipScreen is replaced by this host: same entry
  * (quran tab → open page), same full-screen overlay, same close.
@@ -326,6 +340,14 @@ class MushafModule private constructor(
  */
 @Composable
 fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) {
+    val hostContext = androidx.compose.ui.platform.LocalContext.current
+    DisposableEffect(Unit) {
+        MushafReaderVisibility.set(true)
+        // The 604-page pack starts downloading on first opening the Mushaf
+        // (here and in the Mushaf section), never at app launch.
+        MushafPackDownloader.startAsync(hostContext)
+        onDispose { MushafReaderVisibility.set(false) }
+    }
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<MushafReader.ReaderState?>(null) }
     val reader = module.reader

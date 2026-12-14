@@ -1,6 +1,7 @@
 package eg.rafeeq.app.lanes
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -85,7 +86,7 @@ object CardsLane : LaneEntry {
                 )
                 busy = false
                 note = if (ok) {
-                    "اتحفظت صورة الستوري في المعرض (Pictures/Rafeeq)."
+                    "اتحفظت صورة الستوري في معرض الصور."
                 } else {
                     "الحفظ المباشر مش متاح على الجهاز ده. شارك الصورة واحفظها من هناك."
                 }
@@ -97,24 +98,32 @@ object CardsLane : LaneEntry {
                 EmptyState("مفيش بطاقة النهاردة", "جرّب تفتح الشاشة تاني بعد شوية.")
             } else {
                 DailyCardTile(shown, onShare = { share(shown, DailyCardShareImage.Format.STORY) })
+                // One row, one line each: the default 24dp button side
+                // padding left ~67dp of text width per third and every
+                // label wrapped to two lines. Tight side padding gives the
+                // label the width instead.
+                val tightPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButton(
                         "مشاركة ستوري",
                         onClick = { share(shown, DailyCardShareImage.Format.STORY) },
                         modifier = Modifier.weight(1f),
                         enabled = !busy,
+                        contentPadding = tightPadding,
                     )
                     RfButtonSecondary(
                         "مشاركة مربعة",
                         onClick = { share(shown, DailyCardShareImage.Format.SQUARE) },
                         modifier = Modifier.weight(1f),
                         enabled = !busy,
+                        contentPadding = tightPadding,
                     )
                     RfButtonSecondary(
                         "حفظ الصورة",
                         onClick = { save(shown) },
                         modifier = Modifier.weight(1f),
                         enabled = !busy,
+                        contentPadding = tightPadding,
                     )
                 }
                 note?.let { MutedText(it) }

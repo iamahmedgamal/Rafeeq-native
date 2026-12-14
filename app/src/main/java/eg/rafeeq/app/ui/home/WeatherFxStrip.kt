@@ -24,7 +24,7 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String)
 
 /**
  * Ahmed's thin line under the prayer card — no card, no fill, no border:
- * weather at the right end («القاهرة 15° غائم جزئياً»), the dollar at the far
+ * weather at the right end («الجيزة 15° غائم جزئياً» — the prayer city, HomeRoute resolves it), the dollar at the far
  * left end («1 دولار = 47.85 جنيه»), no timestamp. Place opens prayer times;
  * the dollar opens سفر وفلوس. The city ellipsises first; the rate figure is
  * never cut. The dollar is for guests too: HomeRoute asks for the rate with
@@ -42,10 +42,13 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         Modifier.fillMaxWidth().height(34.dp).padding(horizontal = RafeeqSpacing.xs),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        if (weather != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
+        // No real reading, no weather end: a blank city/label is missing data,
+        // not a place to print next to a degree figure.
+        val shownWeather = weather?.takeIf { it.city.isNotBlank() && it.label.isNotBlank() }
+        if (shownWeather != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
-            Text("${weather.city} ${weather.tempC}° ${weather.label}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${shownWeather.city} ${shownWeather.tempC}° ${shownWeather.label}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.weight(1f))
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
         if (fxLabel.isNotEmpty()) Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),

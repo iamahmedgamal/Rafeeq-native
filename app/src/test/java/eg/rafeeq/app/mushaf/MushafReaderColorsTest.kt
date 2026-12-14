@@ -43,7 +43,7 @@ class MushafReaderColorsTest {
     fun readerPaintsOpaqueSurfaceAndAyahListStaysBounded() {
         val screen = source("eg/rafeeq/app/mushaf/MushafReaderScreen.kt")
         assertTrue("reader must paint an opaque Surface", screen.contains("color = colors.bg"))
-        assertTrue("ayah list must be height-bounded", screen.contains("heightIn(max = 176.dp)"))
+        assertTrue("ayah list must be height-bounded", screen.contains("heightIn(max = 160.dp)"))
         assertTrue(
             "page turning must be reachable from the control strip",
             screen.contains("reader.previousPage()") && screen.contains("reader.nextPage()")

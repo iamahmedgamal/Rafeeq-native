@@ -40,6 +40,23 @@ object Qibla {
         return d
     }
 
+    /**
+     * What the needle shows: relative to the device heading when there is one,
+     * and the bearing itself (north up) when there is no sensor — a static
+     * needle pinned to 0 pointed north while the text said 135° جنوب شرق.
+     */
+    fun displayNeedleDeg(bearing: Double, heading: Double?): Double =
+        if (heading == null) bearing else needleDeg(bearing, heading)
+
+    /**
+     * Canvas angle for a needle direction: 0 = up (north), clockwise positive,
+     * so 135 (south-east) maps to +45 in canvas coordinates (x right, y down) —
+     * the down-right quadrant. The screen must draw this in an LTR layout
+     * direction: under RTL the canvas mirrors horizontally and the needle
+     * lands on the wrong side (video, 2026-12-14).
+     */
+    fun canvasAngleDeg(needleDeg: Double): Double = needleDeg - 90.0
+
     fun isAligned(bearing: Double, heading: Double, toleranceDeg: Double = 3.0): Boolean =
         kotlin.math.abs(needleDeg(bearing, heading)) <= toleranceDeg
 

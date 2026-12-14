@@ -25,9 +25,17 @@ object DailyCardLabel {
         else -> "نصيحة من رفيق، مش حديث ولا آية"
     }
 
-    /** «سنن ابن ماجه 3846 — صحيح (دار السلام) — https://…» → the citation, no link. */
+    /**
+     * «سنن ابن ماجه 3846 — صحيح (دار السلام) — https://…» → «سنن ابن ماجه
+     * 3846 — صحيح»: no link, and no grader parenthesis — the full form
+     * wrapped in the tile footer and left «(السلام)» alone on its own line
+     * (Ahmed's video). Book + number + grade is the attribution; the full
+     * citation with grader and link stays in `source` for the Sources page.
+     */
     private fun duaSource(source: String): String =
-        source.replace(Regex("\\s*—?\\s*https?://\\S+"), "").trim()
+        source.replace(Regex("\\s*—?\\s*https?://\\S+"), "")
+            .replace(Regex("\\s*\\([^)]*\\)"), "")
+            .trim()
             .ifEmpty { "دعاء من السنة" }
 
     /** «https://quran.com/2/152» → «القرآن الكريم · 2:152» (Western digits, per the digits rule). */

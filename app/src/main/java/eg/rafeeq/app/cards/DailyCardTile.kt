@@ -55,10 +55,20 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Text(
-            DailyCardLabel.kindLabel(card), fontSize = 12.sp,
-            fontWeight = FontWeight.Bold, color = p.calmCardAccent,
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                DailyCardLabel.kindLabel(card), fontSize = 12.sp,
+                fontWeight = FontWeight.Bold, color = p.calmCardAccent,
+                modifier = Modifier.weight(1f),
+            )
+            // The logo lives up here, not in the footer: beside the
+            // attribution it squeezed the source line until it wrapped with
+            // a lone word on the second line.
+            Image(
+                painterResource(R.drawable.ic_rafeeq_logo), null,
+                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
+            )
+        }
         Spacer(Modifier.height(4.dp))
         // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
         // broken dua. The card grows; the attribution below keeps its own lines.
@@ -91,10 +101,6 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
                     Text("مشاركة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
                 }
             }
-            Image(
-                painterResource(R.drawable.ic_rafeeq_logo), null,
-                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
-            )
         }
     }
 }

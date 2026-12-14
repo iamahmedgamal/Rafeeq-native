@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
@@ -79,11 +81,13 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
     val p = LocalRafeeq.current
     Box(Modifier.fillMaxSize()) {
     ScreenScaffold("العبادات", nav) {
-        // At 320dp four chips do not fit on one line; legacy wraps them rather than scrolling a half-cut label.
-        FlowRow(
-            Modifier.fillMaxWidth().semantics { contentDescription = "أقسام العبادات" },
+        // One scrolling row: wrapping left «المسبحة» alone on a second line (video,
+        // 2026-12-14). The row scrolls instead, so every tab keeps its full label.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()) // edge-gate: allow worship sub-tabs scroll sideways by design so every tab keeps its full label instead of «المسبحة» wrapping alone; the half-visible chip at the edge is the cue
+                .semantics { contentDescription = "أقسام العبادات" },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
             TABS.forEach { (id, label) ->
                 RfChip(label, selected = tab == id, onClick = { tab = id })
@@ -287,7 +291,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 // another city or country picked this line used to lie.
                 listOf(
                     displayGov.ifBlank { "القاهرة" },
-                    methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }
+                    methodLabel(state.today?.methodId).ifBlank { "الطريقة المصرية" }
                 ).joinToString(" · "),
                 // Weight, not intrinsic width: the long method name must ellipsize
                 // in the remaining space instead of squeezing «غيّر المكان» onto
@@ -540,7 +544,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // Item 13 (2026-12-09): the method stays on the screen, the source name does not — sources live only
     // in «مصادر المعلومات» in «حسابي».
     MutedText(
-        "المواقيت حسب طريقة ${methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }}. " +
+        "المواقيت حسب طريقة ${methodLabel(state.today?.methodId).ifBlank { "الطريقة المصرية" }}. " +
             "قارن المواقيت بأذان مسجدك المحلي."
     )
 

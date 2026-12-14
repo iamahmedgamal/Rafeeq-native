@@ -82,7 +82,14 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
         }, onTab = { nav.open(it) })
     } else {
         val entry = Routes.entries[cur.tab]
-        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
+        // The Mushaf reader is a full-screen overlay inside the worship tab:
+        // while it is open the bottom tab bar and the Ask-Rafeeq circle hide
+        // (both covered the page and its slider in Ahmed's video). The
+        // reader host owns the flag; every other screen is untouched.
+        val mushafReaderOpen = eg.rafeeq.app.mushaf.MushafReaderVisibility.open
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
+            if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
+        }) { pad ->
             Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 if (!remote.isEnabled(cur.tab, health)) DisabledSectionScreen(remote, cur.tab) { nav.open("home") }
                 else if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
@@ -93,7 +100,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
         // Ask Rafeeq circle on every non-home screen; home keeps its own
         // scroll-aware FAB. Hidden on the permissions intro; the host
         // itself hides it while the assistant sheet or keyboard is open.
-        if (cur.tab != "perms") AskFabHost(services, hidden = false)
+        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(services, hidden = false)
     }
     }
     }

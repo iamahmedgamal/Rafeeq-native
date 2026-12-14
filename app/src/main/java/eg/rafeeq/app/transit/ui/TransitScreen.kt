@@ -77,7 +77,10 @@ internal val TRANSIT_SUBS = listOf(
                 Box(Modifier.weight(1f)) {
                     SectionGuard(sub) { eg.rafeeq.trains.TrainsScreenHost() }
                 }
-                MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")
+                // No fixed footer here: it sat over the second train card
+                // and cut it (video 2026-12-14). The «الأسعار والمواعيد قد
+                // تتغير» line is now the last item inside the trains list,
+                // so it scrolls with the cards instead of covering them.
             }
         } else {
         // Scaffold already pads 16dp horizontally; a second 12dp here (plus card

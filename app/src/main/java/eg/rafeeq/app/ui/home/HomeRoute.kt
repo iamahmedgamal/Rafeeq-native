@@ -19,11 +19,15 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val cairoDate = now.atZone(eg.rafeeq.app.worship.PrayerCalendar.EGYPT).toLocalDate()
     val prayerSnapshot = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.snapshot(services.store) }
     val prayerCalendar = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.calendar(services.store) }
-    // Days fetched by the home itself on a cache miss (first run). They join the cached calendar below and
+    // Days fetched by the home itself on launch. They join the cached calendar below and
     // are written back through WorshipCache.saveDays, the one writer the worship screen also uses.
     var fetchedDays by remember { mutableStateOf<List<eg.rafeeq.app.worship.PrayerDay>>(emptyList()) }
-    val prayerState = remember(prayerSnapshot, prayerCalendar, fetchedDays, now.epochSecond / 60) {
-        eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(prayerSnapshot, prayerCalendar + fetchedDays, now)
+    var fetchedSnapshot by remember { mutableStateOf<eg.rafeeq.app.worship.PrayerDay?>(null) }
+    // The fresh snapshot wins over the cached one: getDatedPrayerState lets the
+    // snapshot overwrite today's calendar day, so a stale cached snapshot (another
+    // city, another fetch) used to pin the home card a minute away from worship.
+    val prayerState = remember(prayerSnapshot, prayerCalendar, fetchedDays, fetchedSnapshot, now.epochSecond / 60) {
+        eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(fetchedSnapshot ?: prayerSnapshot, prayerCalendar + fetchedDays, now)
     }
     val hijri = prayerCalendar.orEmpty().firstOrNull { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
         ?: prayerSnapshot?.takeIf { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
@@ -36,24 +40,34 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val dailyCard = remember(cairoDate) {
         eg.rafeeq.app.cards.DailyCardDeck.cardForDay(cairoDate.toString())
     }
-    val prayerPlace = remember(prayerSnapshot) {
-        prayerSnapshot?.gov?.takeIf { it.isNotBlank() }
+    val prayerPlace = remember(prayerSnapshot, fetchedSnapshot) {
+        fetchedSnapshot?.gov?.takeIf { it.isNotBlank() }
+            ?: prayerSnapshot?.gov?.takeIf { it.isNotBlank() }
             ?: eg.rafeeq.app.worship.PrayerCities.label(eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)).ifBlank { null })
                 .ifBlank { "القاهرة" }
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    // Cache miss: fetch the picked place, Cairo when nothing was picked. No GPS fix is read here, so no
-    // location permission is asked; a picked country still travels its coordinate path, exactly as on the
-    // worship screen. A failed fetch leaves the card on its preparing line and the next launch retries.
+    // The prayer place, resolved exactly as PrayersScreen resolves it: a device fix
+    // only in explicit «حسب موقعي» (auto) mode and only with permission already
+    // granted — no permission is ever asked from home — else the picked country /
+    // governorate, Cairo when nothing was picked.
+    suspend fun resolvePlace(): eg.rafeeq.app.worship.PrayerPlace {
+        val autoMode = services.store.get(eg.rafeeq.app.worship.ui.WorshipCache.CITY_MODE_KEY) == "auto"
+        val fix = if (autoMode && services.location.permitted) services.location.current() else null
+        return eg.rafeeq.app.worship.PrayerPicker.resolve(
+            services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_KEY).orEmpty(),
+            services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_CITY_KEY).orEmpty(),
+            eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)),
+            fix,
+        )
+    }
+    // A launch always fetches, cache or no cache — the same rule, place and source
+    // as the worship screen, so home and worship can never sit a minute apart on
+    // different fetches (Fajr 05:11 home / 05:10 worship, video 2026-12-14). The
+    // cache stays on screen while the fetch runs; a failed fetch keeps it.
     LaunchedEffect(Unit) {
-        val cached = eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(prayerSnapshot, prayerCalendar, now)
-        if (cached.next == null) {
-            val cityKey = eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store))
-            val place = eg.rafeeq.app.worship.PrayerPicker.resolve(
-                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_KEY).orEmpty(),
-                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_CITY_KEY).orEmpty(),
-                cityKey, null,
-            )
+        run {
+            val place = resolvePlace()
             val source = if (place.byCoords) eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method)
                 else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http)
             val window = eg.rafeeq.app.worship.PrayerMonthWindow.start(cairoDate)
@@ -61,7 +75,8 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             if (!days.isNullOrEmpty()) {
                 fetchedDays = days
                 val snapshot = (days.firstOrNull { it.dateKey == cairoDate.toString() } ?: days.firstOrNull())
-                    ?.copy(gov = prayerPlace)
+                    ?.copy(gov = eg.rafeeq.app.worship.PrayerCities.label(place.city).ifBlank { prayerPlace })
+                fetchedSnapshot = snapshot
                 eg.rafeeq.app.worship.ui.WorshipCache.saveDays(services.store, days, snapshot) { fresh, snap ->
                     eg.rafeeq.app.widget.PrayerWidgetPush.save(
                         ctx, fresh,
@@ -113,7 +128,15 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     var weather by remember { mutableStateOf<WeatherNow?>(null) }
     var usdRate by remember { mutableStateOf<Double?>(null) }
     LaunchedEffect(Unit) {
-        weather = eg.rafeeq.app.weather.Weather.fetchLocal(null, null, null, System.currentTimeMillis(),
+        // Weather follows the prayer place (الجيزة when the prayer city is الجيزة),
+        // never a hardcoded Cairo: the old null/null call always landed on Cairo's
+        // coordinates and label. No coordinates for the place = no strip at all.
+        val place = resolvePlace()
+        val weatherLat = place.latitude ?: eg.rafeeq.app.worship.PrayerCities.coordsOf(place.city)?.first
+        val weatherLng = place.longitude ?: eg.rafeeq.app.worship.PrayerCities.coordsOf(place.city)?.second
+        val weatherCity = eg.rafeeq.app.worship.PrayerCities.label(place.city).ifBlank { prayerPlace }
+        weather = if (weatherLat == null || weatherLng == null) null
+        else eg.rafeeq.app.weather.Weather.fetchLocal(weatherLat, weatherLng, weatherCity, System.currentTimeMillis(),
             http = object : eg.rafeeq.app.weather.WeatherHttp { override suspend fun get(url: String) = runCatching { services.http.getJson(url) }.getOrNull() },
             cache = object : eg.rafeeq.app.weather.WeatherCache {
                 override fun read() = services.store.get("rafeeq_weather_cache_v2")?.let { runCatching { val o = org.json.JSONObject(it); eg.rafeeq.app.weather.WeatherPayload(o.optInt("temp"), o.optString("label"), o.optString("city"), o.optString("coordTag"), o.optBoolean("isGps"), o.optLong("ts")) }.getOrNull() }

@@ -43,7 +43,10 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
     val ink = if (dark) Color.White else p.nile
     val sub = p.mutedText
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = p.cardSurface) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 32.dp).heightIn(max = 560.dp)) {
+        // Wrap-content height: the old heightIn(max=560) + weighted scroll
+        // column stretched the sheet to a half-empty white block and pushed
+        // «فهمت» off the bottom (vault, video 2026-12-14).
+        Column(Modifier.padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 24.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else p.line))
             Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
@@ -54,7 +57,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                     Icon(painterResource(R.drawable.lucide_x), "إغلاق", Modifier.size(16.dp), tint = p.mutedText)
                 }
             }
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 t.steps.forEachIndexed { i, step ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.padding(top = 2.dp).size(24.dp).clip(CircleShape).background(if (dark) p.brand.copy(alpha = 0.2f) else p.mintWash), contentAlignment = Alignment.Center) {
@@ -64,8 +67,8 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(top = 20.dp).clip(RoundedCornerShape(16.dp)).background(p.brand).clickable(onClick = onDismiss).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                Text("فهمت", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
+            Box(Modifier.fillMaxWidth().padding(top = 20.dp).clip(RoundedCornerShape(16.dp)).background(p.brand).clickable(onClick = onDismiss).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+                Text("فهمت", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
@@ -88,12 +91,11 @@ fun TutorialHost(tab: String?, store: KeyValueStore, openSignal: Int = 0, health
     }
     LaunchedEffect(openSignal) { if (openSignal > 0 && data != null) open = true }
     if (data != null && open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        // A real modal, not a veil: at 55% black the screen's own text read through the guide and the two were
-        // legible at once. The backdrop is the app's own surface colour, fully opaque, so nothing behind it is
-        // readable while the guide is open - it still closes on any touch, and it still appears once.
-        val backdrop = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.night
-        else eg.rafeeq.app.ui.theme.LocalRafeeq.current.paper
-        Box(Modifier.fillMaxSize().background(backdrop).clickable { open = false }.navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
+        // Dim scrim, sheet wraps its content at the bottom: the old opaque
+        // paper backdrop made the top half of the screen a blank white
+        // block (vault, video 2026-12-14). The panel itself stays opaque,
+        // so the guide text never mixes with the screen behind it.
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable { open = false }.navigationBarsPadding().padding(bottom = 12.dp), contentAlignment = Alignment.BottomCenter) {
             TutorialPanel(data, { open = false }, Modifier.widthIn(max = 448.dp).clickable(enabled = false) {})
         }
     }

@@ -1,6 +1,7 @@
 package eg.rafeeq.app.mushaf
 
 import java.io.File
+import java.io.RandomAccessFile
 
 /**
  * Disk cache for Mushaf pages: validation, counting, repair detection.
@@ -58,9 +59,23 @@ class MushafCache(private val store: MushafFileStore) {
 
     fun isValidSvg(file: File): Boolean {
         if (!file.isFile || file.length() < MushafConfig.MIN_SVG_BYTES) return false
+        // Head + tail only, never the whole file: countCachedPages() runs
+        // this over all 604 pages on every reader emit, and reading each
+        // ~200 KB SVG in full made the loading line wait on ~120 MB of
+        // text scanning. The checks are the same — «<svg» near the start,
+        // «</svg>» at the end, minimum size above.
         return try {
-            val text = file.readText(Charsets.UTF_8)
-            isValidSvgText(text)
+            RandomAccessFile(file, "r").use { raf ->
+                val len = raf.length()
+                val chunk = minOf(len, 4096L).toInt()
+                val head = ByteArray(chunk)
+                raf.readFully(head)
+                val tail = ByteArray(chunk)
+                raf.seek(len - chunk)
+                raf.readFully(tail)
+                String(head, Charsets.UTF_8).contains("<svg") &&
+                    String(tail, Charsets.UTF_8).contains("</svg>")
+            }
         } catch (_: Exception) {
             false
         }
