@@ -70,10 +70,8 @@ data class FareRecord(
         return if (official) {
             base
         } else {
-            val parts = mutableListOf(base, "غير رسمي")
-            if (!sourceName.isNullOrBlank()) parts += "المصدر: $sourceName"
-            if (!sourceDate.isNullOrBlank()) parts += "بتاريخ $sourceDate"
-            parts.joinToString(" · ")
+            // Ahmed 2026-12-14: source/date in «حسابي» > «مصادر المعلومات», not beside the fare.
+            "$base · غير رسمي"
         }
     }
 }

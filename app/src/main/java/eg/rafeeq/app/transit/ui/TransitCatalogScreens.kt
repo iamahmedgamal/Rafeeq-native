@@ -34,7 +34,6 @@ import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.transit.bus.BusBoardHost
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
-import eg.rafeeq.app.ui.kit.RfDisclosure
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -74,16 +73,14 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Body(it.s("route"), 12, bold = true)
                 val manualEdit = (it["contentEdit"] as? JMap)?.get("verification") == "unconfirmed"
                 if (manualEdit) ManualEntryNote(it, "اتعدّلت يدويًا ولسه ما اتأكدتش", " مش تأكيد سعر أو مقاعد أو جدول دائم.")
-                else EvidenceLine(it)
                 if (T.truthy(it["catalogBatch"])) Amber("نص مسار من استيراد إداري مراجع، مش تأكيد جدول دائم أو سعر أو مقاعد.")
                 val fare = if (T.truthy(it["fareVerifiedAt"])) it.s("fare") else "السعر الحالي غير موثق — راجع موقع الشركة"
                 Muted("$fare")
                 // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date.
                 // No structured source date exists for these rows, so it renders «غير مذكور» — never
                 // guessed; the reading date is the row's fareVerifiedAt.
-                if (T.truthy(it["fareVerifiedAt"])) Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(it.s("fareVerifiedAt")))
                 Muted((if (T.truthy(it["scheduleVerifiedAt"])) "الموعد المسجّل" else "موعد غير مؤكد (اتأكد من الشركة)") + ": " + it.s("schedule").ifEmpty { "راجع الشركة" })
-                RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l); Muted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(it.s("priceFetchedAt"))) }
+                RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l) }
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
                 if (T.truthy(it["unconfirmed"])) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من الشركة قبل التحرك.")
                 @Suppress("UNCHECKED_CAST") superJetNoteText((repo.extra["SUPERJET_APP_NOTES"] as JMap)[it.s("id")] as? JMap, (repo.extra["SUPERJET_SAMPLE_24"] as JMap)["meta"] as JMap)?.let { t -> Inner { Muted(t) } }
@@ -254,12 +251,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                         if (b.s("to").isNotEmpty()) SmallButton("خرائط النهاية", { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) })
                     }
                 }
-                fareDisplay.sourceLine { DateFormat.dmy(it) }.takeIf { it.isNotEmpty() }?.let { Muted(it) }
-                if (b.s("fareSourceNote").isNotEmpty()) RfDisclosure("عن المصدر") { Muted(b.s("fareSourceNote")) }
-                if (b["contentEdit"] == null && T.truthy(b["sourceDocumentDate"]))
-                    EvidenceLine(linkedMapOf<String, Any?>("source" to b["source"], "verifiedAt" to b["sourceDocumentDate"]))
+                // Ahmed 2026-12-14: fare source/date/note live in «حسابي» > «مصادر المعلومات», not on the card.
                 if (T.truthy(b["note"])) Muted(b.s("note"))
-                if (b["contentEdit"] != null) ManualEntryNote(b, "تعديل يدوي غير مؤكد", " المصدر القديم مش تأكيد للمسار الجديد.")
+                if (b["contentEdit"] != null) ManualEntryNote(b, "تعديل يدوي غير مؤكد", "")
                 if (T.truthy(b["unconfirmed"]) && b["contentEdit"] == null) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من التشغيل قبل التحرك.")
                 if (b["currentOperationConfirmed"] == false) Muted(if (b["contentEdit"] != null) "التشغيل الحالي غير مؤكد، راجع الجهة قبل التحرك." else "مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي.")
             }
@@ -328,7 +322,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 else if (h.s("hub").isNotEmpty())
                     SmallButton("الموقف على الخرائط", { uri.openUri(PublicTransitLogic.mapsSearchUrl(h.s("hub"))) })
             }
-            hubFare.sourceLine { DateFormat.dmy(it) }.takeIf { it.isNotEmpty() }?.let { Muted(it) }
             if (routes.isEmpty()) Muted("الخطوط اللي بتطلع من الموقف ده مش مسجلة عندنا.")
             else {
                 SmallButton(if (open) "إخفاء الخطوط ▲" else "الخطوط اللي بتطلع من هنا (${routes.size}) ▼",

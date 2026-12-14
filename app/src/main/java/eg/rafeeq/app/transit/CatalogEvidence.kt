@@ -17,7 +17,7 @@ object CatalogEvidence {
     fun label(state: String): String = when (state) {
         "recorded" -> "مراجعة مسجّلة"
         "stale" -> "مراجعة قديمة · محتاجة تحديث"
-        else -> "المصدر أو تاريخ المراجعة غير مؤكد"
+        else -> "غير مؤكد"
     }
 
     private val ISO = Regex("^\\d{4}-\\d{2}-\\d{2}$")

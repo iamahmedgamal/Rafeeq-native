@@ -141,10 +141,8 @@ private fun isNextDay(train: Train): Boolean {
     return dep != null && arr != null && arr > dep
 }
 
-private val DMY_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 /** Instant → dd/MM/yyyy in Cairo time, for price-date lines (Instinct answer 4). */
-private fun dmy(instant: Instant): String = instant.atZone(CAIRO_ZONE).format(DMY_FORMAT)
 
 private fun openUrl(context: Context, url: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
@@ -648,11 +646,6 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             // Instinct 2026-12-09, answer 4: the SOURCE date under the price,
             // plus our reading date. The live booking API states no fare date,
             // so the source date renders "غير مذكور" — never guessed.
-            Text(
-                "تاريخ المصدر: ${train.source.datasetCheckedAt?.takeIf { it.isNotBlank() } ?: "غير مذكور"} · اتقرا يوم ${dmy(train.source.readAt)}",
-                fontSize = RafeeqType.caption, color = p.mutedText,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            )
             RfButtonSecondary(
                 text = if (stopsOpen) "اقفل المحطات" else "محطات القطار ومواعيدها",
                 onClick = { stopsOpen = !stopsOpen; viewModel.loadStops(train) },
@@ -809,11 +802,6 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
                     // Instinct 2026-12-09, answer 4: source date + our reading
                     // date under the price. datasetCheckedAt is the fare page's
                     // own stated update (e.g. "يونيو 2026"); "غير مذكور" when absent.
-                    Text(
-                        "تاريخ المصدر: ${bandSet.source.datasetCheckedAt?.takeIf { it.isNotBlank() } ?: "غير مذكور"} · اتقرا يوم ${dmy(bandSet.source.readAt)}",
-                        fontSize = RafeeqType.caption, color = p.mutedText,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    )
                 }
             }
         }

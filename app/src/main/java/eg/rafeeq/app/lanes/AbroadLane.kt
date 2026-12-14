@@ -48,7 +48,7 @@ object AbroadLane : LaneEntry {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText("السفر برّه مصر", size = 12)
                 Text("قبل ما تحجز", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
-                MutedText("جهّز ورقك واسأل عن شروط الدخول من مصدر رسمي.", size = 12)
+                MutedText("جهّز ورقك قبل السفر.", size = 12)
             }
 
             SectionTitle("رايح فين؟")

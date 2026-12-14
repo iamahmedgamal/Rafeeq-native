@@ -290,7 +290,7 @@ private fun ProductsBand(total: Int) {
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             )
             Text(
-                "ابحث بالاسم أو العلامة أو الباركود وراجع المصدر والبدائل",
+                "ابحث بالاسم أو الباركود",
                 color = p.mint, fontSize = RafeeqType.caption,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             )

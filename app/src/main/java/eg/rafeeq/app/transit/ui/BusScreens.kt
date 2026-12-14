@@ -730,9 +730,6 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 )
                 else -> BusMuted("السعر غير مذكور")
             }
-            if (isSnapshot && trip.snapshotTravelDate != null && trip.snapshotFetchedAt != null) {
-                BusMuted("تاريخ المصدر: غير مذكور · اتقرا يوم " + DateFormat.dmy(trip.snapshotFetchedAt))
-            }
             when (val availability = trip.availability()) {
                 is BusAvailability.Available -> {
                     val count = availability.seatsRemaining

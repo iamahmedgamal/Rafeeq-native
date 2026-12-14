@@ -287,12 +287,6 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     }
 }
 
-/** ISO yyyy-MM-dd to dd/MM/yyyy; anything else is shown as-is, never re-guessed. */
-private fun dmy(iso: String): String {
-    val m = Regex("^(\\d{4})-(\\d{2})-(\\d{2})$").matchEntire(iso.trim())
-    return if (m != null) "${m.groupValues[3]}/${m.groupValues[2]}/${m.groupValues[1]}" else iso
-}
-
 @Composable
 private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?, sourceTitle: String = "") {
     val p = LocalRafeeq.current
@@ -310,15 +304,8 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
             "not_published" -> Text("مش منشور", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             "missing" -> Text("مفيش قيمة منشورة", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
         }
-        // Instinct 2026-12-09, answer 4: the SOURCE date under the price, plus our reading date.
-        // No date is ever guessed: a source that states no date renders «غير مذكور», and a missing
-        // reading date renders the same. The per-fee date wins; the service-level date is the fallback.
-        // The «undated» amber tag above stays — it is a real warning.
-        if (sourceTitle.isNotBlank()) Text("المصدر: $sourceTitle", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
-        Text(
-            "تاريخ المصدر: ${(fee.sourceDate ?: serviceSourceDate)?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"} · اتقرا يوم ${readAt?.takeIf { it.isNotBlank() }?.let { dmy(it) } ?: "غير مذكور"}",
-            fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText
-        )
+        // Ahmed 2026-12-14: no source/date filler beside fees — sources live only in
+        // «حسابي» > «مصادر المعلومات». The fee and its state tag above stay.
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
     }
 }

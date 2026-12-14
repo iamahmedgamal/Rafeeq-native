@@ -78,7 +78,7 @@ fun ProductSheetContent(
         FactRows(product)
         ProductSheetLogic.campaignBlock(product)?.let { CampaignCard(it) }
         AlternativesCards(product)
-        SourceCard(product)
+        // Ahmed 2026-12-14: product source in «حسابي» > «مصادر المعلومات», not on the sheet.
         RightsCard()
         LicenceCard()
         ReportCard(product, reporter)
@@ -157,7 +157,6 @@ private fun CampaignCard(block: ProductSheetLogic.CampaignBlock) {
         SectionTitle("سبب التصنيف")
         block.reason?.let { Text(it, fontSize = RafeeqType.body) }
         block.campaign?.let { MutedText(it) }
-        block.sourceUrl?.let { SheetLink("مصدر الحملة", it) }
     }
 }
 
@@ -183,17 +182,6 @@ private fun AlternativesCards(product: Product) {
     }
 }
 
-@Composable
-private fun SourceCard(product: Product) {
-    val source = ProductSheetLogic.sourceUrl(product)
-    val verified = ProductSheetLogic.verifiedAt(product)
-    if (source == null && verified == null) return
-    RfCard {
-        SectionTitle("المصدر")
-        source?.let { SheetLink(ProductSheetLogic.linkHost(it), it) }
-        verified?.let { MutedText("آخر مراجعة: $it") }
-    }
-}
 
 @Composable
 private fun RightsCard() {
