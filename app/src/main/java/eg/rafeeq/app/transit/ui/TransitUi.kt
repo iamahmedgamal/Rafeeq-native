@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +23,9 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.rafeeqCard
+import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedText
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
@@ -118,11 +123,14 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // the whole chip was 34dp tall. Now 16dp sides, 44dp minimum height,
     // label centred; grid callers pass maxLines = 2 so a long section
     // name wraps inside its tile instead of ellipsising.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(50), color = if (selected) p.brand else rafeeqCard(),
-        border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
+    // Selected is a state, not a primary action (Roles.kt): wash + border,
+    // never a solid brand fill competing with the screen's real button.
+    val fill by animateColorAsState(if (selected) (if (dark) p.night2 else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(50), color = fill,
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 10.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                color = if (selected || dark) Color.White else p.nile)
+            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 7.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = if (selected) (if (dark) p.mint else p.selectedText) else if (dark) Color.White else p.nile)
         }
     }
 }

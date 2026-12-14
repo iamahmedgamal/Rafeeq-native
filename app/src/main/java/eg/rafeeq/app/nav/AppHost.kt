@@ -101,9 +101,14 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
             if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
             Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                if (!remote.isEnabled(cur.tab, health)) DisabledSectionScreen(remote, cur.tab) { nav.open("home") }
-                else if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
-                else if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav)
+                // Calm tab transition: a short fade, no slide, no bounce.
+                // Keyed by tab only, so moving inside a section (routes,
+                // sheets, the Mushaf reader) never re-animates or resets.
+                androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = androidx.compose.animation.core.tween(180), label = "tab-fade") { tab ->
+                    if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
+                    else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
+                    else Routes.entries[tab]?.Content(services, nav, if (tab == cur.tab) cur.route else null) ?: StubScreen(tab, nav)
+                }
             }
             // Bounded to the Scaffold content padding: the guide overlay stops
             // above the tab bar, so the tabs stay visible and tappable while it

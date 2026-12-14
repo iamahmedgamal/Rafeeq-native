@@ -1,6 +1,11 @@
 package eg.rafeeq.app.ui.kit
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,9 +16,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -63,7 +71,14 @@ import eg.rafeeq.app.ui.theme.selectedText
         )
     }
     if (onClick != null) {
-        Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
+        // Calm press feedback: a 1.5% settle over 120ms, ripple kept.
+        // No bounce, no shadow change — premium is quiet.
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        val scale by animateFloatAsState(if (pressed) 0.985f else 1f, tween(120), label = "rfcard-press")
+        Surface(onClick = onClick, interactionSource = interaction,
+            modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
+            color = rafeeqCard(), border = border, shape = shape) { body() }
     } else {
         Surface(modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
     }
@@ -81,7 +96,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 /** Primary button: bg-brand, white text, min 44dp (rf-tap). */
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -108,7 +123,8 @@ import eg.rafeeq.app.ui.theme.selectedText
     val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (rafeeqCard())
     val edge = if (selected) (if (dark) p.mint else p.selectedBorder) else (if (dark) p.nightLine else p.line)
     val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) p.paper else p.nile)
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = fill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+    val animatedFill by animateColorAsState(fill, tween(150), label = "rfchip-fill")
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
@@ -172,7 +188,7 @@ import eg.rafeeq.app.ui.theme.selectedText
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
-        Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.brand, modifier = Modifier.size(24.dp))
+        Box(Modifier.size(56.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.brand, modifier = Modifier.size(26.dp)) }
         Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (hint != null) Text(
             hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,

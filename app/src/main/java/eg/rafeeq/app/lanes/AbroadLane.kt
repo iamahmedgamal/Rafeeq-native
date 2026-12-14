@@ -50,9 +50,9 @@ object AbroadLane : LaneEntry {
 
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MutedText("السفر برّه مصر", size = 12)
-                Text("قبل ما تحجز", fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
-                MutedText("جهّز ورقك قبل السفر.", size = 12)
+                MutedText("العملات والسفر", size = 12)
+                Text("سفر وفلوس", fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
+                MutedText("أسعار العملات، وتجهيز ورقك قبل السفر.", size = 12)
             }
 
             // The home dollar strip lands here («سفر وفلوس»), so the rates
