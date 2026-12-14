@@ -267,7 +267,7 @@ object SchoolsLogic {
                         continue
                     }
                     val incoming = fieldEvidence(fields)[field]
-                    val newer = incoming != null && (incoming["checkedAt"] as String) >= (evidence["checkedAt"] as String)
+                    val newer = incoming != null && ((incoming["checkedAt"] as? String) ?: "") >= ((evidence["checkedAt"] as? String) ?: "")
                     if (!newer) {
                         if (previous != null && previous.containsKey(field)) merged[field] = previous[field] else merged.remove(field)
                         val sources = LinkedHashMap(merged["fieldSources"] as? Map<String, Any?> ?: emptyMap())
@@ -316,8 +316,7 @@ object SchoolsLogic {
             if (!Regex("^https://\\S+$").matches(url)) continue
             if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(checkedAt)) continue
             @Suppress("UNCHECKED_CAST")
-            val evidence = value as Map<String, Any?>
-            out[field] = evidence
+            out[field] = value as Map<String, Any?>
         }
         return out
     }

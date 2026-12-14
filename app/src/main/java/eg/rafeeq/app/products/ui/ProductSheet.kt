@@ -69,7 +69,7 @@ fun ProductSheetContent(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(
                 start = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-                end = RafeeqSpacing.lg, bottom = RafeeqSpacing.xl,
+                end = RafeeqSpacing.lg, bottom = 96.dp, // clear of the floating R button
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
@@ -78,9 +78,8 @@ fun ProductSheetContent(
         FactRows(product)
         ProductSheetLogic.campaignBlock(product)?.let { CampaignCard(it) }
         AlternativesCards(product)
-        // Ahmed 2026-12-14: product source in «حسابي» > «مصادر المعلومات», not on the sheet.
+        // Ahmed 2026-12-14: product source + licence in «حسابي» > «مصادر المعلومات», not on the sheet.
         RightsCard()
-        LicenceCard()
         ReportCard(product, reporter)
     }
 }
@@ -100,7 +99,7 @@ private fun SheetHeader(product: Product) {
             horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         ) {
             ProductVerdictBadge(product)
-            MutedText(ProductLogic.categoryLabel(product.category))
+            MutedText(ProductLogic.categoryLabel(product.category), Modifier.weight(1f))
         }
         MutedText(ProductSheetLogic.verdictNote(product))
         if (ProductSheetLogic.isBrandLevelRecord(product)) {
@@ -122,7 +121,7 @@ internal fun ProductVerdictBadge(product: Product) {
             ProductSheetLogic.verdictLabel(product),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
             color = if (listed) p.goldText else p.selectedText,
-            maxLines = 1, softWrap = false,
+            maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
 }
@@ -140,11 +139,12 @@ private fun FactRows(product: Product) {
                 )
             }
             Row(Modifier.fillMaxWidth()) {
-                MutedText(row.label)
+                MutedText(row.label, Modifier.weight(0.45f))
                 Spacer(Modifier.width(RafeeqSpacing.md))
                 Text(
                     row.value, fontSize = RafeeqType.body,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.55f),
                 )
             }
         }
@@ -194,18 +194,6 @@ private fun RightsCard() {
             "صفحة الشكاوى — جهاز حماية المستهلك",
             ProductSheetLogic.CPA_COMPLAINT_URL,
         )
-    }
-}
-
-@Composable
-private fun LicenceCard() {
-    RfCard {
-        SectionTitle(ProductSheetLogic.LICENCE_TITLE)
-        MutedText(ProductSheetLogic.LICENCE_NOTICE)
-        SheetLink("Open Food Facts", ProductSheetLogic.OPEN_FOOD_FACTS_URL)
-        SheetLink("ODbL 1.0", ProductSheetLogic.ODBL_URL)
-        SheetLink("صفحة الإشعار", ProductSheetLogic.OFF_NOTICE_URL)
-        MutedText(ProductSheetLogic.LICENCE_COVERAGE_NOTE)
     }
 }
 
@@ -265,14 +253,19 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun SheetLink(label: String, url: String) {
     val context = LocalContext.current
-    Text(
-        label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
-        color = LocalRafeeq.current.brandText,
-        textDecoration = TextDecoration.Underline,
-        modifier = Modifier.clickable {
-            runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-            }
-        }.padding(vertical = RafeeqSpacing.xs),
-    )
+    var failed by androidx.compose.runtime.remember { mutableStateOf(false) }
+    Column {
+        Text(
+            label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+            color = LocalRafeeq.current.brandText,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier.clickable {
+                failed = runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }.isFailure
+            }.padding(vertical = RafeeqSpacing.xs),
+        )
+        if (failed) MutedText("الرابط ما فتحش على الجهاز ده.")
+    }
 }

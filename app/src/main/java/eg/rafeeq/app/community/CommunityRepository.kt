@@ -8,6 +8,9 @@ import eg.rafeeq.app.transit.JMap
  * Failures are reported through [FeedPage.errorCode] so FeedError.text can map them like legacy communityFeedError.
  */
 interface CommunityRepository {
+    /** False only for the no-Firebase placeholder: the UI shows an honest unavailable state
+     *  instead of an empty feed that looks like nobody ever posted. */
+    val available: Boolean get() = true
     data class FeedPage(val posts: List<JMap>, val hasMore: Boolean, val errorCode: String? = null)
     data class CommentPage(val comments: List<JMap>, val hasMore: Boolean, val errorCode: String? = null)
     data class ProfileResult(val profile: JMap?, val errorCode: String? = null)
@@ -40,7 +43,9 @@ interface CommunityRepository {
     companion object { const val OFFLINE = "المجتمع غير متاح بدون اتصال بالخادم." }
 }
 
-/** Honest placeholder until a real backend is wired by the app shell: no posts, no error. */
+/** No Firebase config in this build: the community is unavailable, and says so. */
 object NoBackendCommunityRepository : CommunityRepository {
-    override suspend fun loadFeed(afterPostId: String?) = CommunityRepository.FeedPage(emptyList(), false)
+    override val available: Boolean get() = false
+    override suspend fun loadFeed(afterPostId: String?) =
+        CommunityRepository.FeedPage(emptyList(), false, CommunityRepository.OFFLINE)
 }

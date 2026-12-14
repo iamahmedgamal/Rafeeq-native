@@ -46,7 +46,7 @@ data class InboxMsg(
  */
 object InboxHint {
     fun forMsg(m: InboxMsg): String = when {
-        m.postId.isNotEmpty() -> "اضغط لفتح المشاركة ←"
+        m.postId.isNotEmpty() -> "اضغط لفتح المجتمع ←" // no post deep-link exists; the hint names the real destination
         m.targetTab.isNotEmpty() -> "اضغط لفتح القسم ←"
         m.from.startsWith("community") -> "اضغط لفتح المجتمع ←"
         else -> ""
@@ -135,11 +135,11 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                     Row(Modifier.fillMaxWidth().let { if (m.actionable) it.clickable { onOpenMsg(m) } else it }
                         .padding(horizontal = if (m.actionable) 8.dp else 4.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Text(m.title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                            Text(m.title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
                             Text(m.body, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = bodyColor)
                             val meta = listOf(InboxAgo.label(m.tsSeconds, nowSeconds, zone), InboxHint.forMsg(m))
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
-                            Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = sub)
+                            if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub)
                         }
                         if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brand)
                     }

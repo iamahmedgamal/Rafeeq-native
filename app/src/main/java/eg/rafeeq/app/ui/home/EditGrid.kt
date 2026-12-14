@@ -117,7 +117,15 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                             .border(BorderStroke(if (isTarget) 2.dp else 1.dp, p.brand), shape)
                             .pointerInput(ids) {
                                 detectDragGesturesAfterLongPress(
-                                    onDragStart = { off -> dragId = c.id; to = idx; haptic.performHapticFeedback(HapticFeedbackType.LongPress); pointer = centers[c.id]!! + off - Offset(size.width / 2f, size.height / 2f) },
+                                    onDragStart = { off ->
+                                        dragId = c.id; to = idx
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        // The centre is recorded on layout; if a drag somehow starts
+                                        // before that, fall back to the tile's own centre instead
+                                        // of crashing on a missing map entry.
+                                        val centre = centers[c.id] ?: Offset(size.width / 2f, size.height / 2f)
+                                        pointer = centre + off - Offset(size.width / 2f, size.height / 2f)
+                                    },
                                     onDrag = { change, delta ->
                                         change.consume(); pointer += delta
                                         to = OrderEditor.nearest(ids.map { centers[it]?.let { o -> o.x to o.y } }, pointer.x, pointer.y, to ?: idx)

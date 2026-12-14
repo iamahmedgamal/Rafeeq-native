@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,9 +88,21 @@ fun ProfileScreen(
         // pf-notif
         PfGroup(null) {
             PfRow(R.drawable.lucide_bell, "تنبيهات الصلاة", { onOpenSheet("notif") }, hint = "$prayersOn من 5 صلوات · ${if (silentAdhan) "صامت" else "صوتي"}")
+            // The row states the real permission, read from the system and re-read on return
+            // from settings — it used to claim «مش مفعّلة» even when notifications were on.
+            val notifCtx = androidx.compose.ui.platform.LocalContext.current
+            var notifOn by remember { mutableStateOf(androidx.core.app.NotificationManagerCompat.from(notifCtx).areNotificationsEnabled()) }
+            val notifView = androidx.compose.ui.platform.LocalView.current
+            DisposableEffect(notifView) {
+                val listener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+                    if (focused) notifOn = androidx.core.app.NotificationManagerCompat.from(notifCtx).areNotificationsEnabled()
+                }
+                notifView.viewTreeObserver.addOnWindowFocusChangeListener(listener)
+                onDispose { notifView.viewTreeObserver.removeOnWindowFocusChangeListener(listener) }
+            }
             Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-                Text("الإشعارات مش مفعّلة", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("اسمح", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brand,
+                Text(if (notifOn) "الإشعارات مفعّلة" else "الإشعارات مش مفعّلة", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                if (!notifOn) Text("اسمح", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brand,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpenPermissions).padding(horizontal = 16.dp, vertical = 10.dp))
             }
             PfRow(R.drawable.lucide_shield_check, "أذونات التطبيق", onOpenPermissions, hint = "الموقع والإشعارات والبطارية", last = true)
@@ -120,7 +134,7 @@ fun ProfileScreen(
         if (socials.isNotEmpty()) Column(Modifier.padding(bottom = 20.dp)) {
             Text("تابع رفيق", Modifier.padding(start = RafeeqSpacing.xs, end = RafeeqSpacing.xs, bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, color = pfMuted())
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
-                Row(Modifier.padding(RafeeqSpacing.lg), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(Modifier.padding(RafeeqSpacing.lg), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     socials.forEach { (l, u) -> Text(l, Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) p.night else p.paper).clickable { actions.openUrl(u) }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk()) }
                 }
             }
@@ -132,7 +146,7 @@ fun ProfileScreen(
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         // Clearance for the tab bar and the floating R button, so the last
         // groups (starting with «الوضع») can scroll fully into view.
-        Spacer(Modifier.height(240.dp))
+        Spacer(Modifier.height(96.dp))
     }
     if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }
@@ -234,7 +248,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                             )
                         }
                         Row(Modifier.clip(RoundedCornerShape(12.dp)).background(rafeeqCard()).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(code, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.brand, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
+                            Text(code, fontSize = RafeeqType.body, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, color = p.brand, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
                             Icon(painterResource(R.drawable.lucide_copy), "نسخ كود الدعوة", Modifier.size(13.dp), tint = p.brand)
                         }
                     }

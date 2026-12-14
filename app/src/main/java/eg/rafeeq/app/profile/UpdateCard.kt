@@ -394,8 +394,9 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
     var manifest by remember { mutableStateOf<UpdateManifest?>(null) }
     var pct by remember { mutableStateOf<Int?>(null) }
     var notice by remember { mutableStateOf("") }
+    var retry by remember { mutableStateOf(0) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(retry) {
         val policy = UpdateCheck.policy(services.http)
         if (!policy.mandatory && !UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
         val found = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
@@ -435,6 +436,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                 })
             }
             if (notice.isNotEmpty()) MutedText(notice)
+            if (m == null) RfButton("حاول تاني", onClick = { notice = ""; retry++ })
         }
     }
 }

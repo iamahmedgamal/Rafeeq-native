@@ -48,7 +48,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                     if (solved.fare != null) SmallButton("+ سجل التكلفة", { logExpense(store, "ترددي BRT: $from ← $to", solved.fare.toDouble()) })
                 }
             }
-            @Suppress("UNCHECKED_CAST") (brt["fares"] as? List<JMap>)?.forEach { f -> SoftPill("${f.s("label")}: ${f.s("price")}") }
+            T.jmaps(brt["fares"]).forEach { f -> SoftPill("${f.s("label")}: ${f.s("price")}") }
             if (T.truthy(brt["faresNote"])) Muted(brt.s("faresNote"))
             SearchField(q, { q = it }, "ابحث باسم محطة الأتوبيس الترددي (مثال: عدلي منصور، المعادي، المريوطية)...")
         }
@@ -66,8 +66,8 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
 @Composable fun LrtTab(repo: TransitRepo, store: KeyValueStore, initialNet: String) {
     val nets = repo.lrtNetworks
     var net by remember { mutableStateOf(initialNet) }
-    fun names(id: String) = @Suppress("UNCHECKED_CAST") ((nets.first { it["id"] == id }["stations"] as List<JMap>).map { it.s("name") })
-    var from by remember { mutableStateOf(if (initialNet == "lrt") "عدلي منصور" else names(initialNet).first()) }
+    fun names(id: String): List<String> = T.jmaps(nets.firstOrNull { it["id"] == id }?.get("stations")).map { it.s("name") }.filter { it.isNotEmpty() }
+    var from by remember { mutableStateOf(if (initialNet == "lrt") "عدلي منصور" else names(initialNet).firstOrNull() ?: "") }
     var to by remember { mutableStateOf(if (initialNet == "lrt") "مدينة الفنون والثقافة" else names(initialNet).let { it[minOf(5, it.size - 1)] }) }
     val solved = repo.data.solveLrtOrMonorailRoute(net, from, to)
     val uri = LocalUriHandler.current
@@ -85,8 +85,8 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             }
         }
         nets.forEach { n -> RfCard {
-            @Suppress("UNCHECKED_CAST") val st = n["stations"] as List<JMap>
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14); SoftPill("${st.size} محطة") }
+            val st = T.jmaps(n["stations"])
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill("${st.size} محطة") }
             SoftPill(n.s("fares"))
             if (T.truthy(n["hours"])) Muted(n.s("hours"))
             st.forEach { s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])

@@ -108,10 +108,10 @@ fun SubscriptionCard(
                         when {
                             loading -> Text("جاري التحقق من الباقة...", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted)
                             isPro -> Text(buildString {
-                                append(status!!.packageName.ifEmpty { "رفيق Pro" }); append(" ✓")
+                                append(status?.packageName?.ifEmpty { "رفيق Pro" } ?: "رفيق Pro"); append(" ✓")
                                 // The expiry is only stated when it is known: «حتى» with nothing after it is a
                                 // claim about a date nobody read.
-                                status.expiresAt?.let { append(" ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(it)); append("\u2069") }
+                                status?.expiresAt?.let { append(" ·\u00A0حتى\u00A0\u2066"); append(SubscriptionLogic.fmtDate(it)); append("\u2069") }
                             }, fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
                             else -> Text(if (status?.tier == "expired") "انتهت باقة Pro" else "الباقة الأساسية", fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = ink)
                         }
@@ -192,8 +192,9 @@ fun SubscriptionCard(
                                             Text("الباقات مش متاحة دلوقتي. حاول تاني")
                                         }
                                     } else if (plans.isEmpty()) Text("جاري تحميل الباقات من جوجل بلاي...", fontSize = RafeeqType.caption, color = muted)
+                                    plans.chunked(2).forEach { planRow ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        plans.forEach { plan ->
+                                        planRow.forEach { plan ->
                                             Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(grad).clickable2(!playBusy) {
                                                 scope.launch {
                                                     playBusy = true; playMsg = ""
@@ -201,9 +202,11 @@ fun SubscriptionCard(
                                                     playBusy = false
                                                 }
                                             }.padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                                Text("${SubscriptionLogic.planLabel(plan.id)} · \u2066${plan.priceString}\u2069", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
+                                                Text("${SubscriptionLogic.planLabel(plan.id)} · \u2066${plan.priceString}\u2069", fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.paper)
                                             }
                                         }
+                                        if (planRow.size == 1) Spacer(Modifier.weight(1f))
+                                    }
                                     }
                                     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).clickable2(!playBusy) {
                                         scope.launch {
@@ -226,20 +229,20 @@ fun SubscriptionCard(
                     if (isPro) {
                         Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                status!!.startsAt?.takeIf { it.isNotEmpty() }?.let { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ البداية", fontSize = RafeeqType.caption, color = muted); Text("\u2066${SubscriptionLogic.fmtDate(it)}\u2069", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink) } }
+                                status?.startsAt?.takeIf { it.isNotEmpty() }?.let { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ البداية", Modifier.weight(1f), fontSize = RafeeqType.caption, color = muted); Text("\u2066${SubscriptionLogic.fmtDate(it)}\u2069", Modifier.padding(start = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink) } }
                                 // A date and a countdown are only stated when they are known. A Pro user whose
                                 // record this screen does not hold gets the tier, not "—" and not "0 يوم".
-                                status.expiresAt?.let { exp ->
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ الانتهاء", fontSize = RafeeqType.caption, color = muted); Text("\u2066${SubscriptionLogic.fmtDate(exp)}\u2069", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink) }
+                                status?.expiresAt?.let { exp ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("تاريخ الانتهاء", Modifier.weight(1f), fontSize = RafeeqType.caption, color = muted); Text("\u2066${SubscriptionLogic.fmtDate(exp)}\u2069", Modifier.padding(start = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink) }
                                 }
-                                if (status.daysRemaining > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                if ((status?.daysRemaining ?: 0) > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("المدة المتبقية", fontSize = RafeeqType.caption, color = muted)
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text(daysLeftAr(status.daysRemaining), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand) }
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text(daysLeftAr(status?.daysRemaining ?: 0), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand) }
                                 }
-                                if (status.isExpiringSoon) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(12.dp), color = p.brass.copy(alpha = 0.15f)) {
+                                if (status?.isExpiringSoon == true) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(12.dp), color = p.brass.copy(alpha = 0.15f)) {
                                     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = p.goldDeep)
-                                        Text("اشتراكك قرب ينتهي خلال ${daysLeftAr(status.daysRemaining)}.", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.goldDeep)
+                                        Text("اشتراكك قرب ينتهي خلال ${daysLeftAr(status?.daysRemaining ?: 0)}.", Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.goldDeep)
                                     }
                                 }
                             }

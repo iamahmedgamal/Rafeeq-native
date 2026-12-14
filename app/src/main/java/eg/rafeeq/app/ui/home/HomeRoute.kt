@@ -1,8 +1,6 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.runtime.*
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.lanes.KvExpenses
@@ -156,22 +154,10 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         context = ctx, disabled = remote.disabledIds(health), onOpen = { target -> searchOpen = false; onOpen(target) }, onClose = { searchOpen = false }
     )
     if (tourStep >= 0) eg.rafeeq.app.tutorial.TourDialog(tourStep, { tourStep = it }, { eg.rafeeq.app.tutorial.TourData.markDone(services.store); tourStep = -1 })
-    if (askOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { askOpen = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        val guide = cachedGuide
-        if (guide == null) {
-            androidx.compose.material3.Surface {
-                androidx.compose.material3.Text("بنجهّز دليل رفيق…", modifier = androidx.compose.ui.Modifier.padding(24.dp))
-            }
-        } else eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
-            services = services,
-            // The live client: /api/ai with the signed-in user's ID token, or the hashed-IP guest key when signed
-            // out. With the offline Http stub every ask comes back empty and the sheet answers from the guide.
-            backend = androidx.compose.runtime.remember(services) {
-                eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http) { services.auth.idToken() }
-            },
-            data = guide,
-            health = health, onClose = { askOpen = false },
-        )
-    }
+    // A real bottom sheet (AskFab.kt), not a transparent Dialog: anchored,
+    // scrimmed, swipe-to-dismiss. The live client inside it talks to /api/ai
+    // with the signed-in user's ID token, or the hashed-IP guest key when
+    // signed out; a failed ask answers from the guide instead.
+    if (askOpen) AskRafeeqModalSheet(services, cachedGuide, health) { askOpen = false }
 }
 

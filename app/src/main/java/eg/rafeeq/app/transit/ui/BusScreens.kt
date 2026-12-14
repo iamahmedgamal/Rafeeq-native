@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.bus.BusBoardState
@@ -187,9 +188,9 @@ private fun BusPill(text: String) {
     Box(
         Modifier.clip(RoundedCornerShape(999.dp))
             .background(p.actionSoft)
-            .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
-        Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+        Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -217,7 +218,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                         .background(p.nile)
-                        .padding(RafeeqSpacing.md),
+                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
@@ -283,13 +284,12 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 vm = vm,
                                 onPick = { vm.selectFrom(it) },
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                 TextButton(onClick = { vm.swapPlaces() }, modifier = Modifier.height(48.dp)) {
                                     BusSwapGlyph(color = p.brand)
                                     Spacer(Modifier.size(RafeeqSpacing.sm))
                                     Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
                                 }
-                                Spacer(Modifier.weight(1f))
                                 from?.let { f ->
                                     TextButton(
                                         onClick = {
@@ -325,7 +325,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                             }
                             // Date calendar + departure-time filter, same
                             // pattern as trains. Past dates are never offered.
-                            Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                 TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(48.dp)) {
                                     Text(
                                         "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
@@ -494,16 +494,18 @@ private fun BusPlacePickerRow(
     }
     val shown = matches.take(8)
     Column {
-        Text(label, fontSize = RafeeqType.caption, color = p.mutedText)
+        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
         Box(
             Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
                 .background(p.actionSoft)
-                .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.md),
+                .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(
                 place?.displayName ?: "اختار محطة",
                 fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         if (expanded) {
@@ -519,13 +521,14 @@ private fun BusPlacePickerRow(
                     Column(
                         Modifier.fillMaxWidth()
                             .clickable { onPick(candidate); expanded = false; query = "" }
-                            .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
+                            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
                     ) {
                         Text(
                             candidate.displayName +
                                 (candidate.nameEn?.takeIf { it != candidate.displayName }
                                     ?.let { " ($it)" } ?: ""),
-                            fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
+                            fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                         BusMuted(
                             candidate.operatorIds()
@@ -544,6 +547,7 @@ private fun BusPlacePickerRow(
 }
 
 /** One company's grouped answer: header, then its trips or its honest note. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BusOperatorGroupSection(
     group: BusViewModel.OperatorGroup,
@@ -596,8 +600,8 @@ private fun BusOperatorGroupSection(
                     RfCard {
                         BusAmber(
                             "الموقع ما ردّش، فدي عينة محفوظة مش رحلات حية: أسعار يوم " +
-                                DateFormat.dmy(state.travelDate) + " (اتقرت " + DateFormat.dmy(state.fetchedAt) +
-                                "). التوافر غير مؤكد، والمواعيد مش مذكورة في العينة.",
+                                DateFormat.dmy(state.travelDate) +
+                                ". التوافر غير مؤكد، والمواعيد مش مذكورة في العينة.",
                         )
                     }
                     filterBusTripsByDepartAfter(state.trips, afterMinutes).forEach { trip ->
@@ -608,7 +612,7 @@ private fun BusOperatorGroupSection(
                 is BusBoardState.Unavailable -> RfCard {
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         BusMuted(state.reasonAr)
-                        Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                             RfButtonSecondary(text = "جرّب تاني", onClick = { vm.loadBoard() })
                             if (state.bookUrl.isNotEmpty()) {
                                 RfButtonSecondary(
@@ -624,6 +628,7 @@ private fun BusOperatorGroupSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) {
     val uri = LocalUriHandler.current
@@ -637,7 +642,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             )
             BusMuted(reasonAr)
-            Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 val booking = descriptor.bookingUrl ?: descriptor.siteUrl
                 if (!booking.isNullOrEmpty()) {
                     RfButton(text = "افتح موقع الحجز ↗", onClick = { uri.openUri(booking) })
@@ -677,6 +682,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
             ) {
                 if (trip.departAt != null) {
                     Row(
+                        Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                     ) {
@@ -694,17 +700,19 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 } else {
                     Text(
                         "الموعد غير مذكور في العينة",
-                        fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(999.dp))
                         .background(p.goldSurface)
-                        .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 ) {
                     Text(
                         companyNameAr,
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.goldText,
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -715,9 +723,9 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
             )
             trip.fromAddress?.let { BusMuted("محطة القيام: $it") }
             trip.toAddress?.let { BusMuted("محطة النزول: $it") }
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
                 trip.className?.let { BusPill(it) }
                 trip.durationMin?.let { BusMuted("المدة: $it دقيقة") }
@@ -726,7 +734,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 isSnapshot && trip.priceNoteAr != null -> BusAmber(trip.priceNoteAr)
                 trip.fareEgp != null -> Text(
                     "السعر: ${fmtEgp(trip.fareEgp)} ج.م",
-                    fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold,
                 )
                 else -> BusMuted("السعر غير مذكور")
             }

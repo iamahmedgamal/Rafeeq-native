@@ -23,11 +23,17 @@ class NavState : Nav {
     data class Dest(val tab: String, val route: String?)
     val stack = mutableStateListOf(Dest("home", null))
     val current get() = stack.last()
-    override fun open(tab: String, route: String?) { if (tab in TABS) { stack.clear(); stack.add(Dest("home", null)); if (tab != "home") stack.add(Dest(tab, route)) } else stack.add(Dest(tab, route)) }
+    override fun open(tab: String, route: String?) {
+        // Whitelist first: a target that arrives as data (banner, inbox row,
+        // widget, search) and is not a real destination is ignored, staying
+        // where the user is instead of landing on a stub screen.
+        if (!NavTargets.isAllowed(tab)) return
+        if (tab in TABS) { stack.clear(); stack.add(Dest("home", null)); if (tab != "home") stack.add(Dest(tab, route)) } else stack.add(Dest(tab, route))
+    }
     override fun push(route: String) { stack.add(Dest(current.tab, route)) }
     override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     override val canGoBack get() = stack.size > 1
-    // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026); a stale family route lands on home below.
+    // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026); a stale family target is not whitelisted and open() ignores it.
     companion object { val TABS = setOf("home", "services", "transit", "worship", "profile") }
 }
 
@@ -42,9 +48,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     // Remote control: dashboard section toggles arrive as a data pack (local
     // read only). A disabled section is unreachable — tile/tab hidden by the
     // home and tab bar, and any deep link or restored stack landing on it
-    // gets the honest disabled screen below instead of the lane. The household
-    // page is no longer a tab, so a dashboard toggle cannot hide it: it is
-    // reached from «حسابي».
+    // gets the honest disabled screen below instead of the lane.
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val remote = remember { RemoteConfigStore.load(ctx) }
     val health = services.flags.healthFeatures
@@ -53,7 +57,16 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
     // The crash report needs to know where the person was; the shell is the one place that always knows.
     eg.rafeeq.app.core.ScreenTrace.route = if (cur.route.isNullOrEmpty()) cur.tab else cur.tab + "/" + cur.route
-    Column(Modifier.fillMaxSize()) {
+    // One insets owner for the top: the shell pads for the status bar once
+    // and consumes it, so the banners above the screen and the screen's own
+    // header below never stack two status insets (the header's own
+    // statusBarsPadding is then a no-op in the app, and still correct when a
+    // screen is hosted standalone). The bottom is owned the same way: the
+    // tab bar pads for the navigation bar, Scaffold hands that height to the
+    // content as its bottom padding, and the Ask FAB — an overlay sibling,
+    // not content — offsets itself from the same bar. Nobody counts a bar
+    // twice.
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
     eg.rafeeq.app.core.CrashBanner()
     eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
     // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no

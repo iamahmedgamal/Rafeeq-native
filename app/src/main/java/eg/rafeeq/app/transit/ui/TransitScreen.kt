@@ -44,12 +44,20 @@ internal val TRANSIT_SUBS = listOf(
         mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "best")
     }
     ScreenScaffold("المواصلات", nav, scroll = false) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                TRANSIT_SUBS.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k, Modifier.fillMaxWidth()) { sub = k } } }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+        // Scaffold already pads 16dp horizontally; a second 12dp here (plus card
+        // 12dp) triple-padded and clipped the right edge. Only bottom clearance
+        // for the floating R button remains.
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Flexible section grid: 2 columns on narrow screens, 3 otherwise —
+            // long labels («مواقف وميكروباص») never clip at 320dp.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val columns = if (maxWidth < 340.dp) 2 else 3
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TRANSIT_SUBS.chunked(columns).forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k, Modifier.fillMaxWidth()) { sub = k } } }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
                 }
             }
@@ -84,7 +92,7 @@ internal val TRANSIT_SUBS = listOf(
                 "brt" -> BrtTab(repo, services.store)
                 "lrt", "monorail" -> key(sub) { LrtTab(repo, services.store, if (sub == "lrt") "lrt" else "monorail_east") }
                 "intercity" -> IntercityTab(repo)
-                else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
+                else -> MetroTab(repo, services.store) // unknown sub-route lands on metro, never a stub
             }
             }
             // Polish (2026-12-10): the source names lived here — sources live only in

@@ -97,7 +97,7 @@ object VaultRestore {
             if (enc != null) {
                 if (meta == null || !boxOK(VaultBox.from(enc))) return fail("مستند مشفر بدون قفل صالح.")
                 val plain = try {
-                    VaultCrypto.unsealDoc(key!!, row)
+                    VaultCrypto.unsealDoc(key ?: return fail("مستند مشفر بدون قفل صالح."), row)
                 } catch (e: Exception) {
                     return fail("تعذر فك مستند في النسخة، لم يتم استيراد أي مستند.")
                 }

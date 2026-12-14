@@ -58,16 +58,16 @@ class TransportPricesTest {
         assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 07/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
-    @Test fun theSampleNoteStatesBothDatesAndWhatTheSampleMisses() {
+    @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
         assertEquals(
-            "أقل سعر ظاهر لرحلات يوم 09/12/2026 فقط، اتقرا يوم 08/12/2026. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
+            "أقل سعر ظاهر لرحلات يوم 09/12/2026 فقط. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
                 "التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها.",
             TransportPrices.sampleNote("train", index.datesFor("train"))
         )
-        // The first bus set was read across two days, so its note prints the read range, never one day.
+        // Read dates are source filler and never print on the screen (Ahmed).
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))
-                .startsWith("أقل سعر ظاهر لرحلات يوم 07/12/2026 فقط، اتقرا من 05/12/2026 إلى 06/12/2026. ")
+                .startsWith("أقل سعر ظاهر لرحلات يوم 07/12/2026 فقط. ")
         )
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))
@@ -128,7 +128,7 @@ class TransportPricesTest {
         val bare: JMap = mapOf("startFrom" to 105.0, "priceTravelDate" to "2026-12-02")
         assertEquals("", RoutePrice.routePriceLabel(bare))
         assertEquals(
-            "أرخص سعر ظاهر: من 436.1 ج (5 stars) لرحلة يوم 02/12/2026، اتقرا يوم 30/11/2026. مش سعر ثابت، بيتغير حسب اليوم والدرجة.",
+            "أرخص سعر ظاهر: من 436.1 ج (5 stars) لرحلة يوم 02/12/2026. مش سعر ثابت، بيتغير حسب اليوم والدرجة.",
             RoutePrice.routePriceLabel(
                 mapOf(
                     "startFrom" to 436.1, "priceTravelDate" to "2026-12-02",

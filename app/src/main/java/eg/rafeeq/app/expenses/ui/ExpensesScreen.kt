@@ -181,8 +181,13 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             error = if (r.error == "amount_too_large") "المبلغ كبير قوي. راجعه تاني." else "اكتب المبلغ بالأرقام (مثال: 150)."
             return
         }
+        val entry = r.entry
+        if (entry == null) {
+            error = "اكتب المبلغ بالأرقام (مثال: 150)."
+            return
+        }
         error = ""
-        if (!persist(listOf(r.entry!!) + rows)) return
+        if (!persist(listOf(entry) + rows)) return
         amount = ""; note = ""
         saved = "add"
     }

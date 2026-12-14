@@ -39,7 +39,8 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
     val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else pal.nile
     RfCard(Modifier.fillMaxWidth()) {
-        Text("إبلاغ عن مخالفة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+        Text("إبلاغ عن مخالفة", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink, maxLines = 1, softWrap = false)
+        Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             REPORT_REASONS.forEach { (key, label) ->
                 val on = reason == key
@@ -52,11 +53,13 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
                 }
             }
         }
-        if (error.isNotEmpty()) Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C))
+        if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C)) }
+        Spacer(Modifier.height(10.dp))
         Text(if (sending) "جاري الإرسال…" else "إرسال البلاغ",
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sending) Color(0xFFF87171) else Color(0xFFDC2626))
                 .clickable(enabled = !sending, onClick = onSend).padding(vertical = 10.dp),
-            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, softWrap = false)
+        Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (canBlock) Text("حظر المستخدم",
                 Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).border(1.dp, Color(0xFFFDA4AF), RoundedCornerShape(12.dp))

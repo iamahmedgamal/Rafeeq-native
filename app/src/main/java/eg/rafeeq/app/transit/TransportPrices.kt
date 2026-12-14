@@ -143,17 +143,18 @@ object TransportPrices {
         (if (kind == "train") "أسعار قطارات ليوم " else "أسعار أتوبيسات جو باص وسوبر جيت ليوم ") +
             DateFormat.dmy(travelDate) + " (عينة)"
 
-    /** The amber line for one kind's own dates; a set read across two days prints the range, never one day. */
-    fun sampleNote(kind: String, dates: Dates): String {
-        val read = if (dates.singleReadDay()) "اتقرا يوم " + DateFormat.dmy(dates.readFrom())
-            else "اتقرا من " + DateFormat.dmy(dates.readFrom()) + " إلى " + DateFormat.dmy(dates.readTo())
-        return "أقل سعر ظاهر لرحلات يوم " + DateFormat.dmy(dates.travelDate) + " فقط، " + read +
+    /**
+     * The amber line: the day the sample covers and what it does not cover.
+     * The read date is source filler — sources/dates live in «حسابي» >
+     * «مصادر المعلومات» only (Ahmed). The real warnings stay: one travel
+     * day only, not a fixed price, partial coverage.
+     */
+    fun sampleNote(kind: String, dates: Dates): String =
+        "أقل سعر ظاهر لرحلات يوم " + DateFormat.dmy(dates.travelDate) + " فقط" +
             ". مش سعر ثابت، وأيام تانية ممكن تفرق. " + coverage(kind)
-    }
 
-    /** The amber line: the day the sample covers, the day it was read, and what it does not cover. */
     fun sampleNote(kind: String, travelDate: String, fetchedAt: String): String =
-        "أقل سعر ظاهر لرحلات يوم " + DateFormat.dmy(travelDate) + " فقط، اتقرا يوم " + DateFormat.dmy(fetchedAt) +
+        "أقل سعر ظاهر لرحلات يوم " + DateFormat.dmy(travelDate) + " فقط" +
             ". مش سعر ثابت، وأيام تانية ممكن تفرق. " + coverage(kind)
 
     fun coverage(kind: String): String = if (kind == "train")

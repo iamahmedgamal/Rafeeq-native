@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
@@ -109,20 +111,14 @@ fun OfficesScreen(
     val ink = if (dark) p.paper else p.ink
 
     ScreenScaffold(OfficesCopy.TITLE, nav) {
-        // The directory-wide honesty line, from the rows actually loaded:
-        // 970 of 978 official coordinates verified (2026-11-30); the 4,444
-        // directory rows carry no coordinates at all.
-        val verifiedCount = remember(rows) { rows.count { it.coordinatesVerified } }
-        val withCoordsCount = remember(rows) { rows.count { it.hasCoordinates } }
-        val verifiedDate = remember(rows) { rows.firstOrNull { it.coordinatesVerified }?.coordinateVerifiedAt ?: "" }
-        MutedText(OfficesCopy.verifiedLine(verifiedCount, withCoordsCount, verifiedDate))
-
+        // Source/verification counts and dates live in «حسابي» > «مصادر المعلومات»
+        // only (Ahmed). The real warning — confirm the address before going —
+        // stays on each office card below.
         when (phase) {
             Phase.LOADING -> LoadingState(OfficesCopy.LOADING)
             Phase.FAILED -> ErrorState(OfficesCopy.SOURCE_FAILED, { refresh() }, OfficesCopy.RETRY, OfficesCopy.SOURCE_FAILED_HINT)
             Phase.EMPTY -> EmptyState("مفيش مكاتب مسجلة دلوقتي.")
             Phase.READY -> {
-                MutedText(OfficesCopy.SOURCE_READY)
                 NearestBlock(
                     nearest = nearest, nearestId = nearestId, nearestKm = nearestKm,
                     rows = rows, onNearest = { findNearest() }, onOpenMaps = { openMaps(it) },
@@ -175,7 +171,7 @@ fun OfficesScreen(
                     )
                 }
 
-                if (card != null) CardBlock(row = card!!, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink)
+                card?.let { open -> CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink) }
 
                 when {
                     OfficesLogic.hasMore(filtered, visible) -> {
@@ -187,7 +183,7 @@ fun OfficesScreen(
         }
 
         MutedText(OfficesCopy.FOOTNOTE)
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(102.dp))
     }
 }
 
@@ -219,7 +215,7 @@ private fun NearestBlock(
                 if (row != null) {
                     Text(
                         OfficesCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, OfficesLogic.formatKm(nearestKm)),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink
                     )
                     val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
@@ -249,19 +245,22 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
                 if (subtitle.isNotBlank()) MutedText(subtitle)
                 if (row.address.isNotBlank()) MutedText(row.address)
             }
-            Text(
-                if (row.official) OfficesCopy.OFFICIAL_BADGE else OfficesCopy.MULTI_SOURCE_BADGE,
-                fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                color = if (row.official) p.brand else p.ink.copy(alpha = 0.6f)
-            )
-            if (marked && km != null) {
-                Spacer(Modifier.width(6.dp))
-                Text("${OfficesLogic.formatKm(km)} كم", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+            Spacer(Modifier.width(6.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    if (row.official) OfficesCopy.OFFICIAL_BADGE else OfficesCopy.MULTI_SOURCE_BADGE,
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
+                    color = if (row.official) p.brand else p.ink.copy(alpha = 0.6f),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                if (marked && km != null) {
+                    Text("${OfficesLogic.formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         RfButton(OfficesCopy.CARD_BUTTON, onCard)
@@ -271,7 +270,7 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
 @Composable
 private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> Unit, ink: Color) {
     RfCard(Modifier.fillMaxWidth()) {
-        Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ink)
+        Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = ink)
         val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
         if (subtitle.isNotBlank()) MutedText(subtitle)
         SectionTitle(OfficesCopy.CARD_SECTION)

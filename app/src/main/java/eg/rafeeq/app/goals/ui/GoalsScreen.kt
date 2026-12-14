@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package eg.rafeeq.app.goals.ui
 
@@ -87,7 +87,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     }
 
     ScreenScaffold("أهدافك", nav) {
-    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    Column(Modifier.fillMaxWidth()) { // ScreenScaffold already pads horizontally; a second 16dp squeezed every card
 
         // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).
         Column(
@@ -97,7 +97,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             if (items.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text("${stats.done}", fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = p.paper)
                             Text(" / ${items.size}", fontSize = RafeeqType.title, color = p.paper.copy(alpha = 0.6f))
@@ -147,14 +147,12 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 placeholder = { Text("مثلاً: أخلص ورق تجديد الرخصة", fontSize = RafeeqType.body) }
             )
             Spacer(Modifier.height(8.dp))
-            for (row in GoalsStore.CATEGORIES.chunked(3)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (cat in row) {
-                        RfChip(cat, selected = category == cat, onClick = { category = cat })
-                    }
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (cat in GoalsStore.CATEGORIES) {
+                    RfChip(cat, selected = category == cat, onClick = { category = cat })
                 }
-                Spacer(Modifier.height(6.dp))
             }
+            Spacer(Modifier.height(6.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
             // field. It has a label and a calendar that opens a real picker now; the masked form still types.
             var showDuePicker by remember { mutableStateOf(false) }
@@ -221,8 +219,8 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
 
         // List + filters (Goals.jsx:64-71).
         RfCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("قائمة أهدافك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("قائمة أهدافك", Modifier.weight(1f).align(Alignment.CenterVertically), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RfChip("الكل", filter == "all") { filter = "all" }
                     RfChip("لسه", filter == "active") { filter = "active" }
@@ -350,6 +348,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             }
             MutedText("البيانات دي محفوظة على جهازك فقط، ومش بتظهر في لوحة الإدارة.")
         }
+        Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }
 }
 }

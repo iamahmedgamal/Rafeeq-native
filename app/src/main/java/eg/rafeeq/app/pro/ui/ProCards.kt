@@ -44,7 +44,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
     Column(Modifier.padding(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
             Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(15.dp), tint = GOLD)
-            Text(text, fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink())
+            Text(text, Modifier.weight(1f), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink())
         }
         Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             colors = ButtonDefaults.buttonColors(containerColor = p.brand, contentColor = Color.White)) {

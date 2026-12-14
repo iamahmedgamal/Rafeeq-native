@@ -69,9 +69,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        // Edge-to-edge: custom topBar gets no automatic status inset (only
-        // TopAppBar does), so the header pads itself; zero until the SDK
-        // batch enables edge-to-edge, correct after it.
+        // The shell (AppHost) owns the status-bar inset and consumes it, so
+        // this header's statusBarsPadding is a no-op in the app and still
+        // correct when home is hosted standalone. Counted once either way.
         topBar = {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 // Item 19: the logo sat at the far end of this bar (the LEFT in Arabic) while every other screen put
@@ -80,8 +80,12 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 Box(Modifier.size(44.dp).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = "الرئيسية" }, contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.ic_rafeeq_logo), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
                 }
-                Text(if (isPro) "رفيق Pro" else "رفيق", Modifier.padding(start = RafeeqSpacing.xs), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText)
-                Spacer(Modifier.weight(1f))
+                Text(
+                    if (isPro) "رفيق Pro" else "رفيق",
+                    Modifier.weight(1f).padding(start = RafeeqSpacing.xs),
+                    fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
                 if (unreadSupport > 0) Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم" }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(18.dp))
                     Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp).clip(CircleShape).background(p.emergency))
@@ -97,10 +101,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
         bottomBar = { RafeeqTabBar(tabs = legacyTabs(disabledTabs), selected = "home", onSelect = onTab) }
     ) { pad ->
         Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-            // Explicit bottom padding inside the scroll so the last grid row
-            // can scroll fully above the tab bar (390dp screenshot: the row
-            // sat cut under the tab bar and taps landed on the bar).
-            bottom = 96.dp),
+            // Bottom clearance inside the scroll from the one formula
+            // (EdgeClearance): FAB offset + size + gap, minus the tab-bar
+            // height Scaffold's padding already applied = 102dp, so the last
+            // grid row scrolls clear of both the tab bar and the Ask FAB.
+            bottom = eg.rafeeq.app.ui.EdgeClearance
+                .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value)
+                .dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
@@ -126,7 +133,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 }
             }
             // Prominent section cards above (Ahmed); tiles below remain the full section grid.
-            if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it.isNotEmpty() && it !in disabledTabs }, onOpen)
+            // Banner target is dashboard data: only a whitelisted real section
+            // may be tappable. Anything else («cards» the stub, «emergency»,
+            // a typo) renders as plain text, never a door to a stub screen.
+            if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it in eg.rafeeq.app.nav.NavTargets.banner && it !in disabledTabs }, onOpen)
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -156,7 +166,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             val gridCards = cards.filter { it.id !in setOf("community", "expenses", "vault") }
             if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it) }) else HomeCardGrid(gridCards, onOpen = onOpen)
 
-            dailyCard?.let { if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(it) }
+            dailyCard?.let { if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(it, onClick = { onOpen("cards") }) }
             if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(painterResource(R.drawable.lucide_help_circle), null, tint = brandText, modifier = Modifier.size(14.dp))
@@ -193,7 +203,7 @@ fun AskMojarrabCard(onClick: () -> Unit) {
             Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text("اسأل مجرب", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+            Text("اسأل مجرب", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text("اسأل ناس جرّبت الخدمة قبلك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
@@ -210,9 +220,9 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
         .clickable(onClick = onClick).semantics { contentDescription = "المصروفات" }
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Column {
-            Text("مصروفات النهارده", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
-            Text(total ?: "لسه مفيش مصروفات", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
+        Column(Modifier.weight(1f)) {
+            Text("مصروفات النهارده", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(total ?: "لسه مفيش مصروفات", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(p.brand)
             .clickable(onClick = onAdd).semantics { contentDescription = "سجّل مصروف" }, contentAlignment = Alignment.Center) {
@@ -235,8 +245,8 @@ fun VaultHomeCard(onClick: () -> Unit) {
             Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text("الخزنة", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1)
-            Text("مستنداتك بأمان على جهازك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+            Text("الخزنة", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text("مستنداتك بأمان على جهازك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = p.mutedText, modifier = Modifier.size(18.dp))
     }

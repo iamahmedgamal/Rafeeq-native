@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.kit.EmptyState
 import eg.rafeeq.app.ui.kit.ErrorState
@@ -185,6 +186,7 @@ private fun SwapGlyph(color: Color) {
 }
 
 /** Entry point: the trains tab. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TrainsScreen(viewModel: TrainsViewModel) {
     val state by viewModel.uiState.collectAsState()
@@ -199,8 +201,11 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     var departAfter by rememberSaveable { mutableStateOf(-1) }
     val afterMinutes = departAfter.takeIf { it >= 0 }
 
+    // Hosted inside the transit scaffold, which already pads 16dp — an own
+    // horizontal lg here double-padded and clipped the right edge.
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = RafeeqSpacing.lg),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 102.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
         item {
@@ -229,7 +234,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 // The available-only filter lives in the ViewModel but had no
                 // toggle anywhere in the UI; it sits here, under the header.
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         RfChip(
                             text = "المتاح بس",
                             selected = availableOnly,
@@ -329,12 +334,11 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 }
             }
         }
-        item { Spacer(Modifier.height(RafeeqSpacing.lg)) }
     }
 }
 
 /** One route + one day + earliest departure. The only place from/to/date/time are set on this tab. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TrainsSearchCard(
     from: EnrStation?, to: EnrStation?, date: LocalDate,
@@ -353,7 +357,7 @@ fun TrainsSearchCard(
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                     .background(p.nile)
-                    .padding(RafeeqSpacing.md),
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Text(
@@ -372,13 +376,12 @@ fun TrainsSearchCard(
                 }
             }
             StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) })
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 TextButton(onClick = onSwap, modifier = Modifier.height(48.dp)) {
                     SwapGlyph(color = p.brand)
                     Spacer(Modifier.size(RafeeqSpacing.sm))
                     Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
                 }
-                Spacer(Modifier.weight(1f))
                 if (from != null) {
                     TextButton(
                         onClick = { openStationDirections(context, from) },
@@ -401,7 +404,7 @@ fun TrainsSearchCard(
             // repository refuses them too, but the picker must never offer
             // a date the board cannot answer for). Beside it the departure
             // time (Ahmed 2026-12-11): «القيام بعد» filters the board.
-            Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(48.dp)) {
                     Text(
                         "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
@@ -502,14 +505,14 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
     }
     val shown = matches.take(8)
     Column {
-        Text(label, fontSize = RafeeqType.caption, color = p.mutedText)
+        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
         Box(
             Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
                 .background(p.actionSoft)
-                .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.md),
+                .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(station?.displayAr() ?: "اختار محطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+            Text(station?.displayAr() ?: "اختار محطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
@@ -522,23 +525,24 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 )
                 shown.forEach { candidate ->
                     Text(
-                        candidate.displayAr(), fontSize = RafeeqType.body,
+                        candidate.displayAr(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth().height(48.dp)
                             .clickable { onPick(candidate); expanded = false; query = "" }
-                            .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.md),
+                            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
                     )
                 }
                 if (matches.isEmpty()) {
                     Text(
                         "مفيش محطة بالاسم ده في الحجز الرسمي.",
                         fontSize = RafeeqType.caption, color = p.mutedText,
-                        modifier = Modifier.padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+                        modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                     )
                 } else if (matches.size > shown.size) {
                     Text(
                         "${matches.size - shown.size} محطة كمان — كمّل الكتابة عشان تضيّق النتيجة.",
-                        fontSize = RafeeqType.caption, color = p.mutedText,
-                        modifier = Modifier.padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
+                        modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                     )
                 }
             }
@@ -574,7 +578,7 @@ fun DayBoardHeader(board: DayBoard) {
 fun TimetableOnlyHeader(count: Int) {
     val p = LocalRafeeq.current
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-        Text("في جدول اليوم بس", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.caption)
+        Text("في جدول اليوم بس", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
         Text(
             "مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه.",
             fontSize = RafeeqType.caption, color = p.mutedText,
@@ -607,11 +611,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 Box(
                     Modifier.clip(RoundedCornerShape(999.dp))
                         .background(p.goldSurface)
-                        .padding(horizontal = 10.dp, vertical = RafeeqSpacing.xs),
+                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 ) {
                     Text(
                         "قطار ${train.number}",
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.goldText,
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -625,7 +630,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             badge?.let {
                 Text(
                     "الزحام (تقرير ركاب مؤكد): ${crowdLevelAr(it)}",
-                    fontSize = RafeeqType.caption, color = p.mutedText,
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
                 )
             }
             Column {
@@ -634,11 +639,13 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(EnrStations.classAr(row.code), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                        Text(EnrStations.classAr(row.code), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.size(RafeeqSpacing.sm))
                         Text(
                             (if (row.fareEgp != null) "${ltr("${row.fareEgp.toInt()} ج.م")}" else "السعر على الموقع") +
                                 " · " + classSeatAr(row),
-                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -669,15 +676,18 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                             ) {
                                 Text(
                                     stop.station?.displayAr() ?: "محطة",
-                                    fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
+                                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 )
+                                Spacer(Modifier.size(RafeeqSpacing.xs))
                                 Text(
                                     listOfNotNull(
                                         stop.arriveIso?.let { "وصول ${timeOf(it)}" },
                                         stop.departIso?.let { "قيام ${timeOf(it)}" },
                                         if (stop.standMin > 0) "وقوف ${stop.standMin} دقيقة" else null,
                                     ).joinToString(" · "),
-                                    fontSize = RafeeqType.caption,
+                                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 )
                                 // Maps per station (Ahmed 2026-12-11): pin when
                                 // coordinates are verified, name search otherwise.
@@ -720,10 +730,10 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         answer.classes.forEach { row ->
                             Text(
                                 "${EnrStations.classAr(row.code)}: ${classSeatAr(row)}",
-                                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
+                                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                             )
                         }
-                        Text("المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز.", fontSize = RafeeqType.caption)
+                        Text("المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                     is SeatAvailability.NotFound -> Text(
                         "غير مؤكد — القطار ده مش موجود في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت. راجع الحجز الرسمي.",
@@ -773,9 +783,9 @@ fun TimetableOnlyCard(train: Train) {
                 Text(" ← ", fontSize = RafeeqType.body, color = p.mutedText)
                 Text(timeOf(train.arriveIso), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.weight(1f))
-                Text("قطار ${train.number}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                Text("قطار ${train.number}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, color = p.mutedText)
+            Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
             Text(
                 "التوافر غير مؤكد — غيابه من رد الحجز مش معناه إن التذاكر نفدت.",
                 fontSize = RafeeqType.caption, color = p.mutedText,
@@ -791,14 +801,14 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
     val p = LocalRafeeq.current
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text("الأجرة", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body)
+            Text("الأجرة", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
             val band = bandSet?.bands?.firstOrNull { stationCount <= it.maxStations }
             when {
-                bandSet == null -> Text("الأجرة غير متاحة حاليًا.", fontSize = RafeeqType.caption)
-                band == null -> Text("مفيش تذكرة منشورة لعدد المحطات ده.", fontSize = RafeeqType.caption)
+                bandSet == null -> Text("الأجرة غير متاحة حاليًا.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                band == null -> Text("مفيش تذكرة منشورة لعدد المحطات ده.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 else -> {
-                    Text("$stationCount محطة — ${ltr("${band.priceEgp.toInt()} ج.م")}", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
-                    band.ticketLabelAr?.let { Text(it, fontSize = RafeeqType.caption) }
+                    Text("$stationCount محطة — ${ltr("${band.priceEgp.toInt()} ج.م")}", fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
+                    band.ticketLabelAr?.let { Text(it, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }
                     // Instinct 2026-12-09, answer 4: source date + our reading
                     // date under the price. datasetCheckedAt is the fare page's
                     // own stated update (e.g. "يونيو 2026"); "غير مذكور" when absent.

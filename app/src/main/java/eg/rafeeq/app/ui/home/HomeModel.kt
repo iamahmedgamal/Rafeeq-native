@@ -14,9 +14,8 @@ object HomeModel {
     private fun homeCardsBase(health: Boolean) = listOf(
         Base("community", "اسأل مجرب", "غرف نقاش ونقاط وبادجات", R.drawable.lucide_users),
         Base("expenses", "المصروفات", "سجّل مصروفك في ثواني", R.drawable.lucide_wallet),
-        // «بطاقة اليوم» is held back: it opens CardsLane, which is still an honest «قيد البناء» stub, and a live card
-        // in front of a not-built screen is the same defect as every dead control found today. Put the line back the
-        // day the lane exists; nothing else about it changed.
+        // «بطاقة اليوم» has no grid tile: the daily-card tile itself is its entry
+        // point and opens the real CardsLane screen; a second tile would duplicate it.
         Base("products", "بدّل منتجك", "ابحث بالاسم أو الباركود", R.drawable.lucide_shopping_bag),
         Base("services", "خلّص ورقك", "الأوراق والرسوم وأقرب مكتب", R.drawable.lucide_landmark),
         Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),

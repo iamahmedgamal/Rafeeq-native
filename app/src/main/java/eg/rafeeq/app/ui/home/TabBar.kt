@@ -25,8 +25,7 @@ data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
  * Legacy tabs, App.jsx line 1302: home, services, transit, worship, family, profile. Labels from i18nData.js
  * (ar). Icons are the legacy Lucide 0.383.0 set (ISC).
  *
- * «بيتك» left the bar on 12 Dec 2026: the questions that were its only section were removed from the app, and
- * the household that remains is a page inside «حسابي», not a place of its own.
+ * «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no tab, no tile, no page inside «حسابي».
  */
 fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     add(Tab("home", "الرئيسية", R.drawable.lucide_home))

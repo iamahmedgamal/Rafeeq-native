@@ -67,7 +67,7 @@ fun SourcesSheetBody(
     LaunchedEffect(trainsSources) {
         trainsEntries = trainsSources?.let { runCatching { it.collectSourceEntries() }.getOrNull() }
     }
-    @Composable fun L(t: String, u: String) = Text(t, Modifier.clickable { openUrl(u) }, fontSize = 12.sp, lineHeight = 28.sp, color = link, textDecoration = TextDecoration.Underline)
+    @Composable fun L(t: String, u: String) = Text(t, Modifier.clickable { openUrl(u) }.padding(vertical = 4.dp), fontSize = 12.sp, lineHeight = 28.sp, color = link, textDecoration = TextDecoration.Underline)
     @Composable fun S(title: String, body: String, linkText: String? = null, url: String? = null) = Column {
         Text(title, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
         Text(body, fontSize = 12.sp, lineHeight = 28.sp, color = c)
@@ -149,6 +149,14 @@ fun SourcesSheetBody(
             "بيانات المنتجات والتصنيف من Open Food Facts ومصادر الحملات المسجلة لكل منتج، والبدائل منقولة كما هي — مش حكم من رفيق.",
             "Open Food Facts", "https://world.openfoodfacts.org"
         )
+        // The ODbL licence notice lives here with the sources (Ahmed 2026-12-14), not on the product sheet.
+        S(
+            eg.rafeeq.app.products.ProductSheetLogic.LICENCE_TITLE,
+            eg.rafeeq.app.products.ProductSheetLogic.LICENCE_NOTICE + " " +
+                eg.rafeeq.app.products.ProductSheetLogic.LICENCE_COVERAGE_NOTE,
+            "ODbL 1.0", eg.rafeeq.app.products.ProductSheetLogic.ODBL_URL
+        )
+        L("صفحة إشعار Open Food Facts", eg.rafeeq.app.products.ProductSheetLogic.OFF_NOTICE_URL)
         S(
             "أسعار العملات",
             "جنيه: أسعار البنك المركزي وأسعار البنوك المعروضة. المصدر ووقت التحديث في الصفحة دي، والأسعار استرشادية.",

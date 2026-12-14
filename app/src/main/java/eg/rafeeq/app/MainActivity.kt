@@ -58,6 +58,9 @@ class MainActivity : ComponentActivity() {
       // The live network seam: the same Pages deployment the web app talks to. Without it every backend call in the
       // app falls through to its offline branch, which is why the Ask Rafeeq sheet had no engine.
       http = eg.rafeeq.app.core.AndroidHttp(),
+      // The real connectivity answer for the offline banner. Without this the
+      // shell kept the AlwaysOnline default and the banner could never show.
+      connectivity = eg.rafeeq.app.core.AndroidConnectivity(applicationContext),
       location = location,
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
@@ -98,7 +101,7 @@ class MainActivity : ComponentActivity() {
           } else eg.rafeeq.app.core.NoEntitlements
         } catch (e: Exception) { eg.rafeeq.app.core.NoEntitlements }
       }
-    ) // OfflineHttp until live wiring is added
+    )
     // User-data sync (Instinct review, item 2): offline-first Firestore backup under
     // users/{uid}/sync/*, local stores staying the source of truth. Runs in the
     // background and never blocks launch; without a Firebase config the backend is

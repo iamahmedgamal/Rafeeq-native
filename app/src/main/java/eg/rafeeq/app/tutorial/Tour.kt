@@ -1,5 +1,7 @@
 package eg.rafeeq.app.tutorial
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -44,11 +46,11 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
     val ink = p.onCardText
     Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
         Column(Modifier.padding(24.dp)) {
-            Text("جولة سريعة (${step + 1} / ${TourData.STEPS.size})", Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+            Text("جولة سريعة (${step.coerceIn(0, TourData.STEPS.lastIndex) + 1} / ${TourData.STEPS.size})", Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
             Text(cur.title, Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
             Text(cur.desc, Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = p.mutedText)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("تخطي", Modifier.clickable(onClick = onClose), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("تخطي", Modifier.clickable(onClick = onClose).padding(horizontal = 8.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Text("اللي فات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)

@@ -1,9 +1,6 @@
 package eg.rafeeq.app.lanes
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Text
 import eg.rafeeq.app.worship.PrayerCities
 import eg.rafeeq.app.worship.PrayerPicker
 import eg.rafeeq.app.worship.qibla.QiblaScreen
@@ -46,15 +43,12 @@ object WorshipLane : LaneEntry {
                 }
                 else -> Triple(cairo.first, cairo.second, "القاهرة")
             }
-            Column {
-                TextButton(onClick = { nav.back() }) { Text("رجوع") }
-                QiblaScreen(lat, lng, label)
-            }
+            // QiblaScreen is a standalone full-screen root (own insets + header with
+            // back): mount it directly, no wrapper column/button above it.
+            QiblaScreen(lat, lng, label, onBack = { nav.back() })
         } else {
-            Column {
-                TextButton(onClick = { nav.push("qibla") }) { Text("اتجاه القبلة") }
-                WorshipScreen(services, nav)
-            }
+            // The qibla entry is inside WorshipScreen; nothing sits above its scaffold.
+            WorshipScreen(services, nav, onOpenQibla = { nav.push("qibla") })
         }
     }
 }

@@ -78,6 +78,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
  * The author row opens the profile sheet through [CommunityRepository.loadProfile].
  * Still not ported: bookmarks and the saved view, edit post, delete confirm prompt, search, badges.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun CommunityFeedScreen(nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double = { System.currentTimeMillis().toDouble() }, initialOpenPostId: String? = null) {
     val health = services.flags.healthFeatures
     // A Pro member may edit a post at any time; a free one has the first 15 minutes. The composer needs the real
@@ -198,6 +199,23 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
     }
 
+    fun toggleBest(post: JMap, commentId: String) {
+        // Firestore stores bestAnswerId; older maps may carry acceptedCommentId. Read both,
+        // write both locally so the badge/button flip without a feed reload.
+        val cur = post.s("bestAnswerId").ifEmpty { post.s("acceptedCommentId") }
+        val next: String? = if (cur == commentId) null else commentId
+        scope.launch {
+            val err = repo.markBestAnswer(post.s("id"), next)
+            if (err != null) msg = err else {
+                val patch: (List<JMap>) -> List<JMap> = { list ->
+                    list.map { if (it.s("id") == post.s("id")) it + mapOf<String, Any?>("bestAnswerId" to next, "acceptedCommentId" to next) else it }
+                }
+                posts = patch(posts); savedPosts = patch(savedPosts)
+                msg = if (next == null) "اتشال اختيار أفضل إجابة." else "اتعلّمت كأفضل إجابة."
+            }
+        }
+    }
+
     fun openProfile(uid: String) {
         if (uid.isEmpty()) return
         profileUid = uid; profile = null
@@ -234,17 +252,27 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         if (initialOpenPostId != null && commentsByPost[initialOpenPostId] == null) loadComments(initialOpenPostId)
     }
 
+    if (!repo.available) {
+        // No Firebase in this build: an honest unavailable state, not an empty feed
+        // with a composer that can never publish.
+        ScreenScaffold("المجتمع", nav) {
+            EmptyState("المجتمع غير متاح حاليًا", "المشاركات والتعليقات محتاجة اتصال بخادم رفيق، وهو مش متاح في النسخة دي.")
+        }
+        return
+    }
     Box(Modifier.fillMaxSize()) {
     ScreenScaffold("المجتمع", nav) {
-        Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-            LazyRow(contentPadding = PaddingValues(horizontal = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // ScreenScaffold already pads horizontally (lg) and spaces children (md):
+        // no second padding/arrangement here, or the cards sit in a double frame.
+        Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 item { CChip("الكل", room == "all") { room = "all" } }
                 items(CommunityData.ROOMS.filter { it.id != "family" }) { r -> CChip(r.label, room == r.id) { room = r.id } }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 CChip("الأحدث", sort == "latest") { sort = "latest" }; CChip("الأكثر فائدة", sort == "helpful") { sort = "helpful" }
                 CChip("المحفوظات", savedMode) { savedMode = !savedMode; savedAfterId = null }
-                Spacer(Modifier.weight(1f)); CChip("تحديث", false) { afterId = null; reload++ }
+                CChip("تحديث", false) { afterId = null; reload++ }
             }
             RfButton(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك...", { showNew = !showNew })
             if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.goldText)
@@ -282,6 +310,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     onSaveEdit = { saveEdit() }, onCancelEdit = { editingId = null; editError = "" },
                     onDeletePost = { openDelete(DeleteTarget(postId = id, targetType = "post", preview = p.s("title").ifEmpty { p.s("body") })) },
                     onReportPost = { openReport(ReportTarget(postId = id, targetUid = p.s("uid").takeIf { it.isNotEmpty() })) },
+                    onBestComment = { commentId -> toggleBest(p, commentId) },
                     onReportComment = { commentId ->
                         val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.s("uid")?.takeIf { it.isNotEmpty() }
                         openReport(ReportTarget(postId = id, commentId = commentId, targetUid = uid))
@@ -320,6 +349,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun PostCard(
     p: JMap, health: Boolean, now: Double,
     expanded: Boolean, comments: List<JMap>, commentsLoading: Boolean, commentsError: String,
@@ -327,6 +357,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     onToggleComments: () -> Unit, onRetryComments: () -> Unit,
     onSubmitComment: (String?, String) -> Unit, onVoteComment: (String, Int) -> Unit,
     onDeleteComment: (String) -> Unit, onReportComment: (String) -> Unit, onOpenProfile: () -> Unit,
+    onBestComment: (String) -> Unit,
     onReportPost: () -> Unit,
     canEdit: Boolean, canDelete: Boolean,
     editing: Boolean, editTitle: String, editBody: String, editBusy: Boolean, editError: String,
@@ -343,20 +374,22 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
-                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText)
-                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", Modifier.weight(1f, fill = false), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
-                    if (p["pinned"] == true) Text("مثبت", fontSize = RafeeqType.caption, color = pal.goldText)
-                    if (p["locked"] == true) Text("مغلق", fontSize = RafeeqType.caption, color = pal.onCardText)
+                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                    if (p["pinned"] == true) Text("مثبت", fontSize = RafeeqType.caption, color = pal.goldText, maxLines = 1, softWrap = false)
+                    if (p["locked"] == true) Text("مغلق", fontSize = RafeeqType.caption, color = pal.onCardText, maxLines = 1, softWrap = false)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText) }
-                    p["editedAtMs"]?.let { Text("اتعدّل " + communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
+                    p["editedAtMs"]?.let { Text("اتعدّل " + communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
                 }
             }
         }
-        Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(RafeeqSpacing.sm))
         if (editing) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(editTitle, onEditTitle, Modifier.fillMaxWidth(), singleLine = true, enabled = !editBusy,
@@ -372,24 +405,27 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 }
             }
         } else {
-            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile)
+            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val parts = Usernames.mentions(p.s("body")).parts
             Text(buildAnnotatedString { parts.forEach { part -> if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brand, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) } else append(part.text) } },
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically) {
-            Text("${p.n("likesCount").toInt()} إعجاب", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        // FlowRow, not Row: at large font scales the actions wrap to a second line
+        // instead of squeezing each label into vertical letters.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            Text("${p.n("likesCount").toInt()} إعجاب", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
             Row(Modifier.clickable(onClick = onToggleComments), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Text("${p.n("commentsCount").toInt()} تعليق", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
-                Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
+                Text("${p.n("commentsCount").toInt()} تعليق", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+                Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
             }
-            Spacer(Modifier.weight(1f))
-            Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText)
-            if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand)
-            if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.failure)
-            Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText)
+            Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
+            if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
+            Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
         }
         if (expanded) {
+            Spacer(Modifier.height(RafeeqSpacing.sm))
             if (commentsLoading) LoadingState()
             else if (commentsError.isNotEmpty()) ErrorState(commentsError, onRetry = onRetryComments)
             else if (comments.isEmpty()) MutedText("لسه مفيش تعليقات على المشاركة دي. ابدأ إنت.")
@@ -399,7 +435,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 onSubmit = { parentId, body -> onSubmitComment(parentId, body) },
                 onDelete = { commentId -> onDeleteComment(commentId) },
                 onReport = { commentId -> onReportComment(commentId) },
-                onBest = {}
+                onBest = { commentId -> onBestComment(commentId) }
             )
         }
     }

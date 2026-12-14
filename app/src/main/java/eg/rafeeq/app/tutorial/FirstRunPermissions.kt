@@ -152,7 +152,7 @@ fun FirstRunPermissions(
                 )
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(PermsCopy.skip, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.clickableNoRipple(onClose))
+                Text(PermsCopy.skip, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.clickableNoRipple(onClose).padding(horizontal = 8.dp, vertical = 10.dp))
                 RfButton(PermsCopy.start, onClose)
             }
         }

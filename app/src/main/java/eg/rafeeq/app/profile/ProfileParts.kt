@@ -47,8 +47,8 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
                 Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFB91C1C)) else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
-                Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C)) else pfInk())
-                if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, color = pfMuted(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C)) else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
             if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_left), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF475569) else Color(0xFFCBD5E1))
@@ -69,7 +69,7 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
             Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))); Spacer(Modifier.width(6.dp)) }
-                Text(l, fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)))
+                Text(l, Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
         // An action that belongs to this control rides inside the track, after a hairline, and never wears the
@@ -89,7 +89,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp).let { if (scrollable) it.verticalScroll(androidx.compose.foundation.rememberScrollState()) else it }) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFE2E8F0)))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = pfInk())
+                Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
                     Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), "إغلاق", Modifier.size(17.dp), tint = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
                 }

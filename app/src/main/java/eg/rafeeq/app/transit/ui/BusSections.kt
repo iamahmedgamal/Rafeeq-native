@@ -77,8 +77,8 @@ fun OperatorSectionHeader(operatorKey: String, titleAr: String) {
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (bitmap != null) {
-            Image(bitmap.asImageBitmap(), contentDescription = null, Modifier.height(28.dp))
+        bitmap?.let {
+            Image(it.asImageBitmap(), contentDescription = null, Modifier.height(28.dp))
         }
         MutedText(titleAr, size = 16)
     }
@@ -120,7 +120,7 @@ fun MicrobusSection(
     pack: BusPack,
     approvedFares: Map<String, MicrobusFareSuggestion> = emptyMap(),
     ownSuggestions: List<MicrobusFareSuggestion> = emptyList(),
-    onSuggestFare: (BusLine) -> Unit = {},
+    onSuggestFare: ((BusLine) -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MutedText("الميكروباصات", size = 16)
@@ -136,7 +136,8 @@ fun MicrobusSection(
                     MutedText(line.line, size = 14)
                     line.routeAr?.takeIf { it.isNotBlank() }?.let { MutedText(it, size = 13) }
                     approvedFares[line.id]?.publicLabelAr()?.let { MutedText(it, size = 13) }
-                    RfButtonSecondary("اقترح أجرة", onClick = { onSuggestFare(line) })
+                    // No dead button: shown only when a caller actually wires it.
+                    onSuggestFare?.let { suggest -> RfButtonSecondary("اقترح أجرة", onClick = { suggest(line) }) }
                 }
             }
         }
@@ -148,11 +149,11 @@ fun MicrobusSection(
 fun StandsSection(
     pack: BusPack,
     query: String = "",
-    onSuggestLine: () -> Unit = {},
+    onSuggestLine: (() -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MutedText("المواقف واقتراح الخطوط", size = 16)
-        RfButtonSecondary("اقترح خط", onClick = onSuggestLine)
+        onSuggestLine?.let { suggest -> RfButtonSecondary("اقترح خط", onClick = suggest) }
         pack.emptyLabelAr()?.let { MutedText(it); return@Column }
         val stops = pack.stops.filter {
             query.isBlank() || it.name.contains(query)

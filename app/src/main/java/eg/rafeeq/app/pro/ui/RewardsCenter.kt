@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -99,14 +101,14 @@ fun RewardsCenter(
     LaunchedEffect(opened, authorized, storeAttempt) {
         if (!opened || !authorized) return@LaunchedEffect
         data = null; storeError = false
-        when (val r = api.store()) {
+        when (val r = runCatching { api.store() }.getOrElse { RewardsResult.Err("تعذر تحميل رصيدك والمكافآت.") }) {
             is RewardsResult.Ok -> data = r.value
             is RewardsResult.Err -> storeError = true
         }
     }
     LaunchedEffect(opened, authorized, view, period) {
         if (!opened || !authorized || view != "board") return@LaunchedEffect
-        when (val r = api.board(period)) {
+        when (val r = runCatching { api.board(period) }.getOrElse { RewardsResult.Err("تعذر تحميل الترتيب.") }) {
             is RewardsResult.Ok -> board = r.value
             is RewardsResult.Err -> message = r.message
         }
@@ -116,9 +118,9 @@ fun RewardsCenter(
         if (busy) return
         busy = true; message = ""
         scope.launch {
-            val out = f()
+            val out = runCatching { f() }.getOrElse { RewardsResult.Err("تعذر إتمام العملية. جرّب تاني.") }
             if (out is RewardsResult.Ok && refresh) {
-                when (val latest = api.store()) {
+                when (val latest = runCatching { api.store() }.getOrElse { RewardsResult.Err("تعذر تحميل رصيدك والمكافآت.") }) {
                     is RewardsResult.Ok -> { data = latest.value; storeError = false; if (latest.value.rewards.isEmpty()) view = "board" }
                     is RewardsResult.Err -> { data = null; storeError = true }
                 }
@@ -159,31 +161,32 @@ fun RewardsCenter(
                         Text("جاري تحميل رصيدك والمكافآت…", fontSize = 14.sp, color = muted)
                     }
                     data?.let { d ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Stat("رصيد المكافآت", d.balance.toString(), paper, ink, muted, Modifier.weight(1f))
                             Stat("السمعة", d.xp.toString(), paper, ink, muted, Modifier.weight(1f))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Checkbox(d.visible, onCheckedChange = { v -> submit({ api.setVisible(v) }) }, enabled = !busy,
                                 colors = CheckboxDefaults.colors(checkedColor = brand))
-                            Text("إظهار اسم المستخدم في الترتيب", fontSize = 14.sp, color = ink)
+                            Text("إظهار اسم المستخدم في الترتيب", Modifier.weight(1f), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
                         }
                         if (d.rewards.isNotEmpty()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Btn("الترتيب", brand, ink, view == "board") { message = ""; view = "board" }
                                 Btn("المتجر", brand, ink, view == "store") { message = ""; view = "store" }
                             }
                         }
                     }
-                    if (view == "store" && data != null) {
-                        data!!.rewards.forEach { row ->
+                    val storeData = data
+                    if (view == "store" && storeData != null) {
+                        storeData.rewards.forEach { row ->
                             Surface(shape = RoundedCornerShape(12.dp), color = paper) {
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Column(Modifier.weight(1f)) {
                                         Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                                         Text("${row.days} يوم · ${row.cost} نقطة", fontSize = 12.sp, color = muted)
                                     }
-                                    val can = data!!.balance >= row.cost && data!!.xp >= row.minXp && !busy
+                                    val can = storeData.balance >= row.cost && storeData.xp >= row.minXp && !busy
                                     Btn("استبدال", brand, ink, false, enabled = can) { confirmRedeem = row }
                                 }
                             }
@@ -192,7 +195,7 @@ fun RewardsCenter(
                         Text("جاري تحميل المتجر…", fontSize = 14.sp, color = muted)
                     }
                     if (view == "board") {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn("الشهر الحالي", brand, ink, period == "month") { if (period != "month") { board = null; message = ""; period = "month" } }
                             Btn("من البداية", brand, ink, period == "all") { if (period != "all") { board = null; message = ""; period = "all" } }
                         }
@@ -203,7 +206,7 @@ fun RewardsCenter(
                             else -> rows.forEachIndexed { i, r ->
                                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("${i + 1}.", fontSize = 14.sp, color = ink)
-                                    Text("@${r.name}", fontSize = 14.sp, color = ink, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
+                                    Text("@${r.name}", Modifier.weight(1f), fontSize = 14.sp, color = ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
                                     Text("· ${r.xp} XP", fontSize = 14.sp, color = muted, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
                                 }
                             }
@@ -213,7 +216,7 @@ fun RewardsCenter(
                 confirmRedeem?.let { row ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("تأكد استبدال النقاط بالمكافأة؟", fontSize = 14.sp, color = ink)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn("استبدال", brand, ink, true, enabled = !busy) {
                                 val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()
                                 confirmRedeem = null

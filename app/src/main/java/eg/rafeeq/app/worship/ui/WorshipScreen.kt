@@ -8,8 +8,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,7 +63,7 @@ private val TABS = listOf(
 /** Lane A root: the sub-tab strip and the screen for the selected tab. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun WorshipScreen(services: AppServices, nav: Nav) {
+fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = null) {
     var tab by remember { mutableStateOf("prayers") }
     // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
     var readerPage by remember { mutableStateOf<Int?>(null) }
@@ -86,7 +84,11 @@ fun WorshipScreen(services: AppServices, nav: Nav) {
                 RfChip(label, selected = tab == id, onClick = { tab = id })
             }
         }
-        Spacer(Modifier.height(4.dp))
+        // Qibla entry lives inside the screen (under the tab strip), not in a lane
+        // wrapper above the scaffold header where it pushed the whole screen down.
+        if (onOpenQibla != null) {
+            RfButtonSecondary("اتجاه القبلة", onClick = onOpenQibla, modifier = Modifier.fillMaxWidth())
+        }
         when (tab) {
             "prayers" -> PrayersScreen(services, onOpenPage = { readerPage = it; tab = "quran" })
             "adhkar" -> AdhkarScreen(services)
@@ -228,13 +230,14 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val urgent = progress.minsLeft <= 15
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    next.label, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
-                    color = onInk(), modifier = Modifier.weight(1f)
+                    next.label, fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                    color = onInk(), modifier = Modifier.weight(1f), maxLines = 1, softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 // Worship.jsx:1239: the countdown itself turns amber inside the last quarter hour, not only the bar.
                 Text(
-                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
-                    color = if (urgent) p.warning else onAccent()
+                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                    color = if (urgent) p.warning else onAccent(), maxLines = 1, softWrap = false
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -453,13 +456,16 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val time = state.today?.timings?.get(key)
             val isNext = state.next?.key == key
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (isNext) p.mintWash.copy(alpha = if (LocalIsDark.current) 0.18f else 0.55f) else Color.Transparent)
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(label, fontSize = RafeeqType.body, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = onInk())
+                Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold, color = onInk(), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 val shown = PrayerCalendar.formatPrayerTime(time)
-                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.body, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) onAccent() else onInk())
+                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.Bold, color = if (isNext) onAccent() else onInk(), maxLines = 1, softWrap = false)
             }
         }
     }
@@ -714,10 +720,11 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
 
 // ---------------------------------------------------------------- 3. الأذكار
 
-/** The adhkar tab scrolls as one column. Without a layout parent the cards stacked on top of each other. */
+/** The adhkar tab is a plain column: ScreenScaffold owns the one scroll. A second
+ *  verticalScroll here nested inside it and fought the outer scroll for every gesture. */
 @Composable
 fun AdhkarScreen(services: AppServices, initialAllCategories: Boolean = false) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { AdhkarBody(services, initialAllCategories) }
+    AdhkarBody(services, initialAllCategories)
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

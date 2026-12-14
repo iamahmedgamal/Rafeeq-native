@@ -3,6 +3,8 @@ package eg.rafeeq.app.transit.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -72,7 +74,9 @@ fun LiveSeatsBoardCard(
                             listOfNotNull(clock, trip.className).joinToString(" · ")
                                 .ifEmpty { trip.fromName },
                             size = 13,
+                            modifier = Modifier.weight(1f),
                         )
+                        Spacer(Modifier.width(6.dp))
                         MutedText(seatsLineAr(trip), size = 13)
                     }
                 }

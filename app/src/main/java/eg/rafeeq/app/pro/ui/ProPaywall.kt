@@ -123,6 +123,9 @@ class ProPaywallController(
             gateway.connect()
             _products.value = gateway.queryProducts()
             store.refresh()
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            _messageAr.value = "تعذر الوصول لجوجل بلاي دلوقتي. جرّب تاني."
         } finally {
             _busy.value = false
         }
@@ -139,6 +142,9 @@ class ProPaywallController(
             if (outcome is PurchaseOutcome.Success) store.refresh()
             _messageAr.value =
                 ProPaywallCopy.outcomeMessageAr(outcome, store.state.value.isPro)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            _messageAr.value = "الشراء ما كملش. جرّب تاني."
         } finally {
             _busy.value = false
         }
@@ -151,6 +157,9 @@ class ProPaywallController(
             store.restore()
             _products.value = gateway.queryProducts()
             _messageAr.value = ProPaywallCopy.restoreMessageAr(store.state.value.isPro)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            _messageAr.value = "تعذر استرجاع المشتريات دلوقتي. جرّب تاني."
         } finally {
             _busy.value = false
         }
@@ -234,6 +243,7 @@ fun ProPaywallScreen(
                             // Play's own formatted price, as returned.
                             Text(
                                 product.formattedPrice,
+                                modifier = Modifier.padding(start = RafeeqSpacing.sm),
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = RafeeqType.title,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
@@ -247,7 +257,9 @@ fun ProPaywallScreen(
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 val activity = context.findActivity()
-                                if (activity != null) {
+                                if (activity == null) {
+                                    scope.launch { controller.load() } // never a silent dead button
+                                } else {
                                     scope.launch {
                                         controller.buy(product.productId) { id ->
                                             gateway.launchPurchase(activity, id)
@@ -288,5 +300,6 @@ fun ProPaywallScreen(
                 onClick = { scope.launch { controller.restore() } },
             )
         }
+        Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }
 }

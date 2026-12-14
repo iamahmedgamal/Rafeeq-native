@@ -12,7 +12,7 @@ class InboxHintTest {
         InboxMsg("id", "title", "body", 1_764_600_000L, from = from, targetTab = targetTab, postId = postId)
 
     @Test fun aPostRowOffersThePost() {
-        assertEquals("اضغط لفتح المشاركة ←", InboxHint.forMsg(msg(postId = "p1")))
+        assertEquals("اضغط لفتح المجتمع ←", InboxHint.forMsg(msg(postId = "p1")))
     }
 
     @Test fun aTabRowOffersTheSectionNotThePost() {
@@ -30,6 +30,6 @@ class InboxHintTest {
     }
 
     @Test fun aPostWinsOverATabBecauseThatIsWhatTheRowOpensFirst() {
-        assertEquals("اضغط لفتح المشاركة ←", InboxHint.forMsg(msg(postId = "p1", targetTab = "worship")))
+        assertEquals("اضغط لفتح المجتمع ←", InboxHint.forMsg(msg(postId = "p1", targetTab = "worship")))
     }
 }

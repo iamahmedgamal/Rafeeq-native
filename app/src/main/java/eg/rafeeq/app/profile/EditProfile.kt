@@ -48,7 +48,7 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 @Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, color: Color? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.brand else if (dark) p.night else p.paper).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) Color(0xFFCBD5E1) else Color(0xFF475569), maxLines = 1)
+        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) Color(0xFFCBD5E1) else Color(0xFF475569), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -77,6 +77,7 @@ fun EditProfileBody(
     var color by remember { mutableStateOf(initial.nameColor) }
     var prevAv by remember { mutableStateOf("") }
     var prevFrame by remember { mutableStateOf("") }
+    var localMsg by remember { mutableStateOf("") }
     val avDef = CommunityData.AVATARS.find { it.id == av }
     val frDef = CommunityData.FRAMES.find { it.id == frame }
     val shownAv = if (EditProfileLogic.allowed(avDef?.proOnly == true, avDef?.vipOnly == true, av in ownedAvatars, isPro)) av else "av_1"
@@ -124,8 +125,9 @@ fun EditProfileBody(
                 PRO_NAME_COLORS.forEach { nc -> chip(nc.label, color == nc.hex, color = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
             }
         }
-        if (message.isNotEmpty()) Text(message, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { onSave(ProfileDraft(name, user, av, frame, gen, color)) } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+        if (localMsg.isNotEmpty()) Text(localMsg, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.danger)
+        if (message.isNotEmpty()) Text(message, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.brand)
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = "اكتب الاسم الظاهر الأول." else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, color)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(if (busy) "جاري الحفظ..." else "حفظ", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }

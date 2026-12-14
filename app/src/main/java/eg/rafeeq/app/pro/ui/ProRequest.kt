@@ -89,6 +89,7 @@ fun rememberProRequest(services: AppServices): ProRequest {
     }
 
     val submit: (ManualPlan, ManualPayRoute, ScreenshotPick.Ok) -> Unit = submit@{ plan, route, shot ->
+        if (busy) return@submit // one request per submit, not one per double-tap
         // The size is checked here as well as in the picker, before anything is written: an image that will not fit
         // is refused, never cut down, because half a data URL is a corrupt image that arrives looking like proof.
         val why = ManualPaymentRules.validate(plan, route, shot.dataUrl)

@@ -13,7 +13,7 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
 
 /** Port of TransferTips.jsx. */
 @Composable fun TransferTips(repo: TransitRepo) {
-    @Suppress("UNCHECKED_CAST") val tips = repo.extra["TRANSFER_TIPS"] as List<JMap>
+    val tips = T.jmaps(repo.extra["TRANSFER_TIPS"])
     var q by remember { mutableStateOf("") }
     val key = T.trim(q); val uri = LocalUriHandler.current
     val rows = tips.filter { t -> key.isEmpty() || listOf("from", "to", "summary").any { T.str(t[it]).contains(key) } }
@@ -23,9 +23,10 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
         SearchField(q, { q = it }, "ابحث باسم المكان...")
         rows.forEach { t -> Inner {
             Bold("${t.s("from")} ← ${t.s("to")}", 12); Body(t.s("summary"))
-            @Suppress("UNCHECKED_CAST") (t["steps"] as List<JMap>).forEachIndexed { i, s -> Muted("${i + 1}. ${MODE[s.s("mode")] ?: s.s("mode")}: ${s.s("detail")}") }
+            T.jmaps(t["steps"]).forEachIndexed { i, s -> Muted("${i + 1}. ${MODE[s.s("mode")] ?: s.s("mode")}: ${s.s("detail")}") }
             if (T.truthy(t["caveats"])) Amber(t.s("caveats"))
-            Muted((CONF[t.s("confidence")] ?: t.s("confidence")) + " · آخر مراجعة " + DateFormat.dmy(t.s("checkedAt")))
+            // Confidence stays; the review date is source filler («حسابي» only).
+            Muted(CONF[t.s("confidence")] ?: t.s("confidence"))
             // Item 13 (2026-12-09): the per-tip source buttons are gone — sources live only in
             // «مصادر المعلومات». The tip text and its confidence stay.
         } }
@@ -35,11 +36,11 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
 
 /** Port of NileBusCard.jsx. */
 @Composable fun NileBusCard(repo: TransitRepo) {
-    @Suppress("UNCHECKED_CAST") val n = repo.extra["NILE_BUS"] as JMap
+    val n = T.jmap(repo.extra["NILE_BUS"])
     RfCard {
         Bold(n.s("mode"), 14); Muted(n.s("note"))
-        @Suppress("UNCHECKED_CAST") Muted("المراسي: " + (n["landings"] as List<JMap>).joinToString(" · ") { it.s("name") + (if (T.truthy(it["detail"])) " (${it.s("detail")})" else "") })
-        @Suppress("UNCHECKED_CAST") (n["routes"] as List<JMap>).forEach { r -> Inner {
+        Muted("المراسي: " + T.jmaps(n["landings"]).joinToString(" · ") { it.s("name") + (if (T.truthy(it["detail"])) " (${it.s("detail")})" else "") })
+        T.jmaps(n["routes"]).forEach { r -> Inner {
             Bold("${r.s("from")} ← ${r.s("to")}", 12)
             Muted("الانطلاق: ${r.s("departs")}")
             if (T.truthy(r["returns"])) Muted("العودة: ${r.s("returns")}")
@@ -47,6 +48,6 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
             // Item 13 (2026-12-09): the per-route source buttons are gone — sources live only in
             // «مصادر المعلومات». The route, the review date and the caveats stay.
         } }
-        Amber(n.s("caveats")); Muted("آخر مراجعة " + DateFormat.dmy(n.s("verifiedAt")))
+        if (n.s("caveats").isNotEmpty()) Amber(n.s("caveats"))
     }
 }

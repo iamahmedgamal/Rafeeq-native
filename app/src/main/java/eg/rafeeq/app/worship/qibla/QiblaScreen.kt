@@ -7,6 +7,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -76,6 +78,7 @@ fun QiblaScreen(
     lng: Double?,
     locationLabelAr: String?,
     headingSource: HeadingSource = SensorHeadingSource,
+    onBack: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     val heading by headingSource.headingDeg()
@@ -88,19 +91,34 @@ fun QiblaScreen(
                 .background(p.nile)
                 .padding(RafeeqSpacing.md),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                Text(
-                    "اتجاه القبلة",
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                    Text(
+                        "اتجاه القبلة",
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = RafeeqType.title,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        locationLabelAr ?: "القاهرة",
+                        color = p.mint,
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                // Back lives inside the screen header; a lane wrapper button above the
+                // full-screen root squeezed the compass and double-counted insets.
+                if (onBack != null) Text(
+                    "رجوع",
                     color = Color.White,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = RafeeqType.title,
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                )
-                Text(
-                    locationLabelAr ?: "القاهرة",
-                    color = p.mint,
-                    fontSize = RafeeqType.caption,
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = RafeeqType.body,
+                    maxLines = 1, softWrap = false,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onBack)
+                        .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
                 )
             }
         }
@@ -127,7 +145,9 @@ fun QiblaScreen(
         val needle = if (h != null) Qibla.needleDeg(bearing, h) else 0.0
         val aligned = h != null && Qibla.isAligned(bearing, h)
 
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // weight(1f): the compass takes the room the screen actually has and centres
+        // in it, instead of a fixed block leaving dead space under the texts.
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(260.dp)) {
                 val center = Offset(size.width / 2, size.height / 2)
                 val radius = size.minDimension / 2 - 8.dp.toPx()

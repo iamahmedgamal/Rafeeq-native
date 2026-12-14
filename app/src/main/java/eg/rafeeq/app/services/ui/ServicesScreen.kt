@@ -113,8 +113,9 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(if (query.isBlank() && selectedSource == null) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold)
-            Text("${filtered.size} خدمة", fontSize = RafeeqType.caption, color = p.brand, fontWeight = FontWeight.Bold)
+            Text(if (query.isBlank() && selectedSource == null) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.width(RafeeqSpacing.sm))
+            Text("${filtered.size} خدمة", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brand, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (catalog.isEmpty()) {
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -127,7 +128,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                 Text("جرّب كلمة تانية أو اسم الجهة.", fontSize = RafeeqType.caption)
             }
         } else {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = RafeeqSpacing.xl), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(filtered, key = { it.id }) { service ->
                     AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
                         ServiceListCard(service) { nav.push("service:${service.id}") }
@@ -144,10 +145,10 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
     RfCard(onClick = onClick) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(service.name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 // Polish (2026-12-10): the source title lived here — sources live only in
                 // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
-                if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
             Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = "فتح", modifier = Modifier.size(24.dp), tint = p.brand)
@@ -174,15 +175,17 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
     ScreenScaffold("تفاصيل الخدمة", nav, scroll = false) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(vertical = RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
-                    Text(service.name, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     Text(service.online.ifBlank { "راجع الجهة الرسمية لمعرفة طريقة التقديم." }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (service.phone.isNotBlank()) RfButton("اتصل", onClick = {
-                            context2.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + service.phone.filter { it.isDigit() || it == '+' })))
+                            runCatching {
+                                context2.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + service.phone.filter { it.isDigit() || it == '+' })))
+                            }
                         }, modifier = Modifier.weight(1f).height(48.dp))
                         val official = service.link.ifBlank { service.sourceUrl }
                         if (official.startsWith("http")) RfButton("الموقع الرسمي", onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).height(48.dp))
@@ -275,14 +278,13 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 SectionTitle("ملاحظات")
                 Spacer(Modifier.height(8.dp))
                 RfCard {
-                    if (variant?.note?.isNotBlank() == true) Text(variant.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 6, overflow = TextOverflow.Ellipsis)
+                    if (variant?.note?.isNotBlank() == true) Text(variant.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     if (service.note.isNotBlank()) {
                         if (variant?.note?.isNotBlank() == true) Spacer(Modifier.height(RafeeqSpacing.sm))
-                        Text(service.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 6, overflow = TextOverflow.Ellipsis)
+                        Text(service.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }
             }
-            item { Spacer(Modifier.height(RafeeqSpacing.lg)) }
         }
     }
 }
@@ -295,7 +297,7 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(fee.label, modifier = Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            if (fee.price != null) Text(fee.price, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+            fee.price?.let { price -> Text(price, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         when (fee.state) {
             "undated" -> Text("صفحة بلا تاريخ", fontSize = RafeeqType.caption, color = p.goldText)

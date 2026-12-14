@@ -47,7 +47,7 @@ object AbroadLane : LaneEntry {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText("السفر برّه مصر", size = 12)
-                Text("قبل ما تحجز", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
+                Text("قبل ما تحجز", fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
                 MutedText("جهّز ورقك قبل السفر.", size = 12)
             }
 
@@ -61,7 +61,7 @@ object AbroadLane : LaneEntry {
                 TravelPrep.Purpose.entries.forEachIndexed { index, item ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = purpose == item, onClick = { purpose = item })
-                        Text(item.label, fontSize = 13.sp)
+                        Text(item.label, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp)
                     }
                     if (index != TravelPrep.Purpose.entries.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                 }
@@ -106,7 +106,7 @@ object AbroadLane : LaneEntry {
                     MutedText("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز.", size = 11)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(96.dp)) // clear of the floating R button
         }
     }
 }

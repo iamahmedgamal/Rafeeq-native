@@ -58,7 +58,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                     Body((if (leg.scheduled) "المواعيد المجدولة" else "مواعيد استرشادية من الدليل") + ": " + legTimes.joinToString(" · "))
                 if (T.truthy(t["unconfirmed"])) Amber("بيانات القطار غير مؤكدة رسمياً — اتأكد من موقع الحجز الرسمي لتاريخ رحلتك.")
                 RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it) }
-                if (T.truthy(t["sampleDate"])) Amber("عينة مواعيد وأسعار ليوم ${DateFormat.dmy(t.s("sampleDate"))} من موقع الحجز الرسمي (اتقرا ${DateFormat.dmy(t.s("checkedAt"))}). المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز.")
+                if (T.truthy(t["sampleDate"])) Amber("عينة مواعيد وأسعار ليوم ${DateFormat.dmy(t.s("sampleDate"))}. المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز.")
                 var open by remember { mutableStateOf(false) }
                 SmallButton(if (open) "المحطات والمواعيد ▲" else "المحطات والمواعيد ▼", { open = !open })
                 if (open) Inner {

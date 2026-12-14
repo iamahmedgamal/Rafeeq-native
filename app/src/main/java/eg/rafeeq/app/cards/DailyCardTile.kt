@@ -1,6 +1,7 @@
 package eg.rafeeq.app.cards
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,19 +32,21 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
  * ever being read as a hadith or an ayah.
  */
 @Composable
-fun DailyCardTile(card: DailyCard) {
+fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(20.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(p.nile)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Text("حاجة واحدة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brass)
         Spacer(Modifier.height(4.dp))
-        Text(card.title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
+        // broken dua. The card grows; the footer below keeps its one-line guard.
+        Text(card.title, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
         Spacer(Modifier.height(4.dp))
-        Text(card.body, fontSize = 13.sp, color = p.mint, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(card.body, fontSize = 14.sp, lineHeight = 24.sp, color = p.mint)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("نصيحة من رفيق، مش حديث ولا آية", fontSize = 11.sp, fontWeight = FontWeight.Medium,

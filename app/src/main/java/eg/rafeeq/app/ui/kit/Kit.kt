@@ -44,13 +44,30 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable fun RfCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val shape = RoundedCornerShape(18.dp)
-    val m = modifier.fillMaxWidth().clip(shape).background(rafeeqCard(), shape).let { if (onClick != null) it.clickable(onClick = onClick) else it }
-    Surface(color = Color.Transparent, border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape = shape) { Column(m.padding(RafeeqSpacing.md), content = content) }
+    // The caller's modifier belongs to the card itself (its outside spacing,
+    // its weight in a row/column), never to the content inside it: applying
+    // it to the inner column padded the content instead of the card and
+    // broke weight at the call site. Inside, children get one even gap so
+    // stacked rows never touch; a caller that adds its own Spacer adds to
+    // that gap, it does not replace a missing one.
+    val border = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+    val body: @Composable () -> Unit = {
+        Column(
+            Modifier.fillMaxWidth().padding(RafeeqSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            content = content,
+        )
+    }
+    if (onClick != null) {
+        Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
+    } else {
+        Surface(modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
+    }
 }
 
 @Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) p.paper else p.nile)
+    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) p.paper else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
     // size is a scale step: 11/12 -> caption, 13/14 -> body, 15/16 -> title, 18/20 -> heading.
@@ -218,8 +235,9 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
-        // Edge-to-edge batch 2: shared header pads for the status bar
-        // (no-op until SDK batch enables edge-to-edge, insets report 0).
+        // The shell (AppHost) owns the status-bar inset and consumes it, so
+        // this padding is a no-op inside the app; it stays so a scaffold
+        // hosted standalone still clears the status bar. Counted once either way.
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
             if (goBack != null) IconButton(onClick = goBack) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
@@ -232,21 +250,72 @@ import eg.rafeeq.app.ui.theme.selectedText
                 contentDescription = "الرئيسية",
                 modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)).clickable { nav?.open("home") }
             )
-            Text(title, Modifier.padding(start = RafeeqSpacing.sm), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.weight(1f))
+            // The title takes the space that is left and ellipsizes in it: a
+            // long title must never wrap the header taller or push the logo
+            // and back arrow off the row.
+            Text(
+                title,
+                Modifier.weight(1f).padding(start = RafeeqSpacing.sm),
+                fontSize = RafeeqType.title,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Column(
-            // Nav-bar + keyboard clearance for every scaffold screen
-            // (expenses/community forms included); zero while decor fits.
-            Modifier.fillMaxSize().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).navigationBarsPadding().imePadding().padding(horizontal = RafeeqSpacing.lg),
+            // Bottom clearance, counted once: Scaffold already hands this
+            // content the tab bar's height (which includes the navigation-bar
+            // inset the tab bar pads for), so no navigationBarsPadding here —
+            // that counted the bar twice. What remains is the Ask FAB floating
+            // above the tab bar: EdgeClearance's formula with the tab-bar
+            // height Scaffold already applied leaves 102dp inside the scroll,
+            // so the last row can always scroll clear of the FAB. The IME
+            // inset is this column's own (forms: expenses/community): it
+            // shrinks the viewport above the keyboard instead of padding
+            // inside the scroll.
+            Modifier.fillMaxSize()
+                .imePadding()
+                .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(
+                    start = RafeeqSpacing.lg,
+                    end = RafeeqSpacing.lg,
+                    bottom = eg.rafeeq.app.ui.EdgeClearance
+                        .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value)
+                        .dp,
+                ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
     }
     }
 }
 
-/** Visible marker for a lane that has not been built. A stub never counts as a closed screen. */
-@Composable fun StubScreen(tabId: String, nav: Nav) = ScreenScaffold("[لسه ما اتبنيش] $tabId", nav) { EmptyState("قيد البناء", "هذه الشاشة لم تُبنَ بعد") }
+/**
+ * Visible marker for a lane that has not been built. A stub never counts as
+ * a closed screen. The title is the section's Arabic name, never the raw
+ * English tab id: «بطاقة اليوم», not "[لسه ما اتبنيش] cards".
+ */
+@Composable fun StubScreen(tabId: String, nav: Nav) {
+    val title = when (tabId) {
+        "cards" -> "بطاقة اليوم"
+        "services" -> "خلّص ورقك"
+        "transit" -> "أروح إزاي؟"
+        "worship" -> "صلاتك ومصحفك"
+        "profile" -> "حسابي"
+        "community" -> "اسأل مجرب"
+        "vault" -> "الخزنة"
+        "expenses" -> "المصروفات"
+        "products" -> "بدّل منتجك"
+        "schools" -> "مدارس ولادك"
+        "offices" -> "دليل المكاتب"
+        "bills" -> "فاتورتك بكام؟"
+        "goals" -> "أهدافك"
+        "abroad" -> "سفر وفلوس"
+        "perms" -> "أذونات التطبيق"
+        else -> "قسم لسه ما اتبنيش"
+    }
+    ScreenScaffold(title, nav) { EmptyState("قيد البناء", "هذه الشاشة لم تُبنَ بعد") }
+}
 
 /**
  * The legacy <details> block: a bold summary row with a chevron, closed until tapped. Used for the

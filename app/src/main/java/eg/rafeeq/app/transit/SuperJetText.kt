@@ -7,16 +7,16 @@ fun egp(lo: Any?, hi: Any?) = if (T.str(lo) == T.str(hi)) "${T.str(lo)} ج.م" e
 fun superJetNoteText(n: JMap?, meta: JMap): String? {
     n ?: return null
     val d = DateFormat::dmy
-    val travel = d(T.strOr(meta["travelDate"])); val obs = d(T.strOr(meta["observedOn"]))
+    val travel = d(T.strOr(meta["travelDate"]))
     return when (n["k"]) {
-        "quote" -> "في موقع الحجز الرسمي يوم $travel (اتقرا $obs): ${egp(n["lo"], n["hi"])} لراكب واحد (${T.str(n["rides"])} رحلة في النتيجة). عينة يوم واحد، مش سعر ثابت ولا تأكيد إن فيه مقاعد."
+        "quote" -> "في موقع الحجز الرسمي يوم $travel: ${egp(n["lo"], n["hi"])} لراكب واحد (${T.str(n["rides"])} رحلة في النتيجة). عينة يوم واحد، مش سعر ثابت ولا تأكيد إن فيه مقاعد."
         "multi" -> {
-            @Suppress("UNCHECKED_CAST") val parts = (n["parts"] as List<List<Any?>>).joinToString(" · ") { p ->
-                val to = T.str(p[0]); when (p[1]) { "quote" -> "$to: ${T.str(p[2])} ج.م لراكب واحد، قيام ${T.str(p[3])}"; "catalog" -> "$to: مش مسجلة كمدينة في الموقع"; else -> "$to: نتيجة فاضية" } }
-            "بحث موقع الحجز الرسمي ليوم $travel (اتقرا $obs) لكل وجهة لوحدها من نقطة القيام المعروفة: $parts. النتيجة الفاضية مش دليل إن الخط موقوف، والسعر عينة يوم واحد."
+            val parts = T.jrows(n["parts"]).joinToString(" · ") { p ->
+                val to = T.str(p.getOrNull(0)); when (p.getOrNull(1)) { "quote" -> "$to: ${T.str(p.getOrNull(2))} ج.م لراكب واحد، قيام ${T.str(p.getOrNull(3))}"; "catalog" -> "$to: مش مسجلة كمدينة في الموقع"; else -> "$to: نتيجة فاضية" } }
+            "بحث موقع الحجز الرسمي ليوم $travel لكل وجهة لوحدها من نقطة القيام المعروفة: $parts. النتيجة الفاضية مش دليل إن الخط موقوف، والسعر عينة يوم واحد."
         }
-        "empty" -> "بحث موقع الحجز الرسمي ليوم $travel (اتقرا $obs) رجّع نتيجة فاضية للخط ده. ده مش دليل إن الخط موقوف، راجع الموقع لتاريخ رحلتك."
-        else -> "المدينة دي مش مسجلة كمدينة رئيسية في موقع الحجز الرسمي وقت القراءة ($obs)، فمفيش سعر مؤكد من هناك."
+        "empty" -> "بحث موقع الحجز الرسمي ليوم $travel رجّع نتيجة فاضية للخط ده. ده مش دليل إن الخط موقوف، راجع الموقع لتاريخ رحلتك."
+        else -> "المدينة دي مش مسجلة كمدينة رئيسية في موقع الحجز الرسمي، فمفيش سعر مؤكد من هناك."
     }
 }
 

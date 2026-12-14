@@ -65,6 +65,7 @@ fun SupportScreen(
     var sel by remember { mutableStateOf(startTicket) }
     var draft by rememberSaveable { mutableStateOf("") }
     var replyNote by rememberSaveable { mutableStateOf("") }
+    var sending by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -96,7 +97,7 @@ fun SupportScreen(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text("رجوع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
-                    Text(TicketRules.heading("suggestion", cur.kind, cur.kind), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    Text(TicketRules.heading("suggestion", cur.kind, cur.kind), Modifier.weight(1f).padding(horizontal = RafeeqSpacing.sm), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = scheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(RafeeqSpacing.sm))
                     StatusBadge(cur)
                 }
@@ -104,7 +105,7 @@ fun SupportScreen(
                 val messages = listOf(ThreadMessage("user", cur.text, cur.tsMs, cur.localOnly)) + cur.thread
                 for (m in messages) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (m.by == "staff") Arrangement.Start else Arrangement.End) {
-                        Column(horizontalAlignment = if (m.by == "staff") Alignment.Start else Alignment.End) {
+                        Column(Modifier.fillMaxWidth(0.85f), horizontalAlignment = if (m.by == "staff") Alignment.Start else Alignment.End) {
                             Box(
                                 Modifier.background(
                                     if (m.by == "staff") scheme.surfaceVariant else scheme.primary,
@@ -130,13 +131,19 @@ fun SupportScreen(
                         Spacer(Modifier.width(RafeeqSpacing.sm))
                         Button(
                             onClick = {
-                                if (draft.isNotBlank()) scope.launch {
-                                    load = ticketSource.reply(cur.id, draft, services.clock().toEpochMilli())
-                                    draft = ""
-                                    replyNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
+                                if (draft.isNotBlank() && !sending) scope.launch {
+                                    sending = true
+                                    val outcome = ticketSource.reply(cur.id, draft, services.clock().toEpochMilli())
+                                    load = outcome
+                                    // Only a loaded list proves the reply landed; a failure keeps the draft.
+                                    if (outcome is TicketLoad.Loaded) {
+                                        draft = ""
+                                        replyNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
+                                    } else replyNote = (outcome as TicketLoad.Failed).message
+                                    sending = false
                                 }
                             },
-                            enabled = draft.isNotBlank(), shape = RoundedCornerShape(12.dp)
+                            enabled = draft.isNotBlank() && !sending, shape = RoundedCornerShape(12.dp)
                         ) { Text("إرسال", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
                     }
                     if (replyNote.isNotEmpty()) {
@@ -200,16 +207,22 @@ fun SupportScreen(
                                 tsMs = now, updatedMs = now,
                                 metaJson = DeviceMetaReader.read(ctx, appVersion, buildNo).toJson().toString()
                             )
-                            scope.launch {
-                                load = ticketSource.create(t, services.auth.user?.uid, DeviceMetaReader.read(ctx, appVersion, buildNo))
-                                text = ""
-                                newOpen = false
-                                savedNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
+                            if (!sending) scope.launch {
+                                sending = true
+                                val outcome = ticketSource.create(t, services.auth.user?.uid, DeviceMetaReader.read(ctx, appVersion, buildNo))
+                                load = outcome
+                                if (outcome is TicketLoad.Loaded) {
+                                    text = ""
+                                    newOpen = false
+                                    savedNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
+                                } else error = (outcome as TicketLoad.Failed).message
+                                sending = false
                             }
                         }
                     },
+                    enabled = !sending,
                     shape = RoundedCornerShape(12.dp)
-                ) { Text("إرسال", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
+                ) { Text(if (sending) "بنبعت…" else "إرسال", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
             }
         }
 
@@ -260,6 +273,7 @@ fun SupportScreen(
                 }
             }
         }
+        Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }
     if (onBack != null) ScreenScaffold("تواصل معانا", onBack = onBack) { body() }
     else Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(RafeeqSpacing.lg)) { body() }
@@ -270,13 +284,14 @@ fun SupportScreen(
 fun StatusBadge(t: LocalTicket) {
     val p = LocalRafeeq.current
     val meta = if (t.localOnly) null else TicketRules.statusMeta(t.status)
-    val label = if (t.localOnly) "محفوظة على الجهاز" else meta!!.label
-    val tone = when (if (t.localOnly) TicketTone.NEUTRAL else meta!!.tone) {
+    // An unknown server status must not crash the badge; it reads as itself, neutrally.
+    val label = if (t.localOnly) "محفوظة على الجهاز" else meta?.label ?: t.status
+    val tone = when (meta?.tone ?: TicketTone.NEUTRAL) {
         TicketTone.GOLD -> p.goldText
         TicketTone.EMERALD -> p.action
         TicketTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val bg = when (if (t.localOnly) TicketTone.NEUTRAL else meta!!.tone) {
+    val bg = when (meta?.tone ?: TicketTone.NEUTRAL) {
         TicketTone.GOLD -> p.goldText.copy(alpha = 0.12f)
         TicketTone.EMERALD -> p.action.copy(alpha = 0.12f)
         TicketTone.NEUTRAL -> MaterialTheme.colorScheme.surfaceVariant
@@ -284,6 +299,6 @@ fun StatusBadge(t: LocalTicket) {
     Box(
         Modifier.background(bg, RoundedCornerShape(10.dp)).padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp)
     ) {
-        Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = tone)
+        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = tone, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -100,7 +100,7 @@ fun ManualProBlock(
                         Modifier.fillMaxWidth().clickable(enabled = !busy) { planId = pl.id }.padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(pl.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                        Text(pl.label, Modifier.weight(1f).padding(end = 8.dp), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
                         Text(pl.priceText, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) p.brand else mpInk())
                     }
                 }
@@ -123,10 +123,10 @@ fun ManualProBlock(
                             Modifier.fillMaxWidth().clickable(enabled = !busy) { methodId = r.id }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("حوّل على " + r.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                            Text("حوّل على " + r.label, Modifier.weight(1f).padding(end = 8.dp), fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
                             // Opening the link is separate from choosing the method: a person can look at the
                             // address before they pay, and choosing the row is what the request records.
-                            Text("افتح الرابط ↗", Modifier.clickable { onOpen(r.url) }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                            Text("افتح الرابط ↗", Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
                         }
                     }
                 }
@@ -150,8 +150,9 @@ fun ManualProBlock(
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        if (shot == null) "ارفع صورة التحويل" else "الصورة جاهزة · " + ManualPaymentRules.bytesLabel(shot!!.bytes),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk()
+                        shot?.let { "الصورة جاهزة · " + ManualPaymentRules.bytesLabel(it.bytes) } ?: "ارفع صورة التحويل",
+                        Modifier.weight(1f).padding(end = 8.dp),
+                        fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk()
                     )
                     Text(if (shot == null) "اختار صورة ↑" else "غيّر", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
                 }
@@ -174,7 +175,7 @@ fun ManualProBlock(
             }
 
             Button(
-                onClick = { if (ready && plan != null && route != null && shot != null) onSubmit(plan, route, shot!!) },
+                onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
@@ -221,12 +222,12 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = LocalRafeeq.current.brand,
-                modifier = Modifier.clickable { onBack() }.padding(4.dp),
+                modifier = Modifier.clickable { onBack() }.padding(horizontal = 8.dp, vertical = 10.dp),
             )
             Spacer(Modifier.weight(1f))
-            Text(ManualPro.TITLE, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = mpInk())
+            Text(ManualPro.TITLE, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = mpInk())
         }
-        Text(ManualPro.HOW, fontSize = 12.sp, lineHeight = 22.sp, color = mpMuted())
+        // HOW is printed once, inside the block below — not again here.
         ManualProBlock(
             config = request.config,
             busy = request.busy,
@@ -235,5 +236,6 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             onOpen = request.openUrl,
             onSubmit = request.submit,
         )
+        Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }
 }

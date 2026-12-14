@@ -170,7 +170,7 @@ fun CommunityTransitCard(
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                     .background(pal.nile)
-                    .padding(RafeeqSpacing.md),
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
@@ -178,6 +178,7 @@ fun CommunityTransitCard(
                         Text(
                             TransitCommunity.TITLE, color = Color.White, fontWeight = FontWeight.ExtraBold,
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                            modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Text(
@@ -191,7 +192,7 @@ fun CommunityTransitCard(
             Text(
                 TransitCommunity.POINTS_NOTE,
                 Modifier.clip(RoundedCornerShape(50)).background(pal.goldSurface)
-                    .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = FontWeight.Bold, color = pal.goldText,
             )
@@ -207,7 +208,7 @@ fun CommunityTransitCard(
         )
 
         if (showForm) RfCard {
-            Text(TransitCommunity.STEP1, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(TransitCommunity.STEP1, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
                 items(TransitCommunity.SUGGESTABLE_MODES) { m ->
                     RfChip(m.labelAr, mode == m.id) { mode = m.id; provider = ""; serviceClass = "" }
@@ -229,7 +230,7 @@ fun CommunityTransitCard(
             Text(TransitCommunity.SERVICE_CLASS_LABEL, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
             SelectField(listOf("") + TransitCommunity.serviceClasses(mode), serviceClass, { serviceClass = it },
                 { if (it.isEmpty()) TransitCommunity.SERVICE_CLASS_NONE else it })
-            Text(TransitCommunity.STEP3, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(TransitCommunity.STEP3, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
             Field(origin, { origin = it }, TransitCommunity.FROM_HINT)
             Field(destination, { destination = it }, TransitCommunity.TO_HINT)
             Text(TransitCommunity.QUICK_PICK, fontSize = RafeeqType.caption, color = mutedColor())
@@ -245,7 +246,7 @@ fun CommunityTransitCard(
                     }
                 }
             }
-            Text(TransitCommunity.STEP4, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(TransitCommunity.STEP4, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
             Field(fare, { fare = it }, TransitCommunity.FARE_HINT)
             Field(schedule, { schedule = it }, TransitCommunity.SCHEDULE_HINT)
             Field(stopsRaw, { stopsRaw = it }, TransitCommunity.STOPS_HINT)
@@ -258,7 +259,7 @@ fun CommunityTransitCard(
         // in the same line (App.jsx:863 is the same shape in support). A filled primary button here would read as the
         // app's success colour on the screen where something just went wrong.
         if (error.isNotEmpty()) Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(error, fontSize = RafeeqType.caption, color = pal.warningTime, modifier = Modifier.weight(1f, fill = false))
@@ -300,11 +301,11 @@ fun CommunityTransitCard(
                 val fareLine = TransitCommunity.fareLine(route)
                 if (fareLine.isNotEmpty()) Muted(fareLine)
                 if (T.strOr(route["schedule"]).isNotEmpty()) Muted(TransitCommunity.SCHEDULE_PREFIX + T.strOr(route["schedule"]))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Muted(TransitCommunity.CONFIRMS_PREFIX + count(route["confirmCount"]))
                     Muted(TransitCommunity.REPORTS_PREFIX + count(route["reportCount"]))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SmallButton(TransitCommunity.CONFIRM_ACTION, { confirm(id) }, enabled = !busy)
                     SmallButton(TransitCommunity.REPORT_ACTION, {
                         if (reportId == id) reportId = null else {
@@ -379,8 +380,8 @@ private fun StatusPill(label: String, tone: String) {
         label, Modifier.clip(RoundedCornerShape(50))
             .background(background)
             .padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp),
-        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = foreground,
-        maxLines = 1, softWrap = false, textAlign = TextAlign.Center
+        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = foreground,
+        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
     )
 }
 

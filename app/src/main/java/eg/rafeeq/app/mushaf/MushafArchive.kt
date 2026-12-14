@@ -380,7 +380,7 @@ class MushafArchiveTable private constructor(
 ) {
     /** Pages 1..604 by number — the only lookup the image path uses. */
     val pagesByNumber: Map<Int, MushafArchive.ArchiveEntry> =
-        entries.filter { it.page != null }.associateBy { it.page!! }
+        entries.mapNotNull { e -> e.page?.let { it to e } }.toMap()
 
     /** The ayahinfo DB entry, looked up by exact name. */
     val ayahinfoEntry: MushafArchive.ArchiveEntry? =

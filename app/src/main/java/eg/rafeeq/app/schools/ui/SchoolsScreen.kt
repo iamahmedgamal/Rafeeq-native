@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
@@ -143,6 +144,7 @@ fun SchoolsScaffold(
             )
         }
         MutedText(SchoolsCopy.FOOTNOTE)
+        Spacer(Modifier.height(102.dp))
     }
 }
 
@@ -252,7 +254,6 @@ private fun DirectoryBlock(
             }
             ui.rows.isNotEmpty() -> MutedText(SchoolsCopy.PAGING_END)
         }
-        Spacer(Modifier.height(2.dp))
     }
 }
 
@@ -287,12 +288,13 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
+                Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                 if (subtitle.isNotBlank()) MutedText(subtitle)
             }
             if (marked && km != null) {
-                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+                Spacer(Modifier.width(6.dp))
+                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         RfButton(SchoolsCopy.CARD_BUTTON, onCard)
@@ -306,14 +308,14 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, o
             // State 13 shows which row is loading, not just a spinner on a nameless card.
             CardPhase.BUSY -> {
                 val name = ui.rows.firstOrNull { it.id == ui.cardId }?.name
-                if (name != null) Text(HamzaFix.fixHamza(name) ?: name, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                name?.let { Text(HamzaFix.fixHamza(it) ?: it, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink) }
                 LoadingState()
             }
             CardPhase.FAILED -> ErrorState(SchoolsCopy.CARD_FAILED, onRetry, SchoolsCopy.RETRY)
             CardPhase.LOADED -> {
                 val row = ui.cardRow
                 if (row != null) {
-                    Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
+                    Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = ink)
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
                     SectionTitle(SchoolsCopy.CARD_SECTION)
@@ -349,7 +351,7 @@ private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (Scho
             NearestPhase.RESULT -> {
                 val row = ui.rows.firstOrNull { it.id == ui.nearestId }
                 if (row != null) {
-                    Text(SchoolsCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, formatKm(ui.nearestKm)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
+                    Text(SchoolsCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, formatKm(ui.nearestKm)), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
                     val subtitle = SchoolsCopy.subtitle(row.type, row.area)
                     if (subtitle.isNotBlank()) MutedText(subtitle)
                     // Item 21 (2026-12-09): the nearest school opens its maps link directly.
@@ -387,7 +389,7 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
             if (flow == null) MutedText("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك.")
         }
         if (flow != null) RfCard(Modifier.fillMaxWidth()) {
-            Text(flow.label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+            Text(flow.label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
             MutedText(flow.age)
             SectionTitle(SchoolsCopy.STEPS_HEADING)
             flow.steps.forEach { step -> MutedText("• $step") }
@@ -403,6 +405,8 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                     Text(
                         doc.label,
                         fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        modifier = Modifier.weight(1f),
                         color = if (checked) soft else ink,
                         textDecoration = if (checked) TextDecoration.LineThrough else null
                     )
@@ -424,8 +428,9 @@ private fun PortalsBlock(ink: Color) {
                 Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                Text("افتح ↗", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.width(6.dp))
+                Text("افتح ↗", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

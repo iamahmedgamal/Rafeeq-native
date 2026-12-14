@@ -13,23 +13,27 @@ private fun money(v: Any?) = java.text.DecimalFormat("#,##0.###", java.text.Deci
 
 /** Port of EnrDatedSamples.jsx (dated ENR observations). */
 @Composable fun EnrDatedSamples(repo: TransitRepo) {
-    @Suppress("UNCHECKED_CAST") val ev = repo.extra["ENR_DATED_READS"] as JMap
-    @Suppress("UNCHECKED_CAST") val datesMap = ev["dates"] as Map<String, Map<String, List<JMap>>>
-    @Suppress("UNCHECKED_CAST") val stations = ev["stations"] as JMap
-    @Suppress("UNCHECKED_CAST") val stopLists = ev["stopLists23"] as? Map<String, JMap> ?: emptyMap()
+    val ev = T.jmap(repo.extra["ENR_DATED_READS"])
+    val datesMap: Map<String, Map<String, List<JMap>>> = T.jmap(ev["dates"]).mapValues { (_, v) ->
+        T.jmap(v).mapValues { (_, rows) -> T.jmaps(rows) }
+    }
+    val stations = T.jmap(ev["stations"])
+    val stopLists: Map<String, JMap> = T.jmap(ev["stopLists23"]).mapValues { (_, v) -> T.jmap(v) }
     val dates = datesMap.keys.toList()
+    if (dates.isEmpty()) return
     var date by remember { mutableStateOf(dates.first()) }; var route by remember { mutableStateOf("CAIRO->ALEXANDRIA") }
     var search by remember { mutableStateOf("") }; var visible by remember { mutableStateOf(15) }
-    val groups = datesMap.getValue(date); val routes = groups.keys.toList()
+    val groups = datesMap[date] ?: datesMap.values.first(); val routes = groups.keys.toList()
+    if (routes.isEmpty()) return
     val selected = if (groups.containsKey(route)) route else routes.first()
     fun label(k: String) = k.split("->").joinToString(" ← ") { T.strOr(stations[it]).ifEmpty { it } }
-    val rows = groups.getValue(selected).filter { row ->
-        search.isEmpty() || Catalog.searchKey((listOf(row["no"]) + (row["fares"] as List<List<Any?>>).map { it[0] }).joinToString(" ") { T.str(it) }).contains(Catalog.searchKey(search))
+    val rows = (groups[selected] ?: emptyList()).filter { row ->
+        search.isEmpty() || Catalog.searchKey((listOf(row["no"]) + T.jrows(row["fares"]).map { it.getOrNull(0) }).joinToString(" ") { T.str(it) }).contains(Catalog.searchKey(search))
     }
     val uri = LocalUriHandler.current
     RfCard {
         Bold("مواعيد وأسعار بعينات مؤرخة من الحجز الرسمي", 16)
-        Body("نتائج بحث مسجلة اتقرت ${DateFormat.dmy(ev.s("readOn"))} للتاريخين دول بس — مش سعر حالي ولا تأكيد مقاعد. الأسعار بالجنيه لاتجاه واحد.")
+        Body("نتائج بحث مسجلة للتاريخين دول بس — مش سعر حالي ولا تأكيد مقاعد. الأسعار بالجنيه لاتجاه واحد.")
         Bold("تاريخ الرحلة في العينة", 12)
         SelectField(dates, date, { date = it; visible = 15 }, { DateFormat.dmy(it) }, Modifier.semantics { contentDescription = "تاريخ عينة القطار" })
         Bold("اتجاه الرحلة", 12)
@@ -40,14 +44,14 @@ private fun money(v: Any?) = java.text.DecimalFormat("#,##0.###", java.text.Deci
         rows.take(visible).forEach { row -> Inner {
             Bold("قطار ${row.s("no")} · ${label(selected)}", 12)
             val dep = row.s("dep"); val arr = row.s("arr")
-            Body("قيام ${dep.substring(11, 16)} يوم ${DateFormat.dmy(dep.substring(0, 10))}")
-            Body("وصول ${arr.substring(11, 16)} يوم ${DateFormat.dmy(arr.substring(0, 10))}")
-            @Suppress("UNCHECKED_CAST") Bold((row["fares"] as List<List<Any?>>).joinToString(" · ") { "${T.str(it[0])}: ${money(it[1])} ج.م" }, 12)
+            if (dep.length >= 16) Body("قيام ${dep.substring(11, 16)} يوم ${DateFormat.dmy(dep.substring(0, 10))}")
+            if (arr.length >= 16) Body("وصول ${arr.substring(11, 16)} يوم ${DateFormat.dmy(arr.substring(0, 10))}")
+            Bold(T.jrows(row["fares"]).filter { it.size >= 2 }.joinToString(" · ") { "${T.str(it[0])}: ${money(it[1])} ج.م" }, 12)
             val cand = stopLists["${row.s("no")}|$selected"]
             if (cand != null && cand["fromDate"] == row["dep"]) {
                 var open by remember(dep, selected) { mutableStateOf(false) }
                 SmallButton(if (open) "المحطات المقروءة لنفس الاتجاه والتاريخ ▲" else "المحطات المقروءة لنفس الاتجاه والتاريخ ▼", { open = !open })
-                if (open) { @Suppress("UNCHECKED_CAST") Body((cand["route"] as List<Any?>).joinToString(" → ") { T.str(it) })
+                if (open) { Body(T.jlist(cand["route"]).joinToString(" → ") { T.str(it) })
                     Muted("الأسماء زي المصدر. مفيش مواعيد وصول وقيام لكل محطة في القراءة دي. «UPPER EGYPT» اسم مصدر، ومش هنحوّله لموقع تخميني.") }
             }
         } }

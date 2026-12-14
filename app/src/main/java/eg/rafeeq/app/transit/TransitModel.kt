@@ -36,6 +36,12 @@ internal object T {
         return !(la == 0.0 && ln == 0.0)
     }
     fun round(x: Double) = floor(x + 0.5)
+    // Safe JSON casts: a malformed/missing pack field reads as empty, never crashes.
+    @Suppress("UNCHECKED_CAST") fun jmap(v: Any?): JMap = (v as? Map<String, Any?>) ?: emptyMap()
+    fun jlist(v: Any?): List<Any?> = (v as? List<*>) ?: emptyList()
+    fun jmaps(v: Any?): List<JMap> = jlist(v).filterIsInstance<Map<String, Any?>>()
+    fun jstrings(v: Any?): List<String> = jlist(v).filterIsInstance<String>()
+    fun jrows(v: Any?): List<List<Any?>> = jlist(v).filterIsInstance<List<Any?>>()
     fun number(v: Any?): Double = when (v) { null -> 0.0; is Double -> v; is Boolean -> if (v) 1.0 else 0.0; is String -> { val t = trim(v); if (t.isEmpty()) 0.0 else t.toDoubleOrNull() ?: Double.NaN }; else -> Double.NaN }
 }
 
@@ -65,7 +71,7 @@ object TransitModel {
     @Suppress("UNCHECKED_CAST")
     fun railStations(allTrains: List<JMap>): List<String> {
         val c = Collator.getInstance(Locale("ar")); c.strength = Collator.TERTIARY
-        return allTrains.flatMap { (it["stops"] as List<String>) }.distinct().sortedWith { a, b -> c.compare(a, b) }
+        return allTrains.flatMap { T.jstrings(it["stops"]) }.distinct().sortedWith { a, b -> c.compare(a, b) }
     }
     fun filterBuses(buses: List<JMap>, q: String): List<Int> {
         val n = T.trim(q).lowercase()
@@ -121,17 +127,17 @@ object BusCatalog {
             if (item.containsKey("targetNo")) {
                 val tn = item["targetNo"]; val route = item["route"]
                 if (tn !is String || !TARGET.matches(tn) || item["no"] != tn || route !is String || T.trim(route).isEmpty() || route.length > 450 ||
-                    !Validation.isValidHttpsUrl(item["source"]) || !Validation.isValidIsoDate(item["sourceDocumentDate"]) || Validation.isoMs(item["sourceDocumentDate"] as String) > nowMs || targets[tn] != 1) continue
+                    !Validation.isValidHttpsUrl(item["source"]) || !Validation.isValidIsoDate(item["sourceDocumentDate"]) || Validation.isoMs((item["sourceDocumentDate"] as? String) ?: "") > nowMs || targets[tn] != 1) continue
                 val matches = rows.indices.filter { rows[it]["no"] == tn }
                 if (matches.size != 1) continue
                 val index = matches[0]
                 val prevDate = rows[index]["sourceDocumentDate"]
-                if (prevDate is String && prevDate > (item["sourceDocumentDate"] as String)) continue
+                if (prevDate is String && prevDate > ((item["sourceDocumentDate"] as? String) ?: "")) continue
                 val ce = item["contentEdit"] as? Map<String, Any?>
                 val manual = ce?.get("verification") == "unconfirmed"
                 if (T.truthy(item["contentEdit"])) {
                     val fields = ce?.get("fields") as? List<Any?>
-                    if (ce == null || !manual || !Validation.isValidHttpsUrl(ce["sourceUrl"]) || !Validation.isValidIsoDate(ce["sourceDate"]) || Validation.isoMs(ce["sourceDate"] as String) > nowMs ||
+                    if (ce == null || !manual || !Validation.isValidHttpsUrl(ce["sourceUrl"]) || !Validation.isValidIsoDate(ce["sourceDate"]) || Validation.isoMs((ce["sourceDate"] as? String) ?: "") > nowMs ||
                         fields == null || fields.isEmpty() || fields.any { it != "route" && it != "note" }) continue
                 }
                 val r = T.trim(route); val stops = r.split(SPLIT)
@@ -168,7 +174,7 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
         if ((train?.get("contentEdit") as? Map<String, Any?>)?.get("verification") == "unconfirmed") return null
         val stops = stopsOf(train); val no = trainNumber(train?.get("no"))
         if (no.isEmpty() || stops.size < 2) return null
-        val from = cityOf(stops[0]); val appDep = toMinutes(train!!["dep"])
+        val from = cityOf(stops[0]); val appDep = toMinutes(train?.get("dep"))
         val legs = ArrayList<Leg>()
         for (row in fares) {
             if (row.size < 6) continue
@@ -200,7 +206,7 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
             val fares = if (classes.isNotEmpty()) "، والسعر ${classes.filter { it.size >= 2 }.joinToString(" · ") { "\u2066${it[0]}: ${T.str(it[1])}\u2069 ج" }}" else ""
             val sameDep = toMinutes(dep) == toMinutes(train?.get("dep"))
             val times = if (sameDep) "القيام $dep زي الدليل، والوصول $arr (الدليل ${T.trim(T.strOr(train?.get("arr")))})" else "القيام $dep والوصول $arr"
-            return "موعد مختلف في موقع الحجز الرسمي لرحلة ${DateFormat.dmy(conflictDates["tripDate"] as String)} (اتراجع ${DateFormat.dmy(conflictDates["readOn"] as String)}): $times$fares. ده يوم واحد بس ومش بيلغي موعد الدليل، فراجع الحجز لتاريخ رحلتك."
+            return "موعد مختلف في موقع الحجز الرسمي لرحلة ${DateFormat.dmy(T.strOr(conflictDates["tripDate"]))}: $times$fares. ده يوم واحد بس ومش بيلغي موعد الدليل، فراجع الحجز لتاريخ رحلتك."
         }
         return NOTES[no] ?: ""
     }

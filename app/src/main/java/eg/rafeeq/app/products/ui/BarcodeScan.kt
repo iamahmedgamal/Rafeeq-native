@@ -71,10 +71,14 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit) {
         asked = true
     }
 
+    var cameraFailed by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        if (granted) {
-            CameraPreview(onCode)
+        if (granted && !cameraFailed) {
+            CameraPreview(onCode) { cameraFailed = true }
             MutedText("وجّه الكاميرا على الباركود وهيلقطه لوحده.")
+        } else if (granted) {
+            // A black preview with «وجّه الكاميرا» is a dead control; say it failed and keep manual entry.
+            MutedText("الكاميرا ما اشتغلتش على الجهاز ده. اكتب الباركود يدويًا تحت.")
         } else {
             MutedText(
                 if (asked) BarcodeLogic.CAMERA_DENIED
@@ -89,7 +93,7 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-private fun CameraPreview(onCode: (String) -> Unit) {
+private fun CameraPreview(onCode: (String) -> Unit, onError: () -> Unit = {}) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val executor = remember { Executors.newSingleThreadExecutor() }
@@ -129,7 +133,7 @@ private fun CameraPreview(onCode: (String) -> Unit) {
                         preview,
                         analysis,
                     )
-                }
+                }.onFailure { previewView.post { onError() } }
             }, ContextCompat.getMainExecutor(ctx))
             previewView
         },

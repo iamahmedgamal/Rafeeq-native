@@ -42,8 +42,8 @@ object OfficesCopy {
 
     /** The line under a card whose coordinates are verified, with the verification date. */
     fun verifiedCoordsLine(date: String): String =
-        if (date.isNotBlank()) "إحداثيات موثّقة (اتوثقت يوم $date) — أكّد العنوان قبل ما تروح."
-        else "إحداثيات موثّقة — أكّد العنوان قبل ما تروح."
+        // Verification date is source filler — it lives in «حسابي» > «مصادر المعلومات».
+        "إحداثيات موثّقة — أكّد العنوان قبل ما تروح."
     const val NO_COORDS_LINE = "مفيش موقع على الخريطة — قائمة بدون خريطة."
     const val UNVERIFIED_COORDS_LINE = "إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح."
     const val OPEN_MAPS = "افتحها في الخرائط"
@@ -56,7 +56,7 @@ object OfficesCopy {
 
     const val CARD_SECTION = "بيانات المكتب المتاحة"
     const val PAGING_END = "وصلنا لنهاية القراءة دي."
-    const val FOOTNOTE = "مكاتب مؤكدة من مصدر رسمي أو من مصدرين. مفيش لها موقع على الخريطة في الغالب، وبعضها من غير مواعيد أو تليفون. راجع المكتب قبل ما تروح."
+    const val FOOTNOTE = "مكاتب كتير مفيش لها موقع على الخريطة، وبعضها من غير مواعيد أو تليفون. راجع المكتب قبل ما تروح."
 
     fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
     fun cardAddress(address: String): String = "العنوان: $address"

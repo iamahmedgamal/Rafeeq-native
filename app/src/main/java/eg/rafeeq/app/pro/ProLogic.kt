@@ -41,6 +41,6 @@ object ProLogic {
         }
         val days = maxOf(1L, Math.ceil((expMs - nowMs) / 86_400_000.0).toLong()).toInt()
         val pkg = displayPackageName(if (sub.packageName == "Admin Grant") null else sub.packageName)
-        return SubscriptionStatus(true, "pro", days, days <= 7, sub.startsAt?.takeIf { it.isNotEmpty() }, iso(expMs), pkg, granted && nowMs >= paidEnd!!, sub.lastCode ?: "")
+        return SubscriptionStatus(true, "pro", days, days <= 7, sub.startsAt?.takeIf { it.isNotEmpty() }, iso(expMs), pkg, granted && paidEnd != null && nowMs >= paidEnd, sub.lastCode ?: "")
     }
 }

@@ -30,13 +30,16 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
     val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else pal.nile
     RfCard(Modifier.fillMaxWidth()) {
-        Text(prompt.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+        Text(prompt.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink, maxLines = 1, softWrap = false)
+        Spacer(Modifier.height(6.dp))
         Text(prompt.message, fontSize = 12.sp, lineHeight = 22.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
-        if (error.isNotEmpty()) Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C))
+        if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C)) }
+        Spacer(Modifier.height(10.dp))
         Text(if (busy) "جاري الحذف…" else prompt.confirmText,
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (busy) Color(0xFFF87171) else Color(0xFFDC2626))
                 .clickable(enabled = !busy, onClick = onConfirm).padding(vertical = 10.dp),
-            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
+        Spacer(Modifier.height(8.dp))
         Text("إلغاء",
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper)
                 .clickable(enabled = !busy, onClick = onCancel).padding(vertical = 10.dp),

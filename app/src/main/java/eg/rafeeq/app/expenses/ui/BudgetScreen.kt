@@ -54,9 +54,11 @@ private val AR_MONTHS = listOf(
 )
 
 /**
- * الميزانية الشهرية والحركات, under مصروفاتك (src/components/BudgetPanel.jsx).
- * This pass covers the limit, recorded spending, the remaining line, the progress bar and the
- * transaction list. Voice entry, custom categories and the household bills block are still to come.
+ * الميزانية الشهرية والحركات, under مصروفاتك (src/components/BudgetPanel.jsx):
+ * the smart-entry card, the limit, recorded spending, the remaining line, the
+ * progress bar, the transaction list and the household bills block. Voice
+ * entry shows only when a real voice input is wired (services.voice); with
+ * the default NoVoiceInput the button and every «انطق» word stay hidden.
  */
 @Composable
 fun BudgetPanel(
@@ -79,11 +81,16 @@ fun BudgetPanel(
     var voiceMsg by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
+    // Honest voice state: no microphone is wired in this build, so the copy
+    // must not promise dictation the button (hidden below) cannot deliver.
+    val voiceAvailable = services.voice.available()
+
     /** BudgetPanel.jsx:37-52 — parse the typed or dictated sentence into an expense. */
     fun addSmart(raw: String) {
         val parsed = SmartExpense.parse(raw)
         if (parsed == null) {
-            voiceMsg = "اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)"
+            voiceMsg = if (voiceAvailable) "اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)"
+                else "اكتب المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)"
             return
         }
         val createdAt = services.clock().toEpochMilli()
@@ -119,7 +126,7 @@ fun BudgetPanel(
 
     // Smart entry: typed or dictated sentence, parsed by SmartExpense (BudgetPanel.jsx:104-120).
     RfCard {
-        MutedText("اكتب أو انطق المصروف وهيتسجل لوحده")
+        MutedText(if (voiceAvailable) "اكتب أو انطق المصروف وهيتسجل لوحده" else "اكتب المصروف وهيتسجل لوحده")
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = smartText,
@@ -130,7 +137,7 @@ fun BudgetPanel(
         )
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (services.voice.available()) {
+            if (voiceAvailable) {
                 RfButton(
                     text = if (voiceBusy) "جاري الاستماع..." else "بالصوت",
                     onClick = {

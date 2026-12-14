@@ -9,7 +9,10 @@ fun runLogicParity(): Int {
     fun L(k: String) = fx[k] as List<Any?>
     fun d(v: Any?): Double = if (v is String) Double.NaN else v as Double
     for (c in L("prices")) { c as JMap; val r = c["r"] as JMap
-        chk(RoutePrice.routePriceLabel(r) == c["label"] && RoutePrice.routePriceValid(r) == c["valid"]) { "price ${RoutePrice.routePriceLabel(r)} vs ${c["label"]}" } }
+        // Legacy labels carry the read date; Ahmed's rule keeps source dates in
+        // «حسابي» only, so the parity expectation drops that segment.
+        val label = (c["label"] as? String)?.replace(Regex("، اتقرا يوم [0-9/]+"), "")
+        chk(RoutePrice.routePriceLabel(r) == label && RoutePrice.routePriceValid(r) == c["valid"]) { "price ${RoutePrice.routePriceLabel(r)} vs $label" } }
     val hq = fx["hubQ"] as JMap; val cities = hq["cities"] as List<String>; val qs = hq["qs"] as List<String>
     for (c in L("hubs")) { c as JMap
         val nr = Hubs.normalize(c["h"] as JMap?, (c["i"] as Double).toInt())

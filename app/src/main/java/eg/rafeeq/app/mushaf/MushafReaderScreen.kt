@@ -1,5 +1,7 @@
 package eg.rafeeq.app.mushaf
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -14,6 +16,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -212,9 +215,11 @@ fun MushafReaderScreen(
                 Text(
                     text = meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
                         ?: "سورة ${MushafConfig.surahForPage(state.page)}",
-                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
-                Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
             }
         }
 
@@ -227,14 +232,22 @@ fun MushafReaderScreen(
         ) {
             when (state.pageState) {
                 MushafReader.PageState.LOADING -> Text("جارٍ تحميل الصفحة…", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
-                MushafReader.PageState.OFFLINE_EMPTY -> Text(
-                    "لا توجد صفحات محفوظة بعد. حمّل المصحف أول مرة من الإنترنت.",
-                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
-                )
-                MushafReader.PageState.ERROR -> Text(
-                    "تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى.",
-                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
-                )
+                MushafReader.PageState.OFFLINE_EMPTY -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "لا توجد صفحات محفوظة بعد. حمّل المصحف أول مرة من الإنترنت.",
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
+                    )
+                    Button(onClick = { reader.openPage(state.page) }) { Text("حاول تاني") }
+                }
+                MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى.",
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
+                    )
+                    Button(onClick = { reader.openPage(state.page) }) { Text("حاول تاني") }
+                }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
                     if (file != null && state.format == MushafPageFormat.PNG) {
@@ -483,9 +496,10 @@ fun MushafReaderScreen(
                             },
                             // Quran text: title size with 1.5x line height, so the
                             // Uthmani line never collides with itself.
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)
                         )
-                        Text(text = "آية ${ayah.numberInSurah}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        Text(text = "آية ${ayah.numberInSurah}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -516,6 +530,7 @@ fun MushafReaderScreen(
                 }
                 Button(
                     onClick = { reader.togglePlayback() },
+                    enabled = state.isPlaying || ayahs.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(if (state.isPlaying) "إيقاف التلاوة" else "استماع للتلاوة")
@@ -632,7 +647,7 @@ private fun TafsirSheet(
             ) {
                 val surahName = state.meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
                     ?: "سورة ${MushafConfig.surahForPage(state.page)}"
-                Text("تفسير آيات صفحة ${state.page} ($surahName)", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                Text("تفسير آيات صفحة ${state.page} ($surahName)", Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 TextButton(onClick = onDismiss) {
                     Text("إغلاق")
                 }
@@ -642,10 +657,10 @@ private fun TafsirSheet(
                 modifier = Modifier.padding(bottom = 8.dp),
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (ed in MushafTafsirRepository.EDITIONS) {
@@ -713,7 +728,7 @@ private fun TafsirSheet(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("${item.surahNameAr} · آية ${item.numberInSurah}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                                    Text("${item.surahNameAr} · آية ${item.numberInSurah}", Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                                     val ayahIndex = state.meta?.ayahs?.indexOfFirst {
                                         it.sura == item.sura &&
                                             it.numberInSurah == item.numberInSurah

@@ -11,7 +11,7 @@ object SchoolsCache {
         val parsed = SchoolsJson.asObject(SchoolsJson.parse(raw)) ?: return SchoolsLogic.Payload(emptyList(), "")
         val items = SchoolsJson.asArray(parsed["items"]) ?: return SchoolsLogic.Payload(emptyList(), "")
         if (items.any { it !is Map<*, *> }) return SchoolsLogic.Payload(emptyList(), "")
-        val rows = items.mapNotNull { item -> toSchool(item as Map<*, *>) }
+        val rows = items.mapNotNull { item -> (item as? Map<*, *>)?.let { toSchool(it) } }
         val syncedAt = parsed["syncedAt"] as? String ?: ""
         return SchoolsLogic.Payload(rows, syncedAt)
     }

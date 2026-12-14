@@ -27,6 +27,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.assistant.*
@@ -42,7 +43,6 @@ import kotlinx.coroutines.withTimeout
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.action
-import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.failureBorder
 import eg.rafeeq.app.ui.theme.failureSurface
@@ -63,6 +63,7 @@ object OfflineAi : AiBackend { override suspend fun ask(question: String, conver
  * Port of the AiAssistant.jsx panel (the sheet, not the floating entry button, which Home owns).
  * Test seams: startView, startMessages, startChats.
  */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AskRafeeqSheet(
     services: AppServices, backend: AiBackend, data: AssistantData, health: Boolean,
@@ -109,17 +110,35 @@ fun AskRafeeqSheet(
 
     val ink = p.onCardText
     val muted = p.mutedText
-    val sheetBg = p.cardSurface
+    // Distinct from the page behind it: a mint-wash frame (night2 in dark) around the
+    // paper chat area, so the sheet reads as a sheet and not as the page itself.
+    val sheetBg = if (dark) p.night2 else p.mintWash
     val line = if (dark) p.nightLine else p.line
     val sheetH = minOf(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.76f, 600f).dp // h-[76dvh] max-h-[600px]
-    Surface(Modifier.fillMaxWidth().height(sheetH), color = sheetBg, shape = RoundedCornerShape(28.dp), border = BorderStroke(1.dp, line.copy(alpha = 0.8f)), shadowElevation = 16.dp) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.align(Alignment.CenterHorizontally).padding(top = RafeeqSpacing.sm).size(width = 40.dp, height = 4.dp).background(p.dividerLine, CircleShape))
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // The sheet is a real ModalBottomSheet: its own scrim (tap outside / swipe down /
+    // back all dismiss through onClose) and top-only rounding. Callers must NOT wrap
+    // this in a Dialog any more — the sheet brings its own window.
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = sheetBg,
+        contentColor = ink,
+        scrimColor = p.nile.copy(alpha = 0.55f),
+        dragHandle = {
+            Box(Modifier.padding(top = RafeeqSpacing.sm).size(width = 40.dp, height = 4.dp).background(p.dividerLine, CircleShape))
+        },
+        // Nav-bar clearance comes from the sheet window; the footer keeps imePadding only,
+        // so the two never stack into a double gap.
+        windowInsets = WindowInsets.navigationBars,
+    ) {
+        Column(Modifier.fillMaxWidth().height(sheetH)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                 Box { RafeeqAvatar(38); Box(Modifier.align(Alignment.BottomEnd).size(12.dp).background(p.action, CircleShape).border(2.dp, sheetBg, CircleShape)) }
                 Column(Modifier.weight(1f)) {
-                    Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1)
-                    Text(if (busy) "بيكتب…" else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: "اسأل عن ورقك ومشاويرك", fontSize = RafeeqType.caption, color = muted, maxLines = 1)
+                    Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(if (busy) "بيكتب…" else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: "اسأل عن ورقك ومشاويرك", fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
                 IconBtn(R.drawable.lucide_history, "المحادثات") { view = if (view == "history") "chat" else "history" }
                 IconBtn(R.drawable.lucide_plus, "محادثة جديدة") { startNew() }
@@ -129,10 +148,10 @@ fun AskRafeeqSheet(
             if (view == "history") {
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("محادثاتك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
+                        Text("محادثاتك", Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true }, Modifier.heightIn(min = 44.dp)) {
                             Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = p.danger); Spacer(Modifier.width(RafeeqSpacing.xs))
-                            Text("مسح الكل", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
+                            Text("مسح الكل", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger, maxLines = 1, softWrap = false)
                         }
                     }
                     if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -142,8 +161,8 @@ fun AskRafeeqSheet(
                     } else LazyColumn(Modifier.weight(1f, fill = false)) {
                         itemsIndexed(chats) { _, c ->
                             Column(Modifier.fillMaxWidth().clickable { chatId = c.id; messages = listOf(welcome) + c.messages; view = "chat" }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
-                                Text(c.title.ifEmpty { "محادثة" }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1)
-                                Text("${DmyTime.format(c.updatedAt)} · ${c.messages.size} رسالة", Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted)
+                                Text(c.title.ifEmpty { "محادثة" }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                Text("${DmyTime.format(c.updatedAt)} · ${c.messages.size} رسالة", Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                             HorizontalDivider(color = line)
                         }
@@ -165,27 +184,28 @@ fun AskRafeeqSheet(
                                         if (m.note != null) { HorizontalDivider(Modifier.padding(top = 6.dp), color = line); Text(m.note, Modifier.padding(top = 6.dp), fontSize = RafeeqType.caption, color = muted) }
                                     }
                                 }
-                                if (!m.welcome) Row(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically) {
+                                if (!m.welcome) FlowRow(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                     if (m.error) SmallAction(R.drawable.lucide_rotate_cw, "حاول تاني", p.failure, bold = true) { ask(m.retryText, retry = true) }
                                     else SmallAction(if (copied == idx) R.drawable.lucide_check else R.drawable.lucide_copy, if (copied == idx) "اتنسخ" else "نسخ", p.mutedText) {
                                         clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
                                     if (m.mode == "ai") {
-                                        Text("رد آلي", fontSize = RafeeqType.caption, color = p.mutedText)
+                                        Text("رد آلي", fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
                                         if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, "اتبلّغ، شكرًا", p.brand)
                                         // A failed report used to fall through to the same chips, so a send that never left
                                         // the phone looked like one that did. Say it did not, and offer the reasons again.
-                                        else if (reported[idx] == "error") Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                                            Text("البلاغ ما اتبعتش. جرّب تاني.", fontSize = RafeeqType.caption, color = p.failure)
-                                            Text("إبلاغ تاني", Modifier.clickable { reported = reported + (idx to "") }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText)
+                                        else if (reported[idx] == "error") FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                                            Text("البلاغ ما اتبعتش. جرّب تاني.", fontSize = RafeeqType.caption, color = p.failure, maxLines = 1, softWrap = false)
+                                            Text("إبلاغ تاني", Modifier.clickable { reported = reported + (idx to "") }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
                                         }
-                                        else if (reportIdx == idx) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        // Report reasons wrap: four chips never fit one line at large fonts.
+                                        else if (reportIdx == idx) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                             AssistantChat.REPORT_REASONS.forEach { (k, label) ->
                                                 Text(label, Modifier.clip(RoundedCornerShape(50)).border(1.dp, line, RoundedCornerShape(50)).clickable(enabled = reported[idx] != "busy") {
                                                     reported = reported + (idx to "busy")
                                                     scope.launch { val ok = try { backend.reportAnswer(k, m.text.take(600)) } catch (e: Exception) { false }; reported = reported + (idx to if (ok) "sent" else "error") }
-                                                }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, color = muted)
+                                                }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                             }
-                                        } else Text("إبلاغ عن الإجابة", Modifier.clickable { reportIdx = idx }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText)
+                                        } else Text("إبلاغ عن الإجابة", Modifier.clickable { reportIdx = idx }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -194,13 +214,13 @@ fun AskRafeeqSheet(
                     if (busy) item { Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) { RafeeqAvatar(28); Box(Modifier.background(eg.rafeeq.app.ui.theme.rafeeqCard(), RoundedCornerShape(20.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { Text("•••", color = muted, fontSize = RafeeqType.body) } } }
                     if (messages.size <= 1 && !busy) item {
                         FlowRowCompat { AssistantChat.CHIPS.forEach { chip ->
-                            Text(chip, Modifier.clip(RoundedCornerShape(50)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText)
+                            Text(chip, Modifier.clip(RoundedCornerShape(50)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         } }
                     }
                 }
             }
             HorizontalDivider(color = line)
-            Column(Modifier.fillMaxWidth().background(sheetBg).navigationBarsPadding().imePadding().padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = 10.dp, bottom = 10.dp)) {
+            Column(Modifier.fillMaxWidth().background(sheetBg).imePadding().padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = 10.dp, bottom = 10.dp)) {
                 Text("الردود دي مولّدة آليًا وممكن تغلط. اتأكد من الجهة نفسها قبل ما تعتمد عليها.", Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(21.dp)).border(1.dp, line, RoundedCornerShape(21.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
@@ -228,7 +248,7 @@ fun AskRafeeqSheet(
     // «اتبلّغ، شكرًا» is the outcome of a report, not a control: with no action behind it the chip is drawn
     // without a touch target, instead of clickable with an empty handler that answers a press with nothing.
     Row((if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(res), null, Modifier.size(12.dp), tint = tint); Spacer(Modifier.width(RafeeqSpacing.xs)); Text(label, fontSize = RafeeqType.caption, color = tint, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal)
+        Icon(painterResource(res), null, Modifier.size(12.dp), tint = tint); Spacer(Modifier.width(RafeeqSpacing.xs)); Text(label, fontSize = RafeeqType.caption, color = tint, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 @Composable private fun RafeeqAvatar(size: Int) {

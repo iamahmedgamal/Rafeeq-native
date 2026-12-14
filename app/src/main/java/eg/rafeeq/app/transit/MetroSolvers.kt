@@ -9,15 +9,13 @@ data class MetroRoute(val from: String, val to: String, val count: Int, val minu
 data class BrtRoute(val from: String, val to: String, val count: Int, val fare: Int?, val minutes: Int, val steps: List<String>)
 data class LrtRoute(val networkName: String, val from: String, val to: String, val count: Int, val fare: Int?, val fareConfirmed: Boolean, val minutes: Int, val steps: List<Map<String, Any?>>)
 
-@Suppress("UNCHECKED_CAST")
 class TransitData(val root: Map<String, Any?>) {
-    private fun m(k: String) = root[k] as Map<String, Any?>
-    private fun l(k: String) = root[k] as List<Any?>
+    private fun m(k: String): Map<String, Any?> = T.jmap(root[k])
     val metroLines get() = m("METRO_LINES")
-    val brtStations: List<String> get() = ((m("BRT_ROUTE")["stations"] as? List<Any?>) ?: emptyList()).map { it as String }
-    val lrtAndMonorail: List<Map<String, Any?>> get() = l("LRT_AND_MONORAIL") as List<Map<String, Any?>>
-    fun lineStations(id: String): List<String> = ((metroLines[id] as Map<String, Any?>)["stations"] as List<Any?>).map { it as String }
-    fun lineBranch(id: String): List<String> = ((metroLines[id] as Map<String, Any?>)["branch"] as? List<Any?>)?.map { it as String } ?: emptyList()
+    val brtStations: List<String> get() = T.jstrings(m("BRT_ROUTE")["stations"])
+    val lrtAndMonorail: List<Map<String, Any?>> get() = T.jmaps(root["LRT_AND_MONORAIL"])
+    fun lineStations(id: String): List<String> = T.jstrings(T.jmap(metroLines[id])["stations"])
+    fun lineBranch(id: String): List<String> = T.jstrings(T.jmap(metroLines[id])["branch"])
 
     private class Node(val station: String, val line: String?, val cost: Double, val changes: Int, val prev: Node?)
 
@@ -80,15 +78,16 @@ class TransitData(val root: Map<String, Any?>) {
 
     fun solveLrtOrMonorailRoute(networkId: String, from: String, to: String): LrtRoute? {
         val net = lrtAndMonorail.find { it["id"] == networkId } ?: return null
-        val st = (net["stations"] as List<Map<String, Any?>>)
+        val st = T.jmaps(net["stations"])
         val adj = LinkedHashMap<String, MutableList<String>>()
         fun link(a: String, b: String) { adj.getOrPut(a) { ArrayList() }.add(b); adj.getOrPut(b) { ArrayList() }.add(a) }
         fun addSeq(arr: List<String>) { for (i in 0 until arr.size - 1) link(arr[i], arr[i + 1]) }
-        val trunk = st.filter { it["branch"].let { b -> b == null || b == "" || b == false } }.map { it["name"] as String }
+        val trunk = st.filter { it["branch"].let { b -> b == null || b == "" || b == false } }.mapNotNull { it["name"] as? String }
         addSeq(trunk)
         val branches = LinkedHashMap<String, MutableList<String>>()
-        st.filter { it["branch"].let { b -> !(b == null || b == "" || b == false) } }.forEach { branches.getOrPut(it["branch"].toString()) { ArrayList() }.add(it["name"] as String) }
-        branches.keys.forEach { addSeq(listOf(trunk.last()) + branches[it]!!) }
+        st.filter { it["branch"].let { b -> !(b == null || b == "" || b == false) } }.forEach { s -> (s["name"] as? String)?.let { branches.getOrPut(s["branch"].toString()) { ArrayList() }.add(it) } }
+        if (trunk.isEmpty()) return null
+        branches.keys.forEach { addSeq(listOf(trunk.last()) + (branches[it] ?: emptyList())) }
         if (!adj.containsKey(from) || !adj.containsKey(to)) return null
         val seen = HashSet<String>(listOf(from)); val q = ArrayDeque<List<String>>(); q.add(listOf(from))
         var path: List<String>? = null
@@ -102,7 +101,7 @@ class TransitData(val root: Map<String, Any?>) {
         val count = steps.size
         val fare = lrtOrMonorailFare(networkId, count)
         val per = if (networkId == "lrt") 5 else 3
-        return LrtRoute(net["name"] as String, from, to, count, fare, fare != null, max(5, (count - 1) * per), steps)
+        return LrtRoute(T.strOr(net["name"]), from, to, count, fare, fare != null, max(5, (count - 1) * per), steps)
     }
 
     companion object {

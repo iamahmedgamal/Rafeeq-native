@@ -81,7 +81,7 @@ fun PermsScreen(
                 } finally { busyNotif = false }
             }
         },
-        onOpenSettings = { services.appSettings.openNotificationSettings() },
+        onOpenSettings = { services.appSettings.openLocationSettings() }, // app-details page: where the battery switch actually is
         exactOk = exactOk,
         onAskExact = { eg.rafeeq.app.core.ExactAlarms.open(exactCtx) },
         onClose = onClose

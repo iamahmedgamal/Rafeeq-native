@@ -69,7 +69,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
         // the emptiest thing on this screen. The live board above it is the real answer.
         idx.forEach { i -> val it = all[i]
-            RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Bold(it.s("company"), 14); SoftPill(it.s("badge")) }
+            RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(it.s("badge")) }
                 Body(it.s("route"), 12, bold = true)
                 val manualEdit = (it["contentEdit"] as? JMap)?.get("verification") == "unconfirmed"
                 if (manualEdit) ManualEntryNote(it, "اتعدّلت يدويًا ولسه ما اتأكدتش", " مش تأكيد سعر أو مقاعد أو جدول دائم.")
@@ -83,7 +83,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l) }
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
                 if (T.truthy(it["unconfirmed"])) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من الشركة قبل التحرك.")
-                @Suppress("UNCHECKED_CAST") superJetNoteText((repo.extra["SUPERJET_APP_NOTES"] as JMap)[it.s("id")] as? JMap, (repo.extra["SUPERJET_SAMPLE_24"] as JMap)["meta"] as JMap)?.let { t -> Inner { Muted(t) } }
+                superJetNoteText(T.jmap(repo.extra["SUPERJET_APP_NOTES"])[it.s("id")] as? JMap, T.jmap(T.jmap(repo.extra["SUPERJET_SAMPLE_24"])["meta"]))?.let { t -> Inner { Muted(t) } }
                 if (httpsOk(it.s("url"))) SmallButton("موقع الشركة المذكور", { uri.openUri(it.s("url")) }) }
         }
         TransportPricesPanel("bus")
@@ -96,7 +96,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(p.nile)
-            .padding(RafeeqSpacing.md),
+            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             Text(title, color = p.paper, fontWeight = FontWeight.ExtraBold,
@@ -128,9 +128,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable private fun GoldPill(text: String) {
     val p = LocalRafeeq.current
     Text(text, Modifier.clip(RoundedCornerShape(50)).background(p.goldSurface)
-        .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-        fontWeight = FontWeight.ExtraBold, color = p.goldText, maxLines = 1)
+        fontWeight = FontWeight.ExtraBold, color = p.goldText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
 /** Tappable from/to field; chosen state uses the Roles selected* extensions. */
@@ -141,14 +141,14 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(if (chosen) p.selectedFill else paperBg())
             .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick).padding(RafeeqSpacing.md),
+            .clickable(onClick = onClick).padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
     ) {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = if (chosen) p.selectedText else mutedColor())
         Text(value.ifEmpty { "اختار مكان" }, fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
-            color = if (chosen) p.selectedText else tx())
+            color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -161,7 +161,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     }
     Dialog(onDismissRequest = onClose) {
         Surface(shape = RoundedCornerShape(16.dp), color = paperBg()) {
-            Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+            Column(Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Bold(title, 14)
                 SearchField(q, { q = it }, "ابحث باسم المكان...")
                 SmallButton("أي مكان (إلغاء الاختيار)", { onPick("") })
@@ -188,6 +188,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
  * kind chips, verified-fare gating unchanged. The catalog carries no
  * coordinates, so Maps is a place-name search, never a claimed pin.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun BusesTab(repo: TransitRepo) {
     val all = repo.publicBuses
     // No lines loaded = no section: an empty form over a reference paragraph reads as broken, not honest.
@@ -243,7 +244,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 // fareDisplay): amount prints only with source + date in
                 // the same place; never as a confirmed current fare.
                 val fareDisplay = FareDisplayLogic.publicFare(b)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     if (fareDisplay.state == FareDisplayLogic.State.VERIFIED) GoldPill(fareDisplay.label)
                     else SoftPill(fareDisplay.label)
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
@@ -309,7 +310,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         val open = key in expanded
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Bold(h.s("hub"), 14); SoftPill(h.s("locationLabel"))
+                Bold(h.s("hub"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(h.s("locationLabel"))
             }
             // Dated-source fare policy: only fareConfirmed hubs carry
             // amounts, each with verification source + checked date;
@@ -329,7 +330,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (open) routes.forEach { destination ->
                     Inner {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Body(destination, 12, bold = true, modifier = Modifier.weight(1f))
+                            Body(destination, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 2)
+                            Spacer(Modifier.width(6.dp))
                             SmallButton("الوجهة على الخرائط", { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) })
                         }
                     }
@@ -351,7 +353,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         yards.forEach { y ->
             RfCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Bold(y.s("name"), 12); SoftPill(y.s("kind"))
+                    Bold(y.s("name"), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(y.s("kind"))
                 }
                 if (y.s("address").isNotEmpty()) Muted(y.s("address"))
                 if (y.s("district").isNotEmpty()) Muted(y.s("district"))

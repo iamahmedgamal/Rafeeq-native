@@ -1,5 +1,7 @@
 package eg.rafeeq.app.lanes
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,14 +61,10 @@ object BillsLane : LaneEntry {
             // The utility switch is deliberately a compact horizontal control, not another stack of cards.
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionTitle("نوع الفاتورة")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    InvoiceEstimate.Utility.entries.take(3).forEach { item ->
-                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(item.label, fontSize = 12.sp) })
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    InvoiceEstimate.Utility.entries.drop(3).forEach { item ->
-                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(item.label, fontSize = 12.sp) })
+                // FlowRow: at large font scales the chips wrap instead of clipping off the right edge.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    InvoiceEstimate.Utility.entries.forEach { item ->
+                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(item.label, fontSize = 12.sp, maxLines = 1) })
                     }
                 }
             }
@@ -132,14 +130,14 @@ object BillsLane : LaneEntry {
                 is InvoiceEstimate.Outcome.Invalid -> Text(outcome.reason, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 null -> Unit
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(96.dp)) // clear of the floating R button
         }
     }
 }
 
 @Composable private fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(value = value, onValueChange = { raw -> onValue(raw.filter { it.isDigit() || it in ".,،٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" }.take(14)) },
-        modifier = modifier.fillMaxWidth(), label = { Text(label, fontSize = 12.sp) }, singleLine = true,
+        modifier = modifier.fillMaxWidth(), label = { Text(label, Modifier.weight(1f).padding(end = 8.dp), fontSize = 12.sp, lineHeight = 18.sp) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
 }
 

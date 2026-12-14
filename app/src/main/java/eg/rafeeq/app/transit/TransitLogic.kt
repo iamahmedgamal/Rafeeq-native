@@ -36,8 +36,12 @@ object RoutePrice {
     private fun fmtNum(n: Double): String = if (n == floor(n) && abs(n) < 1e15) n.toLong().toString() else n.toString()
     fun routePriceLabel(r: JMap?): String {
         if (!routePriceValid(r)) return ""
-        val cls = (r!!["priceClass"] as? String)?.takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: ""
-        return "أرخص سعر ظاهر: من ${fmtNum(num(r["startFrom"])!!)} ج$cls لرحلة يوم ${dmy(r["priceTravelDate"] as String)}، اتقرا يوم ${dmy(r["priceFetchedAt"] as String)}. مش سعر ثابت، بيتغير حسب اليوم والدرجة."
+        val row = r ?: return ""
+        val cls = (row["priceClass"] as? String)?.takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: ""
+        val start = num(row["startFrom"]) ?: return ""
+        // Read-date is source filler («حسابي» > «مصادر المعلومات»); the
+        // not-a-fixed-price warning stays.
+        return "أرخص سعر ظاهر: من ${fmtNum(start)} ج$cls لرحلة يوم ${dmy((row["priceTravelDate"] as? String) ?: "")}. مش سعر ثابت، بيتغير حسب اليوم والدرجة."
     }
 }
 
@@ -164,9 +168,10 @@ object Nearest {
         val hits = ArrayList<Hit>()
         for (pool in pools) {
             val items = ((pool["items"] as? List<Any?>) ?: emptyList()).filterIsInstance<Map<String, Any?>>().filter { Catalog.hasCoordinates(it) }
-            val ranked = items.map { i ->
-                val la = (i["lat"] as? Double) ?: (i["lat"] as String).toDouble(); val lo = (i["lng"] as? Double) ?: (i["lng"] as String).toDouble()
-                Hit(pool["kind"] as String, pool["label"] as String, i["name"] as String, haversineKm(lat, lng, la, lo), mapsDirectionsUrl(la, lo))
+            val ranked = items.mapNotNull { i ->
+                val la = (i["lat"] as? Number)?.toDouble() ?: (i["lat"] as? String)?.toDoubleOrNull() ?: return@mapNotNull null
+                val lo = (i["lng"] as? Number)?.toDouble() ?: (i["lng"] as? String)?.toDoubleOrNull() ?: return@mapNotNull null
+                Hit((pool["kind"] as? String) ?: "", (pool["label"] as? String) ?: "", (i["name"] as? String) ?: "", haversineKm(lat, lng, la, lo), mapsDirectionsUrl(la, lo))
             }.sortedBy { it.km }.take(max(1, perKind))
             hits.addAll(ranked)
         }

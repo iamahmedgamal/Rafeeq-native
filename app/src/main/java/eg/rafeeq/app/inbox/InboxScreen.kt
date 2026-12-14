@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.ScreenScaffold
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 
 /**
  * The inbox portal (App.jsx 1524). The list is read from the local store under the legacy keys, so with nothing
@@ -23,7 +25,11 @@ fun InboxScreen(services: AppServices, nav: Nav) {
     val now = services.clock().epochSecond
     LaunchedEffect(msgs) { InboxStore.markSeen(services.store, msgs) }
     ScreenScaffold("الإشعارات", nav) {
-        InboxBody(msgs, now, onOpenMsg = { m -> if (m.targetTab.isNotEmpty()) nav.open(m.targetTab) },
-            broken = state is eg.rafeeq.app.storage.Stored.Broken)
+        InboxBody(msgs, now, onOpenMsg = { m ->
+            // Every actionable row must land somewhere: a tab row opens its tab, a post/community
+            // row opens the community (there is no post deep-link to land on).
+            NotificationRouting.effectiveTargetTab(m).takeIf { it.isNotEmpty() }?.let { nav.open(it) }
+        }, broken = state is eg.rafeeq.app.storage.Stored.Broken)
+        androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(96.dp)) // clear of the floating R button
     }
 }

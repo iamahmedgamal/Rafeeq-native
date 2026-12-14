@@ -1,9 +1,12 @@
 package eg.rafeeq.app.products.ui
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -55,7 +57,6 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.mutedText
 
 /**
  * «بدّل منتجك» directory — batch 1 data/directory, batch 2 sheet.
@@ -134,7 +135,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(
                 start = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-                end = RafeeqSpacing.lg, bottom = RafeeqSpacing.xl,
+                end = RafeeqSpacing.lg, bottom = 96.dp, // clear of the floating R button
             ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
@@ -188,7 +189,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 )
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     RfChip("الكل", classification == ProductLogic.CLASS_ALL) {
                         classification = ProductLogic.CLASS_ALL
                     }
@@ -252,18 +253,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     ProductCard(product) { selectedKey = productKey(product) }
                 }
             }
-            item {
-                Column(
-                    Modifier.fillMaxWidth().padding(top = RafeeqSpacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
-                ) {
-                    HorizontalDivider(color = LocalRafeeq.current.mutedText)
-                    MutedText(
-                        "التصنيف هنا نقل عن مصادر مذكورة لكل منتج، مش حكم من رفيق. " +
-                            "عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة."
-                    )
-                }
-            }
+            // No source footer here: sources live only in «حسابي» > «مصادر المعلومات».
         }
     }
 
@@ -313,6 +303,7 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
             Text(
                 product.name, fontSize = RafeeqType.body,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             )
             Spacer(Modifier.width(RafeeqSpacing.sm))
             ProductVerdictBadge(product)
@@ -370,6 +361,7 @@ private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
             MutedText(eg.rafeeq.app.products.ProductSheetLogic.REPORT_UNAVAILABLE)
         } else {
             RfChip(BarcodeLogic.UNKNOWN_REPORT_BUTTON, selected = false) {
+                if (state == "sending") return@RfChip // one report per tap, not one per double-tap
                 state = "sending"
                 scope.launch {
                     val outcome = reporter.report(

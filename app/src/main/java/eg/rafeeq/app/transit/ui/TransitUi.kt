@@ -14,11 +14,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.rafeeqCard
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
@@ -27,34 +29,38 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 @Composable internal fun paperBg(): Color = if (LocalIsDark.current) LocalRafeeq.current.night else LocalRafeeq.current.paper
 @Composable internal fun lineColor(): Color = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 
-@Composable internal fun Bold(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier) = Text(text, modifier, fontSize = size.sp, fontWeight = FontWeight.ExtraBold, color = color)
-@Composable internal fun Body(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, bold: Boolean = false) = Text(text, modifier, fontSize = size.sp, color = color, lineHeight = (size + 7).sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
-@Composable internal fun Muted(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = mutedColor(), lineHeight = 19.sp)
-@Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = amberText(), lineHeight = 20.sp)
+// Arabic line height 1.5x everywhere (RafeeqType rule): descenders/diacritics never clip.
+@Composable internal fun Bold(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) =
+    Text(text, modifier, fontSize = size.sp, lineHeight = (size * 1.5f).sp, fontWeight = FontWeight.ExtraBold, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+@Composable internal fun Body(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, bold: Boolean = false, maxLines: Int = Int.MAX_VALUE) =
+    Text(text, modifier, fontSize = size.sp, color = color, lineHeight = (size * 1.5f).sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+@Composable internal fun Muted(text: String, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) =
+    Text(text, modifier, fontSize = 12.sp, color = mutedColor(), lineHeight = 18.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+@Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = amberText(), lineHeight = 18.sp)
 
 @Composable internal fun Icon16(id: Int, tint: Color = LocalRafeeq.current.brand, size: Int = 16) = Icon(painterResource(id), null, Modifier.size(size.dp), tint = tint)
 
 /** Rounded inner block (bg-paper, 16dp radius). */
 @Composable internal fun Inner(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg()).let { if (onClick != null) it.clickable(onClick = onClick) else it }
-    Column(m.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    Column(m.padding(horizontal = 8.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
 }
 
 @Composable internal fun BrandPill(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 5.dp), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 10.dp, vertical = 5.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SoftPill(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 3.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 3.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
     val p = LocalRafeeq.current
-    Text(text, modifier.clip(RoundedCornerShape(12.dp)).background(if (filled) p.brand else p.brand.copy(alpha = 0.10f)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
-        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (filled) Color.White else p.brand)
+    Text(text, modifier.clip(RoundedCornerShape(12.dp)).background(if (filled) p.brand else p.brand.copy(alpha = 0.10f)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
+        fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = if (filled) Color.White else p.brand)
 }
 
 @Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
-    OutlinedTextField(value, onChange, modifier.fillMaxWidth(), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+    OutlinedTextField(value, onChange, modifier.fillMaxWidth(), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 18.sp),
         placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) }, shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor()))
 }
@@ -63,12 +69,13 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 @Composable internal fun SelectField(options: List<String>, selected: String, onSelect: (String) -> Unit, label: (String) -> String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable { open = true }.padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label(selected), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable { open = true }.padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label(selected), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.width(6.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = 12.sp) }, onClick = { onSelect(o); open = false }) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(max = 320.dp)) {
+            options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = { onSelect(o); open = false }) }
         }
     }
 }
@@ -89,9 +96,9 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
 @Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(50), color = if (selected) p.brand else (eg.rafeeq.app.ui.theme.rafeeqCard()),
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(50), color = if (selected) p.brand else rafeeqCard(),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
-        Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = 2.dp, vertical = 8.dp), fontSize = if (text.length >= 15) 10.5.sp else 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = 8.dp, vertical = 8.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             color = if (selected || dark) Color.White else p.nile)
     }
 }

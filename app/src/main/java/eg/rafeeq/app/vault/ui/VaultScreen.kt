@@ -1,5 +1,7 @@
 package eg.rafeeq.app.vault.ui
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 import androidx.compose.foundation.clickable
 import android.graphics.BitmapFactory
 import android.util.Base64
@@ -8,6 +10,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
@@ -114,6 +119,7 @@ fun VaultScreen(
     var rows by remember { mutableStateOf(docs.list()) }
     var adding by remember { mutableStateOf(startAdding) }
     var editId by remember { mutableStateOf("") }
+    var editCreated by remember { mutableStateOf<Long?>(null) }
     var cat by remember { mutableStateOf(VAULT_CATS.first()) }
     var catOpen by remember { mutableStateOf(startCategoryOpen) }
     var title by remember { mutableStateOf("") }
@@ -139,7 +145,10 @@ fun VaultScreen(
     val shownDocs = remember(rows, key) {
         val active = key
         if (active == null) rows else rows.map { row ->
-            if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }.getOrDefault(row) else row
+            // A row that will not unseal must not draw as a nameless document with 0 photos.
+            if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }
+                .getOrElse { row + ("title" to "مستند مش قابل للقراءة") + ("cat" to "البيانات المحفوظة تالفة أو برقم سري مختلف") }
+            else row
         }
     }
 
@@ -157,7 +166,8 @@ fun VaultScreen(
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("6 أرقام على الأقل", fontSize = RafeeqType.body) }
+                        placeholder = { Text("6 أرقام على الأقل", fontSize = RafeeqType.body) },
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
@@ -192,7 +202,8 @@ fun VaultScreen(
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) }
+                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) },
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
@@ -238,7 +249,7 @@ fun VaultScreen(
                     else "${eg.rafeeq.app.core.ArabicDigits.of(shownDocs.size)} مستند على الجهاز"
                 )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButton(if (adding) "إلغاء" else "إضافة مستند", onClick = {
                         // Adding a document is the moment the vault needs an account: the encrypted backup goes to
                         // the person's Drive, so a document saved without signing in would have nowhere to go.
@@ -311,7 +322,7 @@ fun VaultScreen(
                         onClick = {
                             scope.launch {
                                 val picked = try { picker.pick() } catch (e: Exception) { emptyList() }
-                                if (picked.isEmpty()) error = "الصور المختارة ما اتقرتش." else {
+                                if (picked.isEmpty()) error = "ما اتضافتش صور." else { // cancel and unreadable both return empty; never blame the photos
                                     images = images + picked
                                     error = ""
                                 }
@@ -327,6 +338,8 @@ fun VaultScreen(
                         val name = title.trim()
                         if (images.isEmpty()) {
                             error = "أضف صورة واحدة على الأقل"
+                        } else if (expiry.isNotBlank() && WorshipDateFormat.dmyToIso(expiry).isBlank()) {
+                            error = "اكتب تاريخ الانتهاء بالشكل ده: يوم/شهر/سنة، أو سيبه فاضي."
                         } else if (cat == "أوراق أخرى" && name.isEmpty()) {
                             error = "اكتب اسم المستند (إجباري عند اختيار أوراق أخرى)"
                         } else {
@@ -337,7 +350,7 @@ fun VaultScreen(
                                 } else {
                                     val plain = linkedMapOf<String, Any?>(
                                         "id" to if (editId.isEmpty()) "doc_" + nowMs().toString(36) else editId,
-                                        "createdAt" to nowMs(),
+                                        "createdAt" to (editCreated ?: nowMs()),
                                         "cat" to cat,
                                         "title" to name,
                                         "expiry" to WorshipDateFormat.dmyToIso(expiry).ifBlank { null },
@@ -376,7 +389,7 @@ fun VaultScreen(
                                 ". مشفّرة بنفس القفل، والرقم السري مش بيسيب الجهاز."
                     )
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RfButton(if (driveBusy) "بنشتغل…" else "نسخة احتياطية على درايف", {
                             if (driveBusy) return@RfButton
                             scope.launch {
@@ -420,7 +433,7 @@ fun VaultScreen(
             Spacer(Modifier.height(10.dp))
             RfCard {
                 SectionTitle("النسخة الاحتياطية")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Vault.jsx:595 - the label follows whether a lock exists.
                     RfButton(if (meta != null) "نسخة احتياطية مشفّرة" else "نسخة احتياطية محلية", onClick = {
                         scope.launch {
@@ -459,10 +472,11 @@ fun VaultScreen(
                         onValueChange = { backupPin = it.filter { ch -> ch.isDigit() }.take(12) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) }
+                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) },
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RfButton(if (importing) "جاري التحقق والاستيراد…" else "تحقق واستورد النسخة", enabled = !importing, onClick = {
                             importing = true
                             val result = VaultRestore.validateVaultBackup(
@@ -579,16 +593,31 @@ fun VaultScreen(
                         Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                         MutedText("$docCat · $count صورة" + if (!expiryText.isNullOrBlank()) " · ينتهي $expiryText" else "")
                         Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 "عرض",
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
-                                modifier = Modifier.clickable { viewDoc = row }
+                                modifier = Modifier.clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                            Text(
+                                "تعديل",
+                                fontSize = RafeeqType.caption,
+                                fontWeight = FontWeight.Bold,
+                                color = onAccent(),
+                                modifier = Modifier.clickable {
+                                    editId = (row["id"] as? String).orEmpty()
+                                    editCreated = (row["createdAt"] as? Number)?.toLong()
+                                    cat = (row["cat"] as? String)?.takeIf { it in VAULT_CATS } ?: VAULT_CATS.last()
+                                    title = (row["title"] as? String).orEmpty()
+                                    expiry = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }.orEmpty()
+                                    images = Json.asArray(row["images"]).orEmpty().mapNotNull { it as? String }
+                                    adding = true; error = ""
+                                }.padding(horizontal = 8.dp, vertical = 6.dp)
                             )
                             val asking = confirmDelete == (row["id"] as? String)
-                            MutedText(if (asking) "حذف المستند من الجهاز؟" else "حذف", Modifier.clickable {
+                            MutedText(if (asking) "حذف المستند من الجهاز؟ اضغط تاني للحذف" else "حذف", Modifier.clickable {
                                 val id = row["id"] as? String
                                 if (id != null) {
                                     if (confirmDelete == id) {
@@ -597,13 +626,15 @@ fun VaultScreen(
                                         confirmDelete = ""
                                     } else confirmDelete = id
                                 }
-                            })
+                            }.padding(horizontal = 8.dp, vertical = 6.dp))
+                            if (asking) MutedText("إلغاء", Modifier.clickable { confirmDelete = "" }.padding(horizontal = 8.dp, vertical = 6.dp))
                         }
                         Spacer(Modifier.height(8.dp))
                     }
                 }
             }
         }
+        Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }
 }
 

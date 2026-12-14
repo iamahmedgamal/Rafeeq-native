@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
@@ -123,19 +124,44 @@ fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean) {
                 transitJson = raw(R.raw.transit_data)
             )
         }
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { askOpen = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        AskRafeeqModalSheet(services, guide, services.flags.healthFeatures) { askOpen = false }
+    }
+}
+
+/**
+ * The assistant as a real bottom sheet, anchored to the bottom edge with a
+ * scrim and swipe-to-dismiss — not a transparent Dialog floating the sheet
+ * in the middle of the screen. [AskRafeeqSheet] brings its own
+ * ModalBottomSheet window, so it is called directly here; wrapping it in
+ * another sheet would stack two scrims. A null [guide] is the home entry
+ * still loading its directory: a plain loading sheet shows in place.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun AskRafeeqModalSheet(
+    services: eg.rafeeq.app.core.AppServices,
+    guide: eg.rafeeq.app.assistant.AssistantData?,
+    health: Boolean,
+    onClose: () -> Unit,
+) {
+    if (guide == null) {
+        val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = onClose,
+            sheetState = sheetState,
+            windowInsets = WindowInsets.ime,
         ) {
-            eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
-                services = services,
-                backend = remember(services) {
-                    eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http) { services.auth.idToken() }
-                },
-                data = guide,
-                health = services.flags.healthFeatures,
-                onClose = { askOpen = false },
-            )
+            androidx.compose.material3.Text("بنجهّز دليل رفيق…", modifier = Modifier.padding(24.dp))
         }
+    } else {
+        eg.rafeeq.app.assistant.ui.AskRafeeqSheet(
+            services = services,
+            backend = remember(services) {
+                eg.rafeeq.app.assistant.ui.HttpAiBackend(services.http) { services.auth.idToken() }
+            },
+            data = guide,
+            health = health,
+            onClose = onClose,
+        )
     }
 }

@@ -34,6 +34,10 @@ val Alexandria = FontFamily(
     Font(R.font.alexandria_ar_500, FontWeight.Medium),
     Font(R.font.alexandria_ar_600, FontWeight.SemiBold),
     Font(R.font.alexandria_ar_700, FontWeight.Bold),
+    // No 800 file is bundled, but ExtraBold is used all over the app. Map it
+    // onto the real 700 face instead of letting the platform synthesize (and
+    // clip) a heavier weight from it.
+    Font(R.font.alexandria_ar_700, FontWeight.ExtraBold),
 )
 
 /** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */

@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -96,9 +98,9 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (selected) Icon(painterResource(R.drawable.lucide_check), contentDescription = "مختار", modifier = Modifier.size(14.dp), tint = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
-            Column {
-                Text(label, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pfInk())
-                Text(note, fontSize = RafeeqType.caption, color = pfMuted())
+            Column(Modifier.weight(1f)) {
+                Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = pfInk())
+                Text(note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted())
             }
         }
         if (onPreview != null) Text(
@@ -114,7 +116,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // A state is a tint, an action is a fill: the chosen segment takes the selected family on a quiet track, so a
     // row of these reads as five settings rather than five buttons.
-    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.line.copy(alpha = 0.45f)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+    FlowRow(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.line.copy(alpha = 0.45f)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
         options.forEach { (k, l, ic) ->
             val sel = value == k
             Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
@@ -194,7 +196,7 @@ fun NotifSheetBody(
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(painterResource(R.drawable.lucide_alarm_clock), null, Modifier.size(14.dp), tint = mutedText)
-                Text(alarmNote, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfInk())
+                Text(alarmNote, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.SemiBold, color = pfInk())
             }
         }
         Column {
@@ -240,11 +242,11 @@ fun NotifSheetBody(
                     Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(undoMessage, fontSize = RafeeqType.caption, color = mutedText)
+                    Text(undoMessage, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText)
                     Text(
                         "تراجع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.selectedText,
                         textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                        modifier = Modifier.clickable { actions.haptic(); onChange(before); undoPrefs = null }
+                        modifier = Modifier.clickable { actions.haptic(); onChange(before); undoPrefs = null }.padding(horizontal = 8.dp, vertical = 6.dp)
                     )
                 }
             }

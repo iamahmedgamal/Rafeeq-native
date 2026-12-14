@@ -62,7 +62,7 @@ fun TransportPricesPanel(
         return
     }
     Border {
-        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp)) {
             // The title is dated by this kind's own set: the kept scalar pair is the first BUS set, so the trains
             // panel must never be labelled with it.
             RfDisclosure(TransportPrices.title(kind, index.datesFor(kind).travelDate), initiallyOpen = initiallyOpen) {
@@ -174,7 +174,7 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                 // The operator publishes these names in English only; legacy pins the line to ltr so the arrow reads.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
-                        line, Modifier.fillMaxWidth(), fontSize = 12.sp, color = mutedColor(),
+                        line, Modifier.fillMaxWidth(), fontSize = 12.sp, lineHeight = 18.sp, color = mutedColor(),
                         textAlign = TextAlign.End
                     )
                 }

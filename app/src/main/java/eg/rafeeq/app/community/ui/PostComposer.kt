@@ -20,20 +20,21 @@ import kotlinx.coroutines.launch
     var title by remember { mutableStateOf("") }; var body by remember { mutableStateOf("") }
     var official by remember { mutableStateOf(false) }; var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // No own padding: the scaffold already frames the screen (double frame otherwise).
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("موضوع المشاركة", fontSize = 12.sp)
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            rooms.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(r.label, fontSize = 12.sp) }) }
+            rooms.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(r.label, fontSize = 12.sp, maxLines = 1, softWrap = false) }) }
         }
         Text(PostDraft.privacyNote(health), fontSize = 12.sp)
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            CommunityData.POST_TAGS.forEach { t -> FilterChip(tag == t.id, { tag = t.id }, { Text(t.label, fontSize = 12.sp) }) }
+            CommunityData.POST_TAGS.forEach { t -> FilterChip(tag == t.id, { tag = t.id }, { Text(t.label, fontSize = 12.sp, maxLines = 1, softWrap = false) }) }
         }
         OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text("العنوان (اختياري)") }, singleLine = true)
         OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text("اكتب البوست هنا...") }, minLines = 3)

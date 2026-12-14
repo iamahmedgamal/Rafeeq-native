@@ -52,7 +52,11 @@ object PrayerScheduler {
             PRAYERS.forEachIndexed { pi, (key, _) ->
                 val mode = prefs.prayers[key] ?: "adhan"
                 if (mode == "off") return@forEachIndexed
-                val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], day.timezone?.let { ZoneId.of(it) } ?: zone) ?: return@forEachIndexed
+                // A stored timezone is data, not a promise: a bad id must fall
+                // back to the plan's zone, never crash the whole replan.
+                val dayZone = day.timezone?.takeIf { it.isNotBlank() }
+                    ?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zone
+                val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], dayZone) ?: return@forEachIndexed
                 if (at.toEpochMilli() <= nowMillis) return@forEachIndexed
                 val silent = mode != "adhan" || prefs.adhanStyle == "silent"
                 // A recording sounds only for an audible prayer, only when it applies to this prayer, and only

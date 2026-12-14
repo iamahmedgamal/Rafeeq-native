@@ -13,8 +13,10 @@ import eg.rafeeq.app.pro.ui.ProPaywallScreen
 import kotlinx.coroutines.launch
 
 /**
- * Lane H. Profile page with its sheets, over the real settings and the real saved notification choices.
- * Not wired yet: sign-in, community profile fields (name, avatar, points), share and clipboard, audio preview, test notification, edit-profile sheet.
+ * Lane H. Profile page with its sheets, over the real settings and the real
+ * saved notification choices. Wired here: Google sign-in/out, edit-profile
+ * save, adhan choice + audio preview, test notification, support portal,
+ * Pro (Play billing or the manual route), and the deletion-request queue.
  */
 object ProfileLane : LaneEntry {
     override val tabId = "profile"
@@ -57,7 +59,7 @@ object ProfileLane : LaneEntry {
         val sounds = remember { eg.rafeeq.app.notif.SoundPreviews(ctx) }
         val notifActions = remember { eg.rafeeq.app.notif.AndroidNotifActions(ctx, { prefs }, sounds, { previewPlaying = it }, { notifMsg = it }) }
         // The recorded-adhan choice lives under its own key (rfq_adhan_sound_v1) — the one notification setting
-        // that travels to the account. The picker offers only recordings actually bundled in this build.
+        // that travels to the account. The picker offers the full catalogue; a recording downloads on pick.
         var adhanChoice by remember { mutableStateOf(AdhanSounds.loadChoice(services.store)) }
         var adhanPreviewId by rememberSaveable { mutableStateOf<String?>(null) }
         val adhanScope = rememberCoroutineScope()

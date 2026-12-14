@@ -11,6 +11,12 @@ class SuperJetNoteTest {
         val exp = MiniJson.parse(object {}.javaClass.getResource("/fx_superjet.json")!!.readText()) as JMap
         val notes = extra["SUPERJET_APP_NOTES"] as JMap; val meta = (extra["SUPERJET_SAMPLE_24"] as JMap)["meta"] as JMap
         assertEquals(exp.size, notes.size)
-        for ((id, n) in notes) assertEquals(id, exp[id], superJetNoteText(n as JMap, meta))
+        // Legacy templates carry the read date; source dates live in «حسابي» only.
+        for ((id, n) in notes) {
+            val expected = (exp[id] as? String)
+                ?.replace(Regex(" \\(اتقرا [0-9/]+\\)"), "")
+                ?.replace(Regex(" وقت القراءة \\(\\d{2}/\\d{2}/\\d{4}\\)"), "")
+            assertEquals(id, expected, superJetNoteText(n as JMap, meta))
+        }
     }
 }

@@ -61,7 +61,9 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
     var items by remember(context, disabled) { mutableStateOf<List<SearchItem>?>(null) }
     LaunchedEffect(context, disabled) {
         items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            SearchItems.build(context).filterNot { it.target.substringBefore(':') in disabled }
+            // A broken index is the «الدليل مش متاح» state below, never a crash.
+            runCatching { SearchItems.build(context) }.getOrDefault(emptyList())
+                .filterNot { it.target.substringBefore(':') in disabled }
         }
     }
     var last by remember(items) { mutableStateOf<eg.rafeeq.app.search.SearchResult?>(null) }
@@ -103,7 +105,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         "ملقيناش حاجة اسمها «$q». جرّب كلمة أقصر أو جزء من الاسم.",
                         fontSize = 13.sp, color = sub
                     )
-                    else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
                         result.groups.forEach { group ->
                             item {
                                 Text(
