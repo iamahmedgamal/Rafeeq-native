@@ -238,7 +238,7 @@ import eg.rafeeq.app.ui.theme.selectedText
  * same frame with no back arrow at all — only the title and the home logo. Existing callers passing a
  * non-null Nav are unaffected.
  */
-@Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+@Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
         // The shell (AppHost) owns the status-bar inset and consumes it, so
@@ -292,9 +292,15 @@ import eg.rafeeq.app.ui.theme.selectedText
                 .padding(
                     start = RafeeqSpacing.lg,
                     end = RafeeqSpacing.lg,
-                    bottom = eg.rafeeq.app.ui.EdgeClearance
+                    // A full-height list (bottomClearance = false) carries the
+                    // clearance inside its own contentPadding instead, so its
+                    // viewport reaches the tab bar: with the padding out here
+                    // the list ended 102dp early, a card cut mid-line above a
+                    // blank band that swallows the scroll gesture (sweep
+                    // 02-vault, services still not scrolling).
+                    bottom = if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance
                         .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value)
-                        .dp,
+                        .dp else 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
@@ -303,8 +309,8 @@ import eg.rafeeq.app.ui.theme.selectedText
 }
 
 /** The one prayer progress bar, home card and worship screen alike:
- * two solid segments — Mint #BDE5D9 for the time already gone (from the
- * start edge), Afternoon Sun #F4B942 for the time still left — 6dp tall
+ * two solid segments — Afternoon Sun #F4B942 fills with the time already
+ * gone (from the start edge), Mint #BDE5D9 is the time still left — 6dp tall
  * with a 3dp split. Never a thin grey track with a gold fill, and never
  * gold meaning elapsed on one screen and remaining on the other (sweep
  * 01-home vs 04-worship). Weights are floored so neither segment
@@ -320,8 +326,8 @@ import eg.rafeeq.app.ui.theme.selectedText
             },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
-        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
+        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
     }
 }
 

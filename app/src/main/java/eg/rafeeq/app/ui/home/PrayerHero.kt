@@ -41,8 +41,8 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * Darkening is Nile #123F46 at 20% top to 68% bottom so the white timer
  * and live line keep their margin over the lit minarets. The time capsule
  * is white with Nile text. The progress bar is two solid segments, never a
- * thin line with a dot: Mint #BDE5D9 is the time already gone (it grows from
- * the start edge) and Afternoon Sun #F4B942 is the time still left, split by
+ * thin line with a dot: Afternoon Sun #F4B942 fills with the time already gone (it grows from
+ * the start edge) and Mint #BDE5D9 is the time still left, split by
  * a 3dp gap so both parts read at a glance over the photograph. Card is
  * 150dp at one live-line: 20 + 52 row + 10 + 10 bar + 10 + 32 live line + 16;
  * a two-line live line grows the card instead of truncating.
@@ -108,7 +108,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
             Spacer(Modifier.height(12.dp))
             if (fraction != null) {
-                // The shared bar: Mint elapsed, gold remaining — the same
+                // The shared bar: gold elapsed, Mint remaining — the same
                 // component and meaning as the worship screen.
                 PrayerProgressBar(
                     elapsedFraction = 1f - fraction,

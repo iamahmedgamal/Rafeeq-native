@@ -269,10 +269,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 )
             }
             Spacer(Modifier.height(8.dp))
-            // The shared bar, same as the home prayer card: Mint is the
-            // time already gone (pct), gold is what is left. This screen
-            // used to draw a thin grey track with gold = elapsed, the
-            // opposite meaning of home (sweep 01-home vs 04-worship).
+            // The shared bar, same as the home prayer card: gold fills with
+            // the time already gone (pct), Mint is what is left.
             PrayerProgressBar(
                 elapsedFraction = progress.pct.coerceIn(0, 100) / 100f,
                 description = "الوقت المتبقي حتى صلاة ${next.label}",

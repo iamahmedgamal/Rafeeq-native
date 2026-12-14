@@ -76,14 +76,20 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
     // The directory's own title row is the shared ScreenScaffold header now
     // («خلّص ورقك», back, home logo); the subtitle, search and count stay,
     // and the list owns the scrolling (scroll = false).
-    ScreenScaffold("خلّص ورقك", nav, scroll = false) {
+    ScreenScaffold("خلّص ورقك", nav, scroll = false, bottomClearance = false) {
         // ONE LazyColumn owns the whole directory — search, buttons,
         // chips and the 101 services. The old shape (fixed rows above a
         // weighted LazyColumn inside the scaffold column) left the list
         // a short viewport cut mid-card that did not scroll at all in
         // the sweep (02-vault top and bottom byte-identical).
+        // Bounded Box + fillMaxSize list (the trains shape that scrolls):
+        // a weighted LazyColumn straight in the scaffold column left the
+        // viewport short and the gesture dead in the sweep.
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.fillMaxSize(),
+            state = androidx.compose.foundation.lazy.rememberLazyListState(),
+            userScrollEnabled = true,
             contentPadding = PaddingValues(bottom = 102.dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
@@ -155,6 +161,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             }
         }
         }
+        }
     }
 }
 
@@ -193,7 +200,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     val steps = if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
-    ScreenScaffold("تفاصيل الخدمة", nav, scroll = false) {
+    ScreenScaffold("تفاصيل الخدمة", nav, scroll = false, bottomClearance = false) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
