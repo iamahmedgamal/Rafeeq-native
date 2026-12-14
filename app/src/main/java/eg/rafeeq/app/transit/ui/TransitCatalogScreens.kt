@@ -288,6 +288,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
  * blob prints only with its source + date (FareDisplayLogic) and is never
  * split per route — the data does not map amounts to destinations.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun HubsTab(repo: TransitRepo, standsMode: Boolean = true) {
     var city by rememberSaveable { mutableStateOf("الكل") }
     var q by rememberSaveable { mutableStateOf("") }
