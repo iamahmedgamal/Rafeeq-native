@@ -239,14 +239,14 @@ private fun SwapGlyph(color: Color) {
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun RouteSummary(route: MetroRoute, repo: TransitRepo, onExpense: () -> Unit, onSave: () -> Unit, uri: (String) -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable(route.from, route.to) { mutableStateOf(false) }
     val legs = MetroPresentation.legs(route.steps)
     val hasInter = legs.any { it.stations.size > 2 }; val planned = legs.any { it.line == "line4" }
     RfCard {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Muted("ملخص مشوارك", Modifier.weight(1f), maxLines = 1); Spacer(Modifier.width(6.dp)); SoftPill(if (route.interchanges.isNotEmpty()) "${route.interchanges.size} تبديل" else "مباشر بدون تبديل") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Muted("ملخص مشوارك", Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(if (route.interchanges.isNotEmpty()) "${route.interchanges.size} تبديل" else "مباشر بدون تبديل") }
         Muted("من محطة"); Bold(HamzaFix.fixHamza(route.from) ?: route.from, 16); Muted("إلى محطة"); Bold(HamzaFix.fixHamza(route.to) ?: route.to, 16)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("التذكرة المسجلة" to "${ltr("${route.fare} ج.م")}", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Muted(l, maxLines = 2); Bold(v, 16, maxLines = 1) } }
+            listOf("التذكرة المسجلة" to "${ltr("${route.fare} ج.م")}", "مدة تقديرية" to "${route.minutes} د", "محطات المسار" to "${route.count}").forEach { (l, v) -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Muted(l, maxLines = 2); Bold(v, 16, maxLines = 2) } }
         }
         val p = LocalRafeeq.current
         Text(

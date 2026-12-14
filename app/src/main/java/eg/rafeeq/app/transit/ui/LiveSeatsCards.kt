@@ -2,9 +2,9 @@ package eg.rafeeq.app.transit.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,6 +28,22 @@ import java.time.Instant
  * 0 = sold out, missing = uncertain, stale is labelled with its age,
  * unavailable degrades to the booking link alone.
  */
+
+@Composable
+internal fun rememberBookingAction(handler: UriHandler): (String) -> Unit {
+    val context = LocalContext.current
+    return { url ->
+        try {
+            handler.openUri(url)
+        } catch (_: Exception) {
+            Toast.makeText(context, "مش قادر أفتح الحجز. اتأكد إن فيه متصفح متاح.", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
+    if (freshness == LiveFreshness.LIVE) seatsLineAr(trip)
+    else "المقاعد غير مؤكدة — اتأكد وقت الحجز"
 
 /** Arabic seats line for one live trip; Western digits. */
 fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
@@ -54,7 +70,7 @@ fun LiveSeatsBoardCard(
     result: LiveSeatsResult,
     now: Instant = Instant.now(),
 ) {
-    val uri = LocalUriHandler.current
+    val openBooking = rememberBookingAction(LocalUriHandler.current)
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             MutedText(titleAr, size = 14)
@@ -65,25 +81,23 @@ fun LiveSeatsBoardCard(
                 result.trips.isEmpty() ->
                     MutedText("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني.")
                 else -> result.trips.forEach { trip ->
-                    Row(
+                    Column(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         val clock = departClockAr(trip.departAt)
                         MutedText(
                             listOfNotNull(clock, trip.className).joinToString(" · ")
                                 .ifEmpty { trip.fromName },
                             size = 13,
-                            modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.width(6.dp))
-                        MutedText(seatsLineAr(trip), size = 13)
+                        MutedText(boardSeatsLine(trip, result.freshness), size = 13)
                     }
                 }
             }
             val booking = result.bookingUrl
             if (!booking.isNullOrBlank()) {
-                RfButtonSecondary("الحجز من موقع المشغل", onClick = { uri.openUri(booking) })
+                RfButtonSecondary("الحجز من موقع المشغل", onClick = { openBooking(booking) })
             }
         }
     }

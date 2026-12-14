@@ -19,6 +19,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import eg.rafeeq.app.ui.theme.calmCard
+import eg.rafeeq.app.ui.theme.calmCardAccent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -101,13 +104,8 @@ private fun SheetHeader(product: Product) {
         }
         product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
             ?.let { MutedText(it) }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-        ) {
-            ProductVerdictBadge(product)
-            MutedText(ProductLogic.categoryLabel(product.category), Modifier.weight(1f))
-        }
+        ProductVerdictBadge(product)
+        MutedText(ProductLogic.categoryLabel(product.category))
         MutedText(ProductSheetLogic.verdictNote(product))
         if (ProductSheetLogic.isBrandLevelRecord(product)) {
             MutedText(ProductSheetLogic.BRAND_LEVEL_NOTE)
@@ -119,16 +117,22 @@ private fun SheetHeader(product: Product) {
 internal fun ProductVerdictBadge(product: Product) {
     val p = LocalRafeeq.current
     val listed = ProductSheetLogic.isListed(product)
+    val reviewed = product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no"
+    val fill = when {
+        listed -> Color(0xFFB42318)
+        reviewed -> Color(0xFF11643E)
+        else -> p.calmCard
+    }
     Box(
-        Modifier.clip(RoundedCornerShape(50))
-            .background(if (listed) p.boycottFill else p.selectedFill)
+        Modifier.clip(RoundedCornerShape(10.dp))
+            .background(fill)
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
             ProductSheetLogic.verdictLabel(product),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
-            color = if (listed) p.boycottText else p.selectedText,
-            maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            color = if (listed || reviewed) Color.White else p.calmCardAccent,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
     }
 }

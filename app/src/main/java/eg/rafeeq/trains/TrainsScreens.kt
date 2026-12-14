@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -528,7 +529,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     Text(
                         candidate.displayAr(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .clickable { onPick(candidate); expanded = false; query = "" }
                             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
                     )
@@ -589,6 +590,7 @@ fun TimetableOnlyHeader(count: Int) {
 }
 
 /** One bookable train: times biggest, then class rows, then actions. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TrainCard(train: Train, viewModel: TrainsViewModel) {
     val p = LocalRafeeq.current
@@ -598,17 +600,19 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
     val stopsMap by viewModel.stops.collectAsState()
     val crowdMap by viewModel.crowd.collectAsState()
     val key = "${train.number}|${train.departIso}"
-    var stopsOpen by rememberSaveable { mutableStateOf(false) }
+    var stopsOpen by rememberSaveable(key) { mutableStateOf(false) }
     val crowd = crowdMap[key]
     val badge = crowd?.let { crowdingBadge(it) }
 
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(timeOf(train.departIso), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold)
                 Text(" ← ", fontSize = RafeeqType.heading, color = p.mutedText)
                 Text(timeOf(train.arriveIso), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.weight(1f))
+                }
                 Box(
                     Modifier.clip(RoundedCornerShape(999.dp))
                         .background(p.goldSurface)
@@ -656,10 +660,14 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             // so the source date renders "غير مذكور" — never guessed.
             RfButtonSecondary(
                 text = if (stopsOpen) "اقفل المحطات" else "محطات القطار ومواعيدها",
-                onClick = { stopsOpen = !stopsOpen; viewModel.loadStops(train) },
+                onClick = { stopsOpen = !stopsOpen; if (stopsOpen) viewModel.loadStops(train) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (stopsOpen) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = stopsOpen,
+                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)),
+                exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100)),
+            ) {
                 val stops = stopsMap[key]
                 when {
                     stops == null -> Text("بنجيب مواعيد المحطات من الجدول الرسمي…", fontSize = RafeeqType.caption)

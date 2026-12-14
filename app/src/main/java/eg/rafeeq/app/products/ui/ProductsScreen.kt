@@ -102,6 +102,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     }
 
     fun handleCode(raw: String) {
+        selectedKey = null
         when (val result = BarcodeLogic.lookup(products, raw)) {
             is BarcodeLogic.Lookup.Found -> {
                 unknownCode = null

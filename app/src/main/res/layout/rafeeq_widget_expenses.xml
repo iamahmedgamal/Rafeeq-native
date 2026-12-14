@@ -29,6 +29,10 @@
             android:layout_height="wrap_content"
             android:textColor="#F4F7F6"
             android:textSize="22sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="22sp"
+            android:autoSizeStepGranularity="1sp"
             android:maxLines="1"
             android:ellipsize="end"
             android:textStyle="bold" />

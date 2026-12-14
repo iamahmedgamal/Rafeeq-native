@@ -86,15 +86,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
-                if (unreadSupport > 0) Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم" }, contentAlignment = Alignment.Center) {
+                if (unreadSupport > 0) Box(Modifier.size(48.dp).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم، غير مقروء: $unreadSupport" }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(18.dp))
-                    Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp).clip(CircleShape).background(p.emergency))
+                    UnreadBadge(unreadSupport, dark)
                 }
-                Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) "الإشعارات غير المقروءة: $unreadInbox" else "الإشعارات والأخبار" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) "الإشعارات غير المقروءة: $unreadInbox" else "الإشعارات والأخبار" }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_bell), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(19.dp))
-                    if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 1.dp, end = 1.dp).defaultMinSize(20.dp, 20.dp).clip(CircleShape).background(p.emergency).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = RafeeqSpacing.xs), contentAlignment = Alignment.Center) {
-                        Text(if (unreadInbox > 9) "\u200E9+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                    }
+                    UnreadBadge(unreadInbox, dark)
                 }
             }
         },
@@ -192,6 +190,25 @@ fun LiveBannerCard(text: String, target: String?, onOpen: (String) -> Unit) {
 
 /** «اسأل مجرب»: one line, speech-bubble-with-two-people icon (not the «بيتك» tab people icon), whole card clickable. */
 @Composable
+private fun androidx.compose.foundation.layout.BoxScope.UnreadBadge(count: Int, dark: Boolean) {
+    if (count <= 0) return
+    val p = LocalRafeeq.current
+    Box(
+        Modifier.align(Alignment.TopEnd).defaultMinSize(20.dp, 20.dp)
+            .clip(CircleShape).background(p.emergency)
+            .border(2.dp, if (dark) p.night else p.paper, CircleShape)
+            .padding(horizontal = 4.dp, vertical = 1.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            if (count > 9) "\u200E9+" else count.toString(),
+            fontSize = RafeeqType.caption, maxLines = 1,
+            fontWeight = FontWeight.ExtraBold, color = Color.White,
+        )
+    }
+}
+
+@Composable
 fun AskMojarrabCard(onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -203,8 +220,8 @@ fun AskMojarrabCard(onClick: () -> Unit) {
             Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text("اسأل مجرب", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text("اسأل ناس جرّبت الخدمة قبلك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text("اسأل مجرب", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text("اسأل ناس جرّبت الخدمة قبلك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
     }

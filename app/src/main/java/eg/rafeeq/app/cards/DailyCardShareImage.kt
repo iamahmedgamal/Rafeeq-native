@@ -110,9 +110,12 @@ object DailyCardShareImage {
         canvas.drawText(HOST, MARGIN, footerY, host)
 
         val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
-        bmp.recycle()
-        return out.toByteArray()
+        return try {
+            check(bmp.compress(Bitmap.CompressFormat.PNG, 100, out))
+            out.toByteArray()
+        } finally {
+            bmp.recycle()
+        }
     }
 
     private fun layout(text: String, size: Float, typeface: Typeface, color: Int, width: Int, bold: Boolean): StaticLayout {
@@ -171,12 +174,16 @@ object DailyCardShareImage {
                 val resolver = context.contentResolver
                 val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
                     ?: return@runCatching false
-                resolver.openOutputStream(uri)?.use { it.write(bytes) }
-                    ?: return@runCatching false
-                values.clear()
-                values.put(MediaStore.Images.Media.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-                true
+                var published = false
+                try {
+                    checkNotNull(resolver.openOutputStream(uri)).use { it.write(bytes) }
+                    values.clear()
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                    published = resolver.update(uri, values, null, null) > 0
+                    published
+                } finally {
+                    if (!published) runCatching { resolver.delete(uri, null, null) }
+                }
             }.getOrDefault(false)
         }
     }

@@ -93,8 +93,8 @@ object ProductCatalog {
                         origin = row.str("origin"),
                         manufacture = row.str("manufacture"),
                         ownership = row.str("ownership"),
-                        classification = row.str("classification") ?: "reviewed",
-                        verdict = row.str("verdict") ?: "no",
+                        classification = row.str("classification") ?: "unknown",
+                        verdict = row.str("verdict") ?: "unknown",
                         campaign = row.str("campaign"),
                         reason = row.str("reason"),
                         campaignSource = row.str("campaignSource"),
@@ -295,7 +295,7 @@ object ProductLogic {
     /** «مقاطعة» count to «مش في قائمة المقاطعة» count, for the filter chips. */
     fun classificationCounts(products: List<Product>): Pair<Int, Int> =
         products.count { it.classification == CLASS_LISTED } to
-            products.count { it.classification != CLASS_LISTED }
+            products.count { it.classification == CLASS_REVIEWED }
 
     /** Categories actually present, in display order, with counts. */
     fun categoryCounts(products: List<Product>): List<Pair<String, Int>> {

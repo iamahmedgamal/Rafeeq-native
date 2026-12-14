@@ -72,6 +72,8 @@ class MediaPlayerMushafAudioEngine : MushafAudioEngine {
 
     private var player: MediaPlayer? = null
     private var queue: List<MushafPlaybackController.Track> = emptyList()
+    private var paused = false
+    private var ready = false
     private var index: Int = -1
     @Volatile private var released = false
 
@@ -79,6 +81,7 @@ class MediaPlayerMushafAudioEngine : MushafAudioEngine {
         stop()
         if (queue.isEmpty()) return false
         released = false
+        paused = false
         this.queue = queue
         index = 0
         return playTrack(0)
@@ -97,23 +100,32 @@ class MediaPlayerMushafAudioEngine : MushafAudioEngine {
             advancePastCurrent()
             return index in queue.indices
         }
-        val mp = MediaPlayer()
+        ready = false
+        val mp = try { MediaPlayer() } catch (_: Exception) { return false }
         player = mp
+        return try {
         mp.setAudioAttributes(
             AudioAttributes.Builder()
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .build()
         )
-        mp.setOnPreparedListener { if (!released && player === mp) it.start() }
+        mp.setOnPreparedListener {
+            if (released || player !== mp) return@setOnPreparedListener
+            ready = true
+            if (!paused && runCatching { it.start() }.isFailure) {
+                releasePlayer()
+                tryUrl(track, urls, urlIndex + 1)
+            }
+        }
         mp.setOnCompletionListener { if (!released && player === mp) advancePastCurrent() }
         mp.setOnErrorListener { _, _, _ ->
+            if (released || player !== mp) return@setOnErrorListener true
             runCatching { mp.release() }
             if (player === mp) player = null
             if (!released) tryUrl(track, urls, urlIndex + 1) else false
             true
         }
-        return try {
             mp.setDataSource(urls[urlIndex])
             mp.prepareAsync()
             true
@@ -134,11 +146,13 @@ class MediaPlayerMushafAudioEngine : MushafAudioEngine {
     }
 
     override fun pause() {
+        paused = true
         runCatching { player?.takeIf { it.isPlaying }?.pause() }
     }
 
     override fun resume() {
-        runCatching { player?.start() }
+        paused = false
+        if (ready) runCatching { player?.start() }
     }
 
     override fun stop() {
@@ -153,6 +167,7 @@ class MediaPlayerMushafAudioEngine : MushafAudioEngine {
     }
 
     private fun releasePlayer() {
+        ready = false
         player?.let { mp ->
             runCatching { if (mp.isPlaying) mp.stop() }
             runCatching { mp.release() }

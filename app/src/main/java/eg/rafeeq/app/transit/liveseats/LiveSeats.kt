@@ -200,5 +200,5 @@ internal fun lsSeats(value: Any?): Int? {
 /** Positive fare or null. */
 internal fun lsFare(value: Any?): Double? {
     val n = (value as? Number)?.toDouble() ?: lsText(value).toDoubleOrNull() ?: return null
-    return if (n > 0) n else null
+    return if (n.isFinite() && n > 0) n else null
 }

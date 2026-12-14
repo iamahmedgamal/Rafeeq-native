@@ -6,6 +6,20 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LiveSeatsCardsTest {
+    @Test fun oldCountsCannotPromiseOrDenySeats() {
+        val stale = eg.rafeeq.app.transit.liveseats.LiveFreshness.STALE
+        assertEquals(seatsLineAr(trip(null)), boardSeatsLine(trip(0), stale))
+        assertEquals(seatsLineAr(trip(null)), boardSeatsLine(trip(9), stale))
+    }
+
+    @Test fun freshZeroStillMeansSoldOut() {
+        assertEquals("نفدت المقاعد", boardSeatsLine(trip(0), eg.rafeeq.app.transit.liveseats.LiveFreshness.LIVE))
+    }
+
+    @Test fun rejectsInfiniteFare() {
+        assertNull(eg.rafeeq.app.transit.liveseats.lsFare("1e999"))
+    }
+
 
     private fun trip(seats: Int?) = LiveTrip(
         id = "t1", operator = "enr", fromName = "القاهرة", toName = "الإسكندرية",

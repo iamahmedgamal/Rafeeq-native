@@ -44,7 +44,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 val kv = KvExpenses(SyncingKeyValueStore(PrefsStore(context.applicationContext)))
                 ExpensesLog.expensesWidgetData(kv, Instant.now())
             } catch (error: Exception) {
-                emptyMap()
+                mapOf("expMain" to "تعذر قراءة المصروفات")
             }
             views.setTextViewText(R.id.widget_exp_title, "مصروفاتك")
             views.setTextViewText(R.id.widget_exp_main, data["expMain"] ?: "افتح رفيق عشان تبدأ")
@@ -52,6 +52,10 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             val today = data["expToday"].orEmpty()
             views.setTextViewText(R.id.widget_exp_sub, sub)
             views.setViewVisibility(R.id.widget_exp_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
+            views.setContentDescription(
+                R.id.widget_exp_root,
+                listOfNotNull("مصروفاتك", data["expMain"], sub, today).filter { it.isNotBlank() }.joinToString("، ")
+            )
             views.setTextViewText(R.id.widget_exp_today, today)
             views.setViewVisibility(R.id.widget_exp_today, if (today.isEmpty()) View.GONE else View.VISIBLE)
 

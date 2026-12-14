@@ -42,18 +42,18 @@ fun LiveSeatsBoardSection(
     }
     val current = result
     if (current != null) {
-        LiveSeatsBoardCard(titleAr, current)
+        LiveSeatsBoardCard(titleAr, if (current.bookingUrl.isNullOrBlank()) current.copy(bookingUrl = bookingUrl) else current)
     } else {
         // While the operator answers, the board and its booking link are
         // already on screen — a slow or hanging source never hides the way
         // to book.
-        val uri = LocalUriHandler.current
+        val openBooking = rememberBookingAction(LocalUriHandler.current)
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MutedText(titleAr, size = 14)
                 MutedText("جارٍ قراءة المقاعد…")
                 if (!bookingUrl.isNullOrBlank()) {
-                    RfButtonSecondary("الحجز من موقع المشغل", onClick = { uri.openUri(bookingUrl) })
+                    RfButtonSecondary("الحجز من موقع المشغل", onClick = { openBooking(bookingUrl) })
                 }
             }
         }

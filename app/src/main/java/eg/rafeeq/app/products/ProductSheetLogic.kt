@@ -53,14 +53,20 @@ object ProductSheetLogic {
 
     /** Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else. */
     fun verdictLabel(product: Product): String =
-        if (isListed(product)) "مقاطعة" else "مش في قائمة المقاطعة"
+        when {
+            isListed(product) -> "مقاطعة"
+            product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" -> "مش في قائمة المقاطعة"
+            else -> "التصنيف غير مؤكد"
+        }
 
     /**
      * The sentence under the badge. Not-listed keeps the hedge so it never
      * reads as a clean bill; listed states the sourced-claim framing.
      */
     fun verdictNote(product: Product): String =
-        if (isListed(product)) {
+        if (!isListed(product) && (product.classification != ProductLogic.CLASS_REVIEWED || product.verdict != "no")) {
+            "مفيش بيانات كفاية لتأكيد التصنيف."
+        } else if (isListed(product)) {
             "التصنيف منقول، مش حكم من رفيق."
         } else {
             "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة."

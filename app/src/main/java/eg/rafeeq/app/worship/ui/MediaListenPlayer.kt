@@ -66,7 +66,13 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
     }
 
     private fun startPlayer(url: String, radio: Boolean, gen: Int, onError: (String) -> Unit, onPrepared: () -> Unit) {
-        val mp = MediaPlayer()
+        val mp = try {
+            MediaPlayer()
+        } catch (_: Exception) {
+            stop()
+            onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_PLAY_FAILED)
+            return
+        }
         player = mp
         try {
             mp.setAudioAttributes(
@@ -79,9 +85,19 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
             mp.setOnPreparedListener {
                 if (gen != generation) return@setOnPreparedListener
                 cancelTimeout()
-                requestFocus()
+                if (!requestFocus(gen)) {
+                    stop()
+                    onError("الصوت مش متاح دلوقتي. جرّب بعد ما تخلص المكالمة أو التشغيل التاني.")
+                    return@setOnPreparedListener
+                }
+                try {
+                    it.start()
+                } catch (_: IllegalStateException) {
+                    stop()
+                    onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_PLAY_FAILED)
+                    return@setOnPreparedListener
+                }
                 playing = true
-                it.start()
                 onPrepared()
             }
             mp.setOnCompletionListener {
@@ -159,9 +175,9 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
     // apps, and nothing else ducked for it. Losing focus stops playback and
     // clears the screen through the same empty-message path as a finished
     // surah, so the button never claims to be playing when it is not.
-    private fun requestFocus() {
-        val ctx = appContext ?: return
-        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+    private fun requestFocus(gen: Int): Boolean {
+        val ctx = appContext ?: return true
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -170,6 +186,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
                     .build()
             )
             .setOnAudioFocusChangeListener { change ->
+                if (gen != generation) return@setOnAudioFocusChangeListener
                 if (change == AudioManager.AUDIOFOCUS_LOSS ||
                     change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
                 ) {
@@ -180,7 +197,8 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
             }
             .build()
         focusRequest = request
-        runCatching { am.requestAudioFocus(request) }
+        return runCatching { am.requestAudioFocus(request) }.getOrNull() ==
+            AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 
     private fun abandonFocus() {

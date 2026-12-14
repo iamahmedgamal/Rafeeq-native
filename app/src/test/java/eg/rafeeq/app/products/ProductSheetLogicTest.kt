@@ -7,6 +7,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProductSheetLogicTest {
+    @Test fun barcodeDoesNotClearAnUnknownVerdict() {
+        val missing = product(classification = "unknown").copy(verdict = "unknown")
+        val result = BarcodeLogic.lookup(listOf(missing), "5449000000996") as BarcodeLogic.Lookup.Found
+        assertEquals("التصنيف غير مؤكد", ProductSheetLogic.verdictLabel(result.product))
+    }
+
+    @Test fun reviewedWithoutEvidenceDoesNotTurnGreen() {
+        val pending = product(classification = "reviewed").copy(verdict = "unknown")
+        assertEquals("التصنيف غير مؤكد", ProductSheetLogic.verdictLabel(pending))
+    }
+
+    @Test fun preserveExplicitVerdictsAfterScan() {
+        for (v in listOf("listed", "reviewed")) {
+            val item = product(classification = v)
+            val result = BarcodeLogic.lookup(listOf(item), "05449000000996") as BarcodeLogic.Lookup.Found
+            assertEquals(if (v == "listed") "مقاطعة" else "مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(result.product))
+        }
+    }
+
 
     private fun product(
         name: String = "كوكاكولا 330 مل",

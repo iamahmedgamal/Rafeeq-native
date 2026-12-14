@@ -49,15 +49,22 @@ import java.net.URL
 fun ProductImage(product: Product, size: Dp = 56.dp) {
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(12.dp)
-    val url = product.imageUrl
+    val assets = androidx.compose.ui.platform.LocalContext.current.assets
+    val mark = product.brand?.let { bundledMarks[it] }
+    val remote = product.imageUrl
+    val bundledPhoto = remote?.takeIf { it.startsWith(ProductLogic.IMAGE_HOST + "/product-logos/") }
+        ?.substringAfterLast('/')?.takeIf { it.matches(Regex("[a-zA-Z0-9_-]+[.]webp")) }
+        ?.let { "product-logos/$it" }
+    val url = mark ?: bundledPhoto ?: remote
     var bitmap by remember(url) { mutableStateOf(url?.let { ProductImageCache.get(it) }) }
     LaunchedEffect(url) {
         if (url != null && bitmap == null) {
-            bitmap = withContext(Dispatchers.IO) { ProductImageCache.load(url) }
+            bitmap = withContext(Dispatchers.IO) { ProductImageCache.load(url, assets)
+                ?: remote?.takeIf { it != url }?.let { ProductImageCache.load(it, assets) } }
         }
     }
     Box(
-        Modifier.size(size).clip(shape).background(p.calmCard)
+        Modifier.size(size).clip(shape).background(if (bitmap == null) p.calmCard else androidx.compose.ui.graphics.Color.White)
             .border(1.dp, p.dividerLine, shape),
         contentAlignment = Alignment.Center,
     ) {
@@ -84,9 +91,13 @@ private object ProductImageCache {
 
     fun get(url: String): Bitmap? = cache.get(url)
 
-    fun load(url: String): Bitmap? {
+    fun load(url: String, assets: android.content.res.AssetManager): Bitmap? {
         cache.get(url)?.let { return it }
         val bitmap = runCatching {
+            if (url.startsWith("marks/") || url.startsWith("product-logos/")) {
+                return@runCatching assets.open(url).use { decodeSampled(it.readBytes()) }
+            }
+            if (!url.startsWith("https://")) return@runCatching null
             val connection = (URL(url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 5_000
                 readTimeout = 5_000
@@ -94,7 +105,17 @@ private object ProductImageCache {
             }
             try {
                 if (connection.responseCode !in 200..299) return@runCatching null
-                val bytes = connection.inputStream.use { it.readBytes() }
+                val bytes = connection.inputStream.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val chunk = ByteArray(8192)
+                    while (true) {
+                        val count = input.read(chunk)
+                        if (count < 0) break
+                        if (out.size() + count > 2 * 1024 * 1024) return@runCatching null
+                        out.write(chunk, 0, count)
+                    }
+                    out.toByteArray()
+                }
                 decodeSampled(bytes)
             } finally {
                 connection.disconnect()
@@ -109,7 +130,7 @@ private object ProductImageCache {
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
-        while (bounds.outWidth / (sample * 2) >= 256 && bounds.outHeight / (sample * 2) >= 256) {
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 512) {
             sample *= 2
         }
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
