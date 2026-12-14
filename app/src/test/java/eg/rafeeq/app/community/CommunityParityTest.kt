@@ -57,6 +57,8 @@ fun runCommunityParity(): Int {
     for (c in L("report")) { c as JMap; val a = c["a"] as JMap; val g = ReportDraft.build(a["text"], a["kind"] as String? ?: "info", a["appVersion"] ?: ""); val r = c["r"] as JMap
         val ok = g.ok == r["ok"] && (if (g.ok) (r["payload"] as JMap).let { p -> g.payload!!.text == p["text"] && g.payload!!.kind == p["kind"] && g.payload!!.appVersion == p["appVersion"] } else g.reason == r["reason"])
         chk(ok) { "report $a got $g" } }
+    // Deliberate deviation from legacy JS: av_29 (family-doctor avatar) was removed with the cancelled
+    // «بيتك»/medical content, so the fixture ids list drops it too; regenerating from legacy must not restore it.
     chk(CommunityData.AVATARS.map { it.id } == ((fx["ids"] as JMap)["av"] as List<Any?>)) { "avatar ids" }
     println("community parity: $n checks, $fails failures"); return fails
 }
