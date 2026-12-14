@@ -48,6 +48,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.worship.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
