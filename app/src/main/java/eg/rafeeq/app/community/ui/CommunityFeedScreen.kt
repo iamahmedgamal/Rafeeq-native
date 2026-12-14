@@ -30,6 +30,7 @@ import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.MiniJson
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import kotlinx.coroutines.launch
@@ -67,7 +68,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         mins < 60 -> "منذ " + arabicCount(mins, "دقيقة", "دقيقتين", "دقائق")
         mins < 1440 -> "منذ " + arabicCount(mins / 60, "ساعة", "ساعتين", "ساعات")
         mins < 10080 -> "منذ " + arabicCount(mins / 1440, "يوم", "يومين", "أيام")
-        else -> java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong()))
+        // Date isolated LTR: inside an Arabic sentence the bidi algorithm
+        // reversed its parts (Ahmed's video, 2026-12-14).
+        else -> ltr(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong())))
     }
 }
 
@@ -405,7 +408,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${ltr("${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة")}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                     if (p["pinned"] == true) Text("مثبت", fontSize = RafeeqType.caption, color = pal.goldText, maxLines = 1, softWrap = false)
                     if (p["locked"] == true) Text("مغلق", fontSize = RafeeqType.caption, color = pal.onCardText, maxLines = 1, softWrap = false)
                 }
@@ -442,9 +445,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // FlowRow, not Row: at large font scales the actions wrap to a second line
         // instead of squeezing each label into vertical letters.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text("${p.n("likesCount").toInt()} إعجاب", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+            Text(ltr("${p.n("likesCount").toInt()} إعجاب"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
             Row(Modifier.clickable(onClick = onToggleComments), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Text("${p.n("commentsCount").toInt()} تعليق", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+                Text(ltr("${p.n("commentsCount").toInt()} تعليق"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
                 Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
             }
             Text(if (bookmarked) "محفوظة" else "احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)

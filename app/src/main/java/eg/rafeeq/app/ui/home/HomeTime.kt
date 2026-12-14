@@ -24,8 +24,16 @@ object HomeTime {
                 .any { line.contains(it) }
         }
         return when {
-            month == 10 && day == 1 -> "عيد الفطر · كل سنة وأنتم طيبين"
+            // Eid al-Fitr runs 1-3 Shawwal, Eid al-Adha 10-13 Dhu al-Hijjah:
+            // the greeting holds for the whole Eid, not only its first day.
+            month == 10 && day in 1..3 -> "عيد الفطر · كل سنة وأنتم طيبين"
             month == 12 && day in 10..13 -> "عيد الأضحى · كل سنة وأنتم طيبين"
+            // 1 Muharram was missing entirely; the greeting is the Eid line's own.
+            month == 1 && day == 1 -> "رأس السنة الهجرية · كل سنة وأنتم طيبين"
+            // Arafah by date, not only by matching the reminder's wording, so the
+            // line survives a reminder that arrives phrased differently. The text
+            // is the fasting reminder's own title (WorshipHelpers).
+            month == 12 && day == 9 -> "صيام يوم عرفة"
             special != null -> special
             friday -> "جمعة مباركة · نور سورة الكهف"
             else -> reminder

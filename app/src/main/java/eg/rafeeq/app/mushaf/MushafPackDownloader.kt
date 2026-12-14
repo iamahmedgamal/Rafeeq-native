@@ -14,7 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * First-open Mushaf auto-download (Ahmed final decision, 2026-12-11).
  *
- * Started from MainActivity on every app start; cheap when done: it counts
+ * Started from MushafScreen when the Mushaf section first opens — never
+ * on app launch (Muse review 2026-12-14); cheap when done: it counts
  * valid pages in filesDir/mushaf (app-private storage that survives APK
  * updates — an update therefore never re-downloads the pack) and exits
  * when the pack is complete and current. Otherwise it downloads/resumes
@@ -46,7 +47,7 @@ object MushafPackDownloader {
     private const val PREFS = "mushaf_pack"
     private const val KEY_VERSION = "installed_version"
 
-    /** Fire-and-forget from MainActivity; safe on every start. */
+    /** Fire-and-forget from MushafScreen's first open; safe to call again. */
     fun startAsync(context: Context) {
         val appContext = context.applicationContext
         if (!running.compareAndSet(false, true)) return

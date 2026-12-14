@@ -12,7 +12,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -306,7 +305,14 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             if (standsMode) TransitBand("المواقف", "كل موقف والخطوط اللي بتطلع منه.") else TransitBand("الميكروباصات", "خطوط الميكروباص من مواقفها.")
             Muted("المواقف والميكروباصات (${f.size} سجل). راجع المكان والخط قبل التحرك.")
             SearchField(q, { q = it }, "ابحث باسم الموقف أو الوجهة...")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) { items(cities) { c -> TChip(c, city == c) { city = c } } }
+            // FlowRow, not LazyRow (same fix as the public-transport chips in
+            // BusesTab above): a lazy row inside this scrolling card measured
+            // at a clipped height and the card border cut the city chips.
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+            ) { cities.forEach { c -> TChip(c, city == c) { city = c } } }
         }
     }
     if (f.isEmpty()) RfCard { Muted("مفيش موقف مسجل بالبحث ده.") }

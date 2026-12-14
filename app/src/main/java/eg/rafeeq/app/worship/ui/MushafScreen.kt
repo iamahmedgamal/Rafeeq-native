@@ -101,11 +101,13 @@ fun MushafScreen(
         onOpenPage?.invoke(page)
     }
 
-    // 2.1 Mushaf pack state (Ahmed final decision 2026-12-11): pages auto-download
-    // on first app open into app storage; this card shows progress honestly,
-    // names the size, and offers retry when incomplete. Never a blank page:
-    // downloaded pages are readable while the rest arrive.
+    // 2.1 Mushaf pack state: pages auto-download on first opening THIS
+    // section (never on app launch — Muse review 2026-12-14) into app
+    // storage; this card shows progress honestly, names the size, and
+    // offers retry when incomplete. Never a blank page: downloaded pages
+    // are readable while the rest arrive.
     val packContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { eg.rafeeq.app.mushaf.MushafPackDownloader.startAsync(packContext) }
     val packState = eg.rafeeq.app.mushaf.MushafPackDownloader.state.collectAsState().value
     val packDownloading = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Downloading
     val packIncomplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Incomplete

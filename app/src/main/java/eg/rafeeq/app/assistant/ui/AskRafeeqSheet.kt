@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.assistant.*
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.failure
@@ -162,7 +163,7 @@ fun AskRafeeqSheet(
                         itemsIndexed(chats) { _, c ->
                             Column(Modifier.fillMaxWidth().clickable { chatId = c.id; messages = listOf(welcome) + c.messages; view = "chat" }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
                                 Text(c.title.ifEmpty { "محادثة" }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                                Text("${DmyTime.format(c.updatedAt)} · ${c.messages.size} رسالة", Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                Text("${ltr(DmyTime.format(c.updatedAt))} · ${ltr("${c.messages.size} رسالة")}", Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                             HorizontalDivider(color = line)
                         }

@@ -63,7 +63,9 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
         items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             // A broken index is the «الدليل مش متاح» state below, never a crash.
             runCatching { SearchItems.build(context) }.getOrDefault(emptyList())
-                .filterNot { it.target.substringBefore(':') in disabled }
+                // «service:<id>» belongs to the «services» section for the
+                // disabled check; every other target names its section first.
+                .filterNot { (if (it.target.startsWith("service:")) "services" else it.target.substringBefore(':')) in disabled }
         }
     }
     var last by remember(items) { mutableStateOf<eg.rafeeq.app.search.SearchResult?>(null) }

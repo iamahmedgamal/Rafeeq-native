@@ -21,7 +21,7 @@ object SearchItems {
         val transitJson = raw(ctx, R.raw.transit_data)
 
         for (s in AssistantDataLoader.services(servicesJson)) {
-            items += SearchItem("الخدمات", s.name, "دليل الخدمات الحكومية", "services:${s.id}")
+            items += SearchItem("الخدمات", s.name, "دليل الخدمات الحكومية", "service:${s.id}")
         }
         for (name in stations(transitJson, "METRO_STATIONS")) {
             items += SearchItem("المواصلات", "محطة $name", "مترو الأنفاق", "transit")

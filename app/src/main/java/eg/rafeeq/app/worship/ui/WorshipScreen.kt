@@ -281,7 +281,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         Spacer(Modifier.height(10.dp))
 
         var controlsOpen by rememberSaveable { mutableStateOf(false) }
-        Row(Modifier.fillMaxWidth().height(48.dp).clickable { controlsOpen = !controlsOpen }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { controlsOpen = !controlsOpen }, verticalAlignment = Alignment.CenterVertically) {
             Text(
                 // The chosen place and its method, not a hardcoded Cairo: with
                 // another city or country picked this line used to lie.
@@ -289,12 +289,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     displayGov.ifBlank { "القاهرة" },
                     methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }
                 ).joinToString(" · "),
-                // Weight, not intrinsic width: the long method name must ellipsize
-                // in the remaining space instead of squeezing «غيّر المكان» onto
-                // two lines (sweep 04-worship).
+                // Weight, not intrinsic width, and wrap to a second line: the
+                // one-line ellipsis clipped «الهيئة المصرية العامة للمساحة»
+                // mid-name («للمس..») while «غيّر المكان» kept its space.
                 modifier = Modifier.weight(1f),
-                fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
-                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             // The chevron sits beside the place it expands, with its job named:
             // alone at the far edge it read as a stray glyph (sweep 04-worship).

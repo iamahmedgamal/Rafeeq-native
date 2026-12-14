@@ -5,5 +5,8 @@
         <item name="android:windowBackground">#091D20</item>
         <item name="android:statusBarColor">#091D20</item>
         <item name="android:navigationBarColor">#091D20</item>
+        <!-- Dark bars keep light icons (explicit, mirroring values/). -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

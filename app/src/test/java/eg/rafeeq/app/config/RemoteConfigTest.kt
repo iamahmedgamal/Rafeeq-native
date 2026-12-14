@@ -52,6 +52,17 @@ class RemoteConfigTest {
             """{"schemaVersion":1,"catalog":[{"id":"a","cost":10,"days":30},{"id":"a","cost":5,"days":7}]}""")))
     }
 
+    /** Item 21: the dashboard's home-card order rides the pack's `cards` array. */
+    @Test fun dashboardCardOrderReadFromPack() {
+        val cfg = remoteConfig(JSONObject(
+            """{"schemaVersion":1,"cards":[{"id":"vault"},{"id":"goals"},{"id":"nope"}]}"""
+        ))!!
+        assertEquals(listOf("vault", "goals"), cfg.live!!.cards.map { it.id })
+        // No cards published = no dashboard order, bundled behaviour stands.
+        assertNull(remoteConfig(JSONObject("""{"schemaVersion":1}"""))!!.live)
+        assertNull(RemoteConfig.BUNDLED.live)
+    }
+
     @Test fun unknownSectionsDroppedPointsAndCatalogRead() {
         val cfg = remoteConfig(JSONObject(
             """{"schemaVersion":1,

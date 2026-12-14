@@ -138,10 +138,9 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
       }.getOrDefault(0)
     )
-    // Mushaf pack (Ahmed final decision 2026-12-11): not in the APK;
-    // auto-downloads on first open into filesDir (survives APK updates,
-    // so updates never re-download it). Fire-and-forget, never blocks home.
-    eg.rafeeq.app.mushaf.MushafPackDownloader.startAsync(applicationContext)
+    // Mushaf pack: NOT started here. The 604 pages download only when the
+    // user first opens the Mushaf section (MushafScreen), never on app
+    // launch (Muse review 2026-12-14).
     // The trains module's daily refresh (saved routes only, Wi-Fi only) + weekly summary.
     eg.rafeeq.trains.TrainsAutomations.scheduleAll(applicationContext)
     setContent {

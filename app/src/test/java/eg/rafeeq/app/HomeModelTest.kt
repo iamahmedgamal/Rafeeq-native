@@ -6,12 +6,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Intentional: dashboard publishing must not reorder a user's home
- * without them asking — the fix the web already made. Production
- * (HomeRoute) calls groups() without live=, so config affects
- * labels and disabled sections only, never order. Order is the
- * user's saved order, else DEFAULT_ORDER. One expectation, no
- * fixture edited in two directions.
+ * Dashboard order reaches the home (39-issue report, item 21): HomeRoute
+ * passes live = remote.live, so a dashboard reorder applies through
+ * applyLiveCards(). This reverses the earlier "dashboard must not reorder"
+ * stance recorded here — that stance is exactly why the order never arrived.
+ * The user's own saved order still wins over the dashboard's; with neither,
+ * DEFAULT_ORDER stands.
  */
 class HomeModelTest {
     private fun ids(labels: Map<String, String> = emptyMap(), disabled: Set<String> = emptySet(), order: List<String>? = null) =
@@ -32,6 +32,20 @@ class HomeModelTest {
         assertEquals("ورقك الجديد", cards.first { it.id == "services" }.title)
         assertFalse(cards.any { it.id == "schools" })
         assertEquals(ids().filter { it != "schools" }, cards.map { it.id })
+    }
+
+    @Test fun dashboardOrderAppliesAndUserOrderWins() {
+        val live = eg.rafeeq.app.config.liveConfiguration(org.json.JSONObject(
+            """{"schemaVersion":1,"cards":[{"id":"vault"},{"id":"goals"}]}"""
+        ))
+        val dashboard = HomeModel.groups(true, live, emptyMap(), emptySet(), null).first().cards.map { it.id }
+        // Named cards first in dashboard order; the rest keep DEFAULT_ORDER, none lost.
+        assertEquals(listOf("vault", "goals"), dashboard.take(2))
+        assertEquals(ids().filter { it !in setOf("vault", "goals") }, dashboard.drop(2))
+        // The person's own saved order beats the dashboard's.
+        val mine = HomeModel.groups(true, live, emptyMap(), emptySet(), listOf("schools")).first().cards.map { it.id }
+        assertEquals("schools", mine.first())
+        assertTrue(mine.containsAll(ids()))
     }
 
     @Test fun userOrderRespected() {

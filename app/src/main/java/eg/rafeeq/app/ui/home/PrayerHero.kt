@@ -44,8 +44,10 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * thin line with a dot: Afternoon Sun #F4B942 fills with the time already gone (it grows from
  * the start edge) and Mint #BDE5D9 is the time still left, split by
  * a 3dp gap so both parts read at a glance over the photograph. Card is
- * 150dp at one live-line: 20 + 52 row + 10 + 10 bar + 10 + 32 live line + 16;
- * a two-line live line grows the card instead of truncating.
+ * 154dp at one live-line: 24 + 52 row + 12 + 6 bar + 12 + 32 live line + 16;
+ * a two-line live line grows the card instead of truncating. The top inset
+ * is 24, not an exact-fit 20: at the old exact 150dp sum the card's top
+ * read as clipped under the header (Ahmed's video, 2026-12-14).
  */
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
@@ -73,8 +75,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       Column(Modifier.fillMaxWidth()) {
       if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
         // the card image's edge over the lit minaret (sweep 01-home).
-        Column(Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable(onClick = onClick).padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(20.dp))
+        Column(Modifier.fillMaxWidth().heightIn(min = 154.dp).clickable(onClick = onClick).padding(horizontal = 20.dp)) {
+        Spacer(Modifier.height(24.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
             val target = next.at.toEpochMilli()
@@ -84,7 +86,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 val stack = maxWidth.value < 330f * scale
                 val title: @Composable () -> Unit = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(next.label, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text(next.label, fontSize = 28.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                         val nextTime = PrayerCalendar.formatPrayerTime(next.time)
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
@@ -92,7 +94,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     }
                 }
                 val clock: @Composable () -> Unit = {
-                    Text(timer, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                    Text(timer, fontSize = 32.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
                         style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                         modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
                 }

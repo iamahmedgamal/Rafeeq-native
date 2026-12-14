@@ -25,5 +25,12 @@ class HomeTimeTest {
         assertEquals("صيام يوم عرفة", HomeTime.occasion("09-12-1448",true,"صيام يوم عرفة"))
         assertEquals("شهر رمضان المبارك", HomeTime.occasion("05-09-1448",true,"شهر رمضان المبارك"))
         assertNull(HomeTime.occasion("",false,null))
+        // Eid al-Fitr greeting holds 1-3 Shawwal, like Adha's 10-13.
+        assertTrue(HomeTime.occasion("02-10-1448",false,null)!!.contains("الفطر"))
+        assertTrue(HomeTime.occasion("03-10-1448",false,null)!!.contains("الفطر"))
+        assertNull(HomeTime.occasion("04-10-1448",false,null))
+        // Hijri new year, and Arafah by date even with no reminder text.
+        assertTrue(HomeTime.occasion("01-01-1448",false,null)!!.contains("رأس السنة الهجرية"))
+        assertEquals("صيام يوم عرفة", HomeTime.occasion("09-12-1448",false,null))
     }
 }

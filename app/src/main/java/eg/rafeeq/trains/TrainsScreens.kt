@@ -231,7 +231,25 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             TrainsUiState.Loading -> item { LoadingState(label = "بنجيب رحلات اليوم من جدول السكة الحديد…") }
             is TrainsUiState.Live -> {
                 if (s.cachedNote != null) item { RfCard { MutedText(s.cachedNote) } }
-                item { DayBoardHeader(board = s.board) }
+                // The header counts the rows actually shown below it, after
+                // the rider's own filters — never the whole board. It used
+                // to print the board totals (157 in the day, 31 on sale)
+                // over the two timetable rows a filter had left visible,
+                // so the numbers matched nothing on screen (Ahmed's
+                // video, 2026-12-14).
+                val shown = filterByDepartAfter(s.board.onSale, afterMinutes).filter { train ->
+                    (selectedClass.isEmpty() || train.classes.any { it.code == selectedClass }) &&
+                        (!availableOnly || train.totalSeats > 0)
+                }
+                val timetableShown = filterByDepartAfter(s.board.timetableOnly, afterMinutes)
+                item {
+                    DayBoardHeader(
+                        onSaleShown = shown.size,
+                        timetableShown = timetableShown.size,
+                        hiddenByFilter = (s.board.onSale.size - shown.size) +
+                            (s.board.timetableOnly.size - timetableShown.size),
+                    )
+                }
                 // The available-only filter lives in the ViewModel but had no
                 // toggle anywhere in the UI; it sits here, under the header.
                 item {
@@ -243,7 +261,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                         )
                         if (afterMinutes != null) {
                             RfChip(
-                                text = "القيام بعد ${formatMinutesOfDay(afterMinutes)}",
+                                text = "القيام بعد ${ltr(formatMinutesOfDay(afterMinutes))}",
                                 selected = true,
                                 onClick = { departAfter = -1 },
                             )
@@ -255,16 +273,22 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 // it is Uncertain, shown under the timetable heading, never
                 // filtered or labelled as sold out. The time filter is the
                 // rider's own choice and is stated above with one-tap clear.
-                val shown = filterByDepartAfter(s.board.onSale, afterMinutes).filter { train ->
-                    (selectedClass.isEmpty() || train.classes.any { it.code == selectedClass }) &&
-                        (!availableOnly || train.totalSeats > 0)
-                }
-                if (shown.isEmpty() && s.board.onSale.isNotEmpty()) {
+                if (shown.isEmpty() && timetableShown.isNotEmpty()) {
+                    // Nothing bookable is on screen: say so above the
+                    // timetable rows, so they are never read as results
+                    // that can be bought.
+                    item {
+                        EmptyState(
+                            title = "مفيش رحلات معروضة للبيع بالاختيارات دي",
+                            hint = "اللي تحت ده مواعيد من جدول اليوم بس، مش معروضة للبيع دلوقتي.",
+                        )
+                    }
+                } else if (shown.isEmpty() && s.board.onSale.isNotEmpty()) {
                     item {
                         EmptyState(
                             title = "مفيش قطار بالاختيارات دي",
                             hint = if (afterMinutes != null) {
-                                "مفيش قيام بعد ${formatMinutesOfDay(afterMinutes)} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر."
+                                "مفيش قيام بعد ${ltr(formatMinutesOfDay(afterMinutes))} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر."
                             } else {
                                 "جرّب تشيل الفلتر أو تغيّر الدرجة."
                             },
@@ -274,7 +298,6 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 items(shown, key = { "${it.number}|${it.departIso}" }) { train ->
                     TrainCard(train = train, viewModel = viewModel)
                 }
-                val timetableShown = filterByDepartAfter(s.board.timetableOnly, afterMinutes)
                 if (timetableShown.isNotEmpty()) {
                     item { TimetableOnlyHeader(count = timetableShown.size) }
                     items(timetableShown, key = { "tt-${it.number}|${it.departIso}" }) { train ->
@@ -416,13 +439,13 @@ fun TrainsSearchCard(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(48.dp)) {
                     Text(
-                        "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
+                        "يوم السفر: ${ltr(date.toString())}${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     )
                 }
                 TextButton(onClick = { showTimePicker = true }, modifier = Modifier.height(48.dp)) {
                     Text(
-                        if (departAfter != null) "القيام بعد ${formatMinutesOfDay(departAfter)}" else "القيام: أي وقت",
+                        if (departAfter != null) "القيام بعد ${ltr(formatMinutesOfDay(departAfter))}" else "القيام: أي وقت",
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     )
                 }
@@ -573,11 +596,18 @@ fun ClassChips(classes: List<String>, selected: String, onSelect: (String) -> Un
 }
 
 @Composable
-fun DayBoardHeader(board: DayBoard) {
-    val sold = board.onSale.size
-    val total = sold + board.timetableOnly.size
+fun DayBoardHeader(onSaleShown: Int, timetableShown: Int, hiddenByFilter: Int = 0) {
+    // Only what is on screen is counted, and timetable-only trains are
+    // never folded into the result count: they are named separately as
+    // not on sale. Anything a filter hid is stated, not silently dropped
+    // from the arithmetic.
+    val parts = buildList {
+        if (onSaleShown > 0) add(ltr("$onSaleShown رحلة معروضة للبيع"))
+        if (timetableShown > 0) add(ltr("$timetableShown في الجدول بس (مش معروضين للبيع)"))
+        if (hiddenByFilter > 0) add(ltr("$hiddenByFilter مخفيين بالفلتر"))
+    }
     Text(
-        if (sold > 0) "$total رحلة في جدول اليوم · $sold منهم معروضين للبيع" else "$total رحلة في جدول اليوم",
+        if (parts.isEmpty()) "مفيش رحلات معروضة" else parts.joinToString(" · "),
         fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body,
         lineHeight = RafeeqType.lineHeight(RafeeqType.body),
     )
@@ -587,7 +617,7 @@ fun DayBoardHeader(board: DayBoard) {
 fun TimetableOnlyHeader(count: Int) {
     val p = LocalRafeeq.current
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-        Text("في جدول اليوم بس", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+        Text("في جدول اليوم بس — ${ltr("$count قطار")} مش معروضين للبيع", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
         Text(
             "مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه.",
             fontSize = RafeeqType.caption, color = p.mutedText,
@@ -615,18 +645,21 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(timeOf(train.departIso), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold)
-                Text(" ← ", fontSize = RafeeqType.heading, color = p.mutedText)
-                Text(timeOf(train.arriveIso), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold)
-                }
+                // One LTR isolate for the pair: as separate texts in the
+                // RTL row the arrival landed left of the departure and the
+                // pair read backwards («00:15 ◂ 20:30», Ahmed's video).
+                Text(
+                    ltr("${timeOf(train.departIso)} → ${timeOf(train.arriveIso)}"),
+                    fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, softWrap = false,
+                )
                 Box(
                     Modifier.clip(RoundedCornerShape(999.dp))
                         .background(p.goldSurface)
                         .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 ) {
                     Text(
-                        "قطار ${train.number}",
+                        "قطار ${ltr(train.number)}",
                         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -698,8 +731,8 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                 Spacer(Modifier.size(RafeeqSpacing.xs))
                                 Text(
                                     listOfNotNull(
-                                        stop.arriveIso?.let { "وصول ${timeOf(it)}" },
-                                        stop.departIso?.let { "قيام ${timeOf(it)}" },
+                                        stop.arriveIso?.let { "وصول ${ltr(timeOf(it))}" },
+                                        stop.departIso?.let { "قيام ${ltr(timeOf(it))}" },
                                         if (stop.standMin > 0) "وقوف ${stop.standMin} دقيقة" else null,
                                     ).joinToString(" · "),
                                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -795,13 +828,23 @@ fun TimetableOnlyCard(train: Train) {
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(timeOf(train.departIso), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
-                Text(" ← ", fontSize = RafeeqType.body, color = p.mutedText)
-                Text(timeOf(train.arriveIso), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    ltr("${timeOf(train.departIso)} → ${timeOf(train.arriveIso)}"),
+                    fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, softWrap = false,
+                )
                 Spacer(Modifier.weight(1f))
-                Text("قطار ${train.number}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("قطار ${ltr(train.number)}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+            // A badge, not a muted line: a timetable train must never be
+            // mistaken for a bookable result at a glance.
+            Box(
+                Modifier.clip(RoundedCornerShape(999.dp))
+                    .background(p.goldSurface)
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+            ) {
+                Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText)
+            }
             Text(
                 "التوافر غير مؤكد — غيابه من رد الحجز مش معناه إن التذاكر نفدت.",
                 fontSize = RafeeqType.caption, color = p.mutedText,

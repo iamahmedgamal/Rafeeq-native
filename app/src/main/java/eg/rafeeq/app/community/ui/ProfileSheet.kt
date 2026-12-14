@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.transit.JMap
+import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
@@ -52,7 +53,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
                 Row(Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     RankInsignia(tier.id, 20.dp)
-                    Text("${tier.label} · ${CommunityProfile.formatPoints(profile["points"] ?: 0.0)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text("${tier.label} · ${ltr(CommunityProfile.formatPoints(profile["points"] ?: 0.0))}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
             Text("إغلاق", Modifier.clickable(onClick = onClose).padding(4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
@@ -85,7 +86,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    Text("${up.n("likesCount").toInt()} إعجاب · ${up.n("commentsCount").toInt()} تعليق", fontSize = 12.sp, color = sub, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text("${ltr("${up.n("likesCount").toInt()} إعجاب")} · ${ltr("${up.n("commentsCount").toInt()} تعليق")}", fontSize = 12.sp, color = sub, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
