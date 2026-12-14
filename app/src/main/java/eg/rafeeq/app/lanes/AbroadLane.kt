@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +51,11 @@ object AbroadLane : LaneEntry {
                 Text("قبل ما تحجز", fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
                 MutedText("جهّز ورقك قبل السفر.", size = 12)
             }
+
+            // The home dollar strip lands here («سفر وفلوس»), so the rates
+            // themselves are the first thing on the screen — tapping the
+            // dollar used to open only the visa-prep form (sweep tile).
+            FxRatesCard(services)
 
             SectionTitle("رايح فين؟")
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
@@ -107,6 +113,81 @@ object AbroadLane : LaneEntry {
                 }
             }
             Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        }
+    }
+}
+
+/**
+ * Live currency rates from the same source and cache as the home dollar
+ * strip (FxLoader over geneh, guest-readable), so the number a person
+ * tapped on Home is the number this screen opens with. A stale snapshot
+ * is labelled stale; no snapshot at all says so instead of inventing one.
+ */
+@Composable
+private fun FxRatesCard(services: AppServices) {
+    val dark = LocalIsDark.current
+    val palette = LocalRafeeq.current
+    var result by remember { mutableStateOf<eg.rafeeq.app.fx.FxResult?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var amount by remember { mutableStateOf("100") }
+    LaunchedEffect(Unit) {
+        result = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
+            cache = object : eg.rafeeq.app.fx.FxCache {
+                override fun read() = services.store.get("rafeeq_fx_cache_v4_geneh")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+                override fun write(snapshotWithTs: org.json.JSONObject) { services.store.set("rafeeq_fx_cache_v4_geneh", snapshotWithTs.toString()) }
+            },
+            backend = object : eg.rafeeq.app.fx.FxBackend {
+                override suspend fun token() = services.auth.idToken()
+                override suspend fun get(token: String?) = services.http.getJson("/api/ip?action=exchange_rates_geneh_v1", if (token.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))
+            }
+        )
+        loaded = true
+    }
+    val labels = mapOf(
+        "USD" to "الدولار الأمريكي", "EUR" to "اليورو", "SAR" to "الريال السعودي",
+        "AED" to "الدرهم الإماراتي", "GBP" to "الجنيه الإسترليني", "KWD" to "الدينار الكويتي",
+    )
+    SectionTitle("أسعار العملات")
+    RfCard {
+        val rates = result?.snapshot?.optJSONObject("rates")
+        when {
+            rates == null && !loaded -> MutedText("بنجيب الأسعار…", size = 12)
+            rates == null -> MutedText("الأسعار مش متاحة دلوقتي. جرّب تاني بعد شوية.", size = 12)
+            else -> {
+                eg.rafeeq.app.fx.ExchangeRates.CODES.forEachIndexed { index, code ->
+                    val rate = rates.optDouble(code).takeIf { it > 0 }
+                    if (rate != null) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(labels[code] ?: code, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                            Text(
+                                "1 $code = " + String.format(java.util.Locale.US, "%.2f", rate) + " جنيه",
+                                fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = palette.brand,
+                            )
+                        }
+                        if (index != eg.rafeeq.app.fx.ExchangeRates.CODES.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+                    }
+                }
+                if (result?.stale == true) MutedText("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت.", size = 11)
+                val usd = result?.usd
+                if (usd != null) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' }.take(12) },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("المبلغ بالدولار") },
+                    )
+                    amount.toDoubleOrNull()?.takeIf { it > 0 }?.let { value ->
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            String.format(java.util.Locale.US, "%.2f", value) + " دولار = " +
+                                String.format(java.util.Locale.US, "%.2f", value * usd) + " جنيه",
+                            fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold,
+                            color = if (dark) palette.paper else palette.ink,
+                        )
+                    }
+                }
+            }
         }
     }
 }

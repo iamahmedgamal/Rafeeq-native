@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -411,8 +413,12 @@ fun TrainsSearchCard(
             // departure directions share one row with swap: as two stacked
             // rows they pushed the arrival field half-cut at the card's
             // visible edge in the sweep screenshot.
+            // Intrinsic height + fillMaxHeight: the directions button wraps
+            // to two lines and grows taller than a fixed 48dp swap button,
+            // which then hung beside it (sweep 07-trains). Both now share
+            // the row's height, whatever the wrapped label needs.
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -420,10 +426,10 @@ fun TrainsSearchCard(
                     RfButtonSecondary(
                         text = "اتجاه ${from.displayAr()} على الخريطة",
                         onClick = { openStationDirections(context, from) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
-                TextButton(onClick = onSwap, modifier = Modifier.height(48.dp)) {
+                TextButton(onClick = onSwap, modifier = Modifier.fillMaxHeight().heightIn(min = 48.dp)) {
                     SwapGlyph(color = p.brand)
                     Spacer(Modifier.size(RafeeqSpacing.sm))
                     Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)

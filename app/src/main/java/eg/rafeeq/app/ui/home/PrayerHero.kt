@@ -87,7 +87,13 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 val title: @Composable () -> Unit = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(next.label, fontSize = 28.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                        val nextTime = PrayerCalendar.formatPrayerTime(next.time)
+                        // After Isha the next prayer is tomorrow's Fajr, a minute
+                        // later than today's row on the worship screen (05:11 vs
+                        // 05:10 in the sweep) — say «بكرة» so the two never read
+                        // as a disagreement about the same prayer.
+                        val nextTime = PrayerCalendar.formatPrayerTime(next.time).let {
+                            if (it != "—" && state != null && next.dateKey != state.todayKey) "بكرة $it" else it
+                        }
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
                                 .background(Color.White).padding(horizontal = 12.dp, vertical = 4.dp))

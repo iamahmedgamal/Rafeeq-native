@@ -2,6 +2,7 @@ package eg.rafeeq.app.pro
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -37,6 +38,21 @@ class ProPricingAmountsTest {
         val cfg = ManualPro.withPricingAmounts(base, pricing)
         assertEquals("the note is settings/pro's business", base.note, cfg.note)
         assertEquals("the routes are settings/pro's business", base.routes, cfg.routes)
+    }
+
+    @Test fun paymentRoutesAreNeverMissing() {
+        // An empty/absent settings/pro used to leave the screen saying
+        // «الدفع مش متاح» with no way to pay (sweep 10-pro-plans). The
+        // owner's published links are the fallback; a dashboard route
+        // replaces its fallback by id.
+        assertTrue("defaults are payable", ManualPro.defaults().payable)
+        assertEquals(listOf("instapay", "paypal"), ManualPro.configFrom(null).routes.map { it.id })
+        val pro = JSONObject(
+            """{"routes":[{"id":"instapay","label":"إنستاباي","url":"https://ipn.eg/S/example/instapay/abc"}]}""",
+        )
+        val cfg = ManualPro.configFrom(pro)
+        assertEquals("dashboard link wins", "https://ipn.eg/S/example/instapay/abc", cfg.route("instapay")?.url)
+        assertEquals("unpublished route keeps its fallback", ManualPro.DEFAULT_ROUTES.first { it.id == "paypal" }.url, cfg.route("paypal")?.url)
     }
 
     @Test fun settingsProCannotCarryItsOwnPrice() {

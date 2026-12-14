@@ -149,7 +149,20 @@ object ManualPro {
     private val KNOWN_ROUTES = listOf("instapay", "paypal")
     private val KNOWN_PLANS = setOf("monthly", "quarterly", "yearly")
 
-    fun defaults(): ManualProConfig = ManualProConfig(DEFAULT_PLANS, emptyList(), DEFAULT_NOTE)
+    /**
+     * Ahmed's own published payment links (the support buttons on the website).
+     * They are the fallback when settings/pro has not arrived or carries no
+     * routes yet, so the screen never says «الدفع مش متاح» while the owner
+     * is in fact reachable; a route the dashboard publishes replaces its
+     * fallback by id, and the dashboard can still change either link
+     * without a build.
+     */
+    val DEFAULT_ROUTES: List<ManualPayRoute> = listOf(
+        ManualPayRoute("instapay", "إنستاباي", "https://ipn.eg/S/iamahmedgamal/instapay/7vhhFI"),
+        ManualPayRoute("paypal", "باي بال", "https://paypal.me/iamahmedgamal"),
+    )
+
+    fun defaults(): ManualProConfig = ManualProConfig(DEFAULT_PLANS, DEFAULT_ROUTES, DEFAULT_NOTE)
 
     /**
      * The `settings/pro` document, written from the dashboard. Every field that is missing, unknown or impossible
@@ -192,7 +205,11 @@ object ManualPro {
         }
 
         val note = raw.optString("note").trim().take(180).ifEmpty { DEFAULT_NOTE }
-        return ManualProConfig(finalPlans, routes, note)
+        // Published routes win by id; a route the dashboard has not
+        // published yet keeps its published fallback instead of vanishing
+        // (an empty settings/pro used to leave the screen unpayable).
+        val finalRoutes = KNOWN_ROUTES.map { id -> routes.firstOrNull { it.id == id } ?: DEFAULT_ROUTES.first { it.id == id } }
+        return ManualProConfig(finalPlans, finalRoutes, note)
     }
 
     fun defaultRouteLabel(id: String): String = when (id) {
