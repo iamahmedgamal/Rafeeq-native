@@ -54,7 +54,9 @@ class SweepDefectsGuardTest {
         )
         val worship = source("eg/rafeeq/app/worship/ui/WorshipScreen.kt")
         val scaffoldAt = worship.indexOf("ScreenScaffold(\"العبادات\"")
-        val qiblaAt = worship.indexOf("RfButtonSecondary(\"اتجاه القبلة\"")
+        // The entry is now a card with a drawn dial, not a plain secondary button; what the guard
+        // protects is that it lives inside the scaffold and opens the compass.
+        val qiblaAt = worship.indexOf("onOpenQibla")
         assertTrue("worship scaffold missing", scaffoldAt >= 0)
         assertTrue("qibla entry missing inside worship screen", qiblaAt > scaffoldAt)
     }
