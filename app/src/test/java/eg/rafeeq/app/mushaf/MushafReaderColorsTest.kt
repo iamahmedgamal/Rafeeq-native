@@ -53,7 +53,8 @@ class MushafReaderColorsTest {
     @Test
     fun transportTilesKeepBreathingPadding() {
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
-        assertTrue("TChip sides must stay 16dp", ui.contains("padding(horizontal = 16.dp, vertical = 10.dp)"))
+        // Grid tiles wrap to two lines and take 6dp sides; single-line chips keep 16dp.
+        assertTrue("TChip sides must stay 16dp", ui.contains("horizontal = if (maxLines > 1) 6.dp else 16.dp"))
         assertTrue("TChip must keep a 44dp minimum height", ui.contains("heightIn(min = 44.dp)"))
         val metro = source("eg/rafeeq/app/transit/ui/MetroTab.kt")
         assertTrue(
