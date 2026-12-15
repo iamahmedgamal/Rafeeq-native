@@ -1,0 +1,72 @@
+name: screens
+
+# Nine screens at 390dp. The first-run sheet is not tapped: the flag the app reads before it starts is
+# written into its own shared preferences, so the first frame is the real home screen. Each frame is
+# captured only after the hierarchy holds the text that screen is known by; a screen that does not
+# prove itself is reported as skipped with the hierarchy kept, never sent as if it were the screen.
+on:
+  push:
+    branches:
+      - "screens/**"
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frame:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: assemble website debug
+        run: gradle :app:assembleWebsiteDebug --stacktrace
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: nine screens at 390dp
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OUT: shots
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p shots
+            adb shell wm size 1170x2532
+            adb shell wm density 480
+            adb shell wm size | tee shots/size.txt
+            adb shell wm density | tee -a shots/size.txt
+            adb install -r app/build/outputs/apk/website/debug/*.apk
+            adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
+            for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do adb shell pm grant eg.rafeeq.app "$perm" >/dev/null 2>&1 || true; done
+            # The first-run sheet is the screen 0b1d11e2 changes, so it is captured before the flag is written.
+            adb shell monkey -p eg.rafeeq.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+            sleep 5
+            adb shell screencap -p /sdcard/first.png && adb pull /sdcard/first.png shots/00-first-run.png >/dev/null
+            adb shell uiautomator dump /sdcard/ui-first.xml >/dev/null 2>&1; adb pull /sdcard/ui-first.xml shots/ui-first.xml >/dev/null 2>&1
+            adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
+            printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
+            adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null
+            adb shell run-as eg.rafeeq.app mkdir -p shared_prefs
+            adb shell run-as eg.rafeeq.app cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
+            adb shell run-as eg.rafeeq.app cat shared_prefs/rafeeq_local.xml | tee shots/prefs-written.txt
+            bash scripts/screens.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots/
+          if-no-files-found: error
