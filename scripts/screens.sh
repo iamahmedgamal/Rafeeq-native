@@ -226,6 +226,65 @@ else
   log "SKIPPED 23-trains (no القطارات chip)"
 fi
 
+# ==== جولة ٢ (2026-12-15): صفحة المصحف، شاشة المسح، رحلات القطارات ====
+adb shell cmd uimode night yes >/dev/null 2>&1
+sleep 1
+
+tap_frac 0.30 0.905
+if tap_label "المصحف"; then
+  sleep 2
+  if tap_label "كمّل من هنا"; then
+    sleep 3
+    capture 30-mushaf-page "الفاتحة" "بِسْمِ" "بسم" "آية" "جزء"
+    if tap_label "التالية" "الصفحة التالية" "التالي"; then :; else adb shell input swipe 200 1500 1000 1500 250; fi
+    sleep 2
+    capture 30b-mushaf-next "الفاتحة" "البقرة" "آية" "جزء"
+    adb shell input swipe 585 1400 585 1400 900
+    sleep 1.5
+    capture 30c-mushaf-bookmark "علامة" "حفظ" "تم" "صفحة"
+    dump; cp /tmp/ui.xml "$OUT/30c-hierarchy.xml" 2>/dev/null || true
+    if tap_label "التفسير"; then sleep 3; capture 30d-tafsir "تفسير" "الآية" "السورة" "الفاتحة"; else log "SKIPPED 30d-tafsir"; fi
+  else
+    log "SKIPPED 30-mushaf-page (no كمّل من هنا)"
+  fi
+else
+  log "SKIPPED 30-mushaf-page (no المصحف chip)"
+fi
+
+tap_frac 0.90 0.905
+adb shell input swipe 585 1700 585 900 300; sleep 1.5
+if tap_label "بدّل منتجك" "منتجك"; then
+  sleep 2
+  if tap_label "امسح الباركود بالكاميرا" "امسح"; then
+    sleep 3
+    capture 31-barcode "الكاميرا" "الباركود" "اكتب"
+    dump; cp /tmp/ui.xml "$OUT/31-barcode-hierarchy.xml" 2>/dev/null || true
+  else
+    log "SKIPPED 31-barcode (no scan chip)"
+  fi
+else
+  log "SKIPPED 31-barcode (no بدّل منتجك tile after the scroll)"
+fi
+
+tap_frac 0.50 0.905
+if tap_label "القطارات"; then
+  sleep 3
+  dump; cp /tmp/ui.xml "$OUT/32-trains-top.xml" 2>/dev/null || true
+  capture 32-trains "القطارات" "محطة القيام" "محطة النزول"
+  adb shell input swipe 585 1700 585 800 300; sleep 2
+  if tap_label "اعرض" "ابحث" "دوّر" "شوف"; then
+    sleep 5
+    capture 32b-trains-trips "قطار" "رحلة" "مقاعد" "القيام"
+  else
+    log "SKIPPED 32b-trains-trips (no search button)"
+  fi
+  adb shell input swipe 585 1700 585 600 300; sleep 2
+  capture 32c-live-seats "المقاعد" "مقعد" "متاح"
+  dump; cp /tmp/ui.xml "$OUT/32c-hierarchy.xml" 2>/dev/null || true
+else
+  log "SKIPPED 32-trains (no القطارات chip)"
+fi
+
 adb logcat -d -b crash 2>&1 | tail -100 > "$OUT/logcat-crash.txt" || true
 log "done"
 exit 0

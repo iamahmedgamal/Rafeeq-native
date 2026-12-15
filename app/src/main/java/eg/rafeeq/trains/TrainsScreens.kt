@@ -556,7 +556,10 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(station?.displayAr() ?: "اختار محطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // The field sits on [actionSoft], a light mint wash in both themes. Without an explicit colour the
+            // value takes the ambient content colour, which is white on dark: «القاهرة» came out near-white on
+            // the wash (Ahmed's screenshot, 2026-12-15). [nile] is the ink selectedText uses on the same wash.
+            Text(station?.displayAr() ?: "اختار محطة", color = p.nile, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
