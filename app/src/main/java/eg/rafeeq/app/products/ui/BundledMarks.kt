@@ -1,7 +1,7 @@
 package eg.rafeeq.app.products.ui
 
 // Exact brand only. Never infer the verdict or the logo from the parent company.
-// One entry per brand name the catalogue uses; 53 names share these 51 files
+// One entry per brand name the catalogue uses; 79 names share these 77 files
 // (Cadbury/Cadbury Dairy Milk and Corona/Corona (chocolate) are the same artwork).
 internal val bundledMarks = mapOf(
     "7Up" to "marks/commons-7up.webp",
@@ -57,4 +57,30 @@ internal val bundledMarks = mapOf(
     "Twix" to "marks/commons-twix.webp",
     "V7" to "marks/company-v7.webp",
     "Vaseline" to "marks/commons-vaseline.webp",
+    "Bounty" to "marks/firstparty-bounty.webp",
+    "Cerelac" to "marks/commons-cerelac.webp",
+    "Clear" to "marks/commons-clear.webp",
+    "Clorox" to "marks/firstparty-clorox.webp",
+    "Close Up" to "marks/commons-close-up.webp",
+    "Coffee-mate" to "marks/commons-coffee-mate.webp",
+    "Evian" to "marks/commons-evian.webp",
+    "Isis" to "marks/firstparty-isis.webp",
+    "Molto" to "marks/firstparty-molto.webp",
+    "Nesquik" to "marks/commons-nesquik.webp",
+    "Nestlé Pure Life" to "marks/commons-nestle-pure-life.webp",
+    "Nido" to "marks/commons-nido.webp",
+    "Nivea" to "marks/commons-nivea.webp",
+    "Nutella" to "marks/commons-nutella.webp",
+    "Panda" to "marks/firstparty-panda.webp",
+    "Pril" to "marks/firstparty-pril.webp",
+    "Quaker" to "marks/commons-quaker.webp",
+    "Quality Street" to "marks/commons-quality-street.webp",
+    "Red Bull" to "marks/commons-red-bull.webp",
+    "Tang" to "marks/commons-tang.webp",
+    "Tic Tac" to "marks/firstparty-tic-tac.webp",
+    "Atyab" to "marks/firstparty-atyab.webp",
+    "Farm Frites" to "marks/firstparty-farm-frites.webp",
+    "Hero" to "marks/firstparty-hero.webp",
+    "Vitrac" to "marks/firstparty-vitrac.webp",
+    "Regina" to "marks/firstparty-regina.webp",
 )
