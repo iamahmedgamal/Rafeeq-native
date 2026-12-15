@@ -45,6 +45,12 @@ class BusViewModel(
     val operators: List<BusOperatorDescriptor> = BusOperators.ALL.map { it.descriptor }
     private val liveOperatorIds: List<String> = BusOperators.live().map { it.descriptor.id }
 
+    /**
+     * Every live company's own station list, as loaded for the pickers. Kept so a CITY pick can be expanded
+     * to that company's stations inside the city (Muse, 2026-12-15) before the board says there are no trips.
+     */
+    private var placesByOperator: Map<String, List<BusPlace>> = emptyMap()
+
     /** Selected company filter; null = «الكل» (every live company, handoffs listed below). */
     private val _operatorFilter = MutableStateFlow<String?>(null)
     val operatorFilter: StateFlow<String?> = _operatorFilter.asStateFlow()
@@ -137,6 +143,7 @@ class BusViewModel(
             _places.value = if (byOperator.isEmpty()) {
                 PlacesState.Failed("قوائم المحطات ما اتحمّلتش — جرّب تاني.")
             } else {
+                placesByOperator = byOperator
                 PlacesState.Ready(mergeBusPlaces(byOperator), failed)
             }
         }
@@ -204,7 +211,16 @@ class BusViewModel(
             val groups = coroutineScope {
                 operatorIds.map { operatorId ->
                     async {
-                        val pairs = busPlacePairs(from, to, operatorId)
+                        val pairs = busPlacePairs(from, to, operatorId).ifEmpty {
+                            // A city pick carries no company station, so the company's own stations inside
+                            // that city are tried before this company is reported as no-match (Muse, 2026-12-15).
+                            BusStationExpansion.pairs(
+                                from = from,
+                                to = to,
+                                operatorId = operatorId,
+                                operatorPlaces = placesByOperator[operatorId].orEmpty(),
+                            )
+                        }
                         if (pairs.isEmpty()) {
                             OperatorGroup(operatorId, operatorNameAr(operatorId), state = null, noMatch = true)
                         } else {
