@@ -225,8 +225,11 @@ fun BusBoardScreen(vm: BusViewModel) {
                         // Was vertical = md: the band plus the section grid
                         // and the company row left no room for the fields
                         // (Mewiz, 2026-12-15).
-                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
+                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 ) {
+                    // One line, not two (Mewiz, 2026-12-15: the date row and
+                    // «اعرض الرحلات» must clear the fold). The second line only
+                    // repeated what the card below it already says.
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
                             "سوبر جيت والشركات",
@@ -234,12 +237,6 @@ fun BusBoardScreen(vm: BusViewModel) {
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = RafeeqType.title,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                        )
-                        Text(
-                            "الرحلات والمقاعد من موقع كل شركة.",
-                            color = p.mint,
-                            fontSize = RafeeqType.caption,
-                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         )
                     }
                 }
@@ -370,20 +367,25 @@ fun BusBoardScreen(vm: BusViewModel) {
                             }  // end of the station-fields group
                             // Date calendar + departure-time filter, same
                             // pattern as trains. Past dates are never offered.
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                                TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(48.dp)) {
-                                    Text(
-                                        "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
-                                        fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
-                                    )
+                                // Both on one line at caption size (Mewiz,
+                                // 2026-12-15): as two 48dp rows they cost the
+                                // button its place on the first screen.
+                                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(36.dp)) {
+                                        Text(
+                                            "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
+                                            fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    TextButton(onClick = { showTimePicker = true }, modifier = Modifier.height(36.dp)) {
+                                        Text(
+                                            if (afterMinutes != null) "القيام بعد ${formatMinutesOfDay(afterMinutes)}" else "القيام: أي وقت",
+                                            fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
-                                TextButton(onClick = { showTimePicker = true }, modifier = Modifier.height(48.dp)) {
-                                    Text(
-                                        if (afterMinutes != null) "القيام بعد ${formatMinutesOfDay(afterMinutes)}" else "القيام: أي وقت",
-                                        fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
-                                    )
-                                }
-                            }
                             RfButton(
                                 text = "اعرض الرحلات",
                                 onClick = { vm.loadBoard() },
