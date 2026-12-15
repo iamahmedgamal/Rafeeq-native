@@ -498,6 +498,10 @@ private fun BusPlacePickerRow(
         ) {
             Text(
                 place?.displayName ?: "اختار محطة",
+                // The field sits on [actionSoft] (a light mint wash) in both themes, so the value takes the
+                // theme's ink, not the ambient content colour: on dark that colour is white, and white on the
+                // wash is the pale «القاهرة» Ahmed flagged on 2026-12-15. [nile] is what selectedText uses.
+                color = p.nile,
                 fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
