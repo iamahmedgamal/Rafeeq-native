@@ -300,6 +300,9 @@ if ! tap_label "بدّل منتجك" "منتجك"; then
 fi
 if tap_label "بدّل منتجك" "منتجك"; then
   sleep 2
+  # شاشة المنتجات نفسها (الشرائح + سطر الأرقام): مطلوبة لإثبات إن الأرقام بتجمع.
+  capture 36-products "مقاطعة" "الكل" "منتج"
+  dump; cp /tmp/ui.xml "$OUT/36-products-hierarchy.xml" 2>/dev/null || true
   if tap_label "امسح الباركود بالكاميرا" "امسح"; then
     sleep 3
     capture 31-barcode "الكاميرا" "الباركود" "اكتب"
