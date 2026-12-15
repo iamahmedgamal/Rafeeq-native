@@ -38,6 +38,27 @@ jobs:
           gradle-version: "8.9"
       - name: assemble website debug
         run: gradle :app:assembleWebsiteDebug --stacktrace -PrequireGoogleServices=true
+      # Unit tests run here so the build that ships to a phone carries a number:
+      # how many tests passed. They never block the screenshots (continue-on-error),
+      # because a red test is reported, not hidden by a missing artifact.
+      - name: unit tests
+        continue-on-error: true
+        run: |
+          set +e
+          gradle :app:testWebsiteDebugUnitTest --stacktrace -PrequireGoogleServices=true 2>&1 | tail -40
+          echo "gradle_exit=$?" | tee test-summary.txt
+          python3 - <<'EOF' | tee -a test-summary.txt
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=sk=0
+          for path in glob.glob('app/build/test-results/testWebsiteDebugUnitTest/*.xml'):
+              r=ET.parse(path).getroot()
+              t+=int(r.get('tests',0)); f+=int(r.get('failures',0)); e+=int(r.get('errors',0)); sk+=int(r.get('skipped',0))
+          print(f"tests={t} failures={f} errors={e} skipped={sk} passed={t-f-e-sk}")
+          EOF
+      - name: apk path and size
+        run: |
+          ls -l app/build/outputs/apk/website/debug/*.apk | tee apk-info.txt
+          sha256sum app/build/outputs/apk/website/debug/*.apk | tee -a apk-info.txt
       - name: enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
