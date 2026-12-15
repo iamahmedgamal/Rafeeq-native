@@ -11,6 +11,7 @@ import eg.rafeeq.app.core.BatteryExemption
 import eg.rafeeq.app.core.NoBatteryExemption
 import eg.rafeeq.app.core.PermState
 import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -93,5 +94,11 @@ fun PermsScreen(
 fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryExemption, content: @Composable () -> Unit) {
     var show by remember { mutableStateOf(PermsGate.shouldShow(services.store)) }
     if (!show) { content(); return }
-    PermsScreen(services, battery) { PermsGate.markDone(services.store); show = false }
+    // First impression is dark like the rest of the app (Ahmed, 2026-12-15): on a fresh install there is no
+    // stored mode yet, so following the phone rendered this screen white on a light phone while the app
+    // behind it was dark. Only the first run is forced; reopening from «حسابي» keeps the user's own mode.
+    RafeeqTheme(forceDark = true) {
+        PermsScreen(services, battery) { PermsGate.markDone(services.store); show = false }
+    }
 }
+
