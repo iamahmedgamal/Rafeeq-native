@@ -83,9 +83,10 @@ object ProductCatalog {
             ?: context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
         val seed = parse(text)
         val catalog = OFF_ASSETS.flatMap { name ->
-            runCatching {
+            val json = runCatching {
                 context.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
-            }.mapNotNull { runCatching { parse(it) }.getOrNull() }.getOrDefault(emptyList())
+            }.getOrNull()
+            if (json == null) emptyList() else runCatching { parse(json) }.getOrDefault(emptyList())
         }
         if (catalog.isEmpty()) seed else ProductMerge.merge(seed, catalog)
     }.getOrDefault(emptyList())

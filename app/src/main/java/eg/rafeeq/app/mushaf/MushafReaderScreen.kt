@@ -2,6 +2,7 @@
 package eg.rafeeq.app.mushaf
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.background
 import android.content.ClipData
