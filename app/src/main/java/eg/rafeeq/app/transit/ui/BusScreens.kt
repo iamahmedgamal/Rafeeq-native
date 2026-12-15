@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.bus.BusBoardState
@@ -316,12 +317,27 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         " ما اتحمّلتش دلوقتي، فمش داخلة في البحث ده.",
                                 )
                             }
+                            // The two station fields and their directions
+                            // buttons are one tight group (Mewiz, 2026-12-15):
+                            // «بدّل المحطتين» now lives inside the «من» field
+                            // instead of owning a 48dp row of its own, and the
+                            // gap between the fields dropped from md to xs, so
+                            // the date row and «اعرض الرحلات» clear the tab bar.
+                            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                             BusPlacePickerRow(
                                 label = "من",
                                 place = from,
                                 options = vm.placeOptions(ps.places, departure = true),
                                 vm = vm,
                                 onPick = { vm.selectFrom(it) },
+                                trailing = {
+                                    Box(
+                                        Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
+                                            .clickable { vm.swapPlaces() }
+                                            .semantics { contentDescription = "بدّل المحطتين" },
+                                        contentAlignment = Alignment.Center,
+                                    ) { BusSwapGlyph(color = p.brand) }
+                                },
                             )
                             from?.let { f ->
                                 RfButtonSecondary(
@@ -332,13 +348,6 @@ fun BusBoardScreen(vm: BusViewModel) {
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
-                            }
-                            Row {
-                                TextButton(onClick = { vm.swapPlaces() }, modifier = Modifier.height(48.dp)) {
-                                    BusSwapGlyph(color = p.brand)
-                                    Spacer(Modifier.size(RafeeqSpacing.sm))
-                                    Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
-                                }
                             }
                             BusPlacePickerRow(
                                 label = "إلى",
@@ -357,6 +366,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
+                            }  // end of the station-fields group
                             // Date calendar + departure-time filter, same
                             // pattern as trains. Past dates are never offered.
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
@@ -510,6 +520,7 @@ private fun BusPlacePickerRow(
     options: List<UnifiedBusPlace>,
     vm: BusViewModel,
     onPick: (UnifiedBusPlace) -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -535,16 +546,20 @@ private fun BusPlacePickerRow(
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(
-                place?.displayName ?: "اختار محطة",
-                // The field sits on [actionSoft] (a light mint wash) in both themes, so the value takes the
-                // theme's ink, not the ambient content colour: on dark that colour is white, and white on the
-                // wash is the pale «القاهرة» Ahmed flagged on 2026-12-15. [nile] is what selectedText uses.
-                color = p.nile,
-                fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    place?.displayName ?: "اختار محطة",
+                    // The field sits on [actionSoft] (a light mint wash) in both themes, so the value takes the
+                    // theme's ink, not the ambient content colour: on dark that colour is white, and white on the
+                    // wash is the pale «القاهرة» Ahmed flagged on 2026-12-15. [nile] is what selectedText uses.
+                    color = p.nile,
+                    fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                trailing?.invoke()
+            }
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
