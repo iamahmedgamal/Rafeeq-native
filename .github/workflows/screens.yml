@@ -18,6 +18,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The Firebase client config is gitignored (it carries the project's client config), so the
+      # runner writes it from the repo secret just before the build. It is never committed and the
+      # step prints only the package name, never the file.
+      - name: write google-services.json from the repo secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "${GOOGLE_SERVICES_JSON:-}" || { echo "::error::GOOGLE_SERVICES_JSON secret is missing"; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          python3 -c "import json;c=json.load(open('app/google-services.json'));print('google-services.json written for', c['client'][0]['client_info']['android_client_info']['package_name'])"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,7 +37,7 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: assemble website debug
-        run: gradle :app:assembleWebsiteDebug --stacktrace
+        run: gradle :app:assembleWebsiteDebug --stacktrace -PrequireGoogleServices=true
       - name: enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
