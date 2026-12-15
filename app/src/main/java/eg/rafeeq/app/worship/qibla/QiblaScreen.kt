@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -134,6 +135,7 @@ fun QiblaScreen(
     onBack: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
     val heading by headingSource.headingDeg()
     val accuracyLow by headingSource.accuracyLow()
     val haptics = LocalHapticFeedback.current
@@ -237,13 +239,14 @@ fun QiblaScreen(
                 val radius = size.minDimension / 2 - 6.dp.toPx()
                 val headingDeg = h ?: 0.0
 
-                // Soft ground shadow, then the deep face: Nile at the heart
-                // falling to night at the rim, so the dial reads as an object
-                // with depth on both light and dark pages.
+                // Soft ground shadow, then the face: deep Nile-night in dark,
+                // a light mint-wash face in light (the dark face with pale
+                // turquoise numerals read washed-out on a light page), so
+                // ticks and numerals keep readable contrast in both.
                 drawCircle(color = p.nile.copy(alpha = .18f), radius = radius, center = center + Offset(0f, 6.dp.toPx()))
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(p.nile, p.night2, p.night),
+                        colors = if (dark) listOf(p.nile, p.night2, p.night) else listOf(Color.White, p.mintWash, p.mint),
                         center = center,
                         radius = radius,
                     ),
@@ -259,14 +262,14 @@ fun QiblaScreen(
                     style = Stroke(width = if (aligned) 3.5.dp.toPx() else 2.dp.toPx()),
                 )
                 drawCircle(
-                    color = p.mint.copy(alpha = .35f),
+                    color = if (dark) p.mint.copy(alpha = .35f) else p.brand.copy(alpha = .45f),
                     radius = radius - 7.dp.toPx(),
                     center = center,
                     style = Stroke(width = 1.dp.toPx()),
                 )
                 // Inner guide ring the needle tip travels on.
                 drawCircle(
-                    color = p.mint.copy(alpha = .16f),
+                    color = if (dark) p.mint.copy(alpha = .16f) else p.brand.copy(alpha = .28f),
                     radius = radius * .66f,
                     center = center,
                     style = Stroke(width = 1.dp.toPx()),
@@ -289,9 +292,9 @@ fun QiblaScreen(
                     }
                     drawLine(
                         color = when {
-                            cardinal -> p.brass
-                            major -> p.mint.copy(alpha = .85f)
-                            else -> p.mint.copy(alpha = .38f)
+                            cardinal -> if (dark) p.brass else p.goldDeep
+                            major -> if (dark) p.mint.copy(alpha = .85f) else p.nile.copy(alpha = .85f)
+                            else -> if (dark) p.mint.copy(alpha = .38f) else p.brand.copy(alpha = .55f)
                         },
                         start = pointAt(deg.toDouble(), radius - 10.dp.toPx() - len),
                         end = pointAt(deg.toDouble(), radius - 10.dp.toPx()),
@@ -308,7 +311,7 @@ fun QiblaScreen(
                     textAlign = Paint.Align.CENTER
                     typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                     textSize = 11.dp.toPx()
-                    color = p.mint.copy(alpha = .75f).toArgb()
+                    color = (if (dark) p.mint.copy(alpha = .75f) else p.nile).toArgb()
                 }
                 val cardinalPaint = Paint().apply {
                     isAntiAlias = true
@@ -324,7 +327,7 @@ fun QiblaScreen(
                     }
                     val cardinals = listOf(0 to "شمال", 90 to "شرق", 180 to "جنوب", 270 to "غرب")
                     for ((deg, word) in cardinals) {
-                        cardinalPaint.color = (if (deg == 0) p.brass else Color.White).toArgb()
+                        cardinalPaint.color = (if (deg == 0) (if (dark) p.brass else p.goldDeep) else if (dark) Color.White else p.ink).toArgb()
                         val pos = pointAt(deg.toDouble(), radius - 40.dp.toPx())
                         drawText(word, pos.x, pos.y + 5.dp.toPx(), cardinalPaint)
                     }
@@ -338,7 +341,7 @@ fun QiblaScreen(
                     lineTo(center.x + 7.dp.toPx(), center.y - radius - 2.dp.toPx())
                     close()
                 }
-                drawPath(marker, color = if (aligned) p.brandLight else p.mint)
+                drawPath(marker, color = if (aligned) p.brand else if (dark) p.mint else p.nile)
 
                 // Tapered needle: brass toward the Kaaba, a short mint
                 // counter-tail behind, so direction reads at a glance and the
@@ -355,7 +358,7 @@ fun QiblaScreen(
                     lineTo(center.x - side.x * baseHalf, center.y - side.y * baseHalf)
                     close()
                 }
-                drawPath(needlePath, color = if (aligned) p.brandLight else p.brass)
+                drawPath(needlePath, color = if (aligned) p.brand else if (dark) p.brass else p.goldDeep)
                 val tailPath = Path().apply {
                     val tail = center - dir * (radius * .34f)
                     moveTo(tail.x, tail.y)
@@ -363,7 +366,7 @@ fun QiblaScreen(
                     lineTo(center.x - side.x * baseHalf * .8f, center.y - side.y * baseHalf * .8f)
                     close()
                 }
-                drawPath(tailPath, color = p.mint.copy(alpha = .8f))
+                drawPath(tailPath, color = if (dark) p.mint.copy(alpha = .8f) else p.brand.copy(alpha = .75f))
 
                 // Kaaba marker at the needle tip: a dark cube with a brass
                 // band and door, ringed in white so it reads on the deep face.
@@ -385,7 +388,7 @@ fun QiblaScreen(
                     size = Size(6.dp.toPx(), half - 1.dp.toPx()),
                 )
                 drawRoundRect(
-                    color = Color.White.copy(alpha = .9f),
+                    color = if (dark) Color.White.copy(alpha = .9f) else p.nile.copy(alpha = .9f),
                     topLeft = Offset(tip.x - half, tip.y - half),
                     size = Size(half * 2, half * 2),
                     cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
@@ -395,7 +398,7 @@ fun QiblaScreen(
                 // Layered centre cap: brass ring, Nile heart, mint point.
                 drawCircle(color = p.brass, radius = 9.dp.toPx(), center = center)
                 drawCircle(color = p.nile, radius = 6.5.dp.toPx(), center = center)
-                drawCircle(color = p.mint, radius = 2.5.dp.toPx(), center = center)
+                drawCircle(color = if (dark) p.mint else p.paper, radius = 2.5.dp.toPx(), center = center)
             }
             }
         }

@@ -97,6 +97,35 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
     // First impression is dark like the rest of the app (Ahmed, 2026-12-15): on a fresh install there is no
     // stored mode yet, so following the phone rendered this screen white on a light phone while the app
     // behind it was dark. Only the first run is forced; reopening from «حسابي» keeps the user's own mode.
+    // The system bars follow themes.xml (the phone), so on a light phone the
+    // navigation bar stayed white under this dark screen while every other
+    // screen's bar was dark. Paint both bars the app's night colour with
+    // light icons for the first run, and restore the phone's own on exit.
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    androidx.compose.runtime.DisposableEffect(activity) {
+        val window = activity?.window
+        val prevStatus = window?.statusBarColor
+        val prevNav = window?.navigationBarColor
+        val prevVis = window?.decorView?.systemUiVisibility
+        if (window != null) {
+            val night = android.graphics.Color.parseColor("#091D20")
+            window.statusBarColor = night
+            window.navigationBarColor = night
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility and
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv() and
+                (if (android.os.Build.VERSION.SDK_INT >= 26)
+                    android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv() else 0.inv())
+        }
+        onDispose {
+            if (window != null) {
+                if (prevStatus != null) window.statusBarColor = prevStatus
+                if (prevNav != null) window.navigationBarColor = prevNav
+                @Suppress("DEPRECATION")
+                if (prevVis != null) window.decorView.systemUiVisibility = prevVis
+            }
+        }
+    }
     RafeeqTheme(forceDark = true) {
         PermsScreen(services, battery) { PermsGate.markDone(services.store); show = false }
     }
