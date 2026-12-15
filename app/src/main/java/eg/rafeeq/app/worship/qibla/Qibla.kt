@@ -60,6 +60,18 @@ object Qibla {
     fun isAligned(bearing: Double, heading: Double, toleranceDeg: Double = 3.0): Boolean =
         kotlin.math.abs(needleDeg(bearing, heading)) <= toleranceDeg
 
+    /**
+     * One low-pass step toward a fresh sensor heading, along the shortest arc.
+     * Raw rotation-vector headings jitter a few degrees at rest, and a dial fed
+     * them directly shakes; a naive average also spins the long way across the
+     * 359→0 wrap. [previous] null (first reading) returns [next] unchanged.
+     */
+    fun smoothHeadingDeg(previous: Double?, next: Double, alpha: Double = 0.18): Double {
+        if (previous == null) return ((next % 360.0) + 360.0) % 360.0
+        val step = needleDeg(next, previous) * alpha.coerceIn(0.0, 1.0)
+        return ((previous + step) % 360.0 + 360.0) % 360.0
+    }
+
     fun directionAr(bearing: Double): String = when {
         bearing < 22.5 || bearing >= 337.5 -> "شمال"
         bearing < 67.5 -> "شمال شرق"

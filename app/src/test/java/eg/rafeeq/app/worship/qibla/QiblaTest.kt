@@ -46,4 +46,19 @@ class QiblaTest {
     @Test fun cairoDirectionSouthEast() {
         assertEquals("جنوب شرق", Qibla.directionAr(Qibla.bearingDeg(30.0444, 31.2357)))
     }
+
+    @Test fun smoothingSettlesInsteadOfJumping() {
+        // First reading passes through; later readings move only part-way.
+        assertEquals(100.0, Qibla.smoothHeadingDeg(null, 100.0), 0.001)
+        val stepped = Qibla.smoothHeadingDeg(100.0, 110.0, alpha = 0.18)
+        assertEquals(101.8, stepped, 0.001)
+    }
+
+    @Test fun smoothingCrossesNorthTheShortWay() {
+        // 359 -> 1 must step through 0, never spin back through 180.
+        val stepped = Qibla.smoothHeadingDeg(359.0, 1.0, alpha = 0.5)
+        assertEquals(0.0, stepped, 0.001)
+        val back = Qibla.smoothHeadingDeg(1.0, 359.0, alpha = 0.5)
+        assertEquals(0.0, back, 0.001)
+    }
 }

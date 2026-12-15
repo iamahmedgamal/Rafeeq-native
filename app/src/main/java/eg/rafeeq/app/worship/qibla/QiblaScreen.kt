@@ -1,6 +1,8 @@
 package eg.rafeeq.app.worship.qibla
 
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -15,12 +17,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -34,6 +46,9 @@ import kotlin.math.sin
 /** Heading seam: null = no sensor / no reading yet. Tests inject fakes. */
 interface HeadingSource {
     @Composable fun headingDeg(): State<Float?>
+
+    /** True while the sensor itself reports low/unreliable accuracy (calibration needed). */
+    @Composable fun accuracyLow(): State<Boolean> = remember { mutableStateOf(false) }
 }
 
 object SensorHeadingSource : HeadingSource {
@@ -54,9 +69,36 @@ object SensorHeadingSource : HeadingSource {
                         SensorManager.getRotationMatrixFromVector(r, event.values)
                         val o = FloatArray(3)
                         SensorManager.getOrientation(r, o)
-                        state.value = ((Math.toDegrees(o[0].toDouble()) + 360.0) % 360.0).toFloat()
+                        val raw = (Math.toDegrees(o[0].toDouble()) + 360.0) % 360.0
+                        // Low-pass along the shortest arc: the dial settles instead of
+                        // shaking with every raw reading, and never spins across 359→0.
+                        state.value = Qibla.smoothHeadingDeg(state.value?.toDouble(), raw).toFloat()
                     }
                     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+                }
+                sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+                onDispose { sm.unregisterListener(listener) }
+            }
+        }
+        return state
+    }
+
+    @Composable
+    override fun accuracyLow(): State<Boolean> {
+        val context = LocalContext.current
+        val state = remember { mutableStateOf(false) }
+        DisposableEffect(context) {
+            val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val sensor = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+            if (sm == null || sensor == null) {
+                onDispose { }
+            } else {
+                val listener = object : SensorEventListener {
+                    override fun onSensorChanged(event: SensorEvent) {}
+                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+                        state.value = accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE ||
+                            accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW
+                    }
                 }
                 sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
                 onDispose { sm.unregisterListener(listener) }
@@ -73,6 +115,15 @@ object SensorHeadingSource : HeadingSource {
  *
  * The caller resolves the place (explicit GPS, chosen city, or Cairo by
  * default); no sensor = static bearing shown, needle does not pretend to move.
+ *
+ * The dial (Ahmed, 2026-12-15: «شكل البوصلة وحش جدًا… شوفوا حاجة أونلاين
+ * تاخدوها حلوة» — reference only, drawn from scratch in Rafeeq's identity):
+ * a deep Nile-night face with a thin brass rim, degree ticks every 5° with
+ * numerals every 30°, Arabic cardinal words, a tapered brass needle with a
+ * mint counter-tail and the Kaaba at its tip, and a fixed marker at the top
+ * for the phone's own forward direction. The old dial was a flat mint disc
+ * with a brass ring and a brass needle — ring and needle the same colour, no
+ * letters, no numerals.
  */
 @Composable
 fun QiblaScreen(
@@ -84,6 +135,8 @@ fun QiblaScreen(
 ) {
     val p = LocalRafeeq.current
     val heading by headingSource.headingDeg()
+    val accuracyLow by headingSource.accuracyLow()
+    val haptics = LocalHapticFeedback.current
     Column(
         // Extra bottom room: the floating R button overlays the bottom corner,
         // and the last guidance line used to run underneath it.
@@ -150,75 +203,203 @@ fun QiblaScreen(
         val needle = Qibla.displayNeedleDeg(bearing, h)
         val aligned = h != null && Qibla.isAligned(bearing, h)
 
+        // One gentle tap the moment the phone faces the qibla; not a buzz loop.
+        LaunchedEffect(aligned) {
+            if (aligned) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+
+        // The bearing is the hero, above the dial, not a caption under it.
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "${bearing.toInt()}°",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = RafeeqType.display,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.display),
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                "القبلة ${Qibla.directionAr(bearing)} من الشمال",
+                fontSize = RafeeqType.body,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                textAlign = TextAlign.Center,
+            )
+        }
+
         // weight(1f): the compass takes the room the screen actually has and centres
         // in it, instead of a fixed block leaving dead space under the texts.
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            val dialSize = minOf(maxWidth, maxHeight, 320.dp)
             // A compass is not text: under RTL the canvas mirrors horizontally
             // and the needle pointed to the wrong side of north. Pin LTR.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Canvas(Modifier.size(260.dp)) {
+            Canvas(Modifier.size(dialSize)) {
                 val center = Offset(size.width / 2, size.height / 2)
-                val radius = size.minDimension / 2 - 8.dp.toPx()
-                drawCircle(color = p.mint, radius = radius, center = center)
-                drawCircle(color = p.brass, radius = radius, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
-                drawCircle(color = p.brand.copy(alpha = .35f), radius = radius * .72f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()))
-                // Degree ticks every 30 degrees; longer at the cardinal points.
-                for (deg in 0 until 360 step 30) {
-                    val a = Math.toRadians(deg - (h ?: 0.0) - 90.0)
-                    val inner = radius - if (deg % 90 == 0) 16.dp.toPx() else 10.dp.toPx()
-                    drawLine(color = p.nile.copy(alpha = .55f),
-                        start = Offset(center.x + inner * cos(a).toFloat(), center.y + inner * sin(a).toFloat()),
-                        end = Offset(center.x + radius * cos(a).toFloat(), center.y + radius * sin(a).toFloat()),
-                        strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+                val radius = size.minDimension / 2 - 6.dp.toPx()
+                val headingDeg = h ?: 0.0
+
+                // Soft ground shadow, then the deep face: Nile at the heart
+                // falling to night at the rim, so the dial reads as an object
+                // with depth on both light and dark pages.
+                drawCircle(color = p.nile.copy(alpha = .18f), radius = radius, center = center + Offset(0f, 6.dp.toPx()))
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(p.nile, p.night2, p.night),
+                        center = center,
+                        radius = radius,
+                    ),
+                    radius = radius,
+                    center = center,
+                )
+                // Thin brass rim, and a mint hairline just inside it. When the
+                // phone faces the qibla the rim turns brand-bright and thickens.
+                drawCircle(
+                    color = if (aligned) p.brandLight else p.brass,
+                    radius = radius - 1.dp.toPx(),
+                    center = center,
+                    style = Stroke(width = if (aligned) 3.5.dp.toPx() else 2.dp.toPx()),
+                )
+                drawCircle(
+                    color = p.mint.copy(alpha = .35f),
+                    radius = radius - 7.dp.toPx(),
+                    center = center,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+                // Inner guide ring the needle tip travels on.
+                drawCircle(
+                    color = p.mint.copy(alpha = .16f),
+                    radius = radius * .66f,
+                    center = center,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+
+                fun pointAt(deg: Double, r: Float): Offset {
+                    val a = Math.toRadians(deg - headingDeg - 90.0)
+                    return Offset(center.x + r * cos(a).toFloat(), center.y + r * sin(a).toFloat())
                 }
-                // North tick, rotates opposite heading so it stays true.
-                val northAngle = Math.toRadians((-(h ?: 0.0)) - 90.0)
-                drawLine(
-                    color = p.nile,
-                    start = Offset(
-                        center.x + (radius - 18.dp.toPx()) * cos(northAngle).toFloat(),
-                        center.y + (radius - 18.dp.toPx()) * sin(northAngle).toFloat(),
-                    ),
-                    end = Offset(
-                        center.x + radius * cos(northAngle).toFloat(),
-                        center.y + radius * sin(northAngle).toFloat(),
-                    ),
-                    strokeWidth = 4.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
-                // Qibla needle, brass; brand teal when aligned.
+
+                // Degree ticks every 5°: short and quiet, longer every 30°,
+                // longest and brass at the cardinal points.
+                for (deg in 0 until 360 step 5) {
+                    val cardinal = deg % 90 == 0
+                    val major = deg % 30 == 0
+                    val len = when {
+                        cardinal -> 15.dp.toPx()
+                        major -> 11.dp.toPx()
+                        else -> 6.dp.toPx()
+                    }
+                    drawLine(
+                        color = when {
+                            cardinal -> p.brass
+                            major -> p.mint.copy(alpha = .85f)
+                            else -> p.mint.copy(alpha = .38f)
+                        },
+                        start = pointAt(deg.toDouble(), radius - 10.dp.toPx() - len),
+                        end = pointAt(deg.toDouble(), radius - 10.dp.toPx()),
+                        strokeWidth = if (cardinal) 2.5.dp.toPx() else 1.5.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+
+                // Numerals every 30° and the Arabic cardinal words, drawn
+                // upright at their dial positions (the positions rotate with
+                // the dial; the glyphs never tilt).
+                val numeralPaint = Paint().apply {
+                    isAntiAlias = true
+                    textAlign = Paint.Align.CENTER
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textSize = 11.dp.toPx()
+                    color = p.mint.copy(alpha = .75f).toArgb()
+                }
+                val cardinalPaint = Paint().apply {
+                    isAntiAlias = true
+                    textAlign = Paint.Align.CENTER
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textSize = 15.dp.toPx()
+                }
+                with(drawContext.canvas.nativeCanvas) {
+                    for (deg in 0 until 360 step 30) {
+                        if (deg % 90 == 0) continue
+                        val pos = pointAt(deg.toDouble(), radius - 36.dp.toPx())
+                        drawText(deg.toString(), pos.x, pos.y + 4.dp.toPx(), numeralPaint)
+                    }
+                    val cardinals = listOf(0 to "شمال", 90 to "شرق", 180 to "جنوب", 270 to "غرب")
+                    for ((deg, word) in cardinals) {
+                        cardinalPaint.color = (if (deg == 0) p.brass else Color.White).toArgb()
+                        val pos = pointAt(deg.toDouble(), radius - 40.dp.toPx())
+                        drawText(word, pos.x, pos.y + 5.dp.toPx(), cardinalPaint)
+                    }
+                }
+
+                // Fixed forward marker at the top: where the phone itself
+                // points. The needle is aligned when it meets this marker.
+                val marker = Path().apply {
+                    moveTo(center.x, center.y - radius + 12.dp.toPx())
+                    lineTo(center.x - 7.dp.toPx(), center.y - radius - 2.dp.toPx())
+                    lineTo(center.x + 7.dp.toPx(), center.y - radius - 2.dp.toPx())
+                    close()
+                }
+                drawPath(marker, color = if (aligned) p.brandLight else p.mint)
+
+                // Tapered needle: brass toward the Kaaba, a short mint
+                // counter-tail behind, so direction reads at a glance and the
+                // needle never matches the rim's colour weight.
                 val needleAngle = Math.toRadians(Qibla.canvasAngleDeg(needle))
-                drawLine(
-                    color = if (aligned) p.brand else p.brass,
-                    start = center,
-                    end = Offset(
-                        center.x + (radius - 24.dp.toPx()) * cos(needleAngle).toFloat(),
-                        center.y + (radius - 24.dp.toPx()) * sin(needleAngle).toFloat(),
-                    ),
-                    strokeWidth = 6.dp.toPx(),
-                    cap = StrokeCap.Round,
+                val dir = Offset(cos(needleAngle).toFloat(), sin(needleAngle).toFloat())
+                val side = Offset(-dir.y, dir.x)
+                val tipR = radius - 30.dp.toPx()
+                val tip = center + dir * tipR
+                val baseHalf = 7.dp.toPx()
+                val needlePath = Path().apply {
+                    moveTo(tip.x, tip.y)
+                    lineTo(center.x + side.x * baseHalf, center.y + side.y * baseHalf)
+                    lineTo(center.x - side.x * baseHalf, center.y - side.y * baseHalf)
+                    close()
+                }
+                drawPath(needlePath, color = if (aligned) p.brandLight else p.brass)
+                val tailPath = Path().apply {
+                    val tail = center - dir * (radius * .34f)
+                    moveTo(tail.x, tail.y)
+                    lineTo(center.x + side.x * baseHalf * .8f, center.y + side.y * baseHalf * .8f)
+                    lineTo(center.x - side.x * baseHalf * .8f, center.y - side.y * baseHalf * .8f)
+                    close()
+                }
+                drawPath(tailPath, color = p.mint.copy(alpha = .8f))
+
+                // Kaaba marker at the needle tip: a dark cube with a brass
+                // band and door, ringed in white so it reads on the deep face.
+                val half = 13.dp.toPx()
+                drawRoundRect(
+                    color = Color(0xFF101418),
+                    topLeft = Offset(tip.x - half, tip.y - half),
+                    size = Size(half * 2, half * 2),
+                    cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
                 )
-                // Kaaba marker at the needle tip: a clear dark cube — brass band
-                // across the top, a brass door, and a light outline so it reads
-                // at a glance against the mint dial.
-                val tip = Offset(center.x + (radius - 24.dp.toPx()) * cos(needleAngle).toFloat(), center.y + (radius - 24.dp.toPx()) * sin(needleAngle).toFloat())
-                val half = 14.dp.toPx()
-                drawRect(color = p.nile, topLeft = Offset(tip.x - half, tip.y - half), size = androidx.compose.ui.geometry.Size(half * 2, half * 2))
-                drawRect(color = p.brass, topLeft = Offset(tip.x - half, tip.y - half + 5.dp.toPx()), size = androidx.compose.ui.geometry.Size(half * 2, 6.dp.toPx()))
-                drawRect(color = p.brass, topLeft = Offset(tip.x + 2.dp.toPx(), tip.y + 1.dp.toPx()), size = androidx.compose.ui.geometry.Size(7.dp.toPx(), half - 1.dp.toPx()))
-                drawRect(color = Color.White, topLeft = Offset(tip.x - half, tip.y - half), size = androidx.compose.ui.geometry.Size(half * 2, half * 2), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
-                drawCircle(color = p.nile, radius = 6.dp.toPx(), center = center)
+                drawRect(
+                    color = p.brass,
+                    topLeft = Offset(tip.x - half, tip.y - half + 4.dp.toPx()),
+                    size = Size(half * 2, 5.dp.toPx()),
+                )
+                drawRect(
+                    color = p.brass,
+                    topLeft = Offset(tip.x + 2.dp.toPx(), tip.y + 1.dp.toPx()),
+                    size = Size(6.dp.toPx(), half - 1.dp.toPx()),
+                )
+                drawRoundRect(
+                    color = Color.White.copy(alpha = .9f),
+                    topLeft = Offset(tip.x - half, tip.y - half),
+                    size = Size(half * 2, half * 2),
+                    cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
+                    style = Stroke(width = 1.5.dp.toPx()),
+                )
+
+                // Layered centre cap: brass ring, Nile heart, mint point.
+                drawCircle(color = p.brass, radius = 9.dp.toPx(), center = center)
+                drawCircle(color = p.nile, radius = 6.5.dp.toPx(), center = center)
+                drawCircle(color = p.mint, radius = 2.5.dp.toPx(), center = center)
             }
             }
         }
 
-        Text(
-            "القبلة ${bearing.toInt()}° ${Qibla.directionAr(bearing)}",
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = RafeeqType.title,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-        )
         Text(
             when {
                 h == null -> "مفيش حساس بوصلة، فالاتجاه ثابت."
@@ -226,14 +407,20 @@ fun QiblaScreen(
                 needle > 0 -> "لف يمين لحد ما الإبرة تستقر فوق."
                 else -> "لف شمال لحد ما الإبرة تستقر فوق."
             },
+            fontWeight = if (aligned) FontWeight.ExtraBold else FontWeight.Normal,
             fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
         Text(
-            "بعيد عن المعادن والمغناطيس، وحرّك الموبايل على شكل 8 لو الاتجاه بيهتز.",
+            if (accuracyLow)
+                "الحساس محتاج معايرة: حرّك الموبايل على شكل 8 بعيد عن المعادن والمغناطيس."
+            else
+                "بعيد عن المعادن والمغناطيس، وحرّك الموبايل على شكل 8 لو الاتجاه بيهتز.",
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
     }
