@@ -201,7 +201,10 @@ fun ManualProBlock(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(if (busy) "بنبعت الطلب..." else "إرسال الطلب", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    // The Box paints its own background, so the shared button's disabled colours never reach
+                    // here: white on the disabled mpLine() was 1.27:1, unreadable in sweep #28. The label
+                    // follows the same state as the background — white on the gradient, muted on the line.
+                    Text(if (busy) "بنبعت الطلب..." else "إرسال الطلب", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (ready) Color.White else mpMuted())
                 }
             }
         }
