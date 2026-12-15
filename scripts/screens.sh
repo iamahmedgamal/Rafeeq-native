@@ -102,6 +102,7 @@ capture_any() {
 }
 
 adb wait-for-device
+adb logcat -c >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1
 log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
@@ -257,11 +258,20 @@ if tap_label "المصحف"; then
     if tap_label "التالية" "الصفحة التالية" "التالي"; then :; else adb shell input swipe 200 1500 1000 1500 250; fi
     sleep 2
     capture_any 30b-mushaf-next
-    adb shell input swipe 585 1400 585 1400 900
-    sleep 1.5
-    capture_any 30c-mushaf-bookmark
-    dump; cp /tmp/ui.xml "$OUT/30c-hierarchy.xml" 2>/dev/null || true
-    if tap_label "التفسير"; then sleep 3; capture 30d-tafsir "تفسير" "الآية" "السورة" "الفاتحة"; else log "SKIPPED 30d-tafsir"; fi
+    # العلامة: الزر في الشريط العلوي (contentDescription «علامة مرجعية») — مش ضغط مطوّل.
+    # بنصوّره قبل وبعد، وبعدها نرجع للرئيسية نشوف صف العلامات اتغير ولا لأ.
+    capture_any 30c-mushaf-star-before
+    if tap_label "علامة مرجعية"; then
+      sleep 1.5
+      capture_any 30c2-mushaf-star-after
+      dump; cp /tmp/ui.xml "$OUT/30c2-star-hierarchy.xml" 2>/dev/null || true
+    else
+      log "SKIPPED 30c2-mushaf-star-after (no علامة مرجعية control in the chrome)"
+    fi
+    if tap_label "التفسير"; then sleep 3; capture_any 30d-tafsir; else log "SKIPPED 30d-tafsir"; fi
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    capture 30e-mushaf-bookmarks "صفحة ٢" "صفحة" "العلامات"
   else
     log "SKIPPED 30-mushaf-page (no كمّل من هنا)"
   fi
@@ -304,6 +314,30 @@ if tap_label "القطارات"; then
 else
   log "SKIPPED 32-trains (no القطارات chip)"
 fi
+
+# ==== سوبر جيت (باصات): مسار المفروض فيه رحلات معروضة النهارده ====
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
+tap_frac 0.50 0.905
+if tap_label "سوبر جيت"; then
+  sleep 3
+  capture 33-bus-top "سوبر جيت" "اعرض الرحلات" "محطة"
+  adb shell input swipe 585 1700 585 900 300; sleep 1.5
+  if tap_label "اعرض الرحلات" "اعرض"; then
+    sleep 8
+    capture_any 33b-bus-trips
+    adb shell input swipe 585 1700 585 700 300; sleep 2
+    capture_any 33c-bus-seats
+    dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
+  else
+    log "SKIPPED 33b-bus-trips (no اعرض الرحلات button)"
+  fi
+else
+  log "SKIPPED 33-bus-top (no سوبر جيت chip)"
+fi
+
+# كل نداء مقاعد حية بيكتب سطره: المشغّل + كود الاستجابة + حجم الرد (tag: RafeeqLive)
+adb logcat -d -s RafeeqLive:* > "$OUT/live-seats-log.txt" 2>&1 || true
 
 adb logcat -d -b crash 2>&1 | tail -100 > "$OUT/logcat-crash.txt" || true
 log "done"

@@ -648,7 +648,10 @@ fun MushafReaderScreen(
                                         item.tafsir,
                                         fontSize = RafeeqType.caption,
                                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                                        color = pal.bodyMuted
+                                        // Tafsir prose is the sheet's reading text, not a caption:
+                                        // bodyMuted read as faint grey on the night panel, so the
+                                        // prose takes the reader's ink (2026-12-15).
+                                        color = pal.ink
                                     )
                                 }
                             }

@@ -33,6 +33,9 @@ import java.net.URL
  */
 object TransitLiveWiring {
 
+    /** Logcat tag for the live-seats HTTP seam; the screenshot round reads it back. */
+    private const val LIVE_TAG = "RafeeqLive"
+
     /**
      * GET [url] -> parsed JSON (MiniJson values), null on any failure.
      * 403/429 throw [LiveSeatsBlockedException] so the engine breaker
@@ -45,17 +48,24 @@ object TransitLiveWiring {
             readTimeout = 15_000
             setRequestProperty("Accept", "application/json")
         }
+        var code = -1
         try {
-            when (conn.responseCode) {
-                in 200..299 -> conn.inputStream.bufferedReader(Charsets.UTF_8).use {
-                    MiniJson.parse(it.readText())
-                }
+            code = conn.responseCode
+            // Every live-seats call logs its operator, status and body size, so a round can tell
+            // «no trips on sale» apart from «the operator refused this caller» (2026-12-15).
+            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            android.util.Log.i(LIVE_TAG, "GET $operator status=$code bytes=${body?.length ?: 0} url=$url")
+            when (code) {
+                in 200..299 -> body?.let { MiniJson.parse(it) }
                 403, 429 -> throw LiveSeatsBlockedException(operator)
                 else -> null
             }
         } catch (e: LiveSeatsBlockedException) {
+            android.util.Log.w(LIVE_TAG, "BLOCKED $operator status=$code url=$url")
             throw e
         } catch (e: Exception) {
+            android.util.Log.w(LIVE_TAG, "FAILED $operator status=$code ${e.javaClass.simpleName}: ${e.message} url=$url")
             null
         } finally {
             conn.disconnect()
