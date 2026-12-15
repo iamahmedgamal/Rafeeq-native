@@ -352,42 +352,28 @@ else
   log "SKIPPED 32-trains (no القطارات chip)"
 fi
 
-# ==== سوبر جيت (باصات): لوحة المقاعد الحية جوه كارت «سوبر جيت والشركات» ====
+# ==== سوبر جيت (باصات): لوحة المقاعد الحية ====
+# اللوحة الحية (BusBoardScreen) مركّبة جوه نفس تبويب «سوبر جيت»، تحت كارت الفلاتر
+# (TransitCatalogScreens.IntercityTab → BusBoardHost)، فالمطلوب سكرول لحد زر «اعرض الرحلات».
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 tap_frac 0.50 0.905
 if tap_label "سوبر جيت"; then
-  sleep 2
-  # الكارت تحت الطية: نسكرول الأول لحد ما يبان، وبعدين نضغطه.
-  adb shell input swipe 585 1700 585 1000 300; sleep 1.5
-  if tap_label "سوبر جيت والشركات"; then
-    sleep 3
-    capture 33-bus-board "اعرض الرحلات" "الشركة" "من:"
-    # اللوحة الحية ما بتبعتش طلب غير لما يكون فيه مسار محدد، فالـ«الكل» مش كفاية.
-    if tap_label "من: الكل"; then
-      sleep 2
-      if tap_label "القاهرة"; then sleep 2; log "bus from = القاهرة"; else log "no القاهرة in the from picker"; fi
-    else
-      log "SKIPPED bus from (no من: field)"
-    fi
-    if tap_label "إلى: الكل"; then
-      sleep 2
-      if tap_label "الإسكندرية"; then sleep 2; log "bus to = الإسكندرية"; else log "no الإسكندرية in the to picker"; fi
-    else
-      log "SKIPPED bus to (no إلى: field)"
-    fi
-    adb shell input swipe 585 1700 585 900 300; sleep 1
-    if tap_label "اعرض الرحلات" "اعرض"; then
-      sleep 10
-      capture_any 33b-bus-trips
-      adb shell input swipe 585 1700 585 700 300; sleep 2
-      capture_any 33c-bus-seats
-      dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
-    else
-      log "SKIPPED 33b-bus-trips (no اعرض الرحلات button)"
-    fi
+  sleep 3
+  capture 33-bus-board "سوبر جيت" "من" "إلى"
+  found=""
+  for i in 1 2 3 4; do
+    if grep -qF "اعرض الرحلات" /tmp/ui.xml 2>/dev/null; then found=yes; break; fi
+    adb shell input swipe 585 1700 585 800 300; sleep 2; dump
+  done
+  if [ -n "$found" ] && tap_label "اعرض الرحلات"; then
+    sleep 12
+    capture_any 33b-bus-trips
+    adb shell input swipe 585 1700 585 800 300; sleep 2
+    capture_any 33c-bus-seats
+    dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
   else
-    log "SKIPPED 33-bus-board (no سوبر جيت والشركات card)"
+    log "SKIPPED 33b-bus-trips (اعرض الرحلات never came into view after 4 scrolls)"
   fi
 else
   log "SKIPPED 33-bus-board (no سوبر جيت chip)"
