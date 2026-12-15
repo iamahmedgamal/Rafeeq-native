@@ -1,10 +1,10 @@
 # Product and brand artwork
 
 Every image here ships inside the APK; the products screen reads no image over the
-network. The files are the same artwork the website serves from
-`dashboard-website/public/product-logos/` and `public/brand-logos/`, resized for the
-56-72dp tiles the app draws them in (long side 384px for product photos, 256px for
-brand marks) and re-encoded as WebP: 1,320 KB in total instead of 2,453 KB.
+network. The original product and brand artwork mirrors the website assets listed
+below. Additional verified brand marks use the same tile sizing and are documented
+in the source ledger. Product photos are sized for 56-72dp tiles (long side 384px),
+brand marks for 256px, and stored as WebP.
 
 Catalogue: 375 records. 143 carry their own product photo,
 185 fall back to their brand mark, 47 have neither and show the
@@ -133,3 +133,22 @@ These 26 exact-brand marks were added from official brand/company sites or Wikip
 | firstparty-regina.webp | Regina | https://pastaregina.com/ | https://pastaregina.com/wp-content/uploads/2026/04/regina-pasta-logo.png | Official brand/company site |
 
 Trademark rights remain with their owners. Identifying a mark does not imply endorsement or grant a reuse licence. These marks are shipped as sourced; no edits beyond transparent-padding trim where needed, resize, and lossless WebP encoding were made.
+
+
+## Follow-up brand marks (9 files)
+
+Nine additional marks use official company wordmarks or official package photos. Package images are only contained, trimmed, or padded to fit the tile; no logo was drawn or reconstructed. Each original page and direct asset URL is recorded in `brand-mark-sources.md`.
+
+| file | catalogue brand | representation |
+|---|---|---|
+| official-birell.webp | Birell | Official can photo |
+| official-elano.webp | Elano | Official standalone wordmark |
+| official-fayrouz.webp | Fayrouz | Official can photo |
+| official-fitness.webp | Fitness | Official standalone wordmark |
+| official-hayat.webp | Hayat | Official bottle photo |
+| official-imtenan.webp | Imtenan | Official product package photo |
+| official-johnsons.webp | Johnson's | Official shampoo package photo |
+| official-safi.webp | Safi | Official logo |
+| official-yopolis.webp | Yopolis | Official yogurt-cup photo |
+
+Baraka and Chipsy remain on the default tile because no official mark or package image was verified. “Nestlé Water” also remains on the default tile: the official catalogue item page identifies the product as Nestlé Pure Life, not a separate generic Nestlé Water brand mark. The exact-label findings are recorded in `brand-mark-sources.md`.
