@@ -324,8 +324,20 @@ if tap_label "بدّل منتجك" "منتجك"; then
       fi
     }
     barcode_try 6223000350065 35-barcode-juhayna
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1
-    barcode_try 6223000758571 35b-barcode-domty
+    # الخانة اليدوية بتختفي بعد أول نتيجة، فبنعيد فتح الشاشة من الأول للرقم التاني.
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
+    tap_frac 0.90 0.905
+    adb shell input swipe 585 1700 585 900 300; sleep 1.5
+    if ! tap_label "بدّل منتجك" "منتجك"; then
+      adb shell input swipe 585 1700 585 700 300; sleep 1.5
+    fi
+    if tap_label "بدّل منتجك" "منتجك"; then
+      sleep 2
+      barcode_try 6223000758571 35b-barcode-domty
+    else
+      log "SKIPPED 35b-barcode-domty (products tile not reachable after relaunch)"
+    fi
   else
     log "SKIPPED 31-barcode (no scan chip)"
   fi
