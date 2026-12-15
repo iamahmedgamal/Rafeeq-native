@@ -38,6 +38,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -60,6 +62,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
@@ -75,7 +78,11 @@ import eg.rafeeq.app.ui.theme.RafeeqType
  * the page's text («النصوص داخلة في بعض», Ahmed on Al-Fatiha / «كمّل من
  * هنا»). Night is the default mode, so the chrome ink is light there.
  */
-internal data class ReaderColors(val bg: Color, val ink: Color, val accentText: Color)
+internal data class ReaderColors(
+    val bg: Color, val ink: Color, val accentText: Color,
+    /** The star when the page is marked: the app's brass, legible on paper and at night. */
+    val brass: Color = Color(0xFFC9A227)
+)
 
 internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when (mode) {
     MushafSettings.ReaderMode.DAY ->
@@ -201,6 +208,20 @@ fun MushafReaderScreen(
     var brightness by remember(state.page) {
         mutableStateOf(settings.brightness.toFloat())
     }
+    // Bookmarks (2026-12-15): the native reader had no bookmark store, so the action was missing
+    // from the UI entirely. It now writes the same key the mushaf home reads
+    // (rafeeq_mushaf_bookmarks, through WirdResumeReader), so a marked page shows up as a
+    // «صفحة N» chip on that home screen.
+    val bookmarkStore = remember(settings) {
+        object : eg.rafeeq.app.worship.WorshipStore {
+            override fun get(key: String): String? = settings.keyValue.get(key)
+            override fun set(key: String, value: String) { settings.keyValue.set(key, value) }
+            override fun remove(key: String) { settings.keyValue.remove(key) }
+        }
+    }
+    var markedPages by remember {
+        mutableStateOf(eg.rafeeq.app.worship.WirdResumeReader.readBookmarks(bookmarkStore))
+    }
     // Layout size of the page image, in px (onSizeChanged on the Image
     // below). The tap gesture maps through it — the page is letterboxed
     // inside it (ContentScale.Fit), so the raw tap offset is never an
@@ -279,6 +300,17 @@ fun MushafReaderScreen(
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                IconButton(
+                    onClick = {
+                        markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(eg.rafeeq.app.R.drawable.lucide_star),
+                        contentDescription = "علامة مرجعية",
+                        tint = if (markedPages.contains(state.page)) colors.brass else colors.ink
+                    )
+                }
                 Spacer(Modifier.width(4.dp))
                 TextButton(
                     onClick = {
@@ -931,7 +963,14 @@ private fun TafsirSheet(
                                 if (item.uthmaniText.isNotEmpty()) {
                                     Text(item.uthmaniText, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title))
                                 }
-                                Text(item.tafsirText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                                Text(
+                                    item.tafsirText,
+                                    fontSize = RafeeqType.body,
+                                    lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                                    // The prose is the sheet's reading text. With no colour it inherited
+                                    // a faint default and read as grey on the night panel (2026-12-15).
+                                    color = colors.ink
+                                )
                             }
                         }
                     }

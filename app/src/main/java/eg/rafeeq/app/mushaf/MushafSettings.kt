@@ -25,6 +25,9 @@ class MushafSettings(
     private val store: MushafKeyValue,
     private val clock: MushafClock = SystemMushafClock()
 ) {
+    /** The module's key-value seam: the reader's bookmark star writes the store the home reads. */
+    internal val keyValue: MushafKeyValue get() = store
+
     enum class ReaderMode { DAY, SEPIA, NIGHT }
 
     companion object {

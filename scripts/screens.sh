@@ -315,25 +315,43 @@ else
   log "SKIPPED 32-trains (no القطارات chip)"
 fi
 
-# ==== سوبر جيت (باصات): مسار المفروض فيه رحلات معروضة النهارده ====
+# ==== سوبر جيت (باصات): لوحة المقاعد الحية جوه كارت «سوبر جيت والشركات» ====
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 tap_frac 0.50 0.905
 if tap_label "سوبر جيت"; then
-  sleep 3
-  capture 33-bus-top "سوبر جيت" "اعرض الرحلات" "محطة"
-  adb shell input swipe 585 1700 585 900 300; sleep 1.5
-  if tap_label "اعرض الرحلات" "اعرض"; then
-    sleep 8
-    capture_any 33b-bus-trips
-    adb shell input swipe 585 1700 585 700 300; sleep 2
-    capture_any 33c-bus-seats
-    dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
+  sleep 2
+  if tap_label "سوبر جيت والشركات"; then
+    sleep 3
+    capture 33-bus-board "اعرض الرحلات" "الشركة" "من:"
+    # اللوحة الحية ما بتبعتش طلب غير لما يكون فيه مسار محدد، فالـ«الكل» مش كفاية.
+    if tap_label "من: الكل"; then
+      sleep 2
+      if tap_label "القاهرة"; then sleep 2; log "bus from = القاهرة"; else log "no القاهرة in the from picker"; fi
+    else
+      log "SKIPPED bus from (no من: field)"
+    fi
+    if tap_label "إلى: الكل"; then
+      sleep 2
+      if tap_label "الإسكندرية"; then sleep 2; log "bus to = الإسكندرية"; else log "no الإسكندرية in the to picker"; fi
+    else
+      log "SKIPPED bus to (no إلى: field)"
+    fi
+    adb shell input swipe 585 1700 585 900 300; sleep 1
+    if tap_label "اعرض الرحلات" "اعرض"; then
+      sleep 10
+      capture_any 33b-bus-trips
+      adb shell input swipe 585 1700 585 700 300; sleep 2
+      capture_any 33c-bus-seats
+      dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
+    else
+      log "SKIPPED 33b-bus-trips (no اعرض الرحلات button)"
+    fi
   else
-    log "SKIPPED 33b-bus-trips (no اعرض الرحلات button)"
+    log "SKIPPED 33-bus-board (no سوبر جيت والشركات card)"
   fi
 else
-  log "SKIPPED 33-bus-top (no سوبر جيت chip)"
+  log "SKIPPED 33-bus-board (no سوبر جيت chip)"
 fi
 
 # كل نداء مقاعد حية بيكتب سطره: المشغّل + كود الاستجابة + حجم الرد (tag: RafeeqLive)
