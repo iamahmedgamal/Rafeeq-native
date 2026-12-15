@@ -1,68 +1,6 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.mushaf
 
-/**
- * Crops the blank paper margin off a downloaded page bitmap.
- *
- * The page files are rendered with the text block in the upper part of the
- * sheet; drawn at the bitmap's own ratio the reader showed the verses and then
- * a dead lower half of the screen (Mewiz, 2026-12-15). The ink box is the union
- * of pixels that differ from the corner colour, with a 1% breathing margin, and
- * is used only when it removes a real band (never when it would crop a page
- * that is already tight). One pass over the pixel array per page; the result is
- * remembered with the decoded bitmap, so a brightness drag never re-runs it.
- */
-private fun trimPageMargin(src: android.graphics.Bitmap): android.graphics.Bitmap {
-    val w = src.width
-    val h = src.height
-    if (w < 8 || h < 8) return src
-    val px = IntArray(w * h)
-    src.getPixels(px, 0, w, 0, 0, w, h)
-    val bg = px[0]
-    val bgR = (bg shr 16) and 0xFF
-    val bgG = (bg shr 8) and 0xFF
-    val bgB = bg and 0xFF
-    fun differs(c: Int): Boolean {
-        val dr = kotlin.math.abs(((c shr 16) and 0xFF) - bgR)
-        val dg = kotlin.math.abs(((c shr 8) and 0xFF) - bgG)
-        val db = kotlin.math.abs((c and 0xFF) - bgB)
-        return dr + dg + db > 24
-    }
-    fun rowHasInk(y: Int): Boolean {
-        val base = y * w
-        var x = 0
-        while (x < w) { if (differs(px[base + x])) return true; x += 2 }
-        return false
-    }
-    fun colHasInk(x: Int): Boolean {
-        var y = 0
-        while (y < h) { if (differs(px[y * w + x])) return true; y += 2 }
-        return false
-    }
-    var top = 0
-    var bottom = h - 1
-    var left = 0
-    var right = w - 1
-    while (top < bottom && !rowHasInk(top)) top++
-    while (bottom > top && !rowHasInk(bottom)) bottom--
-    while (left < right && !colHasInk(left)) left++
-    while (right > left && !colHasInk(right)) right++
-    // A real crop only: at least 3% off each side, otherwise keep the page as is.
-    if (bottom - top < h * 0.97f && bottom - top > h * 0.2f) {
-        val padY = ((bottom - top) * 0.01f).toInt()
-        val padX = ((right - left) * 0.01f).toInt()
-        val x = (left - padX).coerceAtLeast(0)
-        val y = (top - padY).coerceAtLeast(0)
-        val cw = (right - left + 1 + padX * 2).coerceAtMost(w - x)
-        val ch = (bottom - top + 1 + padY * 2).coerceAtMost(h - y)
-        return try {
-            android.graphics.Bitmap.createBitmap(src, x, y, cw, ch)
-        } catch (_: Throwable) {
-            src
-        }
-    }
-    return src
-}
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
@@ -1158,4 +1096,67 @@ private fun copyAyahs(
     val clipboard =
         context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText("آية", text))
+}
+
+/**
+ * Crops the blank paper margin off a downloaded page bitmap.
+ *
+ * The page files are rendered with the text block in the upper part of the
+ * sheet; drawn at the bitmap's own ratio the reader showed the verses and then
+ * a dead lower half of the screen (Mewiz, 2026-12-15). The ink box is the union
+ * of pixels that differ from the corner colour, with a 1% breathing margin, and
+ * is used only when it removes a real band (never when it would crop a page
+ * that is already tight). One pass over the pixel array per page; the result is
+ * remembered with the decoded bitmap, so a brightness drag never re-runs it.
+ */
+private fun trimPageMargin(src: android.graphics.Bitmap): android.graphics.Bitmap {
+    val w = src.width
+    val h = src.height
+    if (w < 8 || h < 8) return src
+    val px = IntArray(w * h)
+    src.getPixels(px, 0, w, 0, 0, w, h)
+    val bg = px[0]
+    val bgR = (bg shr 16) and 0xFF
+    val bgG = (bg shr 8) and 0xFF
+    val bgB = bg and 0xFF
+    fun differs(c: Int): Boolean {
+        val dr = kotlin.math.abs(((c shr 16) and 0xFF) - bgR)
+        val dg = kotlin.math.abs(((c shr 8) and 0xFF) - bgG)
+        val db = kotlin.math.abs((c and 0xFF) - bgB)
+        return dr + dg + db > 24
+    }
+    fun rowHasInk(y: Int): Boolean {
+        val base = y * w
+        var x = 0
+        while (x < w) { if (differs(px[base + x])) return true; x += 2 }
+        return false
+    }
+    fun colHasInk(x: Int): Boolean {
+        var y = 0
+        while (y < h) { if (differs(px[y * w + x])) return true; y += 2 }
+        return false
+    }
+    var top = 0
+    var bottom = h - 1
+    var left = 0
+    var right = w - 1
+    while (top < bottom && !rowHasInk(top)) top++
+    while (bottom > top && !rowHasInk(bottom)) bottom--
+    while (left < right && !colHasInk(left)) left++
+    while (right > left && !colHasInk(right)) right++
+    // A real crop only: at least 3% off each side, otherwise keep the page as is.
+    if (bottom - top < h * 0.97f && bottom - top > h * 0.2f) {
+        val padY = ((bottom - top) * 0.01f).toInt()
+        val padX = ((right - left) * 0.01f).toInt()
+        val x = (left - padX).coerceAtLeast(0)
+        val y = (top - padY).coerceAtLeast(0)
+        val cw = (right - left + 1 + padX * 2).coerceAtMost(w - x)
+        val ch = (bottom - top + 1 + padY * 2).coerceAtMost(h - y)
+        return try {
+            android.graphics.Bitmap.createBitmap(src, x, y, cw, ch)
+        } catch (_: Throwable) {
+            src
+        }
+    }
+    return src
 }
