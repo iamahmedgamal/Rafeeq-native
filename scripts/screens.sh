@@ -386,6 +386,7 @@ tap_frac 0.50 0.905
 if tap_label "سوبر جيت"; then
   sleep 3
   capture 33-bus-board "سوبر جيت" "من" "إلى"
+    dump; cp /tmp/ui.xml "$OUT/33-bus-board-hierarchy.xml" 2>/dev/null || true
   # اللوحة الحية ما بتبعتش طلب غير لما يكون فيه محطة قيام ومحطة وصول مختلفين.
   found=""
   for i in 1 2 3; do
