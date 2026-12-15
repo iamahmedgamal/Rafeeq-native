@@ -86,6 +86,21 @@ capture() {
   return 0
 }
 
+
+# capture_any NAME — for screens that may render as an image (the mushaf page): take the frame anyway and
+# record how many text nodes the hierarchy held, so the report says what was actually on screen.
+capture_any() {
+  local name=$1
+  dismiss_intro
+  dump
+  local n
+  n=$(grep -o "<node" /tmp/ui.xml 2>/dev/null | wc -l)
+  sleep 0.8
+  shot "$name"
+  cp /tmp/ui.xml "$OUT/$name-hierarchy.xml" 2>/dev/null || true
+  log "captured $name (no text requirement; $n nodes)"
+}
+
 adb wait-for-device
 adb shell cmd uimode night yes >/dev/null 2>&1
 log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
@@ -211,6 +226,8 @@ else
 fi
 
 # المقاعد الحية: مواصلات → القطارات، ولو ظهر قسم مقاعد نصوره.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 tap_frac 0.50 0.905
 if tap_label "القطارات"; then
   sleep 3
@@ -234,14 +251,15 @@ tap_frac 0.30 0.905
 if tap_label "المصحف"; then
   sleep 2
   if tap_label "كمّل من هنا"; then
-    sleep 3
-    capture 30-mushaf-page "الفاتحة" "بِسْمِ" "بسم" "آية" "جزء"
+    sleep 4
+    if tap_label "GOT IT"; then sleep 1; log "dismissed the full-screen overlay"; fi
+    capture_any 30-mushaf-page
     if tap_label "التالية" "الصفحة التالية" "التالي"; then :; else adb shell input swipe 200 1500 1000 1500 250; fi
     sleep 2
-    capture 30b-mushaf-next "الفاتحة" "البقرة" "آية" "جزء"
+    capture_any 30b-mushaf-next
     adb shell input swipe 585 1400 585 1400 900
     sleep 1.5
-    capture 30c-mushaf-bookmark "علامة" "حفظ" "تم" "صفحة"
+    capture_any 30c-mushaf-bookmark
     dump; cp /tmp/ui.xml "$OUT/30c-hierarchy.xml" 2>/dev/null || true
     if tap_label "التفسير"; then sleep 3; capture 30d-tafsir "تفسير" "الآية" "السورة" "الفاتحة"; else log "SKIPPED 30d-tafsir"; fi
   else
@@ -251,6 +269,8 @@ else
   log "SKIPPED 30-mushaf-page (no المصحف chip)"
 fi
 
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 tap_frac 0.90 0.905
 adb shell input swipe 585 1700 585 900 300; sleep 1.5
 if tap_label "بدّل منتجك" "منتجك"; then
