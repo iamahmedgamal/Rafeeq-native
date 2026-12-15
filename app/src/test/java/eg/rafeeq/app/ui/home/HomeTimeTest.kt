@@ -17,8 +17,8 @@ class HomeTimeTest {
         assertNull(HomeTime.remaining(80, 100, 100))
     }
     @Test fun specialDaysWin() {
-        assertTrue(HomeTime.occasion("01-10-1448",true,"")!!.contains("الفطر"))
-        assertTrue(HomeTime.occasion("11-12-1448",false,null)!!.contains("الأضحى"))
+        assertEquals("عيد فطر مبارك · كل عام بخير", HomeTime.occasion("01-10-1448",true,""))
+        assertEquals("عيد الأضحى · تاني يوم", HomeTime.occasion("11-12-1448",false,null))
         assertTrue(HomeTime.occasion("",true,null)!!.contains("الكهف"))
         assertTrue(HomeTime.occasion("",true,null)!!.contains("جمعة مباركة"))
         // Arafah/Ramadan on a Friday beats the weekly Friday line.
