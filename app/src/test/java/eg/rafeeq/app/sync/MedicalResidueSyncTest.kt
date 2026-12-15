@@ -1,7 +1,5 @@
 package eg.rafeeq.app.sync
 
-import eg.rafeeq.app.family.FamilyStore
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -19,7 +17,11 @@ class MedicalResidueSyncTest {
             assertNull("$key must not sync", SyncPayloads.docIdForKey(key))
         }
     }
-    @Test fun familyNonMedicalStillSyncs() {
-        assertEquals(SyncDocs.FAMILY, SyncPayloads.docIdForKey(FamilyStore.KEY_MEMBERS))
+    @Test fun familyKeysNoLongerSync() {
+        // «بيتك» is cancelled in both variants (Ahmed, 2026-12-13): the members/role keys left
+        // with the section, so none of them may reach a sync document either.
+        for (key in listOf("rfq_fam_members", "rfq_fam_self_role", "rfq_free_children")) {
+            assertNull("$key must not sync", SyncPayloads.docIdForKey(key))
+        }
     }
 }

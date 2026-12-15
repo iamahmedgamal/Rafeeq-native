@@ -113,9 +113,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // thing on the screen, and it disappears for good once it is dismissed or installed.
             if (updateBanner != null) updateBanner()
             SearchField(onOpen = onSearch)
-            val dateLine = DateText.todayLine(now) + " · " + (hijriText ?: DateText.hijriWords(now))
+            val hijriLine = hijriText ?: DateText.hijriWords(now)
+            val dateLine = DateText.todayLine(now) + " · " + hijriLine
             if (worshipActive) {
-                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, onClick = { onOpen("worship") }, dateLine = dateLine)
+                // No occasion/fast: weekday + Hijri (HomePrayerText.fallbackLine),
+                // not the full Gregorian+Hijri line, which only stands alone below.
+                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, onClick = { onOpen("worship") },
+                    dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine))
             } else {
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
             }

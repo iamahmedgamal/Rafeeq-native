@@ -18,7 +18,6 @@ object SyncDocs {
 
     const val VAULT = "vault"
     const val EXPENSES = "expenses"
-    const val FAMILY = "family"
     const val GOALS = "goals"
     const val SETTINGS = "settings"
     const val HOME_ORDER = "homeOrder"
@@ -42,7 +41,7 @@ object SyncDocs {
      * Drive (see VaultDriveBackup), where it is visible, large enough for a vault with photos, and deleted with
      * the account if they ask. The constant stays only because the id is still in the published rules.
      */
-    val ALL = listOf(EXPENSES, FAMILY, GOALS, SETTINGS, HOME_ORDER, WORSHIP, TRIPS, CHATS)
+    val ALL = listOf(EXPENSES, GOALS, SETTINGS, HOME_ORDER, WORSHIP, TRIPS, CHATS)
 
     /** Firestore allows 1 MiB per document. Stay safely under it; anything bigger is
      * skipped with a recorded reason instead of failing the write (see [SyncEngine]). */

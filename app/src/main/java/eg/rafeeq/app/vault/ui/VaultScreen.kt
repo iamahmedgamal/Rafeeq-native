@@ -574,11 +574,20 @@ fun VaultScreen(
                 // Vault.jsx:665 - one centred card, with no «مستنداتك» title above it.
                 RfCard {
                     Text(
-                        "الخزنة فاضية. اضغط \"إضافة مستند\" لحفظ بطاقتك أو أوراقك على جهازك بأمان.",
+                        "الخزنة فاضية",
+                        fontSize = RafeeqType.body,
+                        fontWeight = FontWeight.Bold,
+                        color = onInk(),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    )
+                    Text(
+                        "ابدأ بصورة بطاقتك أو أي ورقة مهمة: اضغط «إضافة مستند» واختار الصورة. " +
+                            "المستند بيتحفظ على جهازك، ولو فعّلت الرقم السري بيبقى مشفّر بيه.",
                         fontSize = RafeeqType.caption,
                         color = onInk(),
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)
                     )
                 }
             } else {

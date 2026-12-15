@@ -50,7 +50,7 @@ android {
   compileSdk = 36
   defaultConfig {
     // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
-    applicationId = "eg.rafeeq.app"; minSdk = 26; targetSdk = 36; versionName = "2.11.1"
+    applicationId = "eg.rafeeq.app"; minSdk = 24; targetSdk = 36; versionName = "2.11.1"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
   // Two channels, one app. Both carry the same applicationId and the same signing key, so a phone never ends up
@@ -77,7 +77,14 @@ android {
   }
   buildFeatures { compose = true; buildConfig = true }
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
-  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+  compileOptions {
+    // Android 7 (API 24/25) has no java.time / java.util.Base64 on device; core library
+    // desugaring bundles them (119 files use java.time). Without this the app crashes on
+    // Android 7 at first prayer-time computation. Notification channels and adaptive
+    // icons are already guarded / in mipmap-anydpi-v26, with legacy mipmap PNGs below 26.
+    isCoreLibraryDesugaringEnabled = true
+    sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17
+  }
   kotlinOptions { jvmTarget = "17" }
   // Temporary workaround until the orphaned transportPrices *.json.gz files are deleted
   // via a real checkout (snapshot-push cannot delete): the .json twins already carry the
@@ -142,6 +149,7 @@ if (!withPaparazzi) {
   }
 }
 dependencies {
+  coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
   // Run #24: the ~50 Paparazzi shot files live in src/test, so every testDebugUnitTest compiles them
   // while the Paparazzi library was never on the test classpath. 1.3.4 matches this module
   // (Kotlin 1.9.24, compileSdk 34); the plugin is already declared at the same version in the

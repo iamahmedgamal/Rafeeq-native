@@ -3,7 +3,6 @@ package eg.rafeeq.app
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.core.FileExportIo
 import eg.rafeeq.app.core.NoFileExportIo
-import eg.rafeeq.app.export.FamilyWorkbooks
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -42,15 +41,4 @@ class FileExportIoTest {
         assertTrue(io.calls.single().third == 12)
     }
 
-    /**
-     * The family workbook is built in main code and handed to the same seam, with the xlsx mime type. It is one
-     * workbook now: the medications file left with the medical sections.
-     */
-    @Test
-    fun theFamilyWorkbookArrivesAtTheSeamAsXlsx() = runBlocking {
-        val io = RecordingIo(canShare = true)
-        val health = FamilyWorkbooks.health()
-        assertTrue(io.share(FamilyWorkbooks.HEALTH_FILE_NAME, FamilyWorkbooks.MIME_XLSX, health))
-        assertTrue(io.calls.all { it.second == FamilyWorkbooks.MIME_XLSX })
-    }
 }

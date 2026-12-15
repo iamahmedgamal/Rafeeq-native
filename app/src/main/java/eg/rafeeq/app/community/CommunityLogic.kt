@@ -181,6 +181,8 @@ object Rooms {
 object CommunityGate {
     const val SIGN_IN_TITLE = "سجّل دخولك عشان تشوف مشاركات المجتمع وتشارك"
     const val SIGN_IN_BUTTON = "سجّل دخولك"
+    /** Guest empty state: why sign-in, and the one next step after it. */
+    const val SIGN_IN_HINT = "المشاركات والتعليقات للأعضاء المسجّلين بس. سجّل دخولك بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك."
     const val LOADING_POSTS = "جارٍ تحميل المشاركات..."
     const val LOADING_SAVED = "جارٍ تحميل المشاركات المحفوظة..."
     const val LOADING_COMMENTS = "جارٍ تحميل التعليقات..."

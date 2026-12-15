@@ -3,7 +3,6 @@ package eg.rafeeq.app.sync
 import eg.rafeeq.app.assistant.AssistantChat
 import eg.rafeeq.app.expenses.ExpensesStore
 import eg.rafeeq.app.expenses.Json
-import eg.rafeeq.app.family.FamilyStore
 import eg.rafeeq.app.goals.GoalsStore
 import eg.rafeeq.app.profile.AdhanSounds
 import eg.rafeeq.app.profile.NotifPrefsStore
@@ -18,7 +17,7 @@ import eg.rafeeq.app.worship.ui.WorshipCache
  * into a payload string, and how a downloaded payload is written back.
  *
  * Two shapes, on purpose:
- * - Key/value groups (expenses, family, goals, settings) are raw passthrough:
+ * - Key/value groups (expenses, goals, settings) are raw passthrough:
  *   `{"keys": {"<legacy key>": "<stored string>", ...}}`. The stored strings are
  *   copied verbatim, never re-parsed, so a shape the reader does not understand yet
  *   still syncs without loss. A group with nothing stored locally builds to null
@@ -39,13 +38,8 @@ object SyncPayloads {
         "rfq_budget_categories"
     )
 
-    // Medical and growth keys (meds/fevers/growth/labs/vitals/doses/infant) deliberately NOT synced:
-    // those features left the app on 12 Dec 2026; existing local data stays dormant on device, never deleted.
-    private val FAMILY_KEYS = setOf(
-        FamilyStore.KEY_MEMBERS,
-        FamilyStore.KEY_SELF_ROLE,
-        FamilyStore.KEY_FREE_CHILDREN
-    )
+    // «بيتك»/family keys are deliberately NOT synced: the section is cancelled in both variants
+    // (Ahmed, 2026-12-13) and its code is removed; existing local data stays dormant, never deleted.
 
     private val SETTINGS_KEYS = setOf(
         // AppSettings: theme mode, colour theme, haptic level.
@@ -72,7 +66,6 @@ object SyncPayloads {
      * Used by [SyncingKeyValueStore] to turn a local write into a dirty document. */
     fun docIdForKey(key: String): String? = when {
         key in EXPENSE_KEYS -> SyncDocs.EXPENSES
-        key in FAMILY_KEYS -> SyncDocs.FAMILY
         key == GoalsStore.KEY || key.startsWith("rfq_goals") -> SyncDocs.GOALS
         key in SETTINGS_KEYS -> SyncDocs.SETTINGS
         key in WORSHIP_KEYS -> SyncDocs.WORSHIP
@@ -91,7 +84,6 @@ object SyncPayloads {
             Json.write(linkedMapOf<String, Any?>("order" to order))
         }
         SyncDocs.EXPENSES -> keysPayload(store, EXPENSE_KEYS)
-        SyncDocs.FAMILY -> keysPayload(store, FAMILY_KEYS)
         SyncDocs.GOALS -> keysPayload(store, goalsKeys(store))
         SyncDocs.SETTINGS -> keysPayload(store, SETTINGS_KEYS)
         SyncDocs.WORSHIP -> keysPayload(store, WORSHIP_KEYS)
@@ -151,7 +143,7 @@ object SyncPayloads {
             store.set(AssistantChat.STORE_KEY, trimmed)
             true
         }
-        SyncDocs.EXPENSES, SyncDocs.FAMILY, SyncDocs.GOALS, SyncDocs.SETTINGS, SyncDocs.WORSHIP, SyncDocs.TRIPS -> {
+        SyncDocs.EXPENSES, SyncDocs.GOALS, SyncDocs.SETTINGS, SyncDocs.WORSHIP, SyncDocs.TRIPS -> {
             val root = Json.asObject(Json.parse(payload)) ?: return false
             val keys = Json.asObject(root["keys"]) ?: return false
             // Validate everything before writing anything: a half-applied download

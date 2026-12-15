@@ -68,6 +68,19 @@ object HomePrayerText {
         return if (relevant) fastingLine("sunnah", "صيام $dayName", today) else null
     }
 
+    /**
+     * The live line when there is no occasion/fast to name (Ahmed delegated the
+     * choice, 2026-12-15): weekday + Hijri date, «الثلاثاء · 26 جمادى الآخرة 1448».
+     * The alternatives were weighed and dropped: Gregorian+Hijri was long and the
+     * numeric Gregorian date is already on the phone itself, so it crowded the
+     * calm card without adding anything; Hijri alone lost the weekday, which is
+     * what ties the line to today; place+Hijri repeated the place the weather
+     * strip directly under the card already names; empty left a dead gap in a
+     * card whose whole point is that it is alive. Weekday+Hijri is short, changes
+     * every day, and is the date this card's own world runs on.
+     */
+    fun fallbackLine(weekday: String, hijri: String): String = "$weekday · $hijri"
+
     /** Cache date wins when it is today's; the device Umm al-Qura date otherwise. */
     fun hijri(cacheDateKey: String?, cacheHijri: String?, todayKey: String, device: String): String =
         if (cacheDateKey == todayKey && !cacheHijri.isNullOrEmpty()) DateText.hijriApiToWords(cacheHijri) else device

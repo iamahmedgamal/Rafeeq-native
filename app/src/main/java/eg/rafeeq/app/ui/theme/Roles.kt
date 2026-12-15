@@ -62,6 +62,25 @@ val RafeeqPalette.premium: Color get() = brass
  *  - [actionSoft]  a quiet wash of the action colour (selected-chip fill is
  *    [selectedFill]; this is for icon tiles and other non-state washes).
  */
+/**
+ * The card edge, one step darker than the generated [line] (Ahmed, 2026-12-15: «حدود الكروت تتغمق درجة»).
+ * Classic [line] #DCE6E3 on paper #F4F7F6 measures 1.18:1 — a card the same colour as the page
+ * (see Surfaces.kt) separated by a border that faint reads as no border at all. Ten percent of the
+ * way from [line] to the theme's own [nile] is that one step: classic #C8D5D3 = 1.40:1 on paper,
+ * and every one of the 13 themes lands between 1.37:1 and 1.45:1 (ThemeContrastTest holds the
+ * 1.35–1.50 band). Toward [nile], not black or [brand], so the edge stays the theme's own hue.
+ * Dark is untouched: [nightLine] already measures 1.29–1.54:1 on night2. The light/dark tell is
+ * the same one [cardSurface] uses (a light card is white). [Palettes.kt] is generated and is not
+ * edited; [withDarkerCardBorder] is applied once in RafeeqTheme, so every `p.line` / [dividerLine]
+ * border in the app — cards, hairlines, unselected chips, inputs, all the one token — takes the
+ * same single step and no other colour moves.
+ */
+val RafeeqPalette.cardBorder: Color get() = if (card == Color.White) lerp(line, nile, 0.10f) else nightLine
+
+/** This palette with [line] and [divider] stepped to [cardBorder]; a dark palette returns itself. */
+fun RafeeqPalette.withDarkerCardBorder(): RafeeqPalette =
+    if (card == Color.White) copy(line = cardBorder, divider = cardBorder) else this
+
 val RafeeqPalette.mutedText: Color get() = muted
 val RafeeqPalette.subtleText: Color get() = readable(subtle, cardSurface)
 val RafeeqPalette.cardSurface: Color get() = if (card == Color.White) paper else card

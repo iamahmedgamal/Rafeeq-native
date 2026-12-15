@@ -4,9 +4,6 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.core.FixedEntitlements
-import eg.rafeeq.app.family.FamilyMember
-import eg.rafeeq.app.family.FamilyStore
-import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.nav.NavState
 import eg.rafeeq.app.profile.ThemesSheetBody
 import eg.rafeeq.app.pro.ui.ProWall
@@ -17,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The Pro walls, rendered: the three places where something is actually withheld (a second child's records, a vault
+ * The Pro walls, rendered: the places where something is actually withheld (a vault
  * backup bigger than the plan, a locked colour theme). Each one is the account screen's own card, not a new visual, so
  * these images are the check that it reads as one product away from «حسابي».
  *
@@ -35,10 +32,6 @@ class ProWallShots {
 
     private fun free() = AppServices(store = MemoryStore(), entitlements = FixedEntitlements(false))
 
-    private val self = FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21")
-    private val first = FamilyMember("c1", "سلمى", "طفل", birthDate = "2026-10-01")
-    private val second = FamilyMember("c2", "يوسف", "طفل", birthDate = "2023-04-12")
-
     @Test fun proWallAlone() = paparazzi.snapshot("pro_wall_320") {
         RafeeqTheme { ProWall(free(), "بيانات كل الأطفال", "الباقة المجانية بتفتح بيانات طفل واحد.") }
     }
@@ -46,19 +39,6 @@ class ProWallShots {
     @Test fun proWallAloneDark() = paparazzi.snapshot("pro_wall_320_dark") {
         RafeeqTheme(theme = "classic", forceDark = true) {
             ProWall(free(), "بيانات كل الأطفال", "الباقة المجانية بتفتح بيانات طفل واحد.")
-        }
-    }
-
-    @Test fun familyWall() {
-        val store = MemoryStore()
-        FamilyStore.writeMembers(store, listOf(self, first, second))
-        paparazzi.snapshot("pro_wall_family") {
-            RafeeqTheme {
-                FamilyScreen(
-                    AppServices(store = store, entitlements = FixedEntitlements(false)),
-                    NavState(), initialSel = "c1"
-                )
-            }
         }
     }
 

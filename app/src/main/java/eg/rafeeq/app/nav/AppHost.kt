@@ -76,7 +76,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     // route can be reached around it. Optional updates stay a banner on the home screen.
     eg.rafeeq.app.profile.MandatoryUpdateGate(services)
     Box(Modifier.weight(1f)) {
-    if (cur.tab == "home" || cur.tab == "family") {
+    if (cur.tab == "home") {
         // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
         // string to nav.open made it a tab id nobody routes, so the button landed on a stub screen instead.
         eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->

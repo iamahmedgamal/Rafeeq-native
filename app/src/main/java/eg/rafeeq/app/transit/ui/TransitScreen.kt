@@ -18,30 +18,38 @@ import eg.rafeeq.app.transit.TransitWiringLogic
 import eg.rafeeq.app.ui.kit.*
 
 /**
- * Section order (Ahmed, 2026-12-11/12): best, metro, trains (قطارات مصر),
- * SuperJet, public transport, stands/microbuses last of the main sections —
- * then BRT, LRT and monorail. Stands and microbuses are one section, never
- * two chips for the same thing. Naming: «وايت باص» never «أبيض باص»;
- * «قطارات مصر» / «سكك حديد مصر» never «السكة الحديدية».
+ * Section order (Ahmed, 2026-12-15, superseding 2026-12-11/12): «الأفضل» is
+ * gone for good — it was only the metro under another name. The main
+ * sections keep their stable order, metro first and stands/microbuses last
+ * of them; BRT (الترددي), the capital train (قطار العاصمة) and the monorail
+ * sit below them in their own row, always visible rather than behind a
+ * «المزيد» tap, so no section hides and navigation does not change shape.
+ * Stands and microbuses are one section, never two chips for the same
+ * thing. Naming: «وايت باص» never «أبيض باص»; «قطارات مصر» /
+ * «سكك حديد مصر» never «السكة الحديدية».
  */
-internal val TRANSIT_SUBS = listOf(
-    "best" to "الأفضل",
+internal val TRANSIT_MAIN_SUBS = listOf(
     "metro" to "المترو",
     "trains" to "القطارات",
     "intercity" to "سوبر جيت",
     "buses" to "النقل العام",
-    "stands" to "مواقف وميكروباص",
+    "stands" to "مواقف وميكروباص"
+)
+internal val TRANSIT_SECONDARY_SUBS = listOf(
     "brt" to "الترددي BRT",
     "lrt" to "قطار العاصمة",
     "monorail" to "المونوريل"
 )
+internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
 
 @Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null,
                               transitCommunity: TransitCommunityRepository? = null) {
     val ctx = LocalContext.current
     val repo = remember { TransitRepo.load(ctx) }
     var sub by rememberSaveable {
-        mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "best")
+        // "best" was the metro's old name: an old route still lands on the
+        // metro, it just never shows a chip of its own again.
+        mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; "best" -> "metro"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "metro")
     }
     ScreenScaffold("المواصلات", nav, scroll = false) {
         // Flexible section grid: 2 columns on narrow screens, 3 otherwise —
@@ -50,7 +58,11 @@ internal val TRANSIT_SUBS = listOf(
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val columns = if (maxWidth < 340.dp) 2 else 3
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TRANSIT_SUBS.chunked(columns).forEach { row ->
+                    // Main sections first, then the secondary three starting
+                    // their own row underneath — never mixed into the main
+                    // grid, never hidden behind «المزيد».
+                    listOf(TRANSIT_MAIN_SUBS, TRANSIT_SECONDARY_SUBS).forEach { group ->
+                    group.chunked(columns).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             // maxLines = 2: «مواقف وميكروباص» in a third of
                             // 393dp cannot fit one line with breathing
@@ -58,6 +70,7 @@ internal val TRANSIT_SUBS = listOf(
                             row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k, Modifier.fillMaxWidth(), maxLines = 2) { sub = k } } }
                             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
+                    }
                     }
                 }
             }
@@ -92,7 +105,7 @@ internal val TRANSIT_SUBS = listOf(
             // honest fallback, the section (and screen) never goes empty.
             SectionGuard(sub) {
             when (sub) {
-                "best", "metro" -> MetroTab(repo, services.store)
+                "metro" -> MetroTab(repo, services.store)
                 "buses" -> BusesTab(repo)
                 "stands" -> {
                     HubsTab(repo, standsMode = true)

@@ -336,7 +336,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // Guest (or an account without an email): the rules would refuse the
         // read, so say what is needed and offer the sign-in, nothing else.
         ScreenScaffold("المجتمع", nav) {
-            EmptyState(CommunityGate.SIGN_IN_TITLE, null) {
+            EmptyState(CommunityGate.SIGN_IN_TITLE, CommunityGate.SIGN_IN_HINT) {
                 RfButton(CommunityGate.SIGN_IN_BUTTON, {
                     if (!signInBusy) {
                         signInBusy = true

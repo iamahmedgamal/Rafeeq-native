@@ -65,6 +65,12 @@ class HomePrayerTextTest {
         )
         assertEquals(null, HomePrayerText.liveLine(null, DayOfWeek.MONDAY))
     }
+    @Test fun fallbackLineIsWeekdayAndHijriOnly() {
+        // No occasion/fast: «الثلاثاء · 26 جمادى الآخرة 1448» — no numeric
+        // Gregorian date crowding the card (Ahmed delegated the choice).
+        assertEquals("الثلاثاء · 26 جمادى الآخرة 1448", HomePrayerText.fallbackLine("الثلاثاء", "26 جمادى الآخرة 1448"))
+    }
+
     @Test fun hijri() {
         assertEquals("20 جمادى الآخرة 1448", HomePrayerText.hijri("2026-12-04", "20-06-1448", "2026-12-04", "dev"))
         assertEquals("dev", HomePrayerText.hijri("2026-12-03", "20-06-1448", "2026-12-04", "dev"))

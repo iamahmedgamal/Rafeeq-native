@@ -52,8 +52,10 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
     val base0 = RafeeqThemes.all[if (theme == "auto") "classic" else theme] ?: RafeeqThemes.all.getValue("classic")
     // html.amoled: --c-night 0 0 0, --c-night-2 10 10 10, --c-night-line 38 38 38
     val surface0 = if (amoledOn) base0.copy(night = androidx.compose.ui.graphics.Color.Black, night2 = androidx.compose.ui.graphics.Color(0xFF0A0A0A), nightLine = androidx.compose.ui.graphics.Color(0xFF262626)) else base0
-    // dark surfaces get the dark text tokens, so every screen reads p.danger / p.warning and is right on both
-    val p = if (dark) surface0.forDark() else surface0
+    // dark surfaces get the dark text tokens, so every screen reads p.danger / p.warning and is right on both.
+    // Light takes the one-step-darker card border (Roles.kt cardBorder: 1.18:1 -> 1.40:1 classic);
+    // applied here, the single place the palette is provided, so every p.line border follows.
+    val p = if (dark) surface0.forDark() else surface0.withDarkerCardBorder()
     val scheme = if (dark) darkColorScheme(
         primary = p.brandLight, onPrimary = p.night, background = p.night, onBackground = p.paper,
         surface = p.night2, onSurface = p.paper, outline = p.nightLine, secondary = p.brass
