@@ -22,11 +22,11 @@ class SubShotTest {
         paparazzi.snapshot("sub_${name}_dark") { RafeeqTheme(theme = "classic", forceDark = true) { androidx.compose.material3.Surface { Column(Modifier.padding(10.dp).verticalScroll(rememberScrollState())) { c() } } } }
     }
     private val fake = object : PlayBilling {
-        override suspend fun loadPlans() = listOf(PlayPlan("monthly", "m", "EGP 34.99 (test)"), PlayPlan("yearly", "y", "EGP 299.99 (test)"))
+        override suspend fun loadPlans() = listOf(PlayPlan("monthly", "m", "EGP 39.99 (test)"), PlayPlan("yearly", "y", "EGP 339.99 (test)"))
         override suspend fun buy(plan: PlayPlan): String? = null
         override suspend fun restore(): String? = null
     }
-    private val fake0 = listOf(PlayPlan("monthly", "m", "EGP 34.99 (test)"), PlayPlan("yearly", "y", "EGP 299.99 (test)"))
+    private val fake0 = listOf(PlayPlan("monthly", "m", "EGP 39.99 (test)"), PlayPlan("yearly", "y", "EGP 339.99 (test)"))
     private val free = SubscriptionStatus(false, "free", 0, false, null, null, "الباقة المجانية")
     private val pro = SubscriptionStatus(true, "pro", 12, false, "2026-11-01T10:00:00.000Z", "2026-12-17T10:00:00.000Z", "رفيق Pro شهري")
     @Test fun freeCollapsed() = both("free_collapsed") { SubscriptionCard(free, false, false) }

@@ -115,14 +115,11 @@ object ManualPro {
     const val SIGNED_OUT = "سجّل دخولك بحساب Google الأول عشان نربط الطلب بحسابك."
     const val SEND_FAILED = "الطلب ما اتبعتش. جرّب تاني."
     const val ROUTES_MISSING = "روابط الدفع مش متاحة من لوحة التحكم لسه."
-    const val TITLE = "الاشتراك في رفيق Pro"
+    const val TITLE = "الاشتراك اليدوي في رفيق Pro"
     const val HOW = "اختار الباقة، حوّل المبلغ على إنستاباي أو باي بال، وارفع صورة التحويل. بنفعّل حسابك بعد ما نتأكد."
     const val DEFAULT_NOTE = "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل."
 
-    /**
-     * The fallback when neither document has answered. The amounts are the ones in settings/pricing today
-     * (89 for three months since 12 Dec, the owner's decision); the price of record still wins whenever it arrives.
-     */
+    /** Fallback for the manual-payment flow only, not a Google Play price. */
     val DEFAULT_PLANS: List<ManualPlan> = listOf(
         ManualPlan("monthly", "شهري", 34.99, CURRENCY_CODE, 1),
         ManualPlan("quarterly", "تلات شهور", 89.0, CURRENCY_CODE, 3),
