@@ -157,6 +157,75 @@ tap_frac 0.30 0.905
 if tap_label "القبلة"; then capture 08b-qibla-light "القبلة" "اتجاه"; else log "SKIPPED 08b-qibla-light (no القبلة control inside صلاتك)"; fi
 adb shell cmd uimode night yes >/dev/null 2>&1
 
+# ==== إثباتات 2026-12-15 (المصحف، الراديو، الباركود، المقاعد الحية) ====
+adb shell cmd uimode night yes >/dev/null 2>&1
+sleep 1
+
+# المصحف: صلاتك → المصحف، صفحة، ثم صفحة تانية، ثم محاولة علامة بضغط مطوّل.
+tap_frac 0.30 0.905
+if tap_label "المصحف"; then
+  sleep 2
+  capture 20-mushaf "المصحف" "سورة" "صفحة" "آية" "تحميل"
+  if tap_label "التالية" "الصفحة التالية" "التالي"; then :; else adb shell input swipe 200 1500 1000 1500 250; fi
+  sleep 2
+  capture 20b-mushaf-next "المصحف" "سورة" "صفحة" "آية"
+  adb shell input swipe 585 1400 585 1400 900
+  sleep 1.5
+  capture 20c-mushaf-bookmark "علامة" "حفظ" "العلامة" "صفحة" "المصحف"
+  dump; cp /tmp/ui.xml "$OUT/20c-hierarchy.xml" 2>/dev/null || true
+else
+  log "SKIPPED 20-mushaf (no المصحف chip inside صلاتك)"
+fi
+
+# الراديو: صلاتك → الاستماع → «تشغيل البث المباشر»، والدليل من النظام نفسه.
+tap_frac 0.30 0.905
+if tap_label "الاستماع"; then
+  sleep 1.5
+  if tap_label "تشغيل البث المباشر"; then
+    sleep 8
+    capture 21-radio "إيقاف مؤقت" "بيتشغّل دلوقتي" "جاري التشغيل" "حاول تاني"
+    dump; cp /tmp/ui.xml "$OUT/21-radio-hierarchy.xml" 2>/dev/null || true
+    adb shell dumpsys media_session > "$OUT/radio-media-session.txt" 2>&1 || true
+    adb shell dumpsys audio > "$OUT/radio-audio.txt" 2>&1 || true
+    adb logcat -d 2>/dev/null | grep -iE "exoplayer|audiotrack|media3|AudioFlinger" | tail -80 > "$OUT/radio-logcat.txt" || true
+  else
+    log "SKIPPED 21-radio (no تشغيل البث المباشر button)"
+  fi
+else
+  log "SKIPPED 21-radio (no الاستماع chip)"
+fi
+
+# الباركود: الرئيسية → «بدّل منتجك» → «امسح الباركود بالكاميرا».
+tap_frac 0.90 0.905
+if tap_label "بدّل منتجك" "منتجك"; then
+  sleep 2
+  if tap_label "امسح الباركود بالكاميرا" "امسح"; then
+    sleep 3
+    capture 22-barcode "الكاميرا" "الباركود" "اكتب" "مسح"
+    dump; cp /tmp/ui.xml "$OUT/22-barcode-hierarchy.xml" 2>/dev/null || true
+  else
+    log "SKIPPED 22-barcode (no scan chip on the products screen)"
+  fi
+else
+  log "SKIPPED 22-barcode (no بدّل منتجك tile on home)"
+fi
+
+# المقاعد الحية: مواصلات → القطارات، ولو ظهر قسم مقاعد نصوره.
+tap_frac 0.50 0.905
+if tap_label "القطارات"; then
+  sleep 3
+  capture 23-trains "قطار" "رحلة" "المقاعد" "محطة"
+  dump; cp /tmp/ui.xml "$OUT/23-trains-hierarchy.xml" 2>/dev/null || true
+  if tap_label "المقاعد الحية" "المقاعد"; then
+    sleep 3
+    capture 23b-live-seats "مقعد" "المقاعد" "متاح" "الرحلات"
+  else
+    log "SKIPPED 23b-live-seats (no seats control on the trains tab)"
+  fi
+else
+  log "SKIPPED 23-trains (no القطارات chip)"
+fi
+
 adb logcat -d -b crash 2>&1 | tail -100 > "$OUT/logcat-crash.txt" || true
 log "done"
 exit 0
