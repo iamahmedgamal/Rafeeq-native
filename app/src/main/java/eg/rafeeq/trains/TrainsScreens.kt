@@ -211,7 +211,10 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     // horizontal lg here double-padded and clipped the right edge.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
+        // 16dp left the last row under the bottom tab bar (its chip was cut
+        // in half, Mewiz 2026-12-15). 110dp clears the bar plus the system
+        // navigation inset.
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
         item {

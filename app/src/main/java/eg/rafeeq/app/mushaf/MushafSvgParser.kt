@@ -175,12 +175,26 @@ object MushafSvgParser {
         } else {
             null
         }
+        // CLAMP (2026-12-15, the page left its bottom half empty): a path
+        // whose bounds land outside the viewBox - one stray coordinate in a
+        // ligature is enough - stretched the ink box past the paper, so the
+        // page was fitted into a frame taller than itself and the text ended
+        // up in the top half with dead space under it. The ink box is now
+        // intersected with the viewBox: no path can frame more than the page
+        // it is drawn on.
+        val clamped = ink?.let { i ->
+            val x1 = maxOf(i.x, vb.x)
+            val y1 = maxOf(i.y, vb.y)
+            val x2 = minOf(i.x + i.width, vb.x + vb.width)
+            val y2 = minOf(i.y + i.height, vb.y + vb.height)
+            if (x2 > x1 && y2 > y1) SvgRect(x1, y1, x2 - x1, y2 - y1) else null
+        }
         // Frame on the ink box (mirror of Phase 1 cropMushafSvg), with the
         // same fallback when the ink box is not a page.
-        val frame = if (ink != null && ink.width > vb.width * 0.1f && ink.height > vb.height * 0.1f) {
-            val padX = ink.width * 0.004f
-            val padY = ink.height * 0.004f
-            SvgRect(ink.x - padX, ink.y - padY, ink.width + padX * 2f, ink.height + padY * 2f)
+        val frame = if (clamped != null && clamped.width > vb.width * 0.1f && clamped.height > vb.height * 0.1f) {
+            val padX = clamped.width * 0.004f
+            val padY = clamped.height * 0.004f
+            SvgRect(clamped.x - padX, clamped.y - padY, clamped.width + padX * 2f, clamped.height + padY * 2f)
         } else {
             val padX = vb.width * 0.018f
             val padY = vb.height * 0.015f

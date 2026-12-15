@@ -223,9 +223,13 @@ fun AskMojarrabCard(onClick: () -> Unit) {
     val dark = LocalIsDark.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
         .clickable(onClick = onClick).semantics { contentDescription = "اسأل مجرب، تجارب المجتمع" }
-        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        // Tightened (Mewiz, 2026-12-15: a wide empty band under the community
+        // card): the 48dp icon forced the row taller than its two lines, and
+        // the 12dp padding topped it up. 40dp + 8dp keeps the icon readable
+        // and removes the band.
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(p.brand), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(p.brand), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -265,9 +269,11 @@ fun VaultHomeCard(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
         .clickable(onClick = onClick).semantics { contentDescription = "الخزنة" }
-        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        // Tightened with the community card (Mewiz, 2026-12-15): same empty
+        // band under the two lines, same cause.
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f)) {

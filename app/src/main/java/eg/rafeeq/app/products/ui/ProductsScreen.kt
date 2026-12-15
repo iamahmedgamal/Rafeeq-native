@@ -200,6 +200,15 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         classification = ProductLogic.CLASS_REVIEWED
                     }
                 }
+                // The chips are filters, not a breakdown: most products carry
+                // no verdict at all, so the three counts read as broken
+                // arithmetic. The remainder is named here so the numbers add
+                // up in the open (Mewiz, 2026-12-15).
+                val unclassified = (products.size - verdictCounts.first - verdictCounts.second).coerceAtLeast(0)
+                MutedText("مقاطعة " + verdictCounts.first +
+                    " + مش في القائمة " + verdictCounts.second +
+                    " + لسه ما اتصنّفوش " + unclassified +
+                    " = الكل " + products.size)
             }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {

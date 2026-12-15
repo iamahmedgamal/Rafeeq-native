@@ -219,6 +219,9 @@ fi
 tap_frac 0.90 0.905
 if tap_label "بدّل منتجك" "منتجك"; then
   sleep 2
+  # شاشة المنتجات نفسها (الشرائح والأرقام): مطلوبة في الجولة لإثبات إن الأرقام بتجمع.
+  capture 36-products "مقاطعة" "الكل" "منتج"
+  dump; cp /tmp/ui.xml "$OUT/36-products-hierarchy.xml" 2>/dev/null || true
   if tap_label "امسح الباركود بالكاميرا" "امسح"; then
     sleep 3
     capture 22-barcode "الكاميرا" "الباركود" "اكتب" "مسح"

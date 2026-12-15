@@ -72,6 +72,18 @@ fun SvgPageImage(
     val matrixValues = remember(settings.mode, brightness) {
         settings.pageColorMatrix(brightnessOverride = brightness).array
     }
+    // One line per page so a screenshot round can quote the numbers that
+    // framed it (viewBox, frame, ops) instead of guessing from pixels.
+    androidx.compose.runtime.LaunchedEffect(document) {
+        val f = document.frame
+        val v = document.viewBox
+        android.util.Log.i(
+            "RafeeqMushaf",
+            "svg frame=" + f.x + "," + f.y + " " + f.width + "x" + f.height +
+                " viewBox=" + v.x + "," + v.y + " " + v.width + "x" + v.height +
+                " ops=" + document.ops.size
+        )
+    }
     val fillColors = remember(document, matrixValues) {
         document.ops.map { transformArgbWithMatrix(matrixValues, it.fillArgb) }
     }

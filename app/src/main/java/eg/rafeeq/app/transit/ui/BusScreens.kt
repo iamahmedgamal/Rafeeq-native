@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -218,7 +220,10 @@ fun BusBoardScreen(vm: BusViewModel) {
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                         .background(p.nile)
-                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
+                        // Was vertical = md: the band plus the section grid
+                        // and the company row left no room for the fields
+                        // (Mewiz, 2026-12-15).
+                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
@@ -238,12 +243,16 @@ fun BusBoardScreen(vm: BusViewModel) {
                 }
                 // Company filter: «الكل» first (Ahmed: all / GoBus /
                 // SuperJet / …), handoffs keep their honest cards.
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                ) {
-                    RfChip(text = "الكل", selected = operatorFilter == null, onClick = { vm.selectOperatorFilter(null) })
-                    vm.operators.forEach { op ->
+                // ONE ROW (Mewiz, 2026-12-15): as a FlowRow the six companies
+                // wrapped to three rows and, together with the section grid
+                // above it, pushed «إلى» and «اعرض الرحلات» off the first screen. A
+                // horizontal strip keeps every company one swipe away and gives
+                // the station fields the room they need.
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    item {
+                        RfChip(text = "الكل", selected = operatorFilter == null, onClick = { vm.selectOperatorFilter(null) })
+                    }
+                    items(vm.operators, key = { it.id }) { op ->
                         RfChip(
                             text = op.nameAr,
                             selected = operatorFilter == op.id,
