@@ -28,7 +28,6 @@ class TutorialReviewShotTest {
 
     @Test fun worship() = shot("tutr_worship", "worship", false)
     @Test fun worshipDark() = shot("tutr_worship_dark", "worship", true)
-    @Test fun family() = shot("tutr_family", "family", false)
     @Test fun vault() = shot("tutr_vault", "vault", false)
     @Test fun services() = shot("tutr_services", "services", false)
 }

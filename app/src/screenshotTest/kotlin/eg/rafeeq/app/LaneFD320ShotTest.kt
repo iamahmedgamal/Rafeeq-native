@@ -2,22 +2,19 @@ package eg.rafeeq.app
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import eg.rafeeq.app.core.AppServices
-import eg.rafeeq.app.family.FamilyMember
-import eg.rafeeq.app.family.FamilyStore
-import eg.rafeeq.app.family.ui.FamilyScreen
 import eg.rafeeq.app.nav.NavState
 import eg.rafeeq.app.schools.SchoolsLogic
 import eg.rafeeq.app.schools.ui.SchoolsStateGallery
 import eg.rafeeq.app.schools.ui.SchoolsUi
-import eg.rafeeq.app.storage.MemoryStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import org.junit.Rule
 import org.junit.Test
 
 /**
- * 320dp renders for the two lanes this branch owns: the schools directory (lane F) and the family screen
- * with a child on it, which is where the infant card sits (lane D). Light and dark for each.
+ * 320dp renders for the schools directory (lane F). Light and dark.
+ *
+ * The lane D half of this file (the family screen with a child on it) went with the family section
+ * (Ahmed, 15 Dec 2026), so only the schools shots are left.
  *
  * These need Paparazzi, so they run on the build box and not in the plain-kotlinc gate:
  *   ./gradlew :app:testDebugUnitTest --tests 'eg.rafeeq.app.LaneFD320ShotTest'
@@ -55,26 +52,6 @@ class LaneFD320ShotTest {
         }
     }
 
-    private fun familyServices(): AppServices {
-        val store = MemoryStore()
-        FamilyStore.writeMembers(
-            store,
-            listOf(
-                FamilyMember("self", "أنا", "شخصي", birthDate = "1996-12-21"),
-                FamilyMember("c1", "طفل", "طفل", birthDate = "2026-10-01")
-            )
-        )
-        return AppServices(store = store)
-    }
-
-    private fun familyShot(name: String, dark: Boolean) = paparazzi.snapshot(name) {
-        RafeeqTheme(theme = "classic", forceDark = dark) {
-            FamilyScreen(familyServices(), NavState())
-        }
-    }
-
     @Test fun schools320() = schoolsShot("schools_320", false)
     @Test fun schools320Dark() = schoolsShot("schools_320_dark", true)
-    @Test fun family320() = familyShot("family_320", false)
-    @Test fun family320Dark() = familyShot("family_320_dark", true)
 }
