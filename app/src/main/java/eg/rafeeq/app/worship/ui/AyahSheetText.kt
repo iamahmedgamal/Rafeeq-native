@@ -1,6 +1,6 @@
 package eg.rafeeq.app.worship.ui
 
-import eg.rafeeq.app.mushaf.MushafPage
+import eg.rafeeq.app.worship.MushafPage
 import eg.rafeeq.app.ui.ltr
 
 /**
