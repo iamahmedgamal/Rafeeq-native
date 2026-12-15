@@ -222,8 +222,12 @@ object WorshipHelpers {
         val next = upcoming?.let {
             it.copy(minsLeft = ceil((it.at.toEpochMilli() - now.toEpochMilli()).toDouble() / 60000.0).toInt())
         }
-        val pct = if (next != null && previous != null) {
-            (100.0 * (now.toEpochMilli() - previous.at.toEpochMilli()) / (next.at.toEpochMilli() - previous.at.toEpochMilli())).roundToInt()
+        // No previous prayer (no interval start) means no progress bar at
+        // all: pct stays null and both bars hide, rather than drawing a
+        // full or empty bar against an invented start.
+        val pct = if (next != null && previous != null && previous.at.isBefore(next.at)) {
+            (100.0 * (now.toEpochMilli() - previous.at.toEpochMilli()) / (next.at.toEpochMilli() - previous.at.toEpochMilli()))
+                .roundToInt().coerceIn(0, 100)
         } else null
         val progress = if (next == null || pct == null) null else Progress(next.label, next.minsLeft ?: 0, pct, urgencyColor(pct))
         return DatedState(todayKey, timezone, days[todayKey], next, progress, previous?.at)

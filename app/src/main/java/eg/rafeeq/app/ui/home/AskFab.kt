@@ -113,18 +113,26 @@ fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean) {
     if (!hidden && !askOpen && imeBottom == 0) {
         AskFab(scrollPx = 0, onClick = { askOpen = true }, forceVisible = true)
     }
-    if (askOpen) {
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        val guide = remember {
-            fun asset(path: String) = try { ctx.assets.open(path).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
-            fun raw(id: Int) = try { ctx.resources.openRawResource(id).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
-            eg.rafeeq.app.assistant.AssistantDataLoader.build(
-                servicesJson = asset("data/services.json"),
-                schoolsJson = asset("data/schools.json"),
-                transitJson = raw(R.raw.transit_data)
-            )
+    // The guide is read only when the assistant is opened, off the main
+    // thread, and cached for the next open — never with the home screen,
+    // and never parsed synchronously in composition.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var cachedGuide by remember(ctx) { mutableStateOf<eg.rafeeq.app.assistant.AssistantData?>(null) }
+    LaunchedEffect(askOpen, ctx) {
+        if (askOpen && cachedGuide == null) {
+            cachedGuide = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                fun asset(path: String) = try { ctx.assets.open(path).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+                fun raw(id: Int) = try { ctx.resources.openRawResource(id).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
+                eg.rafeeq.app.assistant.AssistantDataLoader.build(
+                    servicesJson = asset("data/services.json"),
+                    schoolsJson = asset("data/schools.json"),
+                    transitJson = raw(R.raw.transit_data)
+                )
+            }
         }
-        AskRafeeqModalSheet(services, guide, services.flags.healthFeatures) { askOpen = false }
+    }
+    if (askOpen) {
+        AskRafeeqModalSheet(services, cachedGuide, services.flags.healthFeatures) { askOpen = false }
     }
 }
 

@@ -62,8 +62,19 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
     val sources = remember(catalog) { catalog.map { it.source }.filter { it.isNotBlank() }.distinct().sorted() }
     var recentIds by remember { mutableStateOf(loadRecent(services)) }
     val recent = recentIds.mapNotNull { id -> catalog.firstOrNull { it.id == id } }
-    val filtered = remember(catalog, query, selectedSource) {
-        val q = SearchIndex.norm(query)
+    // Debounce the directory search: filtering (with a norm() per service
+    // name and source) waits for a pause in typing instead of running on
+    // every keystroke. Clearing the box applies at once.
+    var debouncedQuery by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(query) {
+        if (query.isBlank()) debouncedQuery = query
+        else {
+            kotlinx.coroutines.delay(200)
+            debouncedQuery = query
+        }
+    }
+    val filtered = remember(catalog, debouncedQuery, selectedSource) {
+        val q = SearchIndex.norm(debouncedQuery)
         val aliasIds = SearchAliases.MAP.entries.filter { q.isNotBlank() && q.contains(SearchIndex.norm(it.key)) }
             .flatMap { it.value }.map { it.removePrefix("service:") }.toSet()
         catalog.filter { service ->
