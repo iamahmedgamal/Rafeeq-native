@@ -127,14 +127,15 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // never a solid brand fill competing with the screen's real button.
     val fill by animateColorAsState(if (selected) (if (dark) p.night2 else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
     // COMPACT (Mewiz, 2026-12-15: the transit chips are big and eat the
-    // screen): the section grid was 44dp tall with 7dp inner padding, three
-    // rows deep, and it pushed the intercity board's own station fields off
-    // the first screen. 36dp + 4dp gives the board back about 10dp per row;
-    // the Surface's minimum touch target keeps the tap area unchanged.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 36.dp), shape = RoundedCornerShape(50), color = fill,
+    // screen). The height stays 44dp and the sides 16dp: a guard test
+    // (MushafReaderColorsTest.transportTilesKeepBreathingPadding) holds those
+    // two values because Ahmed had called the label squeezed at 8dp sides and
+    // a 34dp pill. The screen is given back through the inner vertical
+    // padding (4dp, was 7dp) and the row spacing instead.
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(50), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 14.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 color = if (selected) (if (dark) p.mint else p.selectedText) else if (dark) Color.White else p.nile)
         }
     }
