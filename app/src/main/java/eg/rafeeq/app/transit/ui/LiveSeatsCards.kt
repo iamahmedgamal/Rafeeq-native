@@ -58,6 +58,14 @@ fun departClockAr(departAt: String?): String? {
     return t.takeIf { it.length == 5 && it[2] == ':' && it.all { c -> c.isDigit() || c == ':' } }
 }
 
+/** The operator's exact fare in EGP, Western digits, no invented decimals (390, not 390.00). Null when absent. */
+fun fareEgpAr(fare: Double?): String? {
+    if (fare == null || !fare.isFinite() || fare <= 0) return null
+    val rounded = Math.round(fare * 100) / 100.0
+    val text = if (rounded == Math.floor(rounded)) rounded.toLong().toString() else rounded.toString()
+    return "$text ج.م"
+}
+
 /**
  * One operator's live board (trains / SuperJet): trips with seats,
  * stale age label, and the booking link always present. An empty live
@@ -87,11 +95,18 @@ fun LiveSeatsBoardCard(
                     ) {
                         val clock = departClockAr(trip.departAt)
                         MutedText(
-                            listOfNotNull(clock, trip.className).joinToString(" · ")
+                            listOfNotNull(clock, trip.className, trip.fromName.takeIf { it.isNotBlank() })
+                                .joinToString(" · ")
                                 .ifEmpty { trip.fromName },
                             size = 13,
                         )
-                        MutedText(boardSeatsLine(trip, result.freshness), size = 13)
+                        // Seats AND the operator's own fare on the same line: a count without the price
+                        // the rider pays is not a usable seat board (Muse, 2026-12-15).
+                        MutedText(
+                            listOfNotNull(boardSeatsLine(trip, result.freshness), fareEgpAr(trip.fareEgp))
+                                .joinToString(" · "),
+                            size = 13,
+                        )
                     }
                 }
             }

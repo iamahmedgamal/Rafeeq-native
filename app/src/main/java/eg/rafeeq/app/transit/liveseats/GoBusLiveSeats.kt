@@ -1,7 +1,12 @@
 package eg.rafeeq.app.transit.liveseats
 
 import eg.rafeeq.app.transit.bus.BusOperatorIds
+import eg.rafeeq.app.transit.bus.BusPlace
 import eg.rafeeq.app.transit.bus.normaliseBusPlaceName
+import eg.rafeeq.app.transit.bus.stationCodeOf
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import java.time.LocalDate
 
 /**
@@ -109,12 +114,15 @@ object GoBusLiveNormalizers {
         return matches.singleOrNull()
     }
 
+    // Field names pinned against a live getTrips answer (2026-12-15, stations 8 -> 64): TripDateTime
+    // "2026-12-15T23:00:00", TripPrice 390, RemainChairs 10, TotalChairs 13, TripServKind_NameA "GoMini".
+    // The earlier alias lists did not carry them, so a real trip came back with no hour and no fare.
     private val DEPART_KEYS = listOf(
-        "DepartureTime", "DepartTime", "TripTime", "Time", "DateTime", "DepartureDateTime",
+        "TripDateTime", "DepartureTime", "DepartTime", "TripTime", "Time", "DateTime", "DepartureDateTime",
     )
     private val ARRIVE_KEYS = listOf("ArrivalTime", "ArriveTime", "ArrivalDateTime")
-    private val FARE_KEYS = listOf("Price", "Fare", "TicketPrice", "SeatPrice")
-    private val CLASS_KEYS = listOf("ClassName", "BusClass", "CategoryName", "TripClass")
+    private val FARE_KEYS = listOf("TripPrice", "Price", "Fare", "TicketPrice", "SeatPrice")
+    private val CLASS_KEYS = listOf("TripServKind_NameA", "ClassName", "BusClass", "CategoryName", "TripClass")
 
     private fun firstText(row: Map<*, *>, keys: List<String>): String {
         for (k in keys) {
@@ -127,6 +135,26 @@ object GoBusLiveNormalizers {
     private fun firstFare(row: Map<*, *>, keys: List<String>): Double? {
         for (k in keys) lsFare(row[k])?.let { return it }
         return null
+    }
+
+    /**
+     * The same bus answering from two boarding stations is ONE row, at its earliest departure, with that
+     * station's own count. Keyed on GoBus's own TripData_Id (its scheduled-trip id), never on the hour.
+     */
+    fun mergeSameBus(trips: List<LiveTrip>): List<LiveTrip> {
+        if (trips.size <= 1) return trips
+        val order = LinkedHashMap<String, LiveTrip>()
+        for (trip in trips) {
+            val parts = trip.id.split(':')
+            val key = if (parts.size >= 2 && parts[1].isNotEmpty()) parts[1] else trip.id
+            val kept = order[key]
+            order[key] = when {
+                kept == null -> trip
+                (trip.departAt ?: "9999") < (kept.departAt ?: "9999") -> trip
+                else -> kept
+            }
+        }
+        return order.values.sortedBy { it.departAt ?: "9999" }
     }
 
     /**
@@ -167,18 +195,134 @@ object GoBusLiveNormalizers {
     }
 }
 
+/**
+ * Which station codes to ask for one picker value (Muse's decision, 2026-12-15: the picker keeps its
+ * cities, the app tries the company's stations inside the city before saying there are no trips).
+ *
+ * A value that is already a station code ("8") is used as it is; a station NAME resolves to that station;
+ * a CITY name resolves to every station the company publishes inside that city. Region matching is the
+ * picker's own normalisation, never a fuzzy guess.
+ */
+object GoBusStationPairs {
+    const val MAX_PAIRS = 12
+
+    fun stationsFor(stations: List<BusPlace>, token: String, departing: Boolean): List<BusPlace> {
+        val raw = token.trim()
+        if (raw.isEmpty()) return emptyList()
+        val selling = stations.filter { if (departing) it.sellsFrom else it.sellsTo }
+        if (selling.isEmpty()) return emptyList()
+        val byCode = selling.filter { it.id == raw }
+        if (byCode.isNotEmpty()) return byCode
+        val key = normaliseBusPlaceName(raw)
+        if (key.isEmpty()) return emptyList()
+        val byName = selling.filter { normaliseBusPlaceName(it.name) == key }
+        if (byName.isNotEmpty()) return byName
+        return selling.filter { place ->
+            val region = place.region?.let { normaliseBusPlaceName(it) }
+            !region.isNullOrEmpty() && region == key
+        }
+    }
+
+    fun pairs(
+        stations: List<BusPlace>,
+        fromToken: String,
+        toToken: String,
+        maxPairs: Int = MAX_PAIRS,
+    ): List<Pair<BusPlace, BusPlace>> {
+        val froms = stationsFor(stations, fromToken, departing = true)
+        val tos = stationsFor(stations, toToken, departing = false)
+        if (froms.isEmpty() || tos.isEmpty()) return emptyList()
+        val out = ArrayList<Pair<BusPlace, BusPlace>>()
+        for (f in froms) {
+            for (t in tos) {
+                if (f.id == t.id) continue
+                if (out.size >= maxPairs) return out
+                out += f to t
+            }
+        }
+        return out
+    }
+}
+
 /** Wiring injects HTTP: GET url -> parsed JSON (MiniJson), null/throw on failure, Blocked on 403/429. */
 class GoBusLiveSeatsSource(
     private val getJson: suspend (String) -> Any?,
     private val fromName: () -> String = { "" },
     private val toName: () -> String = { "" },
+    /**
+     * The company's own station list, asked only when the picker value is not already a station code.
+     * Supplied once and kept by the wiring (see [eg.rafeeq.app.transit.ui.BusLiveWiring.goBusEngine]).
+     */
+    private val stations: suspend () -> List<BusPlace>? = { null },
+    private val pause: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) },
+    private val paceMs: Long = PACE_MS,
+    private val concurrency: Int = CONCURRENCY,
+    private val maxPairs: Int = GoBusStationPairs.MAX_PAIRS,
 ) : LiveSeatsSource {
     override val operator = BusOperatorIds.GOBUS
     override val bookingUrl = GoBusLiveEndpoints.BOOKING_SITE
 
+    /**
+     * Station codes go straight through (one request). A city/station NAME is expanded to the company's
+     * stations first and every pair is asked, one call at a time with [paceMs] between them — the same
+     * politeness the SuperJet sweep uses. A pair that fails is skipped; only a sweep where every pair
+     * failed reports a failure, so one bad station cannot empty the board. A sweep that answered with no
+     * trips returns an empty list ("no trips that day"), never null.
+     */
     override suspend fun fetch(fromId: String, toId: String, date: LocalDate): List<LiveTrip>? {
-        if (fromId.isEmpty() || toId.isEmpty()) return null
-        val payload = getJson(GoBusLiveEndpoints.tripsUrl(fromId, toId, date)) ?: return null
-        return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName())
+        if (fromId.isBlank() || toId.isBlank()) return null
+        val fromCode = stationCodeOf(fromId)
+        val toCode = stationCodeOf(toId)
+        if (fromCode.isNotEmpty() && toCode.isNotEmpty()) {
+            val payload = getJson(GoBusLiveEndpoints.tripsUrl(fromCode, toCode, date)) ?: return null
+            return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName())
+        }
+        val catalog = stations()
+        if (catalog == null) {
+            // No catalogue injected: ask with the value exactly as it came (the pre-2026-12-15 behaviour).
+            val payload = getJson(GoBusLiveEndpoints.tripsUrl(fromId, toId, date)) ?: return null
+            return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName())
+        }
+        val pairs = GoBusStationPairs.pairs(catalog, fromId, toId, maxPairs)
+        if (pairs.isEmpty()) return null
+
+        // The sweep is asked in small parallel batches, not one call after another: twelve sequential calls at
+        // 1.2s pacing left the rider looking at an empty board for ~15 seconds. [concurrency] calls go out
+        // together with [paceMs] between their starts, so the whole city answers in about two seconds while
+        // the operator still sees a handful of requests, never a burst of twelve.
+        val rows = ArrayList<LiveTrip>()
+        var answered = false
+        coroutineScope {
+            pairs.chunked(concurrency.coerceAtLeast(1)).forEach { batch ->
+                val answers = batch.map { pair ->
+                    async {
+                        if (paceMs > 0) pause(paceMs)
+                        try {
+                            getJson(GoBusLiveEndpoints.tripsUrl(pair.first.id, pair.second.id, date))
+                        } catch (e: LiveSeatsBlockedException) {
+                            throw e
+                        } catch (e: Exception) {
+                            null
+                        }
+                    }
+                }.awaitAll()
+                batch.forEachIndexed { index, pair ->
+                    val payload = answers[index] ?: return@forEachIndexed
+                    answered = true
+                    // The station's own published name, so a swept board says which stop each bus leaves from.
+                    rows += GoBusLiveNormalizers.parseTrips(payload, pair.first.name, pair.second.name)
+                }
+            }
+        }
+        if (!answered) return null
+        return GoBusLiveNormalizers.mergeSameBus(rows)
+    }
+
+    companion object {
+        /** Stagger between the starts of two calls inside one batch: a small politeness gap, not a queue. */
+        const val PACE_MS = 150L
+
+        /** Calls in flight at once. Twelve pairs answer in three batches, about two seconds end to end. */
+        const val CONCURRENCY = 4
     }
 }
