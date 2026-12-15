@@ -717,6 +717,22 @@ fun MushafReaderScreen(
                             Text("التفسير", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
+                    // Bookmark (2026-12-15): the reader's top bar is not on screen in this layout, so
+                    // the mark lives in the control strip the user actually sees. Same store key the
+                    // mushaf home reads, so the marked page shows there as a «صفحة N» chip.
+                    OutlinedButton(
+                        onClick = {
+                            markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
+                        },
+                        colors = outlinedColors,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            if (markedPages.contains(state.page)) "★ معلّمة" else "☆ علّم الصفحة",
+                            maxLines = 1, softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
                     if (!state.isPlaying && ayahs.isNotEmpty()) {
                         OutlinedButton(
                             onClick = { reader.playFromPageStart() },

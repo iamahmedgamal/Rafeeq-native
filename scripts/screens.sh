@@ -261,7 +261,7 @@ if tap_label "المصحف"; then
     # العلامة: الزر في الشريط العلوي (contentDescription «علامة مرجعية») — مش ضغط مطوّل.
     # بنصوّره قبل وبعد، وبعدها نرجع للرئيسية نشوف صف العلامات اتغير ولا لأ.
     capture_any 30c-mushaf-star-before
-    if tap_label "علامة مرجعية"; then
+    if tap_label "علّم الصفحة" "معلّمة" "علامة مرجعية"; then
       sleep 1.5
       capture_any 30c2-mushaf-star-after
       dump; cp /tmp/ui.xml "$OUT/30c2-star-hierarchy.xml" 2>/dev/null || true
