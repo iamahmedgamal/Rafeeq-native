@@ -380,22 +380,22 @@ if tap_label "سوبر جيت"; then
     adb shell input swipe 585 1700 585 800 300; sleep 2; dump
   done
   if [ -n "$found" ]; then
-    # «من» فوق «إلى»: نطلع شوية لحد ما يبان حقل القيام، نختار القاهرة، وبعدها الإسكندرية.
-    adb shell input swipe 585 800 585 1300 300; sleep 1.5; dump
-    if tap_label "اختيار محطة" "اختار محطة" "من"; then
-      sleep 2
-      if tap_label "القاهرة"; then sleep 2; log "bus from = القاهرة"; else log "no القاهرة in the from picker"; fi
-    else
-      log "SKIPPED bus from (no من field)"
-    fi
-    dump
-    if tap_label "اختيار محطة" "اختار محطة" "إلى"; then
+    # اللوحة الحية فيها حقلين بلا نص: العنصر الظاهر هو «اختار محطة» بتاع «إلى» (فوقه «من»
+    # اللي بيطلع بره الشاشة). بنختار «إلى» الأول، وبعدها نطلع لفوق ونختار «من».
+    if tap_label "اختار محطة" "اختيار محطة"; then
       sleep 2
       if tap_label "الإسكندرية"; then sleep 2; log "bus to = الإسكندرية"; else log "no الإسكندرية in the to picker"; fi
     else
-      log "SKIPPED bus to (no إلى field)"
+      log "SKIPPED bus to (no اختار محطة field in view)"
     fi
-    adb shell input swipe 585 1700 585 800 300; sleep 1.5; dump
+    adb shell input swipe 585 700 585 1400 300; sleep 1.5; dump
+    if tap_label "اختار محطة" "اختيار محطة"; then
+      sleep 2
+      if tap_label "القاهرة"; then sleep 2; log "bus from = القاهرة"; else log "no القاهرة in the from picker"; fi
+    else
+      log "SKIPPED bus from (no اختار محطة field after scrolling up)"
+    fi
+    adb shell input swipe 585 1700 585 900 300; sleep 1.5; dump
     if tap_label "اعرض الرحلات"; then
       sleep 14
       capture_any 33b-bus-trips
