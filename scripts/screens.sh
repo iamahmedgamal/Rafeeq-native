@@ -265,7 +265,7 @@ if tap_label "المصحف"; then
     # العلامة: الزر في الشريط العلوي (contentDescription «علامة مرجعية») — مش ضغط مطوّل.
     # بنصوّره قبل وبعد، وبعدها نرجع للرئيسية نشوف صف العلامات اتغير ولا لأ.
     capture_any 30c-mushaf-star-before
-    if tap_label "علّم الصفحة" "معلّمة" "علامة مرجعية"; then
+    if tap_label "علامة" "معلّمة"; then
       sleep 1.5
       capture_any 30c2-mushaf-star-after
       dump; cp /tmp/ui.xml "$OUT/30c2-star-hierarchy.xml" 2>/dev/null || true
@@ -277,7 +277,7 @@ if tap_label "المصحف"; then
     else
       log "SKIPPED 30c2-mushaf-star-after (no علامة مرجعية control in the chrome)"
     fi
-    if tap_label "التفسير"; then sleep 3; capture_any 30d-tafsir; else log "SKIPPED 30d-tafsir"; fi
+    if tap_label "تفسير" "التفسير"; then sleep 3; capture_any 30d-tafsir; else log "SKIPPED 30d-tafsir"; fi
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     capture 30e-mushaf-bookmarks "صفحة ٢" "صفحة" "العلامات"
@@ -292,6 +292,9 @@ adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 tap_frac 0.90 0.905
 adb shell input swipe 585 1700 585 900 300; sleep 1.5
+if ! tap_label "بدّل منتجك" "منتجك"; then
+  adb shell input swipe 585 1700 585 700 300; sleep 1.5
+fi
 if tap_label "بدّل منتجك" "منتجك"; then
   sleep 2
   if tap_label "امسح الباركود بالكاميرا" "امسح"; then
