@@ -361,17 +361,38 @@ tap_frac 0.50 0.905
 if tap_label "سوبر جيت"; then
   sleep 3
   capture 33-bus-board "سوبر جيت" "من" "إلى"
+  # اللوحة الحية ما بتبعتش طلب غير لما يكون فيه محطة قيام ومحطة وصول مختلفين.
   found=""
   for i in 1 2 3 4; do
     if grep -qF "اعرض الرحلات" /tmp/ui.xml 2>/dev/null; then found=yes; break; fi
     adb shell input swipe 585 1700 585 800 300; sleep 2; dump
   done
-  if [ -n "$found" ] && tap_label "اعرض الرحلات"; then
-    sleep 12
-    capture_any 33b-bus-trips
-    adb shell input swipe 585 1700 585 800 300; sleep 2
-    capture_any 33c-bus-seats
-    dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
+  if [ -n "$found" ]; then
+    # «من» فوق «إلى»: نطلع شوية لحد ما يبان حقل القيام، نختار القاهرة، وبعدها الإسكندرية.
+    adb shell input swipe 585 800 585 1300 300; sleep 1.5; dump
+    if tap_label "اختيار محطة" "اختار محطة" "من"; then
+      sleep 2
+      if tap_label "القاهرة"; then sleep 2; log "bus from = القاهرة"; else log "no القاهرة in the from picker"; fi
+    else
+      log "SKIPPED bus from (no من field)"
+    fi
+    dump
+    if tap_label "اختيار محطة" "اختار محطة" "إلى"; then
+      sleep 2
+      if tap_label "الإسكندرية"; then sleep 2; log "bus to = الإسكندرية"; else log "no الإسكندرية in the to picker"; fi
+    else
+      log "SKIPPED bus to (no إلى field)"
+    fi
+    adb shell input swipe 585 1700 585 800 300; sleep 1.5; dump
+    if tap_label "اعرض الرحلات"; then
+      sleep 14
+      capture_any 33b-bus-trips
+      adb shell input swipe 585 1700 585 800 300; sleep 2
+      capture_any 33c-bus-seats
+      dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
+    else
+      log "SKIPPED 33b-bus-trips (اعرض الرحلات still disabled)"
+    fi
   else
     log "SKIPPED 33b-bus-trips (اعرض الرحلات never came into view after 4 scrolls)"
   fi
