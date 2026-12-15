@@ -92,7 +92,28 @@ log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
 sleep 8
 
-capture 01-home "الأقسام الرئيسية" "بطاقة اليوم"
+# The permissions sheet is not the home screen: if the prefs trick did not keep it away,
+# dismiss it and look again. (Run 2 of 2026-12-15 landed on the sheet and skipped home.)
+dismiss_perms() {
+  dump
+  for want in "تخطى دلوقتي" "يلا نبدأ"; do
+    if grep -qF "$want" /tmp/ui.xml 2>/dev/null; then
+      local xy
+      xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$want" || true)
+      if [ -n "${xy:-}" ]; then
+        set -- $xy
+        adb shell input tap "$1" "$2"
+        log "dismissed the permissions sheet with «$want»"
+        sleep 2
+        return 0
+      fi
+    fi
+  done
+  return 1
+}
+dismiss_perms || true
+
+capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || { sleep 3; dismiss_perms || true; capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || true; }
 
 # المجتمع بوضع الزائر: الجهاز مش مسجل دخول، فالمفروض تظهر شاشة تسجيل الدخول بدل الفيد.
 # أضيفت في جولة 2026-12-15 (طلب صاحب العمل: المجتمع بوضع الزائر).
