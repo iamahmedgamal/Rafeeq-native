@@ -422,6 +422,13 @@ if tap_label "سوبر جيت"; then
       adb shell input swipe 585 1700 585 800 300; sleep 2
       capture_any 33c-bus-seats
       dump; cp /tmp/ui.xml "$OUT/33c-bus-seats-hierarchy.xml" 2>/dev/null || true
+      if tap_label "خريطة المقاعد"; then
+        sleep 3
+        capture_any 33d-bus-seatmap
+        dump; cp /tmp/ui.xml "$OUT/33d-bus-seatmap-hierarchy.xml" 2>/dev/null || true
+      else
+        log "SKIPPED 33d-bus-seatmap (no خريطة المقاعد button)"
+      fi
     else
       log "SKIPPED 33b-bus-trips (اعرض الرحلات still disabled)"
     fi
