@@ -380,21 +380,27 @@ if tap_label "سوبر جيت"; then
     adb shell input swipe 585 1700 585 800 300; sleep 2; dump
   done
   if [ -n "$found" ]; then
-    # اللوحة الحية فيها حقلين بلا نص: العنصر الظاهر هو «اختار محطة» بتاع «إلى» (فوقه «من»
-    # اللي بيطلع بره الشاشة). بنختار «إلى» الأول، وبعدها نطلع لفوق ونختار «من».
-    if tap_label "اختار محطة" "اختيار محطة"; then
-      sleep 2
-      if tap_label "الإسكندرية"; then sleep 2; log "bus to = الإسكندرية"; else log "no الإسكندرية in the to picker"; fi
-    else
-      log "SKIPPED bus to (no اختار محطة field in view)"
-    fi
+    # الحقل بيتمدّد في مكانه (BusPlacePickerRow): خانة بحث + أول ٨ محطات. فبنكتب اسم المدينة
+    # بالإنجليزي (الفلتر بيطابق nameEn كمان) عشان المحطة تبقى في النتايج، وبعدها نضغط الاسم العربي.
+    pick_place() {
+      local ascii=$1 arabic=$2 tag=$3
+      if tap_label "اختار محطة" "اختيار محطة"; then
+        sleep 1
+        if tap_label "اكتب اسم المحطة أو المدينة"; then
+          sleep 0.5
+          adb shell input text "$ascii"
+          sleep 1.5
+          adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+          sleep 0.5
+        fi
+        if tap_label "$arabic"; then sleep 2; log "bus $tag = $arabic"; else log "no $arabic in the $tag picker"; fi
+      else
+        log "SKIPPED bus $tag (no اختار محطة field in view)"
+      fi
+    }
+    pick_place alex الإسكندرية to
     adb shell input swipe 585 700 585 1400 300; sleep 1.5; dump
-    if tap_label "اختار محطة" "اختيار محطة"; then
-      sleep 2
-      if tap_label "القاهرة"; then sleep 2; log "bus from = القاهرة"; else log "no القاهرة in the from picker"; fi
-    else
-      log "SKIPPED bus from (no اختار محطة field after scrolling up)"
-    fi
+    pick_place cairo القاهرة from
     adb shell input swipe 585 1700 585 900 300; sleep 1.5; dump
     if tap_label "اعرض الرحلات"; then
       sleep 14
