@@ -53,16 +53,18 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     val idx = TransitModel.filterIntercity(all, company, from, to, q)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // The live board leads the tab (Mewiz, 2026-12-15): it starts from the top, so the two
+        // station fields and «اعرض الرحلات» are on screen together when the tab opens, instead of
+        // the start-station field sitting above the fold behind the catalogue card.
+        BusBoardHost()
         RfCard { Column(Modifier.fillMaxWidth()) { Bold("سوبر جيت", 14); Muted("اختر من وإلى أو ابحث بالشركة") }
             SelectField(opts.froms, from, { from = it }, { if (it == "الكل") "من: الكل" else "من: $it" })
             SelectField(opts.tos, to, { to = it }, { if (it == "الكل") "إلى: الكل" else "إلى: $it" })
             SelectField(opts.companies, company, { company = it }, { if (it == "الكل") "الشركة: الكل" else it })
             SearchField(q, { q = it }, "ابحث باسم مدينة أو شركة...")
         }
-        // Live intercity board (bus module): direct reads from GoBus, High Jet, SuperJet and BlueBus,
-        // plus honest handoff cards for White Bus and the public-sector companies. The sample card,
-        // the directory and the dated price panel below stay as they were.
-        BusBoardHost()
+        // The live board now leads the tab (above); the catalogue card, the directory and the
+        // dated price panel stay below it as they were.
         // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
         // the emptiest thing on this screen. The live board above it is the real answer.
         idx.forEach { i -> val it = all[i]

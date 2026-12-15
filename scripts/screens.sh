@@ -375,9 +375,9 @@ if tap_label "سوبر جيت"; then
   capture 33-bus-board "سوبر جيت" "من" "إلى"
   # اللوحة الحية ما بتبعتش طلب غير لما يكون فيه محطة قيام ومحطة وصول مختلفين.
   found=""
-  for i in 1 2 3 4; do
+  for i in 1 2 3; do
     if grep -qF "اعرض الرحلات" /tmp/ui.xml 2>/dev/null; then found=yes; break; fi
-    adb shell input swipe 585 1700 585 800 300; sleep 2; dump
+    adb shell input swipe 585 1700 585 1000 300; sleep 2; dump
   done
   if [ -n "$found" ]; then
     # الحقل بيتمدّد في مكانه (BusPlacePickerRow): خانة بحث + أول ٨ محطات. فبنكتب اسم المدينة
