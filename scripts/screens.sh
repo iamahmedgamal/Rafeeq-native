@@ -389,18 +389,19 @@ if tap_label "سوبر جيت"; then
         if tap_label "اكتب اسم المحطة أو المدينة"; then
           sleep 0.5
           adb shell input text "$ascii"
-          sleep 1.5
+          sleep 2.5
           adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
-          sleep 0.5
+          sleep 1
+          dump
         fi
         if tap_label "$arabic"; then sleep 2; log "bus $tag = $arabic"; else log "no $arabic in the $tag picker"; fi
       else
         log "SKIPPED bus $tag (no اختار محطة field in view)"
       fi
     }
-    pick_place alex الإسكندرية to
-    adb shell input swipe 585 700 585 1400 300; sleep 1.5; dump
+    # اللوحة بقت أول التبويب، فأول «اختار محطة» هو «من» والتاني «إلى» — بنختار بالترتيب ده.
     pick_place cairo القاهرة from
+    pick_place alex الإسكندرية to
     adb shell input swipe 585 1700 585 900 300; sleep 1.5; dump
     if tap_label "اعرض الرحلات"; then
       sleep 14
