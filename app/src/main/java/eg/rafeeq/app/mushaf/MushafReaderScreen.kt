@@ -298,27 +298,10 @@ fun MushafReaderScreen(
                         Text("رجوع", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
                     }
                 }
-                val meta = state.meta
-                Text(
-                    text = meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
-                        ?: "سورة ${MushafConfig.surahForPage(state.page)}",
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
-                Text(text = "صفحة ${state.page} · جزء ${MushafConfig.juzForPage(state.page)}", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
-                IconButton(
-                    onClick = {
-                        markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(eg.rafeeq.app.R.drawable.lucide_star),
-                        contentDescription = "علامة مرجعية",
-                        tint = if (markedPages.contains(state.page)) colors.brass else colors.ink
-                    )
-                }
-                Spacer(Modifier.width(4.dp))
+                // The page image prints its own cartouche (سورة · جزء · صفحة), so the app's copy of
+                // the same three facts was a second header sitting on top of the first. Mewiz,
+                // 2026-12-15: the reader header keeps only «رجوع» and the reading mode.
+                Spacer(Modifier.weight(1f))
                 TextButton(
                     onClick = {
                         val next = when (mode) {
