@@ -1,6 +1,9 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.mushaf
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.background
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -219,6 +222,7 @@ fun MushafReaderScreen(
             override fun remove(key: String) { settings.keyValue.remove(key) }
         }
     }
+    var brightnessOpen by rememberSaveable { mutableStateOf(false) }
     var markedPages by remember {
         mutableStateOf(eg.rafeeq.app.worship.WirdResumeReader.readBookmarks(bookmarkStore))
     }
@@ -281,6 +285,9 @@ fun MushafReaderScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // The page image's own cartouche (سورة · صفحة · جزء) sits under this bar, and
+                    // the two texts collided. An opaque bar separates them (2026-12-15).
+                    .background(colors.bg)
                     .statusBarsPadding()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -667,118 +674,65 @@ fun MushafReaderScreen(
                     .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 78.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Page turning was unreachable: nextPage/previousPage
-                // existed on the reader but no control called them, so
-                // the only way forward was the tafsir sheet's ص n+1.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { reader.previousPage() },
-                        enabled = state.page > 1,
-                        colors = outlinedColors,
-                        modifier = Modifier.weight(1f)
-                    ) { Text("الصفحة السابقة", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                    OutlinedButton(
-                        onClick = { reader.nextPage() },
-                        enabled = state.page < MushafConfig.TOTAL_PAGES,
-                        colors = outlinedColors,
-                        modifier = Modifier.weight(1f)
-                    ) { Text("الصفحة التالية", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                    // Play/stop shares the page-turn row instead of owning a
-                    // full-width row: every chrome row is height taken from
-                    // the printed page above it.
-                    Button(
-                        onClick = { reader.togglePlayback() },
-                        enabled = state.isPlaying || ayahs.isNotEmpty(),
-                        modifier = Modifier.weight(1.3f)
-                    ) {
-                        Text(
-                            if (state.isPlaying) "إيقاف التلاوة" else "استماع للتلاوة",
-                            maxLines = 1, softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
+                // Two rows of four (Mewiz, 2026-12-15): an icon plus one short, complete word.
+                // The old long labels («استماع للتلاوة», «الصفحة السابقة») were ellipsised to
+                // «استماع للتلا...» on a 390dp phone, so the words are short and never clipped.
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StripButton("السابق", eg.rafeeq.app.R.drawable.lucide_chevron_right,
+                        enabled = state.page > 1, tint = colors.ink) { reader.previousPage() }
+                    StripButton("التالي", eg.rafeeq.app.R.drawable.lucide_chevron_left,
+                        enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink) { reader.nextPage() }
+                    StripButton(
+                        if (state.isPlaying) "إيقاف" else "استماع",
+                        if (state.isPlaying) eg.rafeeq.app.R.drawable.lucide_pause else eg.rafeeq.app.R.drawable.lucide_play,
+                        enabled = state.isPlaying || ayahs.isNotEmpty(), tint = colors.ink
+                    ) { reader.togglePlayback() }
+                    StripButton("تفسير", eg.rafeeq.app.R.drawable.lucide_book_open,
+                        enabled = tafsir != null, tint = colors.ink) {
+                        tafsirTargetIndex = state.activeAyahIndex
+                        tafsirOpen = true
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (tafsir != null) {
-                        OutlinedButton(
-                            onClick = {
-                                tafsirTargetIndex = state.activeAyahIndex
-                                tafsirOpen = true
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StripButton(if (ayahsVisible) "إخفاء" else "آيات", eg.rafeeq.app.R.drawable.lucide_eye,
+                        enabled = ayahs.isNotEmpty(), tint = colors.ink) { ayahsVisible = !ayahsVisible }
+                    StripButton("من الأول", eg.rafeeq.app.R.drawable.lucide_refresh_cw,
+                        enabled = !state.isPlaying && ayahs.isNotEmpty(), tint = colors.ink) { reader.playFromPageStart() }
+                    StripButton(
+                        if (markedPages.contains(state.page)) "معلّمة" else "علامة",
+                        eg.rafeeq.app.R.drawable.lucide_star,
+                        tint = if (markedPages.contains(state.page)) colors.brass else colors.ink
+                    ) {
+                        markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
+                    }
+                    StripButton("سطوع", eg.rafeeq.app.R.drawable.lucide_sun,
+                        tint = if (brightnessOpen) colors.accentText else colors.ink) { brightnessOpen = !brightnessOpen }
+                }
+                // Brightness: 50–100, step 5, % shown. Behind «سطوع», so the strip stays two rows.
+                if (brightnessOpen) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("سطوع الصفحة", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                        Slider(
+                            value = brightness,
+                            onValueChange = { brightness = it },
+                            onValueChangeFinished = {
+                                settings.brightness =
+                                    (brightness.toInt() / MushafSettings.BRIGHTNESS_STEP) *
+                                        MushafSettings.BRIGHTNESS_STEP
                             },
-                            colors = outlinedColors,
+                            valueRange = MushafSettings.BRIGHTNESS_MIN.toFloat()..
+                                MushafSettings.BRIGHTNESS_MAX.toFloat(),
+                            steps = (MushafSettings.BRIGHTNESS_MAX -
+                                MushafSettings.BRIGHTNESS_MIN) /
+                                MushafSettings.BRIGHTNESS_STEP - 1,
                             modifier = Modifier.weight(1f)
-                        ) {
-                            Text("التفسير", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        }
-                    }
-                    // Bookmark (2026-12-15): the reader's top bar is not on screen in this layout, so
-                    // the mark lives in the control strip the user actually sees. Same store key the
-                    // mushaf home reads, so the marked page shows there as a «صفحة N» chip.
-                    OutlinedButton(
-                        onClick = {
-                            markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
-                        },
-                        colors = outlinedColors,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            if (markedPages.contains(state.page)) "★ معلّمة" else "☆ علّم الصفحة",
-                            maxLines = 1, softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
+                        Text("${brightness.toInt()}٪", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
-                    if (!state.isPlaying && ayahs.isNotEmpty()) {
-                        OutlinedButton(
-                            onClick = { reader.playFromPageStart() },
-                            colors = outlinedColors,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("من أول الصفحة", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        }
-                    }
-                    OutlinedButton(
-                        onClick = { ayahsVisible = !ayahsVisible },
-                        enabled = ayahs.isNotEmpty(),
-                        colors = outlinedColors,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            if (ayahsVisible) "إخفاء الآيات" else "آيات الصفحة",
-                            maxLines = 1, softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                // Brightness: 50–100, step 5, % shown. Dims/restores the page
-                // inside the chosen mode only.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("سطوع الصفحة", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
-                    Slider(
-                        value = brightness,
-                        onValueChange = { brightness = it },
-                        onValueChangeFinished = {
-                            settings.brightness =
-                                (brightness.toInt() / MushafSettings.BRIGHTNESS_STEP) *
-                                    MushafSettings.BRIGHTNESS_STEP
-                        },
-                        valueRange = MushafSettings.BRIGHTNESS_MIN.toFloat()..
-                            MushafSettings.BRIGHTNESS_MAX.toFloat(),
-                        steps = (MushafSettings.BRIGHTNESS_MAX -
-                            MushafSettings.BRIGHTNESS_MIN) /
-                            MushafSettings.BRIGHTNESS_STEP - 1,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text("${brightness.toInt()}٪", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 }
                 // Resume line: only when the person actually read something.
                 val resume = settings.readResume()
@@ -992,6 +946,32 @@ private fun TafsirSheet(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * One control-strip button: icon over a short, complete word. Weighted so four of them share the
+ * row evenly, and the label never ellipsises (Mewiz, 2026-12-15).
+ */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.StripButton(
+    label: String,
+    icon: Int,
+    enabled: Boolean = true,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.weight(1f),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 1, softWrap = false)
         }
     }
 }
