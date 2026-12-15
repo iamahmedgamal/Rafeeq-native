@@ -69,11 +69,25 @@ object ProductCatalog {
     const val PACK_ID = "products"
     const val ASSET = "data/products.json"
 
-    /** Installed dashboard diff when present, otherwise the bundled asset. */
+    /**
+     * Open Food Facts rows for Egypt, bundled on 2026-12-15 from the web repo's
+     * data/off-egypt-2026-12-15 branch. They are merged into the curated seed by GTIN, never
+     * replacing it: the seed row wins every field it carries and only its empty fields fill
+     * (ProductMerge). Without them the directory held 363 barcodes; with them it holds ~6,400.
+     */
+    val OFF_ASSETS = listOf("data/productsOffEgypt.json", "data/productsOffEgypt622.json")
+
+    /** Installed dashboard diff when present, otherwise the bundled asset, plus the OFF rows. */
     fun load(context: Context): List<Product> = runCatching {
         val text = eg.rafeeq.app.datapacks.DataPacks.readText(context, PACK_ID)
             ?: context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
-        parse(text)
+        val seed = parse(text)
+        val catalog = OFF_ASSETS.flatMap { name ->
+            runCatching {
+                context.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            }.mapNotNull { runCatching { parse(it) }.getOrNull() }.getOrDefault(emptyList())
+        }
+        if (catalog.isEmpty()) seed else ProductMerge.merge(seed, catalog)
     }.getOrDefault(emptyList())
 
     fun parse(text: String): List<Product> {
@@ -82,10 +96,13 @@ object ProductCatalog {
         // assets ({"EGYPT_PRODUCTS_SEED":[...]}, services.json style).
         // Accept both so the screen works whichever file lands; pack
         // shape wins if a file somehow carries both keys.
-        val root = JSONObject(text)
-        val items = root.optJSONArray("items")
-            ?: root.optJSONArray("EGYPT_PRODUCTS_SEED")
-            ?: JSONArray()
+        val body = text.trimStart()
+        val items = if (body.startsWith("[")) JSONArray(body) else {
+            val root = JSONObject(body)
+            root.optJSONArray("items")
+                ?: root.optJSONArray("EGYPT_PRODUCTS_SEED")
+                ?: JSONArray()
+        }
         return buildList(items.length()) {
             for (i in 0 until items.length()) {
                 val row = items.optJSONObject(i) ?: continue
