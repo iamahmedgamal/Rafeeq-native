@@ -97,3 +97,39 @@ Trademark rights stay with their owners; identification is not endorsement and n
 reuse licence. Ten marks are light artwork on white (Cadbury, L'Oréal, Nescafé, OMO, Domty, Dina
 Farms, EVA, Signal, Abu Auf, Edita); they are shipped as published, unmodified, and
 the tile behind them is drawn dark so the mark stays visible.
+
+
+## Additional marks (26 files)
+
+These 26 exact-brand marks were added from official brand/company sites or Wikipedia pages. The source page and direct image URL are recorded below. Marks are resized only to fit within a 256px long side and encoded losslessly as WebP; transparent outer padding is trimmed where present, with colors and proportions preserved.
+
+| file | catalogue brand | source page | logo asset URL | source type |
+|---|---|---|---|---|
+| firstparty-bounty.webp | Bounty | https://www.mars.com/our-brands/all-brands | https://www.mars.com/sites/g/files/dfsbuz106/files/styles/content_cards_340x340/public/2025-05/Bounty.png?v=2b0736c3&itok=MxudfsCy | Official brand/company site |
+| commons-cerelac.webp | Cerelac | https://en.wikipedia.org/wiki/Cerelac | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Cerelac_brand_logo.png/250px-Cerelac_brand_logo.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-clear.webp | Clear | https://en.wikipedia.org/wiki/File:Clear-logo.svg | https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Clear-logo.svg/960px-Clear-logo.svg.png | Wikipedia page |
+| firstparty-clorox.webp | Clorox | https://www.thecloroxcompany.com/newsroom/media-resources/logo-gallery/ | https://www.thecloroxcompany.com/wp-content/uploads/2022/06/clorox@4x.png?width=330&height=330&fit=crop | Official brand/company site |
+| commons-close-up.webp | Close Up | https://en.wikipedia.org/wiki/Close-Up_(toothpaste) | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Close-Up_logo.svg/250px-Close-Up_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-coffee-mate.webp | Coffee-mate | https://en.wikipedia.org/wiki/Coffee-Mate | https://thumb.wikimedia.org/wikipedia/en/thumb/5/5b/Coffee_Mate_logo.svg/250px-Coffee_Mate_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-evian.webp | Evian | https://en.wikipedia.org/wiki/Evian | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Evian_2023_logo.svg/250px-Evian_2023_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| firstparty-isis.webp | Isis | https://sekem.com/en/economy/sekem-companies/ | http://sekem.com/wp-content/uploads/2016/09/ISIS-Organic.jpg | Official brand/company site |
+| firstparty-molto.webp | Molto | https://edita.com.eg/our-brands/molto/ | https://edita.com.eg/wp-content/uploads/2020/09/molto-logo-new.png | Official brand/company site |
+| commons-nesquik.webp | Nesquik | https://en.wikipedia.org/wiki/Nesquik | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Nesquik_logo_2023.svg/250px-Nesquik_logo_2023.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-nestle-pure-life.webp | Nestlé Pure Life | https://en.wikipedia.org/wiki/Nestl%C3%A9_Pure_Life | https://upload.wikimedia.org/wikipedia/en/9/90/Pure_Life_logo.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled | Wikipedia page |
+| commons-nido.webp | Nido | https://en.wikipedia.org/wiki/Nido_(brand) | https://thumb.wikimedia.org/wikipedia/en/thumb/e/e4/Nestle_Nido_logo.svg/250px-Nestle_Nido_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-nivea.webp | Nivea | https://en.wikipedia.org/wiki/Nivea | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/NIVEA_logo_2021.svg/250px-NIVEA_logo_2021.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-nutella.webp | Nutella | https://en.wikipedia.org/wiki/Nutella | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Logo_Nutella.svg/250px-Logo_Nutella.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| firstparty-panda.webp | Panda | https://www.arabdairy.com/panda-brand.html | https://www.arabdairy.com/assets/brands/assets/panda.webp | Official brand/company site |
+| firstparty-pril.webp | Pril | https://www.henkel.com/our-businesses/pril-27222 | https://www.henkel.com/resource/image/27228/1x1/1000/1000/5efa0ccb64c3f159e42967930f2549a4/E08DD5F6BE5D54FC4B3F9DEE782D239D/pril-logo.webp | Official brand/company site |
+| commons-quaker.webp | Quaker | https://en.wikipedia.org/wiki/Quaker_Oats_Company | https://thumb.wikimedia.org/wikipedia/en/thumb/5/5d/Quaker_Oats_logo_2017.png/250px-Quaker_Oats_logo_2017.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-quality-street.webp | Quality Street | https://en.wikipedia.org/wiki/Quality_Street_(confectionery) | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Qualitystreet_brand_logo.png/250px-Qualitystreet_brand_logo.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-red-bull.webp | Red Bull | https://en.wikipedia.org/wiki/Red_Bull | https://thumb.wikimedia.org/wikipedia/en/thumb/f/f5/RedBullEnergyDrink.svg/250px-RedBullEnergyDrink.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| commons-tang.webp | Tang | https://en.wikipedia.org/wiki/Tang_(drink_mix) | https://thumb.wikimedia.org/wikipedia/en/thumb/6/61/Tang_drinkmix_logo.png/250px-Tang_drinkmix_logo.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail | Wikipedia page |
+| firstparty-tic-tac.webp | Tic Tac | https://www.ferrero.com/int/en/news-stories/media-assets | https://www.ferrero.com/int/sites/ferrero_int/files/styles/width_768/public/2023-06/tic-tac.png?t=1796891567 | Official brand/company site |
+| firstparty-atyab.webp | Atyab | https://atyab-foods.com/en | https://atyab-foods.com/cdn/shop/files/Atyab_Logo_English.webp?v=1753105298&width=500 | Official brand/company site |
+| firstparty-farm-frites.webp | Farm Frites | https://www.farmfrites.com/en-eg/ | https://www.farmfrites.com/static/logo.png | Official brand/company site |
+| firstparty-hero.webp | Hero | https://hero-group.ch/en/hero-middle-east-africa | https://hero-group.ch/sites/default/files/styles/large/public/2022-05/Hero_Logo_NEW_200x100.png.webp?itok=8LW6fcB4 | Official brand/company site |
+| firstparty-vitrac.webp | Vitrac | https://hero-group.ch/en/hero-middle-east-africa | https://hero-group.ch/sites/default/files/styles/large/public/2022-02/Vitrac%20logo%20200x100.png.webp?itok=pmi1JucE | Official brand/company site |
+| firstparty-regina.webp | Regina | https://pastaregina.com/ | https://pastaregina.com/wp-content/uploads/2026/04/regina-pasta-logo.png | Official brand/company site |
+
+Trademark rights remain with their owners. Identifying a mark does not imply endorsement or grant a reuse licence. These marks are shipped as sourced; no edits beyond transparent-padding trim where needed, resize, and lossless WebP encoding were made.
