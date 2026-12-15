@@ -31,6 +31,8 @@ fun LiveSeatsBoardSection(
     toId: String,
     date: LocalDate = LocalDate.now(),
     bookingUrl: String? = null,
+    /** What the card says while the operator answers. A city sweep takes a few seconds, so it says what it is doing. */
+    loadingAr: String = "جارٍ قراءة المقاعد…",
 ) {
     // No concrete route (blank or «الكل») = no board, no request.
     if (fromId.isBlank() || toId.isBlank() || fromId == "الكل" || toId == "الكل") return
@@ -51,7 +53,7 @@ fun LiveSeatsBoardSection(
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MutedText(titleAr, size = 14)
-                MutedText("جارٍ قراءة المقاعد…")
+                MutedText(loadingAr)
                 if (!bookingUrl.isNullOrBlank()) {
                     RfButtonSecondary("الحجز من موقع المشغل", onClick = { openBooking(bookingUrl) })
                 }

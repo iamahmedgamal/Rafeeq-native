@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -241,23 +239,52 @@ fun BusBoardScreen(vm: BusViewModel) {
                         )
                     }
                 }
-                // Company filter: «الكل» first (Ahmed: all / GoBus /
-                // SuperJet / …), handoffs keep their honest cards.
-                // ONE ROW (Mewiz, 2026-12-15): as a FlowRow the six companies
-                // wrapped to three rows and, together with the section grid
-                // above it, pushed «إلى» and «اعرض الرحلات» off the first screen. A
-                // horizontal strip keeps every company one swipe away and gives
-                // the station fields the room they need.
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    item {
-                        RfChip(text = "الكل", selected = operatorFilter == null, onClick = { vm.selectOperatorFilter(null) })
-                    }
-                    items(vm.operators, key = { it.id }) { op ->
-                        RfChip(
-                            text = op.nameAr,
-                            selected = operatorFilter == op.id,
-                            onClick = { vm.selectOperatorFilter(op.id) },
+                // Company filter, folded to one line (Muse, 2026-12-15): the open chip row pushed «من»,
+                // «إلى» and «اعرض الرحلات» below the fold, so the screen had to be scrolled before it could
+                // be used. The current choice stays visible on one line; the full row opens on tap and folds
+                // again after a pick. «الكل» is still the default and still first in the opened row.
+                var companiesOpen by rememberSaveable { mutableStateOf(false) }
+                val selectedCompanyAr = operatorFilter
+                    ?.let { id -> vm.operators.firstOrNull { it.id == id }?.nameAr }
+                    ?: "كل الشركات"
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RfChip(
+                        text = selectedCompanyAr,
+                        selected = true,
+                        onClick = { companiesOpen = !companiesOpen },
+                    )
+                    TextButton(
+                        onClick = { companiesOpen = !companiesOpen },
+                        modifier = Modifier.height(40.dp),
+                    ) {
+                        Text(
+                            if (companiesOpen) "طيّ" else "تغيير الشركة",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = RafeeqType.body,
                         )
+                    }
+                }
+                if (companiesOpen) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    ) {
+                        RfChip(
+                            text = "الكل",
+                            selected = operatorFilter == null,
+                            onClick = { vm.selectOperatorFilter(null); companiesOpen = false },
+                        )
+                        vm.operators.forEach { op ->
+                            RfChip(
+                                text = op.nameAr,
+                                selected = operatorFilter == op.id,
+                                onClick = { vm.selectOperatorFilter(op.id); companiesOpen = false },
+                            )
+                        }
                     }
                 }
 
@@ -382,7 +409,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                     val goBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.goBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.GOBUS) LiveSeatsBoardSection("المقاعد الحية — جو باص", goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://go-bus.com")
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.GOBUS) LiveSeatsBoardSection("المقاعد الحية — جو باص", goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://go-bus.com", loadingAr = "بندوّر على رحلات في محطات الشركة جوه المدينة…")
                     val highJet = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.highJetEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
