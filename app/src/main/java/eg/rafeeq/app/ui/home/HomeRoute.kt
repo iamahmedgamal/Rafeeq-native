@@ -33,10 +33,16 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val hijri = prayerCalendar.orEmpty().firstOrNull { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
         ?: prayerSnapshot?.takeIf { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
         ?: DateText.hijriKey(java.util.Date.from(now))
-    val fastingTitle = remember(hijri, cairoDate) {
+    val tomorrowHijri = prayerCalendar.orEmpty()
+        .firstOrNull { it.dateKey == cairoDate.plusDays(1).toString() && it.hijri.isNotBlank() }?.hijri
+        ?: DateText.hijriKey(java.util.Date.from(now.plusSeconds(86_400L)))
+    val fastingTitle = remember(hijri, tomorrowHijri, cairoDate) {
         val reminder = eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(hijri, now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT)
         val title = reminder?.let { HomePrayerText.fastingLine(it.kind, it.title) }
-        HomeTime.occasion(hijri, cairoDate.dayOfWeek == java.time.DayOfWeek.FRIDAY, title)
+        HomeTime.occasion(
+            hijri, cairoDate.dayOfWeek == java.time.DayOfWeek.FRIDAY, title,
+            dateKey = cairoDate.toString(), tomorrowHijri = tomorrowHijri,
+        )
     }
     val dailyCard = remember(cairoDate) {
         eg.rafeeq.app.cards.DailyCardDeck.cardForDay(cairoDate.toString())
