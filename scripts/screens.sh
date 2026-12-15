@@ -269,6 +269,11 @@ if tap_label "المصحف"; then
       sleep 1.5
       capture_any 30c2-mushaf-star-after
       dump; cp /tmp/ui.xml "$OUT/30c2-star-hierarchy.xml" 2>/dev/null || true
+      # هل العلامة اتكتبت فعلاً على القرص؟ بنقرا ملفات التفضيلات بعد الضغط مباشرة.
+      for f in $(adb shell run-as eg.rafeeq.app ls shared_prefs 2>/dev/null | tr -d '\r'); do
+        echo "--- $f"
+        adb shell run-as eg.rafeeq.app cat "shared_prefs/$f" 2>/dev/null | tr -d '\r'
+      done > "$OUT/prefs-after-bookmark.txt" 2>&1 || true
     else
       log "SKIPPED 30c2-mushaf-star-after (no علامة مرجعية control in the chrome)"
     fi
@@ -325,6 +330,8 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 6
 tap_frac 0.50 0.905
 if tap_label "سوبر جيت"; then
   sleep 2
+  # الكارت تحت الطية: نسكرول الأول لحد ما يبان، وبعدين نضغطه.
+  adb shell input swipe 585 1700 585 1000 300; sleep 1.5
   if tap_label "سوبر جيت والشركات"; then
     sleep 3
     capture 33-bus-board "اعرض الرحلات" "الشركة" "من:"
