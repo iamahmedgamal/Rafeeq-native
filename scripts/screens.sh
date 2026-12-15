@@ -298,6 +298,31 @@ if tap_label "بدّل منتجك" "منتجك"; then
     sleep 3
     capture 31-barcode "الكاميرا" "الباركود" "اكتب"
     dump; cp /tmp/ui.xml "$OUT/31-barcode-hierarchy.xml" 2>/dev/null || true
+    # الباركود اليدوي: الإميوليتر من غير كاميرا، فالمسار الوحيد هو خانة «أو اكتب أرقام الباركود».
+    barcode_try() {
+      local code=$1 name=$2
+      if tap_label "أو اكتب أرقام الباركود" "اكتب أرقام الباركود"; then
+        sleep 1
+        # نظّف الخانة الأول (لو فيها رقم قديم) وبعدين اكتب الرقم الجديد.
+        for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1; done
+        adb shell input text "$code"
+        sleep 1
+        adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+        sleep 1
+        if tap_label "ابحث بالباركود"; then
+          sleep 8
+          capture_any "$name"
+          dump; cp /tmp/ui.xml "$OUT/$name-hierarchy.xml" 2>/dev/null || true
+        else
+          log "SKIPPED $name (no ابحث بالباركود button)"
+        fi
+      else
+        log "SKIPPED $name (no manual barcode field)"
+      fi
+    }
+    barcode_try 6223000350065 35-barcode-juhayna
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1
+    barcode_try 6223000758571 35b-barcode-domty
   else
     log "SKIPPED 31-barcode (no scan chip)"
   fi
