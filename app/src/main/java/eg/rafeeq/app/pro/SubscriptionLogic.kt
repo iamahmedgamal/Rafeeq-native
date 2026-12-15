@@ -3,7 +3,7 @@ package eg.rafeeq.app.pro
 import java.time.Instant
 import java.time.ZoneId
 
-/** Play plan row after the store lookup (playBilling.js loadPlayPlans): id is "monthly" or "yearly". */
+/** Play plan row after the store lookup (playBilling.js loadPlayPlans): product id is "monthly", "quarterly" or "yearly". */
 data class PlayPlan(val id: String, val productId: String, val priceString: String)
 
 data class RedeemResult(val packageName: String?, val expiresAt: String?)
@@ -53,9 +53,12 @@ object SubscriptionLogic {
     fun redeemedMessage(r: RedeemResult) = "تم تفعيل باقة ${if (r.packageName.isNullOrEmpty()) "Pro" else ProLogic.displayPackageName(r.packageName)} بنجاح حتى ${fmtDate(r.expiresAt)}"
     const val REDEEM_FAILED = "تعذر تفعيل الكود"
     /**
-     * The plan row's own name. A Play subscription id is the full Console id (rafeeq_pro_yearly), while the manual
-     * plans use the short one, so the yearly row is recognised by either.
+     * The plan row's own name. Play subscription ids are full Console ids while the manual plans use short ids.
      */
-    fun planLabel(id: String) = if (id == "yearly" || id.endsWith("_yearly")) "سنوي" else "شهري"
+    fun planLabel(id: String) = when {
+        id == "yearly" || id.endsWith("_yearly") -> "سنوي"
+        id == "quarterly" || id.endsWith("_quarterly") -> "3 شهور (مصر فقط)"
+        else -> "شهري"
+    }
     fun canRedeem(code: String, busy: Boolean) = !(busy || code.trim().length < 4)
 }

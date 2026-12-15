@@ -89,7 +89,7 @@ class PlayBillingTest {
         // The ids the Play Console publishes for Rafeeq Pro. A placeholder here would leave the paywall saying
         // «غير متاح» however the Console is set up, so the config has to read configured and the ids have to be
         // the published ones.
-        assertEquals(listOf("rafeeq_pro_monthly", "rafeeq_pro_yearly"), PlayBillingConfig.PRO_PRODUCT_IDS)
+        assertEquals(listOf("rafeeq_pro_monthly", "rafeeq_pro_quarterly", "rafeeq_pro_yearly"), PlayBillingConfig.PRO_PRODUCT_IDS)
         assertTrue(PlayBillingConfig.isConfigured)
     }
 }

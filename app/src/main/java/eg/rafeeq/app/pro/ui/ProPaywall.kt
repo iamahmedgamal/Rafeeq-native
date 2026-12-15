@@ -66,7 +66,7 @@ object ProPaywallCopy {
     fun periodLabelAr(iso: String?): String? = when (iso) {
         "P1W" -> "أسبوعي"
         "P1M" -> "شهري"
-        "P3M" -> "كل 3 شهور"
+        "P3M" -> "كل 3 شهور (مصر فقط)"
         "P6M" -> "كل 6 شهور"
         "P1Y" -> "سنوي"
         else -> null
