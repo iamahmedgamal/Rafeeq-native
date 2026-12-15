@@ -157,8 +157,20 @@ fun VaultScreen(
             if (current == null) {
                 RfCard {
                     SectionTitle("الخزنة")
-                    MutedText("كل المستندات بتتحفظ محلياً جوه تليفونك ومش بتترفع على أي سيرفر.")
-                    Spacer(Modifier.height(8.dp))
+                    // Explain the whole path before asking for a PIN: the old
+                    // screen opened on the PIN field, so a first-time person
+                    // could not tell what the vault was for or that adding a
+                    // document comes after the lock. Copy matches the code:
+                    // saving needs the key, so nothing is stored unencrypted
+                    // here, and no document is added before the PIN exists.
+                    MutedText(
+                        "احفظ صور مستنداتك المهمة هنا: بطاقة، جواز سفر، رخصة، أو أي ورقة. " +
+                            "عيّن الرقم السري الأول، وبعدها اضغط «إضافة مستند» واختار نوعه وصوره."
+                    )
+                    MutedText(
+                        "المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق. " +
+                            "من غير الرقم السري مفيش مستند بيتحفظ في الخزنة."
+                    )
                     MutedText("عيّن رقم سري للخزنة")
                     OutlinedTextField(
                         value = pin,
@@ -195,7 +207,7 @@ fun VaultScreen(
             } else {
                 RfCard {
                     SectionTitle("افتح الخزنة")
-                    MutedText("اكتب الرقم السري")
+                    MutedText("اكتب الرقم السري عشان تشوف مستنداتك أو تضيف مستند جديد. المستندات محفوظة على جهازك مشفّرة بالرقم ده.")
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
