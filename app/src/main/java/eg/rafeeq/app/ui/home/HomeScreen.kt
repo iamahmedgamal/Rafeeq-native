@@ -144,7 +144,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                Column {
+                // The Ask FAB floats over this band at the right edge, and it was cutting the
+                // heading («ام الرئيسية») and the long-press hint in half at the top scroll
+                // position. The heading keeps a lane clear of it (2026-12-15).
+                Column(Modifier.padding(end = 76.dp)) {
                     Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
                         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { edit = true; orderHintSeen = true }))
                     if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = 12.sp, color = sub)
