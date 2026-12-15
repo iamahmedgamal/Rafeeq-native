@@ -24,14 +24,14 @@ import kotlin.coroutines.resume
  * activation and promo codes remain allowed because they GRANT
  * access server-side (subscriptions/{uid}) — they are not payment.
  *
- * Product IDs and prices are NOT invented in code: the two ids below are the
- * Play Console subscriptions (both Active, one base plan each), and prices
- * always come from ProductDetails at runtime.
+ * Product IDs and prices are NOT invented in code: the three ids below are the
+ * Play Console subscriptions; prices always come from ProductDetails at runtime.
  */
 object PlayBillingConfig {
-    /** The Play Console subscriptions, as published: rafeeq_pro_monthly and rafeeq_pro_yearly. */
+    /** The Play Console subscriptions, as published: monthly, quarterly (Egypt-only), and yearly. */
     val PRO_PRODUCT_IDS: List<String> = listOf(
         "rafeeq_pro_monthly",
+        "rafeeq_pro_quarterly",
         "rafeeq_pro_yearly",
     )
     val isConfigured: Boolean

@@ -121,6 +121,7 @@ class ProPaywallTest {
 
     @Test fun periodLabelsNeverGuessed() {
         assertEquals("شهري", ProPaywallCopy.periodLabelAr("P1M"))
+        assertEquals("كل 3 شهور (مصر فقط)", ProPaywallCopy.periodLabelAr("P3M"))
         assertEquals("سنوي", ProPaywallCopy.periodLabelAr("P1Y"))
         assertNull(ProPaywallCopy.periodLabelAr("P2M"))
         assertNull(ProPaywallCopy.periodLabelAr(null))
