@@ -1,7 +1,7 @@
 package eg.rafeeq.trains
 
 /**
- * ENR station catalogue — the 38 stations the official booking engine knows.
+ * ENR station catalogue — the 39 stations the official booking engine knows.
  *
  * Source: read from the official booking API on 8 December 2026
  * (GET https://obs.enr.gov.eg/api/v1/serviceTripPoints/stations?type=0&prefix=enr&project=enr),
@@ -12,21 +12,24 @@ package eg.rafeeq.trains
  * A stop outside this list has no id, so the live seat check cannot ask about it
  * and the screen must offer the official booking link instead ([SeatAvailability.UnlinkedStation]).
  *
- * «صعيد مصر» (UPPER EGYPT, id 985257658148595469) is a fare zone in the same API
- * list, NOT a boarding station. It is deliberately kept out of this catalogue so
- * it can never be offered as a from/to point.
+ * «صعيد مصر» (UPPER EGYPT, id 985257658148595469, code 40020) IS a boarding
+ * station: the Upper Egypt station at Bashteel, known as «محطة بشتيل الجديدة»,
+ * and ENR's booking engine sells it as a from/to point (corrected on the web
+ * in src/data/enrStations.js, commit eb50306; mirrored here). The separate
+ * «بشتيل» stop ENR files under another id is not sold, so «بشتيل» and
+ * «بشتيل الجديدة» resolve to «صعيد مصر» through the aliases below.
  *
- * Coordinates: 25 of the 38 have verified coordinates — 18 from the React
+ * Coordinates: 25 of the 39 have verified coordinates — 18 from the React
  * tree's nearest-station list (`data/transit.js` TRAIN_STATIONS, 22 major
  * stations) and 7 verified against OpenStreetMap on 2026-12-11 (node/way ids
  * inline below; full report in transport-trains/COORDINATES.md).
- * The other 13 stations have `hasVerifiedCoordinates = false`: no map pin, no
+ * The other 14 stations have `hasVerifiedCoordinates = false`: no map pin, no
  * GPS distance, and the trip tracker falls back to schedule progress for them.
  * The screen still offers Maps directions for them by station-name search —
  * a search query, never a claimed pin. Edfu and Birkat el-Saba are
  * station-labelled in public listings but with suspect precision, so they
  * stay unverified until an OSM node check (Overpass/Nominatim).
- * Do NOT fill the missing 13 from memory — verify each against OpenStreetMap
+ * Do NOT fill the missing 14 from memory — verify each against OpenStreetMap
  * and flip the flag per station (see TRAINS_PLAN.md §6).
  * Note also: Ismailia, Suez and Marsa Matrouh appear in the React nearest list
  * but are NOT in this catalogue — the booking site does not offer them
@@ -52,7 +55,7 @@ object EnrArabicNames {
 
 object EnrStations {
 
-    /** The 38 bookable stations, in the order ENR's API returned them. */
+    /** The 39 bookable stations, in the order ENR's API returned them. */
     val ALL: List<EnrStation> = listOf(
         EnrStation(ar = "ابوتشت", en = "ABU TISHT", id = "606535391364776023", code = "44311"),
         EnrStation(ar = "ادفو", en = "IDFU", id = "606535391914229854", code = "45374"),
@@ -98,6 +101,7 @@ object EnrStations {
             hasVerifiedCoordinates = true, latitude = 26.5572, longitude = 31.6956),
         EnrStation(ar = "سيدي جابر", en = "SIDI GABER", id = "606535383991189602", code = "5774",
             hasVerifiedCoordinates = true, latitude = 31.2189, longitude = 29.9422),
+        EnrStation(ar = "صعيد مصر", en = "UPPER EGYPT", id = "985257658148595469", code = "40020"),
         EnrStation(ar = "طما", en = "TEMA", id = "606535391364775997", code = "43223"),
         EnrStation(ar = "طنطا", en = "TANTA", id = "606535383991189582", code = "5354",
             hasVerifiedCoordinates = true, latitude = 30.7828, longitude = 30.9961),
@@ -123,6 +127,10 @@ object EnrStations {
         "رمسيس" to "القاهره",
         "مصر" to "القاهره",
         "محطة مصر" to "القاهره",
+        // Bashteel is the Upper Egypt station; keys are in normalised form
+        // (ة → ه) because findByName looks aliases up after normalise().
+        "بشتيل" to "صعيد مصر",
+        "بشتيل الجديده" to "صعيد مصر",
     )
 
     /** ENR's own spelling normalisation, ported from `enrStationId()` in the React tree. */
