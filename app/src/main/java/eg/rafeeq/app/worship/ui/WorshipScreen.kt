@@ -74,6 +74,10 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
     var tab by remember { mutableStateOf("prayers") }
     // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
     var readerPage by remember { mutableStateOf<Int?>(null) }
+    // Bookmarks are written by the reader (a full-screen overlay over this tab) and read by the
+    // mushaf home under it. The home's read is a plain value in composition, so without a key it
+    // kept the list it had before the reader opened and a fresh mark never showed (2026-12-15).
+    var bookmarksVersion by remember { mutableStateOf(0) }
     // The new Mushaf module's graph: one instance for the tab and the reader. Its download
     // adapter backs the MushafScreen download block, and its reader is the overlay below.
     val context = LocalContext.current
@@ -96,7 +100,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             "prayers" -> PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache)
+            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion)
             "listen" -> ListenScreen(services, player = remember { MediaListenPlayer(context) })
             else -> Text("", color = onInk())
         }
@@ -108,7 +112,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
     if (rp != null) eg.rafeeq.app.mushaf.MushafReaderHost(
         module = mushafModule,
         startPage = rp,
-        onClose = { readerPage = null }
+        onClose = { readerPage = null; bookmarksVersion += 1 }
     )
     }
 }

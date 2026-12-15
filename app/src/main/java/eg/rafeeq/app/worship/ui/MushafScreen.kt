@@ -61,7 +61,9 @@ fun MushafScreen(
     /** Render-test seams: the settings open, a surah typed in the search, a download part-way (done, total, failed). */
     startSettingsOpen: Boolean = false,
     startQuery: String = "",
-    startDownload: Triple<Int, Int, Int>? = null
+    startDownload: Triple<Int, Int, Int>? = null,
+    /** Bumped by the host when the reader closes, so a mark made inside it shows here. */
+    bookmarksVersion: Int = 0
 ) {
     val kv = remember { KvWorship(services.store) }
     val p = LocalRafeeq.current
@@ -70,7 +72,7 @@ fun MushafScreen(
     // reader (which saves the last-read page/ayah locally, offline too)
     // must show the new position, not the one from first composition.
     val resume = WirdResumeReader.readWirdResume(kv, services.clock())
-    val bookmarks = WirdResumeReader.readBookmarks(kv)
+    val bookmarks = remember(bookmarksVersion) { WirdResumeReader.readBookmarks(kv) }
     var settingsOpen by remember { mutableStateOf(startSettingsOpen) }
     // Default = the voice playback actually uses (MushafReciters.default),
     // and a saved legacy id resolves to its canonical id — the name shown
