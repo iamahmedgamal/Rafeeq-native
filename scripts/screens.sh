@@ -265,6 +265,13 @@ if tap_label "المصحف"; then
     if tap_label "التالية" "الصفحة التالية" "التالي"; then :; else adb shell input swipe 200 1500 1000 1500 250; fi
     sleep 2
     capture_any 30b-mushaf-next
+    # صفحة عميقة (مش من صفحات البداية القصيرة): نقارن حجم النص وامتلاء الصفحة
+    # بين صفحة ١/٢ وصفحة من نص المصحف، عشان نعرف الفراغ ده شكل الصفحة الأصلي
+    # ولا عيب في الرسم.
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do tap_label "التالي" "التالية" >/dev/null 2>&1; sleep 0.6; done
+    sleep 2
+    capture_any 30f-mushaf-deep
+    dump; cp /tmp/ui.xml "$OUT/30f-mushaf-deep-hierarchy.xml" 2>/dev/null || true
     # العلامة: الزر في الشريط العلوي (contentDescription «علامة مرجعية») — مش ضغط مطوّل.
     # بنصوّره قبل وبعد، وبعدها نرجع للرئيسية نشوف صف العلامات اتغير ولا لأ.
     capture_any 30c-mushaf-star-before
