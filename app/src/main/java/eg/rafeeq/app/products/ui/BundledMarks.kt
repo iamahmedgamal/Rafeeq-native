@@ -83,4 +83,13 @@ internal val bundledMarks = mapOf(
     "Hero" to "marks/firstparty-hero.webp",
     "Vitrac" to "marks/firstparty-vitrac.webp",
     "Regina" to "marks/firstparty-regina.webp",
+    "Birell" to "marks/official-birell.webp",
+    "Elano" to "marks/official-elano.webp",
+    "Fayrouz" to "marks/official-fayrouz.webp",
+    "Fitness" to "marks/official-fitness.webp",
+    "Hayat" to "marks/official-hayat.webp",
+    "Imtenan" to "marks/official-imtenan.webp",
+    "Johnson's" to "marks/official-johnsons.webp",
+    "Safi" to "marks/official-safi.webp",
+    "Yopolis" to "marks/official-yopolis.webp",
 )
