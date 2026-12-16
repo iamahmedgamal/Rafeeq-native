@@ -2,15 +2,15 @@ package eg.rafeeq.app.notif
 
 import android.content.Context
 import android.media.Ringtone
-import android.media.RingtoneManager
 import android.os.Handler
 import android.os.Looper
 
 /**
  * Plays what the notifications sheet's «اسمع» buttons will actually alert with.
  *
- * The prayer channels carry the phone's own notification sound, so the voice-announcement preview plays exactly
- * that. A system tone has no completion callback, so the preview stops itself.
+ * The prayer channels carry Ahmed's per-prayer voice announcement
+ * (res/raw/prayer_<prayer>.mp3), so the preview plays that same file for the
+ * named prayer — what is previewed is what the notification will sound like.
  *
  * A recorded adhan plays only when its file is actually bundled in this build: the raw-resource lookup returns 0
  * when it is absent, and the preview reports that rather than claiming a missing file. The preview is cut to 10
@@ -30,20 +30,17 @@ class SoundPreviews(private val ctx: Context) {
         media = null
     }
 
-    /** Every prayer alerts with the same system tone now, so the prayer name does not change what is heard. */
-    fun prayer(prayer: String, onEnd: () -> Unit): Boolean = try {
+    /** Plays the named prayer's own voice announcement (the notification sound itself). */
+    fun prayer(prayer: String, onEnd: () -> Unit): Boolean {
         stop()
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        val ring = uri?.let { RingtoneManager.getRingtone(ctx, it) }
-        if (ring == null) false else {
-            ring.play()
-            tone = ring
-            handler.postDelayed({ stop(); onEnd() }, PREVIEW_MS)
-            true
-        }
-    } catch (e: Exception) {
-        stop()
-        false
+        val resId = ctx.resources.getIdentifier(NotifChannels.rawNameForPrayer(prayer), "raw", ctx.packageName)
+        if (resId == 0) return false
+        val player = android.media.MediaPlayer.create(ctx, resId) ?: return false
+        media = player
+        player.setOnCompletionListener { stop(); onEnd() }
+        player.start()
+        handler.postDelayed({ stop(); onEnd() }, PREVIEW_MS + 1500L)
+        return true
     }
 
     /**
@@ -54,14 +51,8 @@ class SoundPreviews(private val ctx: Context) {
         return try {
             stop()
             val resId = ctx.resources.getIdentifier(rawName, "raw", ctx.packageName)
-            val player = when {
-                AdhanAudioStore.isReady(ctx, rawName) -> android.media.MediaPlayer().apply {
-                    setDataSource(AdhanAudioStore.file(ctx, rawName).absolutePath)
-                    prepare()
-                }
-                resId != 0 -> android.media.MediaPlayer.create(ctx, resId) ?: return false
-                else -> return false
-            }
+            if (resId == 0) return false
+            val player = android.media.MediaPlayer.create(ctx, resId) ?: return false
             media = player
             player.setOnCompletionListener { stop(); onEnd() }
             player.start()

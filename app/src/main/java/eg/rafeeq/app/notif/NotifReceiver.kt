@@ -46,6 +46,8 @@ class NotifReceiver : BroadcastReceiver() {
                 val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
                 val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
                 if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
+                // Below Android 8 there are no channels: the prayer's voice rides on the notification.
+                if (Build.VERSION.SDK_INT < 26) NotifChannels.soundUriForChannel(ctx, channel)?.let { b.setSound(it) }
                 nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body).setAutoCancel(true).build())
             } catch (e: Exception) {
                 android.util.Log.w("RafeeqNotif", "could not post notification $id", e)

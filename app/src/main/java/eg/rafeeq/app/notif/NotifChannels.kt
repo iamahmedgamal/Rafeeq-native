@@ -3,26 +3,46 @@ package eg.rafeeq.app.notif
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 
 /**
- * Channel ids and names from utils/notificationPrefs.js (adhanChannelFor + ensureAdhanChannel).
+ * Prayer notification channels.
  *
- * Sound: there is no bundled adhan in this build. The prayer channels carry no sound of their own, so each
- * one alerts with the phone's own notification sound, and the tone channel keeps the device default. The ids,
- * names and importance are the legacy ones, so an install that already has these channels keeps them.
+ * Each prayer alerts with Ahmed's own short voice announcement for that prayer
+ * (res/raw/prayer_fajr.mp3 .. prayer_isha.mp3, «حان الآن موعد أذان …») — never
+ * the phone's default tone and never an invented tone. The full recorded adhan
+ * is a separate path (RafeeqAdhanService) and is not touched here.
+ *
+ * Channel ids are v7 on purpose: the v6 channels were already created on
+ * existing installs WITHOUT a custom sound, and Android does not let an app
+ * change a channel's sound after creation (deleting and recreating the same id
+ * restores the old settings). New ids are the only way an upgraded install
+ * hears the prayer voice; the v6 channels are deleted so they do not linger
+ * in system settings. A user who had customised a v6 channel in system
+ * settings will get the new default for v7 — that is the price of fixing the
+ * sound, and it is stated here rather than hidden.
  */
 object NotifChannels {
     fun withVibSuffix(id: String, vib: Boolean) = if (vib) id else "${id}_novib"
 
-    /** prayer key, Arabic label, channel prefix (PRAYER_VOICES[].channelId). */
+    /** prayer key, Arabic label, channel prefix. */
     val PRAYERS = listOf(
-        Triple("Fajr", "الفجر", "rafeeq_prayer_voice_fajr_v6"),
-        Triple("Dhuhr", "الظهر", "rafeeq_prayer_voice_dhuhr_v6"),
-        Triple("Asr", "العصر", "rafeeq_prayer_voice_asr_v6"),
-        Triple("Maghrib", "المغرب", "rafeeq_prayer_voice_maghrib_v6"),
-        Triple("Isha", "العشاء", "rafeeq_prayer_voice_isha_v6"),
+        Triple("Fajr", "الفجر", "rafeeq_prayer_voice_fajr_v7"),
+        Triple("Dhuhr", "الظهر", "rafeeq_prayer_voice_dhuhr_v7"),
+        Triple("Asr", "العصر", "rafeeq_prayer_voice_asr_v7"),
+        Triple("Maghrib", "المغرب", "rafeeq_prayer_voice_maghrib_v7"),
+        Triple("Isha", "العشاء", "rafeeq_prayer_voice_isha_v7"),
     )
+
+    /** The v6 ids, created with no custom sound; deleted on upgrade. */
+    private val LEGACY_PRAYER_CHANNELS = listOf(
+        "rafeeq_prayer_voice_fajr_v6", "rafeeq_prayer_voice_dhuhr_v6",
+        "rafeeq_prayer_voice_asr_v6", "rafeeq_prayer_voice_maghrib_v6",
+        "rafeeq_prayer_voice_isha_v6",
+    )
+
     val SILENT_CHANNEL = "rafeeq_adhan_silent_v3"
 
     /**
@@ -32,10 +52,30 @@ object NotifChannels {
      */
     val ADHAN_PLAYING_CHANNEL = "rafeeq_adhan_playing_v1"
 
-    /** Only the phone's own default tone: the custom tones were removed by the user's ruling on 5 Dec. */
+    /** Only the phone's own default tone for general app notifications (not prayer). */
     val TONES = listOf(
         Triple("default", "النغمة الافتراضية للموبايل", "rafeeq_family_default_v2"),
     )
+
+    /**
+     * Raw-resource name of the voice announcement for a prayer key. The mapping itself lives in exactly one
+     * place ([PrayerAdhanAssets.ASSET_BY_PRAYER]) so a correction is one line, not five call sites.
+     */
+    fun rawNameForPrayer(prayer: String): String =
+        PrayerAdhanAssets.rawNameFor(prayer) ?: PrayerAdhanAssets.ASSET_BY_PRAYER.getValue("Fajr")
+
+    /** android.resource Uri of the voice announcement for a prayer key. */
+    fun soundUriForPrayer(ctx: Context, prayer: String): Uri =
+        PrayerAdhanAssets.soundUri(ctx, prayer)
+            ?: Uri.parse("android.resource://${ctx.packageName}/raw/${rawNameForPrayer(prayer)}")
+
+    /**
+     * The sound a channel id should alert with, or null for silent/general
+     * channels. Used below Android 8, where there are no channels and the
+     * sound rides on the notification itself (minSdk 24).
+     */
+    fun soundUriForChannel(ctx: Context, channel: String): Uri? =
+        PRAYERS.firstOrNull { channel.startsWith(it.third) }?.let { soundUriForPrayer(ctx, it.first) }
 
     fun adhanChannelId(prayer: String, silent: Boolean, vib: Boolean): String =
         if (silent) withVibSuffix(SILENT_CHANNEL, vib)
@@ -44,10 +84,18 @@ object NotifChannels {
     fun toneChannelId(toneId: String, vib: Boolean): String =
         withVibSuffix(TONES.firstOrNull { it.first == toneId }?.third ?: TONES[0].third, vib)
 
-    /** Creates the adhan and tone channels (both vibration variants), as ensureAdhanChannel does. No-op below Android 8. */
+    /** Creates the adhan and tone channels (both vibration variants). No-op below Android 8. */
     fun ensure(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        // Upgrade path: drop the sound-less v6 prayer channels (both variants).
+        for (legacy in LEGACY_PRAYER_CHANNELS) for (vib in listOf(true, false)) {
+            try { nm.deleteNotificationChannel(withVibSuffix(legacy, vib)) } catch (e: Exception) { }
+        }
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
         // The playing row for a recorded adhan: low importance, no sound, no vibration — the adhan is the sound.
         nm.createNotificationChannel(NotificationChannel(ADHAN_PLAYING_CHANNEL, "الأذان قيد التشغيل", NotificationManager.IMPORTANCE_LOW).apply {
             description = "إشعار الأذان أثناء تشغيله، مع زر إيقاف"
@@ -57,13 +105,14 @@ object NotifChannels {
         for (vib in listOf(true, false)) {
             val sfx = if (vib) "" else " (بدون هزاز)"
             nm.createNotificationChannel(NotificationChannel(withVibSuffix(SILENT_CHANNEL, vib), "تنبيهات الصلاة الصامتة$sfx", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "تنبيهات مواقيت الصلاة بدون صوت"; enableVibration(vib)
+                description = "تنبيهات مواقيت الصلاة بدون صوت"
+                setSound(null, null)
+                enableVibration(vib)
             })
             PRAYERS.forEach { meta ->
-                // No setSound: the channel alerts with the phone's notification sound, which is what the owner
-                // hears on each prayer until a recorded adhan is chosen.
                 nm.createNotificationChannel(NotificationChannel(withVibSuffix(meta.third, vib), "تنبيه صلاة ${meta.second}$sfx", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "تنبيه صوتي لوقت صلاة ${meta.second} بنغمة إشعارات الجهاز"
+                    description = "تنبيه صوتي لوقت صلاة ${meta.second}"
+                    setSound(soundUriForPrayer(ctx, meta.first), attrs)
                     enableVibration(vib)
                 })
             }
