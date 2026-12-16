@@ -72,6 +72,15 @@ else
 fi
 
 # ---------------------------------------------------------------- 2. home, community, vault
+# The permissions sheet is not the home screen. The sweep keeps it away by writing the flag the app reads before it
+# starts; this script had replaced that step, which is why the first attempt photographed the sheet and every tap
+# after it went nowhere.
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as $PKG mkdir -p shared_prefs
+adb shell run-as $PKG cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
+adb shell run-as $PKG cat shared_prefs/rafeeq_local.xml > "$OUT/final-2b-prefs.txt"
+adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 8
 dismiss || true
 dump; cp /tmp/ui.xml "$OUT/final-3-home.xml" 2>/dev/null || true; shot final-3-home; texts > "$OUT/final-3-home-text.txt"
