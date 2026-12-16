@@ -80,6 +80,8 @@ APP_SNAP=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/nul
 echo "$APP_SNAP" > "$OUT/wproof-app-snapshot.xml"
 log "app snapshot has place: $(printf '%s' "$APP_SNAP" | grep -c '\\"place\\":\\"[^\\"]' || true)"
 
+# التطبيق بقى بياخد المكان (شاشة الرئيسية عرضت «القاهرة»)، فمش بنكتب snapshot بإيدنا.
+if [ "${HAND_SNAPSHOT:-0}" = 1 ]; then
 python3 - > /tmp/snap.json <<'PY4'
 import json, datetime, zoneinfo
 z = zoneinfo.ZoneInfo("Africa/Cairo")
@@ -105,6 +107,7 @@ PY5
 adb push /tmp/rafeeq_widget.xml /data/local/tmp/rafeeq_widget.xml >/dev/null 2>&1
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_widget.xml shared_prefs/rafeeq_widget.xml
 log "widget prefs now: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | head -c 120)"
+fi
 
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
 # الضغط المطوّل على مكان فاضي بيفتح قايمة الرئيسية، ومنها «الودجات». القايمة ممكن متفتحش من
@@ -132,8 +135,9 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if 'مواقيت الصلاة' in hay and 'widget' in hay:
-        best=(x1,y1,x2,y2); break
+    if 'مواقيت الصلاة' in hay and (y2 - y1) > 150 and (x2 - x1) > 300:
+        if best is None or (x2 - x1) * (y2 - y1) > (best[2] - best[0]) * (best[3] - best[1]):
+            best=(x1,y1,x2,y2)
 print(" ".join(map(str,best)) if best else "")
 PYA
 )
@@ -232,11 +236,27 @@ open_reader() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
+  # المصحف جوه «صلاتك» (تاب الشريط التحتاني) — من غير الضغطة دي بنفضل على الرئيسية
+  # و«المصحف» مش موجود (ده اللي حصل في رن 49901112200).
+  adb shell input tap 351 2291 >/dev/null 2>&1; sleep 3
+  clear_overlays || true
   tap "المصحف" >/dev/null 2>&1 || true; sleep 4
   clear_overlays || true
   tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
   clear_overlays || true
   dump
+  if ! grep -q 'صفحة [0-9]* من المصحف' /tmp/ui.xml; then
+    log "reader did not open on the first try; tapping صلاتك then المصحف again"
+    tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
+    clear_overlays || true
+    tap "المصحف" >/dev/null 2>&1 || true; sleep 4
+    tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+    clear_overlays || true
+    dump
+  fi
+  keep "$1"
+  texts > "$OUT/$1-text.txt"
+  log "$1: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
 }
 db_size() { adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r'; }
 
@@ -245,7 +265,7 @@ adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
 
 # (٠) فتحة أولى بالنت: الصفحة تتحفظ في الكاش والقاعدة تنزل
-open_reader
+open_reader wproof-mushaf-first
 log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
 for i in 1 2 3 4 5 6 7 8 9; do SZ=$(db_size); case "${SZ:-}" in ''|*[!0-9]*) SZ=0;; esac; log "db attempt $i: $SZ"; [ "$SZ" -gt 100000 ] && break; sleep 4; done
 adb exec-out run-as "$PKG" cat files/mushaf/ayahinfo/ayahinfo_1280.db > /tmp/ayahinfo.db 2>/dev/null || true
@@ -254,17 +274,17 @@ log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1
 
 # (أ) من غير قاعدة: امسح الملف واقطع النت، وارجع افتح القارئ (الصفحة في الكاش)
 adb shell run-as "$PKG" rm -f files/mushaf/ayahinfo/ayahinfo_1280.db
-adb shell svc wifi disable >/dev/null 2>&1 || true
-adb shell svc data disable >/dev/null 2>&1 || true
-sleep 2
-open_reader
+# من غير ما نلمس الشبكة: بنقفل مجلد القاعدة للكتابة، فالتنزيل التلقائي بيفشل والملف بيفضل غايب
+# — وده بالظبط حالة «جهاز لسه ما نزّلش بيانات الآيات».
+adb shell run-as "$PKG" chmod 500 files/mushaf/ayahinfo
+sleep 1
+open_reader wproof-nodb-banner
 shot wproof-nodb-banner; keep wproof-nodb-banner; texts > "$OUT/wproof-nodb-banner-text.txt"
 log "no-db banner: $(grep -c 'محتاج بيانات الآيات' /tmp/ui.xml || true) | button: $(grep -c 'نزّلها' /tmp/ui.xml || true) | db: $(db_size)"
 
 # (ب) رجّع النت واضغط «نزّلها»
-adb shell svc wifi enable >/dev/null 2>&1 || true
-adb shell svc data enable >/dev/null 2>&1 || true
-sleep 6
+adb shell run-as "$PKG" chmod 700 files/mushaf/ayahinfo
+sleep 2
 if tap "نزّلها"; then
   log "tapped نزّلها"
   sleep 4
