@@ -1,5 +1,7 @@
 package eg.rafeeq.app.assistant
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+
 /** Directory rows the offline answer reads. The data source (assets) is plugged in by the caller; tests pass the legacy JS data. */
 data class ServiceBrief(val id: String, val name: String, val checkedAt: String? = null, val unresolvedFields: List<String> = emptyList(), val link: String? = null)
 data class AssistantData(
@@ -24,7 +26,7 @@ object AssistantGuidance {
      * «بطاقة», so their narrower patterns are tested before the general one instead of being answered with the ID card.
      */
     private val SERVICE_IDS = listOf(
-        listOf("ration-card", "ration-card-service", "dg-dad3427d") to Regex("تموين|ration"),
+        listOf("ration-card", "ration-card-service") to Regex("تموين|ration"),
         listOf("tax-card", "tax-card-extract") to Regex("ضريب|tax card"),
         // A lost or damaged card has its own row, and it is the answer to «بطاقتي ضاعت», not the first-issue row.
         listOf("id-lost") to Regex("فاقد|تالف|ضاعت|ضاع|فقدت|مفقود|اتسرق|مسروق|lost|damaged"),
@@ -42,27 +44,27 @@ object AssistantGuidance {
         val en = lang == "en" || (Regex("[a-z]", RegexOption.IGNORE_CASE).containsMatchIn(q) && !Regex("[\u0600-\u06ff]").containsMatchIn(q))
         fun say(ar: String, e: String) = if (en) e else ar
         if (EMERGENCY.containsMatchIn(q)) {
-            return say("أهم أرقام الطوارئ في مصر:", "Emergency contacts in Egypt:") + "\n" + data.emergency.take(5).joinToString("\n") { (n, num) -> "• $n: $num" }
+            return say(ProductsSearchAssistantChrome.tr("أهم أرقام الطوارئ في مصر:"), "Emergency contacts in Egypt:") + "\n" + data.emergency.joinToString("\n") { (n, num) -> "• $n: $num" }
         }
         val serviceIds = SERVICE_IDS.firstOrNull { it.second.containsMatchIn(q) }?.first ?: emptyList()
         val service = serviceIds.firstNotNullOfOrNull { id -> data.services.firstOrNull { it.id == id } }
         if (service != null) {
-            val date = service.checkedAt?.takeIf { it.isNotEmpty() } ?: say("غير مسجل", "Unavailable")
+            val date = service.checkedAt?.takeIf { it.isNotEmpty() } ?: say(ProductsSearchAssistantChrome.tr("غير مسجل"), "Unavailable")
             return listOf(
                 service.name,
-                say("افتح قسم الخدمات الحكومية عشان تراجع الأوراق وطريقة التقديم.", "Open Government services to check the paperwork and application steps."),
-                say("تاريخ قراءة الصفحة الرسمية (مش تأكيد لكل بيانات الخدمة)", "Official page read on (not a check of every field)") + " " + date +
-                    (if (service.unresolvedFields.isNotEmpty()) " · " + say("غير محسوم: ", "Unresolved: ") + service.unresolvedFields.joinToString(", ") else ""),
+                say(ProductsSearchAssistantChrome.tr("افتح قسم الخدمات الحكومية عشان تراجع الأوراق وطريقة التقديم."), "Open Government services to check the paperwork and application steps."),
+                say(ProductsSearchAssistantChrome.tr("تاريخ قراءة الصفحة الرسمية (مش تأكيد لكل بيانات الخدمة)"), "Official page read on (not a check of every field)") + " " + date +
+                    (if (service.unresolvedFields.isNotEmpty()) " · " + say(ProductsSearchAssistantChrome.tr("غير محسوم: "), "Unresolved: ") + service.unresolvedFields.joinToString(", ") else ""),
                 service.link ?: "",
             ).filter { it.isNotEmpty() }.joinToString("\n")
         }
-        if (RAMSES.containsMatchIn(q)) return say("محطة «الشهداء» بتخدم ميدان رمسيس. راجع تفاصيل المسار والتعريفة في قسم المواصلات.", "Al-Shohadaa metro serves Ramses Square. Check the route and fare in Transit.")
+        if (RAMSES.containsMatchIn(q)) return say(ProductsSearchAssistantChrome.tr("محطة «الشهداء» بتخدم ميدان رمسيس. راجع تفاصيل المسار والتعريفة في قسم المواصلات."), "Al-Shohadaa metro serves Ramses Square. Check the route and fare in Transit.")
         val station = data.metroNames.firstOrNull { normalize(it).length > 3 && q.contains(normalize(it)) }
         if (station != null) return say("محطة «$station» في دليل المترو. افتح المواصلات عشان تحدد البداية والنهاية وتراجع المسار.", "“$station” is in the metro directory. Open Transit to select your origin and destination.")
         val route = data.busRoutes.firstOrNull { it.isNotEmpty() && q.contains(normalize(it)) }
-        if (route != null || TRANSIT.containsMatchIn(q)) return say("افتح قسم المواصلات وحدد منين لفين. اتأكد من الميعاد والسعر عند شركة النقل قبل ما تحجز.", "Open Transit and choose your origin and destination. Confirm fares and schedules with the operator before booking.")
+        if (route != null || TRANSIT.containsMatchIn(q)) return say(ProductsSearchAssistantChrome.tr("افتح قسم المواصلات وحدد منين لفين. اتأكد من الميعاد والسعر عند شركة النقل قبل ما تحجز."), "Open Transit and choose your origin and destination. Confirm fares and schedules with the operator before booking.")
         val school = data.schoolNames.firstOrNull { normalize(it).length > 5 && q.contains(normalize(it)) }
-        if (school != null || SCHOOL.containsMatchIn(q)) return say("افتح قسم المدارس وابحث باسم المدرسة والمنطقة. راجع المصروفات مع إدارة المدرسة.", "Open Schools and search by name and area. Confirm fees directly with the school.")
-        return say("اكتب اسم الخدمة أو نقطة البداية والنهاية. تقدر كمان تستخدم بحث الرئيسية عشان تفتح القسم بنفسك.", "Enter the service name or your origin and destination. You can also open a section from the home search.")
+        if (school != null || SCHOOL.containsMatchIn(q)) return say(ProductsSearchAssistantChrome.tr("افتح قسم المدارس وابحث باسم المدرسة والمنطقة. راجع المصروفات مع إدارة المدرسة."), "Open Schools and search by name and area. Confirm fees directly with the school.")
+        return say(ProductsSearchAssistantChrome.tr("اكتب اسم الخدمة أو نقطة البداية والنهاية. تقدر كمان تستخدم بحث الرئيسية عشان تفتح القسم بنفسك."), "Enter the service name or your origin and destination. You can also open a section from the home search.")
     }
 }

@@ -1,10 +1,13 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.config.LiveConfig
 import eg.rafeeq.app.config.applyLiveCards
+import eg.rafeeq.app.config.isBannedLabel
 
 /** HomeHub.jsx:76-83, 283-286 ported as pure functions. Arabic only (the app is Arabic-first). */
 object HomeModel {
@@ -12,45 +15,49 @@ object HomeModel {
 
     /** App.jsx HOME_CARDS, in source order (t/d are the App.jsx fallbacks). */
     private fun homeCardsBase(health: Boolean) = listOf(
-        Base("community", "اسأل مجرب", "غرف نقاش ونقاط وبادجات", R.drawable.lucide_users),
-        Base("expenses", "المصروفات", "سجّل مصروفك في ثواني", R.drawable.lucide_wallet),
+        // «الطوارئ» leads the grid and is always visible (Muse, 17 Dec): the
+        // dashboard already treats it as always-enabled; the tile must exist.
+        Base("emergency", HomeProfileChrome.tr("الطوارئ"), HomeProfileChrome.tr("أرقام ساخنة سريعة"), R.drawable.lucide_siren),
+        Base("community", HomeProfileChrome.tr("اسأل مجرب"), HomeProfileChrome.tr("غرف نقاش ونقاط وبادجات"), R.drawable.lucide_users),
+        Base("expenses", HomeProfileChrome.tr("المصروفات"), HomeProfileChrome.tr("سجّل مصروفك في ثواني"), R.drawable.lucide_wallet),
         // «بطاقة اليوم» has no grid tile: the daily-card tile itself is its entry
         // point and opens the real CardsLane screen; a second tile would duplicate it.
-        Base("products", "بدّل منتجك", "ابحث بالاسم أو الباركود", R.drawable.lucide_shopping_bag),
-        Base("services", "خلّص ورقك", "الأوراق والرسوم وأقرب مكتب", R.drawable.lucide_landmark),
-        Base("transit", "أروح إزاي؟", "مترو، ترددي، وقطارات", R.drawable.lucide_train),
-        Base("worship", "صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار", R.drawable.lucide_book_open),
+        Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.lucide_shopping_bag),
+        Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.lucide_landmark),
+        Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو، ترددي، وقطارات"), R.drawable.lucide_train),
+        Base("worship", HomeProfileChrome.tr("صلاتك ومصحفك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.lucide_book_open),
     ) + listOf(
         // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no home tile in Play or website.
-        Base("bills", "فاتورتك بكام؟", "حاسبة شرائح الكهرباء والمياه", R.drawable.lucide_zap),
-        Base("vault", "الخزنة", "مستنداتك بقفل", R.drawable.lucide_lock),
-        Base("schools", "مدارس ولادك", "بوابات ومواقع", R.drawable.lucide_graduation_cap),
-        Base("offices", "دليل المكاتب", "عناوين وتليفونات وأقرب مكتب", R.drawable.lucide_map_pin),
-        Base("goals", "أهدافك", "وفّر وحقّق هدفك", R.drawable.lucide_target),
+        Base("bills", HomeProfileChrome.tr("فاتورتك بكام؟"), HomeProfileChrome.tr("حاسبة شرائح الكهرباء والمياه"), R.drawable.lucide_zap),
+        Base("vault", HomeProfileChrome.tr("الخزنة"), HomeProfileChrome.tr("مستنداتك بقفل"), R.drawable.lucide_lock),
+        Base("schools", HomeProfileChrome.tr("مدارس ولادك"), HomeProfileChrome.tr("بوابات ومواقع"), R.drawable.lucide_graduation_cap),
+        Base("offices", HomeProfileChrome.tr("دليل المكاتب"), HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"), R.drawable.lucide_map_pin),
+        Base("goals", HomeProfileChrome.tr("أهدافك"), HomeProfileChrome.tr("وفّر وحقّق هدفك"), R.drawable.lucide_target),
         // «سفر وفلوس» is not on the home screen until there is a documented country table behind it. The lane and
         // its code stay where they are; nothing is offered that a person would open and find empty.
     )
 
     /** i18nData.js ar card_<id>_t / _d, the strings the user actually sees. */
     private fun i18n(health: Boolean): Map<String, String> = mapOf(
-        "card_services_t" to "خلّص ورقك", "card_services_d" to "الأوراق والرسوم وأقرب مكتب",
-        "card_transit_t" to "أروح إزاي؟", "card_transit_d" to "مترو، ترددي، وقطارات",
-        "card_worship_t" to "صلاتك ومصحفك", "card_worship_d" to "مصحف أوفلاين، مواقيت، وأذكار",
-        "card_community_t" to "اسأل مجرب", "card_community_d" to "تجارب الناس ونصائح حقيقية",
-        "card_products_t" to "بدّل منتجك", "card_products_d" to "ابحث بالاسم أو الباركود وراجع المصادر المتاحة",
-        "card_cards_t" to "بطاقة اليوم", "card_cards_d" to "بطاقة جديدة كل يوم، احفظها وابعتها",
-        "card_expenses_t" to "المصروفات", "card_expenses_d" to "سجّل مصروفك في ثواني",
-        "card_bills_t" to "فواتيرك بكام؟", "card_bills_d" to "حاسبة الكهرباء والمياه والغاز",
-        "card_vault_t" to "الخزنة", "card_vault_d" to "مستنداتك بأمان على جهازك",
-        "card_schools_t" to "مدارس ولادك", "card_schools_d" to "بوابات ومواقع المدارس",
-        "card_offices_t" to "دليل المكاتب", "card_offices_d" to "عناوين وتليفونات وأقرب مكتب",
-        "card_abroad_t" to "سفر وفلوس", "card_abroad_d" to "عملات ودهب وتأشيرات وسفارات",
-        "card_goals_t" to "أهدافك", "card_goals_d" to "وفّر لهدفك وتابع تقدّمك",
+        "card_services_t" to HomeProfileChrome.tr("خلّص ورقك"), "card_services_d" to HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"),
+        "card_transit_t" to HomeProfileChrome.tr("أروح إزاي؟"), "card_transit_d" to HomeProfileChrome.tr("مترو، ترددي، وقطارات"),
+        "card_worship_t" to HomeProfileChrome.tr("صلاتك ومصحفك"), "card_worship_d" to HomeProfileChrome.tr("مصحف أوفلاين، مواقيت، وأذكار"),
+        "card_community_t" to HomeProfileChrome.tr("اسأل مجرب"), "card_community_d" to HomeProfileChrome.tr("تجارب الناس ونصائح حقيقية"),
+        "card_products_t" to HomeProfileChrome.tr("دليل المنتجات"), "card_products_d" to HomeProfileChrome.tr("ابحث بالاسم أو الباركود وراجع المصادر المتاحة"),
+        "card_cards_t" to HomeProfileChrome.tr("بطاقة اليوم"), "card_cards_d" to HomeProfileChrome.tr("بطاقة جديدة كل يوم، احفظها وابعتها"),
+        "card_expenses_t" to HomeProfileChrome.tr("المصروفات"), "card_expenses_d" to HomeProfileChrome.tr("سجّل مصروفك في ثواني"),
+        "card_bills_t" to HomeProfileChrome.tr("فواتيرك بكام؟"), "card_bills_d" to HomeProfileChrome.tr("حاسبة الكهرباء والمياه والغاز"),
+        "card_vault_t" to HomeProfileChrome.tr("الخزنة"), "card_vault_d" to HomeProfileChrome.tr("مستنداتك بأمان على جهازك"),
+        "card_schools_t" to HomeProfileChrome.tr("مدارس ولادك"), "card_schools_d" to HomeProfileChrome.tr("بوابات ومواقع المدارس"),
+        "card_offices_t" to HomeProfileChrome.tr("دليل المكاتب"), "card_offices_d" to HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"),
+        "card_abroad_t" to HomeProfileChrome.tr("سفر وفلوس"), "card_abroad_d" to HomeProfileChrome.tr("عملات ودهب وتأشيرات وسفارات"),
+        "card_goals_t" to HomeProfileChrome.tr("أهدافك"), "card_goals_d" to HomeProfileChrome.tr("وفّر لهدفك وتابع تقدّمك"),
+        "card_emergency_t" to HomeProfileChrome.tr("النجدة"), "card_emergency_d" to HomeProfileChrome.tr("أرقام ساخنة سريعة"),
     )
 
     /** One default order for the home (Instinct item 6): the two lists disagreed, so the order a user saw
      * depended on which code path built it. This is the order users actually saw before the merge. */
-    private val DEFAULT_ORDER = listOf("services", "worship", "transit", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals")
+    private val DEFAULT_ORDER = listOf("emergency", "services", "worship", "transit", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals")
 
     /** One grid system for the home, view mode and edit mode alike: all 14 tiles EQUAL size,
      * 3 columns, icon + title, no description (Instinct: 2-col with desc = 7 rows of scroll;
@@ -64,10 +71,10 @@ object HomeModel {
         val radius = 18.dp
     }
 
-    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 44dp circle sitting
+    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 48dp labelled pill sitting
      * 84dp above the bottom) plus a 32dp gap, so the last tile row and the card below it clear the FAB. */
     object HomeLayout {
-        val fabSize = 44.dp
+        val fabSize = 48.dp
         val fabBottomOffset = 84.dp
         val fabClearanceGap = 32.dp
         val bottomClearance: Dp get() = fabBottomOffset + fabSize + fabClearanceGap
@@ -86,7 +93,7 @@ object HomeModel {
         fun title(b: Base, liveTitle: String?): String {
             val c = when (b.id) {
                 "cards", "products" -> b.t
-                else -> remoteLabels[b.id]?.trim()?.takeIf { it.isNotEmpty() } ?: tx["card_${b.id}_t"]?.takeIf { it.isNotEmpty() } ?: b.t
+                else -> remoteLabels[b.id]?.trim()?.takeIf { it.isNotEmpty() && !it.isBannedLabel() } ?: tx["card_${b.id}_t"]?.takeIf { it.isNotEmpty() } ?: b.t
             }
             return liveTitle?.takeIf { it.isNotEmpty() } ?: c
         }
@@ -106,12 +113,16 @@ object HomeModel {
         // A user's own saved order still wins over the dashboard's (below).
         val defaultOrdered = DEFAULT_ORDER.mapNotNull { byId[it] } + base.filter { it.id !in DEFAULT_ORDER }
         val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, false).map { card(it.card, it.liveTitle, it.liveDescription) } }
-        val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }).filter { it.id !in disabledTabs }
+        val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } })
+            .filter { it.id == "emergency" || it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {
-            userOrder != null -> "ترتيبي" to (userOrder.mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
-            hasLive -> "أقسام رفيق" to liveItems
+            userOrder != null -> HomeProfileChrome.tr("ترتيبي") to (userOrder.mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
+            hasLive -> HomeProfileChrome.tr("أقسام رفيق") to liveItems
             else -> "" to DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }
         }
-        return listOf(Group(grp.first, grp.second.filter { it.id !in disabledTabs }))
+        val visible = grp.second.filter { it.id == "emergency" || it.id !in disabledTabs }
+        val withEmergency = if (visible.any { it.id == "emergency" }) visible
+            else listOfNotNull(byId["emergency"]?.let { card(it, null, null) }) + visible
+        return listOf(Group(grp.first, withEmergency))
     }
 }

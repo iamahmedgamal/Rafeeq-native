@@ -3,6 +3,7 @@ package eg.rafeeq.app.worship.qibla
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Pure qibla math, separated from drawing so it tests without a device.
@@ -73,13 +74,13 @@ object Qibla {
     }
 
     fun directionAr(bearing: Double): String = when {
-        bearing < 22.5 || bearing >= 337.5 -> "شمال"
-        bearing < 67.5 -> "شمال شرق"
-        bearing < 112.5 -> "شرق"
-        bearing < 157.5 -> "جنوب شرق"
-        bearing < 202.5 -> "جنوب"
-        bearing < 247.5 -> "جنوب غرب"
-        bearing < 292.5 -> "غرب"
-        else -> "شمال غرب"
+        bearing < 22.5 || bearing >= 337.5 -> WorshipChrome.tr("شمال")
+        bearing < 67.5 -> WorshipChrome.tr("شمال شرق")
+        bearing < 112.5 -> WorshipChrome.tr("شرق")
+        bearing < 157.5 -> WorshipChrome.tr("جنوب شرق")
+        bearing < 202.5 -> WorshipChrome.tr("جنوب")
+        bearing < 247.5 -> WorshipChrome.tr("جنوب غرب")
+        bearing < 292.5 -> WorshipChrome.tr("غرب")
+        else -> WorshipChrome.tr("شمال غرب")
     }
 }

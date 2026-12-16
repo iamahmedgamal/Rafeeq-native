@@ -1,0 +1,95 @@
+package eg.rafeeq.app.services
+
+import eg.rafeeq.app.core.AppServices
+import org.json.JSONObject
+
+/**
+ * Service daily reminders («ذكّرني» on a recent service).
+ *
+ * The notification id used to be derived inline as
+ * `20000 + (service.id.hashCode() and 0x3FFF)` — a 14-bit truncation, so two
+ * different services could land on the same id and silently replace each
+ * other's alarm (and there was no cancel path at all: once armed, a daily
+ * reminder could never be turned off from the UI).
+ *
+ * Now ids are allocated, not derived: a persisted registry maps service id
+ * to a notification id inside the same 20000..36383 band. Allocation starts
+ * at the old hash slot (so an already-armed reminder keeps its id where
+ * possible) and probes forward for the first free slot, so two armed
+ * services can never share an id. The registry entry is also the armed
+ * state the UI reads, and cancelling removes it and cancels the alarm —
+ * including the legacy derived id, so a reminder armed by an older build
+ * is cleaned up too.
+ */
+object ServiceReminders {
+    const val BASE = 20000
+    const val SPAN = 0x4000
+    private const val KEY = "rfq_service_reminders"
+
+    /** The old derived slot; kept as the allocation starting point. */
+    fun legacyId(serviceId: String): Int = BASE + (serviceId.hashCode() and 0x3FFF)
+
+    private fun registry(services: AppServices): JSONObject =
+        runCatching { JSONObject(services.store.get(KEY) ?: "{}") }.getOrDefault(JSONObject())
+
+    private fun save(services: AppServices, reg: JSONObject) {
+        services.store.set(KEY, reg.toString())
+    }
+
+    fun isArmed(services: AppServices, serviceId: String): Boolean =
+        registry(services).has(serviceId)
+
+    fun armedIds(services: AppServices): Set<String> {
+        val reg = registry(services)
+        return reg.keys().asSequence().toSet()
+    }
+
+    /**
+     * Allocates (or returns the existing) collision-free id for [serviceId]
+     * and records it. Pure allocation over the persisted registry: the same
+     * service always gets the same id while armed, and no two armed
+     * services share one.
+     */
+    fun allocate(services: AppServices, serviceId: String): Int {
+        val reg = registry(services)
+        val existing = reg.optInt(serviceId, -1)
+        if (existing in BASE until BASE + SPAN) return existing
+        val taken = reg.keys().asSequence().map { reg.optInt(it, -1) }.toSet()
+        var slot = legacyId(serviceId)
+        while (slot in taken) {
+            slot = BASE + (slot - BASE + 1) % SPAN
+        }
+        reg.put(serviceId, slot)
+        save(services, reg)
+        return slot
+    }
+
+    /** Arms the daily 09:00 reminder. Title/body unchanged from before. */
+    fun arm(services: AppServices, service: GovernmentService): Boolean {
+        val id = allocate(services, service.id)
+        val ok = services.notifier.scheduleDaily(id, 9, 0, "تذكير رفيق", service.name)
+        if (!ok) {
+            // Nothing was armed; do not leave the UI claiming it was.
+            val reg = registry(services)
+            reg.remove(service.id)
+            save(services, reg)
+        }
+        return ok
+    }
+
+    /** Cancels the reminder and forgets its allocation. */
+    fun cancel(services: AppServices, serviceId: String) {
+        val reg = registry(services)
+        val id = reg.optInt(serviceId, -1)
+        if (id in BASE until BASE + SPAN) services.notifier.cancel(id)
+        // A reminder armed by an older build sits on the derived id, which
+        // may differ from the allocated one; cancel that too. If another
+        // armed service now owns that slot, its registry entry protects it.
+        val legacy = legacyId(serviceId)
+        val legacyOwnedByOther = reg.keys().asSequence()
+            .any { it != serviceId && reg.optInt(it, -1) == legacy }
+        if (legacy != id && !legacyOwnedByOther) services.notifier.cancel(legacy)
+        reg.remove(serviceId)
+        save(services, reg)
+    }
+}

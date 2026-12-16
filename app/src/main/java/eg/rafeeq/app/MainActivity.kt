@@ -132,6 +132,11 @@ class MainActivity : ComponentActivity() {
     // Data packs (Ahmed direction 2026-12-11): one small manifest check on
     // start, throttled to six hours, diffs only. Never per screen, never
     // Firebase, never blocking launch; bundled data is the floor.
+    // Dar al-Ifta month file: stored rows load synchronously so the home
+    // card names occasions from the announced table, then a throttled
+    // refresh of the same published file the web reads — no release needed
+    // when a new month is announced.
+    eg.rafeeq.app.worship.HijriMonthsSync.startAsync(applicationContext)
     eg.rafeeq.app.datapacks.DataPackUpdater.checkAsync(
       applicationContext,
       runCatching {
@@ -151,7 +156,8 @@ class MainActivity : ComponentActivity() {
       // than the build flag: the owner activates Pro from the dashboard and the theme follows.
       val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
       val unlocked = { _: String -> proNow }
-      RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode) {
+      eg.rafeeq.app.i18n.Strings.lang = st.lang
+      RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
         eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value) }
       }
@@ -165,7 +171,7 @@ class MainActivity : ComponentActivity() {
     // Widgets are snapshots: refresh both whenever the app comes forward so
     // expenses saved in the app and the prayer snapshot never sit stale.
     try { eg.rafeeq.app.widget.ExpensesWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
-    try { eg.rafeeq.app.widget.PrayerCardBackground.sync(applicationContext) } catch (e: Exception) { }
+    Thread { try { eg.rafeeq.app.widget.PrayerCardBackground.sync(applicationContext) } catch (e: Exception) { } }.start()
     try { eg.rafeeq.app.widget.PrayerWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
   }
 }

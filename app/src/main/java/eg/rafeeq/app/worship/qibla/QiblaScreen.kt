@@ -43,6 +43,8 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.fullScreenInsets
 import kotlin.math.cos
 import kotlin.math.sin
+import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.kit.RfButtonSecondary
 
 /** Heading seam: null = no sensor / no reading yet. Tests inject fakes. */
 interface HeadingSource {
@@ -133,6 +135,8 @@ fun QiblaScreen(
     locationLabelAr: String?,
     headingSource: HeadingSource = SensorHeadingSource,
     onBack: (() -> Unit)? = null,
+    usingGps: Boolean = false,
+    onAskLocation: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -154,7 +158,7 @@ fun QiblaScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Text(
-                        "اتجاه القبلة",
+                        WorshipChrome.tr("اتجاه القبلة"),
                         color = Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = RafeeqType.title,
@@ -162,7 +166,7 @@ fun QiblaScreen(
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        locationLabelAr ?: "القاهرة",
+                        locationLabelAr ?: WorshipChrome.tr("القاهرة"),
                         color = p.mint,
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -172,7 +176,7 @@ fun QiblaScreen(
                 // Back lives inside the screen header; a lane wrapper button above the
                 // full-screen root squeezed the compass and double-counted insets.
                 if (onBack != null) Text(
-                    "رجوع",
+                    WorshipChrome.tr("رجوع"),
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                     fontSize = RafeeqType.body,
@@ -183,9 +187,15 @@ fun QiblaScreen(
             }
         }
 
+        // Contextual re-ask: whoever skipped location at first run meets the
+        // request here, where the compass actually needs it — not before.
+        if (!usingGps && onAskLocation != null) {
+            RfButtonSecondary(WorshipChrome.tr("حسب موقعي"), onAskLocation, Modifier.fillMaxWidth())
+        }
+
         if (lat == null || lng == null) {
             Text(
-                "فعّل الموقع أو اختار مدينتك من إعدادات الصلاة.",
+                WorshipChrome.tr("فعّل الموقع أو اختار مدينتك من إعدادات الصلاة."),
                 fontSize = RafeeqType.body,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             )
@@ -220,7 +230,7 @@ fun QiblaScreen(
                 textAlign = TextAlign.Center,
             )
             Text(
-                "القبلة ${Qibla.directionAr(bearing)} من الشمال",
+                WorshipChrome.tr("القبلة {dir} من الشمال", mapOf("dir" to (Qibla.directionAr(bearing)))),
                 fontSize = RafeeqType.body,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                 textAlign = TextAlign.Center,
@@ -325,7 +335,7 @@ fun QiblaScreen(
                         val pos = pointAt(deg.toDouble(), radius - 36.dp.toPx())
                         drawText(deg.toString(), pos.x, pos.y + 4.dp.toPx(), numeralPaint)
                     }
-                    val cardinals = listOf(0 to "شمال", 90 to "شرق", 180 to "جنوب", 270 to "غرب")
+                    val cardinals = listOf(0 to WorshipChrome.tr("شمال"), 90 to WorshipChrome.tr("شرق"), 180 to WorshipChrome.tr("جنوب"), 270 to WorshipChrome.tr("غرب"))
                     for ((deg, word) in cardinals) {
                         cardinalPaint.color = (if (deg == 0) (if (dark) p.brass else p.goldDeep) else if (dark) Color.White else p.ink).toArgb()
                         val pos = pointAt(deg.toDouble(), radius - 40.dp.toPx())
@@ -405,10 +415,10 @@ fun QiblaScreen(
 
         Text(
             when {
-                h == null -> "مفيش حساس بوصلة، فالاتجاه ثابت."
-                aligned -> "انت مواجه القبلة دلوقتي."
-                needle > 0 -> "لف يمين لحد ما الإبرة تستقر فوق."
-                else -> "لف شمال لحد ما الإبرة تستقر فوق."
+                h == null -> WorshipChrome.tr("مفيش حساس بوصلة، فالاتجاه ثابت.")
+                aligned -> WorshipChrome.tr("انت مواجه القبلة دلوقتي.")
+                needle > 0 -> WorshipChrome.tr("لف يمين لحد ما الإبرة تستقر فوق.")
+                else -> WorshipChrome.tr("لف شمال لحد ما الإبرة تستقر فوق.")
             },
             fontWeight = if (aligned) FontWeight.ExtraBold else FontWeight.Normal,
             fontSize = RafeeqType.body,
@@ -418,9 +428,9 @@ fun QiblaScreen(
         )
         Text(
             if (accuracyLow)
-                "الحساس محتاج معايرة: حرّك الموبايل على شكل 8 بعيد عن المعادن والمغناطيس."
+                WorshipChrome.tr("الحساس محتاج معايرة: حرّك الموبايل على شكل 8 بعيد عن المعادن والمغناطيس.")
             else
-                "بعيد عن المعادن والمغناطيس، وحرّك الموبايل على شكل 8 لو الاتجاه بيهتز.",
+                WorshipChrome.tr("بعيد عن المعادن والمغناطيس، وحرّك الموبايل على شكل 8 لو الاتجاه بيهتز."),
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             textAlign = TextAlign.Center,

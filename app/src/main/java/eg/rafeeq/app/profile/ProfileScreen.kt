@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,7 +54,7 @@ interface ProfileActions {
 }
 object NoProfileActions : ProfileActions
 
-val HAPTIC_LEVELS = listOf("off" to "إيقاف", "light" to "خفيف", "medium" to "متوسط", "heavy" to "قوي")
+val HAPTIC_LEVELS = listOf("off" to HomeProfileChrome.tr("إيقاف"), "light" to HomeProfileChrome.tr("خفيف"), "medium" to HomeProfileChrome.tr("متوسط"), "heavy" to HomeProfileChrome.tr("قوي"))
 
 /**
  * Port of function Profile (App.jsx 405-765), main page only so far. Built for the Play build (IS_PLAY_BUILD, HEALTH_FEATURES off,
@@ -71,7 +73,7 @@ fun ProfileScreen(
     /** The host's Nav. Null (the default, and what today's callers pass) keeps the old scrolling column with
      * no header of its own; a non-null Nav puts the screen in the shared [ScreenScaffold] frame — title
      * «حسابي», home logo, back when it can go back — like every other screen. */
-    nav: Nav? = null,
+    nav: Nav? = null, lang: String = "ar", onLang: (String) -> Unit = {},
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The body is one lambda so both frames render exactly the same content.
@@ -84,11 +86,11 @@ fun ProfileScreen(
         // Packages entry near the top of the account, reachable without
         // scrolling to the account tools at the page end.
         PfGroup(null) {
-            PfRow(R.drawable.lucide_wallet, "باقات Pro", onOpenPackages, hint = "الاشتراك والمزايا", last = true)
+            PfRow(R.drawable.lucide_wallet, HomeProfileChrome.tr("باقات Pro"), onOpenPackages, hint = HomeProfileChrome.tr("الاشتراك والمزايا"), last = true)
         }
         // pf-notif
         PfGroup(null) {
-            PfRow(R.drawable.lucide_bell, "تنبيهات الصلاة", { onOpenSheet("notif") }, hint = "$prayersOn من 5 صلوات · ${if (silentAdhan) "صامت" else "صوتي"}")
+            PfRow(R.drawable.lucide_bell, HomeProfileChrome.tr("تنبيهات الصلاة"), { onOpenSheet("notif") }, hint = HomeProfileChrome.tr("{prayersOn} من 5 صلوات · {if__silentAdhan}", mapOf("prayersOn" to (prayersOn), "if__silentAdhan" to (if (silentAdhan) )))صامت" else "صوتي"}")
             // The row states the real permission, read from the system and re-read on return
             // from settings — it used to claim «مش مفعّلة» even when notifications were on.
             val notifCtx = androidx.compose.ui.platform.LocalContext.current
@@ -102,49 +104,55 @@ fun ProfileScreen(
                 onDispose { notifView.viewTreeObserver.removeOnWindowFocusChangeListener(listener) }
             }
             Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (notifOn) "الإشعارات مفعّلة" else "الإشعارات مش مفعّلة", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                if (!notifOn) Text("اسمح", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brand,
+                Text(if (notifOn) HomeProfileChrome.tr("الإشعارات مفعّلة") else HomeProfileChrome.tr("الإشعارات مش مفعّلة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                if (!notifOn) Text(HomeProfileChrome.tr("اسمح"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brand,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpenPermissions).padding(horizontal = 16.dp, vertical = 10.dp))
             }
-            PfRow(R.drawable.lucide_shield_check, "أذونات التطبيق", onOpenPermissions, hint = "الموقع والإشعارات والبطارية", last = true)
+            PfRow(R.drawable.lucide_shield_check, HomeProfileChrome.tr("أذونات التطبيق"), onOpenPermissions, hint = HomeProfileChrome.tr("الموقع والإشعارات والبطارية"), last = true)
         }
-        PfGroup("المظهر والاهتزاز") {
+        PfGroup(HomeProfileChrome.tr("المظهر والاهتزاز")) {
             Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-                Text("الوضع", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                Text(HomeProfileChrome.tr("الوضع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 // «تلقائي» is the sliders (system setting), not the smartphone outline:
                 // at 14dp that outline is an empty rectangle (Ahmed's video, 2026-12-14).
                 // Dark vs black are two different icons: moon for «غامق», star for «أسود».
                 // (Lucide's moon-star would be the ideal black icon, but res/drawable has no
                 // lucide_moon_star.xml — only lucide_moon and lucide_star — so the star is the
                 // distinct night-sky marker. If lucide_moon_star.xml is ever added, swap it in.)
-                PfSegment(themeMode, onThemeMode, listOf(Triple("light", "فاتح", R.drawable.lucide_sun), Triple("dark", "غامق", R.drawable.lucide_moon), Triple("amoled", "أسود", R.drawable.lucide_star), Triple("system", "تلقائي", R.drawable.lucide_settings_2)))
-                Text("قوة الاهتزاز", Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                PfSegment(themeMode, onThemeMode, listOf(Triple("light", HomeProfileChrome.tr("فاتح"), R.drawable.lucide_sun), Triple("dark", HomeProfileChrome.tr("غامق"), R.drawable.lucide_moon), Triple("amoled", HomeProfileChrome.tr("أسود"), R.drawable.lucide_star), Triple("system", HomeProfileChrome.tr("تلقائي"), R.drawable.lucide_settings_2)))
+                Text(HomeProfileChrome.tr("اللغة / Language"), Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                PfSegment(lang, onLang, listOf(Triple("ar", HomeProfileChrome.tr("العربية"), null), Triple("en", "English", null)))
+                Text(HomeProfileChrome.tr("قوة الاهتزاز"), Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 PfSegment(hapticLevel, onHaptic, HAPTIC_LEVELS.map { Triple(it.first, it.second, null) })
             }
             HorizontalDivider(color = pfLine())
-            PfRow(R.drawable.lucide_palette, "ثيمات الألوان", { onOpenSheet("themes") }, hint = themeName, last = true)
+            PfRow(R.drawable.lucide_palette, HomeProfileChrome.tr("ثيمات الألوان"), { onOpenSheet("themes") }, hint = themeName, last = true)
         }
-        PfGroup("المساعدة") {
-            if (onOpenSupport != null) PfRow(R.drawable.lucide_message_square, "تواصل معانا والرسائل", onOpenSupport, hint = "سؤال، مشكلة، أو اقتراح", badge = unreadSupport)
+        PfGroup(HomeProfileChrome.tr("المساعدة")) {
+            // Permanent way back into the quick tour: it used to show once
+            // on first run and then be unreachable forever.
+            PfRow(R.drawable.lucide_compass, HomeProfileChrome.tr("جولة سريعة في رفيق"), { onOpenSheet("tour") }, hint = HomeProfileChrome.tr("اتعرف على أقسام التطبيق من الأول"))
+            if (onOpenSupport != null) PfRow(R.drawable.lucide_message_square, HomeProfileChrome.tr("تواصل معانا والرسائل"), onOpenSupport, hint = HomeProfileChrome.tr("سؤال، مشكلة، أو اقتراح"), badge = unreadSupport)
             // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no account entry.
-            PfRow(R.drawable.lucide_book_open, "مصادر المعلومات", { onOpenSheet("sources") }, hint = "مصادر الأسعار وطريقة التحقق")
-            PfRow(R.drawable.lucide_landmark, "المصادر الرسمية", { onOpenSheet("official") }, hint = "روابط المواقع الحكومية الرسمية")
-            PfRow(R.drawable.lucide_shield_check, "سياسة الخصوصية", { onOpenSheet("privacy") }, hint = "خصوصية بياناتك وحذف الحساب", last = true)
+            PfRow(R.drawable.lucide_book_open, HomeProfileChrome.tr("مصادر المعلومات"), { onOpenSheet("sources") }, hint = HomeProfileChrome.tr("مصادر الأسعار وطريقة التحقق"))
+            PfRow(R.drawable.lucide_landmark, HomeProfileChrome.tr("كل المصادر"), { onOpenSheet("all-sources") }, hint = HomeProfileChrome.tr("كل سطر والصفحة اللي بتقوله وتاريخ قراءتها"))
+            PfRow(R.drawable.lucide_landmark, HomeProfileChrome.tr("المصادر الرسمية"), { onOpenSheet("official") }, hint = HomeProfileChrome.tr("روابط المواقع الحكومية الرسمية"))
+            PfRow(R.drawable.lucide_shield_check, HomeProfileChrome.tr("سياسة الخصوصية"), { onOpenSheet("privacy") }, hint = HomeProfileChrome.tr("خصوصية بياناتك وحذف الحساب"), last = true)
         }
         // SocialLinks box
         Surface(Modifier.fillMaxWidth().padding(bottom = 20.dp), shape = RoundedCornerShape(16.dp), color = if (dark) p.night2 else p.paper) { SocialLinksSection(actions) }
         if (accountTools != null) Column(Modifier.padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) { accountTools() }
         if (socials.isNotEmpty()) Column(Modifier.padding(bottom = 20.dp)) {
-            Text("تابع رفيق", Modifier.padding(start = RafeeqSpacing.xs, end = RafeeqSpacing.xs, bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, color = pfMuted())
+            Text(HomeProfileChrome.tr("تابع رفيق"), Modifier.padding(start = RafeeqSpacing.xs, end = RafeeqSpacing.xs, bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, color = pfMuted())
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
                 FlowRow(Modifier.padding(RafeeqSpacing.lg), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     socials.forEach { (l, u) -> Text(l, Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) p.night else p.paper).clickable { actions.openUrl(u) }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk()) }
                 }
             }
         }
-        if (user != null) PfGroup("الحساب") {
-            PfRow(R.drawable.lucide_log_out, "تسجيل خروج", { actions.signOut() }, showChevron = false)
-            PfRow(R.drawable.lucide_trash_2, "حذف حسابي وبياناتي", onDeleteAccount, hint = "نهائي ومش بيرجع", danger = true, showChevron = false, last = true)
+        if (user != null) PfGroup(HomeProfileChrome.tr("الحساب")) {
+            PfRow(R.drawable.lucide_log_out, HomeProfileChrome.tr("تسجيل خروج"), { actions.signOut() }, showChevron = false)
+            PfRow(R.drawable.lucide_trash_2, HomeProfileChrome.tr("حذف حسابي وبياناتي"), onDeleteAccount, hint = HomeProfileChrome.tr("نهائي ومش بيرجع"), danger = true, showChevron = false, last = true)
         }
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.md), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         // Clearance for the tab bar and the floating R button: «تسجيل خروج»
@@ -152,18 +160,18 @@ fun ProfileScreen(
         // (video 2026-12-14, logout cut at the screen bottom).
         Spacer(Modifier.height(140.dp))
     }
-    if (nav != null) ScreenScaffold("حسابي", nav, scroll = scrollable) { body() }
+    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }
 }
 
 @Composable
 private fun SocialLinksSection(actions: ProfileActions) {
-    // SocialLinks.jsx: heading "تابعنا", four tiles (Facebook, Instagram, Threads, X).
+    // SocialLinks.jsx: heading HomeProfileChrome.tr("تابعنا"), four tiles (Facebook, Instagram, Threads, X).
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     val items = listOf(Triple("Facebook", "https://www.facebook.com/app.rafeeq", R.drawable.lucide_facebook), Triple("Instagram", "https://www.instagram.com/app.rafeeq/", R.drawable.lucide_instagram),
         Triple("Threads", "https://www.threads.com/@app.rafeeq", R.drawable.lucide_at_sign), Triple("X", "https://x.com/app_rafeeq", R.drawable.lucide_x))
     Column(Modifier.padding(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        Text("تابعنا", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
+        Text(HomeProfileChrome.tr("تابعنا"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
         items.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 row.forEach { (n, u, ic) ->
@@ -190,12 +198,12 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(bottom = RafeeqSpacing.md).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
-            Text("سجّل دخولك", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
-            Text("ردودك ورسائلك توصلك على أي جهاز.", Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
+            Text(HomeProfileChrome.tr("سجّل دخولك"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
+            Text(HomeProfileChrome.tr("ردودك ورسائلك توصلك على أي جهاز."), Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
             Surface(Modifier.fillMaxWidth().clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(16.dp), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
                 Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
-                    Text(if (busy) "جاري الدخول..." else "المتابعة بجوجل", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = pfInk())
+                    Text(if (busy) HomeProfileChrome.tr("جاري الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = pfInk())
                 }
             }
             if (error.isNotEmpty()) Text(error, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = p.danger)
@@ -228,18 +236,18 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                         if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                         Text(u.email, fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
-                    Text("تعديل", Modifier.clip(RoundedCornerShape(12.dp)).background(p.paper.copy(alpha = 0.12f)).clickable(onClick = onEdit).padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
+                    Text(HomeProfileChrome.tr("تعديل"), Modifier.clip(RoundedCornerShape(12.dp)).background(p.paper.copy(alpha = 0.12f)).clickable(onClick = onEdit).padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                 }
             }
             // Points, tier and invite count all come from the backend. While it is not live they would be three
             // numbers that can never change, so they are not drawn at all rather than drawn as zero.
             if (rewardsLive) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    StatCell(Modifier.weight(1f), "نقطة") { Text("${u.points}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                    StatCell(Modifier.weight(1f), HomeProfileChrome.tr("نقطة")) { Text("${u.points}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
                     VerticalDivider(color = line)
-                    StatCell(Modifier.weight(1f), "المستوى") { TierChip(tier.id, tier.label) }
+                    StatCell(Modifier.weight(1f), HomeProfileChrome.tr("المستوى")) { TierChip(tier.id, tier.label) }
                     VerticalDivider(color = line)
-                    StatCell(Modifier.weight(1f), "دعوة") { Text("${u.referralsCount}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                    StatCell(Modifier.weight(1f), HomeProfileChrome.tr("دعوة")) { Text("${u.referralsCount}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
                 }
                 HorizontalDivider(color = line)
             }
@@ -248,22 +256,22 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                     Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                         Icon(painterResource(R.drawable.lucide_gift), null, Modifier.size(20.dp), tint = p.brand)
                         Column(Modifier.weight(1f)) {
-                            Text("كود الدعوة بتاعك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
+                            Text(HomeProfileChrome.tr("كود الدعوة بتاعك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
                             // The hint states what each side gets in points; without rewards there is nothing to state.
                             Text(
-                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else "الكود شغال من غير نت",
+                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else HomeProfileChrome.tr("الكود شغال من غير نت"),
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted()
                             )
                         }
                         Row(Modifier.clip(RoundedCornerShape(12.dp)).background(rafeeqCard()).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(code, fontSize = RafeeqType.body, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, color = p.brand, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
-                            Icon(painterResource(R.drawable.lucide_copy), "نسخ كود الدعوة", Modifier.size(13.dp), tint = p.brand)
+                            Icon(painterResource(R.drawable.lucide_copy), HomeProfileChrome.tr("نسخ كود الدعوة"), Modifier.size(13.dp), tint = p.brand)
                         }
                     }
                 }
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { actions.share(ProfileLogic.shareBase(shareMessage, code, rewardsLive), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_share_2), null, Modifier.size(15.dp), tint = p.paper); Spacer(Modifier.width(RafeeqSpacing.sm))
-                    Text("شارك رفيق مع صحابك", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.paper)
+                    Text(HomeProfileChrome.tr("شارك رفيق مع صحابك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.paper)
                 }
             }
             if (message.isNotEmpty()) { HorizontalDivider(color = line); Text(message, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand) }

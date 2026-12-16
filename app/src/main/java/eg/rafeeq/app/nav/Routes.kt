@@ -17,7 +17,7 @@ interface LaneEntry {
  * The only tab ids navigation may land on. Targets that arrive as data — a
  * dashboard live-banner target, an inbox row's targetTab, a widget route —
  * are checked against this list before they can open anything, so a stale or
- * invented id («emergency», «suggest», «ask», the removed «family») can never
+ * invented id («suggest», «ask», the removed «family») can never
  * strand the user on a stub screen. «cards» is present: its lane is the real
  * «بطاقة اليوم» screen now. Lane-internal sub-routes go through [Nav.push] and are not
  * tab ids, so they are not listed here.
@@ -27,7 +27,7 @@ object NavTargets {
     val allowed: Set<String> = setOf(
         "home", "services", "transit", "worship", "profile",
         "community", "vault", "expenses", "products", "schools",
-        "offices", "bills", "goals", "abroad", "inbox", "perms", "cards",
+        "offices", "bills", "goals", "abroad", "inbox", "perms", "cards", "emergency",
     )
 
     /** Dashboard banner targets: real sections only, never the inbox or the permissions intro. */
@@ -48,7 +48,7 @@ object Routes {
             eg.rafeeq.app.lanes.CommunityLane, eg.rafeeq.app.lanes.VaultLane, eg.rafeeq.app.lanes.ExpensesLane,
             eg.rafeeq.app.lanes.ProductsLane, eg.rafeeq.app.lanes.SchoolsLane, eg.rafeeq.app.lanes.OfficesLane, eg.rafeeq.app.lanes.BillsLane,
             eg.rafeeq.app.lanes.GoalsLane, eg.rafeeq.app.lanes.AbroadLane,
-            eg.rafeeq.app.lanes.CardsLane, eg.rafeeq.app.lanes.PermsLane,
+            eg.rafeeq.app.lanes.CardsLane, eg.rafeeq.app.lanes.PermsLane, eg.rafeeq.app.lanes.EmergencyLane,
         ).associateBy { it.tabId }
     }
 }

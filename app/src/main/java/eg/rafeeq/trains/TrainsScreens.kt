@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -68,10 +68,12 @@ import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.actionSoft
 import eg.rafeeq.app.ui.theme.actionSoftText
-import eg.rafeeq.app.ui.theme.goldSurface
-import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.util.FailureText
 import java.time.Instant
@@ -253,6 +255,9 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 val timetableShown = filterByDepartAfter(s.board.timetableOnly, afterMinutes)
                 item {
                     DayBoardHeader(
+                        fromName = s.board.from.displayAr(),
+                        toName = s.board.to.displayAr(),
+                        date = s.board.date,
                         onSaleShown = shown.size,
                         timetableShown = timetableShown.size,
                         hiddenByFilter = (s.board.onSale.size - shown.size) +
@@ -411,7 +416,7 @@ fun TrainsSearchCard(
                     )
                 }
             }
-            StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) })
+            StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) }, onDirections = from?.let { { openStationDirections(context, it) } })
             // Directions belong to the field above them and are named with
             // the station — floating text buttons read as stray lines. The
             // departure directions share one row with swap: as two stacked
@@ -422,42 +427,30 @@ fun TrainsSearchCard(
             // which then hung beside it (sweep 07-trains). Both now share
             // the row's height, whatever the wrapped label needs.
             Row(
-                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (from != null) {
-                    // Muse, 16 Dec: directions are a side link, not a second primary button —
-                    // the station name is already in the field above, so one short line is enough.
-                    TextButton(onClick = { openStationDirections(context, from) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text("الاتجاه على الخريطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
-                    }
-                }
-                TextButton(onClick = onSwap, modifier = Modifier.fillMaxHeight().heightIn(min = 48.dp)) {
+                TextButton(onClick = onSwap, modifier = Modifier.heightIn(min = 48.dp)) {
                     SwapGlyph(color = p.brand)
                     Spacer(Modifier.size(RafeeqSpacing.sm))
                     Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
                 }
             }
-            StationPickerRow(label = "محطة النزول", station = to, onPick = { onRouteChange(from, it, date) })
-            if (to != null) {
-                TextButton(onClick = { openStationDirections(context, to) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("الاتجاه على الخريطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
-                }
-            }
+            StationPickerRow(label = "محطة النزول", station = to, onPick = { onRouteChange(from, it, date) }, onDirections = to?.let { { openStationDirections(context, it) } })
             // The travel date is a real picker, not display-only text:
             // Material 3 DatePickerDialog, past dates rejected (the
             // repository refuses them too, but the picker must never offer
             // a date the board cannot answer for). Beside it the departure
             // time (Ahmed 2026-12-11): «القيام بعد» filters the board.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(48.dp)) {
+                TextButton(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
                         "يوم السفر: ${ltr(date.toString())}${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     )
                 }
-                TextButton(onClick = { showTimePicker = true }, modifier = Modifier.height(48.dp)) {
+                TextButton(onClick = { showTimePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
                         if (departAfter != null) "القيام بعد ${ltr(formatMinutesOfDay(departAfter))}" else "القيام: أي وقت",
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
@@ -529,7 +522,7 @@ fun TrainsSearchCard(
 }
 
 @Composable
-fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -> Unit) {
+fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -> Unit, onDirections: (() -> Unit)? = null) {
     // A real search field over all 38 bookable stations: normalised contains
     // on the Arabic and English names, with an exact findByName match first.
     // The old shape showed the first 8 stations and a note telling the
@@ -553,7 +546,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
     Column {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
         Box(
-            Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
                 .background(p.actionSoft)
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
@@ -561,7 +554,21 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
             // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
             // on one of them.
-            Text(station?.displayAr() ?: "اختار محطة", color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(station?.displayAr() ?: "اختار محطة", color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (onDirections != null) {
+                    // Inside the field, not a row of its own: two direction rows pushed
+                    // «اعرض القطارات» below the fold (Muse review, 16 Dec).
+                    Text(
+                        "الخريطة",
+                        color = p.brandText, fontWeight = FontWeight.Bold,
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        maxLines = 1,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onDirections() }
+                            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
+                    )
+                }
+            }
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
@@ -613,7 +620,7 @@ fun ClassChips(classes: List<String>, selected: String, onSelect: (String) -> Un
 }
 
 @Composable
-fun DayBoardHeader(onSaleShown: Int, timetableShown: Int, hiddenByFilter: Int = 0) {
+fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShown: Int, timetableShown: Int, hiddenByFilter: Int = 0) {
     // Only what is on screen is counted, and timetable-only trains are
     // never folded into the result count: they are named separately as
     // not on sale. Anything a filter hid is stated, not silently dropped
@@ -623,11 +630,21 @@ fun DayBoardHeader(onSaleShown: Int, timetableShown: Int, hiddenByFilter: Int = 
         if (timetableShown > 0) add(ltr("$timetableShown في الجدول بس (مش معروضين للبيع)"))
         if (hiddenByFilter > 0) add(ltr("$hiddenByFilter مخفيين بالفلتر"))
     }
-    Text(
-        if (parts.isEmpty()) "مفيش رحلات معروضة" else parts.joinToString(" · "),
-        fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body,
-        lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+        // The result names its own route and day: counts alone left the reader
+        // to scroll back to the search card to know what these trains are for.
+        Text(
+            "قطارات $fromName ← $toName · ${ltr(date.toString())}",
+            fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            if (parts.isEmpty()) "مفيش رحلات معروضة" else parts.joinToString(" · "),
+            fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+        )
+    }
 }
 
 @Composable
@@ -682,12 +699,13 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(999.dp))
-                        .background(p.goldSurface)
+                        .background(p.statusBadgeFill)
+                        .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
                         .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 ) {
                     Text(
                         "قطار ${ltr(train.number)}",
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText,
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.statusBadgeText,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -877,14 +895,15 @@ fun TimetableOnlyCard(train: Train) {
             // mistaken for a bookable result at a glance.
             Box(
                 Modifier.clip(RoundedCornerShape(999.dp))
-                    .background(p.goldSurface)
+                    .background(p.statusBadgeFill)
+                    .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
                     .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
             ) {
-                Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText)
+                Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.statusBadgeText)
             }
             // One short line (the section header carries the detail), but
             // explicit that absence is not sold out. «مش معروض للبيع» is
-            // already the gold badge above — not repeated here.
+            // already the badge above — not repeated here.
             Text(
                 "التوافر غير مؤكد — مش معناه إن التذاكر نفدت",
                 fontSize = RafeeqType.caption, color = p.mutedText,

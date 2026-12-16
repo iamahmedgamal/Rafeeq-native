@@ -32,6 +32,9 @@ class ReplanWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             PrayerWidgetPush.refresh(app)
             // A reminder set once keeps going: the time is in the store, so it is re-armed here even if the alarm
             // that would have re-armed itself never fired.
+            // Every persisted daily reminder, not only the khatma one below (which stays as the fallback for an
+            // install whose reminder was armed before persistence existed).
+            eg.rafeeq.app.core.AndroidDailyNotifier.rearmAll(app)
             val remind = WorshipCache.khatmaRemind(store)
             if (remind.isNotEmpty()) {
                 val at = KhatmaReminder.parse(remind)

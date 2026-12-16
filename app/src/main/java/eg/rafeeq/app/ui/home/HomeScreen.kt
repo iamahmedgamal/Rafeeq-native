@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -37,18 +39,15 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.cardSurface
-import eg.rafeeq.app.ui.theme.emergency
 import eg.rafeeq.app.ui.theme.mutedText
 
 /**
- * Home, approved order (Instinct): header → prayer card → weather/dollar
- * thin strip → compact search → «النهارده» mini-list (only when items
- * exist) → live banner → «الأقسام الرئيسية» + رتّب → tiles equal size
- * 3-col icon+title in user order (one entry per section: the expenses and
- * community tiles are the only doors to those sections) → daily card
- * (new user, or when today content is not covered above) → tour (new user
- * only). Greeting filler and tile tiers deleted. Rewards store stays in
- * account; no Play label on «بيتك».
+ * Home, locked order (Ahmed): header → search → prayer card →
+ * weather/dollar thin strip → «اسأل مجرب» whole card → expenses (today's
+ * number + plus only) → vault → «النهارده» mini-list (only when items
+ * exist) → live banner → «الأقسام الرئيسية» tiles in user order
+ * (community/expenses/vault are not repeated as tiles) → daily card →
+ * tour (new user only). Rewards store stays in account.
  */
 data class HomeCard(val id: String, val title: String, val desc: String, @DrawableRes val icon: Int)
 
@@ -56,7 +55,7 @@ fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(health
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = false, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false, isPro: Boolean = false, orderHintSeen: Boolean = false, onOrderHintSeen: () -> Unit = {}) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, usdStale: Boolean = false, prayerNoTimesFailed: Boolean = false, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = false, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesThisMonth: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false, isPro: Boolean = false, orderHintSeen: Boolean = false, onOrderHintSeen: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -76,20 +75,20 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // Item 19: the logo sat at the far end of this bar (the LEFT in Arabic) while every other screen put
                 // it at the start, so it jumped across the phone between screens. It opens the bar here too, and the
                 // word «رفيق» follows it, so the header reads the same everywhere.
-                Box(Modifier.size(44.dp).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = "الرئيسية" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }, contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.ic_rafeeq_logo), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
                 }
                 Text(
-                    if (isPro) "رفيق Pro" else "رفيق",
+                    if (isPro) HomeProfileChrome.tr("رفيق Pro") else HomeProfileChrome.tr("رفيق"),
                     Modifier.weight(1f).padding(start = RafeeqSpacing.xs),
                     fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = nileText,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
-                if (unreadSupport > 0) Box(Modifier.size(48.dp).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم، غير مقروء: $unreadSupport" }, contentAlignment = Alignment.Center) {
+                if (unreadSupport > 0) Box(Modifier.size(48.dp).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم، غير مقروء: {unreadSupport}", mapOf("unreadSupport" to (unreadSupport))) }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(18.dp))
                     UnreadBadge(unreadSupport, dark)
                 }
-                Box(Modifier.size(48.dp).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) "الإشعارات غير المقروءة: $unreadInbox" else "الإشعارات والأخبار" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) HomeProfileChrome.tr("الإشعارات غير المقروءة: {unreadInbox}", mapOf("unreadInbox" to (unreadInbox))) else HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_bell), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(19.dp))
                     UnreadBadge(unreadInbox, dark)
                 }
@@ -117,12 +116,12 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (worshipActive) {
                 // No occasion/fast: weekday + Hijri (HomePrayerText.fallbackLine),
                 // not the full Gregorian+Hijri line, which only stands alone below.
-                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, onClick = { onOpen("worship") },
+                PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, noTimesFailed = prayerNoTimesFailed, onClick = { onOpen("worship") },
                     dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine))
             } else {
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
             }
-            WeatherFxStrip(weather, usdRate, abroadActive, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
+            WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
             if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") }, onAdd = { onOpen("expenses:add") })
@@ -130,7 +129,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (today.any && !edit) Surface(shape = RoundedCornerShape(20.dp), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
                 Column {
-                    Text("النهارده", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
+                    Text(HomeProfileChrome.tr("النهارده"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
                         modifier = Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md))
                     TodayRowsList(today, onRow = { onOpen(it) })
                 }
@@ -150,7 +149,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // which resolves to the left here, so at rest the FAB still covered the heading
                 // and the hint (2026-12-16, frame 01-home).
                 Column(Modifier.padding(start = 76.dp)) {
-                    Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
+                    Text(HomeProfileChrome.tr("الأقسام الرئيسية"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
                         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { edit = true; onOrderHintSeen() }))
                 }
                 // Same lane as the heading: in edit mode these two pills wrap onto the next line and
@@ -159,21 +158,21 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     val pill = Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
                     val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
                     if (edit) Box(pill.background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash).clickable { edit = false }.padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-                        Text("تم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = brandText, maxLines = 1, softWrap = false)
+                        Text(HomeProfileChrome.tr("تم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = brandText, maxLines = 1, softWrap = false)
                     }
                     if (edit) Box(pill.alpha(if (userOrder == null) .4f else 1f).border(line, RoundedCornerShape(50))
                         .then(if (userOrder != null) Modifier.clickable { onSaveOrder(null); edit = false } else Modifier)
                         .padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-                        Text("رجّع الترتيب الأصلي", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, maxLines = 1, softWrap = false)
+                        Text(HomeProfileChrome.tr("رجّع الترتيب الأصلي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, maxLines = 1, softWrap = false)
                     }
                 }
             }
             // The hint lives on its own full-width line: inside the heading column it was
             // squeezed to 214px by the Ask FAB's lane and came out truncated
             // («اضغط مطولًا للترتيب» cut at the button), which reads as a broken string.
-            if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(start = 76.dp, end = 2.dp))
+            if (!orderHintSeen && !edit) Text(HomeProfileChrome.tr("اضغط مطولًا للترتيب"), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(start = 76.dp, end = 2.dp))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
-            if (edit) Text("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه.", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            if (edit) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
             // Prominent cards above are the doors to community/expenses/vault;
             // repeating them as grid tiles only crowds the sections.
@@ -184,11 +183,11 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(painterResource(R.drawable.lucide_help_circle), null, tint = brandText, modifier = Modifier.size(14.dp))
-                Text("جولة سريعة", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = brandText)
+                Text(HomeProfileChrome.tr("جولة سريعة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = brandText)
             }
         }
     }
-    AskFab(scroll.value, onClick = onAsk, forceVisible = askFabForceVisible)
+    if ("ask" !in disabledTabs) AskFab(scroll.value, onClick = onAsk, forceVisible = askFabForceVisible)
     }
 }
 
@@ -229,7 +228,7 @@ fun AskMojarrabCard(onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
-        .clickable(onClick = onClick).semantics { contentDescription = "اسأل مجرب، تجارب المجتمع" }
+        .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("اسأل مجرب، تجارب المجتمع") }
         // Tightened (Mewiz, 2026-12-15: a wide empty band under the community
         // card): the 48dp icon forced the row taller than its two lines, and
         // the 12dp padding topped it up. 40dp + 8dp keeps the icon readable
@@ -240,8 +239,8 @@ fun AskMojarrabCard(onClick: () -> Unit) {
             Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text("اسأل مجرب", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text("اسأل ناس جرّبت الخدمة قبلك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("اسأل مجرب"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("اسأل ناس جرّبت الخدمة قبلك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
     }
@@ -254,15 +253,15 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
     val dark = LocalIsDark.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
-        .clickable(onClick = onClick).semantics { contentDescription = "المصروفات" }
+        .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("المصروفات") }
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
-            Text("مصروفات النهارده", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(total ?: "لسه مفيش مصروفات", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("مصروفات النهارده"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(total ?: HomeProfileChrome.tr("لسه مفيش مصروفات"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(p.brand)
-            .clickable(onClick = onAdd).semantics { contentDescription = "سجّل مصروف" }, contentAlignment = Alignment.Center) {
+            .clickable(onClick = onAdd).semantics { contentDescription = HomeProfileChrome.tr("سجّل مصروف") }, contentAlignment = Alignment.Center) {
             Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = Color.White)
         }
     }
@@ -275,7 +274,7 @@ fun VaultHomeCard(onClick: () -> Unit) {
     val dark = LocalIsDark.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
-        .clickable(onClick = onClick).semantics { contentDescription = "الخزنة" }
+        .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
         // Tightened with the community card (Mewiz, 2026-12-15): same empty
         // band under the two lines, same cause.
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
@@ -284,8 +283,8 @@ fun VaultHomeCard(onClick: () -> Unit) {
             Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text("الخزنة", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text("مستنداتك بأمان على جهازك", fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("الخزنة"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("مستنداتك بأمان على جهازك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = p.mutedText, modifier = Modifier.size(18.dp))
     }

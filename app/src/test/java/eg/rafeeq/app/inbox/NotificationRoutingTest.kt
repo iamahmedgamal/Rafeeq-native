@@ -1,6 +1,5 @@
 package eg.rafeeq.app.inbox
 
-import eg.rafeeq.app.ui.home.AskFabScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,14 +36,4 @@ class NotificationRoutingTest {
         assertEquals("transit", NotificationRouting.normalised(msg(targetTab = "transit", postId = "p1")).targetTab)
     }
 
-    @Test fun fabEverywhereExceptWorship() {
-        assertTrue(AskFabScope.showsOn("home"))
-        assertTrue(AskFabScope.showsOn("transit"))
-        assertTrue(AskFabScope.showsOn("community"))
-        assertTrue(AskFabScope.showsOn(null))
-        assertFalse(AskFabScope.showsOn("worship"))
-        assertFalse(AskFabScope.showsOn("mushaf:12"))
-        assertFalse(AskFabScope.showsOn("prayer-times"))
-        assertFalse(AskFabScope.showsOn("compass"))
-    }
 }

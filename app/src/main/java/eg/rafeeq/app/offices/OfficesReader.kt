@@ -3,6 +3,7 @@ package eg.rafeeq.app.offices
 import java.text.Collator
 import java.text.Normalizer
 import java.util.Locale
+import eg.rafeeq.app.core.ArabicDigits.latinDigits
 
 /**
  * Offices directory: data, source and pure logic, ported from the legacy 2.10.58 sources
@@ -176,11 +177,19 @@ class BundledOfficesSource(private val readAsset: () -> String?) : OfficesSource
 
     override fun online(): Boolean = true
 
-    override suspend fun loadDirectory(): Result<List<Office>> = runCatching { rows() }
+    // 4.2MB asset, 5,422 rows: read+parse must never run on the caller's
+    // (main) dispatcher — the screen launches this from a composition scope.
+    override suspend fun loadDirectory(): Result<List<Office>> = try {
+        Result.success(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { rows() })
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+      catch (e: Exception) { Result.failure(e) }
 
-    override suspend fun loadOffice(id: String): Result<Office> = runCatching {
-        rows().firstOrNull { it.id == id } ?: error("unknown office " + id)
-    }
+    override suspend fun loadOffice(id: String): Result<Office> = try {
+        Result.success(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            rows().firstOrNull { it.id == id } ?: error("unknown office " + id)
+        })
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+      catch (e: Exception) { Result.failure(e) }
 
     private fun rows(): List<Office> {
         cached?.let { return it }
@@ -218,13 +227,13 @@ class BundledOfficesSource(private val readAsset: () -> String?) : OfficesSource
             val sourceUrl = o["sourceUrl"] as? String ?: ""
             val hasCoords = (o["lat"] as? Number) != null && (o["lng"] as? Number) != null
             Office(
-                id = id, name = name,
-                cat = o["cat"] as? String ?: "", group = o["group"] as? String ?: "",
-                area = o["area"] as? String ?: "", address = o["address"] as? String ?: "",
-                hours = o["hours"] as? String ?: "", phone = o["phone"] as? String ?: "",
+                id = id, name = latinDigits(name),
+                cat = o["cat"] as? String ?: "", group = latinDigits(o["group"] as? String ?: ""),
+                area = latinDigits(o["area"] as? String ?: ""), address = latinDigits(o["address"] as? String ?: ""),
+                hours = latinDigits(o["hours"] as? String ?: ""), phone = latinDigits(o["phone"] as? String ?: ""),
                 official = o["official"] as? Boolean ?: false,
                 hidden = o["hidden"] as? Boolean ?: false,
-                note = o["note"] as? String ?: "",
+                note = latinDigits(o["note"] as? String ?: ""),
                 lat = (o["lat"] as? Number)?.toDouble(), lng = (o["lng"] as? Number)?.toDouble(),
                 coordinatesVerified = verified,
                 // Verified rows carry no per-row coordinateSource in the
@@ -236,13 +245,13 @@ class BundledOfficesSource(private val readAsset: () -> String?) : OfficesSource
                 coordinateVerifiedAt = (o["coordinateVerifiedAt"] as? String ?: "").ifEmpty {
                     if (verified) officialVerifiedAt else ""
                 },
-                coordinatesNote = (o["coordinatesNote"] as? String ?: "").ifEmpty {
+                coordinatesNote = latinDigits(o["coordinatesNote"] as? String ?: "").ifEmpty {
                     if (!hasCoords) directoryNote else ""
                 },
                 sources = sources, sourceUrl = sourceUrl,
-                sectors = (OfficesJson.asArray(o["sectors"]) ?: emptyList()).mapNotNull { it as? String },
-                phonesAll = (OfficesJson.asArray(o["phonesAll"]) ?: emptyList()).mapNotNull { it as? String },
-                addresses = (OfficesJson.asArray(o["addresses"]) ?: emptyList()).mapNotNull { it as? String }
+                sectors = (OfficesJson.asArray(o["sectors"]) ?: emptyList()).mapNotNull { (it as? String)?.let(::latinDigits) },
+                phonesAll = (OfficesJson.asArray(o["phonesAll"]) ?: emptyList()).mapNotNull { (it as? String)?.let(::latinDigits) },
+                addresses = (OfficesJson.asArray(o["addresses"]) ?: emptyList()).mapNotNull { (it as? String)?.let(::latinDigits) }
             )
         }
         if (parsed.isEmpty()) error("offices asset carried no rows")
@@ -261,16 +270,24 @@ object OfficesLogic {
      * UI labels for the directory's category codes. The legacy screen only names four
      * (civil/traffic/tax/courts); the rest are plain labels for the code, not source data.
      */
+    // Labels match the web directory sections (OfficesDirectoryAll ORDER/EXTRA_LABEL).
     val CAT_LABELS = mapOf(
-        "civil" to "سجلات مدنية", "traffic" to "مرور", "tax" to "مأموريات ضرائب",
-        "courts" to "محاكم", "police" to "شرطة", "rta" to "ضرائب عقارية",
-        "water" to "مياه", "notary" to "شهر عقاري", "health" to "صحة",
-        "passport" to "جوازات", "government" to "جهات حكومية", "insurance" to "تأمينات",
-        "post" to "بريد", "school" to "تعليم", "electricity" to "كهرباء",
-        "gas" to "غاز", "ambulance" to "إسعاف", "directorate" to "مديريات",
-        "moss" to "تضامن اجتماعي", "labour" to "قوى عاملة",
-        "labour_training" to "تدريب مهني", "labour_abroad" to "عمل بالخارج",
+        "labour" to "مكاتب العمل", "insurance" to "التأمينات", "notary" to "الشهر العقاري",
+        "health" to "الصحة", "electricity" to "الكهرباء", "traffic" to "المرور",
+        "water" to "المياه", "directorate" to "المديريات", "gas" to "الغاز",
+        "civil" to "الأحوال المدنية", "tax" to "الضرائب",
+        "courts" to "المحاكم", "police" to "الشرطة", "rta" to "الضرائب العقارية",
+        "passport" to "الجوازات", "government" to "جهات حكومية",
+        "post" to "البريد", "school" to "مدارس (دليل المكاتب)",
+        "ambulance" to "الإسعاف", "moss" to "التضامن الاجتماعي",
+        "labour_training" to "تدريب العمالة", "labour_abroad" to "العمل بالخارج",
         "health_teaching" to "مستشفيات تعليمية"
+    )
+
+    /** Agreed section priority, same order as web OfficesDirectoryAll ORDER. */
+    val CAT_PRIORITY = listOf(
+        "labour", "insurance", "notary", "health", "electricity",
+        "traffic", "water", "directorate", "gas", "civil", "tax"
     )
 
     fun catLabel(cat: String): String = CAT_LABELS[cat] ?: cat
@@ -360,8 +377,14 @@ object OfficesLogic {
             if (nq.isNotEmpty() && !officeSearchKey(o).contains(nq)) continue
             codes.add(o.cat)
         }
-        // Returned as codes (the filter compares codes); sorted by their Arabic label.
-        return listOf(ALL) + codes.sortedWith { a, b -> arabic.compare(catLabel(a), catLabel(b)) }
+        // Returned as codes (the filter compares codes); agreed priority first
+        // (عمل، تأمينات، شهر عقاري، صحة، كهرباء، مرور، مياه، مديريات، غاز…),
+        // the rest by Arabic label.
+        return listOf(ALL) + codes.sortedWith { a, b ->
+            val pa = CAT_PRIORITY.indexOf(a).let { if (it < 0) Int.MAX_VALUE else it }
+            val pb = CAT_PRIORITY.indexOf(b).let { if (it < 0) Int.MAX_VALUE else it }
+            if (pa != pb) pa.compareTo(pb) else arabic.compare(catLabel(a), catLabel(b))
+        }
     }
 
     fun groupOptions(rows: List<Office>, cat: String = ALL, query: String = ""): List<String> {
@@ -397,6 +420,7 @@ object OfficesLogic {
         var best: Office? = null
         var min = Double.MAX_VALUE
         rows.forEach { office ->
+            if (office.hidden) return@forEach
             val lat = office.lat
             val lng = office.lng
             if (lat != null && lng != null) {

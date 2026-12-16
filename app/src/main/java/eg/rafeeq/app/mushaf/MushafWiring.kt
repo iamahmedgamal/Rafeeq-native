@@ -325,7 +325,7 @@ class MushafModule private constructor(
  * Whether the Mushaf reader overlay is on screen. The reader is mounted
  * inside the worship tab, so the shell (AppHost) cannot see it from the
  * route alone; this flag is how the shell knows to hide the bottom tab
- * bar and the Ask-Rafeeq circle while the reader is open — both sat on
+ * bar and the Ask-Rafeeq pill while the reader is open — both sat on
  * top of the page/slider in Ahmed's video. Set only by [MushafReaderHost].
  */
 object MushafReaderVisibility {

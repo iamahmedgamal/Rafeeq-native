@@ -29,7 +29,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
-@Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569)
+@Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF8FA8AC) else Color(0xFF40565B)
 @Composable internal fun amberText(): Color = if (LocalIsDark.current) Color(0xFFFDE68A) else Color(0xFF92400E)
 @Composable internal fun paperBg(): Color = if (LocalIsDark.current) LocalRafeeq.current.night else LocalRafeeq.current.paper
 @Composable internal fun lineColor(): Color = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
@@ -67,7 +67,7 @@ import eg.rafeeq.app.ui.theme.selectedText
     // A real button tile: 14dp sides, 44dp minimum height, centred label
     // that wraps instead of squeezing («احسب تكلفة مشوارك» family).
     Box(
-        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+        modifier.heightIn(min = 44.dp).widthIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
             .background(if (filled) p.brand else p.brand.copy(alpha = 0.10f))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -103,7 +103,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable internal fun Dot(color: Color, size: Int = 10) { Box(Modifier.size(size.dp).clip(CircleShape).background(color)) }
 // App palette only (Nile/teal/clay/gold-dark): the old line-1 blue was a
 // default-looking blue that belongs to no Rafeeq surface.
-internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(0xFF0F766E); "line2" -> Color(0xFF9A3412); "line3" -> Color(0xFF123F46); "line4" -> Color(0xFF92400E); else -> Color(0xFF94A3B8) }
+internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(0xFF0F766E); "line2" -> Color(0xFF9A3412); "line3" -> Color(0xFF123F46); "line4" -> Color(0xFF92400E); else -> Color(0xFF8FA8AC) }
 /**
  * An opaque card, not a transparent frame. A panel whose legibility depends on whatever happens to be behind it
  * is a defect waiting for the first person who mounts it somewhere else: rendered alone it put its text straight

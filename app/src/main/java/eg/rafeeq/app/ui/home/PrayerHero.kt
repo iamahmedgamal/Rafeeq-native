@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,7 +53,7 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * read as clipped under the header (Ahmed's video, 2026-12-14).
  */
 @Composable
-fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(24.dp)
     val next = state?.next
@@ -60,7 +62,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       // The dashboard-chosen background, from the same stored choice the widget
       // draws (PrayerCardBackground.sync) — card and widget never disagree.
       val bgContext = androidx.compose.ui.platform.LocalContext.current
-      val bgStored = androidx.compose.runtime.remember { eg.rafeeq.app.widget.PrayerCardBackground.stored(bgContext) }
+      val bgStored = eg.rafeeq.app.widget.PrayerCardBackground.stored(bgContext)
       val bgPreset = eg.rafeeq.app.widget.PrayerCardBackground.presetDrawable(bgStored)
       val bgFile = if (bgStored.startsWith("file:")) bgStored.removePrefix("file:") else ""
       val bgBitmap = androidx.compose.runtime.remember(bgFile) {
@@ -115,7 +117,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         // 05:10 in the sweep) — say «بكرة» so the two never read
                         // as a disagreement about the same prayer.
                         val nextTime = PrayerCalendar.formatPrayerTime(next.time).let {
-                            if (it != "—" && state != null && next.dateKey != state.todayKey) "بكرة $it" else it
+                            if (it != "—" && state != null && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to (it))) else it
                         }
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
@@ -125,7 +127,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 val clock: @Composable () -> Unit = {
                     Text(timer, fontSize = 32.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
                         style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-                        modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
+                        modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
                 }
                 if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     title()
@@ -143,7 +145,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 // component and meaning as the worship screen.
                 PrayerProgressBar(
                     elapsedFraction = 1f - fraction,
-                    description = "الوقت اللي عدى من الصلاة اللي فاتت لصلاة ${next.label}",
+                    description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
             } else Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(12.dp))
@@ -162,8 +164,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
             // picked) with no location permission, so the card says that instead of asking for a city.
-            Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("بنجهّز مواقيت ${place?.takeIf { it.isNotBlank() } ?: "القاهرة"}…", color = Color.White, fontSize = 15.sp)
+            Text(HomeProfileChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(
+                if (noTimesFailed) HomeProfileChrome.tr("المواقيت محتاجة نت أول مرة عشان تنزل، وبعدها هتشتغل من المحفوظ. دوس هنا وحاول تاني.")
+                else HomeProfileChrome.tr("بنجهّز مواقيت {place__takeIf___it_isNotBlank}", mapOf("place__takeIf___it_isNotBlank" to (place?.takeIf { it.isNotBlank() } ?: )))القاهرة"}…",
+                color = Color.White, fontSize = 15.sp)
             val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
             val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine
             if (line != null) {
@@ -191,7 +196,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     val sub = if (onBand) p.mint else p.mutedText
     val calmInk = if (onBand || dark) p.mint else p.brandText
     val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
-        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, calmInk to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, calmInk to (HomeProfileChrome.tr("مشوار قادم") to it.name?.takeIf { n -> n.isNotEmpty() }))) }
     }
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->

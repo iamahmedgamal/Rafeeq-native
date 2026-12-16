@@ -7,6 +7,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import eg.rafeeq.app.i18n.ExpensesChrome
 
 data class ExpenseRow(val id: String, val amount: Double, val category: String, val date: String, val income: Boolean)
 data class Period(val start: String, val end: String, val startDay: Int)
@@ -60,12 +61,12 @@ object ExpensesStore {
         return Summary(spent, t, n)
     }
     fun fmtMoney(n: Double): String = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US)).format(if (n.isFinite()) n else 0.0)
-    fun fmtDay(key: String) = if (isDateKey(key)) "${key.substring(8, 10).toInt()} ${MONTHS[key.substring(5, 7).toInt() - 1]}" else ""
+    fun fmtDay(key: String) = if (isDateKey(key)) "${key.substring(8, 10).toInt()} ${ExpensesChrome.tr(MONTHS[key.substring(5, 7).toInt() - 1])}" else ""
 
     /** expensesWidgetData(...).expMain, or null where the JS returns {}. The home card asks loadExpensesState first,
      *  so an unreadable store states no total instead of «0.00 ج.م». */
     fun homeMain(rowsJson: String?, settingsJson: String?, now: Instant): String? {
         val today = cairoDateKey(now); val p = periodFor(today, startDay(settingsJson)) ?: return null
-        return "${fmtMoney(summarize(parseRows(rowsJson), p, today).spent)} ج.م"
+        return ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to fmtMoney(summarize(parseRows(rowsJson), p, today).spent)))
     }
 }

@@ -93,6 +93,14 @@ class PrayerPickerTest {
     }
 
     @Test
+    fun `an unknown stored country code falls back instead of crashing`() {
+        val place = PrayerPicker.resolve("XX", "Nowhere", "", null)
+        assertFalse(place.byCoords)
+        assertEquals(5, place.method)
+        assertEquals("Cairo", place.city)
+    }
+
+    @Test
     fun `every country resolves to real coordinates and a method`() {
         for (row in PrayerCountryTables.COUNTRIES) {
             // Egypt is the governorate path, not a country pick; it is covered by its own test above.

@@ -4,12 +4,15 @@ import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.MemoryStore
 import eg.rafeeq.app.vault.drive.VaultDrive
 import eg.rafeeq.app.vault.drive.VaultDriveBackup
+import eg.rafeeq.app.sync.VaultSync
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
+import java.io.File
 
 /**
  * The vault's Drive backup: what leaves the device, what does not, and what each failure means. The Drive itself
@@ -134,5 +137,45 @@ class VaultDriveBackupTest {
         assertEquals(2.0, Json.number(root["v"]))
         assertTrue(Json.asObject(root["meta"]) != null)
         assertEquals(1, Json.asArray(root["docs"])!!.size)
+    }
+
+    @Test
+    fun aPlainDocumentInADownloadedPayloadIsRefusedAndNothingIsReplaced() {
+        val (store, docs) = sealedVault()
+        val before = docs.list()
+        val plain = Json.write(
+            linkedMapOf<String, Any?>(
+                "v" to 2,
+                "meta" to VaultLock(store).meta()!!.toMap(),
+                "docs" to listOf(mapOf("id" to "p1", "createdAt" to 2L, "title" to "مكشوف"))
+            )
+        )
+        val result = VaultSync.applyPayload(plain, store, docs)
+        assertFalse("only ciphertext travels, in both directions", result.ok)
+        assertEquals("the vault here is untouched", before, docs.list())
+    }
+
+    @Test
+    fun corruptLocalDocumentsFailBackupAndRestoreWithoutBeingOverwritten() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+        assertEquals(1, drive.uploads)
+
+        val file = File.createTempFile("vault-corrupt", ".json")
+        file.writeText("not json")
+        val before = file.readBytes()
+        val corruptDocs = FileVaultDocuments(file)
+
+        assertTrue(
+            "a corrupt local vault is a failed backup, not an empty one to upload",
+            VaultDriveBackup.backup(drive, store, corruptDocs) is VaultDriveBackup.Backup.Failed
+        )
+        assertEquals("nothing was uploaded over the good Drive copy", 1, drive.uploads)
+        assertTrue(
+            "restore refuses to replace a local file it cannot read",
+            VaultDriveBackup.restore(drive, store, corruptDocs) is VaultDriveBackup.Restore.Failed
+        )
+        assertArrayEquals("the corrupt original is untouched", before, file.readBytes())
     }
 }

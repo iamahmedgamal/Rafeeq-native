@@ -101,7 +101,19 @@ object PrayerCardBackground {
         if (!rowOk(doc.optJSONObject("default"))) return false
         val scheduled = doc.optJSONArray("scheduled") ?: return true
         if (scheduled.length() > 12) return false
-        for (i in 0 until scheduled.length()) if (!rowOk(scheduled.optJSONObject(i))) return false
+        val dateRe = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+        for (i in 0 until scheduled.length()) {
+            val row = scheduled.optJSONObject(i)
+            if (!rowOk(row)) return false
+            // A scheduled row with no window would apply forever in sync();
+            // the web validator refuses it, so refuse it here too.
+            val from = row?.optString("from", "").orEmpty()
+            val to = row?.optString("to", "").orEmpty()
+            if (from.isEmpty() && to.isEmpty()) return false
+            if (from.isNotEmpty() && !dateRe.matches(from)) return false
+            if (to.isNotEmpty() && !dateRe.matches(to)) return false
+            if (from.isNotEmpty() && to.isNotEmpty() && from > to) return false
+        }
         return true
     }
 }

@@ -17,8 +17,10 @@ object Weather {
         code <= 3 -> "غائم جزئياً"
         code <= 48 -> "شبورة / ضباب"
         code <= 67 -> "أمطار خفيفة"
-        code <= 77 -> "أمطار متوسطة"
+        code <= 77 -> "ثلج"
         code <= 82 -> "زخات مطر"
+        code <= 86 -> "زخات ثلج"
+        code >= 95 -> "عواصف رعدية"
         else -> "تقلبات جوية"
     }
     private fun fixed2(d: Double) = String.format(Locale.ROOT, "%.2f", d)
@@ -33,7 +35,7 @@ object Weather {
         val tag = coordTag(lat, lng)
         val cached = cache.read()
         val same = cached != null && cached.coordTag == tag && cached.isGps == hasCoords
-        if (cached != null && nowMs - cached.ts < TTL_MS && same) return cached.copy(fromCache = true)
+        if (cached != null && nowMs - cached.ts in 0 until TTL_MS && same) return cached.copy(fromCache = true)
         return try {
             val json = http.get(url(lat, lng)) ?: throw IllegalStateException("weather_http")
             val cur = json.optJSONObject("current")

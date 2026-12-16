@@ -30,9 +30,11 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.i18n.VaultChrome
 import eg.rafeeq.app.vault.MemoryVaultDocuments
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
+import eg.rafeeq.app.vault.VaultDocumentsUnreadableException
 import eg.rafeeq.app.vault.VaultLock
 import eg.rafeeq.app.vault.VaultPdf
 import eg.rafeeq.app.vault.VaultRestore
@@ -115,7 +117,18 @@ fun VaultScreen(
     var error by remember { mutableStateOf("") }
     var unlocked by remember { mutableStateOf(startUnlocked) }
     var key by remember { mutableStateOf<SecretKey?>(null) }
-    var rows by remember { mutableStateOf(docs.list()) }
+    // A corrupt documents file is an explicit failure state, never an empty
+    // vault: rows stays empty only as a placeholder while docsUnreadable
+    // blocks every add/import/backup/restore path below.
+    val initialDocs = remember {
+        try {
+            docs.list() to false
+        } catch (_: VaultDocumentsUnreadableException) {
+            emptyList<Map<String, Any?>>() to true
+        }
+    }
+    var rows by remember { mutableStateOf(initialDocs.first) }
+    var docsUnreadable by remember { mutableStateOf(initialDocs.second) }
     var adding by remember { mutableStateOf(startAdding) }
     var editId by remember { mutableStateOf("") }
     var editCreated by remember { mutableStateOf<Long?>(null) }
@@ -136,9 +149,19 @@ fun VaultScreen(
     var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
     var driveMsg by remember { mutableStateOf("") }
     var driveBusy by remember { mutableStateOf(false) }
+    var driveRestoreArmed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
+
+    fun refreshRows(): Boolean = try {
+        rows = docs.list()
+        true
+    } catch (_: VaultDocumentsUnreadableException) {
+        rows = emptyList()
+        docsUnreadable = true
+        false
+    }
 
     // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
     val shownDocs = remember(rows, key) {
@@ -146,17 +169,24 @@ fun VaultScreen(
         if (active == null) rows else rows.map { row ->
             // A row that will not unseal must not draw as a nameless document with 0 photos.
             if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }
-                .getOrElse { row + ("title" to "مستند مش قابل للقراءة") + ("cat" to "البيانات المحفوظة تالفة أو برقم سري مختلف") }
+                .getOrElse { row + ("title" to VaultChrome.tr("مستند مش قابل للقراءة")) + ("cat" to VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")) }
             else row
         }
     }
 
-    ScreenScaffold("الخزنة", nav) {
-        if (!unlocked) {
+    ScreenScaffold(VaultChrome.tr("الخزنة"), nav) {
+        if (docsUnreadable) {
+            RfCard {
+                SectionTitle(VaultChrome.tr("ملف مستندات الخزنة مش قابل للقراءة"))
+                MutedText(
+                    VaultChrome.tr(VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."))
+                )
+            }
+        } else if (!unlocked) {
             val current = meta
             if (current == null) {
                 RfCard {
-                    SectionTitle("الخزنة")
+                    SectionTitle(VaultChrome.tr("الخزنة"))
                     // Explain the whole path before asking for a PIN: the old
                     // screen opened on the PIN field, so a first-time person
                     // could not tell what the vault was for or that adding a
@@ -164,20 +194,18 @@ fun VaultScreen(
                     // saving needs the key, so nothing is stored unencrypted
                     // here, and no document is added before the PIN exists.
                     MutedText(
-                        "احفظ صور مستنداتك المهمة هنا: بطاقة، جواز سفر، رخصة، أو أي ورقة. " +
-                            "عيّن الرقم السري الأول، وبعدها اضغط «إضافة مستند» واختار نوعه وصوره."
+                        VaultChrome.tr(VaultChrome.tr("احفظ صور مستنداتك المهمة هنا: بطاقة، جواز سفر، رخصة، أو أي ورقة. عيّن الرقم السري الأول، وبعدها اضغط «إضافة مستند» واختار نوعه وصوره."))
                     )
                     MutedText(
-                        "المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق. " +
-                            "من غير الرقم السري مفيش مستند بيتحفظ في الخزنة."
+                        VaultChrome.tr(VaultChrome.tr("المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق. من غير الرقم السري مفيش مستند بيتحفظ في الخزنة."))
                     )
-                    MutedText("عيّن رقم سري للخزنة")
+                    MutedText(VaultChrome.tr("عيّن رقم سري للخزنة"))
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("6 أرقام على الأقل", fontSize = RafeeqType.body) },
+                        placeholder = { Text(VaultChrome.tr("6 أرقام على الأقل"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     if (error.isNotEmpty()) {
@@ -185,9 +213,9 @@ fun VaultScreen(
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton("فعّل القفل", onClick = {
+                    RfButton(VaultChrome.tr("فعّل القفل"), onClick = {
                         if (!Regex("^\\d{6,}$").matches(pin)) {
-                            error = "اختر رقم سري من 6 أرقام على الأقل"
+                            error = VaultChrome.tr("اختر رقم سري من 6 أرقام على الأقل")
                         } else {
                             try {
                                 val created = VaultCrypto.createVaultMeta(pin)
@@ -199,21 +227,21 @@ fun VaultScreen(
                                 pin = ""
                                 error = ""
                             } catch (e: Exception) {
-                                error = "تعذر تفعيل القفل"
+                                error = VaultChrome.tr("تعذر تفعيل القفل")
                             }
                         }
                     })
                 }
             } else {
                 RfCard {
-                    SectionTitle("افتح الخزنة")
-                    MutedText("اكتب الرقم السري عشان تشوف مستنداتك أو تضيف مستند جديد. المستندات محفوظة على جهازك مشفّرة بالرقم ده.")
+                    SectionTitle(VaultChrome.tr("افتح الخزنة"))
+                    MutedText(VaultChrome.tr("اكتب الرقم السري عشان تشوف مستنداتك أو تضيف مستند جديد. المستندات محفوظة على جهازك مشفّرة بالرقم ده."))
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) },
+                        placeholder = { Text(VaultChrome.tr("الرقم السري"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     if (error.isNotEmpty()) {
@@ -221,10 +249,10 @@ fun VaultScreen(
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton("فتح", onClick = {
+                    RfButton(VaultChrome.tr("فتح"), onClick = {
                         val wait = lock.lockoutRemainingMs(nowMs())
                         if (wait > 0) {
-                            error = "محاولات خاطئة كتير. استنى ${Math.ceil(wait / 1000.0).toInt()} ثانية وجرّب تاني."
+                            error = VaultChrome.tr(VaultChrome.tr("محاولات خاطئة كتير. استنى {seconds} ثانية وجرّب تاني."), mapOf("seconds" to Math.ceil(wait / 1000.0).toInt()))
                         } else {
                             when (val opened = VaultCrypto.open(pin, current)) {
                                 is VaultCrypto.VaultOpen.Open -> {
@@ -233,17 +261,17 @@ fun VaultScreen(
                                     unlocked = true
                                     pin = ""
                                     error = ""
-                                    rows = docs.list()
+                                    refreshRows()
                                 }
                                 is VaultCrypto.VaultOpen.WrongPin -> {
                                     lock.saveAttempts(lock.attempts().fails + 1, nowMs())
-                                    error = "الرقم السري غير صحيح"
+                                    error = VaultChrome.tr("الرقم السري غير صحيح")
                                 }
                                 is VaultCrypto.VaultOpen.Unreadable -> {
                                     // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
                                     // person's memory. Nothing here deletes anything, so the line says only that.
                                     lock.saveAttempts(0, 0)
-                                    error = "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع."
+                                    error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع.")
                                 }
                             }
                         }
@@ -252,22 +280,22 @@ fun VaultScreen(
             }
         } else {
             RfCard {
-                SectionTitle("الخزنة المحلية")
+                SectionTitle(VaultChrome.tr("الخزنة المحلية"))
                 // A zero here prints an Arabic-Indic zero, which is a dot, and a dot at that size reads as a bullet
                 // rather than as a number. The empty state below already says the vault is empty.
                 MutedText(
-                    if (shownDocs.isEmpty()) "مفيش مستندات"
-                    else "${eg.rafeeq.app.core.ArabicDigits.of(shownDocs.size)} مستند على الجهاز"
+                    if (shownDocs.isEmpty()) VaultChrome.tr("مفيش مستندات")
+                    else VaultChrome.tr(VaultChrome.tr("{count} مستند على الجهاز"), mapOf("count" to eg.rafeeq.app.core.ArabicDigits.of(shownDocs.size)))
                 )
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RfButton(if (adding) "إلغاء" else "إضافة مستند", onClick = {
+                    RfButton(if (adding) VaultChrome.tr("إلغاء") else VaultChrome.tr("إضافة مستند"), onClick = {
                         // Adding a document is the moment the vault needs an account: the encrypted backup goes to
                         // the person's Drive, so a document saved without signing in would have nowhere to go.
                         // The ask is here and not at launch, so nobody who never opens the vault sees it.
                         if (!adding && drive != null && services.auth.user == null) {
                             error = ""
-                            driveMsg = "سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك."
+                            driveMsg = VaultChrome.tr("سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك.")
                             onSignIn?.invoke()
                         } else {
                             adding = !adding
@@ -275,7 +303,7 @@ fun VaultScreen(
                             error = ""
                         }
                     })
-                    RfButton("قفل الآن", onClick = {
+                    RfButton(VaultChrome.tr("قفل الآن"), onClick = {
                         unlocked = false
                         key = null
                         adding = false
@@ -288,10 +316,10 @@ fun VaultScreen(
             if (adding) {
                 Spacer(Modifier.height(10.dp))
                 RfCard {
-                    SectionTitle(if (editId.isEmpty()) "مستند جديد" else "تعديل المستند")
+                    SectionTitle(if (editId.isEmpty()) VaultChrome.tr("مستند جديد") else VaultChrome.tr("تعديل المستند"))
                     // The legacy category control is a select (Vault.jsx:617). Rendered inline rather than as a
                     // popup: Paparazzi captures the popup as an empty rectangle, so the options are in the layout.
-                    RfButton(cat, onClick = { catOpen = !catOpen })
+                    RfButton(VaultChrome.tr(cat), onClick = { catOpen = !catOpen })
                     if (catOpen) {
                         for (c in VAULT_CATS) {
                             Row(
@@ -302,7 +330,7 @@ fun VaultScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    if (c == cat) "✓ $c" else c,
+                                    if (c == cat) "✓ " + VaultChrome.tr(c) else VaultChrome.tr(c),
                                     fontSize = RafeeqType.body,
                                     fontWeight = if (c == cat) FontWeight.Bold else FontWeight.Normal,
                                     color = if (c == cat) onAccent() else onInk()
@@ -316,24 +344,24 @@ fun VaultScreen(
                         onValueChange = { title = it; error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text(if (cat == "أوراق أخرى") "اسم المستند (إجباري)" else "اسم المستند", fontSize = RafeeqType.body) }
+                        placeholder = { Text(if (cat == "أوراق أخرى") VaultChrome.tr("اسم المستند (إجباري)") else VaultChrome.tr("اسم المستند"), fontSize = RafeeqType.body) }
                     )
                     Spacer(Modifier.height(8.dp))
-                    MutedText("تاريخ الانتهاء للتذكير (اختياري):")
+                    MutedText(VaultChrome.tr("تاريخ الانتهاء للتذكير (اختياري):"))
                     OutlinedTextField(
                         value = expiry,
                         onValueChange = { expiry = WorshipDateFormat.maskDmy(it) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("يوم/شهر/سنة", fontSize = RafeeqType.body) }
+                        placeholder = { Text(VaultChrome.tr("يوم/شهر/سنة"), fontSize = RafeeqType.body) }
                     )
                     Spacer(Modifier.height(8.dp))
                     RfButton(
-                        if (images.isEmpty()) "رفع صور المستند (صورة أو أكثر)" else "إضافة صورة أخرى (تم اختيار ${images.size})",
+                        if (images.isEmpty()) VaultChrome.tr(VaultChrome.tr("رفع صور المستند (صورة أو أكثر)")) else VaultChrome.tr(VaultChrome.tr("إضافة صورة أخرى (تم اختيار {count})"), mapOf("count" to images.size)),
                         onClick = {
                             scope.launch {
                                 val picked = try { picker.pick() } catch (e: Exception) { emptyList() }
-                                if (picked.isEmpty()) error = "ما اتضافتش صور." else { // cancel and unreadable both return empty; never blame the photos
+                                if (picked.isEmpty()) error = VaultChrome.tr("ما اتضافتش صور.") else { // cancel and unreadable both return empty; never blame the photos
                                     images = images + picked
                                     error = ""
                                 }
@@ -345,19 +373,19 @@ fun VaultScreen(
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton("حفظ في الخزنة", onClick = {
+                    RfButton(VaultChrome.tr("حفظ في الخزنة"), onClick = {
                         val name = title.trim()
                         if (images.isEmpty()) {
-                            error = "أضف صورة واحدة على الأقل"
+                            error = VaultChrome.tr("أضف صورة واحدة على الأقل")
                         } else if (expiry.isNotBlank() && WorshipDateFormat.dmyToIso(expiry).isBlank()) {
-                            error = "اكتب تاريخ الانتهاء بالشكل ده: يوم/شهر/سنة، أو سيبه فاضي."
+                            error = VaultChrome.tr("اكتب تاريخ الانتهاء بالشكل ده: يوم/شهر/سنة، أو سيبه فاضي.")
                         } else if (cat == "أوراق أخرى" && name.isEmpty()) {
-                            error = "اكتب اسم المستند (إجباري عند اختيار أوراق أخرى)"
+                            error = VaultChrome.tr("اكتب اسم المستند (إجباري عند اختيار أوراق أخرى)")
                         } else {
                             try {
                                 val active = key
                                 if (active == null) {
-                                    error = "عيّن رقم سري للخزنة عشان الصور تتحفظ مشفّرة"
+                                    error = VaultChrome.tr("عيّن رقم سري للخزنة عشان الصور تتحفظ مشفّرة")
                                 } else {
                                     val plain = linkedMapOf<String, Any?>(
                                         "id" to if (editId.isEmpty()) "doc_" + nowMs().toString(36) else editId,
@@ -368,7 +396,7 @@ fun VaultScreen(
                                         "images" to images
                                     )
                                     docs.put(VaultCrypto.sealDoc(active, plain))
-                                    rows = docs.list()
+                                    refreshRows()
                                     adding = false
                                     editId = ""
                                     title = ""
@@ -376,8 +404,11 @@ fun VaultScreen(
                                     images = emptyList()
                                     error = ""
                                 }
+                            } catch (_: VaultDocumentsUnreadableException) {
+                                rows = emptyList()
+                                docsUnreadable = true
                             } catch (e: Exception) {
-                                error = "تعذر الحفظ على الجهاز."
+                                error = VaultChrome.tr("تعذر الحفظ على الجهاز.")
                             }
                         }
                     })
@@ -387,51 +418,58 @@ fun VaultScreen(
             if (drive != null) {
                 Spacer(Modifier.height(10.dp))
                 RfCard {
-                    SectionTitle("النسخة في درايفك")
+                    SectionTitle(VaultChrome.tr("النسخة في درايفك"))
                     val at = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store)
                     val count = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupDocs(services.store)
                     MutedText(
                         if (at == null)
-                            "لسه مفيش نسخة في درايفك. النسخة بتتخزن مشفّرة في مجلد «" +
-                                eg.rafeeq.app.vault.drive.VaultDriveBackup.FOLDER_NAME +
-                                "» جوه حساب جوجل بتاعك، ومحدش يقدر يقراها غيرك — لا إحنا ولا جوجل."
+                            VaultChrome.tr(VaultChrome.tr("لسه مفيش نسخة في درايفك. النسخة بتتخزن مشفّرة في مجلد «{folder}» جوه حساب جوجل بتاعك، ومحدش يقدر يقراها غيرك — لا إحنا ولا جوجل."), mapOf("folder" to eg.rafeeq.app.vault.drive.VaultDriveBackup.FOLDER_NAME))
+                        else if (count != null)
+                            VaultChrome.tr(VaultChrome.tr("آخر نسخة في درايفك: {at} · {count} مستند. مشفّرة بنفس القفل، والرقم السري مش بيسيب الجهاز."), mapOf("at" to at, "count" to count))
                         else
-                            "آخر نسخة في درايفك: " + at + (count?.let { " · " + it + " مستند" } ?: "") +
-                                ". مشفّرة بنفس القفل، والرقم السري مش بيسيب الجهاز."
+                            VaultChrome.tr(VaultChrome.tr("آخر نسخة في درايفك: {at}. مشفّرة بنفس القفل، والرقم السري مش بيسيب الجهاز."), mapOf("at" to at))
                     )
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        RfButton(if (driveBusy) "بنشتغل…" else "نسخة احتياطية على درايف", {
+                        RfButton(if (driveBusy) VaultChrome.tr("بنشتغل…") else VaultChrome.tr("نسخة احتياطية على درايف"), {
                             if (driveBusy) return@RfButton
                             scope.launch {
                                 driveBusy = true; driveMsg = ""
                                 driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.backup(drive, services.store, docs)) {
-                                    is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> "اتحفظت نسخة فيها " + r.docs + " مستند في درايفك."
+                                    is eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Done -> VaultChrome.tr(VaultChrome.tr("اتحفظت نسخة فيها {count} مستند في درايفك."), mapOf("count" to r.docs))
                                     eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NeedsSignIn -> {
                                         onSignIn?.invoke()
-                                        "لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك."
+                                        VaultChrome.tr("لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك.")
                                     }
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NothingToBackup -> "مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول."
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> "ما قدرناش نوصل لدرايف. جرّب تاني."
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.NothingToBackup -> VaultChrome.tr("مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول.")
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Backup.Failed -> VaultChrome.tr("ما قدرناش نوصل لدرايف. جرّب تاني.")
                                 }
                                 driveBusy = false
                             }
                         }, enabled = !driveBusy)
-                        RfButton("استرجاع من درايف", {
+                        RfButton(VaultChrome.tr("استرجاع من درايف"), {
                             if (driveBusy) return@RfButton
+                            // Restore replaces this vault wholesale; with documents
+                            // here it takes a second, informed tap, never one.
+                            if (rows.isNotEmpty() && !driveRestoreArmed) {
+                                driveRestoreArmed = true
+                                driveMsg = VaultChrome.tr(VaultChrome.tr("الاسترجاع هيستبدل مستندات الخزنة الحالية ({count}) بنسخة درايف. اضغط «استرجاع من درايف» تاني للتأكيد."), mapOf("count" to rows.size))
+                                return@RfButton
+                            }
+                            driveRestoreArmed = false
                             scope.launch {
                                 driveBusy = true; driveMsg = ""
                                 driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.restore(drive, services.store, docs)) {
                                     is eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Done -> {
-                                        meta = lock.meta(); rows = docs.list()
-                                        "اترجع " + r.docs + " مستند من درايفك. افتح الخزنة برقمك السري."
+                                        meta = lock.meta(); refreshRows()
+                                        VaultChrome.tr(VaultChrome.tr("اترجع {count} مستند من درايفك. افتح الخزنة برقمك السري."), mapOf("count" to r.docs))
                                     }
                                     eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NeedsSignIn -> {
                                         onSignIn?.invoke()
-                                        "لازم تسجل دخول بجوجل الأول عشان نوصل لنسختك."
+                                        VaultChrome.tr("لازم تسجل دخول بجوجل الأول عشان نوصل لنسختك.")
                                     }
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NoBackup -> "مفيش نسخة في حسابك على درايف."
-                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Failed -> "ما قدرناش نقرا النسخة. جرّب تاني."
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NoBackup -> VaultChrome.tr("مفيش نسخة في حسابك على درايف.")
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Failed -> VaultChrome.tr("ما قدرناش نقرا النسخة. جرّب تاني.")
                                 }
                                 driveBusy = false
                             }
@@ -443,24 +481,34 @@ fun VaultScreen(
 
             Spacer(Modifier.height(10.dp))
             RfCard {
-                SectionTitle("النسخة الاحتياطية")
+                SectionTitle(VaultChrome.tr("النسخة الاحتياطية"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Vault.jsx:595 - the label follows whether a lock exists.
-                    RfButton(if (meta != null) "نسخة احتياطية مشفّرة" else "نسخة احتياطية محلية", onClick = {
+                    RfButton(if (meta != null) VaultChrome.tr("نسخة احتياطية مشفّرة") else VaultChrome.tr("نسخة احتياطية محلية"), onClick = {
                         scope.launch {
+                            // "Encrypted" must be true of every row in the file: a
+                            // legacy plain row is sealed with the key in hand, and
+                            // with a lock but no key the export refuses instead of
+                            // writing readable documents under an encrypted label.
+                            val activeKey = key
+                            if (meta != null && activeKey == null) {
+                                notice = VaultChrome.tr("افتح الخزنة برقمك الأول عشان النسخة تطلع مشفّرة بالكامل.")
+                                return@launch
+                            }
+                            val exportDocs = if (activeKey != null) rows.map { VaultCrypto.sealDoc(activeKey, it) } else rows
                             val payload = Json.write(
                                 linkedMapOf<String, Any?>(
                                     "v" to 2,
                                     "exportedAt" to services.clock().toString(),
                                     "meta" to meta?.toMap(),
-                                    "docs" to rows
+                                    "docs" to exportDocs
                                 )
                             )
                             val name = "rafeeq-vault-backup-" + services.clock().toString().take(10) + ".json"
-                            notice = if (backupIo.export(name, payload)) "تم تجهيز النسخة" else "تعذر تجهيز النسخة"
+                            notice = if (backupIo.export(name, payload)) VaultChrome.tr("تم تجهيز النسخة") else VaultChrome.tr("تعذر تجهيز النسخة")
                         }
                     })
-                    RfButton("استيراد نسخة", onClick = {
+                    RfButton(VaultChrome.tr("استيراد نسخة"), onClick = {
                         scope.launch {
                             val picked = try { backupIo.pick() } catch (e: Exception) { null }
                             if (picked != null) {
@@ -473,22 +521,22 @@ fun VaultScreen(
                 }
                 if (backupName.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    MutedText("النسخة: $backupName. الاستيراد لخزنة فارغة فقط. اقفل صفحات رفيق القديمة المفتوحة قبل الاستيراد. الملف هيتراجع بالكامل قبل حفظ أي مستند، ومش بيتبعت لأي سيرفر.")
+                    MutedText(VaultChrome.tr(VaultChrome.tr("النسخة: {name}. الاستيراد لخزنة فارغة فقط. اقفل صفحات رفيق القديمة المفتوحة قبل الاستيراد. الملف هيتراجع بالكامل قبل حفظ أي مستند، ومش بيتبعت لأي سيرفر."), mapOf("name" to backupName)))
                     Spacer(Modifier.height(6.dp))
-                    MutedText("لو النسخة مشفرة، اكتب رقمها السري الأصلي هنا على جهازك. النسخة غير المشفرة لا تحتاج رقمًا، ولو خزنتك مقفولة بالفعل هتحتفظ بقفلها الحالي. النسخة المشفرة بتستخدم قفل النسخة الأصلي.")
+                    MutedText(VaultChrome.tr("لو النسخة مشفرة، اكتب رقمها السري الأصلي هنا على جهازك. النسخة غير المشفرة لا تحتاج رقمًا، ولو خزنتك مقفولة بالفعل هتحتفظ بقفلها الحالي. النسخة المشفرة بتستخدم قفل النسخة الأصلي."))
                     Spacer(Modifier.height(6.dp))
-                    MutedText("الرقم السري الأصلي للنسخة المشفرة")
+                    MutedText(VaultChrome.tr("الرقم السري الأصلي للنسخة المشفرة"))
                     OutlinedTextField(
                         value = backupPin,
                         onValueChange = { backupPin = it.filter { ch -> ch.isDigit() }.take(12) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("الرقم السري", fontSize = RafeeqType.body) },
+                        placeholder = { Text(VaultChrome.tr("الرقم السري"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        RfButton(if (importing) "جاري التحقق والاستيراد…" else "تحقق واستورد النسخة", enabled = !importing, onClick = {
+                        RfButton(if (importing) VaultChrome.tr("جاري التحقق والاستيراد…") else VaultChrome.tr("تحقق واستورد النسخة"), enabled = !importing, onClick = {
                             importing = true
                             val result = VaultRestore.validateVaultBackup(
                                 Json.parse(backupJson),
@@ -498,23 +546,50 @@ fun VaultScreen(
                             )
                             if (!result.ok) {
                                 if (result.limitExceeded && !proNow) { proWall = true; notice = "" }
-                                else { proWall = false; notice = result.error ?: "تعذر استيراد النسخة." }
+                                else { proWall = false; notice = result.error ?: VaultChrome.tr("تعذر استيراد النسخة.") }
                             } else if (rows.isNotEmpty()) {
-                                notice = "الاستيراد لخزنة فارغة فقط."
+                                notice = VaultChrome.tr("الاستيراد لخزنة فارغة فقط.")
                             } else {
-                                for (doc in result.docs) docs.put(doc)
-                                result.meta?.let { lock.saveMeta(it) }
-                                rows = docs.list()
-                                meta = lock.meta()
-                                backupName = ""
-                                backupJson = ""
-                                backupPin = ""
-                                proWall = false
-                                notice = "تم استيراد كل مستندات النسخة على الجهاز."
+                                // validateVaultBackup hands back plain documents;
+                                // they are sealed again before storage, with the
+                                // backup's own key or this vault's current key,
+                                // exactly as the web import does. Storing them
+                                // plain would leave readable documents behind a
+                                // lock. A failure mid-import rolls back to the
+                                // empty vault and the lock that was here.
+                                val sealKey = result.key ?: key
+                                val previousMeta = meta
+                                try {
+                                    val stored = if (sealKey != null) result.docs.map { VaultCrypto.sealDoc(sealKey, it) } else result.docs
+                                    for (doc in stored) docs.put(doc)
+                                    result.meta?.let { lock.saveMeta(it) }
+                                    refreshRows()
+                                    meta = lock.meta()
+                                    if (result.key != null) key = result.key
+                                    backupName = ""
+                                    backupJson = ""
+                                    backupPin = ""
+                                    proWall = false
+                                    notice = VaultChrome.tr("تم استيراد كل مستندات النسخة على الجهاز.")
+                                } catch (_: VaultDocumentsUnreadableException) {
+                                    rows = emptyList()
+                                    docsUnreadable = true
+                                    notice = VaultChrome.tr("ملف مستندات الخزنة مش قابل للقراءة، فالاستيراد ما اتنفذش ومفيش حاجة اتكتبت فوق الملف.")
+                                } catch (e: Exception) {
+                                    try {
+                                        docs.clear()
+                                        if (previousMeta != null) lock.saveMeta(previousMeta) else lock.removeMeta()
+                                        refreshRows()
+                                        meta = lock.meta()
+                                        notice = VaultChrome.tr("تعذر إتمام الاستيراد، ومفيش مستند اتحفظ. احتفظ بالملف وجرّب تاني.")
+                                    } catch (_: Exception) {
+                                        notice = VaultChrome.tr("الاستيراد مكملش. احتفظ بالملف وراجع الخزنة قبل أي محاولة تانية.")
+                                    }
+                                }
                             }
                             importing = false
                         })
-                        RfButton("إلغاء الاستيراد", onClick = {
+                        RfButton(VaultChrome.tr("إلغاء الاستيراد"), onClick = {
                             backupName = ""
                             backupJson = ""
                             backupPin = ""
@@ -530,8 +605,8 @@ fun VaultScreen(
                     Spacer(Modifier.height(10.dp))
                     eg.rafeeq.app.pro.ui.ProWall(
                         services,
-                        "استيراد نسخة أكبر",
-                        "النسخة اللي في الملف فيها مستندات أكتر من حدود الباقة. Pro بتفتح خزنة أكبر.",
+                        VaultChrome.tr("استيراد نسخة أكبر"),
+                        VaultChrome.tr("النسخة اللي في الملف فيها مستندات أكتر من حدود الباقة. Pro بتفتح خزنة أكبر."),
                     )
                 }
             }
@@ -542,18 +617,18 @@ fun VaultScreen(
                 RfCard {
                     // The legacy viewer panel (Vault.jsx, aria-label «عرض المستند»).
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        SectionTitle("عرض المستند")
-                        RfButton("إغلاق", onClick = { viewDoc = null })
+                        SectionTitle(VaultChrome.tr("عرض المستند"))
+                        RfButton(VaultChrome.tr("إغلاق"), onClick = { viewDoc = null })
                     }
                     Text(
-                        (open["title"] as? String)?.ifBlank { null } ?: (open["cat"] as? String).orEmpty(),
+                        (open["title"] as? String)?.ifBlank { null } ?: VaultChrome.tr((open["cat"] as? String).orEmpty()),
                         fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
                         color = onInk()
                     )
-                    MutedText((open["cat"] as? String).orEmpty())
+                    MutedText(VaultChrome.tr((open["cat"] as? String).orEmpty()))
                     val openExpiry = (open["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
-                    if (!openExpiry.isNullOrBlank()) MutedText("تاريخ الانتهاء: $openExpiry")
+                    if (!openExpiry.isNullOrBlank()) MutedText(VaultChrome.tr(VaultChrome.tr("تاريخ الانتهاء: {date}"), mapOf("date" to openExpiry)))
                     Spacer(Modifier.height(8.dp))
                     val pages = Json.asArray(open["images"]).orEmpty().mapNotNull { it as? String }
                     for (page in pages) {
@@ -565,17 +640,17 @@ fun VaultScreen(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             )
                         } else {
-                            MutedText("تعذر عرض الصفحة")
+                            MutedText(VaultChrome.tr("تعذر عرض الصفحة"))
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton("طباعة / حفظ كـ PDF", onClick = {
+                    RfButton(VaultChrome.tr("طباعة / حفظ كـ PDF"), onClick = {
                         scope.launch {
                             val bitmaps = pages.mapNotNull { dataUrlBitmap(it)?.asAndroidBitmap() }
                             val base64 = VaultPdf.base64Pdf(bitmaps)
                             val name = VaultPdf.fileName(open["title"] as? String, services.clock().toString().take(10))
                             // No invented success wording: the share sheet is the feedback. Only the legacy error line is shown.
-                            notice = if (base64 != null && pdfIo.share(name, base64)) "" else "تعذر تصدير PDF"
+                            notice = if (base64 != null && pdfIo.share(name, base64)) "" else VaultChrome.tr("تعذر تصدير PDF")
                         }
                     })
                 }
@@ -586,7 +661,7 @@ fun VaultScreen(
                 // Vault.jsx:665 - one centred card, with no «مستنداتك» title above it.
                 RfCard {
                     Text(
-                        "الخزنة فاضية",
+                        VaultChrome.tr("الخزنة فاضية"),
                         fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
                         color = onInk(),
@@ -594,8 +669,7 @@ fun VaultScreen(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                     Text(
-                        "ابدأ بصورة بطاقتك أو أي ورقة مهمة: اضغط «إضافة مستند» واختار الصورة. " +
-                            "المستند بيتحفظ على جهازك، ولو فعّلت الرقم السري بيبقى مشفّر بيه.",
+                        VaultChrome.tr(VaultChrome.tr("ابدأ بصورة بطاقتك أو أي ورقة مهمة: اضغط «إضافة مستند» واختار الصورة. المستند بيتحفظ على جهازك مشفّر بالرقم السري بتاع الخزنة.")),
                         fontSize = RafeeqType.caption,
                         color = onInk(),
                         textAlign = TextAlign.Center,
@@ -604,25 +678,25 @@ fun VaultScreen(
                 }
             } else {
                 RfCard {
-                    SectionTitle("مستنداتك")
+                    SectionTitle(VaultChrome.tr("مستنداتك"))
                     for (row in shownDocs) {
-                        val docTitle = (row["title"] as? String)?.ifBlank { null } ?: (row["cat"] as? String).orEmpty()
+                        val docTitle = (row["title"] as? String)?.ifBlank { null } ?: VaultChrome.tr((row["cat"] as? String).orEmpty())
                         val docCat = (row["cat"] as? String).orEmpty()
                         val count = Json.asArray(row["images"])?.size ?: 0
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
                         Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
-                        MutedText("$docCat · $count صورة" + if (!expiryText.isNullOrBlank()) " · ينتهي $expiryText" else "")
+                        MutedText(VaultChrome.tr(VaultChrome.tr("{cat} · {count} صورة"), mapOf("cat" to VaultChrome.tr(docCat), "count" to count)) + if (!expiryText.isNullOrBlank()) VaultChrome.tr(VaultChrome.tr(" · ينتهي {date}"), mapOf("date" to expiryText)) else "")
                         Spacer(Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                "عرض",
+                                VaultChrome.tr("عرض"),
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
                                 modifier = Modifier.clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp)
                             )
                             Text(
-                                "تعديل",
+                                VaultChrome.tr("تعديل"),
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
@@ -637,17 +711,22 @@ fun VaultScreen(
                                 }.padding(horizontal = 8.dp, vertical = 6.dp)
                             )
                             val asking = confirmDelete == (row["id"] as? String)
-                            MutedText(if (asking) "حذف المستند من الجهاز؟ اضغط تاني للحذف" else "حذف", Modifier.clickable {
+                            MutedText(if (asking) VaultChrome.tr("حذف المستند من الجهاز؟ اضغط تاني للحذف") else VaultChrome.tr("حذف"), Modifier.clickable {
                                 val id = row["id"] as? String
                                 if (id != null) {
                                     if (confirmDelete == id) {
-                                        docs.delete(id)
-                                        rows = docs.list()
+                                        try {
+                                            docs.delete(id)
+                                            refreshRows()
+                                        } catch (_: VaultDocumentsUnreadableException) {
+                                            rows = emptyList()
+                                            docsUnreadable = true
+                                        }
                                         confirmDelete = ""
                                     } else confirmDelete = id
                                 }
                             }.padding(horizontal = 8.dp, vertical = 6.dp))
-                            if (asking) MutedText("إلغاء", Modifier.clickable { confirmDelete = "" }.padding(horizontal = 8.dp, vertical = 6.dp))
+                            if (asking) MutedText(VaultChrome.tr("إلغاء"), Modifier.clickable { confirmDelete = "" }.padding(horizontal = 8.dp, vertical = 6.dp))
                         }
                         Spacer(Modifier.height(8.dp))
                     }
@@ -672,13 +751,24 @@ private fun onAccent(): androidx.compose.ui.graphics.Color {
     return if (LocalIsDark.current) p.brandLight else p.brand
 }
 
-/** A stored page is a data:image/...;base64,... string. Decoding here keeps the viewer free of an image library. */
+/** A stored page is a data:image/...;base64,... string. Decoding here keeps the viewer free of an image library.
+ *  Bounded: a 6MB-compressed photo can still be 8000x6000 pixels, and a full
+ *  decode of every page at once is an OOM crash, not a viewer. 2048px on the
+ *  long edge stays legible for a document page. */
 private fun dataUrlBitmap(dataUrl: String): ImageBitmap? {
     val comma = dataUrl.indexOf(',')
     if (comma < 0) return null
     return try {
         val bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / sample > 2048 || bounds.outHeight / sample > 2048) sample *= 2
+        BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size,
+            BitmapFactory.Options().apply { inSampleSize = sample },
+        )?.asImageBitmap()
     } catch (e: Exception) {
         null
     }

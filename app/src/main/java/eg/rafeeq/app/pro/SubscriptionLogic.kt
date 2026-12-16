@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import java.time.Instant
 import java.time.ZoneId
 
@@ -24,12 +26,12 @@ interface PlayBilling {
 
 object NoPlayBilling : PlayBilling {
     override suspend fun loadPlans(): List<PlayPlan> = emptyList()
-    override suspend fun buy(plan: PlayPlan): String? = throw IllegalStateException("العملية اتلغت أو ما اكتملتش")
+    override suspend fun buy(plan: PlayPlan): String? = throw IllegalStateException(ProTravelChrome.tr("العملية اتلغت أو ما اكتملتش"))
     override suspend fun restore(): String? = null
 }
 
 interface PromoRedeemer { suspend fun redeem(code: String): RedeemResult }
-object NoPromoRedeemer : PromoRedeemer { override suspend fun redeem(code: String): RedeemResult = throw IllegalStateException("تعذر تفعيل الكود") }
+object NoPromoRedeemer : PromoRedeemer { override suspend fun redeem(code: String): RedeemResult = throw IllegalStateException(ProTravelChrome.tr("تعذر تفعيل الكود")) }
 
 /** Pure logic of components/SubscriptionCard.jsx. */
 object SubscriptionLogic {
@@ -45,20 +47,20 @@ object SubscriptionLogic {
         } catch (e: Exception) { "Invalid Date" }
     }
 
-    fun playBoughtMessage(expiresAt: String?) = "تم تفعيل رفيق Pro بنجاح حتى ${fmtDate(expiresAt)}"
-    fun playRestoredMessage(expiresAt: String?) = "تم استرجاع اشتراكك حتى ${fmtDate(expiresAt)}"
-    const val PLAY_RESTORE_NONE = "مش لاقيين اشتراك نربطه من الموبايل ده. لو اشتركت بحساب رفيق تاني، سجّل الدخول بيه وهيظهر اشتراكك تلقائي."
-    const val PLAY_RESTORE_FAILED = "تعذر استرجاع الاشتراك"
-    const val PLAY_BUY_FAILED = "العملية اتلغت أو ما اكتملتش"
-    fun redeemedMessage(r: RedeemResult) = "تم تفعيل باقة ${if (r.packageName.isNullOrEmpty()) "Pro" else ProLogic.displayPackageName(r.packageName)} بنجاح حتى ${fmtDate(r.expiresAt)}"
-    const val REDEEM_FAILED = "تعذر تفعيل الكود"
+    fun playBoughtMessage(expiresAt: String?) = ProTravelChrome.tr("تم تفعيل رفيق Pro بنجاح حتى {date}", mapOf("date" to fmtDate(expiresAt)))
+    fun playRestoredMessage(expiresAt: String?) = ProTravelChrome.tr("تم استرجاع اشتراكك حتى {date}", mapOf("date" to fmtDate(expiresAt)))
+    val PLAY_RESTORE_NONE: String get() = ProTravelChrome.tr("مش لاقيين اشتراك نربطه من الموبايل ده. لو اشتركت بحساب رفيق تاني، سجّل الدخول بيه وهيظهر اشتراكك تلقائي.")
+    val PLAY_RESTORE_FAILED: String get() = ProTravelChrome.tr("تعذر استرجاع الاشتراك")
+    val PLAY_BUY_FAILED: String get() = ProTravelChrome.tr("العملية اتلغت أو ما اكتملتش")
+    fun redeemedMessage(r: RedeemResult) = ProTravelChrome.tr("تم تفعيل باقة {package} بنجاح حتى {date}", mapOf("package" to if (r.packageName.isNullOrEmpty()) "Pro" else ProLogic.displayPackageName(r.packageName), "date" to fmtDate(r.expiresAt)))
+    val REDEEM_FAILED: String get() = ProTravelChrome.tr("تعذر تفعيل الكود")
     /**
      * The plan row's own name. Play subscription ids are full Console ids while the manual plans use short ids.
      */
     fun planLabel(id: String) = when {
-        id == "yearly" || id.endsWith("_yearly") -> "سنوي"
-        id == "quarterly" || id.endsWith("_quarterly") -> "3 شهور (مصر فقط)"
-        else -> "شهري"
+        id == "yearly" || id.endsWith("_yearly") -> ProTravelChrome.tr("سنوي")
+        id == "quarterly" || id.endsWith("_quarterly") -> ProTravelChrome.tr("3 شهور (مصر فقط)")
+        else -> ProTravelChrome.tr("شهري")
     }
     fun canRedeem(code: String, busy: Boolean) = !(busy || code.trim().length < 4)
 }

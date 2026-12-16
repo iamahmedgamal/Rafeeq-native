@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -26,11 +28,11 @@ object ProLogic {
 
     /** Display only: a stored package name may still carry the Arabic spelling; the stored value is never rewritten. */
     fun displayPackageName(name: String?): String =
-        name?.replace(Regex("(?<![\\u0621-\\u064A])برو(?![\\u0621-\\u064A])"), "Pro")?.takeIf { it.isNotEmpty() } ?: "رفيق Pro"
+        name?.replace(Regex("(?<![\\u0621-\\u064A])برو(?![\\u0621-\\u064A])"), "Pro")?.takeIf { it.isNotEmpty() } ?: ProTravelChrome.tr("رفيق Pro")
 
     fun computeSubscriptionStatus(sub: SubscriptionDoc?, nowMs: Long): SubscriptionStatus {
         if (sub == null || sub.tier != "pro" || sub.status != "active" || !sub.hasExpiresAt) {
-            return SubscriptionStatus(false, "free", 0, false, null, null, "الباقة المجانية")
+            return SubscriptionStatus(false, "free", 0, false, null, null, ProTravelChrome.tr("الباقة المجانية"))
         }
         val paidEnd = sub.expiresAtMs
         val graceEnd = sub.graceUntilMs

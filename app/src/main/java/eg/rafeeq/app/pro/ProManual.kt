@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import org.json.JSONObject
 import java.security.MessageDigest
 import java.util.Locale
@@ -22,7 +24,7 @@ data class ManualPlan(val id: String, val label: String, val amount: Double, val
         get() {
             val whole = amount > 0 && amount == kotlin.math.floor(amount) && !amount.isInfinite()
             val n = if (whole) String.format(Locale.US, "%.0f", amount) else String.format(Locale.US, "%.2f", amount)
-            return n + " " + ManualPro.CURRENCY_AR
+            return n + " " + ProTravelChrome.tr(ManualPro.CURRENCY_AR)
         }
 }
 
@@ -252,10 +254,10 @@ object ManualPaymentRules {
 
     /** The first thing that stops the form, or null when it may be sent. */
     fun validate(plan: ManualPlan?, route: ManualPayRoute?, screenshot: String): String? = when {
-        plan == null -> ManualPro.NEED_PLAN
-        route == null -> ManualPro.NEED_METHOD
-        screenshot.isBlank() -> ManualPro.NEED_SCREENSHOT
-        screenshot.length > MAX_DATA_URL_CHARS -> ManualPro.TOO_BIG
+        plan == null -> ProTravelChrome.tr(ManualPro.NEED_PLAN)
+        route == null -> ProTravelChrome.tr(ManualPro.NEED_METHOD)
+        screenshot.isBlank() -> ProTravelChrome.tr(ManualPro.NEED_SCREENSHOT)
+        screenshot.length > MAX_DATA_URL_CHARS -> ProTravelChrome.tr(ManualPro.TOO_BIG)
         else -> null
     }
 
@@ -272,8 +274,8 @@ object ManualPaymentRules {
 
     fun bytesLabel(bytes: Int): String = when {
         bytes <= 0 -> ""
-        bytes < 1024 -> "$bytes بايت"
-        else -> (bytes / 1024).toString() + " ك.ب"
+        bytes < 1024 -> ProTravelChrome.tr("{bytes} بايت", mapOf("bytes" to bytes))
+        else -> (bytes / 1024).toString() + ProTravelChrome.tr(" ك.ب")
     }
 }
 

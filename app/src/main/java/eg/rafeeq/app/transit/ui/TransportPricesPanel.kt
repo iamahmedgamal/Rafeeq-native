@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,6 +30,7 @@ import eg.rafeeq.app.transit.TransportPriceAssets
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.app.transit.TransportPrices
 import eg.rafeeq.app.ui.kit.ErrorStateCompact
+import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfDisclosure
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -55,7 +59,31 @@ fun TransportPricesPanel(
     // The failure copy already said «جرّب تاني» with nothing to press, so the retry it promises is now real.
     var reload by remember { mutableStateOf(0) }
     val src = source ?: remember(ctx, reload) { TransportPriceAssets.load(ctx) }
-    val index = remember(src, kind, reload) { runCatching { src.index() }.getOrNull() }
+    // Production (no injected source): the index read/parse runs on IO via
+    // produceState, never on Main at first entry. An injected source
+    // (screenshot tests / fakes) stays synchronous so a shot renders the
+    // panel itself, not a loading card. The reload pair keeps a retry
+    // from showing the previous failure while it re-reads.
+    val syncIndex = remember(src, kind, reload) {
+        if (source == null) null else runCatching { src.index() }
+    }
+    val asyncIndexState by produceState<Pair<Int, Result<TransportPrices.Index>>?>(
+        initialValue = null, src, kind, reload,
+    ) {
+        if (source == null) {
+            value = reload to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { src.index() }
+            }
+        }
+    }
+    val indexResult = if (source == null) {
+        asyncIndexState?.takeIf { it.first == reload }?.second
+    } else syncIndex
+    if (indexResult == null) {
+        RfCard { LoadingState(TransitServicesChrome.tr("بنجهّز الأسعار…")) }
+        return
+    }
+    val index = indexResult.getOrNull()
     if (index == null) {
         // No snapshot to date the panel with, so there is no dated summary to show: the failure stands alone, with its retry.
         RfCard { ErrorStateCompact(TransportPrices.INDEX_FAILED, onRetry = { reload++ }) }
@@ -66,7 +94,7 @@ fun TransportPricesPanel(
             // The title is dated by this kind's own set: the kept scalar pair is the first BUS set, so the trains
             // panel must never be labelled with it.
             RfDisclosure(TransportPrices.title(kind, index.datesFor(kind).travelDate), initiallyOpen = initiallyOpen) {
-                TransportPricesBody(kind, index, src, initialFrom, initialTo, initialBusDate)
+                TransportPricesBody(kind, index, src, initialFrom, initialTo, initialBusDate, asyncRows = source == null)
             }
         }
     }
@@ -80,7 +108,8 @@ fun TransportPricesBody(
     source: TransportPriceSource,
     initialFrom: String = "",
     initialTo: String = "",
-    initialBusDate: String? = null
+    initialBusDate: String? = null,
+    asyncRows: Boolean = false
 ) {
     val mode = TransportPrices.modeOf(kind)
     // The bus travel day. Null means no day picked, which is the first set — the index's own order, like React.
@@ -91,9 +120,25 @@ fun TransportPricesBody(
     var limit by remember(mode) { mutableStateOf(TransportPrices.PAGE) }
     val entry = origins.firstOrNull { it.origin == from }
     var rowsReload by remember { mutableStateOf(0) }
-    val loaded = remember(mode, busDate, from, source, rowsReload) {
-        if (entry == null) null else runCatching { source.rows(mode, entry.file) }
+    // Chunk read/parse (the train prices are the big asset) on IO in
+    // production; injected sources stay synchronous for screenshot tests.
+    // Keyed by chunk file so switching origin never shows the old rows
+    // while the new chunk loads — it shows the view's empty/loading rows.
+    val syncLoaded = remember(mode, busDate, from, source, rowsReload) {
+        if (asyncRows || entry == null) null else runCatching { source.rows(mode, entry.file) }
     }
+    val asyncLoadedState by produceState<Pair<String, Result<List<JMap>>>?>(
+        initialValue = null, mode, busDate, from, source, rowsReload,
+    ) {
+        if (asyncRows && entry != null) {
+            value = entry.file to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { source.rows(mode, entry.file) }
+            }
+        }
+    }
+    val loaded = if (asyncRows) {
+        asyncLoadedState?.takeIf { it.first == entry?.file }?.second
+    } else syncLoaded
     TransportPricesView(
         kind, index, from, to,
         rows = loaded?.getOrNull(),
@@ -141,7 +186,7 @@ fun TransportPricesView(
         if (mode == "bus" && busDates.size > 1) {
             SelectField(
                 busDates, busDate.orEmpty(), { onBusDate(it) },
-                { if (it.isEmpty()) "يوم السفر" else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
+                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

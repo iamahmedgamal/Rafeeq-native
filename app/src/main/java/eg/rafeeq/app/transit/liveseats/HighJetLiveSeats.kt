@@ -16,11 +16,17 @@ import java.time.LocalDate
  *      fare_bands:[...], seat_category_adjustments:[...]}]}
  *   Example row: trip_name "C - H - 12 AM", route_name "cairo hurghada",
  *   base_price 425 EGP, available_seats 45, status "scheduled".
- * - Only 3 routes exist, all Cairo-Hurghada. route_id=3 is verified
- *   Cairo->Hurghada; the other two route ids/directions are NOT
- *   verified, so the mapping table holds only route 3 and every other
- *   pair resolves to null (honest no-live-board + booking link),
- *   never a guessed route id.
+ * - Only 3 routes exist, all Cairo-Hurghada. Re-verified live
+ *   2026-12-17 (routes.php + trips.php, date 2026-12-20): route 3
+ *   "cairo hurghada" (00:00, 45 seats) AND route 6 "Cairo Hurghada 1"
+ *   (14:00, 45 seats) both run Cairo->Hurghada, so asking route 3
+ *   alone silently drops the afternoon bus; route 1 "Hurghada cairo"
+ *   is the reverse (0 rows on 2026-12-18..21 — answered empty, which
+ *   is honest, not a verdict). Every other pair resolves to no route
+ *   ids (honest no-live-board + booking link), never a guessed id.
+ * - A non-numeric route_id is IGNORED by their server and answers
+ *   every trip that day, so the picker city name must never reach
+ *   the URL: the source resolves ids from the names itself.
  * - fare_bands prices in the verified answer were 3/2/1 (not EGP
  *   fares) so they are never read; fare = base_price only.
  * - status other than "scheduled" rows are dropped, not displayed
@@ -37,14 +43,20 @@ object HighJetLiveEndpoints {
 object HighJetRoutes {
     /** Verified route ids only. Key = normalised "from>to" picker names. */
     private val VERIFIED = mapOf(
-        "القاهره>الغردقه" to "3", // normalised keys: ة→ه
-        "cairo>hurghada" to "3",
+        // normalised keys: ة→ه. Two routes run this direction (3 + 6).
+        "القاهره>الغردقه" to listOf("3", "6"),
+        "cairo>hurghada" to listOf("3", "6"),
+        "الغردقه>القاهره" to listOf("1"),
+        "hurghada>cairo" to listOf("1"),
     )
 
-    fun routeIdFor(fromName: String, toName: String): String? {
+    fun routeIdsFor(fromName: String, toName: String): List<String> {
         val key = "${normaliseBusPlaceName(fromName)}>${normaliseBusPlaceName(toName)}"
-        return VERIFIED[key]
+        return VERIFIED[key] ?: emptyList()
     }
+
+    fun routeIdFor(fromName: String, toName: String): String? =
+        routeIdsFor(fromName, toName).firstOrNull()
 }
 
 object HighJetLiveNormalizers {
@@ -90,9 +102,13 @@ object HighJetLiveNormalizers {
 }
 
 /**
- * Wiring injects HTTP GET -> MiniJson. [fromId] carries the verified
- * route id (see HighJetRoutes.routeIdFor); [toId] is unused because
- * HighJet routes are fixed pairs, not station-to-station.
+ * Wiring injects HTTP GET -> MiniJson. The board passes picker city
+ * NAMES as [fromId]/[toId] (same as every other operator board), so
+ * the verified route ids are resolved here from those names — a city
+ * name in the route_id parameter is ignored by their server and
+ * answers every trip that day, which would dress Cairo-Hurghada
+ * buses in whatever pair the person asked about. An unmapped pair
+ * makes no request and answers empty (no live board + booking link).
  */
 class HighJetLiveSeatsSource(
     private val getJson: suspend (String) -> Any?,
@@ -103,8 +119,16 @@ class HighJetLiveSeatsSource(
     override val bookingUrl = HighJetLiveEndpoints.BOOKING_SITE
 
     override suspend fun fetch(fromId: String, toId: String, date: LocalDate): List<LiveTrip>? {
-        if (fromId.isEmpty()) return null
-        val payload = getJson(HighJetLiveEndpoints.tripsUrl(fromId, date)) ?: return null
-        return HighJetLiveNormalizers.parseTrips(payload, date, fromName(), toName())
+        val routeIds = HighJetRoutes.routeIdsFor(fromName(), toName())
+        if (routeIds.isEmpty()) return emptyList()
+        val trips = ArrayList<LiveTrip>()
+        var answered = false
+        for (routeId in routeIds) {
+            val payload = getJson(HighJetLiveEndpoints.tripsUrl(routeId, date)) ?: continue
+            answered = true
+            trips += HighJetLiveNormalizers.parseTrips(payload, date, fromName(), toName())
+        }
+        if (!answered) return null
+        return trips.distinctBy { it.id }.sortedBy { it.departAt ?: "9999" }
     }
 }

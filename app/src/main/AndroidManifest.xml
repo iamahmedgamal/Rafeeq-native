@@ -20,7 +20,7 @@
   <!-- Recorded adhan playback (RafeeqAdhanService): mediaPlayback type, Android 14+. Without it the service
        cannot start in the foreground on targetSdk 34. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-  <application android:label="رفيق" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@style/Theme.Rafeeq">
+  <application android:allowBackup="false" android:label="رفيق" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@style/Theme.Rafeeq">
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
     </provider>
@@ -33,6 +33,8 @@
     <!-- Recorded adhan playback: foreground service, mediaPlayback type (Android 14+ requires the type here and
          the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission above). The playing notification carries the stop action. -->
     <service android:name=".notif.RafeeqAdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+    <!-- Radio/surah background playback: mediaPlayback foreground service with a stop action. -->
+    <service android:name=".worship.ui.ListenPlaybackService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
     <!-- Exact-time adhan alarm: AlarmManager fires this receiver; inside the 15-minute grace it starts the service,
          otherwise it posts the plain prayer notification. No intent filter — the PendingIntent is explicit, so
          nothing outside the app can fire it. -->

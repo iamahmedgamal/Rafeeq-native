@@ -47,7 +47,7 @@ adb wait-for-device
 adb shell wm size 1170x2532 >/dev/null 2>&1
 adb shell wm density 480 >/dev/null 2>&1
 if ! adb shell pm list packages | grep -q "package:$PKG"; then
-  NEW_APK=$(ls app/build/outputs/apk/play/debug/*.apk | head -1)
+  NEW_APK=$(ls app/build/outputs/apk/website/debug/*.apk | head -1)
   adb install -r "$NEW_APK" 2>&1 | tail -1
 fi
 for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
@@ -374,6 +374,17 @@ if tap "القطارات"; then
 else
   log "SKIPPED 41-trains (no القطارات chip)"
 fi
+# بحث المحطات بعد فلتر ميوز: بنفتح شيت محطة القيام وبنشوف القايمة كلها — مكاتب الصرف
+# والاشتراكات المفروض مش ظاهرة، والاستثناء (محطة مستخدمة في رحلة) بيفضل.
+tap "محطة القيام" >/dev/null 2>&1 || tap "القاهرة" >/dev/null 2>&1 || true
+sleep 4
+dump; shot 44-station-sheet; keep 44-station-sheet; texts > "$OUT/44-station-sheet-text.txt"
+log "station sheet: $(head -c 300 "$OUT/44-station-sheet-text.txt")"
+log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
+adb shell input text "shubra" >/dev/null 2>&1 || true; sleep 3
+dump; shot 44b-station-search; keep 44b-station-search; texts > "$OUT/44b-station-search-text.txt"
+log "station search: $(head -c 300 "$OUT/44b-station-search-text.txt")"
+
 tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
 dump; shot 43-superjet; keep 43-superjet; texts > "$OUT/43-superjet-text.txt"
 log "superjet: $(head -c 200 "$OUT/43-superjet-text.txt")"

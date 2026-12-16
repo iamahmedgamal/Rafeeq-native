@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import java.util.Locale
 
 object HomeTime {
@@ -19,33 +21,33 @@ object HomeTime {
     // «غدًا tomorrow · tomorrowDetail», exactly as liveLineForDay composes them.
     private data class Occasion(val card: String, val tomorrow: String)
     private val hijriOccasions = mapOf(
-        (1 to 1) to Occasion("رأس السنة الهجرية", "غدًا رأس السنة الهجرية"),
-        (1 to 9) to Occasion("تاسوعاء · صيامه سُنة", "غدًا تاسوعاء · صيامه سُنة"),
-        (1 to 10) to Occasion("عاشوراء · يكفّر سنة", "غدًا عاشوراء · يكفّر سنة"),
-        (3 to 12) to Occasion("المولد النبوي", "غدًا المولد النبوي"),
-        (9 to 1) to Occasion("رمضان كريم · الشهر بدأ", "غدًا أول رمضان"),
-        (10 to 1) to Occasion("عيد فطر مبارك · كل عام بخير", "غدًا عيد الفطر · كل عام بخير"),
-        (10 to 2) to Occasion("عيد الفطر · تاني يوم", "غدًا عيد الفطر · كل عام بخير"),
-        (10 to 3) to Occasion("عيد الفطر · تالت يوم", "غدًا عيد الفطر · كل عام بخير"),
-        (12 to 9) to Occasion("يوم عرفة · يكفّر سنتين", "غدًا يوم عرفة · يكفّر سنتين"),
-        (12 to 10) to Occasion("عيد أضحى مبارك · كل عام بخير", "غدًا عيد الأضحى · كل عام بخير"),
-        (12 to 11) to Occasion("عيد الأضحى · تاني يوم", "غدًا عيد الأضحى · كل عام بخير"),
-        (12 to 12) to Occasion("عيد الأضحى · تالت يوم", "غدًا عيد الأضحى · كل عام بخير"),
-        (12 to 13) to Occasion("عيد الأضحى · رابع يوم", "غدًا عيد الأضحى · كل عام بخير"),
+        (1 to 1) to Occasion(HomeProfileChrome.tr("رأس السنة الهجرية"), HomeProfileChrome.tr("غدًا رأس السنة الهجرية")),
+        (1 to 9) to Occasion(HomeProfileChrome.tr("تاسوعاء · صيامه سُنة"), HomeProfileChrome.tr("غدًا تاسوعاء · صيامه سُنة")),
+        (1 to 10) to Occasion(HomeProfileChrome.tr("عاشوراء · يكفّر سنة"), HomeProfileChrome.tr("غدًا عاشوراء · يكفّر سنة")),
+        (3 to 12) to Occasion(HomeProfileChrome.tr("المولد النبوي"), HomeProfileChrome.tr("غدًا المولد النبوي")),
+        (9 to 1) to Occasion(HomeProfileChrome.tr("رمضان كريم · الشهر بدأ"), HomeProfileChrome.tr("غدًا أول رمضان")),
+        (10 to 1) to Occasion(HomeProfileChrome.tr("عيد فطر مبارك · كل عام بخير"), HomeProfileChrome.tr("غدًا عيد الفطر · كل عام بخير")),
+        (10 to 2) to Occasion(HomeProfileChrome.tr("عيد الفطر · تاني يوم"), HomeProfileChrome.tr("غدًا عيد الفطر · كل عام بخير")),
+        (10 to 3) to Occasion(HomeProfileChrome.tr("عيد الفطر · تالت يوم"), HomeProfileChrome.tr("غدًا عيد الفطر · كل عام بخير")),
+        (12 to 9) to Occasion(HomeProfileChrome.tr("يوم عرفة · يكفّر سنتين"), HomeProfileChrome.tr("غدًا يوم عرفة · يكفّر سنتين")),
+        (12 to 10) to Occasion(HomeProfileChrome.tr("عيد أضحى مبارك · كل عام بخير"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
+        (12 to 11) to Occasion(HomeProfileChrome.tr("عيد الأضحى · تاني يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
+        (12 to 12) to Occasion(HomeProfileChrome.tr("عيد الأضحى · تالت يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
+        (12 to 13) to Occasion(HomeProfileChrome.tr("عيد الأضحى · رابع يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
     )
 
     // Labour Ministry list, same rows as web src/data/egyptHolidays.js
     // (HOLIDAYS_2026_REST is empty; 2027 rows below). Closure is confirmed by
     // cabinet decree, so the line carries that caveat, never plain «إجازة».
     private val nationalOccasions = mapOf(
-        "2027-01-07" to "عيد الميلاد المجيد",
-        "2027-01-25" to "عيد الشرطة وثورة 25 يناير",
-        "2027-04-25" to "عيد تحرير سيناء",
-        "2027-05-01" to "عيد العمال",
-        "2027-05-03" to "شم النسيم",
-        "2027-06-30" to "ثورة 30 يونيو",
-        "2027-07-23" to "ثورة 23 يوليو",
-        "2027-10-06" to "عيد القوات المسلحة",
+        "2027-01-07" to HomeProfileChrome.tr("عيد الميلاد المجيد"),
+        "2027-01-25" to HomeProfileChrome.tr("عيد الشرطة وثورة 25 يناير"),
+        "2027-04-25" to HomeProfileChrome.tr("عيد تحرير سيناء"),
+        "2027-05-01" to HomeProfileChrome.tr("عيد العمال"),
+        "2027-05-03" to HomeProfileChrome.tr("شم النسيم"),
+        "2027-06-30" to HomeProfileChrome.tr("ثورة 30 يونيو"),
+        "2027-07-23" to HomeProfileChrome.tr("ثورة 23 يوليو"),
+        "2027-10-06" to HomeProfileChrome.tr("عيد القوات المسلحة"),
     )
 
     private fun occasionOn(hijri: String): Occasion? {
@@ -64,12 +66,15 @@ object HomeTime {
         reminder: String?,
         dateKey: String = "",
         tomorrowHijri: String = "",
+        resolved: Boolean = false,
+        tomorrowResolved: Boolean = false,
     ): String? {
-        occasionOn(hijri)?.let { return it.card }
-        nationalOccasions[dateKey]?.let { return "$it · الإجازة بقرار" }
+        // Dar al-Ifta gate (web liveLine.js): an unsettled day never names an occasion.
+        if (resolved) occasionOn(hijri)?.let { return it.card }
+        nationalOccasions[dateKey]?.let { return HomeProfileChrome.tr("{it} · الإجازة بقرار", mapOf("it" to (it))) }
         reminder?.takeIf { it.isNotBlank() }?.let { return it }
-        occasionOn(tomorrowHijri)?.let { return it.tomorrow }
-        if (friday) return "جمعة مباركة · لا تنسَ سورة الكهف"
+        if (tomorrowResolved) occasionOn(tomorrowHijri)?.let { return it.tomorrow }
+        if (friday) return HomeProfileChrome.tr("جمعة مباركة · لا تنسَ سورة الكهف")
         return null
     }
 }

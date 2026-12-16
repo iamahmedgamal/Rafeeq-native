@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +28,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 @Composable fun pfLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 @Composable fun pfInk() = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
-@Composable fun pfMuted() = if (LocalIsDark.current) Color(0xFF94A3B8) else Color(0xFF475569)
+@Composable fun pfMuted() = if (LocalIsDark.current) Color(0xFF8FA8AC) else Color(0xFF40565B)
 @Composable fun pfCard() = eg.rafeeq.app.ui.theme.rafeeqCard()
 
 @Composable
@@ -43,7 +45,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else Color(0xFFFFF1F2)) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else Color(0xFFFFF1F2)) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
                 Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFB91C1C)) else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
@@ -51,7 +53,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
                 if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_left), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF475569) else Color(0xFFCBD5E1))
+            if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_left), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF40565B) else Color(0xFFC4D6D2))
         }
         if (!last) HorizontalDivider(color = pfLine())
     }
@@ -68,8 +70,8 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
             // independent chips - but the fill comes from the selected family, never from the action colour.
             Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))); Spacer(Modifier.width(6.dp)) }
-                Text(l, Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))); Spacer(Modifier.width(6.dp)) }
+                Text(l, Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
         // An action that belongs to this control rides inside the track, after a hairline, and never wears the
@@ -87,11 +89,11 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp).let { if (scrollable) it.verticalScroll(androidx.compose.foundation.rememberScrollState()) else it }) {
-            Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFE2E8F0)))
+            Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFDFE9E6)))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), "إغلاق", Modifier.size(17.dp), tint = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+                Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), HomeProfileChrome.tr("إغلاق"), Modifier.size(17.dp), tint = if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))
                 }
             }
             Spacer(Modifier.height(4.dp))

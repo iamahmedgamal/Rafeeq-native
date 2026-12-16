@@ -28,7 +28,9 @@ val RafeeqPalette.action: Color get() = brand
 /** A chosen chip, tab or filter: the wash, with [selectedText] on it and [selectedBorder] around it. */
 val RafeeqPalette.selectedFill: Color get() = mintWash
 val RafeeqPalette.selectedText: Color get() = if (isLightPalette) nile else Color.White
-val RafeeqPalette.selectedBorder: Color get() = if (isLightPalette) nile else brand
+// Dark: brand on the dark wash (nile) measures 1.55–2.56:1 across the 13 themes — under the 3:1
+// a chosen state's edge needs. brandLight is the same hue at night strength (9:1+ on night).
+val RafeeqPalette.selectedBorder: Color get() = if (isLightPalette) nile else brandLight
 
 /** A segmented control's chosen segment may fill solidly with this and set its label in [selectedOnFill]. */
 val RafeeqPalette.selectedOnFill: Color get() = mint
@@ -38,9 +40,6 @@ val RafeeqPalette.destructive: Color get() = danger
 
 /** Anything that failed: message text, icon, outline, and a retry that follows a failure. */
 val RafeeqPalette.failure: Color get() = dangerSoft
-
-/** The emergency-call fill (Family's dial pill). An urgent action, not a failure and not a delete. */
-val RafeeqPalette.emergency: Color get() = emergency
 
 /** Time pressure, not failure. */
 val RafeeqPalette.warningTime: Color get() = warning
@@ -93,6 +92,17 @@ val RafeeqPalette.actionSoft: Color get() = mintWash
 
 /** Text on [actionSoft]: dark nile on the light wash, paper on the dark one (the wash is dark there). */
 val RafeeqPalette.actionSoftText: Color get() = if (isLightPalette) nile else Color.White
+
+/**
+ * A repeated status badge («غير رسمي» and the transit pills that repeat on every row): mint wash,
+ * teal edge, nile text. Gold is reserved for the next prayer and its progress bar, so a badge that
+ * appears dozens of times on one screen must not wear it (colour research, 2026-12-17). The wash
+ * follows the theme like [selectedFill]; the edge steps to brandLight on dark, where brand alone
+ * measures under 3:1 on the dark wash.
+ */
+val RafeeqPalette.statusBadgeFill: Color get() = mintWash
+val RafeeqPalette.statusBadgeText: Color get() = if (isLightPalette) nile else Color.White
+val RafeeqPalette.statusBadgeBorder: Color get() = if (isLightPalette) brand else brandLight
 
 /** The rose scale for error surfaces: a failed-answer bubble's wash, its deep text and its hairline. */
 val RafeeqPalette.failureSurface: Color get() = failureWash

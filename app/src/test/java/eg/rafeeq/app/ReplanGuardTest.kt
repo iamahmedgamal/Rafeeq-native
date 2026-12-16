@@ -47,4 +47,11 @@ class ReplanGuardTest {
         val adviceOnly = ReplanGuard.key(emptyList(), listOf(9300 to 5L))
         assertTrue(prayerOnly != adviceOnly)
     }
+
+    @Test fun aSilentOrRecordingChangeIsAChangedPlan() {
+        val audible = ReplanGuard.key(listOf(9200 to 5L), emptyList(), extra = "false:adhan.ogg|true|default")
+        val silent = ReplanGuard.key(listOf(9200 to 5L), emptyList(), extra = "true:|true|default")
+        assertTrue(audible != silent)
+        assertTrue(ReplanGuard.shouldRun(nowMillis = 1_001_000L, lastRunMillis = 1_000_000L, planKey = silent, lastKey = audible))
+    }
 }

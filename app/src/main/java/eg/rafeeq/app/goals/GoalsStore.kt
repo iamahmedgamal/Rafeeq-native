@@ -10,6 +10,14 @@ object GoalsStore {
     /** Legacy storage key, Goals.jsx:6. */
     const val KEY = "rafeeq_life_goals_v1"
 
+    /** Per-row deletion tombstones, same pattern as expenses
+     *  (ExpensesLog.EXPENSES_DELETED_KEY): a JSON array of {"id","deletedAt"}
+     *  that syncs with the goals group (the rfq_goals prefix already routes
+     *  it there), so a goal deleted here is not resurrected by another
+     *  device's copy. Ids are unique per goal (re-adding mints a new id),
+     *  so a tombstone wins for its id. */
+    const val DELETED_KEY = "rfq_goals_deleted_v1"
+
     val CATEGORIES = listOf("شخصي", "الأسرة", "المستندات", "التعليم", "الشغل", "الصحة")
 
     data class Milestone(val count: Int, val title: String, val detail: String)
@@ -66,15 +74,48 @@ object GoalsStore {
      * The goals list as it really stands. The plain [read] answered "no goals" to a payload it could not parse, which
      * is the same mistake the inbox made: the screen then stated an empty list as a fact.
      */
-    fun readState(text: String?): eg.rafeeq.app.storage.Stored<List<Goal>> =
+    /** Deleted goal ids with their deletion millis. Unreadable sidecar = no tombstones known. */
+    fun tombstones(text: String?): Map<String, Long> = try {
+        val rows = Json.asArray(Json.parse(text ?: "[]")) ?: emptyList()
+        rows.mapNotNull { Json.asObject(it) }
+            .mapNotNull { row -> Json.string(row["id"])?.takeIf { it.isNotEmpty() }
+                ?.let { it to (Json.number(row["deletedAt"])?.toLong() ?: 0L) } }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, stamps) -> stamps.max() }
+    } catch (e: Exception) { emptyMap() }
+
+    /** The sidecar with [id] recorded deleted at [nowMs]; newest stamp per id, sorted by deletion time. */
+    fun recordDeletion(text: String?, id: String, nowMs: Long): String {
+        if (id.isEmpty()) return text ?: "[]"
+        val next = tombstones(text).toMutableMap()
+        next[id] = maxOf(next[id] ?: 0L, nowMs)
+        return Json.write(
+            next.entries.sortedBy { it.value }.map { linkedMapOf<String, Any?>("id" to it.key, "deletedAt" to it.value) }
+        )
+    }
+
+    fun withoutDeleted(rows: List<Goal>, deletedText: String?): List<Goal> {
+        val deleted = tombstones(deletedText)
+        return if (deleted.isEmpty()) rows else rows.filter { it.id !in deleted }
+    }
+
+    fun readState(text: String?, deletedText: String? = null): eg.rafeeq.app.storage.Stored<List<Goal>> =
         eg.rafeeq.app.storage.StoredRead.parse(text) { raw ->
             val parsed = Json.asArray(Json.parse(raw)) ?: return@parse null
-            parsed.mapNotNull { item -> Json.asObject(item)?.let { fromJson(it) } }
+            withoutDeleted(parsed.mapNotNull { item -> Json.asObject(item)?.let { fromJson(it) } }, deletedText)
         }
 
-    fun read(text: String?): List<Goal> = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(readState(text))
+    fun read(text: String?, deletedText: String? = null): List<Goal> =
+        eg.rafeeq.app.storage.StoredRead.valueOrEmpty(readState(text, deletedText))
 
-    fun write(rows: List<Goal>): String = Json.write(rows.map { toJson(it) })
+    fun write(rows: List<Goal>, deletedText: String? = null): String =
+        Json.write(withoutDeleted(rows, deletedText).map { toJson(it) })
+
+    /** Deletes goal [id]: tombstone sidecar first, then the filtered list for the caller to persist. */
+    fun delete(rows: List<Goal>, id: String, deletedText: String?, nowMs: Long): Pair<List<Goal>, String> {
+        val sidecar = recordDeletion(deletedText, id, nowMs)
+        return withoutDeleted(remove(rows, id), sidecar) to sidecar
+    }
 
     /** Goals.jsx:30-35 — blank titles are ignored; a new goal goes to the top. */
     fun add(rows: List<Goal>, title: String?, category: String?, due: String?, nowMs: Long): List<Goal> {

@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.runtime.*
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.ExpensesLog
@@ -18,6 +20,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val health = services.flags.healthFeatures
     var order by remember { mutableStateOf(HomeOrderStore.load(services.store)) }
     var hintSeen by remember { mutableStateOf(HomeHintStore.seen(services.store)) }
+    // First session on this install, captured before the effect below marks
+    // the hint seen. `isNewUser` was never passed to HomeScreen, so the
+    // quick-tour link (and the daily card's new-user rule) never fired for
+    // anybody. Gating on the first session, not just `tour_done`, keeps
+    // existing users — who never saw the link, so never set the flag —
+    // from suddenly counting as new after this fix.
+    val firstSession = remember { !HomeHintStore.seen(services.store) }
     // Taught once per install: the flag is written the first time the home draws the hint, not when
     // somebody touches it. hintSeen stays false for the rest of this first run, so the line is
     // readable on the launch that shows it and gone on every cold start after that — including for
@@ -31,6 +40,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // are written back through WorshipCache.saveDays, the one writer the worship screen also uses.
     var fetchedDays by remember { mutableStateOf<List<eg.rafeeq.app.worship.PrayerDay>>(emptyList()) }
     var fetchedSnapshot by remember { mutableStateOf<eg.rafeeq.app.worship.PrayerDay?>(null) }
+    var prayerFetchFailed by remember { mutableStateOf(false) }
     // The fresh snapshot wins over the cached one: getDatedPrayerState lets the
     // snapshot overwrite today's calendar day, so a stale cached snapshot (another
     // city, another fetch) used to pin the home card a minute away from worship.
@@ -44,21 +54,32 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         .firstOrNull { it.dateKey == cairoDate.plusDays(1).toString() && it.hijri.isNotBlank() }?.hijri
         ?: DateText.hijriKey(java.util.Date.from(now.plusSeconds(86_400L)))
     val fastingTitle = remember(hijri, tomorrowHijri, cairoDate) {
-        val reminder = eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(hijri, now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT)
+        // Dar al-Ifta gate: Egypt's announced month settles the day, not the calculated calendar.
+        val egyptToday = eg.rafeeq.app.worship.HijriEgypt.dayFor(cairoDate.toString())
+        val egyptTomorrow = eg.rafeeq.app.worship.HijriEgypt.dayFor(cairoDate.plusDays(1).toString())
+        val resolvedHijri = if (egyptToday?.resolved == true) egyptToday.key() else hijri
+        val resolvedTomorrow = if (egyptTomorrow?.resolved == true) egyptTomorrow.key() else tomorrowHijri
+        val reminder = eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(
+            resolvedHijri, now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT,
+            unresolved = egyptToday?.resolved != true,
+        )
         val title = reminder?.let { HomePrayerText.fastingLine(it.kind, it.title) }
         HomeTime.occasion(
-            hijri, cairoDate.dayOfWeek == java.time.DayOfWeek.FRIDAY, title,
-            dateKey = cairoDate.toString(), tomorrowHijri = tomorrowHijri,
+            resolvedHijri, cairoDate.dayOfWeek == java.time.DayOfWeek.FRIDAY, title,
+            dateKey = cairoDate.toString(), tomorrowHijri = resolvedTomorrow,
+            resolved = egyptToday?.resolved == true,
+            tomorrowResolved = egyptTomorrow?.resolved == true,
         )
     }
+    val cardContext = androidx.compose.ui.platform.LocalContext.current
     val dailyCard = remember(cairoDate) {
-        eg.rafeeq.app.cards.DailyCardDeck.cardForDay(cairoDate.toString())
+        eg.rafeeq.app.cards.PublishedDailyCards.cardForDay(cardContext, cairoDate.toString())
     }
     val prayerPlace = remember(prayerSnapshot, fetchedSnapshot) {
         fetchedSnapshot?.gov?.takeIf { it.isNotBlank() }
             ?: prayerSnapshot?.gov?.takeIf { it.isNotBlank() }
             ?: eg.rafeeq.app.worship.PrayerCities.label(eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)).ifBlank { null })
-                .ifBlank { "القاهرة" }
+                .ifBlank { HomeProfileChrome.tr("القاهرة") }
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // The prayer place, resolved exactly as PrayersScreen resolves it: a device fix
@@ -97,19 +118,32 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                 )
             }
             val place = resolvePlace()
-            val source = if (place.byCoords) eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method)
-                else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http)
+            val source = if (place.byCoords) eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method, eg.rafeeq.app.worship.AsrSchool.read(services.store), eg.rafeeq.app.worship.HighLatitudeRule.read(services.store))
+                else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, asrSchool = eg.rafeeq.app.worship.AsrSchool.read(services.store), hlRule = eg.rafeeq.app.worship.HighLatitudeRule.read(services.store))
             val window = eg.rafeeq.app.worship.PrayerMonthWindow.start(cairoDate)
             val days = try { source.month(place.city, window.year, window.monthValue) } catch (e: Exception) { null }
+            if (days.isNullOrEmpty() && cachedDays.isEmpty() && prayerSnapshot == null) prayerFetchFailed = true
             if (!days.isNullOrEmpty()) {
                 fetchedDays = days
+                // Name the place these days are actually for. label(place.city) is "" for a GPS
+                // fix (city is null), so the card and widget used to fall back to the stale
+                // prayerPlace — «القاهرة» over another city's times. GPS reverse-geocodes like
+                // the worship screen; a picked country names country and city.
+                val fetchedPlaceLabel = if (place.byCoords && place.city == null && place.latitude != null && place.longitude != null)
+                    eg.rafeeq.app.worship.DeviceCity.resolve(services.http, place.latitude, place.longitude)
+                else eg.rafeeq.app.worship.PrayerPicker.placeLabel(
+                    services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_KEY).orEmpty(),
+                    services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_CITY_KEY).orEmpty(),
+                    eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)),
+                    fromDevice = false,
+                )
                 val snapshot = (days.firstOrNull { it.dateKey == cairoDate.toString() } ?: days.firstOrNull())
-                    ?.copy(gov = eg.rafeeq.app.worship.PrayerCities.label(place.city).ifBlank { prayerPlace })
+                    ?.copy(gov = fetchedPlaceLabel.ifBlank { prayerPlace })
                 fetchedSnapshot = snapshot
                 eg.rafeeq.app.worship.ui.WorshipCache.saveDays(services.store, days, snapshot) { fresh, snap ->
                     eg.rafeeq.app.widget.PrayerWidgetPush.save(
                         ctx, fresh,
-                        place = snap?.gov ?: prayerPlace,
+                        place = snap?.gov?.takeIf { it.isNotBlank() } ?: prayerPlace,
                         method = snap?.methodName.orEmpty(),
                         dhikr = eg.rafeeq.app.worship.WorshipData.ADHKAR.map { it.text },
                     )
@@ -159,6 +193,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     }
     var weather by remember { mutableStateOf<WeatherNow?>(null) }
     var usdRate by remember { mutableStateOf<Double?>(null) }
+    var usdStale by remember { mutableStateOf(false) }
     // Weather follows the prayer place, never a hardcoded Cairo: the old
     // null/null call always landed on Cairo's coordinates and label. The
     // place is resolvePlace() — the exact place the prayer card fetched
@@ -172,7 +207,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         val place = resolvePlace()
         val coords = place.latitude?.let { lat -> place.longitude?.let { lng -> lat to lng } }
             ?: eg.rafeeq.app.worship.PrayerCities.coordsOf(place.city)
-        val label = eg.rafeeq.app.worship.PrayerCities.label(place.city).ifBlank { prayerPlace }
+        val label = if (place.byCoords && place.city == null) prayerPlace
+            else eg.rafeeq.app.worship.PrayerPicker.placeLabel(
+                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_KEY).orEmpty(),
+                services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_CITY_KEY).orEmpty(),
+                eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)),
+                fromDevice = false,
+            ).ifBlank { prayerPlace }
         weather = if (coords == null) null
         else eg.rafeeq.app.weather.Weather.fetchLocal(coords.first, coords.second, label, System.currentTimeMillis(),
             http = object : eg.rafeeq.app.weather.WeatherHttp { override suspend fun get(url: String) = runCatching { services.http.getJson(url) }.getOrNull() },
@@ -181,13 +222,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                 override fun write(p: eg.rafeeq.app.weather.WeatherPayload) { services.store.set("rafeeq_weather_cache_v2", org.json.JSONObject().put("temp", p.temp).put("label", p.label).put("city", p.city).put("coordTag", p.coordTag).put("isGps", p.isGps).put("ts", p.ts).toString()) }
             },
             resolver = object : eg.rafeeq.app.weather.CityResolver { override suspend fun resolve(lat: Double, lng: Double) = "" }
-        )?.let { WeatherNow(it.city, it.temp, it.label) }
+        )?.let { WeatherNow(it.city, it.temp, it.label, stale = it.stale) }
     }
     // The dollar is its own effect: a slow/failed weather fetch can never
     // hold it back, and a guest asks with no token (idToken() is null
     // signed out, so no Authorization header is sent).
     LaunchedEffect(Unit) {
-        usdRate = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
+        val fx = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
             cache = object : eg.rafeeq.app.fx.FxCache {
                 override fun read() = services.store.get("rafeeq_fx_cache_v4_geneh")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
                 override fun write(snapshotWithTs: org.json.JSONObject) { services.store.set("rafeeq_fx_cache_v4_geneh", snapshotWithTs.toString()) }
@@ -196,7 +237,8 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                 override suspend fun token() = services.auth.idToken()
                 override suspend fun get(token: String?) = services.http.getJson("/api/ip?action=exchange_rates_geneh_v1", if (token.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))
             }
-        )?.usd
+        )
+        usdRate = fx?.usd; usdStale = fx?.stale == true
     }
     var searchOpen by remember { mutableStateOf(false) }
     var tourStep by remember { mutableStateOf(-1) }
@@ -207,8 +249,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         disabledTabs = remote.disabledIds(health),
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
-        expensesThisMonth = expenses, weather = weather, usdRate = usdRate,
+        expensesThisMonth = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, prayerNoTimesFailed = prayerFetchFailed,
         now = java.util.Date.from(now),
+        isNewUser = firstSession && !eg.rafeeq.app.tutorial.TourData.done(services.store),
         isPro = showPro && entitlement.pro,
         hijriText = DateText.hijriApiToWords(hijri),
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),

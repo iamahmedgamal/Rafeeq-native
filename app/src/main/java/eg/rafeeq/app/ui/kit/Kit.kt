@@ -269,11 +269,19 @@ import eg.rafeeq.app.ui.theme.selectedText
             // right on the home screen to the left on every other one. It is at the start here too now: the right
             // edge in Arabic, in the same place on every screen, and it still returns home.
             val dark = LocalIsDark.current; val p = LocalRafeeq.current
-            Image(
-                painterResource(R.drawable.ic_rafeeq_logo),
-                contentDescription = "الرئيسية",
-                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)).clickable { nav?.open("home") }
-            )
+            // 44dp touch target (accessibility audit 16 Dec): the badge stays 34dp visually,
+            // the tappable box around it meets the 44dp floor.
+            Box(
+                Modifier.size(44.dp).clickable { nav?.open("home") }
+                    .semantics { contentDescription = "الرئيسية" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painterResource(R.drawable.ic_rafeeq_logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28))
+                )
+            }
             // The title takes the space that is left and ellipsizes in it: a
             // long title must never wrap the header taller or push the logo
             // and back arrow off the row.
@@ -364,7 +372,7 @@ import eg.rafeeq.app.ui.theme.selectedText
         "community" -> "اسأل مجرب"
         "vault" -> "الخزنة"
         "expenses" -> "المصروفات"
-        "products" -> "بدّل منتجك"
+        "products" -> "دليل المنتجات"
         "schools" -> "مدارس ولادك"
         "offices" -> "دليل المكاتب"
         "bills" -> "فاتورتك بكام؟"

@@ -40,14 +40,26 @@ object DataPackUpdater {
         val apiManifest = http.getJson("/api/account?action=pack_manifest")
         val apiPacks = apiManifest?.optJSONObject("packs")
         if (apiPacks != null) {
-            prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
             var installedApi = 0
-            for (pack in DataPacks.REGISTRY) {
+            var failedApi = 0
+            // Document packs only: the live manifest also carries data packs
+            // (services, transitData…) whose hash versions must never overwrite
+            // the int-version pointer the bundled-data loaders read.
+            for (pack in DataPacks.REGISTRY.filter { it.id in DataPacks.DOCUMENT_PACK_IDS }) {
                 val hash = apiPacks.optString(pack.id, "").trim()
                 if (hash.isEmpty() || hash == DataPacks.installedHash(context, pack.id)) continue
-                val body = http.getJson("/api/account?action=pack&name=${pack.id}&v=$hash") ?: continue
+                // Shape-check before the hash is interpolated into the request
+                // URL or used as a filename; a malformed manifest value is a
+                // failed pack (retried next start), never a fetched path.
+                if (!DataPacks.isDocumentHash(hash)) { failedApi++; continue }
+                val body = http.getJson("/api/account?action=pack&name=${pack.id}&v=$hash")
+                if (body == null) { failedApi++; continue }
                 if (DataPacks.installDocument(context, pack.id, hash, body.toString())) installedApi++
+                else failedApi++
             }
+            // Stamp only when nothing failed: a failed pack retries next start
+            // instead of waiting out the whole check interval.
+            if (failedApi == 0) prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
             if (installedApi > 0) {
                 try { eg.rafeeq.app.widget.PrayerCardBackground.sync(context) } catch (_: Exception) { }
             }

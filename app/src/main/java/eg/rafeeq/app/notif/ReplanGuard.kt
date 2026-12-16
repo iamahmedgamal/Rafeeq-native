@@ -27,7 +27,13 @@ object ReplanGuard {
         return nowMillis - lastRunMillis >= MIN_GAP_MILLIS
     }
 
-    /** What would be scheduled, as one string: the ids and the exact instants, prayer block then advice block. */
-    fun key(prayer: List<Pair<Int, Long>>, advice: List<Pair<Int, Long>>): String =
-        prayer.joinToString(",") { "${it.first}@${it.second}" } + "|" + advice.joinToString(",") { "${it.first}@${it.second}" }
+    /**
+     * What would be scheduled, as one string: the ids and the exact instants, prayer block then advice block.
+     * [extra] carries everything else that changes what the user hears without moving an instant — a prayer turned
+     * silent, a different recording, the vibration choice — so a run that only changed those is not skipped as
+     * "the same plan" inside the guard window.
+     */
+    fun key(prayer: List<Pair<Int, Long>>, advice: List<Pair<Int, Long>>, extra: String = ""): String =
+        prayer.joinToString(",") { "${it.first}@${it.second}" } + "|" +
+            advice.joinToString(",") { "${it.first}@${it.second}" } + "|" + extra
 }

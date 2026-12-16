@@ -3,6 +3,7 @@ package eg.rafeeq.app.datapacks
 import android.content.Context
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 
 /**
  * Registry of bundled datasets that may receive dashboard diffs, plus the
@@ -36,6 +37,9 @@ object DataPacks {
         // Dashboard prayer-card background (preset/upload + dated rows): no bundled asset —
         // bundled Azhar is the floor; a dashboard publish arrives as this pack diff.
         Pack("prayerCard", null),
+        // Dashboard daily cards (cardTemplates: templates cap 200 + daily pin):
+        // no bundled asset — the bundled deck is the floor.
+        Pack("cardTemplates", null),
         // Dashboard-editable rows (Ahmed rule): bus lines/fares, train fares
         // and products update as pack diffs, never a new build. Bundled
         // assets are the floor; loaders read through readText (PackLoaders).
@@ -48,14 +52,69 @@ object DataPacks {
 
     fun pack(id: String): Pack? = REGISTRY.firstOrNull { it.id == id }
 
+    /**
+     * The only packs the live document API may install. Everything else in
+     * [REGISTRY] keeps an int-version pointer over a bundled asset; a hash
+     * pointer there would silently drop the installed diff back to bundled.
+     * The restriction lives here, not only in the updater's loop, so no
+     * future caller can cross the two pointer schemes.
+     */
+    val DOCUMENT_PACK_IDS: Set<String> = setOf("prayerCard", "cardTemplates")
+
+    // Server contract (server/_packs.js VERSION): 16–64 hex chars; published
+    // hashes are 32. Anything else is not a version this device will fetch,
+    // name a file after, or interpolate into a request URL.
+    private val DOCUMENT_HASH = Regex("[a-f0-9]{16,64}")
+
+    fun isDocumentHash(hash: String): Boolean = DOCUMENT_HASH.matches(hash)
+
+    /**
+     * Envelope gate for a document-pack body. The live API wraps the document
+     * as {schemaVersion, class, version, publishedAt, document}; when that
+     * wrapper is present its class and version must name exactly the pack
+     * and hash being installed, or a mismatched body would be stored under
+     * the manifest hash and never retried. A bare document (no wrapper)
+     * stays acceptable — the per-pack validator still gates its content.
+     */
+    fun documentEnvelopeOk(id: String, hash: String, json: JSONObject): Boolean {
+        if (json.optJSONObject("document") == null) return true
+        return json.optString("class") == id &&
+            json.optString("version").equals(hash, ignoreCase = true)
+    }
+
     private fun dir(context: Context, id: String): File =
         File(context.filesDir, "datapacks/$id").apply { mkdirs() }
 
     private fun pointer(context: Context, id: String): File = File(dir(context, id), "current")
 
+    /**
+     * Atomically replace [target] with the fully written [temp] in the same
+     * directory. The target is NEVER deleted first: deleting the pointer
+     * (or a same-hash/same-version data file the pointer still names) before
+     * the rename opened a window — and a crash window — with no last-good
+     * version at all. POSIX rename(2), which Android's [File.renameTo]
+     * performs, swaps the destination in one step: readers see the old
+     * complete file or the new complete file, never a missing one, and a
+     * failed rename leaves the old file untouched. Same directory only,
+     * because a cross-filesystem rename is a copy, not an atomic swap.
+     */
+    internal fun renameOver(temp: File, target: File): Boolean =
+        temp.absoluteFile.parentFile == target.absoluteFile.parentFile &&
+            temp.renameTo(target)
+
+    /** Write [bytes] whole and sync before any rename can publish them. */
+    private fun writeSynced(file: File, bytes: ByteArray) {
+        FileOutputStream(file).use { out ->
+            out.write(bytes)
+            out.flush()
+            out.fd.sync()
+        }
+    }
+
     /** Installed diff version for [id], or the bundled version when none is installed. */
     fun installedVersion(context: Context, id: String): Int {
-        val bundled = pack(id)?.bundledVersion ?: 0
+        // Unknown id: never build a path from it (dir() mkdirs what it is given).
+        val bundled = pack(id)?.bundledVersion ?: return 0
         val installed = runCatching { pointer(context, id).readText().trim().toInt() }.getOrNull() ?: 0
         return maxOf(bundled, installed)
     }
@@ -92,36 +151,62 @@ object DataPacks {
      * pointer flips last.
      */
     fun installDocument(context: Context, id: String, hash: String, text: String): Boolean {
-        if (pack(id) == null || hash.isBlank()) return false
+        // Document packs only, and the hash becomes a filename: server-shaped
+        // hex only, never a path, never a bundled pack's pointer.
+        if (id !in DOCUMENT_PACK_IDS || !isDocumentHash(hash)) return false
         val json = runCatching { JSONObject(text) }.getOrNull() ?: return false
+        if (!documentEnvelopeOk(id, hash, json)) return false
         if (!PackValidators.isValid(id, json)) return false
         val directory = dir(context, id)
+        val temp = File(directory, "$hash.json.tmp")
+        val pointerTemp = File(directory, "current.tmp")
+        val previous = runCatching { pointer(context, id).readText().trim() }.getOrNull()
         return runCatching {
-            val temp = File(directory, "$hash.json.tmp")
             val target = File(directory, "$hash.json")
-            temp.writeText(text, Charsets.UTF_8)
-            if (target.exists()) target.delete()
-            check(temp.renameTo(target)) { "rename failed" }
-            val pointerTemp = File(directory, "current.tmp")
-            pointerTemp.writeText(hash)
-            val pointerFile = pointer(context, id)
-            if (pointerFile.exists()) pointerFile.delete()
-            check(pointerTemp.renameTo(pointerFile)) { "pointer rename failed" }
+            writeSynced(temp, text.toByteArray(Charsets.UTF_8))
+            // Rename OVER any existing file (same-hash reinstall included):
+            // the pointer may still name this file, so it must never vanish.
+            check(renameOver(temp, target)) { "rename failed" }
+            writeSynced(pointerTemp, hash.toByteArray(Charsets.UTF_8))
+            // The flip itself: one atomic rename over the old pointer, so
+            // the last-good version stays readable until the new one is live.
+            check(renameOver(pointerTemp, pointer(context, id))) { "pointer rename failed" }
+            // Keep current + previous for rollback; prune older hash files so
+            // years of publishes cannot accumulate in the pack folder.
+            directory.listFiles()?.forEach { file ->
+                val name = file.name.removeSuffix(".json")
+                if (file.name.endsWith(".json") && isDocumentHash(name) &&
+                    name != hash && name != previous
+                ) file.delete()
+            }
             true
-        }.getOrElse { false }
+        }.getOrElse {
+            runCatching { temp.delete() }
+            runCatching { pointerTemp.delete() }
+            false
+        }
     }
 
     /** Hash of the installed document pack [id], or "" when none. */
-    fun installedHash(context: Context, id: String): String =
-        runCatching { pointer(context, id).readText().trim() }.getOrNull()
-            ?.takeIf { it.isNotEmpty() && it.toIntOrNull() == null } ?: ""
+    fun installedHash(context: Context, id: String): String {
+        if (id !in DOCUMENT_PACK_IDS) return ""
+        // A hash may be all digits by chance; for a document pack the pointer
+        // is a hash by definition, never an int version.
+        return runCatching { pointer(context, id).readText().trim() }.getOrNull()
+            ?.takeIf { isDocumentHash(it) } ?: ""
+    }
 
     /** Installed diff text for [id] when present and parseable, else null (no bundled fallback). */
     fun readInstalledText(context: Context, id: String): String? {
         val pack = pack(id) ?: return null
         val pointerText = runCatching { pointer(context, id).readText().trim() }.getOrNull() ?: return null
-        val version = pointerText.toIntOrNull()
-        if (version != null && version <= pack.bundledVersion) return null
+        if (!pointerText.matches(Regex("[A-Za-z0-9_-]{1,128}"))) return null
+        // Document packs: the pointer is a hash (possibly all digits), so the
+        // int-version floor below must not reject it. Int packs keep the floor.
+        if (id !in DOCUMENT_PACK_IDS) {
+            val version = pointerText.toIntOrNull()
+            if (version != null && version <= pack.bundledVersion) return null
+        }
         val text = runCatching { File(dir(context, id), "$pointerText.json").readText(Charsets.UTF_8) }.getOrNull()
         return text?.takeIf { runCatching { JSONObject(it) }.isSuccess }
     }
@@ -131,7 +216,8 @@ object DataPacks {
      * any failure: hash/size mismatch, unparseable JSON, or IO error.
      */
     fun install(context: Context, entry: PackEntry, bytes: ByteArray): Boolean {
-        if (pack(entry.id) == null) return false
+        // Int-version installs never touch a document pack's hash pointer.
+        if (pack(entry.id) == null || entry.id in DOCUMENT_PACK_IDS) return false
         if (!DataPackLogic.verify(entry, bytes)) return false
         val text = runCatching { String(bytes, Charsets.UTF_8) }.getOrNull() ?: return false
         val json = runCatching { JSONObject(text) }.getOrNull() ?: return false
@@ -142,16 +228,18 @@ object DataPacks {
         val directory = dir(context, entry.id)
         val temp = File(directory, "${entry.version}.json.tmp")
         val target = File(directory, "${entry.version}.json")
+        val pointerTemp = File(directory, "current.tmp")
         return runCatching {
-            temp.writeBytes(bytes)
-            if (target.exists()) target.delete()
-            check(temp.renameTo(target)) { "rename failed" }
-            // Pointer flips last: readers see the old version until this line.
-            val pointerTemp = File(directory, "current.tmp")
-            pointerTemp.writeText(entry.version.toString())
-            val pointerFile = pointer(context, entry.id)
-            if (pointerFile.exists()) pointerFile.delete()
-            check(pointerTemp.renameTo(pointerFile)) { "pointer rename failed" }
+            writeSynced(temp, bytes)
+            // Rename OVER any existing file (same-version reinstall
+            // included): the pointer may still name it, so it must never
+            // vanish from under readers.
+            check(renameOver(temp, target)) { "rename failed" }
+            // Pointer flips last, as one atomic rename over the old
+            // pointer: readers see the old version until this line, and a
+            // failure or crash before it leaves the last-good live.
+            writeSynced(pointerTemp, entry.version.toString().toByteArray(Charsets.UTF_8))
+            check(renameOver(pointerTemp, pointer(context, entry.id))) { "pointer rename failed" }
             // Keep the previous version file for rollback; prune anything older.
             directory.listFiles()?.forEach { file ->
                 val version = file.name.removeSuffix(".json").toIntOrNull()
@@ -159,7 +247,9 @@ object DataPacks {
             }
             true
         }.getOrElse {
+            // Temps only: the old pointer and its data file stay untouched.
             runCatching { temp.delete() }
+            runCatching { pointerTemp.delete() }
             false
         }
     }

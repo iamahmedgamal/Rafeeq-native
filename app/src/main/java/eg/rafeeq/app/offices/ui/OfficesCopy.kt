@@ -46,7 +46,7 @@ object OfficesCopy {
         "إحداثيات موثّقة — أكّد العنوان قبل ما تروح."
     const val NO_COORDS_LINE = "مفيش موقع على الخريطة — قائمة بدون خريطة."
     const val UNVERIFIED_COORDS_LINE = "إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح."
-    const val OPEN_MAPS = "افتحها في الخرائط"
+    const val OPEN_MAPS = "ابدأ المسار"
 
     const val NEAREST = "أقرب مكتب لي الآن"
     const val NEAREST_BUSY = "جاري التحديد..."

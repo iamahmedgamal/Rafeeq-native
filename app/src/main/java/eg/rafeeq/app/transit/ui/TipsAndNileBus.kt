@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalUriHandler
@@ -18,9 +20,9 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
     val key = T.trim(q); val uri = LocalUriHandler.current
     val rows = tips.filter { t -> key.isEmpty() || listOf("from", "to", "summary").any { T.str(t[it]).contains(key) } }
     RfCard {
-        Bold("اروح ازاي؟ نصايح تحويل من تجارب ناس", 14)
-        Muted("مشاوير من غير خط واحد — من تجارب الناس، من غير أسعار. اتأكد من الموقف قبل ما تتحرك.")
-        SearchField(q, { q = it }, "ابحث باسم المكان...")
+        Bold(TransitServicesChrome.tr("اروح ازاي؟ نصايح تحويل من تجارب ناس"), 14)
+        Muted(TransitServicesChrome.tr("مشاوير من غير خط واحد — من تجارب الناس، من غير أسعار. اتأكد من الموقف قبل ما تتحرك."))
+        SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
         rows.forEach { t -> Inner {
             Bold("${t.s("from")} ← ${t.s("to")}", 12); Body(t.s("summary"))
             T.jmaps(t["steps"]).forEachIndexed { i, s -> Muted("${i + 1}. ${MODE[s.s("mode")] ?: s.s("mode")}: ${s.s("detail")}") }
@@ -30,7 +32,7 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
             // Item 13 (2026-12-09): the per-tip source buttons are gone — sources live only in
             // «مصادر المعلومات». The tip text and its confidence stay.
         } }
-        if (rows.isEmpty()) Muted("مفيش نصيحة مسجلة للمشوار ده لسه.")
+        if (rows.isEmpty()) Muted(TransitServicesChrome.tr("مفيش نصيحة مسجلة للمشوار ده لسه."))
     }
 }
 
@@ -39,7 +41,7 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
     val n = T.jmap(repo.extra["NILE_BUS"])
     RfCard {
         Bold(n.s("mode"), 14); Muted(n.s("note"))
-        Muted("المراسي: " + T.jmaps(n["landings"]).joinToString(" · ") { it.s("name") + (if (T.truthy(it["detail"])) " (${it.s("detail")})" else "") })
+        Muted(TransitServicesChrome.tr("المراسي: ") + T.jmaps(n["landings"]).joinToString(" · ") { it.s("name") + (if (T.truthy(it["detail"])) " (${it.s("detail")})" else "") })
         T.jmaps(n["routes"]).forEach { r -> Inner {
             Bold("${r.s("from")} ← ${r.s("to")}", 12)
             Muted("الانطلاق: ${r.s("departs")}")

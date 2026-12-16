@@ -8,7 +8,13 @@ package eg.rafeeq.app.search
  * appears; and when the whole search finds nothing, the result carries a short list of the nearest things instead of
  * an empty list, so the screen can offer something rather than a blank.
  */
-data class SearchItem(val group: String, val title: String, val subtitle: String, val target: String)
+data class SearchItem(val group: String, val title: String, val subtitle: String, val target: String, val keywords: String = "") {
+    // Normalized once per item, not once per query: with buses/microbus/LRT/BRT
+    // the index holds ~2,100 rows, and re-normalizing every title on each
+    // keystroke was the heavy part of a search, not the matching.
+    internal val normTitle: String by lazy { SearchIndex.norm(title) }
+    internal val normKeywords: String by lazy { SearchIndex.norm(keywords) }
+}
 
 data class SearchGroup(val name: String, val items: List<SearchItem>)
 
@@ -18,7 +24,7 @@ data class SearchResult(val query: String, val groups: List<SearchGroup>, val ne
 
 object SearchIndex {
     /** The order groups appear in, so the same query always reads the same way. */
-    val GROUP_ORDER = listOf("الخدمات", "المواصلات", "المصحف", "المدارس", "المنتجات")
+    val GROUP_ORDER = listOf("الطوارئ", "الخدمات", "المواصلات", "المصحف", "المدارس", "المنتجات")
 
     private val alef = Regex("[أإآٱ]")
     private val marks = Regex("[\u064B-\u065F\u0670\u0640]")
@@ -51,12 +57,17 @@ object SearchIndex {
         // pushing it above a title that really does contain the word typed.
         val viaAlias = aliases.entries.filter { q.contains(norm(it.key)) }.flatMap { it.value }.toSet()
         val hits = items.mapNotNull { item ->
-            val t = norm(item.title)
+            val t = item.normTitle
+            val k = item.normKeywords
             val literal = words.all { t.contains(it) }
-            if (!literal && item.target !in viaAlias) return@mapNotNull null
+            // Brand/English/alias words find the row too (a product searched by its brand),
+            // ranked after every title match so they never push a literal hit down.
+            val viaKeywords = k.isNotEmpty() && words.all { t.contains(it) || k.contains(it) }
+            if (!literal && !viaKeywords && item.target !in viaAlias) return@mapNotNull null
             val rank = when {
                 t == q -> 0
                 t.startsWith(q) -> 1
+                !literal && item.target in viaAlias && !viaKeywords -> 5
                 !literal -> 4
                 words.all { w -> t.split(" ").any { it.startsWith(w) } } -> 2
                 else -> 3
@@ -83,7 +94,7 @@ object SearchIndex {
     private fun nearest(q: String, items: List<SearchItem>): List<SearchItem> {
         val head = q.take(2)
         if (head.length < 2) return emptyList()
-        return items.filter { norm(it.title).startsWith(head) }
+        return items.filter { it.normTitle.startsWith(head) }
             .sortedBy { it.title.length }
             .distinctBy { it.title }
             .take(3)
