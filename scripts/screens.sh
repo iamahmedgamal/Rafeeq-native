@@ -99,13 +99,19 @@ allnodes 70-board-dark
 # The city is taken from the list itself, not typed: the keyboard's autocorrect turns «cairo» into
 # «Cairo's» on the runner, and a proof run must not depend on the IME's mood. Cities are the first rows now.
 pick() { # pick <row label>
-  local row="$1"
-  dump
-  if tap_label "$row"; then
+  local row="$1" i
+  # The opened list grows downwards from the field, and the «إلى» field sits low enough that the list starts
+  # below the fold: swipe the page up until the row is really in the tree before tapping it.
+  for i in 1 2 3 4; do
+    dump
+    if tap_label "$row"; then
+      sleep 2
+      return 0
+    fi
+    adb shell input swipe $((W / 2)) $((H * 85 / 100)) $((W / 2)) $((H * 45 / 100)) 400
     sleep 2
-    return 0
-  fi
-  log "row «$row» not in the picker's open list"
+  done
+  log "row «$row» not in the picker's open list after ${i} swipes"
   return 1
 }
 
