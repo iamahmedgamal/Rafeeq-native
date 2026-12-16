@@ -130,6 +130,23 @@ dismiss_perms() {
 dismiss_perms || true
 
 capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || { sleep 3; dismiss_perms || true; capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || true; }
+dump; cp /tmp/ui.xml "$OUT/01-home-hierarchy.xml" 2>/dev/null || true
+python3 - "$OUT/01-home-hierarchy.xml" <<'PY2' >> "$REPORT" 2>&1 || true
+import re,sys,xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1]).getroot()
+def box(n):
+    m=re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",n.get("bounds") or "")
+    return tuple(map(int,m.groups())) if m else None
+hint=[n for n in t.iter("node") if "مطولًا" in (n.get("text") or "")]
+fab=[n for n in t.iter("node") if (n.get("content-desc") or "").strip()=="اسأل رفيق"]
+if hint and fab:
+    hb=box(hint[0]); fb=box(fab[0])
+    if hb and fb:
+        overlap = not (hb[2] <= fb[0] or fb[2] <= hb[0] or hb[3] <= fb[1] or fb[3] <= hb[1])
+        print(f"[screens] hint {hb} fab {fb} overlap={overlap}")
+else:
+    print("[screens] hint/fab node missing from the dump")
+PY2
 # عنوان «الأقسام الرئيسية» لازم يبان كامل مش تحت زرار R العائم (طلب 2026-12-15).
 adb shell input swipe 585 1500 585 1100 300; sleep 1.5
 capture 34-home-sections "الأقسام الرئيسية" "اضغط مطولًا للترتيب"

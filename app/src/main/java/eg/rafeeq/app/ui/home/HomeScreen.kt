@@ -146,9 +146,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // The Ask FAB floats over this band at the right edge, and it was cutting the
                 // heading («ام الرئيسية») and the long-press hint in half at the top scroll
                 // position. The heading keeps a lane clear of it (2026-12-15).
-                Column(Modifier.padding(end = 76.dp)) {
+                Column(Modifier.padding(start = 76.dp)) {
                     Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
                         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { edit = true; onOrderHintSeen() }))
+                    // Under the heading it explains, and inside the lane this column keeps clear of
+                    // the Ask FAB (start = the FAB's side in RTL). Before this it was either squeezed
+                    // to 214px inside the lane or, on its own line, run under the button.
+                    if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = RafeeqType.caption, color = sub)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     val pill = Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
@@ -166,9 +170,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // The hint lives on its own full-width line: inside the heading column it was
             // squeezed to 214px by the Ask FAB's lane and came out truncated
             // («اضغط مطولًا للترتيب» cut at the button), which reads as a broken string.
-            // Full width, but with the same 76dp end lane the heading column uses: on its own line
-            // the hint still ran under the Ask FAB, which sits at the RTL start of the row.
-            if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(start = 2.dp, end = 76.dp))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (edit) Text("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه.", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
