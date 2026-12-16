@@ -17,7 +17,10 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import eg.rafeeq.app.R
+import eg.rafeeq.app.core.ArabicDigits
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -52,6 +55,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private const val STALE_RECHECK_MILLIS = 15L * 60L * 1000L
 
         private val MERIDIEM_COLOR = 0xFF7FE3C4.toInt()
+        /** The 4x3 rows: the next prayer in the app's brass, the ones that passed dimmed. */
+        private val NEXT_ROW_COLOR = 0xFFE8C36A.toInt()
+        private val PAST_ROW_COLOR = 0x99E5EFE9.toInt()
+        private val ROW_COLOR = 0xFFE5EFE9.toInt()
         private const val THIN_SPACE = "\u2009"
 
         /**
@@ -71,10 +78,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             text.setSpan(ForegroundColorSpan(MERIDIEM_COLOR), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             return text
         }
-
-        private val ROW_IDS = intArrayOf(
-            R.id.widget_row_0, R.id.widget_row_1, R.id.widget_row_2, R.id.widget_row_3, R.id.widget_row_4
-        )
 
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
@@ -130,6 +133,37 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             )
         }
 
+        /** The four shapes the widget answers to. One widget, resized, not four providers. */
+        enum class WidgetSize { ROW, DEFAULT, SMALL, TALL }
+
+        private fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
+            heightDp < 110 -> WidgetSize.ROW
+            heightDp >= 180 -> WidgetSize.TALL
+            widthDp < 250 -> WidgetSize.SMALL
+            else -> WidgetSize.DEFAULT
+        }
+
+        private fun layoutOf(size: WidgetSize): Int = when (size) {
+            WidgetSize.ROW -> R.layout.rafeeq_widget_prayer_4x1
+            WidgetSize.DEFAULT -> R.layout.rafeeq_widget_prayer_4x2
+            WidgetSize.SMALL -> R.layout.rafeeq_widget_prayer_2x2
+            WidgetSize.TALL -> R.layout.rafeeq_widget_prayer_4x3
+        }
+
+        private const val TALL_ROWS = 6
+        private val TALL_ROW_IDS = intArrayOf(
+            R.id.widget_row_0, R.id.widget_row_1, R.id.widget_row_2,
+            R.id.widget_row_3, R.id.widget_row_4, R.id.widget_row_5
+        )
+
+        /** «4:48 م» in the place's own zone, Western digits, no seconds. */
+        private fun clockText(now: Long, zone: TimeZone): String {
+            val format = SimpleDateFormat("h:mm", Locale.US)
+            format.timeZone = zone
+            val hour = SimpleDateFormat("H", Locale.US).apply { timeZone = zone }.format(Date(now)).toIntOrNull() ?: 0
+            return ArabicDigits.of(format.format(Date(now))) + " " + if (hour < 12) "ص" else "م"
+        }
+
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val snapshot = parse(prefs.getString(KEY_SNAPSHOT, null))
@@ -138,9 +172,13 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
             val options = manager.getAppWidgetOptions(widgetId)
             val minWidth = if (options != null) options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) else 0
-            val large = minWidth >= 250
-            val layoutId = if (large) R.layout.rafeeq_widget_prayer_large else R.layout.rafeeq_widget_prayer_compact
-            val views = RemoteViews(context.packageName, layoutId)
+            val minHeight = if (options != null) options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) else 0
+            val size = sizeOf(minWidth, minHeight)
+            val views = RemoteViews(context.packageName, layoutOf(size))
+
+            val zoneId = snapshot.timezone.trim()
+            val zone = if (zoneId.isEmpty()) TimeZone.getDefault() else TimeZone.getTimeZone(zoneId)
+            views.setTextViewText(R.id.widget_clock, clockText(now, zone))
 
             when (state) {
                 WidgetState.NoPlace -> {
@@ -148,65 +186,77 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_next_label, "افتح رفيق عشان نعرف مكانك")
                     views.setViewVisibility(R.id.widget_next_time, View.GONE)
                     views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                    views.setViewVisibility(R.id.widget_progress, View.GONE)
                     views.setViewVisibility(R.id.widget_note, View.GONE)
-                    if (large) {
-                        views.setViewVisibility(R.id.widget_hijri, View.GONE)
-                        views.setViewVisibility(R.id.widget_dhikr, View.GONE)
-                        for (rowId in ROW_IDS) views.setViewVisibility(rowId, View.GONE)
-                    }
+                    hideSecondary(views, size)
                 }
                 is WidgetState.NoTimes -> {
                     views.setTextViewText(R.id.widget_place, state.place)
                     views.setTextViewText(R.id.widget_next_label, "افتح رفيق لتحديث المواقيت")
                     views.setViewVisibility(R.id.widget_next_time, View.GONE)
                     views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                    views.setViewVisibility(R.id.widget_progress, View.GONE)
                     views.setViewVisibility(R.id.widget_note, View.GONE)
-                    if (large) {
-                        views.setViewVisibility(R.id.widget_hijri, View.GONE)
-                        views.setViewVisibility(R.id.widget_dhikr, View.GONE)
-                        for (rowId in ROW_IDS) views.setViewVisibility(rowId, View.GONE)
-                    }
+                    hideSecondary(views, size)
                 }
                 is WidgetState.Ready -> {
+                    val nextLabel = if (state.nextIsTomorrow) "${state.nextLabel} بكرة" else state.nextLabel
                     views.setTextViewText(R.id.widget_place, state.place)
-                    views.setTextViewText(R.id.widget_next_label, state.nextLabel)
+                    views.setTextViewText(R.id.widget_next_label, nextLabel)
                     views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, state.nextTime)
-                    views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                    // Ahmed: no seconds anywhere in the widget. The countdown is a static
-                    // minute label (Western digits, one source: PrayerCountdown) refreshed
-                    // on the minute boundary by scheduleNext, never a ticking chronometer.
-                    views.setTextViewText(
-                        R.id.widget_countdown,
-                        PrayerCountdown.label(state.nextAtMillis - now)
-                    )
-                    if (state.polar) {
-                        views.setViewVisibility(R.id.widget_note, View.VISIBLE)
-                        views.setTextViewText(R.id.widget_note, "الشمس مش بتشرق ولا بتغيب النهاردة")
-                    } else {
-                        views.setViewVisibility(R.id.widget_note, View.GONE)
+                    if (size != WidgetSize.SMALL) {
+                        views.setTextViewText(R.id.widget_gregorian, state.gregorian)
                     }
-                    if (large) {
+                    if (size == WidgetSize.TALL) {
+                        renderTallRows(views, state)
+                    } else {
                         if (state.hijri.isEmpty()) {
                             views.setViewVisibility(R.id.widget_hijri, View.GONE)
                         } else {
                             views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
                             views.setTextViewText(R.id.widget_hijri, state.hijri)
                         }
-                        for (index in ROW_IDS.indices) {
-                            val row = state.rows.getOrNull(index)
-                            if (row == null) {
-                                views.setViewVisibility(ROW_IDS[index], View.GONE)
-                            } else {
-                                views.setViewVisibility(ROW_IDS[index], View.VISIBLE)
-                                views.setTextViewText(ROW_IDS[index], rowText(row.label, row.time))
-                            }
-                        }
-                        if (state.dhikr.isEmpty()) {
-                            views.setViewVisibility(R.id.widget_dhikr, View.GONE)
+                    }
+                    val remaining = state.nextAtMillis - now
+                    // Inside the last hour the countdown ticks by itself (a Chronometer counts down
+                    // from its base with no alarm and no app process); before that it is a minute
+                    // label, so a placed widget costs one wake-up a minute, not sixty.
+                    if (remaining in 1..3_600_000L) {
+                        views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                        views.setViewVisibility(R.id.widget_countdown_tick, View.VISIBLE)
+                        views.setChronometerCountDown(R.id.widget_countdown_tick, true)
+                        views.setChronometer(
+                            R.id.widget_countdown_tick,
+                            android.os.SystemClock.elapsedRealtime() + remaining,
+                            null,
+                            true
+                        )
+                    } else {
+                        views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                        views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+                        views.setTextViewText(
+                            R.id.widget_countdown,
+                            PrayerCountdown.label(remaining)
+                        )
+                    }
+                    val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
+                    views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
+                    views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
+                    if (state.polar) {
+                        views.setViewVisibility(R.id.widget_note, View.VISIBLE)
+                        views.setTextViewText(R.id.widget_note, "الشمس مش بتشرق ولا بتغيب النهارده")
+                    } else {
+                        views.setViewVisibility(R.id.widget_note, View.GONE)
+                    }
+                    if (size == WidgetSize.TALL) {
+                        if (state.hijri.isEmpty()) {
+                            views.setViewVisibility(R.id.widget_hijri, View.GONE)
                         } else {
-                            views.setViewVisibility(R.id.widget_dhikr, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_dhikr, state.dhikr)
+                            views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
+                            views.setTextViewText(R.id.widget_hijri, state.hijri)
                         }
                     }
                 }
@@ -224,6 +274,33 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             }
             manager.updateAppWidget(widgetId, views)
             scheduleNext(context, snapshot, state, now)
+        }
+
+        /** The six times of the 4x3 layout: past ones dimmed, the next one in gold, Shuruq marked as a time of day. */
+        private fun renderTallRows(views: RemoteViews, state: WidgetState.Ready) {
+            for (index in 0 until TALL_ROWS) {
+                val row = state.allRows.getOrNull(index)
+                if (row == null) {
+                    views.setViewVisibility(TALL_ROW_IDS[index], View.GONE)
+                    continue
+                }
+                views.setViewVisibility(TALL_ROW_IDS[index], View.VISIBLE)
+                views.setTextViewText(TALL_ROW_IDS[index], rowText(row.label, row.time))
+                val color = when {
+                    row.isNext -> NEXT_ROW_COLOR
+                    row.isPast -> PAST_ROW_COLOR
+                    else -> ROW_COLOR
+                }
+                views.setTextColor(TALL_ROW_IDS[index], color)
+            }
+        }
+
+        private fun hideSecondary(views: RemoteViews, size: WidgetSize) {
+            if (size == WidgetSize.TALL) {
+                for (id in TALL_ROW_IDS) views.setViewVisibility(id, View.GONE)
+            }
+            views.setViewVisibility(R.id.widget_hijri, View.GONE)
+            if (size != WidgetSize.SMALL) views.setViewVisibility(R.id.widget_gregorian, View.GONE)
         }
 
         /**
