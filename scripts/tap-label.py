@@ -29,10 +29,23 @@ def centre(node):
     return None
 
 
+# Compose merges a container's children into one semantics node, so the first node whose text
+# contains the label is often the whole card: tapping its centre lands on the subtitle, not the
+# button. Take the SMALLEST matching node instead: that is the label itself.
+best = None
+best_area = None
 for node in root.iter('node'):
     hay = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
-    if any(n and n in hay for n in needles):
-        c = centre(node)
-        if c:
-            print(c[0], c[1])
-            break
+    if not any(n and n in hay for n in needles):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    area = (x2 - x1) * (y2 - y1)
+    if best_area is None or area < best_area:
+        best, best_area = node, area
+if best is not None:
+    c = centre(best)
+    if c:
+        print(c[0], c[1])
