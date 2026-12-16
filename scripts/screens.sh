@@ -105,7 +105,11 @@ pick() { # pick <row label>
   for i in 1 2 3 4; do
     sleep 2
     dump
-    if [ "$i" = 1 ]; then allnodes "picker-open-for-$row"; fi
+    if [ "$i" = 1 ]; then
+      allnodes "picker-open-for-$row"
+      # Pixels, not only the tree: a list that is composed but clipped away is invisible to a person too.
+      shot "picker-open-for-$row"
+    fi
     if tap_label "$row"; then
       sleep 2
       return 0
