@@ -454,6 +454,9 @@ else
   log "SKIPPED 33-bus-board (no سوبر جيت chip)"
 fi
 
+# صفحة المصحف تحت شريط الأزرار (2026-12-16): 604 و605 و14، بنفس شجرة الـUI اللي بنقيس منها.
+bash scripts/mushaf-bottom.sh
+
 # كل نداء مقاعد حية بيكتب سطره: المشغّل + كود الاستجابة + حجم الرد (tag: RafeeqLive)
 adb logcat -d -s RafeeqLive:* > "$OUT/live-seats-log.txt" 2>&1 || true
 

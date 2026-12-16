@@ -369,15 +369,22 @@ fun MushafReaderScreen(
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
                                 contentDescription = "صفحة ${state.page} من المصحف",
-                                // Fill the screen width at the page's own ratio:
-                                // Fit inside the old chrome-squeezed box was
-                                // height-limited and left the page small in a
-                                // dark void. aspectRatio keeps the printed
-                                // page uncropped; FillWidth does the scaling.
-                                contentScale = ContentScale.FillWidth,
+                                // The whole page must stay ABOVE the control
+                                // strip (2026-12-16): fillMaxWidth + the page's
+                                // own ratio made the image 1893px tall inside a
+                                // 1778px area, so the bottom 115px — the last
+                                // ayah line's descenders («مِنَ ٱلْجِنَّةِ
+                                // وَٱلنَّاسِ») and the printed frame — sat behind
+                                // the strip's first button row and were cut.
+                                // Fit inside the area keeps the printed page
+                                // uncropped and fully visible: at 1170×2532 the
+                                // page takes ~94% of the width with even side
+                                // margins, and nothing is hidden. It is also the
+                                // exact rect fitTapToBitmapPx already maps a tap
+                                // through, so drawing and hit-testing agree.
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat())
+                                    .fillMaxSize()
                                     .onSizeChanged { pageImageSize = it }
                                     .pointerInput(bitmap, state.meta, state.isPlaying) {
                                         // Quran-app gestures (2026-12-10,
@@ -513,10 +520,13 @@ fun MushafReaderScreen(
                                 // Tap toggles the chrome on SVG too — without
                                 // it an SVG page could neither go full-screen
                                 // nor bring hidden chrome back.
-                                // Same full-width framing as the PNG path
-                                // (printed page ratio 1280x2071); the renderer
-                                // fits the ink box inside this frame.
-                                modifier = Modifier.fillMaxWidth().aspectRatio(1280f / 2071f).pointerInput(Unit) {
+                                // Same framing as the PNG path (2026-12-16):
+                                // the frame is the whole page area, so the
+                                // renderer fits the ink box inside the space
+                                // that is actually above the control strip —
+                                // never inside a taller frame that the strip
+                                // would cover at the bottom.
+                                modifier = Modifier.fillMaxSize().pointerInput(Unit) {
                                     detectTapGestures(onTap = { chromeVisible = !chromeVisible })
                                 },
                                 contentDescription = "صفحة ${state.page} من المصحف"
