@@ -120,9 +120,11 @@ import eg.rafeeq.app.ui.theme.selectedText
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // A chosen chip is a state, not a button: the wash, the border and the weight carry it, so a row of chips never
     // reads as a row of primary actions. The fill and border come from the selected family, never from [action].
-    val fill = if (selected) (if (dark) p.night2 else p.selectedFill) else (rafeeqCard())
-    val edge = if (selected) (if (dark) p.mint else p.selectedBorder) else (if (dark) p.nightLine else p.line)
-    val label = if (selected) (if (dark) p.mint else p.selectedText) else (if (dark) p.paper else p.nile)
+    // Muse, 2026-12-16: the chosen chip is the wash surface with a 1dp brand border in both themes — the border,
+    // not a different fill, is what says "chosen". On dark the wash is Nile Night (#123F46), so the label is white.
+    val fill = if (selected) p.selectedFill else (rafeeqCard())
+    val edge = if (selected) p.selectedBorder else (if (dark) p.nightLine else p.line)
+    val label = if (selected) p.selectedText else (if (dark) p.paper else p.nile)
     val animatedFill by animateColorAsState(fill, tween(150), label = "rfchip-fill")
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.

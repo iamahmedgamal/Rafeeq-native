@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Three roles on the wash, in both themes, after the wash got its dark twin (#1E4149):
-#   70-dark-daily-card / 72-light-daily-card      «نصيحة من رفيق» — the calm card
-#   71-dark-station-fields / 73-light-station-fields   «اختار محطة» fields + the chosen company chip
-# Each frame logs the text it saw and the bounds of the field/card, so the picture and the numbers agree.
+# The wash's three roles in all three looks, after Muse set the value herself (Nile Night #123F46 on dark and
+# AMOLED, light mint #E4F2EE unchanged):
+#   70-dark-daily-card / 71-dark-station-fields / 72-dark-chosen-chip
+#   73-light-daily-card / 74-light-station-fields / 75-light-chosen-chip
+#   76-amoled-daily-card
 set -uo pipefail
 
 OUT=${OUT:-shots}
@@ -42,21 +43,21 @@ dismiss_intro() {
   local i
   for i in 1 2 3; do
     dump
-    if has "فهمت"; then
-      if tap_label "فهمت"; then log "dismissed the lane intro"; sleep 1; continue; fi
-    fi
+    if has "فهمت"; then if tap_label "فهمت"; then log "dismissed the lane intro"; sleep 1; continue; fi; fi
     return 0
   done
 }
-restart() {
+set_mode() {  # set_mode light|dark|amoled  — the stored key is "theme" (AppSettings.chooseMode)
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null
+  adb shell run-as "$PKG" mkdir -p shared_prefs
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 9
   dump
-  for want in "تخطى دلوقتي" "يلا نبدأ"; do
-    if has "$want"; then tap_label "$want" && sleep 1; fi
-  done
+  for want in "تخطى دلوقتي" "يلا نبدأ"; do if has "$want"; then tap_label "$want" && sleep 1; fi; done
+  log "mode set to $1 (theme pref), night=$(adb shell cmd uimode night 2>&1 | tr -d '\r')"
 }
-# reach the daily card: it sits under the sections grid
 to_daily_card() {
   local i
   for i in 1 2 3 4 5; do
@@ -67,6 +68,18 @@ to_daily_card() {
   done
   return 1
 }
+open_bus_board() {
+  tap_frac 0.50 0.905
+  local i
+  for i in 1 2 3; do
+    dismiss_intro
+    dump
+    if has "سوبر جيت والشركات"; then return 0; fi
+    tap_label "سوبر جيت" || adb shell input swipe 585 $((H * 7 / 10)) 585 $((H * 45 / 100)) 300
+    sleep 3
+  done
+  return 1
+}
 report_bounds() {
   python3 - "$1" <<'PY' | tee -a "$REPORT"
 import re, sys, xml.etree.ElementTree as ET
@@ -74,7 +87,7 @@ root = ET.parse('/tmp/ui.xml').getroot()
 def b(n):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     return tuple(map(int, m.groups())) if m else None
-want = ('نصيحة من رفيق','دعاء من السنة','آية من القرآن','اختار محطة','كل الشركات','تغيير الشركة','من','إلى')
+want = ('نصيحة من رفيق','دعاء من السنة','آية من القرآن','اختار محطة','كل الشركات','تغيير الشركة','من','إلى','أسود')
 seen = []
 for n in root.iter('node'):
     hay = ((n.get('text') or '') + ' ' + (n.get('content-desc') or '')).strip()
@@ -87,52 +100,34 @@ PY
 
 adb wait-for-device
 adb logcat -c >/dev/null 2>&1 || true
+adb shell cmd uimode night yes >/dev/null 2>&1
 
 # ---------- dark ----------
-adb shell cmd uimode night yes >/dev/null 2>&1
-log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
-restart
-if to_daily_card; then
-  shot 70-dark-daily-card
-  cp /tmp/ui.xml "$OUT/70-dark-daily-card.xml" 2>/dev/null || true
-  report_bounds "70-dark-daily-card"
+set_mode dark
+if to_daily_card; then shot 70-dark-daily-card; cp /tmp/ui.xml "$OUT/70-dark-daily-card.xml" 2>/dev/null || true; report_bounds 70-dark-daily-card; else log "SKIPPED 70-dark-daily-card"; fi
+if open_bus_board; then
+  shot 71-dark-station-fields; cp /tmp/ui.xml "$OUT/71-dark-station-fields.xml" 2>/dev/null || true; report_bounds 71-dark-station-fields
+  # the chosen company chip is «كل الشركات» (selected); the row of companies opens on tap
+  if tap_label "تغيير الشركة" "كل الشركات"; then sleep 2; shot 72-dark-chosen-chip; cp /tmp/ui.xml "$OUT/72-dark-chosen-chip.xml" 2>/dev/null || true; report_bounds 72-dark-chosen-chip; fi
 else
-  log "SKIPPED 70-dark-daily-card (the daily card never came into view)"
-fi
-tap_frac 0.50 0.905
-if tap_label "سوبر جيت"; then
-  sleep 3
-  dismiss_intro
-  dump
-  shot 71-dark-station-fields
-  cp /tmp/ui.xml "$OUT/71-dark-station-fields.xml" 2>/dev/null || true
-  report_bounds "71-dark-station-fields"
-else
-  log "SKIPPED 71-dark-station-fields (no سوبر جيت chip)"
+  log "SKIPPED 71/72 dark board"
 fi
 
 # ---------- light ----------
 adb shell cmd uimode night no >/dev/null 2>&1
-log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
-restart
-if to_daily_card; then
-  shot 72-light-daily-card
-  cp /tmp/ui.xml "$OUT/72-light-daily-card.xml" 2>/dev/null || true
-  report_bounds "72-light-daily-card"
+set_mode light
+if to_daily_card; then shot 73-light-daily-card; cp /tmp/ui.xml "$OUT/73-light-daily-card.xml" 2>/dev/null || true; report_bounds 73-light-daily-card; else log "SKIPPED 73-light-daily-card"; fi
+if open_bus_board; then
+  shot 74-light-station-fields; cp /tmp/ui.xml "$OUT/74-light-station-fields.xml" 2>/dev/null || true; report_bounds 74-light-station-fields
+  if tap_label "تغيير الشركة" "كل الشركات"; then sleep 2; shot 75-light-chosen-chip; cp /tmp/ui.xml "$OUT/75-light-chosen-chip.xml" 2>/dev/null || true; report_bounds 75-light-chosen-chip; fi
 else
-  log "SKIPPED 72-light-daily-card (the daily card never came into view)"
+  log "SKIPPED 74/75 light board"
 fi
-tap_frac 0.50 0.905
-if tap_label "سوبر جيت"; then
-  sleep 3
-  dismiss_intro
-  dump
-  shot 73-light-station-fields
-  cp /tmp/ui.xml "$OUT/73-light-station-fields.xml" 2>/dev/null || true
-  report_bounds "73-light-station-fields"
-else
-  log "SKIPPED 73-light-station-fields (no سوبر جيت chip)"
-fi
+
+# ---------- amoled ----------
+adb shell cmd uimode night yes >/dev/null 2>&1
+set_mode amoled
+if to_daily_card; then shot 76-amoled-daily-card; cp /tmp/ui.xml "$OUT/76-amoled-daily-card.xml" 2>/dev/null || true; report_bounds 76-amoled-daily-card; else log "SKIPPED 76-amoled-daily-card"; fi
 
 log "done"
 exit 0
