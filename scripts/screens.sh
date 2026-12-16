@@ -172,6 +172,15 @@ if [ "$found" = yes ]; then
     dump
     shot 73-trips
     allnodes 73-trips
+    # The board renders one screen of cards; the rest (the 23:00 trip among them) are below. Walk the board and
+    # record every card's texts, so the times, seats and fares are read off the screen instead of assumed.
+    for i in 1 2 3 4 5; do
+      adb shell input swipe $((W / 2)) $((H * 78 / 100)) $((W / 2)) $((H * 30 / 100)) 400
+      sleep 3
+      dump
+      allnodes "trips-scroll-$i"
+      shot "74-trips-scroll-$i"
+    done
   else
     log "SKIPPED 73-trips (button present but not tappable)"
   fi
