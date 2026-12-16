@@ -84,6 +84,10 @@ adb shell run-as "$PKG" ls -R files/datapacks < /dev/null 2>/dev/null | tr -d '\
 log "datapacks: $(head -c 300 "$OUT/wproof-datapacks.txt")"
 BG_NOW=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | grep -o 'name="bg">[^<]*' | head -1)
 log "KEY_BG now: ${BG_NOW:-none}"
+# ساعة الجهاز وتاريخ آخر كتابة لملف الودجت — الحالتين اللي بيفرقوا في WidgetState.NoTimes
+log "device date: $(adb shell date < /dev/null 2>/dev/null | tr -d '\r')"
+adb shell run-as "$PKG" ls -l shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | tee "$OUT/wproof-widget-prefs-mtime.txt" >/dev/null
+log "widget prefs: $(cat "$OUT/wproof-widget-prefs-mtime.txt")"
 adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/wproof-card-before.png" >/dev/null 2>&1
 
 # التطبيق بقى بياخد المكان (شاشة الرئيسية عرضت «القاهرة»)، فمش بنكتب snapshot بإيدنا.
