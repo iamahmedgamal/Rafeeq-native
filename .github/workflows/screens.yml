@@ -54,6 +54,12 @@ jobs:
               r=ET.parse(path).getroot()
               t+=int(r.get('tests',0)); f+=int(r.get('failures',0)); e+=int(r.get('errors',0)); sk+=int(r.get('skipped',0))
           print(f"tests={t} failures={f} errors={e} skipped={sk} passed={t-f-e-sk}")
+          # Name every red test: a count without names costs another whole run to identify.
+          for path in glob.glob('app/build/test-results/testWebsiteDebugUnitTest/*.xml'):
+              r=ET.parse(path).getroot()
+              for tc in r.iter('testcase'):
+                  if tc.find('failure') is not None or tc.find('error') is not None:
+                      print(f"FAILED {tc.get('classname')}.{tc.get('name')}")
           EOF
       - name: apk path and size
         run: |

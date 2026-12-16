@@ -5,6 +5,7 @@ import eg.rafeeq.app.ui.theme.RafeeqThemes
 import eg.rafeeq.app.ui.theme.boycottFill
 import eg.rafeeq.app.ui.theme.boycottText
 import eg.rafeeq.app.ui.theme.calmCard
+import eg.rafeeq.app.ui.theme.withDarkWash
 import eg.rafeeq.app.ui.theme.calmCardAccent
 import eg.rafeeq.app.ui.theme.calmCardMuted
 import eg.rafeeq.app.ui.theme.calmCardText
@@ -56,7 +57,7 @@ class CardContrastTest {
     @Test
     fun `secondary and tertiary text on a dark card is readable`() {
         for ((name, light) in RafeeqThemes.all) {
-            val dark = light.forDark()
+            val dark = light.forDark().withDarkWash()
             val card = dark.cardSurface
             assertTrue(fail(name, "dark mutedText", contrastRatio(dark.mutedText, card)), contrastRatio(dark.mutedText, card) >= 4.5f)
             assertTrue(fail(name, "dark subtleText", contrastRatio(dark.subtleText, card)), contrastRatio(dark.subtleText, card) >= 4.5f)
@@ -67,7 +68,7 @@ class CardContrastTest {
     fun `the chosen chip reads on its own wash`() {
         // Item 17: the chosen chip («مش في قائمة المقاطعة» filter / verdict). Its label and wash were called faded.
         for ((name, light) in RafeeqThemes.all) {
-            for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+            for ((variant, p) in listOf("light" to light, "dark" to light.forDark().withDarkWash())) {
                 val ratio = contrastRatio(p.selectedText, p.selectedFill)
                 assertTrue(fail(name, "$variant selected label on its wash", ratio), ratio >= 4.5f)
             }
@@ -79,7 +80,7 @@ class CardContrastTest {
         // The daily card / product placeholder: mint wash in both themes, so its
         // text tokens must not swap to the light night values.
         for ((name, light) in RafeeqThemes.all) {
-            for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+            for ((variant, p) in listOf("light" to light, "dark" to light.forDark().withDarkWash())) {
                 assertTrue(fail(name, "$variant calmCardText", contrastRatio(p.calmCardText, p.calmCard)),
                     contrastRatio(p.calmCardText, p.calmCard) >= 4.5f)
                 assertTrue(fail(name, "$variant calmCardMuted", contrastRatio(p.calmCardMuted, p.calmCard)),
@@ -93,7 +94,7 @@ class CardContrastTest {
     @Test
     fun `the boycott verdict is white on clear red in both themes`() {
         for ((name, light) in RafeeqThemes.all) {
-            for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+            for ((variant, p) in listOf("light" to light, "dark" to light.forDark().withDarkWash())) {
                 val ratio = contrastRatio(p.boycottText, p.boycottFill)
                 assertTrue(fail(name, "$variant boycott label", ratio), ratio >= 4.5f)
             }

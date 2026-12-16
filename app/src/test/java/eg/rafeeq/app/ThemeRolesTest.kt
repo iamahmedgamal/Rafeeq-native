@@ -8,6 +8,7 @@ import eg.rafeeq.app.ui.theme.premium
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedOnFill
+import eg.rafeeq.app.ui.theme.withDarkWash
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.warningTime
 import org.junit.Assert.assertEquals
@@ -32,7 +33,7 @@ class ThemeRolesTest {
     }
 
     @Test fun everyThemeKeepsTheRolesApart() {
-        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark().withDarkWash())) {
             assertNotEquals("$name/$variant: a chosen chip must not be the action colour", p.action, p.selectedFill)
             assertNotEquals("$name/$variant: a failure must not be the action colour", p.action, p.failure)
             assertNotEquals("$name/$variant: destructive must not be the action colour", p.action, p.destructive)
@@ -41,21 +42,24 @@ class ThemeRolesTest {
     }
 
     @Test fun aChosenChipIsReadable() {
-        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark().withDarkWash())) {
             val ratio = contrast(p.selectedText, p.selectedFill)
             assertTrue("$name/$variant: selected label on the selected wash is $ratio, needs 4.5", ratio >= 4.5)
         }
     }
 
     @Test fun aSegmentedChoiceIsReadableOnItsFill() {
-        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
-            val ratio = contrast(p.selectedText, p.selectedOnFill)
-            assertTrue("$name/$variant: chosen segment label on mint is $ratio, needs 4.5", ratio >= 4.5)
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark().withDarkWash())) {
+            // The segmented control fills with mint on light and with night2 on dark (NotifSheet:121,
+            // ProfileParts:69), so the label is measured on the fill that theme actually draws.
+            val fill = if (variant == "dark") p.night2 else p.selectedOnFill
+            val ratio = contrast(p.selectedText, fill)
+            assertTrue("$name/$variant: chosen segment label on its fill is $ratio, needs 4.5", ratio >= 4.5)
         }
     }
 
     @Test fun failureAndWarningAreDifferentJobs() {
-        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark())) {
+        for ((name, light) in RafeeqThemes.all) for ((variant, p) in listOf("light" to light, "dark" to light.forDark().withDarkWash())) {
             assertNotEquals("$name/$variant: urgency is not failure", p.failure, p.warningTime)
         }
     }
