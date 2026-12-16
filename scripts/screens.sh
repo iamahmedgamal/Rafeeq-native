@@ -181,5 +181,6 @@ fi
 
 # Every live seat call writes its own line: operator + HTTP code + reply size (tag: RafeeqLive)
 adb logcat -d -s RafeeqLive:* > "$OUT/live-seats-log.txt" 2>&1 || true
+adb logcat -d -s RafeeqBus:* > "$OUT/bus-log.txt" 2>&1 || true
 log done
 exit 0

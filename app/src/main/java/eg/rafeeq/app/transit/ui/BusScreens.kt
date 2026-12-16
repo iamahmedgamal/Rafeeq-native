@@ -558,6 +558,13 @@ private fun BusPlacePickerRow(
         }
     }
     val shown = matches.take(8)
+    // One line per render of each field: the «إلى» list came up empty while «من» had two rows, and neither the
+    // hierarchy nor the pixels showed a single row — so the count has to come from the code, not from guessing.
+    android.util.Log.d(
+        "RafeeqBus",
+        "picker label=$label options=${options.size} matches=${matches.size} shown=${shown.size} " +
+            "expanded=$expanded query='$query'",
+    )
     Column {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
         Box(
