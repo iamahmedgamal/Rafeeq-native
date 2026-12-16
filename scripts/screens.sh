@@ -174,10 +174,10 @@ if [ "$found" = yes ]; then
     allnodes 73-trips
     # The board renders one screen of cards; the rest (the 23:00 trip among them) are below. Walk the board and
     # record every card's texts, so the times, seats and fares are read off the screen instead of assumed.
-    for i in 1 2 3 4 5; do
+    for i in $(seq 1 10); do
       # Start the drag on the trips list itself (below the section header), not on the page background.
       adb shell input swipe $((W / 2)) $((H * 70 / 100)) $((W / 2)) $((H * 40 / 100)) 600
-      sleep 3
+      sleep 4
       dump
       allnodes "trips-scroll-$i"
       shot "74-trips-scroll-$i"
