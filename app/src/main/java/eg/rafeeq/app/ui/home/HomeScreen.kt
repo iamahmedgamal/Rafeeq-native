@@ -166,7 +166,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // The hint lives on its own full-width line: inside the heading column it was
             // squeezed to 214px by the Ask FAB's lane and came out truncated
             // («اضغط مطولًا للترتيب» cut at the button), which reads as a broken string.
-            if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            // Full width, but with the same 76dp end lane the heading column uses: on its own line
+            // the hint still ran under the Ask FAB, which sits at the RTL start of the row.
+            if (!orderHintSeen && !edit) Text("اضغط مطولًا للترتيب", fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(start = 2.dp, end = 76.dp))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (edit) Text("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه.", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
