@@ -58,6 +58,17 @@ adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" mkdir -p shared_prefs
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
 
+# ============ ٠) منطقة الجهاز: مصر ============
+# الإيميوليتر بيقوم على America/Los_Angeles، والمستخدم في القاهرة. الودجت بيعرض المنطقة اللي في
+# الـsnapshot، فبنظبط منطقة الجهاز زي جهاز حقيقي في مصر — ده تصحيح بيئة اختبار مش تزوّق.
+adb root >/dev/null 2>&1 || true
+sleep 2
+adb shell settings put global auto_time_zone 0 >/dev/null 2>&1 || true
+adb shell "su 0 setprop persist.sys.timezone Africa/Cairo" >/dev/null 2>&1 || adb shell setprop persist.sys.timezone Africa/Cairo >/dev/null 2>&1 || true
+sleep 3
+log "device zone: $(adb shell getprop persist.sys.timezone < /dev/null 2>/dev/null | tr -d '\r')"
+log "device date: $(adb shell date < /dev/null 2>/dev/null | tr -d '\r')"
+
 # ============ ١) الودجت على الشاشة الرئيسية ============
 # المحاولة التانية للمكان: geo fix وmock_location **قبل** ما التطبيق يشتغل (المحاولة الأولى كانت بعده
 # والتطبيق كتب place فاضي).
