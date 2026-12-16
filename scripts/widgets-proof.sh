@@ -47,7 +47,7 @@ adb wait-for-device
 adb shell wm size 1170x2532 >/dev/null 2>&1
 adb shell wm density 480 >/dev/null 2>&1
 if ! adb shell pm list packages | grep -q "package:$PKG"; then
-  NEW_APK=$(ls app/build/outputs/apk/website/debug/*.apk | head -1)
+  NEW_APK=$(ls app/build/outputs/apk/play/debug/*.apk | head -1)
   adb install -r "$NEW_APK" 2>&1 | tail -1
 fi
 for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
