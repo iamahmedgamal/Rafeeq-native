@@ -203,11 +203,15 @@ if tap_label "الاستماع"; then
   sleep 1.5
   if tap_label "تشغيل البث المباشر"; then
     sleep 8
+    adb shell dumpsys audio > "$OUT/radio-audio-before-any-other-player.txt" 2>&1 || true
     capture 21-radio "إيقاف مؤقت" "بيتشغّل دلوقتي" "جاري التشغيل" "حاول تاني"
     dump; cp /tmp/ui.xml "$OUT/21-radio-hierarchy.xml" 2>/dev/null || true
     adb shell dumpsys media_session > "$OUT/radio-media-session.txt" 2>&1 || true
     adb shell dumpsys audio > "$OUT/radio-audio.txt" 2>&1 || true
     adb logcat -d 2>/dev/null | grep -iE "exoplayer|audiotrack|media3|AudioFlinger" | tail -80 > "$OUT/radio-logcat.txt" || true
+    for _ in 1 2 3 4 5; do adb shell input swipe 585 1800 585 600 300 >/dev/null 2>&1; sleep 0.8; done
+    sleep 1
+    capture_any 21b-listen-bottom
   else
     log "SKIPPED 21-radio (no تشغيل البث المباشر button)"
   fi
@@ -268,9 +272,12 @@ if tap_label "المصحف"; then
     # صفحة عميقة (مش من صفحات البداية القصيرة): نقارن حجم النص وامتلاء الصفحة
     # بين صفحة ١/٢ وصفحة من نص المصحف، عشان نعرف الفراغ ده شكل الصفحة الأصلي
     # ولا عيب في الرسم.
-    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do tap_label "التالي" "التالية" >/dev/null 2>&1; sleep 0.6; done
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 900 1200 200 1200 250 >/dev/null 2>&1; sleep 0.7; done
     sleep 2
     capture_any 30f-mushaf-deep
+    if [ -f "$OUT/30c-mushaf-star-before.png" ] && [ "$(md5sum "$OUT/30f-mushaf-deep.png" | cut -d' ' -f1)" = "$(md5sum "$OUT/30c-mushaf-star-before.png" | cut -d' ' -f1)" ]; then
+      log "DEFECT 30f-mushaf-deep is byte-identical to 30c-mushaf-star-before: the deep page was never reached"
+    fi
     dump; cp /tmp/ui.xml "$OUT/30f-mushaf-deep-hierarchy.xml" 2>/dev/null || true
     # العلامة: الزر في الشريط العلوي (contentDescription «علامة مرجعية») — مش ضغط مطوّل.
     # بنصوّره قبل وبعد، وبعدها نرجع للرئيسية نشوف صف العلامات اتغير ولا لأ.
