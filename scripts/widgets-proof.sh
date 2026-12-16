@@ -136,7 +136,15 @@ done
 if [ "$opened" = 1 ]; then
   sleep 4; dump; log "picker apps: $(texts | head -c 160)"
   for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
-  if tap "رفيق"; then sleep 3; dump; keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"; fi
+  if tap "رفيق"; then
+    # المعاينات بتاخد وقت لحد ما تترسم — بنستنى لحد ١٢ ثانية بدل ما نفترض ٣
+    for i in 1 2 3 4 5 6; do
+      sleep 2; dump
+      grep -q 'مواقيت الصلاة' /tmp/ui.xml && break
+    done
+    keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"
+    log "picker open: $(head -c 200 "$OUT/wproof-picker-open-text.txt")"
+  fi
   PT=$(python3 - /tmp/ui.xml <<'PYA'
 import sys, re, xml.etree.ElementTree as ET
 t=ET.parse(sys.argv[1]); best=None
