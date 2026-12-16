@@ -272,16 +272,25 @@ if tap_label "المصحف"; then
     # صفحة عميقة (مش من صفحات البداية القصيرة): نقارن حجم النص وامتلاء الصفحة
     # بين صفحة ١/٢ وصفحة من نص المصحف، عشان نعرف الفراغ ده شكل الصفحة الأصلي
     # ولا عيب في الرسم.
-    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 900 1200 200 1200 250 >/dev/null 2>&1; sleep 0.7; done
+    # الشريط بيختفي في وضع القراءة الكامل، فبنلمس نص الصفحة الأول عشان يظهر، وبعدها
+    # بنضغط «التالي» نفسه — ده الزر اللي بيقلب الصفحة في الكود (reader.nextPage()).
+    adb shell input tap 585 1200 >/dev/null 2>&1; sleep 1.2
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+      adb shell input tap 585 1200 >/dev/null 2>&1; sleep 0.4
+      tap_label "التالي" >/dev/null 2>&1 || true
+      sleep 0.5
+    done
     sleep 2
     capture_any 30f-mushaf-deep
-    if [ -f "$OUT/30c-mushaf-star-before.png" ] && [ "$(md5sum "$OUT/30f-mushaf-deep.png" | cut -d' ' -f1)" = "$(md5sum "$OUT/30c-mushaf-star-before.png" | cut -d' ' -f1)" ]; then
-      log "DEFECT 30f-mushaf-deep is byte-identical to 30c-mushaf-star-before: the deep page was never reached"
-    fi
     dump; cp /tmp/ui.xml "$OUT/30f-mushaf-deep-hierarchy.xml" 2>/dev/null || true
     # العلامة: الزر في الشريط العلوي (contentDescription «علامة مرجعية») — مش ضغط مطوّل.
     # بنصوّره قبل وبعد، وبعدها نرجع للرئيسية نشوف صف العلامات اتغير ولا لأ.
     capture_any 30c-mushaf-star-before
+    if [ "$(md5sum "$OUT/30f-mushaf-deep.png" | cut -d' ' -f1)" = "$(md5sum "$OUT/30c-mushaf-star-before.png" | cut -d' ' -f1)" ]; then
+      log "DEFECT 30f-mushaf-deep is byte-identical to 30c-mushaf-star-before: the deep page was never reached"
+    else
+      log "30f-mushaf-deep differs from 30c-mushaf-star-before (the page did turn)"
+    fi
     if tap_label "علامة" "معلّمة"; then
       sleep 1.5
       capture_any 30c2-mushaf-star-after
