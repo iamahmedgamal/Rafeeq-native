@@ -51,7 +51,12 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
         // metro, it just never shows a chip of its own again.
         mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; "best" -> "metro"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "metro")
     }
-    ScreenScaffold("المواصلات", nav, scroll = false) {
+    // Scroll ownership, one owner per screen. Trains keeps the bounded layout it needs (its LazyColumn is the
+    // scroller, see the note below); every other section hands scrolling to the scaffold, which already knows how
+    // to scroll its content. Before this the scaffold got scroll = false and the sections carried their own
+    // verticalScroll, and a swipe on the page background moved nothing (runner, 2026-12-16: five swipes, identical
+    // bounds), so anything below the fold was unreachable.
+    ScreenScaffold("المواصلات", nav, scroll = (sub != "trains")) {
         // Flexible section grid: 2 columns on narrow screens, 3 otherwise —
         // long labels («مواقف وميكروباص») never clip at 320dp.
         val sectionGrid: @Composable () -> Unit = {
@@ -99,7 +104,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
         // Scaffold already pads 16dp horizontally; a second 12dp here (plus card
         // 12dp) triple-padded and clipped the right edge. Only bottom clearance
         // for the floating R button remains.
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             sectionGrid()
             // Each section fails alone: a broken source shows its own
             // honest fallback, the section (and screen) never goes empty.
