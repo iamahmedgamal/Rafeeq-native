@@ -82,7 +82,16 @@ for i in 1 2 3; do
 done
 if [ "$board" != 1 ]; then log "SKIPPED (the bus board never came up)"; log done; exit 0; fi
 
-sleep 3
+# The board loads every company's station list on entry: «جارٍ تحميل المحطات…» is not a field yet, and a tap
+# sent while it shows lands on nothing (run 49782446329 lost its «من» pick exactly there). Wait it out.
+ready=no
+for i in $(seq 1 12); do
+  dump
+  if has "اختار محطة" && ! has "جارٍ تحميل المحطات"; then ready=yes; break; fi
+  sleep 5
+done
+log "board ready=${ready} after ${i} waits"
+sleep 2
 dump
 shot 70-board-dark
 allnodes 70-board-dark
@@ -126,10 +135,10 @@ fi
 
 # The button may sit below the fold; scroll until it is really in the tree, then press it.
 found=no
-for i in 1 2 3 4; do
+for i in $(seq 1 8); do
   dump
   if has "اعرض الرحلات"; then found=yes; break; fi
-  adb shell input swipe $((W / 2)) $((H * 8 / 10)) $((W / 2)) $((H * 45 / 100)) 300
+  adb shell input swipe $((W / 2)) $((H * 85 / 100)) $((W / 2)) $((H * 35 / 100)) 400
   sleep 2
 done
 if [ "$found" = yes ]; then
