@@ -286,10 +286,12 @@ if tap_label "المصحف"; then
     # العلامة: الزر في الشريط العلوي (contentDescription «علامة مرجعية») — مش ضغط مطوّل.
     # بنصوّره قبل وبعد، وبعدها نرجع للرئيسية نشوف صف العلامات اتغير ولا لأ.
     capture_any 30c-mushaf-star-before
-    if [ "$(md5sum "$OUT/30f-mushaf-deep.png" | cut -d' ' -f1)" = "$(md5sum "$OUT/30c-mushaf-star-before.png" | cut -d' ' -f1)" ]; then
-      log "DEFECT 30f-mushaf-deep is byte-identical to 30c-mushaf-star-before: the deep page was never reached"
+    # 30c is taken on the SAME page as 30f by design (star before/after), so comparing
+    # the two can never prove anything. The page that must differ is 30b, the one before.
+    if [ "$(md5sum "$OUT/30f-mushaf-deep.png" | cut -d' ' -f1)" = "$(md5sum "$OUT/30b-mushaf-next.png" | cut -d' ' -f1)" ]; then
+      log "DEFECT 30f-mushaf-deep is byte-identical to 30b-mushaf-next: the deep page was never reached"
     else
-      log "30f-mushaf-deep differs from 30c-mushaf-star-before (the page did turn)"
+      log "30f-mushaf-deep differs from 30b-mushaf-next (the page turned)"
     fi
     if tap_label "علامة" "معلّمة"; then
       sleep 1.5
