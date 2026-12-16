@@ -577,8 +577,12 @@ private fun BusPlacePickerRow(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 shown.forEach { candidate ->
+                    // A company's own station is a detail of its city, not a rival row: indented, with the
+                    // city named on its caption line. Cities keep the full-width, unindented row.
+                    val station = !candidate.isCity
                     Column(
                         Modifier.fillMaxWidth()
+                            .then(if (station) Modifier.padding(start = RafeeqSpacing.lg) else Modifier)
                             .clickable { onPick(candidate); expanded = false; query = "" }
                             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
                     ) {
@@ -590,8 +594,9 @@ private fun BusPlacePickerRow(
                             maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                         BusMuted(
-                            candidate.operatorIds()
-                                .joinToString(" · ") { vm.operatorNameAr(it) },
+                            (candidate.regionName?.let { "محطة في $it · " } ?: "") +
+                                candidate.operatorIds()
+                                    .joinToString(" · ") { vm.operatorNameAr(it) },
                         )
                     }
                 }

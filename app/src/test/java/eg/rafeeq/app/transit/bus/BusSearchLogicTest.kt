@@ -70,6 +70,38 @@ class BusSearchLogicTest {
     }
 
     @Test
+    fun citiesComeFirstAndStationsSitUnderTheirCity() {
+        val places = mergeBusPlaces(
+            linkedMapOf(
+                BusOperatorIds.HIGHJET to listOf(place(BusOperatorIds.HIGHJET, "6", "ahmed helmi")),
+                BusOperatorIds.GOBUS to listOf(
+                    BusPlace(
+                        id = "8", name = "عبد المنعم رياض", region = "القاهرة", operator = BusOperatorIds.GOBUS,
+                        sells = true, sellsFrom = true, sellsTo = true,
+                    ),
+                ),
+                BusOperatorIds.SUPERJET to listOf(
+                    BusPlace(
+                        id = "EGCAI", name = "القاهرة", region = null, operator = BusOperatorIds.SUPERJET,
+                        sells = true, sellsFrom = true, sellsTo = true,
+                        nameEn = "Cairo", cityCode = "EGCAI",
+                    ),
+                ),
+            ),
+        )
+        // The picker opens on the name a person knows: a city row, never a Latin stop that sorts first.
+        assertEquals("القاهرة", places.first().displayName)
+        assertTrue(places.first().isCity)
+        // A company's own station keeps its city, so the list can show it under that city.
+        val station = places.first { it.displayName == "عبد المنعم رياض" }
+        assertTrue(!station.isCity)
+        assertEquals(normaliseBusPlaceName("القاهرة"), station.regionKey)
+        assertEquals("القاهرة", station.regionName)
+        // A stop that belongs to no published region stays last.
+        assertEquals("ahmed helmi", places.last().displayName)
+    }
+
+    @Test
     fun pairsRespectDirectionFlagsAndCompanyCoverage() {
         val cairo = unified("القاهرة")
         val alex = unified("الإسكندرية")

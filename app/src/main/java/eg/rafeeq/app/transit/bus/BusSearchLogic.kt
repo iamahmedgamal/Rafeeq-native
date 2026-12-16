@@ -42,9 +42,25 @@ data class UnifiedBusPlace(
     val displayName: String,
     val nameEn: String?,
     val byOperator: Map<String, List<BusPlace>>,
+    /**
+     * The city this entry sits in, when the operators publish it as a STATION: GoBus groups its stations
+     * under «TripRegion_NameA» («القاهرة», «الإسكندرية» …). Null for a city entry and for High Jet stops,
+     * which publish no region at all. Normalised with [normaliseBusPlaceName], so a spelling difference
+     * between a station's region and a city row does not split them.
+     */
+    val regionKey: String? = null,
+    /** The operators' own spelling of [regionKey], for the picker's «محطة في …» caption. */
+    val regionName: String? = null,
 ) {
     fun placesFor(operatorId: String): List<BusPlace> = byOperator[operatorId].orEmpty()
     fun operatorIds(): Set<String> = byOperator.keys
+    /**
+     * True when this entry is a city the operators sell between, not a station inside one: a city row
+     * carries a Distribusion city code (EGCAI…) and belongs to no region. Everything else — a GoBus
+     * station, a High Jet stop — is a station and is listed under its city, never above it.
+     */
+    val isCity: Boolean
+        get() = regionKey == null && byOperator.values.any { places -> places.any { it.cityCode != null } }
     /** True when at least one serving operator sells departures from here. */
     val sellsFrom: Boolean get() = byOperator.values.any { places -> places.any { it.sellsFrom } }
     /** True when at least one serving operator sells arrivals to here. */
@@ -69,6 +85,8 @@ fun mergeBusPlaces(placesByOperator: Map<String, List<BusPlace>>): List<UnifiedB
     val grouped = LinkedHashMap<String, MutableMap<String, MutableList<BusPlace>>>()
     val displayNames = HashMap<String, String>()
     val englishNames = HashMap<String, String>()
+    val regionKeys = HashMap<String, String>()
+    val regionNames = HashMap<String, String>()
     for ((operatorId, places) in placesByOperator) {
         for (place in places) {
             val key = normaliseBusPlaceName(place.name)
@@ -78,6 +96,12 @@ fun mergeBusPlaces(placesByOperator: Map<String, List<BusPlace>>): List<UnifiedB
             if (key !in displayNames) displayNames[key] = place.name
             val en = place.nameEn?.takeIf { it.isNotBlank() }
             if (en != null && key !in englishNames) englishNames[key] = en
+            val region = place.region?.takeIf { it.isNotBlank() }
+            val regionKey = region?.let { normaliseBusPlaceName(it) }?.takeIf { it.isNotEmpty() }
+            if (regionKey != null && regionKey !in regionKeys) {
+                regionKeys[key] = regionKey
+                regionNames[key] = region!!
+            }
         }
     }
     return grouped.entries
@@ -87,9 +111,21 @@ fun mergeBusPlaces(placesByOperator: Map<String, List<BusPlace>>): List<UnifiedB
                 displayName = displayNames[key] ?: key,
                 nameEn = englishNames[key],
                 byOperator = byOperator.mapValues { it.value.toList() },
+                regionKey = regionKeys[key],
+                regionName = regionNames[key],
             )
         }
-        .sortedBy { it.displayName }
+        // Cities first, always: the picker opens on the names a person knows («القاهرة», «الإسكندرية»).
+        // A company's own stations follow, grouped under the city they sit in, so «ahmed helmi» can no
+        // longer sort above «القاهرة» just because Latin sorts before Arabic. Search order is untouched —
+        // this is only the order the unfiltered list is built in.
+        .sortedWith(
+            compareBy<UnifiedBusPlace>(
+                { if (it.isCity) 0 else 1 },
+                { it.regionKey.orEmpty() },
+                { it.displayName },
+            ),
+        )
 }
 
 /**
