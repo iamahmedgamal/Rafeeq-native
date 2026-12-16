@@ -24,6 +24,14 @@ class MemoryStore(init: Map<String, String> = emptyMap()) : KeyValueStore {
     override fun keys(): Set<String> = map.keys.toSet()
 }
 
+/** Whether the home already taught the long-press-to-arrange gesture. One line in the same store
+ *  the order itself uses, so the hint survives a cold start instead of returning on every launch. */
+object HomeHintStore {
+    const val KEY = "rfq_home_order_hint_seen"
+    fun seen(s: KeyValueStore): Boolean = s.get(KEY) == "1"
+    fun mark(s: KeyValueStore) { s.set(KEY, "1") }
+}
+
 /** HomeHub.jsx:79-81 rfq_home_order. */
 object HomeOrderStore {
     const val KEY = "rfq_home_order"

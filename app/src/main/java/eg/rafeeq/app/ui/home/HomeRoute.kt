@@ -5,6 +5,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.storage.HomeOrderStore
+import eg.rafeeq.app.storage.HomeHintStore
 
 /** Home with its state read from AppServices.store (same legacy keys). The prayer hero reads the cached
  * prayer day (the same cache the worship screen shows), so the countdown and the fasting line are live
@@ -16,6 +17,7 @@ import eg.rafeeq.app.storage.HomeOrderStore
 fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -> Unit) {
     val health = services.flags.healthFeatures
     var order by remember { mutableStateOf(HomeOrderStore.load(services.store)) }
+    var hintSeen by remember { mutableStateOf(HomeHintStore.seen(services.store)) }
     val now = java.time.Instant.ofEpochMilli(homeClock(60_000L) { services.clock().toEpochMilli() })
     val cairoDate = now.atZone(eg.rafeeq.app.worship.PrayerCalendar.EGYPT).toLocalDate()
     val prayerSnapshot = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.snapshot(services.store) }
@@ -183,6 +185,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     HomeScreen(
         prayer = prayerState, prayerPlace = prayerPlace, fastingTitle = fastingTitle, dailyCard = dailyCard,
         cards = group.cards, groupTitle = group.title, userOrder = order, healthFeatures = health, todayRows = rows,
+        orderHintSeen = hintSeen, onOrderHintSeen = { hintSeen = true; HomeHintStore.mark(services.store) },
         disabledTabs = remote.disabledIds(health),
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
