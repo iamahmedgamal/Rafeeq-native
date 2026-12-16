@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# One question only: does the arrange hint («اضغط مطولًا للترتيب») appear once per install instead of
-# once per launch? Four frames on one install, with the shared prefs read at each step so the frames
-# have a cause behind them:
-#   40-hint-first-launch   fresh install, first cold start                -> hint on screen, full width
-#   41-hint-second-launch  force-stop, cold start, nothing touched        -> hint still on screen
-#                          (by design: the flag is written when the person opens edit mode, not when
-#                          the hint is drawn)
-#   42-edit-open           long press on «الأقسام الرئيسية»               -> edit mode open, hint gone,
-#                          rfq_home_order_hint_seen written to shared prefs
-#   43-hint-gone           force-stop, cold start                         -> hint absent (the proof)
+# Two questions on one install of this build:
+#   1. At rest, at the top of the home, does the floating R button still cover «الأقسام الرئيسية» and
+#      «اضغط مطولًا للترتيب»? (the lane was written as `end`, which is the left side in this RTL app)
+#   2. Does the arrange hint appear once per install instead of once per launch?
+# Frames:
+#   40-home-top-fab        rest, top of home, FAB on screen   -> heading and hint clear of the button
+#   41-home-hint-full      one small scroll, FAB hidden       -> the hint line whole, clean frame
+#   42-hint-second-launch  force-stop, cold start, untouched  -> hint still on screen (by design: the
+#                          flag is written when edit mode opens, not when the hint is drawn)
+#   43-edit-open           long press on «الأقسام الرئيسية»   -> edit mode, hint gone, flag written
+#   44-hint-gone           force-stop, cold start             -> hint absent (the proof)
 set -uo pipefail
 
 OUT=${OUT:-shots}
@@ -44,7 +45,7 @@ cold_start() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-  sleep 7
+  sleep 9
 }
 
 dismiss_perms() {
@@ -65,76 +66,60 @@ dismiss_perms() {
   return 1
 }
 
-# The sections band sits below the prayer card; scroll up to it only when it is not already in view.
-reach_hint() {
-  local i
-  for i in 1 2 3 4; do
-    dump
-    if has "$HINT" || has "$HEAD"; then return 0; fi
-    adb shell input swipe 585 $((H * 7 / 10)) 585 $((H * 4 / 10)) 300
-    sleep 1.5
-  done
-  return 1
-}
-
 adb wait-for-device
 adb logcat -c >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1
 log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
 
-# ---- 1. first cold start on the fresh install ----
+# ---- 1. rest position, FAB on screen: heading and hint must clear the button ----
 cold_start
 dismiss_perms || true
+dump
+log "40-home-top-fab: heading occurrences = $(count "$HEAD"), hint occurrences = $(count "$HINT")"
+shot 40-home-top-fab
+cp /tmp/ui.xml "$OUT/40-home-top-fab.xml" 2>/dev/null || true
 prefs > "$OUT/prefs-1-first-launch.txt" 2>&1
 log "prefs before any touch: $(prefs_line "$OUT/prefs-1-first-launch.txt" || echo 'rfq_home_order_hint_seen absent')"
 
-if reach_hint; then
-  log "40-hint-first-launch: hint occurrences = $(count "$HINT")"
-  sleep 1
-  shot 40-hint-first-launch
-  cp /tmp/ui.xml "$OUT/40-hint-first-launch.xml" 2>/dev/null || true
-else
-  log "SKIPPED 40-hint-first-launch (never reached the sections band)"
-fi
+# ---- 2. one small scroll: the FAB hides, the hint line is whole ----
+adb shell input swipe 585 $((H * 6 / 10)) 585 $((H * 45 / 100)) 300
+sleep 2
+dump
+log "41-home-hint-full: hint occurrences = $(count "$HINT")"
+shot 41-home-hint-full
+cp /tmp/ui.xml "$OUT/41-home-hint-full.xml" 2>/dev/null || true
 
-# ---- 2. second cold start, nothing touched ----
+# ---- 3. second cold start, nothing touched ----
 cold_start
 dismiss_perms || true
-if reach_hint; then
-  log "41-hint-second-launch: hint occurrences = $(count "$HINT")"
-  sleep 1
-  shot 41-hint-second-launch
-  cp /tmp/ui.xml "$OUT/41-hint-second-launch.xml" 2>/dev/null || true
-else
-  log "SKIPPED 41-hint-second-launch (never reached the sections band)"
-fi
+dump
+log "42-hint-second-launch: hint occurrences = $(count "$HINT")"
+shot 42-hint-second-launch
+cp /tmp/ui.xml "$OUT/42-hint-second-launch.xml" 2>/dev/null || true
 
-# ---- 3. the long press that opens edit mode ----
-if reach_hint; then
-  xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$HEAD" || true)
-  if [ -n "${xy:-}" ]; then
-    set -- $xy
-    log "long press on «$HEAD» at $1,$2"
-    adb shell input swipe "$1" "$2" "$1" "$2" 900
-    sleep 2
-  else
-    log "SKIPPED 42-edit-open (no «$HEAD» node in the hierarchy)"
-  fi
+# ---- 4. the long press that opens edit mode ----
+xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$HEAD" || true)
+if [ -n "${xy:-}" ]; then
+  set -- $xy
+  log "long press on «$HEAD» at $1,$2"
+  adb shell input swipe "$1" "$2" "$1" "$2" 900
+  sleep 2
+else
+  log "SKIPPED 43-edit-open (no «$HEAD» node in the hierarchy)"
 fi
 dump
 if has "رجّع الترتيب الأصلي" || has "تم"; then
-  log "42-edit-open: edit mode is open"
+  log "43-edit-open: edit mode is open"
 else
-  log "42-edit-open: edit mode did NOT open"
+  log "43-edit-open: edit mode did NOT open"
 fi
-log "42-edit-open: hint occurrences in edit mode = $(count "$HINT")"
-sleep 1
-shot 42-edit-open
-cp /tmp/ui.xml "$OUT/42-edit-open.xml" 2>/dev/null || true
+log "43-edit-open: hint occurrences in edit mode = $(count "$HINT")"
+shot 43-edit-open
+cp /tmp/ui.xml "$OUT/43-edit-open.xml" 2>/dev/null || true
 prefs > "$OUT/prefs-2-after-long-press.txt" 2>&1
 log "prefs after the long press: $(prefs_line "$OUT/prefs-2-after-long-press.txt" || echo 'rfq_home_order_hint_seen absent')"
 
-# ---- 4. leave edit mode, cold start again: the hint must not come back ----
+# ---- 5. leave edit mode, cold start again: the hint must not come back ----
 xy=$(python3 scripts/tap-label.py /tmp/ui.xml "تم" || true)
 if [ -n "${xy:-}" ]; then
   set -- $xy
@@ -149,20 +134,16 @@ fi
 
 cold_start
 dismiss_perms || true
-if reach_hint; then
-  n=$(count "$HINT")
-  log "43-hint-gone: hint occurrences after the relaunch = $n"
-  if [ "$n" -eq 0 ]; then
-    log "PROOF 43-hint-gone: the hint is absent after a cold start on the same install"
-  else
-    log "FAIL 43-hint-gone: the hint came back after the relaunch"
-  fi
-  sleep 1
-  shot 43-hint-gone
-  cp /tmp/ui.xml "$OUT/43-hint-gone.xml" 2>/dev/null || true
+dump
+n=$(count "$HINT")
+log "44-hint-gone: hint occurrences after the relaunch = $n"
+if [ "$n" -eq 0 ]; then
+  log "PROOF 44-hint-gone: the hint is absent after a cold start on the same install"
 else
-  log "SKIPPED 43-hint-gone (never reached the sections band)"
+  log "FAIL 44-hint-gone: the hint came back after the relaunch"
 fi
+shot 44-hint-gone
+cp /tmp/ui.xml "$OUT/44-hint-gone.xml" 2>/dev/null || true
 prefs > "$OUT/prefs-3-end.txt" 2>&1
 log "prefs at the end: $(prefs_line "$OUT/prefs-3-end.txt" || echo 'rfq_home_order_hint_seen absent')"
 
