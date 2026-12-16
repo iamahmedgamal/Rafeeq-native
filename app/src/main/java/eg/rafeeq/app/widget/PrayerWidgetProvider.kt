@@ -50,12 +50,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     companion object {
         const val PREFS = "rafeeq_widget"
         const val KEY_SNAPSHOT = "snapshot"
+        /** "file:<path>" for a picture the dashboard pushed, empty for the default preset. */
+        const val KEY_BG = "bg"
         const val ACTION_REFRESH = "eg.rafeeq.app.widget.REFRESH"
         private const val REQUEST_REFRESH = 9911
         private const val STALE_RECHECK_MILLIS = 15L * 60L * 1000L
 
         private val MERIDIEM_COLOR = 0xFF7FE3C4.toInt()
         /** The 4x3 rows: the next prayer in the app's brass, the ones that passed dimmed. */
+        /** The default picture: the same Azhar night image the prayer card uses. */
+        private val DEFAULT_BG = R.drawable.al_azhar_night
         private val NEXT_ROW_COLOR = 0xFFE8C36A.toInt()
         private val PAST_ROW_COLOR = 0x99E5EFE9.toInt()
         private val ROW_COLOR = 0xFFE5EFE9.toInt()
@@ -164,6 +168,38 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             return ArabicDigits.of(format.format(Date(now))) + " " + if (hour < 12) "ص" else "م"
         }
 
+
+        /**
+         * The picture behind the rows. The dashboard decides it (preset or an upload) and the app
+         * writes it here; with nothing written the widget uses the card's own default picture, so it
+         * is never a blank panel. A pushed file is decoded small enough for RemoteViews' binder
+         * limit, and a file that will not decode falls back to the default rather than a hole.
+         */
+        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
+            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_BG, "").orEmpty().trim()
+            val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
+            if (file.isNotEmpty()) {
+                val bitmap = try {
+                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    android.graphics.BitmapFactory.decodeFile(file, bounds)
+                    var sample = 1
+                    while (bounds.outWidth / sample > 720 || bounds.outHeight / sample > 720) sample *= 2
+                    android.graphics.BitmapFactory.decodeFile(
+                        file,
+                        android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                    )
+                } catch (_: Exception) {
+                    null
+                }
+                if (bitmap != null) {
+                    views.setImageViewBitmap(imageId, bitmap)
+                    return
+                }
+            }
+            views.setImageViewResource(imageId, DEFAULT_BG)
+        }
+
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val snapshot = parse(prefs.getString(KEY_SNAPSHOT, null))
@@ -179,6 +215,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val zoneId = snapshot.timezone.trim()
             val zone = if (zoneId.isEmpty()) TimeZone.getDefault() else TimeZone.getTimeZone(zoneId)
             views.setTextViewText(R.id.widget_clock, clockText(now, zone))
+            if (size == WidgetSize.TALL) {
+                applyBackground(context, views, R.id.widget_hero)
+            } else {
+                applyBackground(context, views, R.id.widget_bg)
+            }
 
             when (state) {
                 WidgetState.NoPlace -> {

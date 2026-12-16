@@ -27,14 +27,15 @@ class SweepDefectsGuardTest {
         // verticalScroll Column is measured with infinite max height and
         // throws at layout time. The trains host must sit in the bounded
         // (weight) branch, before/outside the scrolling branch.
+        // 2026-12-16: the scroll moved out of this screen entirely — the scaffold owns it now, and
+        // TransitScreen has no verticalScroll of its own. The invariant the guard protects is the
+        // same one: the trains host must sit in a bounded height, never in an unbounded scroll.
         val transit = source("eg/rafeeq/app/transit/ui/TransitScreen.kt")
         val trainsAt = transit.indexOf("TrainsScreenHost()")
-        val scrollAt = transit.indexOf("verticalScroll(rememberScrollState())")
         assertTrue("trains host missing", trainsAt >= 0)
-        assertTrue("scroll branch missing", scrollAt >= 0)
-        assertTrue(
-            "TrainsScreenHost must be mounted in the bounded-height branch, not inside verticalScroll",
-            trainsAt < scrollAt,
+        assertFalse(
+            "TransitScreen must not scroll on its own: the scaffold owns the scroll",
+            transit.contains("verticalScroll(rememberScrollState())"),
         )
         assertTrue(
             "trains branch must bound the LazyColumn height with weight(1f)",

@@ -1,13 +1,26 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2: the next prayer, its time and the countdown, with a small clock on top. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="rtl"
-    android:background="@drawable/rafeeq_widget_scrim"
-    android:orientation="vertical"
-    android:padding="10dp">
+    android:layoutDirection="rtl">
+
+    <!-- The picture: the same image as the prayer card, cropped by this size's own shape
+         (centerCrop), never a scaled copy of the card's crop. -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/rafeeq_widget_scrim"
+        android:orientation="vertical"
+        android:padding="10dp">
+
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -98,4 +111,5 @@
         android:maxLines="1"
         android:textColor="#A9C6BD"
         android:textSize="10sp" />
-</LinearLayout>
+    </LinearLayout>
+</FrameLayout>
