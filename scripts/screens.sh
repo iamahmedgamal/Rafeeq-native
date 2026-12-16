@@ -105,8 +105,11 @@ adb wait-for-device
 adb logcat -c >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1
 log "uimode: $(adb shell cmd uimode night 2>&1 | tr -d '\r')"
+# A cold start on a fresh install can still be drawing when the first dump runs, and the first home frame was
+# skipped twice for that reason. Start from a known state and give it the time to settle.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-sleep 8
+sleep 12
 
 # The permissions sheet is not the home screen: if the prefs trick did not keep it away,
 # dismiss it and look again. (Run 2 of 2026-12-15 landed on the sheet and skipped home.)
@@ -129,7 +132,13 @@ dismiss_perms() {
 }
 dismiss_perms || true
 
-capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || { sleep 3; dismiss_perms || true; capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || true; }
+capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || {
+  sleep 3; dismiss_perms || true
+  adb shell input swipe 585 1700 585 1000 300; sleep 1.5
+  capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || {
+    log "01-home STILL SKIPPED — screen text: $(python3 -c "import re,sys,xml.etree.ElementTree as ET;t=ET.parse('/tmp/ui.xml');print(' | '.join((n.get('text') or n.get('content-desc') or '').strip() for n in t.iter('node') if (n.get('text') or n.get('content-desc') or '').strip())[:400])" 2>/dev/null)"
+  }
+}
 # عنوان «الأقسام الرئيسية» لازم يبان كامل مش تحت زرار R العائم (طلب 2026-12-15).
 adb shell input swipe 585 1500 585 1100 300; sleep 1.5
 capture 34-home-sections "الأقسام الرئيسية" "اضغط مطولًا للترتيب"
@@ -217,6 +226,11 @@ fi
 
 # الباركود: الرئيسية → «بدّل منتجك» → «امسح الباركود بالكاميرا».
 tap_frac 0.90 0.905
+sleep 1
+if ! tap_label "بدّل منتجك" "منتجك"; then
+  adb shell input swipe 585 1700 585 900 300; sleep 1.5
+  dump
+fi
 if tap_label "بدّل منتجك" "منتجك"; then
   sleep 2
   # شاشة المنتجات نفسها (الشرائح والأرقام): مطلوبة في الجولة لإثبات إن الأرقام بتجمع.
