@@ -79,6 +79,12 @@ sleep 6
 APP_SNAP=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')
 echo "$APP_SNAP" > "$OUT/wproof-app-snapshot.xml"
 log "app snapshot has place: $(printf '%s' "$APP_SNAP" | grep -c '\\"place\\":\\"[^\\"]' || true)"
+# باك prayerCard لازم يكون متثبت على الجهاز عشان الخلفية توصل للكارت والودجت
+adb shell run-as "$PKG" ls -R files/datapacks < /dev/null 2>/dev/null | tr -d '\r' | tee "$OUT/wproof-datapacks.txt" >/dev/null
+log "datapacks: $(head -c 300 "$OUT/wproof-datapacks.txt")"
+BG_NOW=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | grep -o 'name="bg">[^<]*' | head -1)
+log "KEY_BG now: ${BG_NOW:-none}"
+adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/wproof-card-before.png" >/dev/null 2>&1
 
 # التطبيق بقى بياخد المكان (شاشة الرئيسية عرضت «القاهرة»)، فمش بنكتب snapshot بإيدنا.
 if [ "${HAND_SNAPSHOT:-0}" = 1 ]; then
@@ -325,8 +331,10 @@ log "transit: $(head -c 200 "$OUT/40-transit-text.txt")"
 if tap "القطارات"; then
   sleep 3; dump; shot 41-trains-top; keep 41-trains-top; texts > "$OUT/41-trains-top-text.txt"
   log "trains top: $(head -c 200 "$OUT/41-trains-top-text.txt")"
-  adb shell input swipe 585 1700 585 800 300; sleep 2
-  if tap "اعرض" "ابحث" "دوّر" "شوف"; then
+  adb shell input swipe 585 1700 585 700 400; sleep 2
+  dump; shot 41b-trains-scrolled; keep 41b-trains-scrolled; texts > "$OUT/41b-trains-scrolled-text.txt"
+  log "trains scrolled: $(head -c 250 "$OUT/41b-trains-scrolled-text.txt")"
+  if tap "اعرض" "ابحث" "دوّر" "شوف" "قطارات"; then
     sleep 7; dump; shot 42-trains-result; keep 42-trains-result; texts > "$OUT/42-trains-result-text.txt"
     log "trains result: $(head -c 300 "$OUT/42-trains-result-text.txt")"
   else

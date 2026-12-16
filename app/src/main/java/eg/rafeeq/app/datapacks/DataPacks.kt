@@ -33,6 +33,9 @@ object DataPacks {
         // bundled defaults in code are current behaviour; a dashboard publish
         // arrives as this pack's diff and replaces them whole.
         Pack("remote-config", null),
+        // Dashboard prayer-card background (preset/upload + dated rows): no bundled asset —
+        // bundled Azhar is the floor; a dashboard publish arrives as this pack diff.
+        Pack("prayerCard", null),
         // Dashboard-editable rows (Ahmed rule): bus lines/fares, train fares
         // and products update as pack diffs, never a new build. Bundled
         // assets are the floor; loaders read through readText (PackLoaders).

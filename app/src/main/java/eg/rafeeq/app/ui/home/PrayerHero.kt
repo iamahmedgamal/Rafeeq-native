@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -55,11 +56,33 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     val shape = RoundedCornerShape(24.dp)
     val next = state?.next
     if (!showPrayer && !rows.any) return
-    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.nile)) {
-      Image(
-          painter = painterResource(R.drawable.al_azhar_night),
+    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
+      // The dashboard-chosen background, from the same stored choice the widget
+      // draws (PrayerCardBackground.sync) — card and widget never disagree.
+      val bgContext = androidx.compose.ui.platform.LocalContext.current
+      val bgStored = androidx.compose.runtime.remember { eg.rafeeq.app.widget.PrayerCardBackground.stored(bgContext) }
+      val bgPreset = eg.rafeeq.app.widget.PrayerCardBackground.presetDrawable(bgStored)
+      val bgFile = if (bgStored.startsWith("file:")) bgStored.removePrefix("file:") else ""
+      val bgBitmap = androidx.compose.runtime.remember(bgFile) {
+          if (bgFile.isEmpty()) null else runCatching {
+              android.graphics.BitmapFactory.decodeFile(bgFile)?.asImageBitmap()
+          }.getOrNull()
+      }
+      if (bgBitmap != null) {
+          Image(
+              bitmap = bgBitmap,
+              contentDescription = null,
+              contentScale = ContentScale.FillHeight,
+              alignment = Alignment.CenterStart,
+              modifier = Modifier.matchParentSize(),
+          )
+      } else Image(
+          painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
           contentDescription = null,
-          contentScale = ContentScale.Crop,
+          // Muse, 16 Dec: the agreed 1200x498 crop is never re-cropped. Full height, building
+          // edge kept; a wider card extends the empty sky, a narrower one loses sky only.
+          contentScale = ContentScale.FillHeight,
+          alignment = Alignment.CenterStart,
           modifier = Modifier.matchParentSize(),
       )
       Box(
@@ -96,7 +119,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         }
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                                .background(Color.White).padding(horizontal = 12.dp, vertical = 4.dp))
+                                .background(Color(0xFFF4B942)).padding(horizontal = 12.dp, vertical = 4.dp))
                     }
                 }
                 val clock: @Composable () -> Unit = {
@@ -120,7 +143,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 // component and meaning as the worship screen.
                 PrayerProgressBar(
                     elapsedFraction = 1f - fraction,
-                    description = "الوقت المتبقي حتى صلاة ${next.label}",
+                    description = "الوقت اللي عدى من الصلاة اللي فاتت لصلاة ${next.label}",
                 )
             } else Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(12.dp))
@@ -130,7 +153,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 if (line != null) {
                     val parts = line.split(" · ", limit = 2)
                     Text(androidx.compose.ui.text.buildAnnotatedString {
-                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFBDE5D9))); append(parts[0]); pop()
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                     }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
@@ -146,7 +169,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             if (line != null) {
                 val parts = line.split(" · ", limit = 2)
                 Text(androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFBDE5D9))); append(parts[0]); pop()
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                 }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))

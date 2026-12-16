@@ -165,6 +165,7 @@ class MainActivity : ComponentActivity() {
     // Widgets are snapshots: refresh both whenever the app comes forward so
     // expenses saved in the app and the prayer snapshot never sit stale.
     try { eg.rafeeq.app.widget.ExpensesWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
+    try { eg.rafeeq.app.widget.PrayerCardBackground.sync(applicationContext) } catch (e: Exception) { }
     try { eg.rafeeq.app.widget.PrayerWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
   }
 }

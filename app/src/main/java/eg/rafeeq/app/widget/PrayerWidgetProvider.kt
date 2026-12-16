@@ -10,6 +10,13 @@ import android.content.Intent
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
@@ -63,6 +70,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private val NEXT_ROW_COLOR = 0xFFE8C36A.toInt()
         private val PAST_ROW_COLOR = 0x99E5EFE9.toInt()
         private val ROW_COLOR = 0xFFE5EFE9.toInt()
+        /** Shuruq is a time of day, not a prayer: always neutral, never the next-prayer gold. */
+        private val EVENT_ROW_COLOR = 0xFFA9C6BD.toInt()
         private const val THIN_SPACE = "\u2009"
 
         /**
@@ -175,29 +184,81 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * is never a blank panel. A pushed file is decoded small enough for RemoteViews' binder
          * limit, and a file that will not decode falls back to the default rather than a hole.
          */
-        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
+        /** The selected picture itself (dashboard file, else the default preset), decoded small. */
+        private fun backgroundBitmap(context: Context): Bitmap? {
             val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(KEY_BG, "").orEmpty().trim()
+            val presetRes = PrayerCardBackground.presetDrawable(raw)
+            if (presetRes != null) {
+                return try {
+                    BitmapFactory.decodeResource(context.resources, presetRes, BitmapFactory.Options().apply { inSampleSize = 2 })
+                } catch (_: Exception) { null }
+            }
             val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
             if (file.isNotEmpty()) {
                 val bitmap = try {
-                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    android.graphics.BitmapFactory.decodeFile(file, bounds)
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(file, bounds)
                     var sample = 1
                     while (bounds.outWidth / sample > 720 || bounds.outHeight / sample > 720) sample *= 2
-                    android.graphics.BitmapFactory.decodeFile(
-                        file,
-                        android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
-                    )
+                    BitmapFactory.decodeFile(file, BitmapFactory.Options().apply { inSampleSize = sample })
                 } catch (_: Exception) {
                     null
                 }
-                if (bitmap != null) {
-                    views.setImageViewBitmap(imageId, bitmap)
-                    return
+                if (bitmap != null) return bitmap
+            }
+            return try {
+                BitmapFactory.decodeResource(
+                    context.resources, DEFAULT_BG,
+                    BitmapFactory.Options().apply { inSampleSize = 2 }
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
+            val bitmap = backgroundBitmap(context)
+            if (bitmap != null) views.setImageViewBitmap(imageId, bitmap)
+            else views.setImageViewResource(imageId, DEFAULT_BG)
+        }
+
+        /**
+         * The 4x3 lower ground, generated from the selected picture itself (Ahmed, 16 Dec): the
+         * sky tone sampled from the picture's empty upper corner, darkened for legibility, running
+         * down into Nile Night. Changing the dashboard picture changes this gradient with it; it
+         * is never a fixed panel and never plain green.
+         */
+        private fun applyTallGradient(context: Context, views: RemoteViews) {
+            val source = backgroundBitmap(context)
+            var start = 0xFF101820.toInt()
+            if (source != null && source.width > 8 && source.height > 8) {
+                var r = 0L; var g = 0L; var b = 0L; var count = 0L
+                val x0 = (source.width * 0.70f).toInt(); val x1 = (source.width * 0.97f).toInt()
+                val y0 = (source.height * 0.04f).toInt(); val y1 = (source.height * 0.26f).toInt()
+                var y = y0
+                while (y < y1) {
+                    var x = x0
+                    while (x < x1) {
+                        val pixel = source.getPixel(x, y)
+                        r += Color.red(pixel); g += Color.green(pixel); b += Color.blue(pixel); count++
+                        x += 7
+                    }
+                    y += 7
+                }
+                if (count > 0) {
+                    // Blend 65% toward the deep ground so white/gold rows stay legible on any picture.
+                    fun mix(channel: Long, deep: Int): Int =
+                        (((channel / count) * 0.35) + deep * 0.65).toInt().coerceIn(0, 255)
+                    start = Color.rgb(mix(r, 0x10), mix(g, 0x18), mix(b, 0x20))
                 }
             }
-            views.setImageViewResource(imageId, DEFAULT_BG)
+            val gradient = Bitmap.createBitmap(2, 256, Bitmap.Config.ARGB_8888)
+            val paint = Paint().apply {
+                shader = LinearGradient(0f, 0f, 0f, 256f, start, 0xFF123F46.toInt(), Shader.TileMode.CLAMP)
+            }
+            Canvas(gradient).drawRect(0f, 0f, 2f, 256f, paint)
+            views.setImageViewBitmap(R.id.widget_gradient_bg, gradient)
         }
 
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
@@ -217,6 +278,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_clock, clockText(now, zone))
             if (size == WidgetSize.TALL) {
                 applyBackground(context, views, R.id.widget_hero)
+                applyTallGradient(context, views)
             } else {
                 applyBackground(context, views, R.id.widget_bg)
             }
@@ -328,6 +390,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(TALL_ROW_IDS[index], View.VISIBLE)
                 views.setTextViewText(TALL_ROW_IDS[index], rowText(row.label, row.time))
                 val color = when {
+                    row.isEvent -> EVENT_ROW_COLOR
                     row.isNext -> NEXT_ROW_COLOR
                     row.isPast -> PAST_ROW_COLOR
                     else -> ROW_COLOR
