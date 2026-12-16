@@ -338,9 +338,17 @@ if tap "القطارات"; then
   adb shell input swipe 585 1700 585 700 400; sleep 2
   dump; shot 41b-trains-scrolled; keep 41b-trains-scrolled; texts > "$OUT/41b-trains-scrolled-text.txt"
   log "trains scrolled: $(head -c 250 "$OUT/41b-trains-scrolled-text.txt")"
-  if tap "اعرض" "ابحث" "دوّر" "شوف" "قطارات"; then
-    sleep 7; dump; shot 42-trains-result; keep 42-trains-result; texts > "$OUT/42-trains-result-text.txt"
-    log "trains result: $(head -c 300 "$OUT/42-trains-result-text.txt")"
+  # الزرار اسمه «اعرض القطارات» بالظبط، وبيبان بعد الطية — بنضغطه بالاسم الكامل ونستنى 12 ثانية
+  if tap "اعرض القطارات" "اعرض"; then
+    sleep 12; dump; shot 42-trains-result; keep 42-trains-result; texts > "$OUT/42-trains-result-text.txt"
+    log "trains result: $(head -c 400 "$OUT/42-trains-result-text.txt")"
+    if ! grep -qE "قطار [0-9]|رحلة|مقاعد|جنيه" /tmp/ui.xml; then
+      log "no trips yet; scrolling and tapping again"
+      adb shell input swipe 585 1800 585 900 400; sleep 3; dump
+      tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 12
+      dump; shot 42b-trains-result; keep 42b-trains-result; texts > "$OUT/42b-trains-result-text.txt"
+      log "trains result 2: $(head -c 400 "$OUT/42b-trains-result-text.txt")"
+    fi
   else
     log "SKIPPED 42-trains-result (no search button)"
   fi
