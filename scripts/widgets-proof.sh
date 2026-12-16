@@ -59,6 +59,11 @@ adb shell run-as "$PKG" mkdir -p shared_prefs
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
 
 # ============ ١) الودجت على الشاشة الرئيسية ============
+# المحاولة التانية للمكان: geo fix وmock_location **قبل** ما التطبيق يشتغل (المحاولة الأولى كانت بعده
+# والتطبيق كتب place فاضي).
+adb shell appops set "$PKG" android:mock_location allow >/dev/null 2>&1 || true
+adb emu geo fix 31.2357 30.0444 >/dev/null 2>&1 || true
+sleep 2
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
 clear_overlays || true
@@ -260,7 +265,20 @@ adb logcat -d 2>/dev/null | grep -iE "ayahinfo|archive|DbFetch|mushaf" | tail -4
 tap "آيات" >/dev/null 2>&1 || true; sleep 3
 dump; texts > "$OUT/wproof-ayahlist-text.txt"
 log "ayah list: $(head -c 200 "$OUT/wproof-ayahlist-text.txt")"
+# الـBACK بيقفل القايمة، وساعات بيخرج من القارئ كمان (حصل في رن 49896949407 فوقعنا على شاشة
+# العبادات والضغطات التلاتة ضاعت). فبعد الـBACK بنتأكد إن القارئ لسه على الشاشة، ولو لأ بنرجعه.
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+dump
+if ! grep -q 'صفحة 604 من المصحف' /tmp/ui.xml; then
+  log "reader not on screen after the ayah list; reopening"
+  clear_overlays || true
+  tap "المصحف" >/dev/null 2>&1 || true; sleep 4
+  clear_overlays || true
+  tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+  clear_overlays || true
+  dump; keep wproof-mushaf-reopen; texts > "$OUT/wproof-mushaf-reopen-text.txt"
+fi
+log "reader before long-press: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
 
 SEL=0
 for pt in "585 1240" "585 900" "585 1500"; do
@@ -269,7 +287,7 @@ for pt in "585 1240" "585 900" "585 1500"; do
   dump; shot "wproof-select-$1-$2"; keep "wproof-select-$1-$2"
   texts > "$OUT/wproof-select-$1-$2-text.txt"
   N=$(grep -c 'استمع من هنا' /tmp/ui.xml || true)
-  log "long-press at $1,$2 -> actions row: $N"
+  log "long-press at $1,$2 -> actions row: $N (reader: $(grep -c 'صفحة 604 من المصحف' /tmp/ui.xml || true))"
   if [ "${N:-0}" -gt 0 ]; then SEL=1; cp /tmp/ui.xml "$OUT/wproof-mushaf-select.xml"; shot wproof-mushaf-select; break; fi
 done
 if [ "$SEL" = 1 ] && tap "تفسير"; then
