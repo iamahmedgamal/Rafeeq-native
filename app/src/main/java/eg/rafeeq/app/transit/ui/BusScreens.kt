@@ -312,11 +312,22 @@ fun BusBoardScreen(vm: BusViewModel) {
                         }
                         is BusViewModel.PlacesState.Ready -> {
                             if (ps.failedOperatorIds.isNotEmpty()) {
+                                // The list that is on screen is NOT the whole list, and the person must be able
+                                // to do something about it here, not by leaving the screen: name the company that
+                                // failed and offer the same retry the empty state offers.
                                 BusAmber(
                                     "قائمة محطات " +
                                         ps.failedOperatorIds.joinToString(" و") { vm.operatorNameAr(it) } +
                                         " ما اتحمّلتش دلوقتي، فمش داخلة في البحث ده.",
                                 )
+                                TextButton(onClick = { vm.loadPlaces() }) {
+                                    Text(
+                                        "جرّب تاني",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = RafeeqType.caption,
+                                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                    )
+                                }
                             }
                             // The two station fields and their directions
                             // buttons are one tight group (Mewiz, 2026-12-15):

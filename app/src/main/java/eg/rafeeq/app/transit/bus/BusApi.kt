@@ -186,15 +186,45 @@ class UrlConnectionBusHttp(
 }
 
 /**
+ * A GET that is asked again when it came back with no answer at all (a transport failure or a timeout) or with
+ * a 5xx: twice, one second then three seconds apart. A 401/403 is a gate, not a bad network, so it is never
+ * retried.
+ *
+ * Why: on the emulator run of 2026-12-16 GoBus's 22 KB `regionsWithStations` answer dropped once and the
+ * picker spent the whole visit without GoBus's station list («قائمة محطات جو باص ما اتحمّلتش دلوقتي»), so a
+ * city pick could only ask the other companies. A user on a weak mobile network in Egypt meets the same drop;
+ * one retry is the difference between a complete list and a silently partial one.
+ */
+class RetryingBusHttp(
+    private val inner: BusHttp,
+    private val delaysMs: List<Long> = listOf(1_000L, 3_000L),
+) : BusHttp {
+    override suspend fun get(url: String): BusHttpResponse? {
+        var answer = inner.get(url)
+        var attempt = 0
+        while (attempt < delaysMs.size && (answer == null || (answer.status !in 200..299 && answer.status != 401 && answer.status != 403))) {
+            delay(delaysMs[attempt])
+            attempt++
+            answer = inner.get(url)
+        }
+        return answer
+    }
+}
+
+/**
  * The answer the screen needs: either trips with a provenance line, or a
  * failure that carries the operator's own booking page so the person can
  * still act. Port of `readBusTrips` / `readBusSeats` / `readBusPlaces`
  * in server/_liveBus.js — minus the relay, which native does not need.
  */
-class BusApi(private val http: BusHttp = UrlConnectionBusHttp()) {
+class BusApi(
+    private val http: BusHttp = UrlConnectionBusHttp(),
+    /** Station lists retry once the network drops: the whole picker depends on them. */
+    private val placesHttp: BusHttp = RetryingBusHttp(http),
+) {
 
     /** SuperJet + Blue Bus, through the same HTTP seam (see DistribusionApi.kt). */
-    val distribusion: DistribusionApi = DistribusionApi(http)
+    val distribusion: DistribusionApi = DistribusionApi(RetryingBusHttp(http))
 
     suspend fun readBusTrips(operator: String, from: String, to: String, dateIso: String): BusTripsResult {
         val readAt = Instant.now()
@@ -259,10 +289,20 @@ class BusApi(private val http: BusHttp = UrlConnectionBusHttp()) {
 
     suspend fun readBusPlaces(operator: String): BusPlacesResult {
         val readAt = Instant.now()
+        val result = readBusPlacesOnce(operator, readAt)
+        if (result is BusPlacesResult.Failed) {
+            // One line per failure so a repeating source failure is visible instead of looking like a network
+            // day: operator, error, the URL that failed and when.
+            Log.w(TAG_BUS, "places ${operator} failed (${result.error}) url=${result.sourceUrl} at=${readAt}")
+        }
+        return result
+    }
+
+    private suspend fun readBusPlacesOnce(operator: String, readAt: Instant): BusPlacesResult {
         return when (operator) {
             BusOperatorIds.GOBUS -> {
                 val url = BusEndpoints.GOBUS_NETWORK
-                val resp = http.get(url) ?: return BusPlacesResult.Failed(operator, BusError.UpstreamUnreachable, readAt, url)
+                val resp = placesHttp.get(url) ?: return BusPlacesResult.Failed(operator, BusError.UpstreamUnreachable, readAt, url)
                 if (resp.status == 401 || resp.status == 403) {
                     return BusPlacesResult.Failed(operator, BusError.Gated, readAt, url)
                 }
@@ -275,8 +315,8 @@ class BusApi(private val http: BusHttp = UrlConnectionBusHttp()) {
             }
             BusOperatorIds.HIGHJET -> {
                 val url = BusEndpoints.HIGHJET_ROUTES
-                val routesResp = http.get(url) ?: return BusPlacesResult.Failed(operator, BusError.UpstreamUnreachable, readAt, url)
-                val stopsResp = http.get(BusEndpoints.HIGHJET_STOPS)
+                val routesResp = placesHttp.get(url) ?: return BusPlacesResult.Failed(operator, BusError.UpstreamUnreachable, readAt, url)
+                val stopsResp = placesHttp.get(BusEndpoints.HIGHJET_STOPS)
                     ?: return BusPlacesResult.Failed(operator, BusError.UpstreamUnreachable, readAt, url)
                 if (routesResp.status == 401 || routesResp.status == 403 || stopsResp.status == 401 || stopsResp.status == 403) {
                     return BusPlacesResult.Failed(operator, BusError.Gated, readAt, url)
@@ -291,5 +331,9 @@ class BusApi(private val http: BusHttp = UrlConnectionBusHttp()) {
             }
             else -> BusPlacesResult.Failed(operator, BusError.BadRequest, readAt, "")
         }
+    }
+
+    companion object {
+        const val TAG_BUS = "RafeeqBus"
     }
 }
