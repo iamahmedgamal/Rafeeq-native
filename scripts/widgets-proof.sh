@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# إثبات الودجتات على شاشة رئيسية حقيقية (مش preview): بنحط ودجت الصلاة على لانشر الإيميوليتر
-# وبنصوّره، وبنحاول نكبّره/نصغّره للمقاسات الأربعة، وبعدين بنبدّل الخلفية من التفضيلات ونصوّر تاني.
-# كل خطوة بتسيب شجرة الـUI جنبها، ولو خطوة فشلت بنكتبها في اللوج بدل ما نفترض إنها نجحت.
+# إثبات الودجت على شاشة رئيسية حقيقية + تبديل الخلفية + فحص لمس الآية — كله على نفس الهاش.
+# (١) بنحط ودجت الصلاة من قايمة ودجات اللانشر بـdraganddrop (السحب العادي بـswipe ما اشتغلش)،
+#     وبنكبّره/نصغّره للمقاسات الأربعة.
+# (٢) بنبدّل صورة الخلفية من التفضيلات ونصوّر قبل/بعد.
+# (٣) بنسحب قاعدة بيانات الآيات من الجهاز ونفحص جدول glyphs، وبنجرّب ضغطة مطوّلة بـmotionevent.
 set -u
 OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
-log() { echo "[widgets] $*"; }
+log() { echo "[wproof] $*"; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 shot() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; }
 keep() { cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; }
@@ -22,8 +24,24 @@ print(" | ".join(seen))
 PY
 }
 tap() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
-longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input swipe "$1" "$2" "$1" "$2" 1200; }
 clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "فهمت" || tap "إغلاق"; then sleep 2; else return 1; fi; done; }
+widget_box() { # اطبع حدود ودجت الصلاة على الشاشة الرئيسية (أوسع عقدة فيها الوقت/الصلاة)
+  python3 - /tmp/ui.xml <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1])
+best=None
+for n in t.iter('node'):
+    p=(n.get('package') or '')
+    hay=((n.get('text') or '')+' '+(n.get('content-desc') or ''))
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if 'eg.rafeeq.app' in p and ('صفحة' in hay or 'مواقيت' in hay or ':' in hay):
+        if best is None or (x2-x1)*(y2-y1) > (best[2]-best[0])*(best[3]-best[1]):
+            best=(x1,y1,x2,y2)
+print(" ".join(map(str,best)) if best else "")
+PY
+}
 
 adb wait-for-device
 adb shell wm size 1170x2532 >/dev/null 2>&1
@@ -40,74 +58,152 @@ adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" mkdir -p shared_prefs
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
 
-# ١) افتح التطبيق مرة عشان يبعت snapshot المواقيت للودجت (الودجت بيرسم من غير نت، بس البذرة من التطبيق).
+# ============ ١) الودجت على الشاشة الرئيسية ============
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
 clear_overlays || true
-tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
-clear_overlays || true
-tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
-dump; keep widgets-app-home; texts > "$OUT/widgets-app-home-text.txt"
-log "app opened; snapshot key present: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
+tap "الرئيسية" >/dev/null 2>&1 || true; sleep 4
+log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
 
-# ٢) الرئيسية → ضغط مطوّل على مكان فاضي → الودجات
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
 adb shell input swipe 585 1500 585 1500 1300; sleep 3
-dump; shot widgets-home-longpress; keep widgets-home-longpress; texts > "$OUT/widgets-home-longpress-text.txt"
-log "after long-press: $(texts | head -c 200)"
-if tap "الودجات" "Widgets" "ودجات"; then
-  sleep 4; dump; shot widgets-picker; keep widgets-picker; texts > "$OUT/widgets-picker-text.txt"
-  log "picker: $(texts | head -c 240)"
-  # دوّر على قسم رفيق في القايمة
-  for i in 1 2 3 4 5 6; do
-    dump
-    if grep -q "رفيق" /tmp/ui.xml; then log "found رفيق in the picker (attempt $i)"; break; fi
-    adb shell input swipe 585 1900 585 900 300; sleep 2
-  done
-  dump; keep widgets-picker-rafeeq; texts > "$OUT/widgets-picker-rafeeq-text.txt"
-  shot widgets-picker-rafeeq
-  if tap "رفيق"; then sleep 3; dump; keep widgets-picker-rafeeq-open; texts > "$OUT/widgets-picker-rafeeq-open-text.txt"; log "rafeeq widgets: $(texts | head -c 240)"; fi
-  dump
-  # اللانشر بيفك الودجت من المعاينة بسحب مطوّل لمكانه، مش بضغطة على العنوان.
-  PT=$(python3 - /tmp/ui.xml <<'PY2'
+if tap "الودجات" "Widgets"; then
+  sleep 4; dump; log "picker apps: $(texts | head -c 160)"
+  for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
+  if tap "رفيق"; then sleep 3; dump; keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"; fi
+  PT=$(python3 - /tmp/ui.xml <<'PY'
 import sys, re, xml.etree.ElementTree as ET
-t=ET.parse(sys.argv[1])
-best=None
+t=ET.parse(sys.argv[1]); best=None
 for n in t.iter('node'):
-    d=(n.get('content-desc') or ''); tx=(n.get('text') or '').strip()
-    hay=d+' '+tx
+    hay=((n.get('content-desc') or '')+' '+(n.get('text') or ''))
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if 'مواقيت الصلاة' in hay and (y2-y1)>120:
-        best=((x1+x2)//2,(y1+y2)//2)
-        break
-print(best[0], best[1]) if best else print("")
-PY2
+    if 'مواقيت الصلاة' in hay and (y2-y1) > 120:
+        best=((x1+x2)//2,(y1+y2)//2); break
+print(" ".join(map(str,best)) if best else "")
+PY
 )
   if [ -n "${PT:-}" ]; then
     set -- $PT
-    log "dragging the prayer widget from $1,$2 to the home screen"
-    adb shell input swipe "$1" "$2" "$1" 900 1400
-    sleep 4
-    dump; shot widgets-home-placed; keep widgets-home-placed; texts > "$OUT/widgets-home-placed-text.txt"
+    log "drag-and-drop the preview from $1,$2"
+    adb shell input draganddrop "$1" "$2" 585 900 1500 >/dev/null 2>&1 || adb shell input swipe "$1" "$2" 585 900 2000
+    sleep 5
+    dump; shot wproof-home-placed; keep wproof-home-placed; texts > "$OUT/wproof-home-placed-text.txt"
     log "after drag: $(texts | head -c 200)"
+    BOX=$(widget_box); log "widget box on home: ${BOX:-none}"
+    if [ -n "${BOX:-}" ]; then
+      set -- $BOX
+      shot wproof-size-4x2; cp /tmp/ui.xml "$OUT/wproof-size-4x2.xml" 2>/dev/null || true
+      CX=$(( ($1+$3)/2 )); CY=$(( ($2+$4)/2 ))
+      # (أ) 4×3: اضغط مطوّل على الودجت، وبعدين اسحب المقبض السفلي لتحت
+      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2; dump; keep wproof-resize-frame
+      adb shell input swipe "$1" "$4" "$1" $(( $4 + 300 )) 1200; sleep 3
+      dump; shot wproof-size-4x3; keep wproof-size-4x3
+      log "4x3 box: $(widget_box)"
+      # (ب) 4×1: اسحب المقبض السفلي لفوق
+      BOX=$(widget_box); set -- $BOX
+      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
+      adb shell input swipe "$1" "$4" "$1" $(( $4 - 400 )) 1200; sleep 3
+      dump; shot wproof-size-4x1; keep wproof-size-4x1
+      log "4x1 box: $(widget_box)"
+      # (ج) 2×2: اسحب الحد الجانبي
+      BOX=$(widget_box); set -- $BOX
+      CX=$(( ($1+$3)/2 )); CY=$(( ($2+$4)/2 ))
+      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
+      adb shell input swipe "$3" "$CY" $(( ($1+$3)/2 )) "$CY" 1200; sleep 3
+      dump; shot wproof-size-2x2; keep wproof-size-2x2
+      log "2x2 box: $(widget_box)"
+      # (د) رجّع 4×2
+      BOX=$(widget_box); set -- $BOX
+      CX=$(( ($1+$3)/2 )); CY=$(( ($2+$4)/2 ))
+      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
+      adb shell input swipe "$3" "$CY" 1100 "$CY" 1200; sleep 2
+      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
+      adb shell input swipe "$1" "$4" "$1" $(( $4 + 200 )) 1200; sleep 3
+      dump; shot wproof-size-4x2-back; keep wproof-size-4x2-back
+      log "back box: $(widget_box)"
+      # ============ ٢) تبديل الخلفية ============
+      adb push app/src/main/res/drawable-nodpi/cairo_metro_map_2024.jpg /data/local/tmp/bg2.jpg >/dev/null 2>&1
+      adb shell run-as "$PKG" cp /data/local/tmp/bg2.jpg files/bg2.jpg >/dev/null 2>&1
+      P=$(adb shell run-as "$PKG" pwd < /dev/null 2>/dev/null | tr -d '\r')
+      log "app data dir: ${P:-unknown}"
+      # المستقبل مش مُصدَّر (exported=false) فمفيش broadcast من الشِل؛ منبّه الدقيقة اللي المزوّد
+      # بيجدوله هو اللي بيعيد الرسم، فبنستنى حدود دقيقة.
+      sleep 5; adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+      shot wproof-bg-before; keep wproof-bg-before
+      # اكتب المفتاح في تفضيلات الودجت
+      python3 - "$OUT" <<'PY2'
+import sys, os
+print("bg key is written from the runner below")
+PY2
+      adb shell run-as "$PKG" sh -c 'cat shared_prefs/rafeeq_widget.xml' < /dev/null 2>/dev/null | tr -d '\r' > /tmp/wprefs.xml
+      APP_DIR="${P:-/data/user/0/eg.rafeeq.app}"
+      python3 - "$APP_DIR" <<'PY3'
+import re, sys
+p='/tmp/wprefs.xml'
+s=open(p,encoding='utf-8').read()
+key='<string name="bg">file:'+sys.argv[1]+'/files/bg2.jpg</string>'
+if 'name="bg"' in s:
+    s=re.sub(r'<string name="bg">[^<]*</string>', key, s)
+else:
+    s=s.replace('</map>', '    '+key+'\n</map>')
+open('/tmp/wprefs2.xml','w',encoding='utf-8').write(s)
+print('prefs rewritten')
+PY3
+      adb push /tmp/wprefs2.xml /data/local/tmp/wprefs2.xml >/dev/null 2>&1
+      adb shell run-as "$PKG" cp /data/local/tmp/wprefs2.xml shared_prefs/rafeeq_widget.xml >/dev/null 2>&1
+      log "waiting for the widget's own minute alarm to redraw"
+      sleep 70
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+      shot wproof-bg-after; dump; keep wproof-bg-after
+      log "bg after: $(widget_box)"
+    else
+      log "widget not on the home screen"
+      shot wproof-home-noplace
+    fi
   else
-    log "NOT FOUND: prayer widget preview bounds"
+    log "NOT FOUND: prayer widget preview in the picker"
+    shot wproof-picker-nopreview
   fi
 else
-  log "NOT FOUND: الودجات in the home long-press menu"
+  log "NOT FOUND: الودجات in the long-press menu"
 fi
 
-# ٣) الخلفية: اكتب مفتاح الصورة (preset افتراضي) وأعد الرسم
-adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' > "$OUT/widgets-prefs-before.txt" || true
-log "widget prefs: $(head -c 300 "$OUT/widgets-prefs-before.txt")"
+# ============ ٣) لمس الآية: القاعدة + جدول glyphs + ضغطة مطوّلة ============
+adb exec-out run-as "$PKG" cat files/mushaf/ayahinfo/ayahinfo_1280.db > /tmp/ayahinfo.db 2>/dev/null || true
+log "ayahinfo db bytes on runner: $(wc -c < /tmp/ayahinfo.db 2>/dev/null)"
+sqlite3 /tmp/ayahinfo.db "select type||':'||name from sqlite_master order by name;" 2>&1 | head -20 | tee "$OUT/ayahinfo-tables.txt"
+log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1 | head -1)"
 
-# ٤) أي خطأ في نفخ الودجت بيبان في اللانشر — بنسجّله
-adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost" | tail -60 > "$OUT/logcat-widget.txt" || true
-log "launcher widget log lines: $(wc -l < "$OUT/logcat-widget.txt" 2>/dev/null)"
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+adb shell input tap 351 2291; sleep 3
+clear_overlays || true
+tap "المصحف" >/dev/null 2>&1 || true; sleep 4
+clear_overlays || true
+tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+clear_overlays || true
+dump; shot wproof-mushaf-open; keep wproof-mushaf-open
+log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
+# ضغطة مطوّلة بـmotionevent (DOWN ثم UP بعد ~1.2 ثانية) في وسط الصفحة
+adb shell input motionevent DOWN 585 1240; sleep 1; adb shell input motionevent UP 585 1240; sleep 3
+dump; shot wproof-mushaf-select; keep wproof-mushaf-select; texts > "$OUT/wproof-mushaf-select-text.txt"
+log "selection row: $(grep -c 'استمع من هنا' /tmp/ui.xml)"
+if grep -q "استمع من هنا" /tmp/ui.xml; then
+  if tap "تفسير"; then sleep 3; dump; shot wproof-mushaf-tafsir; keep wproof-mushaf-tafsir
+    log "tafsir title: $(grep -o 'تفسير آيات صفحة [0-9]* ([^)]*)' /tmp/ui.xml | head -1)"
+  fi
+else
+  # ضغطة مطوّلة بديلة: سحب بطيء بمسافة صغيرة
+  adb shell input swipe 585 1240 590 1240 1500; sleep 3
+  dump; shot wproof-mushaf-select2; keep wproof-mushaf-select2; texts > "$OUT/wproof-mushaf-select2-text.txt"
+  log "selection row (2nd try): $(grep -c 'استمع من هنا' /tmp/ui.xml)"
+fi
 
-# ٥) لقطات نهائية
-adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-shot widgets-home-final; dump; keep widgets-home-final; texts > "$OUT/widgets-home-final-text.txt"
+adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost|mushaf|Ayahinfo" | tail -60 > "$OUT/logcat-proof.txt" || true
 log "done"
