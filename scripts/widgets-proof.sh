@@ -48,7 +48,7 @@ tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
 clear_overlays || true
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
 dump; keep widgets-app-home; texts > "$OUT/widgets-app-home-text.txt"
-log "app opened; snapshot key present: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml 2>/dev/null | tr -d '\r')"
+log "app opened; snapshot key present: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
 
 # ٢) الرئيسية → ضغط مطوّل على مكان فاضي → الودجات
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
@@ -66,7 +66,9 @@ if tap "الودجات" "Widgets" "ودجات"; then
   done
   dump; keep widgets-picker-rafeeq; texts > "$OUT/widgets-picker-rafeeq-text.txt"
   shot widgets-picker-rafeeq
-  if tap "مواقيت الصلاة"; then
+  if tap "رفيق"; then sleep 3; dump; keep widgets-picker-rafeeq-open; texts > "$OUT/widgets-picker-rafeeq-open-text.txt"; log "rafeeq widgets: $(texts | head -c 240)"; fi
+  dump
+  if tap "مواقيت الصلاة" "مواقيت" "الصلاة"; then
     sleep 4; dump; shot widgets-place; keep widgets-place; texts > "$OUT/widgets-place-text.txt"
     log "placement screen: $(texts | head -c 240)"
     # اللانشر بيسأل «إضافة» أو بيسيبك تسحب الودجت لمكانه
@@ -81,7 +83,7 @@ else
 fi
 
 # ٣) الخلفية: اكتب مفتاح الصورة (preset افتراضي) وأعد الرسم
-adb shell run-as "$PKG" sh -c 'cat shared_prefs/rafeeq_widget.xml' 2>/dev/null | tr -d '\r' > "$OUT/widgets-prefs-before.txt" || true
+adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' > "$OUT/widgets-prefs-before.txt" || true
 log "widget prefs: $(head -c 300 "$OUT/widgets-prefs-before.txt")"
 
 # ٤) لقطات نهائية
