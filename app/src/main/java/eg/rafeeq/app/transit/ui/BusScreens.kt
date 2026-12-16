@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +37,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -558,6 +561,12 @@ private fun BusPlacePickerRow(
         }
     }
     val shown = matches.take(8)
+    // The field is inside the screen's scrolling column, so an opened list is laid out BELOW the field and, for
+    // «إلى» (which sits ~216px lower than «من»), entirely under the fold: the log showed options=66, shown=8 and
+    // the screen showed nothing at all. Asking the scroll container to bring the picker into view when it opens
+    // is the smallest fix that leaves the board's shape alone.
+    val bringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(expanded) { if (expanded) runCatching { bringIntoView.bringIntoView() } }
     // One line per render of each field: the «إلى» list came up empty while «من» had two rows, and neither the
     // hierarchy nor the pixels showed a single row — so the count has to come from the code, not from guessing.
     android.util.Log.d(
@@ -565,7 +574,7 @@ private fun BusPlacePickerRow(
         "picker label=$label options=${options.size} matches=${matches.size} shown=${shown.size} " +
             "expanded=$expanded query='$query'",
     )
-    Column {
+    Column(Modifier.bringIntoViewRequester(bringIntoView)) {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
         Box(
             Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
