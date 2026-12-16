@@ -706,19 +706,10 @@ private fun BusOperatorGroupSection(
                                 "group ${group.operatorId} trips=${state.trips.size} shown=${shown.size} " +
                                     "first=${state.trips.firstOrNull()?.departAt} last=${state.trips.lastOrNull()?.departAt}",
                             )
-                            // Every trip the company answered with, in its own bounded scroller. The page's own
-                            // scroll never moved on the runner (five swipes, identical bounds), so with 11 GoBus
-                            // trips — the 23:00 among them — only the first card was reachable. A capped list that
-                            // scrolls itself keeps the board's shape and makes all 11 reachable.
-                            Column(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 520.dp)
-                                    .verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                            ) {
-                                shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
-                            }
+                            // The trips are part of the screen's own scroll (design decision, Muse 2026-12-16):
+                            // the screen scrolls as one page, so no inner scroller here. With 11 GoBus trips the
+                            // 23:00 card is simply further down the same scroll.
+                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
                         }
                     }
                 }
