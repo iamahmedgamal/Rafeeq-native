@@ -92,6 +92,10 @@ dump
 PT=$(pagepoint)
 if [ -n "${PT:-}" ]; then
   set -- $PT; log "long-press ayah at $1,$2"; adb shell input swipe "$1" "$2" "$1" "$2" 900; sleep 2
+  if ! grep -q "استمع من هنا" /tmp/ui.xml; then
+    log "retry long-press at the page centre"
+    adb shell input swipe 585 1240 585 1240 900; sleep 2
+  fi
   dump; shot probe2-mushaf-604-select; keep probe2-mushaf-604-select; texts > "$OUT/probe2-mushaf-604-select-text.txt"
   if grep -q "استمع من هنا" /tmp/ui.xml; then
     log "selection row appeared (hit-test landed)"
@@ -110,7 +114,6 @@ dump
 if ! grep -qF "ليلي" /tmp/ui.xml; then adb shell input tap 585 1200; sleep 2; dump; fi
 if tap "ليلي"; then
   sleep 3
-  adb shell cmd uimode night no >/dev/null 2>&1; sleep 2
   capture_page probe2-mushaf-604-day
 else
   log "NOT FOUND: ليلي chip"
@@ -127,9 +130,19 @@ adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 14
 clear_overlays || true
 tap_frac 0.90 0.905; sleep 3
-dump; log "home texts: $(head -c 200 <(texts))"
-if ! tap "بدّل منتجك" "منتجك"; then adb shell input swipe 585 1700 585 900 300; sleep 2; tap "بدّل منتجك" "منتجك" >/dev/null 2>&1 || true; fi
-sleep 3; dump
+clear_overlays || true
+dump; log "home texts: $(texts | head -c 160)"
+reach_products() {
+  local i
+  for i in 1 2 3 4; do
+    dump
+    if tap "بدّل منتجك" "منتجك"; then sleep 3; clear_overlays || true; dump; return 0; fi
+    adb shell input swipe 585 1700 585 900 300; sleep 2
+  done
+  return 1
+}
+reach_products || log "products tile not reachable"
+dump
 if grep -qF "فهمت" /tmp/ui.xml; then
   shot probe2-guide-open; keep probe2-guide-open; texts > "$OUT/probe2-guide-open-text.txt"
   log "guide open; فهمت bounds: $(grep -o 'text="فهمت"[^/]*bounds="[^"]*"' /tmp/ui.xml | head -1)"
@@ -182,6 +195,8 @@ adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 tap_frac 0.50 0.905; sleep 3
+clear_overlays || true
+dump
 if tap "القطارات"; then
   sleep 3; dump; keep probe2-trains-top; shot probe2-trains-top; texts > "$OUT/probe2-trains-top-text.txt"
   log "before picking stations: المقاعد الحية=$(grep -c 'المقاعد الحية' /tmp/ui.xml)"
