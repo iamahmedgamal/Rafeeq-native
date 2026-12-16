@@ -699,6 +699,13 @@ private fun BusOperatorGroupSection(
                         }
                         else -> {
                             BusMuted("الرحلات دي مقروءة دلوقتي من موقع الشركة — المقاعد ممكن تتغير.")
+                            // How many trips the model actually holds for this company: the board showed one
+                            // card while GoBus's answer for one station pair alone carried four.
+                            android.util.Log.d(
+                                "RafeeqBus",
+                                "group ${group.operatorId} trips=${state.trips.size} shown=${shown.size} " +
+                                    "first=${state.trips.firstOrNull()?.departAt} last=${state.trips.lastOrNull()?.departAt}",
+                            )
                             shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
                         }
                     }
