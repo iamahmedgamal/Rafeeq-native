@@ -659,14 +659,18 @@ fun MushafReaderScreen(
         // Hidden with the chrome; tap the page to bring it back.
         if (chromeVisible) {
             Column(
-                // Bottom clearance for the Ask FAB: it floats 84dp above
-                // the nav inset at 44dp tall, and this strip's viewport
-                // ends at the tab-bar top (58dp), so the FAB covers the
-                // strip's bottom 70dp at the right edge. 78dp of bottom
-                // padding lifts the last control row clear of it; the FAB
-                // itself stays where Ahmed settled it.
+                // 78dp of bottom padding used to lift the last control row
+                // clear of the Ask circle — but AppHost does not compose the
+                // circle at all while this reader is open, so that space was
+                // dead: it held the page 234px short of the screen bottom and
+                // the page had to be fitted ~15% smaller to stay whole above
+                // the strip (Muse, 2026-12-16: «شيل الفراغ وكبّر الصفحة»).
+                // The clearance is gone; 8dp matches the strip's top padding
+                // so the second row keeps a margin instead of sitting flush
+                // on the screen edge, and navigationBarsPadding still lifts
+                // the strip if the system bars are swiped into view.
                 modifier = Modifier.navigationBarsPadding()
-                    .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 78.dp),
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Two rows of four (Mewiz, 2026-12-15): an icon plus one short, complete word.

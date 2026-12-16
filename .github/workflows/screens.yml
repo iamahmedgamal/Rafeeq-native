@@ -101,7 +101,7 @@ jobs:
             adb shell run-as eg.rafeeq.app mkdir -p shared_prefs
             adb shell run-as eg.rafeeq.app cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
             adb shell run-as eg.rafeeq.app cat shared_prefs/rafeeq_local.xml | tee shots/prefs-written.txt
-            bash scripts/screens.sh
+            bash scripts/probe.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
