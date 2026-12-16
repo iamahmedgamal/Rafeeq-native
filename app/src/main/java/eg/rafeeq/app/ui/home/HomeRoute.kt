@@ -18,6 +18,11 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val health = services.flags.healthFeatures
     var order by remember { mutableStateOf(HomeOrderStore.load(services.store)) }
     var hintSeen by remember { mutableStateOf(HomeHintStore.seen(services.store)) }
+    // Taught once per install: the flag is written the first time the home draws the hint, not when
+    // somebody touches it. hintSeen stays false for the rest of this first run, so the line is
+    // readable on the launch that shows it and gone on every cold start after that — including for
+    // the person who opened the app twice and never opened edit mode.
+    LaunchedEffect(Unit) { if (!HomeHintStore.seen(services.store)) HomeHintStore.mark(services.store) }
     val now = java.time.Instant.ofEpochMilli(homeClock(60_000L) { services.clock().toEpochMilli() })
     val cairoDate = now.atZone(eg.rafeeq.app.worship.PrayerCalendar.EGYPT).toLocalDate()
     val prayerSnapshot = remember(now.epochSecond / 60) { eg.rafeeq.app.worship.ui.WorshipCache.snapshot(services.store) }

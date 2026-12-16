@@ -153,7 +153,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     Text("الأقسام الرئيسية", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
                         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { edit = true; onOrderHintSeen() }))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                // Same lane as the heading: in edit mode these two pills wrap onto the next line and
+                // «تم» landed under the Ask button (2026-12-16, frame 43-edit-open).
+                Row(Modifier.padding(start = 76.dp), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     val pill = Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
                     val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
                     if (edit) Box(pill.background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash).clickable { edit = false }.padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
