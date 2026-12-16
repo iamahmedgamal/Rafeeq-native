@@ -68,15 +68,32 @@ if tap "الودجات" "Widgets" "ودجات"; then
   shot widgets-picker-rafeeq
   if tap "رفيق"; then sleep 3; dump; keep widgets-picker-rafeeq-open; texts > "$OUT/widgets-picker-rafeeq-open-text.txt"; log "rafeeq widgets: $(texts | head -c 240)"; fi
   dump
-  if tap "مواقيت الصلاة" "مواقيت" "الصلاة"; then
-    sleep 4; dump; shot widgets-place; keep widgets-place; texts > "$OUT/widgets-place-text.txt"
-    log "placement screen: $(texts | head -c 240)"
-    # اللانشر بيسأل «إضافة» أو بيسيبك تسحب الودجت لمكانه
-    if tap "إضافة" "Add" "أضف"; then sleep 4; else adb shell input swipe 585 1600 585 900 600; sleep 4; fi
-    dump; shot widgets-home-added; keep widgets-home-added; texts > "$OUT/widgets-home-added-text.txt"
-    log "after adding: $(texts | head -c 240)"
+  # اللانشر بيفك الودجت من المعاينة بسحب مطوّل لمكانه، مش بضغطة على العنوان.
+  PT=$(python3 - /tmp/ui.xml <<'PY2'
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1])
+best=None
+for n in t.iter('node'):
+    d=(n.get('content-desc') or ''); tx=(n.get('text') or '').strip()
+    hay=d+' '+tx
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if 'مواقيت الصلاة' in hay and (y2-y1)>120:
+        best=((x1+x2)//2,(y1+y2)//2)
+        break
+print(best[0], best[1]) if best else print("")
+PY2
+)
+  if [ -n "${PT:-}" ]; then
+    set -- $PT
+    log "dragging the prayer widget from $1,$2 to the home screen"
+    adb shell input swipe "$1" "$2" "$1" 900 1400
+    sleep 4
+    dump; shot widgets-home-placed; keep widgets-home-placed; texts > "$OUT/widgets-home-placed-text.txt"
+    log "after drag: $(texts | head -c 200)"
   else
-    log "NOT FOUND: مواقيت الصلاة preview in the picker"
+    log "NOT FOUND: prayer widget preview bounds"
   fi
 else
   log "NOT FOUND: الودجات in the home long-press menu"
