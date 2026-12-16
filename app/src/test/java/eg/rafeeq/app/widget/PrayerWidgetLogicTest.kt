@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.TimeZone
 
 /**
  * The widget's brain, proved here rather than by reading it. Every expected value below comes from the
@@ -165,6 +166,63 @@ class PrayerWidgetLogicTest {
         assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(60_000L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(0L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(-5L))
+    }
+
+    @Test
+    fun `the progress bar is the share of the gap between two prayers that has passed`() {
+        val previous = 1_000_000L
+        val next = previous + 4L * 60L * 60L * 1000L
+        assertEquals(0f, PrayerWidgetLogic.progressFraction(previous, next, previous), 0.001f)
+        assertEquals(0.5f, PrayerWidgetLogic.progressFraction(previous, next, previous + 2L * 60L * 60L * 1000L), 0.001f)
+        assertEquals(1f, PrayerWidgetLogic.progressFraction(previous, next, next), 0.001f)
+        // No previous prayer on record: no bar, never a guessed fraction.
+        assertEquals(0f, PrayerWidgetLogic.progressFraction(0L, next, next - 1L), 0.001f)
+    }
+
+    @Test
+    fun `the six rows put Shuruq between Fajr and Dhuhr and never mark it as the next prayer`() {
+        val zone = TimeZone.getTimeZone("Asia/Riyadh")
+        val rows = PrayerWidgetLogic.sixRows(riyadh[0], KEY_DHUHR, true, 0L, zone)
+        assertEquals(
+            listOf(KEY_FAJR, KEY_SUNRISE, KEY_DHUHR, KEY_ASR, KEY_MAGHRIB, KEY_ISHA),
+            rows.map { it.key }
+        )
+        assertEquals("الشروق", rows[1].label)
+        assertTrue(rows[1].isEvent)
+        assertFalse(rows[1].isNext)
+        assertTrue(rows[2].isNext)
+    }
+
+    @Test
+    fun `the rows that already happened are marked past and the rest are not`() {
+        val zone = TimeZone.getTimeZone("Asia/Riyadh")
+        // 2026-12-07 13:00 in Riyadh: Fajr, Shuruq and Dhuhr have passed; Asr onwards have not.
+        val now = 1796637600000L
+        val rows = PrayerWidgetLogic.sixRows(riyadh[0], KEY_ASR, true, now, zone)
+        assertEquals(listOf(true, true, true, false, false, false), rows.map { it.isPast })
+        assertTrue(rows[3].isNext)
+    }
+
+    @Test
+    fun `Friday names the Dhuhr row الجمعة`() {
+        val zone = TimeZone.getTimeZone("Asia/Riyadh")
+        assertTrue(PrayerWidgetLogic.isFridayLabel("2026-12-18", zone))
+        assertFalse(PrayerWidgetLogic.isFridayLabel("2026-12-16", zone))
+        val friday = listOf(day("2026-12-18", "05:06", "06:29", "11:50", "14:48", "17:07", "18:37"))
+        val state = PrayerWidgetLogic.state(snapshot(friday), 1797584400000L)
+        assertTrue(state is WidgetState.Ready)
+        val ready = state as WidgetState.Ready
+        assertTrue(ready.friday)
+        assertEquals("الجمعة", ready.rows.first { it.key == KEY_DHUHR }.label)
+    }
+
+    @Test
+    fun `the date line is written out in Western digits`() {
+        val zone = TimeZone.getTimeZone("Asia/Riyadh")
+        val text = PrayerWidgetLogic.gregorianDate(1797411600000L, zone)
+        assertTrue(text, text.contains("2026"))
+        assertTrue(text, text.contains("16"))
+        assertFalse(text, text.any { it in '\u0660'..'\u0669' })
     }
 
     @Test
