@@ -25,15 +25,22 @@ import org.junit.Test
 class ThemeChoiceTest {
 
     @Test
-    fun `a phone that has never chosen opens on the system theme, not on light`() {
+    fun `a phone that has never chosen opens dark`() {
         val settings = AppSettings(MemoryStore())
-        assertEquals("a fresh install must follow the phone, not force light", NightModes.SYSTEM, settings.mode)
+        assertEquals("a fresh install opens dark; system stays an explicit option", NightModes.NIGHT, settings.mode)
     }
 
     @Test
-    fun `an unknown stored value follows the phone instead of forcing light`() {
+    fun `an unknown stored value falls back to the dark default`() {
         val settings = AppSettings(MemoryStore(mapOf("theme" to "night")))
-        assertEquals("«night» is not one of our modes, so the phone decides", NightModes.SYSTEM, settings.mode)
+        assertEquals("«night» is not one of our modes, so the dark default decides", NightModes.NIGHT, settings.mode)
+    }
+
+    @Test
+    fun `a saved choice is never changed by the default`() {
+        for (mode in NightModes.ALL) {
+            assertEquals("saved $mode must survive untouched", mode, AppSettings(MemoryStore(mapOf("theme" to mode))).mode)
+        }
     }
 
     @Test
@@ -63,7 +70,7 @@ class ThemeChoiceTest {
     fun `the system mode asks the phone, in both directions`() {
         assertTrue("a dark phone makes the app dark", NightModes.isDark(NightModes.SYSTEM, systemDark = true))
         assertFalse("a light phone makes the app light", NightModes.isDark(NightModes.SYSTEM, systemDark = false))
-        assertTrue("a missing value is the system mode", NightModes.isDark(null, systemDark = true))
+        assertTrue("a missing value is the dark default, even on a light phone", NightModes.isDark(null, systemDark = false))
     }
 
     @Test

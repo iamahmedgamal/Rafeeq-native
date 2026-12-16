@@ -1,5 +1,7 @@
 package eg.rafeeq.app.abroad
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 /** No country visa database is bundled in this snapshot. These are preparation prompts, not entry rules. */
 object TravelPrep {
     enum class Purpose(val label: String) {
@@ -19,12 +21,12 @@ object TravelPrep {
 
     fun cleanDestination(value: String): String = value.trim().replace(Regex("\\s+"), " ").take(60)
     fun destinationError(value: String): String? = when {
-        cleanDestination(value).isEmpty() -> "اكتب اسم البلد الأول"
-        cleanDestination(value).length < 2 -> "اسم البلد قصير جدًا"
+        cleanDestination(value).isEmpty() -> ProTravelChrome.tr("اكتب اسم البلد الأول")
+        cleanDestination(value).length < 2 -> ProTravelChrome.tr("اسم البلد قصير جدًا")
         else -> null
     }
 
     /** Deliberately never claims visa-free / visa-on-arrival without verified country-specific evidence. */
     fun statusLabel(destination: String): String = if (destinationError(destination) == null)
-        "لازم تتأكد من سفارة البلد قبل الحجز" else "اكتب وجهتك عشان نجهزلك قائمة المراجعة"
+        ProTravelChrome.tr("لازم تتأكد من سفارة البلد قبل الحجز") else ProTravelChrome.tr("اكتب وجهتك عشان نجهزلك قائمة المراجعة")
 }

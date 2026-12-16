@@ -6,6 +6,7 @@ import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 import androidx.compose.ui.platform.LocalContext
 import eg.rafeeq.app.offices.BundledOfficesSource
+import eg.rafeeq.app.offices.OfficeCats
 import eg.rafeeq.app.offices.ui.OfficesScreen
 import eg.rafeeq.app.offices.ui.ProviderOfficesLocation
 
@@ -18,6 +19,6 @@ object OfficesLane : LaneEntry {
             BundledOfficesSource { runCatching { ctx.assets.open("data/offices.json").bufferedReader().use { it.readText() } }.getOrNull() }
         }
         val location = androidx.compose.runtime.remember { ProviderOfficesLocation(services.location) }
-        OfficesScreen(services, nav, source = source, location = location)
+        OfficesScreen(services, nav, source = source, location = location, initialCat = OfficeCats.catFromRoute(route))
     }
 }

@@ -1,4 +1,5 @@
 package eg.rafeeq.app.mushaf
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Tafsir for the Mushaf reader — port of Worship.jsx (tafsir state,
@@ -78,13 +79,13 @@ class MushafTafsirRepository(
         val EDITIONS: List<TafsirEdition> = listOf(
             TafsirEdition(
                 id = "ar.muyassar",
-                nameAr = "التفسير الميسر",
-                sourceAr = "مجمع الملك فهد لطباعة المصحف الشريف"
+                nameAr = WorshipChrome.tr("التفسير الميسر"),
+                sourceAr = WorshipChrome.tr("مجمع الملك فهد لطباعة المصحف الشريف")
             ),
             TafsirEdition(
                 id = "ar.jalalayn",
-                nameAr = "تفسير الجلالين",
-                sourceAr = "تفسير الجلالين — المحلي والسيوطي"
+                nameAr = WorshipChrome.tr("تفسير الجلالين"),
+                sourceAr = WorshipChrome.tr("تفسير الجلالين — المحلي والسيوطي")
             )
         )
 

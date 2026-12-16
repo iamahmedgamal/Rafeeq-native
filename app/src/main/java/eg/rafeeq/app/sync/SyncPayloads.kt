@@ -1,6 +1,7 @@
 package eg.rafeeq.app.sync
 
 import eg.rafeeq.app.assistant.AssistantChat
+import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.expenses.ExpensesStore
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.goals.GoalsStore
@@ -33,6 +34,8 @@ object SyncPayloads {
     private val EXPENSE_KEYS = setOf(
         ExpensesStore.KEY,
         ExpensesStore.SETTINGS_KEY,
+        // Row-deletion tombstones travel with the rows they delete.
+        ExpensesLog.EXPENSES_DELETED_KEY,
         // Budget limits/categories (LegacyImport KNOWN): part of the expenses group.
         "rfq_monthly_budget_limit",
         "rfq_budget_categories"
@@ -109,6 +112,8 @@ object SyncPayloads {
     private fun goalsKeys(store: KeyValueStore): Set<String> {
         val keys = LinkedHashSet<String>()
         keys.add(GoalsStore.KEY)
+        // Row-deletion tombstones travel with the rows they delete.
+        keys.add(GoalsStore.DELETED_KEY)
         for (key in store.keys()) if (key.startsWith("rfq_goals")) keys.add(key)
         return keys
     }
@@ -154,7 +159,15 @@ object SyncPayloads {
                 if (docIdForKey(key) != docId) return false
                 checked.add(key to text)
             }
+            // Explicit deletion tombstones must delete locally too: without this a
+            // key deleted on the other device stayed here and was re-uploaded.
+            val deleted = Json.asObject(root["deletedKeys"])?.keys ?: emptySet()
+            for (key in deleted) {
+                if (docIdForKey(key) != docId) return false
+                if (checked.any { it.first == key }) return false
+            }
             for ((key, text) in checked) store.set(key, text)
+            for (key in deleted) store.remove(key)
             true
         }
         else -> false

@@ -46,7 +46,22 @@ class NotifReceiver : BroadcastReceiver() {
                 val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
                 val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
                 if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
-                nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body).setAutoCancel(true).build())
+                // Below Android 8 there are no channels, so everything the channel would have carried rides on the
+                // notification itself: the prayer's voice, the silence of a silent channel, the vibration choice,
+                // and a priority that actually surfaces a prayer alert (the builder default is neither).
+                if (Build.VERSION.SDK_INT < 26) {
+                    @Suppress("DEPRECATION")
+                    b.setPriority(if (NotifChannels.isPrayerChannel(channel)) Notification.PRIORITY_HIGH else Notification.PRIORITY_DEFAULT)
+                    val voice = NotifChannels.soundUriForChannel(ctx, channel)
+                    when {
+                        voice != null -> b.setSound(voice)
+                        NotifChannels.isSilentChannel(channel) -> b.setSound(null)
+                        else -> b.setDefaults(Notification.DEFAULT_SOUND)
+                    }
+                    if (NotifChannels.wantsVibration(channel)) b.setVibrate(longArrayOf(0, 250, 150, 250))
+                }
+                nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body)
+                    .setStyle(Notification.BigTextStyle().bigText(body)).setAutoCancel(true).build())
             } catch (e: Exception) {
                 android.util.Log.w("RafeeqNotif", "could not post notification $id", e)
             }

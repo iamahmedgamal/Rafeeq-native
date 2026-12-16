@@ -1,5 +1,7 @@
 package eg.rafeeq.app.schools
 
+import eg.rafeeq.app.core.ArabicDigits.latinDigits
+
 /**
  * Lane F data seams. The screen never talks to a network client directly: it asks a source, so tests
  * and renders run against [FakeSchoolsSource] and the shipped build gets whatever foundation wires.
@@ -88,14 +90,19 @@ class BundledSchoolsSource(private val readAsset: () -> String?) : SchoolsSource
     override fun online(): Boolean = true
 
     /** The asset is the whole directory, so the first page is everything and there is never a next page. */
-    override suspend fun loadDirectory(cursor: String?): Result<List<SchoolsLogic.School>> = runCatching {
-        val all = rows()
-        if (cursor == null) all else emptyList()
-    }
+    // 781KB asset parse off the caller's (main) dispatcher, like offices.
+    override suspend fun loadDirectory(cursor: String?): Result<List<SchoolsLogic.School>> = try {
+        val all = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { rows() }
+        Result.success(if (cursor == null) all else emptyList())
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+      catch (e: Exception) { Result.failure(e) }
 
-    override suspend fun loadSchool(id: String): Result<SchoolsLogic.School> = runCatching {
-        rows().firstOrNull { it.id == id } ?: error("unknown school " + id)
-    }
+    override suspend fun loadSchool(id: String): Result<SchoolsLogic.School> = try {
+        Result.success(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            rows().firstOrNull { it.id == id } ?: error("unknown school " + id)
+        })
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+      catch (e: Exception) { Result.failure(e) }
 
     private fun rows(): List<SchoolsLogic.School> {
         cached?.let { return it }
@@ -108,11 +115,11 @@ class BundledSchoolsSource(private val readAsset: () -> String?) : SchoolsSource
             val name = o["name"] as? String ?: return@mapNotNull null
             if (name.isBlank()) return@mapNotNull null
             SchoolsLogic.School(
-                id = id, name = name,
-                type = o["type"] as? String ?: "", area = o["area"] as? String ?: "",
-                address = o["address"] as? String ?: "", fees = o["fees"] as? String ?: "",
-                phone = o["phone"] as? String ?: "", gov = o["gov"] as? String ?: "",
-                stages = (SchoolsJson.asArray(o["stages"]) ?: emptyList()).mapNotNull { it as? String },
+                id = id, name = latinDigits(name),
+                type = latinDigits(o["type"] as? String ?: ""), area = latinDigits(o["area"] as? String ?: ""),
+                address = latinDigits(o["address"] as? String ?: ""), fees = latinDigits(o["fees"] as? String ?: ""),
+                phone = latinDigits(o["phone"] as? String ?: ""), gov = latinDigits(o["gov"] as? String ?: ""),
+                stages = (SchoolsJson.asArray(o["stages"]) ?: emptyList()).mapNotNull { (it as? String)?.let(::latinDigits) },
                 lat = (o["lat"] as? Number)?.toDouble(), lng = (o["lng"] as? Number)?.toDouble()
             )
         }

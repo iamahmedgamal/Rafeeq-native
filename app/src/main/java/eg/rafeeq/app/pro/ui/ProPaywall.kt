@@ -273,9 +273,16 @@ fun ProPaywallScreen(
             }
 
             is PaywallState.Unavailable -> RfCard {
-                SectionTitle("الاشتراك مش متاح دلوقتي")
+                // Muse's copy (17 Dec), verbatim: the store path says what to check and where
+                // restore lives, instead of a dead end. Two buttons only — retry and restore.
+                SectionTitle("مش قادرين نوصل لجوجل بلاي دلوقتي")
                 Spacer(Modifier.height(RafeeqSpacing.sm))
-                MutedText(state.reasonAr, size = 13)
+                MutedText(
+                    "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل " +
+                        "مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك " +
+                        "من الزرار اللي تحت.",
+                    size = 13
+                )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButtonSecondary(
                     text = "جرّب تاني",

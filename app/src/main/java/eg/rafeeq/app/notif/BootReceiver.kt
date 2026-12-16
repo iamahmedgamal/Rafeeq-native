@@ -37,6 +37,9 @@ class BootReceiver : BroadcastReceiver() {
             // Exact trip reminders do not survive a reboot; the WorkManager nudge does, so a missed re-arm only
             // costs exactness, never the reminder itself. No stored trip = nothing to re-arm; never throws.
             eg.rafeeq.trains.TrainsAutomations.rearmExactReminderAfterBoot(app)
+            // Daily reminders (khatma, service reminders) die with the reboot/update/clock change too, and their
+            // repeat-after-fire chain cannot restart itself: re-arm every persisted one.
+            eg.rafeeq.app.core.AndroidDailyNotifier.rearmAll(app)
         } catch (e: Exception) { }
     }
 }

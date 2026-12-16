@@ -21,7 +21,7 @@ object WorshipLane : LaneEntry {
             // «حسب موقعي» choice; a chosen city/country next; Cairo (136°)
             // by default — never «الموقع مش معروف» with a foreign fix.
             val store = services.store
-            val autoMode = store.get(WorshipCache.CITY_MODE_KEY) == "auto"
+            var autoMode by remember { mutableStateOf(store.get(WorshipCache.CITY_MODE_KEY) == "auto") }
             var fix by remember { mutableStateOf<eg.rafeeq.app.core.GeoFix?>(null) }
             LaunchedEffect(autoMode) {
                 if (autoMode && services.location.permitted) fix = services.location.current()
@@ -45,7 +45,21 @@ object WorshipLane : LaneEntry {
             }
             // QiblaScreen is a standalone full-screen root (own insets + header with
             // back): mount it directly, no wrapper column/button above it.
-            QiblaScreen(lat, lng, label, onBack = { nav.back() })
+            val scope = rememberCoroutineScope()
+            QiblaScreen(lat, lng, label, onBack = { nav.back() },
+                usingGps = autoMode && fix != null,
+                onAskLocation = {
+                    scope.launch {
+                        if (services.location.state == eg.rafeeq.app.core.PermState.DENIED) {
+                            services.appSettings.openLocationSettings()
+                        } else if (services.location.requestPermission()) {
+                            store.set(WorshipCache.CITY_MODE_KEY, "auto")
+                            store.set(WorshipCache.CITY_KEY, "Cairo")
+                            autoMode = true
+                            fix = services.location.current()
+                        }
+                    }
+                })
         } else {
             // The qibla entry is inside WorshipScreen; nothing sits above its scaffold.
             WorshipScreen(services, nav, onOpenQibla = { nav.push("qibla") })

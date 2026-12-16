@@ -1,9 +1,12 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
@@ -57,7 +60,7 @@ interface RewardsApi {
 }
 
 object NoRewardsApi : RewardsApi {
-    private const val FAIL = "تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال."
+    private val FAIL: String get() = ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال.")
     override suspend fun store(): RewardsResult<RewardsStore> = RewardsResult.Err(FAIL)
     override suspend fun board(period: String): RewardsResult<List<BoardRow>> = RewardsResult.Err(FAIL)
     override suspend fun setVisible(visible: Boolean): RewardsResult<Unit> = RewardsResult.Err(FAIL)
@@ -81,9 +84,9 @@ fun RewardsCenter(
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
-    val muted = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
+    val muted = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B)
     val paper = if (dark) p.night else p.paper
-    val line = if (dark) p.nightLine else Color(0xFFE2E8F0)
+    val line = if (dark) p.nightLine else Color(0xFFDFE9E6)
     val brand = if (dark) p.mint else p.brand
     var opened by remember { mutableStateOf(startOpened) }
     var view by remember { mutableStateOf("board") }
@@ -100,14 +103,14 @@ fun RewardsCenter(
     LaunchedEffect(opened, authorized, storeAttempt) {
         if (!opened || !authorized) return@LaunchedEffect
         data = null; storeError = false
-        when (val r = runCatching { api.store() }.getOrElse { RewardsResult.Err("تعذر تحميل رصيدك والمكافآت.") }) {
+        when (val r = runCatching { api.store() }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت.")) }) {
             is RewardsResult.Ok -> data = r.value
             is RewardsResult.Err -> storeError = true
         }
     }
     LaunchedEffect(opened, authorized, view, period) {
         if (!opened || !authorized || view != "board") return@LaunchedEffect
-        when (val r = runCatching { api.board(period) }.getOrElse { RewardsResult.Err("تعذر تحميل الترتيب.") }) {
+        when (val r = runCatching { api.board(period) }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر تحميل الترتيب.")) }) {
             is RewardsResult.Ok -> board = r.value
             is RewardsResult.Err -> message = r.message
         }
@@ -117,14 +120,14 @@ fun RewardsCenter(
         if (busy) return
         busy = true; message = ""
         scope.launch {
-            val out = runCatching { f() }.getOrElse { RewardsResult.Err("تعذر إتمام العملية. جرّب تاني.") }
+            val out = runCatching { f() }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر إتمام العملية. جرّب تاني.")) }
             if (out is RewardsResult.Ok && refresh) {
-                when (val latest = runCatching { api.store() }.getOrElse { RewardsResult.Err("تعذر تحميل رصيدك والمكافآت.") }) {
+                when (val latest = runCatching { api.store() }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت.")) }) {
                     is RewardsResult.Ok -> { data = latest.value; storeError = false; if (latest.value.rewards.isEmpty()) view = "board" }
                     is RewardsResult.Err -> { data = null; storeError = true }
                 }
             }
-            message = if (out is RewardsResult.Ok) "تم الحفظ." else (out as RewardsResult.Err).message
+            message = if (out is RewardsResult.Ok) ProTravelChrome.tr("تم الحفظ.") else (out as RewardsResult.Err).message
             busy = false
         }
     }
@@ -135,44 +138,44 @@ fun RewardsCenter(
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = brand)
                 }
-                Text("المكافآت وترتيب المساهمين", Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(ProTravelChrome.tr("المكافآت وترتيب المساهمين"), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                 Icon(painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(17.dp).rotate(if (opened) 180f else 0f), tint = ink)
             }
             if (opened) {
                 if (!authorized) {
-                    Text("سجّل دخول بجوجل عشان تتابع نقاطك.", fontSize = 14.sp, color = ink)
+                    Text(ProTravelChrome.tr("سجّل دخول بجوجل عشان تتابع نقاطك."), fontSize = 14.sp, color = ink)
                 } else {
                     if (storeError) {
-                        Text("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال.", fontSize = 14.sp, lineHeight = 22.sp, color = ink)
-                        Btn("إعادة التحميل", brand, ink, false) { storeAttempt += 1 }
+                        Text(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال."), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                        Btn(ProTravelChrome.tr("إعادة التحميل"), brand, ink, false) { storeAttempt += 1 }
                         if (fallbackCatalog.isNotEmpty()) {
-                            Text("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                            Text(ProTravelChrome.tr("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                             fallbackCatalog.forEach { row ->
                                 Surface(shape = RoundedCornerShape(12.dp), color = paper) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                         Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-                                        Text("${row.days} يوم · ${row.cost} نقطة", fontSize = 12.sp, color = muted)
+                                        Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
                                     }
                                 }
                             }
                         }
                     } else if (data == null) {
-                        Text("جاري تحميل رصيدك والمكافآت…", fontSize = 14.sp, color = muted)
+                        Text(ProTravelChrome.tr("جاري تحميل رصيدك والمكافآت…"), fontSize = 14.sp, color = muted)
                     }
                     data?.let { d ->
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Stat("رصيد المكافآت", d.balance.toString(), paper, ink, muted, Modifier.weight(1f))
-                            Stat("السمعة", d.xp.toString(), paper, ink, muted, Modifier.weight(1f))
+                            Stat(ProTravelChrome.tr("رصيد المكافآت"), d.balance.toString(), paper, ink, muted, Modifier.weight(1f))
+                            Stat(ProTravelChrome.tr("السمعة"), d.xp.toString(), paper, ink, muted, Modifier.weight(1f))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Checkbox(d.visible, onCheckedChange = { v -> submit({ api.setVisible(v) }) }, enabled = !busy,
                                 colors = CheckboxDefaults.colors(checkedColor = brand))
-                            Text("إظهار اسم المستخدم في الترتيب", Modifier.weight(1f), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                            Text(ProTravelChrome.tr("إظهار اسم المستخدم في الترتيب"), Modifier.weight(1f), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
                         }
                         if (d.rewards.isNotEmpty()) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Btn("الترتيب", brand, ink, view == "board") { message = ""; view = "board" }
-                                Btn("المتجر", brand, ink, view == "store") { message = ""; view = "store" }
+                                Btn(ProTravelChrome.tr("الترتيب"), brand, ink, view == "board") { message = ""; view = "board" }
+                                Btn(ProTravelChrome.tr("المتجر"), brand, ink, view == "store") { message = ""; view = "store" }
                             }
                         }
                     }
@@ -183,25 +186,31 @@ fun RewardsCenter(
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Column(Modifier.weight(1f)) {
                                         Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-                                        Text("${row.days} يوم · ${row.cost} نقطة", fontSize = 12.sp, color = muted)
+                                        Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
                                     }
                                     val can = storeData.balance >= row.cost && storeData.xp >= row.minXp && !busy
-                                    Btn("استبدال", brand, ink, false, enabled = can) { confirmRedeem = row }
+                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Btn(ProTravelChrome.tr("استبدال"), brand, ink, false, enabled = can) { confirmRedeem = row }
+                                        if (!can && !busy) Text(
+                                            if (storeData.balance < row.cost) ProTravelChrome.tr("ناقصك {points} نقطة", mapOf("points" to row.cost - storeData.balance)) else ProTravelChrome.tr("محتاج سمعة {xp}", mapOf("xp" to row.minXp)),
+                                            fontSize = 12.sp, color = muted,
+                                        )
+                                    }
                                 }
                             }
                         }
                     } else if (view == "store" && message.isEmpty()) {
-                        Text("جاري تحميل المتجر…", fontSize = 14.sp, color = muted)
+                        Text(ProTravelChrome.tr("جاري تحميل المتجر…"), fontSize = 14.sp, color = muted)
                     }
                     if (view == "board") {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Btn("الشهر الحالي", brand, ink, period == "month") { if (period != "month") { board = null; message = ""; period = "month" } }
-                            Btn("من البداية", brand, ink, period == "all") { if (period != "all") { board = null; message = ""; period = "all" } }
+                            Btn(ProTravelChrome.tr("الشهر الحالي"), brand, ink, period == "month") { if (period != "month") { board = null; message = ""; period = "month" } }
+                            Btn(ProTravelChrome.tr("من البداية"), brand, ink, period == "all") { if (period != "all") { board = null; message = ""; period = "all" } }
                         }
                         val rows = board
                         when {
-                            rows == null && message.isEmpty() -> Text("جاري تحميل الترتيب…", fontSize = 14.sp, color = muted)
-                            rows.isNullOrEmpty() -> if (message.isEmpty()) Text("مفيش مساهمين ظاهرين في الفترة دي.", fontSize = 14.sp, color = muted) else Unit
+                            rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جاري تحميل الترتيب…"), fontSize = 14.sp, color = muted)
+                            rows.isNullOrEmpty() -> if (message.isEmpty()) Text(ProTravelChrome.tr("مفيش مساهمين ظاهرين في الفترة دي."), fontSize = 14.sp, color = muted) else Unit
                             else -> rows.forEachIndexed { i, r ->
                                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("${i + 1}.", fontSize = 14.sp, color = ink)
@@ -214,14 +223,14 @@ fun RewardsCenter(
                 }
                 confirmRedeem?.let { row ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("تأكد استبدال النقاط بالمكافأة؟", fontSize = 14.sp, color = ink)
+                        Text(ProTravelChrome.tr("تأكد استبدال {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to row.title)) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Btn("استبدال", brand, ink, true, enabled = !busy) {
+                            Btn(ProTravelChrome.tr("استبدال"), brand, ink, true, enabled = !busy) {
                                 val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()
                                 confirmRedeem = null
                                 submit({ api.redeem(row.id, requestId) })
                             }
-                            Btn("إلغاء", brand, ink, false) { confirmRedeem = null }
+                            Btn(ProTravelChrome.tr("إلغاء"), brand, ink, false) { confirmRedeem = null }
                         }
                     }
                 }
@@ -245,7 +254,7 @@ private fun Btn(label: String, brand: Color, ink: Color, selected: Boolean, enab
     val bg = if (selected) brand else Color.Transparent
     val fg = if (selected) (if (dark) Color(0xFF06201C) else Color.White) else brand
     Surface(shape = RoundedCornerShape(12.dp), color = bg, border = BorderStroke(1.dp, if (selected) brand else brand.copy(alpha = 0.4f)),
-        modifier = Modifier.clickable(enabled = enabled, onClick = onClick)) {
+        modifier = Modifier.heightIn(min = 44.dp).clickable(enabled = enabled, onClick = onClick)) {
         Text(label, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (enabled) fg else ink.copy(alpha = 0.4f))
     }
 }

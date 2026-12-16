@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -36,8 +38,9 @@ import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
-import eg.rafeeq.app.ui.theme.goldSurface
-import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
@@ -57,11 +60,11 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // station fields and «اعرض الرحلات» are on screen together when the tab opens, instead of
         // the start-station field sitting above the fold behind the catalogue card.
         BusBoardHost()
-        RfCard { Column(Modifier.fillMaxWidth()) { Bold("سوبر جيت", 14); Muted("اختر من وإلى أو ابحث بالشركة") }
-            SelectField(opts.froms, from, { from = it }, { if (it == "الكل") "من: الكل" else "من: $it" })
-            SelectField(opts.tos, to, { to = it }, { if (it == "الكل") "إلى: الكل" else "إلى: $it" })
-            SelectField(opts.companies, company, { company = it }, { if (it == "الكل") "الشركة: الكل" else it })
-            SearchField(q, { q = it }, "ابحث باسم مدينة أو شركة...")
+        RfCard { Column(Modifier.fillMaxWidth()) { Bold(TransitServicesChrome.tr("سوبر جيت"), 14); Muted(TransitServicesChrome.tr("اختر من وإلى أو ابحث بالشركة")) }
+            SelectField(opts.froms, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to (it))) })
+            SelectField(opts.tos, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to (it))) })
+            SelectField(opts.companies, company, { company = it }, { if (it == "الكل") TransitServicesChrome.tr("الشركة: الكل") else it })
+            SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم مدينة أو شركة..."))
         }
         // The live board now leads the tab (above); the catalogue card, the directory and the
         // dated price panel stay below it as they were.
@@ -71,19 +74,19 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(it.s("badge")) }
                 Body(it.s("route"), 12, bold = true)
                 val manualEdit = (it["contentEdit"] as? JMap)?.get("verification") == "unconfirmed"
-                if (manualEdit) ManualEntryNote(it, "اتعدّلت يدويًا ولسه ما اتأكدتش", " مش تأكيد سعر أو مقاعد أو جدول دائم.")
-                if (T.truthy(it["catalogBatch"])) Amber("نص مسار من استيراد إداري مراجع، مش تأكيد جدول دائم أو سعر أو مقاعد.")
-                val fare = if (T.truthy(it["fareVerifiedAt"])) it.s("fare") else "السعر الحالي غير موثق — راجع موقع الشركة"
+                if (manualEdit) ManualEntryNote(it, TransitServicesChrome.tr("اتعدّلت يدويًا ولسه ما اتأكدتش"), TransitServicesChrome.tr(" مش تأكيد سعر أو مقاعد أو جدول دائم."))
+                if (T.truthy(it["catalogBatch"])) Amber(TransitServicesChrome.tr("نص مسار من استيراد إداري مراجع، مش تأكيد جدول دائم أو سعر أو مقاعد."))
+                val fare = if (T.truthy(it["fareVerifiedAt"])) it.s("fare") else TransitServicesChrome.tr("السعر الحالي غير موثق — راجع موقع الشركة")
                 Muted("$fare")
                 // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date.
                 // No structured source date exists for these rows, so it renders «غير مذكور» — never
                 // guessed; the reading date is the row's fareVerifiedAt.
-                Muted((if (T.truthy(it["scheduleVerifiedAt"])) "الموعد المسجّل" else "موعد غير مؤكد (اتأكد من الشركة)") + ": " + it.s("schedule").ifEmpty { "راجع الشركة" })
+                Muted((if (T.truthy(it["scheduleVerifiedAt"])) TransitServicesChrome.tr("الموعد المسجّل") else TransitServicesChrome.tr("موعد غير مؤكد (اتأكد من الشركة)")) + ": " + it.s("schedule").ifEmpty { TransitServicesChrome.tr("راجع الشركة") })
                 RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l) }
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
-                if (T.truthy(it["unconfirmed"])) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من الشركة قبل التحرك.")
+                if (T.truthy(it["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات الخط غير مؤكدة رسمياً — اتأكد من الشركة قبل التحرك."))
                 superJetNoteText(T.jmap(repo.extra["SUPERJET_APP_NOTES"])[it.s("id")] as? JMap, T.jmap(T.jmap(repo.extra["SUPERJET_SAMPLE_24"])["meta"]))?.let { t -> Inner { Muted(t) } }
-                if (httpsOk(it.s("url"))) SmallButton("موقع الشركة المذكور", { uri.openUri(it.s("url")) }) }
+                if (httpsOk(it.s("url"))) SmallButton(TransitServicesChrome.tr("موقع الشركة المذكور"), { uri.openUri(it.s("url")) }) }
         }
         TransportPricesPanel("bus")
     }
@@ -123,13 +126,13 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     }
 }
 
-/** Gold pill (metro tier-pill pattern) for route numbers / verified fares. */
+/** Mint status pill for route numbers / verified fares; gold is reserved for the next prayer. */
 @Composable private fun GoldPill(text: String) {
     val p = LocalRafeeq.current
-    Text(text, Modifier.clip(RoundedCornerShape(50)).background(p.goldSurface)
+    Text(text, Modifier.clip(RoundedCornerShape(50)).background(p.statusBadgeFill).border(1.dp, p.statusBadgeBorder, RoundedCornerShape(50))
         .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-        fontWeight = FontWeight.ExtraBold, color = p.goldText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        fontWeight = FontWeight.ExtraBold, color = p.statusBadgeText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
 /** Tappable from/to field; chosen state uses the Roles selected* extensions. */
@@ -145,7 +148,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     ) {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = if (chosen) p.selectedText else mutedColor())
-        Text(value.ifEmpty { "اختار مكان" }, fontSize = RafeeqType.body,
+        Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
             color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
@@ -162,9 +165,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         Surface(shape = RoundedCornerShape(16.dp), color = paperBg()) {
             Column(Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Bold(title, 14)
-                SearchField(q, { q = it }, "ابحث باسم المكان...")
-                SmallButton("أي مكان (إلغاء الاختيار)", { onPick("") })
-                if (shown.isEmpty()) Muted("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة.")
+                SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
+                SmallButton(TransitServicesChrome.tr("أي مكان (إلغاء الاختيار)"), { onPick("") })
+                if (shown.isEmpty()) Muted(TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."))
                 LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     items(shown.take(200)) { place ->
                         Text(place, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
@@ -173,8 +176,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                             fontWeight = FontWeight.Bold, color = tx())
                     }
                 }
-                if (shown.size > 200) Muted("اكتب أكتر عشان تضيّق النتايج (${shown.size} مكان).")
-                SmallButton("إغلاق", onClose)
+                if (shown.size > 200) Muted(TransitServicesChrome.tr("اكتب أكتر عشان تضيّق النتايج ({count} مكان).", mapOf("count" to (shown.size))))
+                SmallButton(TransitServicesChrome.tr("إغلاق"), onClose)
             }
         }
     }
@@ -191,7 +194,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable fun BusesTab(repo: TransitRepo) {
     val all = repo.publicBuses
     // No lines loaded = no section: an empty form over a reference paragraph reads as broken, not honest.
-    if (all.isEmpty()) { RfCard { Muted("النقل العام مش متاح دلوقتي.") }; return }
+    if (all.isEmpty()) { RfCard { Muted(TransitServicesChrome.tr("النقل العام مش متاح دلوقتي.")) }; return }
     var q by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(PublicTransitLogic.KIND_ALL) }
     var from by rememberSaveable { mutableStateOf("") }
@@ -205,16 +208,16 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                TransitBand("النقل العام", "ميني باص وأتوبيسات بأرقام خطوطها.")
-                PlaceField("هتركب من", from) { picker = "from" }
+                TransitBand(TransitServicesChrome.tr("النقل العام"), TransitServicesChrome.tr("ميني باص وأتوبيسات بأرقام خطوطها."))
+                PlaceField(TransitServicesChrome.tr("هتركب من"), from) { picker = "from" }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { val t = from; from = to; to = t }, modifier = Modifier.height(48.dp)) {
                         PublicSwapGlyph(color = p.brand)
                         Spacer(Modifier.size(RafeeqSpacing.sm))
-                        Text("بدّل المكانين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+                        Text(TransitServicesChrome.tr("بدّل المكانين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
                     }
                 }
-                PlaceField("هتنزل في", to) { picker = "to" }
+                PlaceField(TransitServicesChrome.tr("هتنزل في"), to) { picker = "to" }
                 // FlowRow, not LazyRow: a lazy row inside this scrolling
                 // card measured at a clipped height and the card border
                 // cut the chips in half (sweep 09-buses). Three chips
@@ -225,24 +228,24 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                 ) {
                     listOf(
-                        PublicTransitLogic.KIND_ALL to "الكل",
-                        PublicTransitLogic.KIND_MINIBUS to "ميني باص",
-                        PublicTransitLogic.KIND_REGULAR to "أتوبيس عادي",
+                        PublicTransitLogic.KIND_ALL to TransitServicesChrome.tr("الكل"),
+                        PublicTransitLogic.KIND_MINIBUS to TransitServicesChrome.tr("ميني باص"),
+                        PublicTransitLogic.KIND_REGULAR to TransitServicesChrome.tr("أتوبيس عادي"),
                     ).forEach { (k, label) -> TChip(label, kind == k) { kind = k; shownCount = 60 } }
                 }
-                SearchField(q, { q = it; shownCount = 60 }, "ابحث برقم الأتوبيس أو المنطقة...")
+                SearchField(q, { q = it; shownCount = 60 }, TransitServicesChrome.tr("ابحث برقم الأتوبيس أو المنطقة..."))
                 // The line used to read «(505 خط) — المعروض 505» while sixty rows were on screen: a total printed
                 // over a list that does not contain it. A number is only stated when it is what the person can
                 // count underneath it.
-                Muted("بيظهر ${idx.take(shownCount).size} من ${idx.size} خط. اتأكد من تشغيل الخط قبل التحرك.")
+                Muted(TransitServicesChrome.tr("بيظهر {shown} من {total} خط. اتأكد من تشغيل الخط قبل التحرك.", mapOf("shown" to (idx.take(shownCount).size), "total" to (idx.size))))
             }
         }
-        if (idx.isEmpty()) RfCard { Muted("مفيش خط مسجل بيعدّي على المكانين دول بالترتيب ده. جرّب مكان واحد بس أو امسح البحث.") }
+        if (idx.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش خط مسجل بيعدّي على المكانين دول بالترتيب ده. جرّب مكان واحد بس أو امسح البحث.")) }
         idx.take(shownCount).forEach { i -> val b = all[i]
             RfCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    GoldPill(b.s("no").ifEmpty { "خط" })
-                    SoftPill(b.s("type").ifEmpty { "نقل جماعي" })
+                    GoldPill(b.s("no").ifEmpty { TransitServicesChrome.tr("خط") })
+                    SoftPill(b.s("type").ifEmpty { TransitServicesChrome.tr("نقل جماعي") })
                 }
                 if (b.s("from").isNotEmpty() || b.s("to").isNotEmpty())
                     Body("${b.s("from")} ← ${b.s("to")}", 12, bold = true)
@@ -255,24 +258,24 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     if (fareDisplay.state == FareDisplayLogic.State.VERIFIED) GoldPill(fareDisplay.label)
                     else SoftPill(fareDisplay.label)
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                        if (b.s("from").isNotEmpty()) SmallButton("خرائط البداية", { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) })
-                        if (b.s("to").isNotEmpty()) SmallButton("خرائط النهاية", { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) })
+                        if (b.s("from").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط البداية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) })
+                        if (b.s("to").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط النهاية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) })
                     }
                 }
                 // Ahmed 2026-12-14: fare source/date/note live in «حسابي» > «مصادر المعلومات», not on the card.
                 if (T.truthy(b["note"])) Muted(b.s("note"))
-                if (b["contentEdit"] != null) ManualEntryNote(b, "تعديل يدوي غير مؤكد", "")
-                if (T.truthy(b["unconfirmed"]) && b["contentEdit"] == null) Amber("بيانات الخط غير مؤكدة رسمياً — اتأكد من التشغيل قبل التحرك.")
-                if (b["currentOperationConfirmed"] == false) Muted(if (b["contentEdit"] != null) "التشغيل الحالي غير مؤكد، راجع الجهة قبل التحرك." else "مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي.")
+                if (b["contentEdit"] != null) ManualEntryNote(b, TransitServicesChrome.tr("تعديل يدوي غير مؤكد"), "")
+                if (T.truthy(b["unconfirmed"]) && b["contentEdit"] == null) Amber(TransitServicesChrome.tr("بيانات الخط غير مؤكدة رسمياً — اتأكد من التشغيل قبل التحرك."))
+                if (b["currentOperationConfirmed"] == false) Muted(if (b["contentEdit"] != null) TransitServicesChrome.tr("التشغيل الحالي غير مؤكد، راجع الجهة قبل التحرك.") else TransitServicesChrome.tr("مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي."))
             }
         }
-        if (idx.size > shownCount) SmallButton("عرض خطوط أكتر (${idx.size - shownCount} باقي)", { shownCount += 60 })
+        if (idx.size > shownCount) SmallButton(TransitServicesChrome.tr("عرض خطوط أكتر ({remaining} باقي)", mapOf("remaining" to (idx.size - shownCount))), { shownCount += 60 })
     }
     // Local val copy before the null check: delegated state cannot smart-cast.
     val openPicker = picker
     if (openPicker != null) {
         PlacePicker(
-            title = if (openPicker == "from") "هتركب منين؟" else "هتنزل فين؟",
+            title = if (openPicker == "from") TransitServicesChrome.tr("هتركب منين؟") else TransitServicesChrome.tr("هتنزل فين؟"),
             places = places,
             onPick = { place -> if (openPicker == "from") from = place else to = place; shownCount = 60; picker = null },
             onClose = { picker = null },
@@ -305,9 +308,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     NileBusCard(repo)
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            if (standsMode) TransitBand("المواقف", "كل موقف والخطوط اللي بتطلع منه.") else TransitBand("الميكروباصات", "خطوط الميكروباص من مواقفها.")
-            Muted("المواقف والميكروباصات (${f.size} سجل). راجع المكان والخط قبل التحرك.")
-            SearchField(q, { q = it }, "ابحث باسم الموقف أو الوجهة...")
+            if (standsMode) TransitBand(TransitServicesChrome.tr("المواقف"), TransitServicesChrome.tr("كل موقف والخطوط اللي بتطلع منه.")) else TransitBand(TransitServicesChrome.tr("الميكروباصات"), TransitServicesChrome.tr("خطوط الميكروباص من مواقفها."))
+            Muted(TransitServicesChrome.tr("المواقف والميكروباصات ({count} سجل). راجع المكان والخط قبل التحرك.", mapOf("count" to (f.size))))
+            SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم الموقف أو الوجهة..."))
             // FlowRow, not LazyRow (same fix as the public-transport chips in
             // BusesTab above): a lazy row inside this scrolling card measured
             // at a clipped height and the card border cut the city chips.
@@ -318,7 +321,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             ) { cities.forEach { c -> TChip(c, city == c) { city = c } } }
         }
     }
-    if (f.isEmpty()) RfCard { Muted("مفيش موقف مسجل بالبحث ده.") }
+    if (f.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش موقف مسجل بالبحث ده.")) }
     f.forEach { h ->
         val routes = PublicTransitLogic.standRoutes(h)
         val key = h.s("uiKey").ifEmpty { h.s("hub") }
@@ -332,28 +335,28 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             // withheld amounts never print (FareDisplayLogic.hubFare).
             val hubFare = FareDisplayLogic.hubFare(h)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Muted("الأجرة غير موثقة — اسأل في الموقف", Modifier.weight(1f))
+                Muted(TransitServicesChrome.tr("الأجرة غير موثقة — اسأل في الموقف"), Modifier.weight(1f))
                 if (T.hasCatalogCoordinates(h["lat"], h["lng"]))
-                    SmallButton("الاتجاهات ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
+                    SmallButton(TransitServicesChrome.tr("الاتجاهات ↗"), { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${h.s("lat")},${h.s("lng")}") })
                 else if (h.s("hub").isNotEmpty())
-                    SmallButton("الموقف على الخرائط", { uri.openUri(PublicTransitLogic.mapsSearchUrl(h.s("hub"))) })
+                    SmallButton(TransitServicesChrome.tr("الموقف على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(h.s("hub"))) })
             }
-            if (routes.isEmpty()) Muted("الخطوط اللي بتطلع من الموقف ده مش مسجلة عندنا.")
+            if (routes.isEmpty()) Muted(TransitServicesChrome.tr("الخطوط اللي بتطلع من الموقف ده مش مسجلة عندنا."))
             else {
-                SmallButton(if (open) "إخفاء الخطوط ▲" else "الخطوط اللي بتطلع من هنا (${routes.size}) ▼",
+                SmallButton(if (open) TransitServicesChrome.tr("إخفاء الخطوط ▲") else TransitServicesChrome.tr("الخطوط اللي بتطلع من هنا ({count}) ▼", mapOf("count" to (routes.size))),
                     { expanded = if (open) ArrayList(expanded - key) else ArrayList(expanded + key) })
                 if (open) routes.forEach { destination ->
                     Inner {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Body(destination, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 2)
                             Spacer(Modifier.width(6.dp))
-                            SmallButton("الوجهة على الخرائط", { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) })
+                            SmallButton(TransitServicesChrome.tr("الوجهة على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) })
                         }
                     }
                 }
             }
             val ver = h["verification"] as? Map<*, *>
-            if (T.truthy(h["unconfirmed"]) && ver?.get("status") != "official") Amber("بيانات الموقف غير مؤكدة رسمياً — اتأكد من تشغيل الخطوط قبل التحرك.")
+            if (T.truthy(h["unconfirmed"]) && ver?.get("status") != "official") Amber(TransitServicesChrome.tr("بيانات الموقف غير مؤكدة رسمياً — اتأكد من تشغيل الخطوط قبل التحرك."))
             if (T.truthy(h["note"])) Muted(h.s("note"))
         }
     }
@@ -362,8 +365,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     // name, address and district only, Maps by name search.
     if (standsMode && yards.isNotEmpty()) {
         RfCard {
-            Bold("مواقف وساحات الجيزة (${yards.size})", 14)
-            Muted("سجلات مرجعية من محافظة الجيزة، من غير خطوط أو أجرة مسجلة عندنا.")
+            Bold(TransitServicesChrome.tr("مواقف وساحات الجيزة ({count})", mapOf("count" to (yards.size))), 14)
+            Muted(TransitServicesChrome.tr("سجلات مرجعية من محافظة الجيزة، من غير خطوط أو أجرة مسجلة عندنا."))
         }
         yards.forEach { y ->
             RfCard {
@@ -375,7 +378,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (y.s("statusText").isNotEmpty()) Amber(y.s("statusText"))
                 if (y.s("note").isNotEmpty()) Muted(y.s("note"))
                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                    if (y.s("name").isNotEmpty()) SmallButton("المكان على الخرائط", { uri.openUri(PublicTransitLogic.mapsSearchUrl(y.s("name") + " " + y.s("address"))) })
+                    if (y.s("name").isNotEmpty()) SmallButton(TransitServicesChrome.tr("المكان على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(y.s("name") + " " + y.s("address"))) })
                 }
             }
         }

@@ -3,7 +3,10 @@ package eg.rafeeq.app.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -42,7 +45,7 @@ val Alexandria = FontFamily(
 
 /** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */
 @Composable
-fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Boolean = false, followSystem: Boolean = false, mode: String? = null, content: @Composable () -> Unit) {
+fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Boolean = false, followSystem: Boolean = false, mode: String? = null, lang: String = "ar", content: @Composable () -> Unit) {
     // Item 16: one resolver. When the caller passes the stored mode, the mode decides and nothing else can contradict
     // it - «غامق» stays dark on a light phone, and «تلقائي» is the phone's own answer. The three flags stay for the
     // screenshot lane, which paints a known theme without a store.
@@ -83,7 +86,26 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
         labelLarge = base.labelLarge.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
         labelSmall = base.labelSmall.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
     )
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    // Every screen's openUri goes through this: the platform handler throws
+    // on a blank/malformed data-driven URL and on a device with no browser,
+    // and a dozen call sites pass booking/source/portal URLs straight from
+    // data. One safe handler here covers them all; the person is told, the
+    // app does not die. Only web URLs are handed over, as in UrlOpener.
+    val platformUriHandler = LocalUriHandler.current
+    val uriContext = LocalContext.current
+    val safeUriHandler = remember(platformUriHandler, uriContext) {
+        object : UriHandler {
+            override fun openUri(uri: String) {
+                val trimmed = uri.trim()
+                val ok = (trimmed.startsWith("http://") || trimmed.startsWith("https://")) &&
+                    runCatching { platformUriHandler.openUri(trimmed) }.isSuccess
+                if (!ok) android.widget.Toast.makeText(
+                    uriContext, "الرابط ما فتحش على الجهاز ده.", android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+    CompositionLocalProvider(LocalLayoutDirection provides if (lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl, LocalUriHandler provides safeUriHandler) {
         CompositionLocalProvider(LocalRafeeq provides p, LocalIsDark provides dark) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
     }
 }

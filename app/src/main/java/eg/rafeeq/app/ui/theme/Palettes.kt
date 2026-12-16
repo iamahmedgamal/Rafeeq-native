@@ -10,13 +10,13 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
      * Dark-correct neutrals (Instinct items 4–5). Every one of these has a
      * light value and a [forDark] value, so a role built on them reads on
      * both themes without an `if (dark)` at the call site:
-     *  - [muted] / [subtle]  secondary and tertiary text (slate-600/500 light, slate-400/300 dark).
+     *  - [muted] / [subtle]  secondary and tertiary text (brand greenish grey at the slate-600/500 light, slate-400/300 dark luminance tiers).
      *  - [card] / [onCard]   a card surface and the text on it (white/ink light, night2/paper dark).
      *  - [divider]           hairlines (line light, nightLine dark).
      *  - [goldDeep] / [goldWash]  the gold status tone (amber-700/amber-50 light, amber-300/deep-brown dark).
      *  - [accentText]        the brand as text (brand light, mint dark — brand alone is too dark on night).
      */
-    val muted: Color = Color(0xFF475569), val subtle: Color = Color(0xFF64748B),
+    val muted: Color = Color(0xFF40565B), val subtle: Color = Color(0xFF5E787D),
     val card: Color = Color.White, val onCard: Color = ink, val divider: Color = line,
     val goldDeep: Color = Color(0xFFB45309), val goldWash: Color = Color(0xFFFEF3C7),
     /** The rose scale for error surfaces (Ask Rafeeq's failed-answer bubble): wash / deep text / hairline. */
@@ -36,8 +36,8 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
         danger = Color(0xFFFCA5A5),   // red-300
         dangerSoft = Color(0xFFFCA5A5),
         warning = Color(0xFFFCD34D),   // amber-300
-        muted = Color(0xFF94A3B8),   // slate-400
-        subtle = Color(0xFFCBD5E1),   // slate-300
+        muted = Color(0xFF8FA8AC),   // brand grey, slate-400 tier
+        subtle = Color(0xFFC4D6D2),   // brand grey, slate-300 tier
         card = night2,
         onCard = paper,
         divider = nightLine,

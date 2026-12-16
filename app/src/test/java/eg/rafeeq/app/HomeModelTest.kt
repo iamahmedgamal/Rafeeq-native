@@ -21,10 +21,9 @@ class HomeModelTest {
         val plain = ids()
         val labelled = ids(labels = mapOf("services" to "ورقك الجديد"))
         assertEquals(plain, labelled)
-        // The emergency tile left the home with the card it opened (12 Dec 2026): its id is in neither the
-        // order nor the grid, so a stored order that still names it simply finds nothing to place.
-        assertFalse("emergency" in plain)
-        assertEquals(listOf("offices", "goals"), plain.filter { it in setOf("offices", "goals", "emergency") })
+        // «الطوارئ» leads the grid and is always visible (17 Dec 2026).
+        assertEquals("emergency", plain.first())
+        assertEquals(listOf("emergency", "offices", "goals"), plain.filter { it in setOf("offices", "goals", "emergency") })
     }
 
     @Test fun configChangesLabelsAndDisabledOnly() {

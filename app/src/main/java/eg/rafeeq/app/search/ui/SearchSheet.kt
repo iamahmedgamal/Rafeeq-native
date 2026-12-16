@@ -1,5 +1,7 @@
 package eg.rafeeq.app.search.ui
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,7 +58,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.ink
-    val sub = if (dark) Color(0xFFCBD5E1) else Color(0xFF334155)
+    val sub = if (dark) Color(0xFFC4D6D2) else Color(0xFF2E4449)
     var q by remember { mutableStateOf("") }
     var items by remember(context, disabled) { mutableStateOf<List<SearchItem>?>(null) }
     LaunchedEffect(context, disabled) {
@@ -88,30 +90,41 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = q, onValueChange = { q = it.take(120) }, singleLine = true,
-                        placeholder = { Text("خدمة، محطة، مدرسة، سورة…", fontSize = 13.sp) },
-                        trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text("مسح", color = p.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
+                        placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = 13.sp) },
+                        trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text(ProductsSearchAssistantChrome.tr("مسح"), color = p.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
                         modifier = Modifier.weight(1f).focusRequester(focus)
                     )
-                    TextButton(onClick = onClose) { Text("إغلاق", color = p.brand, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = onClose) { Text(ProductsSearchAssistantChrome.tr("إغلاق"), color = p.brand, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(10.dp))
                 when {
-                    q.isBlank() -> Text(
-                        "اكتب اسم خدمة حكومية، محطة مترو أو قطار، مدرسة، أو سورة.",
-                        fontSize = 13.sp, color = sub
-                    )
-                    items == null -> Text("بنجهّز دليل البحث…", color = sub)
-                    items?.isEmpty() == true -> Text("الدليل مش متاح دلوقتي. اقفل البحث وافتحه تاني.", color = sub)
-                    result == null -> Text("بندوّر…", color = sub)
+                    q.isBlank() -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            ProductsSearchAssistantChrome.tr("اكتب اسم خدمة حكومية، منتج، محطة، أتوبيس، ميكروباص، رقم طوارئ، مدرسة، أو سورة."),
+                            fontSize = 13.sp, color = sub
+                        )
+                        // A blank box with one instruction line is a wall for a first-time user:
+                        // three real starting points, each a query the index actually answers.
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("بطاقة", "ميكروباص", "طوارئ", "سورة الكهف").forEach { chip ->
+                                TextButton(onClick = { q = chip }) {
+                                    Text(ProductsSearchAssistantChrome.tr(chip), color = p.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    items == null -> Text(ProductsSearchAssistantChrome.tr("بنجهّز دليل البحث…"), color = sub)
+                    items?.isEmpty() == true -> Text(ProductsSearchAssistantChrome.tr("الدليل مش متاح دلوقتي. اقفل البحث وافتحه تاني."), color = sub)
+                    result == null -> Text(ProductsSearchAssistantChrome.tr("بندوّر…"), color = sub)
                     result.isEmpty && result.nearest.isEmpty() -> Text(
-                        "ملقيناش حاجة اسمها «$q». جرّب كلمة أقصر أو جزء من الاسم.",
+                        ProductsSearchAssistantChrome.tr("ملقيناش حاجة اسمها «{q}». جرّب كلمة أقصر أو جزء من الاسم.", mapOf("q" to q)),
                         fontSize = 13.sp, color = sub
                     )
                     else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
                         result.groups.forEach { group ->
                             item {
                                 Text(
-                                    group.name, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = p.brand,
+                                    ProductsSearchAssistantChrome.tr(group.name), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = p.brand,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }
@@ -120,7 +133,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         if (result.nearest.isNotEmpty()) {
                             item {
                                 Text(
-                                    "يمكن تقصد", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = p.brand,
+                                    ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = p.brand,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }
@@ -139,11 +152,11 @@ private fun SearchRow(hit: SearchItem, ink: Color, sub: Color, onOpen: (String) 
         Modifier.fillMaxWidth()
             .clickable { onClose(); onOpen(hit.target) }
             .background(Color.Transparent, RoundedCornerShape(12.dp))
-            .padding(horizontal = 6.dp, vertical = 10.dp)
+            .padding(horizontal = 6.dp, vertical = 12.dp)
     ) {
-        Text(hit.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (hit.subtitle.isNotEmpty()) {
-            Text(hit.subtitle, fontSize = 12.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ProductsSearchAssistantChrome.tr(hit.subtitle), fontSize = 12.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

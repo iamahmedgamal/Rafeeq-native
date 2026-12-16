@@ -1,6 +1,7 @@
 package eg.rafeeq.app.worship
 
 import eg.rafeeq.app.core.GeoFix
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Where the times are computed for, resolved the way the web app resolves it.
@@ -29,7 +30,7 @@ object PrayerPicker {
 
     /** "" is «حسب موقعي», "EG" is Egypt (governorates), and every other value is a country code. */
     fun countryOptions(): List<Pair<String, String>> =
-        listOf("" to "حسب موقعي", EGYPT to "مصر (محافظات ومدن)") +
+        listOf("" to WorshipChrome.tr("حسب موقعي"), EGYPT to WorshipChrome.tr("مصر (محافظات ومدن)")) +
             PrayerCountryTables.COUNTRIES.filter { it.code != EGYPT }.map { it.code to it.name }
 
     /** The governorate select belongs to Egypt alone: its list is Egyptian and can only be answered wrongly elsewhere. */
@@ -53,12 +54,15 @@ object PrayerPicker {
             val city = countryCity.ifBlank { row?.city.orEmpty() }
             listOfNotNull(row?.name, city.ifBlank { null }).joinToString(" · ")
         }
-        fromDevice -> "حسب موقع الجهاز"
-        else -> "مصر · " + PrayerCities.label(governorate.ifBlank { "Cairo" })
+        fromDevice -> WorshipChrome.tr("حسب موقع الجهاز")
+        else -> WorshipChrome.tr("مصر · ") + PrayerCities.label(governorate.ifBlank { "Cairo" })
     }
 
     fun resolve(countryCode: String, countryCity: String, governorate: String, fix: GeoFix?): PrayerPlace = when {
-        isForeign(countryCode) -> {
+        // A stored code the table no longer knows (corrupt store, a country
+        // dropped from the table) must not crash home/worship on every open:
+        // it falls through to the governorate/Cairo shape below.
+        isForeign(countryCode) && PrayerCountryTables.country(countryCode) != null -> {
             val row = PrayerCountryTables.country(countryCode)!!
             val coords = PrayerCountryTables.coordsOf(countryCode, countryCity)
             PrayerPlace(true, coords?.first, coords?.second, row.method, if (countryCity.isBlank()) row.city else countryCity)

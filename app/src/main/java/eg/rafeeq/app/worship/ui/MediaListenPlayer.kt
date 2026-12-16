@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import java.net.HttpURLConnection
 import java.net.URL
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * The real [ListenPlayer]: one MediaPlayer streaming the surah MP3 or the
@@ -87,7 +88,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
                 cancelTimeout()
                 if (!requestFocus(gen)) {
                     stop()
-                    onError("الصوت مش متاح دلوقتي. جرّب بعد ما تخلص المكالمة أو التشغيل التاني.")
+                    onError(WorshipChrome.tr("الصوت مش متاح دلوقتي. جرّب بعد ما تخلص المكالمة أو التشغيل التاني."))
                     return@setOnPreparedListener
                 }
                 try {

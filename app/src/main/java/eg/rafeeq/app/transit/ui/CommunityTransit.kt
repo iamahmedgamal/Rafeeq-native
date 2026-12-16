@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -39,8 +42,9 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.actionSoft
 import eg.rafeeq.app.ui.theme.actionSoftText
 import eg.rafeeq.app.ui.theme.calmCardAccent
-import eg.rafeeq.app.ui.theme.goldSurface
-import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.warningTime
 import kotlinx.coroutines.launch
@@ -193,10 +197,10 @@ fun CommunityTransitCard(
             // + notification); nothing larger is promised.
             Text(
                 TransitCommunity.POINTS_NOTE,
-                Modifier.clip(RoundedCornerShape(50)).background(pal.goldSurface)
+                Modifier.clip(RoundedCornerShape(50)).background(pal.statusBadgeFill).border(1.dp, pal.statusBadgeBorder, RoundedCornerShape(50))
                     .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                fontWeight = FontWeight.Bold, color = pal.goldText,
+                fontWeight = FontWeight.Bold, color = pal.statusBadgeText,
             )
             RfButton(if (showForm) TransitCommunity.CANCEL else TransitCommunity.ADD, { showForm = !showForm }, Modifier.fillMaxWidth())
         }
@@ -266,7 +270,7 @@ fun CommunityTransitCard(
         ) {
             Text(error, fontSize = RafeeqType.caption, color = pal.warningTime, modifier = Modifier.weight(1f, fill = false))
             Text(
-                "حاول تاني", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.warningTime,
+                TransitServicesChrome.tr("حاول تاني"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.warningTime,
                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                 modifier = Modifier.clickable { reload++ }
             )
@@ -370,10 +374,11 @@ private fun NotesField(value: String, onChange: (String) -> Unit, placeholder: S
 private fun StatusPill(label: String, tone: String) {
     val pal = LocalRafeeq.current
     // Legacy StatusBadge tones mapped onto palette roles (no raw hex):
-    // gold stays gold, emerald reads as the brand action, coral as the
+    // the old gold tone reads as the mint status badge (gold is reserved for
+    // the next prayer), emerald as the brand action, coral as the
     // warning role, neutral as muted text on the soft action surface.
     val (background, foreground) = when (tone) {
-        "gold" -> pal.goldSurface to pal.goldText
+        "gold" -> pal.statusBadgeFill to pal.statusBadgeText
         // The wash follows the theme now, so the ink on it does too: brand is 2.01:1 and slate-400 4.29:1 on the
         // dark wash, while calmCardAccent (mint) is 8.06:1, paper 10.21:1 and warningTime (amber-300) 7.63:1.
         "emerald" -> pal.actionSoft to pal.calmCardAccent

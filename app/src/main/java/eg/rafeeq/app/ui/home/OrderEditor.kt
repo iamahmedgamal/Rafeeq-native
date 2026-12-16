@@ -13,7 +13,11 @@ object OrderEditor {
     fun drop(ids: List<String>, id: String, to: Int?): List<String>? {
         val from = ids.indexOf(id)
         if (from < 0 || to == null || to == from) return null
-        return ids.toMutableList().also { it.removeAt(from); it.add(to, id) }
+        // A stale drag target past the end (list shrank mid-drag) clamps
+        // instead of throwing on add().
+        val target = to.coerceIn(0, ids.size - 1)
+        if (target == from) return null
+        return ids.toMutableList().also { it.removeAt(from); it.add(target, id) }
     }
 
     /** Index of the card whose centre is nearest the pointer; ties keep the earlier index; `current` when there are no cards. */

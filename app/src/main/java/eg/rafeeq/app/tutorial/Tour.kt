@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,12 +28,16 @@ data class TourStep(val title: String, val desc: String)
 
 object TourData {
     const val KEY = "tour_done"
+    // First-time-user review (2026-12-17): the old steps never mentioned
+    // the two things a new person actually stares at — the search box and
+    // the Ask Rafeeq entry — and «اسم مستخدم» read as an instruction
+    // with no context. Emergency and products were missing too.
     val STEPS = listOf(
-        TourStep("خلص ورقك ومشاويرك", "أوراق الخدمات الحكومية، أقرب مكتب، وطرق المترو والقطارات."),
-        TourStep("صلاتك ومصحفك", "مصحف أوفلاين بعد أول تحميل، مواقيت الصلاة، وإذاعة القرآن."),
-        TourStep("اسأل مجرب", "اسم مستخدم، تجارب الناس، وتعليقات ونقاط."),
-        TourStep("حساباتك ومستنداتك", "حاسبة فواتير الكهرباء والمياه، وخزنة مستنداتك المحلية."),
-        TourStep("شكل التطبيق", "ثيمات ألوان، وضع فاتح وغامق، وإعدادات حسابك وإشعاراتك."),
+        TourStep("دوّر من فوق", "خانة البحث اللي في أول الرئيسية بتلاقي أي خدمة أو منتج أو محطة أو سورة. والكبسولة المكتوب عليها «اسأل رفيق» تحت على اليمين — اضغطها واكتب سؤالك وهيجاوبك."),
+        TourStep("خلّص ورقك", "أوراق الخدمات الحكومية ورسومها وأقرب مكتب، وطرق المترو والقطارات والسوبر جيت، وأرقام الطوارئ من قسم «النجدة»."),
+        TourStep("صلاتك ومصحفك", "مواقيت الصلاة على مكانك، مصحف بيتحمّل أول مرة وبعدها يشتغل من غير نت، أذكار وإذاعة قرآن."),
+        TourStep("اسأل مجرب ودليل المنتجات", "اسأل ناس جرّبت الخدمة قبلك، وابحث عن أي منتج بالاسم أو امسح الباركود عشان تشوف بدائله."),
+        TourStep("حساباتك ومستنداتك", "سجّل مصروفاتك، احسب فاتورة الكهرباء والمياه، واحفظ مستنداتك في الخزنة على جهازك. وشكل التطبيق وإشعاراتك من «حسابي»."),
     )
     fun done(store: KeyValueStore) = store.get(KEY) == "1"
     fun markDone(store: KeyValueStore) { store.set(KEY, "1") }
@@ -48,15 +54,26 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
             Text("جولة سريعة (${step.coerceIn(0, TourData.STEPS.lastIndex) + 1} / ${TourData.STEPS.size})", Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
             Text(cur.title, Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
             Text(cur.desc, Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = p.mutedText)
+            // 44dp targets with a button role: these were 12sp text with
+            // 8dp padding (~32dp tall, no semantics) — the first controls a
+            // new user ever taps were the smallest in the app.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("تخطي", Modifier.clickable(onClick = onClose).padding(horizontal = 8.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
+                Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClose)
+                    .semantics { role = androidx.compose.ui.semantics.Role.Button }
+                    .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                    Text("تخطي", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (step > 0) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text("اللي فات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                    if (step > 0) Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }
+                        .semantics { role = androidx.compose.ui.semantics.Role.Button }
+                        .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                        Text("اللي فات", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                     }
                     val last = step == TourData.STEPS.lastIndex
-                    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text(if (last) "يلا نبدأ" else "التالي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }
+                        .semantics { role = androidx.compose.ui.semantics.Role.Button }
+                        .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                        Text(if (last) "يلا نبدأ" else "التالي", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }

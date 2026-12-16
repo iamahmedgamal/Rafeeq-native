@@ -19,7 +19,7 @@ interface LocationProvider {
     /** GRANTED / DENIED / UNKNOWN. Defaults to a plain reading of [permitted] so existing sources keep working. */
     val state: PermState get() = if (permitted) PermState.GRANTED else PermState.UNKNOWN
     suspend fun current(): GeoFix?
-    /** Ask the user for location permission (system dialog). Call only when the user turns on GPS prayer mode. Returns whether it is now granted. */
+    /** Ask the user for location permission (system dialog). Call only from a user action that needs the place (GPS prayer mode, nearest office/school). Returns whether it is now granted. */
     suspend fun requestPermission(): Boolean = permitted
 }
 
@@ -75,7 +75,9 @@ class AndroidLocationProvider(private val context: Context, private val askUser:
             }
             if (fresh != null) return fresh.toFix()
         }
-        return last?.toFix()
+        // A last-known fix of any age can be another city from days ago; prayer times for it
+        // would be a wrong-place lie. Two hours is the oldest fix still called "current".
+        return last?.takeIf { System.currentTimeMillis() - it.time < 2 * 60 * 60_000L }?.toFix()
     }
     private fun Location.toFix() = GeoFix(latitude, longitude, if (hasAccuracy()) accuracy else null, time)
 }

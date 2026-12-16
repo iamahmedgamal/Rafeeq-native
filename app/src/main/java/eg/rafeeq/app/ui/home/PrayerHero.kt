@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -50,16 +53,38 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * read as clipped under the header (Ahmed's video, 2026-12-14).
  */
 @Composable
-fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(24.dp)
     val next = state?.next
     if (!showPrayer && !rows.any) return
-    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.nile)) {
-      Image(
-          painter = painterResource(R.drawable.al_azhar_night),
+    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
+      // The dashboard-chosen background, from the same stored choice the widget
+      // draws (PrayerCardBackground.sync) — card and widget never disagree.
+      val bgContext = androidx.compose.ui.platform.LocalContext.current
+      val bgStored = eg.rafeeq.app.widget.PrayerCardBackground.stored(bgContext)
+      val bgPreset = eg.rafeeq.app.widget.PrayerCardBackground.presetDrawable(bgStored)
+      val bgFile = if (bgStored.startsWith("file:")) bgStored.removePrefix("file:") else ""
+      val bgBitmap = androidx.compose.runtime.remember(bgFile) {
+          if (bgFile.isEmpty()) null else runCatching {
+              android.graphics.BitmapFactory.decodeFile(bgFile)?.asImageBitmap()
+          }.getOrNull()
+      }
+      if (bgBitmap != null) {
+          Image(
+              bitmap = bgBitmap,
+              contentDescription = null,
+              contentScale = ContentScale.FillHeight,
+              alignment = Alignment.CenterStart,
+              modifier = Modifier.matchParentSize(),
+          )
+      } else Image(
+          painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
           contentDescription = null,
-          contentScale = ContentScale.Crop,
+          // Muse, 16 Dec: the agreed 1200x498 crop is never re-cropped. Full height, building
+          // edge kept; a wider card extends the empty sky, a narrower one loses sky only.
+          contentScale = ContentScale.FillHeight,
+          alignment = Alignment.CenterStart,
           modifier = Modifier.matchParentSize(),
       )
       Box(
@@ -92,17 +117,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         // 05:10 in the sweep) — say «بكرة» so the two never read
                         // as a disagreement about the same prayer.
                         val nextTime = PrayerCalendar.formatPrayerTime(next.time).let {
-                            if (it != "—" && state != null && next.dateKey != state.todayKey) "بكرة $it" else it
+                            if (it != "—" && state != null && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to (it))) else it
                         }
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                                .background(Color.White).padding(horizontal = 12.dp, vertical = 4.dp))
+                                .background(Color(0xFFF4B942)).padding(horizontal = 12.dp, vertical = 4.dp))
                     }
                 }
                 val clock: @Composable () -> Unit = {
                     Text(timer, fontSize = 32.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
                         style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-                        modifier = Modifier.semantics { contentDescription = "فاضل على صلاة ${next.label} $timer" })
+                        modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
                 }
                 if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     title()
@@ -120,7 +145,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 // component and meaning as the worship screen.
                 PrayerProgressBar(
                     elapsedFraction = 1f - fraction,
-                    description = "الوقت المتبقي حتى صلاة ${next.label}",
+                    description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
             } else Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(12.dp))
@@ -130,7 +155,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 if (line != null) {
                     val parts = line.split(" · ", limit = 2)
                     Text(androidx.compose.ui.text.buildAnnotatedString {
-                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFBDE5D9))); append(parts[0]); pop()
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                     }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
@@ -139,14 +164,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
             // picked) with no location permission, so the card says that instead of asking for a city.
-            Text("مواقيت الصلاة", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("بنجهّز مواقيت ${place?.takeIf { it.isNotBlank() } ?: "القاهرة"}…", color = Color.White, fontSize = 15.sp)
+            Text(HomeProfileChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(
+                if (noTimesFailed) HomeProfileChrome.tr("المواقيت محتاجة نت أول مرة عشان تنزل، وبعدها هتشتغل من المحفوظ. دوس هنا وحاول تاني.")
+                else HomeProfileChrome.tr("بنجهّز مواقيت {place}…", mapOf("place" to (place?.takeIf { it.isNotBlank() } ?: HomeProfileChrome.tr("القاهرة")))),
+                color = Color.White, fontSize = 15.sp)
             val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
             val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine
             if (line != null) {
                 val parts = line.split(" · ", limit = 2)
                 Text(androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFBDE5D9))); append(parts[0]); pop()
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                 }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
@@ -168,7 +196,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     val sub = if (onBand) p.mint else p.mutedText
     val calmInk = if (onBand || dark) p.mint else p.brandText
     val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
-        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, calmInk to ("مشوار قادم" to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, calmInk to (HomeProfileChrome.tr("مشوار قادم") to it.name?.takeIf { n -> n.isNotEmpty() }))) }
     }
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->

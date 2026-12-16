@@ -16,7 +16,7 @@ object SearchAliases {
         "سجل مدني" to listOf("service:id-card", "service:post-services"),
         "بطاقه" to listOf("service:id-card", "service:id-lost"),
         // the cards that are not the national ID
-        "تموين" to listOf("service:ration-card", "service:ration-card-service", "service:dg-dad3427d"),
+        "تموين" to listOf("service:ration-card", "service:ration-card-service"),
         "ضريب" to listOf("service:tax-card", "service:tax-card-extract"),
         // travel documents
         "باسبور" to listOf("service:passport"),

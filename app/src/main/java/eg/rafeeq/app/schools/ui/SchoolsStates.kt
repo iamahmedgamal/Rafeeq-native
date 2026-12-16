@@ -7,12 +7,12 @@ object SchoolsStates {
     private val sample = listOf(
         eg.rafeeq.app.schools.SchoolsLogic.School(
             id = "s1", name = "مدرسة النيل الدولية", type = "إنترناشونال", area = "القاهرة · مدينة نصر",
-            address = "١٢ شارع عباس العقاد، مدينة نصر", fees = "٤٥٬٠٠٠ جنيه", phone = "٠١٠٠٠٠٠٠٠٠٠", gov = "القاهرة",
+            address = "12 شارع عباس العقاد، مدينة نصر", fees = "45,000 جنيه", phone = "01000000000", gov = "القاهرة",
             stages = listOf("الحضانة", "الابتدائي"), lat = 30.05, lng = 31.34
         ),
         eg.rafeeq.app.schools.SchoolsLogic.School(
             id = "s2", name = "مدرسة الجيزة للغات", type = "لغات / خاص", area = "الجيزة · الدقي",
-            address = "٥ شارع التحرير، الدقي", fees = "", phone = "", gov = "الجيزة",
+            address = "5 شارع التحرير، الدقي", fees = "", phone = "", gov = "الجيزة",
             stages = listOf("الابتدائي"), lat = 30.03, lng = 31.21
         )
     )

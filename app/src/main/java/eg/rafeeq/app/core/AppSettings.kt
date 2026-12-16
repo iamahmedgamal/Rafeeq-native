@@ -11,14 +11,15 @@ class AppSettings(private val store: KeyValueStore) {
         val MODES = eg.rafeeq.app.ui.theme.NightModes.ALL.toSet()
         val HAPTIC = setOf("off", "light", "medium", "heavy")
     }
-    // Item 15 (2026-12-12, replaces item 1 of 2026-12-09): the app opens the way the phone is set. A saved choice
-    // still wins, and an unknown stored value follows the phone rather than forcing light - NightModes.normalise is
-    // the one place that decides. Item 35: dark is a choice a person pins, never a default forced on them.
+    // First install opens dark (2026-12-16 decision); «تلقائي» remains an explicit option and a saved
+    // choice always wins untouched - NightModes.normalise is the one place that decides.
     var mode by mutableStateOf(eg.rafeeq.app.ui.theme.NightModes.normalise(store.get("theme"))); private set
     var appTheme by mutableStateOf(store.get("rfq_app_theme") ?: "classic"); private set
+    var lang by mutableStateOf(store.get("rfq_lang")?.takeIf { it in setOf("ar","en") } ?: "ar"); private set
     var haptic by mutableStateOf(store.get("rfq_haptic_level")?.takeIf { it in HAPTIC } ?: "light"); private set
     fun chooseMode(v: String) { mode = v; store.set("theme", v) }
     fun chooseAppTheme(v: String) { appTheme = v; store.set("rfq_app_theme", v) }
+    fun chooseLang(v: String) { lang = if (v == "en") "en" else "ar"; store.set("rfq_lang", lang); eg.rafeeq.app.i18n.Strings.lang = lang }
     fun chooseHaptic(v: String) { haptic = if (v in HAPTIC) v else "light"; store.set("rfq_haptic_level", haptic) }
     /** App.jsx effectiveTheme: a locked colour theme falls back to classic. */
     fun effectiveTheme(isUnlocked: (String) -> Boolean): String {

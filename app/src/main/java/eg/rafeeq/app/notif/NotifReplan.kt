@@ -49,7 +49,11 @@ object NotifReplan {
             val state = ScheduleState.of(days.size, prayers.size)
             ScheduleState.save(store, state)
             val advice = AdviceScheduler.plan(SmartTemplates.DEFAULT, prefs, NotifPrefsStore.advicePolicy(store), ZonedDateTime.now())
-            val key = ReplanGuard.key(prayers.map { it.id to it.atMillis }, advice.map { it.id to it.atMillis })
+            val key = ReplanGuard.key(
+                prayers.map { it.id to it.atMillis }, advice.map { it.id to it.atMillis },
+                extra = prayers.joinToString(",") { "${it.silent}:${it.adhanRawName ?: ""}" } + "|" +
+                    advice.joinToString(",") { "${it.silent}" } + "|" + prefs.vibration + "|" + prefs.appTone,
+            )
             if (!ReplanGuard.shouldRun(nowMillis, lastRunMillis, key, lastKey, force)) return false
             PrayerScheduler.schedule(ctx, prayers, prefs)
             AdviceScheduler.schedule(ctx, advice, prefs)

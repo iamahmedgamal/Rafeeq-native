@@ -30,6 +30,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.expenses.CustomCategories
 import eg.rafeeq.app.expenses.BudgetTotals
 import eg.rafeeq.app.expenses.ExpensesLog
+import eg.rafeeq.app.i18n.ExpensesChrome
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
@@ -76,7 +77,7 @@ private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modif
 
 /** Built-in label, or the stored label when the id is a custom category. */
 private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =
-    CustomCategories.labelOf(id, custom) ?: ExpensesLog.catOf(id).label
+    ExpensesChrome.tr(CustomCategories.labelOf(id, custom) ?: ExpensesLog.catOf(id).label)
 
 @Composable
 private fun CatIcon(id: String, size: Int = 16) {
@@ -135,7 +136,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
     fun persist(next: List<ExpensesLog.Expense>): Boolean {
         rows = next
         if (ExpensesLog.saveExpenses(next, kv)) return true
-        error = "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية."
+        error = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
         return false
     }
 
@@ -155,16 +156,16 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
 
     fun submit() {
         if (dateIso.isBlank() || dateIso > todayKey) {
-            error = "اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 05/03/2026) ومش بعد النهارده."
+            error = ExpensesChrome.tr("اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 05/03/2026) ومش بعد النهارده.")
             return
         }
         if (editingId.isNotEmpty()) {
             val r = ExpensesLog.updateExpense(rows, editingId, amount, category, note, dateIso)
             if (!r.ok) {
                 error = when (r.error) {
-                    "missing" -> "المصروف ده مش موجود. ممكن يكون اتمسح."
-                    "amount_too_large" -> "المبلغ كبير قوي. راجعه تاني."
-                    else -> "اكتب المبلغ بالأرقام (مثال: 150)."
+                    "missing" -> ExpensesChrome.tr("المصروف ده مش موجود. ممكن يكون اتمسح.")
+                    "amount_too_large" -> ExpensesChrome.tr("المبلغ كبير قوي. راجعه تاني.")
+                    else -> ExpensesChrome.tr("اكتب المبلغ بالأرقام (مثال: 150).")
                 }
                 return
             }
@@ -178,12 +179,12 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         }
         val r = ExpensesLog.makeExpense(amount, category, note, dateIso, now)
         if (!r.ok) {
-            error = if (r.error == "amount_too_large") "المبلغ كبير قوي. راجعه تاني." else "اكتب المبلغ بالأرقام (مثال: 150)."
+            error = if (r.error == "amount_too_large") ExpensesChrome.tr("المبلغ كبير قوي. راجعه تاني.") else ExpensesChrome.tr("اكتب المبلغ بالأرقام (مثال: 150).")
             return
         }
         val entry = r.entry
         if (entry == null) {
-            error = "اكتب المبلغ بالأرقام (مثال: 150)."
+            error = ExpensesChrome.tr("اكتب المبلغ بالأرقام (مثال: 150).")
             return
         }
         error = ""
@@ -192,31 +193,31 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         saved = "add"
     }
 
-    ScreenScaffold("مصروفاتي", nav) {
+    ScreenScaffold(ExpensesChrome.tr("مصروفاتي"), nav) {
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                MutedText("صرفت الشهر ده")
+                MutedText(ExpensesChrome.tr("صرفت الشهر ده"))
                 Row(Modifier.clickable { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_settings_2), contentDescription = "إعدادات بداية الشهر", modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.lucide_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    MutedText("إعدادات بداية الشهر")
+                    MutedText(ExpensesChrome.tr("إعدادات بداية الشهر"))
                 }
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold, color = onAccent())
                 Spacer(Modifier.width(6.dp))
-                MutedText("ج.م")
+                MutedText(ExpensesChrome.tr("ج.م"))
             }
-            if (period != null) MutedText("من ${ExpensesLog.fmtDay(period.start)} لحد ${ExpensesLog.fmtDay(lastDay)}")
+            if (period != null) MutedText(ExpensesChrome.tr("من {start} لحد {end}", mapOf("start" to ExpensesLog.fmtDay(period.start), "end" to ExpensesLog.fmtDay(lastDay))))
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    MutedText("النهارده")
-                    Text("\u2066${ExpensesLog.fmtMoney(sum.today)}\u2069 ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    MutedText(ExpensesChrome.tr("النهارده"))
+                    Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(sum.today)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                 }
                 Column(Modifier.weight(1f)) {
-                    MutedText("متوسط اليوم")
-                    Text("\u2066${ExpensesLog.fmtMoney(dailyAverage)}\u2069 ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    MutedText(ExpensesChrome.tr("متوسط اليوم"))
+                    Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(dailyAverage)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                 }
             }
             if (budgetLimit != null) {
@@ -224,8 +225,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 val pct = ((sum.spent / budgetLimit) * 100).toInt().coerceIn(0, 100)
                 Spacer(Modifier.height(8.dp))
                 MutedText(
-                    if (remaining >= 0) "الميزانية \u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069 · فاضل \u2066${ExpensesLog.fmtMoney(remaining)}\u2069 ج.م"
-                    else "الميزانية \u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069 · عدّيتها بـ\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069 ج.م"
+                    if (remaining >= 0) ExpensesChrome.tr("الميزانية {limit} · فاضل {remaining} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "remaining" to "\u2066${ExpensesLog.fmtMoney(remaining)}\u2069"))
+                    else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
                 )
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
@@ -234,7 +235,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             if (daily.any { it.total > 0 }) {
                 Spacer(Modifier.height(10.dp))
-                MutedText("آخر 7 أيام")
+                MutedText(ExpensesChrome.tr("آخر 7 أيام"))
                 Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     for (day in daily) {
@@ -253,7 +254,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             if (settings) {
                 Spacer(Modifier.height(8.dp))
-                MutedText("الشهر عندي بيبدأ يوم")
+                MutedText(ExpensesChrome.tr("الشهر عندي بيبدأ يوم"))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
                     items(DAYS) { d ->
                         RfChip("$d", selected = startDay == d, onClick = {
@@ -262,24 +263,24 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         })
                     }
                 }
-                MutedText("مثلاً لو مرتبك بينزل يوم 27، اختار 27. الأيام من 1 لـ 28 بس عشان تكون موجودة في كل شهر.")
+                MutedText(ExpensesChrome.tr("مثلاً لو مرتبك بينزل يوم 27، اختار 27. الأيام من 1 لـ 28 بس عشان تكون موجودة في كل شهر."))
             }
         }
 
         Spacer(Modifier.height(10.dp))
 
         RfCard {
-            if (editingId.isNotEmpty()) MutedText("بتعدّل مصروف مسجّل")
-            MutedText("صرفت كام؟")
+            if (editingId.isNotEmpty()) MutedText(ExpensesChrome.tr("بتعدّل مصروف مسجّل"))
+            MutedText(ExpensesChrome.tr("صرفت كام؟"))
             OutlinedTextField(
                 value = amount,
                 onValueChange = { amount = it; error = "" },
                 modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
                 singleLine = true,
-                placeholder = { Text("مثال: 150", fontSize = RafeeqType.heading) }
+                placeholder = { Text(ExpensesChrome.tr("مثال: 150"), fontSize = RafeeqType.heading) }
             )
             Spacer(Modifier.height(8.dp))
-            MutedText("التاريخ")
+            MutedText(ExpensesChrome.tr("التاريخ"))
             OutlinedTextField(
                 value = dateText,
                 onValueChange = { raw ->
@@ -298,7 +299,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             for (catRow in ExpensesLog.EXPENSE_CATS.chunked(3)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (c in catRow) {
-                        CatChip(c.label, category == c.id, { category = c.id }, Modifier.weight(1f))
+                        CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
                     }
                     repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -308,14 +309,14 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 for (catRow in customCats.chunked(3)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (c in catRow) {
-                            CatChip(c.label, category == c.id, { category = c.id }, Modifier.weight(1f))
+                            CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
                         }
                         repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                     }
                     Spacer(Modifier.height(6.dp))
                 }
             }
-            MutedText("إضافة تصنيف مخصص")
+            MutedText(ExpensesChrome.tr("إضافة تصنيف مخصص"))
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(
@@ -323,9 +324,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     onValueChange = { if (it.length <= 30) newCatText = it },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    placeholder = { Text("اسم التصنيف الجديد", fontSize = RafeeqType.body) }
+                    placeholder = { Text(ExpensesChrome.tr("اسم التصنيف الجديد"), fontSize = RafeeqType.body) }
                 )
-                RfButton(text = "أضف", onClick = {
+                RfButton(text = ExpensesChrome.tr("أضف"), onClick = {
                     val result = CustomCategories.add(customCats, newCatText, ExpensesLog.EXPENSE_CATS.map { it.label })
                     if (result.ok) {
                         customCats = result.items
@@ -342,7 +343,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 onValueChange = { if (it.length <= 80) note = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("ملحوظة (اختياري)", fontSize = RafeeqType.body) }
+                placeholder = { Text(ExpensesChrome.tr("ملحوظة (اختياري)"), fontSize = RafeeqType.body) }
             )
             if (error.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -350,22 +351,22 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             Spacer(Modifier.height(8.dp))
             val label = when {
-                saved == "edit" -> "✓ اتحفظ التعديل"
-                saved == "add" -> "✓ اتسجّل"
-                editingId.isNotEmpty() -> "✓ احفظ التعديل"
-                else -> "سجّل المصروف"
+                saved == "edit" -> ExpensesChrome.tr("✓ اتحفظ التعديل")
+                saved == "add" -> ExpensesChrome.tr("✓ اتسجّل")
+                editingId.isNotEmpty() -> ExpensesChrome.tr("✓ احفظ التعديل")
+                else -> ExpensesChrome.tr("سجّل المصروف")
             }
             RfButton(label, onClick = { submit() })
             if (editingId.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
-                RfButton("إلغاء التعديل", onClick = { cancelEdit() })
+                RfButton(ExpensesChrome.tr("إلغاء التعديل"), onClick = { cancelEdit() })
             }
         }
 
         if (!startAdd && sum.cats.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             RfCard {
-                SectionTitle("راحت فين؟")
+                SectionTitle(ExpensesChrome.tr("راحت فين؟"))
                 for (c in sum.cats) {
                     val cat = ExpensesLog.catOf(c.id)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -374,7 +375,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                             Spacer(Modifier.width(4.dp))
                             Text(catLabel(c.id, customCats), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onInk())
                         }
-                        Text("\u2066${ExpensesLog.fmtMoney(c.total)}\u2069 ج.م", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(c.total)}\u2069")), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
                     }
                     Spacer(Modifier.height(4.dp))
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
@@ -389,21 +390,21 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         if (!startAdd) {
         Spacer(Modifier.height(10.dp))
         RfCard {
-            SectionTitle("آخر المصروفات")
+            SectionTitle(ExpensesChrome.tr("آخر المصروفات"))
             val visible = sum.rows.take(shown)
             if (visible.isEmpty()) {
                 EmptyState(
-                    if (rowsUnreadable) "مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات."
-                    else "لسه مفيش مصروفات في الشهر ده",
-                    if (rowsUnreadable) "جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم."
-                    else "اكتب المبلغ فوق واختار النوع."
+                    if (rowsUnreadable) ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
+                    else ExpensesChrome.tr("لسه مفيش مصروفات في الشهر ده"),
+                    if (rowsUnreadable) ExpensesChrome.tr("جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم.")
+                    else ExpensesChrome.tr("اكتب المبلغ فوق واختار النوع.")
                 )
             } else {
                 var lastDate = ""
                 for (r in visible) {
                     if (r.date != lastDate) {
                         lastDate = r.date
-                        MutedText(if (r.date == todayKey) "النهارده" else ExpensesLog.fmtDay(r.date))
+                        MutedText(if (r.date == todayKey) ExpensesChrome.tr("النهارده") else ExpensesLog.fmtDay(r.date))
                     }
                     val cat = ExpensesLog.catOf(r.category)
                     Row(
@@ -417,11 +418,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                             Text(r.note.ifBlank { catLabel(r.category, customCats) }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                             if (r.note.isNotBlank()) MutedText(catLabel(r.category, customCats))
                         }
-                        Text("\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069 ج.م", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                         Spacer(Modifier.width(6.dp))
                         Icon(
                             painterResource(R.drawable.lucide_pencil),
-                            contentDescription = "عدّل المصروف",
+                            contentDescription = ExpensesChrome.tr("عدّل المصروف"),
                             modifier = Modifier.size(16.dp).clickable { startEdit(r) }
                         )
                         Spacer(Modifier.width(6.dp))
@@ -430,23 +431,23 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                             // Legacy swaps the aria-label to "اضغط تاني للحذف" and shows no extra text.
                             Icon(
                                 painterResource(R.drawable.lucide_trash_2),
-                                contentDescription = "اضغط تاني للحذف",
+                                contentDescription = ExpensesChrome.tr("اضغط تاني للحذف"),
                                 modifier = Modifier.size(16.dp).clickable {
                                     confirmId = ""
-                                    persist(rows.filter { it.id != r.id })
+                                    persist(ExpensesLog.deleteExpense(rows, r.id, kv, now.toEpochMilli()))
                                 },
                                 tint = p.dangerSoft
                             )
                         } else {
                             Icon(
                                 painterResource(R.drawable.lucide_trash_2),
-                                contentDescription = "حذف المصروف",
+                                contentDescription = ExpensesChrome.tr("حذف المصروف"),
                                 modifier = Modifier.size(16.dp).clickable { confirmId = r.id }
                             )
                         }
                     }
                 }
-                if (sum.rows.size > shown) RfButton("عرض أكتر", onClick = { shown += SHOW_STEP })
+                if (sum.rows.size > shown) RfButton(ExpensesChrome.tr("عرض أكتر"), onClick = { shown += SHOW_STEP })
             }
         }
         }
@@ -457,12 +458,12 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             services = services,
             entries = rows,
             onAdd = { entry -> persist(listOf(entry) + rows) },
-            onDelete = { id -> persist(rows.filter { it.id != id }) }
+            onDelete = { id -> persist(ExpensesLog.deleteExpense(rows, id, kv, now.toEpochMilli())) }
         )
         }
 
         Spacer(Modifier.height(10.dp))
-        MutedText("المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت.")
+        MutedText(ExpensesChrome.tr("المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت."))
         // Explicit bottom padding inside the scroll: the save button (and the
         // last card) can scroll fully clear of the tab bar instead of ending
         // cut underneath it.

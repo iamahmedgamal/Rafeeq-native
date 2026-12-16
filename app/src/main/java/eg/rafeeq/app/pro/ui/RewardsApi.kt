@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import eg.rafeeq.app.core.Http
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,7 +25,7 @@ class HttpRewardsApi(private val http: Http, private val token: suspend () -> St
         } catch (e: Exception) { null }
     }
 
-    private fun fail(j: JSONObject) = RewardsResult.Err(j.optString("error").ifEmpty { "خطأ" })
+    private fun fail(j: JSONObject) = RewardsResult.Err(j.optString("error").ifEmpty { ProTravelChrome.tr("خطأ") })
 
     override suspend fun store(): RewardsResult<RewardsStore> {
         val j = call(JSONObject().put("action", "points_store")) ?: return RewardsResult.Err(OFFLINE)
@@ -67,5 +69,5 @@ class HttpRewardsApi(private val http: Http, private val token: suspend () -> St
         return if (j.optBoolean("ok")) RewardsResult.Ok(Unit) else fail(j)
     }
 
-    companion object { const val OFFLINE = "تعذر الاتصال بالخادم" }
+    companion object { val OFFLINE: String get() = ProTravelChrome.tr("تعذر الاتصال بالخادم") }
 }
