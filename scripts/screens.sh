@@ -103,6 +103,7 @@ pick() { # pick <row label>
   # The opened list grows downwards from the field, and the «إلى» field sits low enough that the list starts
   # below the fold: swipe the page up until the row is really in the tree before tapping it.
   for i in 1 2 3 4; do
+    sleep 2
     dump
     if [ "$i" = 1 ]; then allnodes "picker-open-for-$row"; fi
     if tap_label "$row"; then
@@ -115,6 +116,18 @@ pick() { # pick <row label>
   log "row «$row» not in the picker's open list after ${i} swipes"
   return 1
 }
+
+# FIRST, the control: does the ARRIVAL picker have rows before anything is chosen? If it does here and is empty
+# after «من» is picked, the departure choice is what empties it — a product bug, not the harness.
+if tap_label "اختار محطة"; then
+  sleep 3
+  dump
+  allnodes "arrival-before-any-pick"
+  tap_label "اختار محطة" || true
+  sleep 1
+else
+  log "could not open the arrival picker for the control dump"
+fi
 
 # «من» = القاهرة
 if tap_label "اختار محطة"; then
