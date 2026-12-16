@@ -36,7 +36,7 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if 'eg.rafeeq.app' in p and ('صفحة' in hay or 'مواقيت' in hay or ':' in hay):
+    if any(k in hay for k in ('الفجر','الظهر','العصر','المغرب','العشاء','الشروق','مواقيت','بكرة')) or (':' in hay and 'eg.rafeeq.app' in p):
         if best is None or (x2-x1)*(y2-y1) > (best[2]-best[0])*(best[3]-best[1]):
             best=(x1,y1,x2,y2)
 print(" ".join(map(str,best)) if best else "")
@@ -66,8 +66,20 @@ tap "الرئيسية" >/dev/null 2>&1 || true; sleep 4
 log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
 
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-adb shell input swipe 585 1500 585 1500 1300; sleep 3
-if tap "الودجات" "Widgets"; then
+# الضغط المطوّل على مكان فاضي بيفتح قايمة الرئيسية، ومنها «الودجات». القايمة ممكن متفتحش من
+# أول نقطة (اللانشر بيفتح قايمة التطبيق لو النقطة وقعت على أيقونة)، فبنجرّب تلات نقط، وبنكتب
+# شجرة كل محاولة في الأرتيفاكت عشان لو فشلت نعرف الشاشة كان فيها إيه بالظبط.
+opened=0
+for pt in "585 1500" "585 400" "200 2200"; do
+  set -- $pt
+  adb shell input swipe "$1" "$2" "$1" "$2" 1400; sleep 3
+  dump; shot "wproof-home-longpress-$1-$2"; keep "wproof-home-longpress-$1-$2"
+  texts > "$OUT/wproof-home-longpress-$1-$2-text.txt"
+  log "after long-press $1,$2: $(texts | head -c 220)"
+  if tap "الودجات" "ودجات" "Widgets" "Widget"; then opened=1; log "picker opened from $1,$2"; break; fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1
+done
+if [ "$opened" = 1 ]; then
   sleep 4; dump; log "picker apps: $(texts | head -c 160)"
   for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
   if tap "رفيق"; then sleep 3; dump; keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"; fi
@@ -171,10 +183,7 @@ else
 fi
 
 # ============ ٣) لمس الآية: القاعدة + جدول glyphs + ضغطة مطوّلة ============
-adb exec-out run-as "$PKG" cat files/mushaf/ayahinfo/ayahinfo_1280.db > /tmp/ayahinfo.db 2>/dev/null || true
-log "ayahinfo db bytes on runner: $(wc -c < /tmp/ayahinfo.db 2>/dev/null)"
-sqlite3 /tmp/ayahinfo.db "select type||':'||name from sqlite_master order by name;" 2>&1 | head -20 | tee "$OUT/ayahinfo-tables.txt"
-log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1 | head -1)"
+# (قاعدة الآيات بتتنزّل أول ما القارئ يتفتح — بنسحبها بعد ما نفتح الصفحة، مش قبلها)
 
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
@@ -190,6 +199,20 @@ tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
 clear_overlays || true
 dump; shot wproof-mushaf-open; keep wproof-mushaf-open
 log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
+# القاعدة (2.2MB) بتتنزّل من الأرشيف وقت فتح القارئ، فبنسيبها لحد 45 ثانية ونسجّل حجم الملف
+# في كل محاولة — لو ماوصلتش، اللمس مالوش مناطق آيات وده العيب نفسه.
+for i in 1 2 3 4 5 6 7 8 9; do
+  SZ=$(adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r' || true)
+  case "${SZ:-}" in ''|*[!0-9]*) log "ayahinfo attempt $i: missing"; SZ=0;; *) log "ayahinfo attempt $i: $SZ bytes";; esac
+  [ "$SZ" -gt 100000 ] && break
+  sleep 5
+done
+adb exec-out run-as "$PKG" ls -l files/mushaf/ayahinfo/ < /dev/null 2>&1 | tr -d '\r' | tee "$OUT/ayahinfo-ls.txt"
+adb exec-out run-as "$PKG" cat files/mushaf/ayahinfo/ayahinfo_1280.db > /tmp/ayahinfo.db 2>/dev/null || true
+log "ayahinfo db bytes on runner: $(wc -c < /tmp/ayahinfo.db 2>/dev/null)"
+sqlite3 /tmp/ayahinfo.db "select type||':'||name from sqlite_master order by name;" 2>&1 | head -20 | tee "$OUT/ayahinfo-tables.txt"
+log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1 | head -1)"
+adb logcat -d 2>/dev/null | grep -iE "ayahinfo|archive|DbFetch|mushaf" | tail -40 > "$OUT/logcat-mushaf.txt" || true
 # ضغطة مطوّلة بـmotionevent (DOWN ثم UP بعد ~1.2 ثانية) في وسط الصفحة
 adb shell input motionevent DOWN 585 1240; sleep 1; adb shell input motionevent UP 585 1240; sleep 3
 dump; shot wproof-mushaf-select; keep wproof-mushaf-select; texts > "$OUT/wproof-mushaf-select-text.txt"
