@@ -227,64 +227,63 @@ else
   log "NOT FOUND: الودجات in the long-press menu"
 fi
 
-# ============ ٣) لمس الآية: القاعدة + جدول glyphs + ضغطة مطوّلة ============
-# (قاعدة الآيات بتتنزّل أول ما القارئ يتفتح — بنسحبها بعد ما نفتح الصفحة، مش قبلها)
+# ============ ٣) الآية: قارئ من غير قاعدة (السطر + «نزّلها») ← تنزيل ← ضغطة مطوّلة ============
+open_reader() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  tap "المصحف" >/dev/null 2>&1 || true; sleep 4
+  clear_overlays || true
+  tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+  clear_overlays || true
+  dump
+}
+db_size() { adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r'; }
 
-adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
 adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
-adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
-clear_overlays || true
-adb shell input tap 351 2291; sleep 3
-clear_overlays || true
-tap "المصحف" >/dev/null 2>&1 || true; sleep 4
-clear_overlays || true
-tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
-clear_overlays || true
-dump; shot wproof-mushaf-open; keep wproof-mushaf-open
-log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
-# القاعدة (2.2MB) بتتنزّل من الأرشيف وقت فتح القارئ، فبنسيبها لحد 45 ثانية ونسجّل حجم الملف
-# في كل محاولة — لو ماوصلتش، اللمس مالوش مناطق آيات وده العيب نفسه.
-for i in 1 2 3 4 5 6 7 8 9; do
-  SZ=$(adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r' || true)
-  case "${SZ:-}" in ''|*[!0-9]*) log "ayahinfo attempt $i: missing"; SZ=0;; *) log "ayahinfo attempt $i: $SZ bytes";; esac
-  [ "$SZ" -gt 100000 ] && break
-  sleep 5
-done
-adb exec-out run-as "$PKG" ls -l files/mushaf/ayahinfo/ < /dev/null 2>&1 | tr -d '\r' | tee "$OUT/ayahinfo-ls.txt"
-adb exec-out run-as "$PKG" cat files/mushaf/ayahinfo/ayahinfo_1280.db > /tmp/ayahinfo.db 2>/dev/null || true
-log "ayahinfo db bytes on runner: $(wc -c < /tmp/ayahinfo.db 2>/dev/null)"
-sqlite3 /tmp/ayahinfo.db "select type||':'||name from sqlite_master order by name;" 2>&1 | head -20 | tee "$OUT/ayahinfo-tables.txt"
-log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1 | head -1)"
-adb logcat -d 2>/dev/null | grep -iE "ayahinfo|archive|DbFetch|mushaf" | tail -40 > "$OUT/logcat-mushaf.txt" || true
-# الضغطة المطوّلة بأمر واحد: swipe بنفس النقطة 1.2 ثانية = DOWN ثم UP بعد 1.2 ثانية بدون حركة،
-# فالـdetectTapGestures بيطلّق onLongPress عند 500ms. (motionevent في عمليتين مختلفتين كان
-# بيدي downTime مختلف وممكن مايتقراش كضغطة واحدة، فمش بنعتمد عليه.)
-# قبل اللمس: هل قايمة الآيات (meta) اتحمّلت؟ لو «آيات» فتحت نص، الـmeta موجود وindexOfFirst هيلاقي.
-tap "آيات" >/dev/null 2>&1 || true; sleep 3
-dump; texts > "$OUT/wproof-ayahlist-text.txt"
-log "ayah list: $(head -c 200 "$OUT/wproof-ayahlist-text.txt")"
-# الـBACK بيقفل القايمة، وساعات بيخرج من القارئ كمان (حصل في رن 49896949407 فوقعنا على شاشة
-# العبادات والضغطات التلاتة ضاعت). فبعد الـBACK بنتأكد إن القارئ لسه على الشاشة، ولو لأ بنرجعه.
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-# بنرجع القارئ من غير ما نفترض إن الـBACK سابه مفتوح: «المصحف» ← «كمّل من هنا» على طول.
-clear_overlays || true
-tap "المصحف" >/dev/null 2>&1 || true; sleep 4
-clear_overlays || true
-tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
-clear_overlays || true
-dump; keep wproof-mushaf-reopen; texts > "$OUT/wproof-mushaf-reopen-text.txt"
-log "reader before long-press: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
 
+# (٠) فتحة أولى بالنت: الصفحة تتحفظ في الكاش والقاعدة تنزل
+open_reader
+log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
+for i in 1 2 3 4 5 6 7 8 9; do SZ=$(db_size); case "${SZ:-}" in ''|*[!0-9]*) SZ=0;; esac; log "db attempt $i: $SZ"; [ "$SZ" -gt 100000 ] && break; sleep 4; done
+adb exec-out run-as "$PKG" cat files/mushaf/ayahinfo/ayahinfo_1280.db > /tmp/ayahinfo.db 2>/dev/null || true
+sqlite3 /tmp/ayahinfo.db "select type||':'||name from sqlite_master order by name;" 2>&1 | head -10 | tee "$OUT/ayahinfo-tables.txt"
+log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1 | head -1)"
+
+# (أ) من غير قاعدة: امسح الملف واقطع النت، وارجع افتح القارئ (الصفحة في الكاش)
+adb shell run-as "$PKG" rm -f files/mushaf/ayahinfo/ayahinfo_1280.db
+adb shell svc wifi disable >/dev/null 2>&1 || true
+adb shell svc data disable >/dev/null 2>&1 || true
+sleep 2
+open_reader
+shot wproof-nodb-banner; keep wproof-nodb-banner; texts > "$OUT/wproof-nodb-banner-text.txt"
+log "no-db banner: $(grep -c 'محتاج بيانات الآيات' /tmp/ui.xml || true) | button: $(grep -c 'نزّلها' /tmp/ui.xml || true) | db: $(db_size)"
+
+# (ب) رجّع النت واضغط «نزّلها»
+adb shell svc wifi enable >/dev/null 2>&1 || true
+adb shell svc data enable >/dev/null 2>&1 || true
+sleep 6
+if tap "نزّلها"; then
+  log "tapped نزّلها"
+  sleep 4
+  for i in 1 2 3 4 5 6 7 8 9; do SZ=$(db_size); case "${SZ:-}" in ''|*[!0-9]*) SZ=0;; esac; log "after retry db $i: $SZ"; [ "$SZ" -gt 100000 ] && break; sleep 5; done
+  dump; shot wproof-after-retry; keep wproof-after-retry; texts > "$OUT/wproof-after-retry-text.txt"
+  log "reader after retry: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1) | banner: $(grep -c 'محتاج بيانات الآيات' /tmp/ui.xml || true)"
+else
+  log "NOT FOUND: نزّلها button"
+fi
+
+# الضغطة المطوّلة — محاولة واحدة بالطريقة الصح: أمر swipe واحد بنفس النقطة 800ms
 SEL=0
-for pt in "585 1240" "585 900" "585 1500"; do
+for pt in "585 1240" "585 1000"; do
   set -- $pt
   adb shell input swipe "$1" "$2" "$1" "$2" 800; sleep 3
   dump; shot "wproof-select-$1-$2"; keep "wproof-select-$1-$2"
   texts > "$OUT/wproof-select-$1-$2-text.txt"
   N=$(grep -c 'استمع من هنا' /tmp/ui.xml || true)
-  log "long-press at $1,$2 -> actions row: $N (reader: $(grep -c 'صفحة 604 من المصحف' /tmp/ui.xml || true))"
+  log "long-press at $1,$2 -> actions row: $N | reader: $(grep -c 'صفحة 604 من المصحف' /tmp/ui.xml || true)"
   if [ "${N:-0}" -gt 0 ]; then SEL=1; cp /tmp/ui.xml "$OUT/wproof-mushaf-select.xml"; shot wproof-mushaf-select; break; fi
 done
 if [ "$SEL" = 1 ] && tap "تفسير"; then
@@ -292,5 +291,5 @@ if [ "$SEL" = 1 ] && tap "تفسير"; then
   log "tafsir title: $(grep -o 'تفسير آيات صفحة [0-9]* ([^)]*)' /tmp/ui.xml | head -1)"
 fi
 
-adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost|mushaf|Ayahinfo" | tail -60 > "$OUT/logcat-proof.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost|ayahinfo|Ayahinfo|MushafArchive" | tail -60 > "$OUT/logcat-proof.txt" || true
 log "done"

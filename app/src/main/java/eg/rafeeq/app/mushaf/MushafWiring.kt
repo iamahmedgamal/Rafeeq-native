@@ -249,8 +249,12 @@ class MushafModule private constructor(
      * reader on the ayah-list fallback — the DB upgrades precision,
      * it never gates the feature.
      */
-    fun ensureAyahinfoDb(): MushafArchive.DbFetch? {
-        if (ayahinfoFetchAttempted) return null
+    fun ensureAyahinfoDb(forceRetry: Boolean = false): MushafArchive.DbFetch? {
+        // Muse, 16 Dec: the DB stays out of the APK (the pages themselves are a first-open
+        // download, so a bundled coordinate DB alone buys no offline Mushaf) — but a failed
+        // fetch must never leave long-press selection silently dead. The reader says so and
+        // offers this retry; forceRetry is that explicit user tap, not a per-page retry loop.
+        if (ayahinfoFetchAttempted && !forceRetry) return null
         if (ayahinfoFile.isFile && ayahinfoFile.length() > 0) return null
         val archive = archive ?: return null
         ayahinfoFetchAttempted = true
@@ -383,7 +387,15 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     if (current != null) {
         MushafReaderScreen(
             reader = reader, settings = module.settings, state = current, tafsir = module.tafsir,
-            onClose = { reader.stopPlayback(); onClose() }
+            onClose = { reader.stopPlayback(); onClose() },
+            onRetryAyahinfo = {
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        module.ensureAyahinfoDb(forceRetry = true)
+                        reader.openPage(current.page)
+                    }
+                }
+            }
         )
     } else {
         // Opaque like the reader itself: a transparent loading box let

@@ -207,7 +207,9 @@ fun MushafReaderScreen(
     /** Null until the host wires a [MushafTafsirRepository]; the tafsir button hides then. */
     tafsir: MushafTafsirRepository? = null,
     /** Visible way out («رجوع» in the top bar); Back alone left users stranded in the overlay. */
-    onClose: (() -> Unit)? = null
+    onClose: (() -> Unit)? = null,
+    /** Explicit retry for the ayah-coordinate DB when it is not on disk yet (offline first open). */
+    onRetryAyahinfo: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var brightness by remember(state.page) {
@@ -325,6 +327,31 @@ fun MushafReaderScreen(
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                         maxLines = 1, softWrap = false
                     )
+                }
+            }
+        }
+
+        // Muse, 16 Dec: without the coordinate DB, long-press selection cannot work — and it
+        // must say so instead of staying silent. One line under the chrome, with the retry that
+        // fetches the ~2.2 MB DB once; the ayah list below stays the selection path meanwhile.
+        if (chromeVisible && !state.highlightsAvailable && state.pageState == MushafReader.PageState.READY) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.bg)
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "تحديد الآيات بالضغطة المطوّلة محتاج بيانات الآيات مرة واحدة من الإنترنت.",
+                    modifier = Modifier.weight(1f),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption)
+                )
+                if (onRetryAyahinfo != null) {
+                    TextButton(onClick = onRetryAyahinfo, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                        Text("نزّلها", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                    }
                 }
             }
         }
@@ -469,12 +496,11 @@ fun MushafReaderScreen(
                                                     } ?: (hitIndex..hitIndex)
                                                 }
                                                 // A long-press on empty
-                                                // space (or without the DB)
-                                                // is a no-op: nothing to
-                                                // select, and no "download
-                                                // files" dialog — the
-                                                // native auto-fetches the
-                                                // DB (see KDoc).
+                                                // space is a no-op. Without
+                                                // the DB the banner above
+                                                // the page says why and
+                                                // offers the one-time
+                                                // download — never silent.
                                             },
                                             onDoubleTap = {
                                                 // Clear the selection,
