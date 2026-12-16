@@ -44,6 +44,18 @@ tap_label() {
 }
 bounds() { python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true; }
 
+# Every lane opens behind its own one-line intro sheet («فهمت»). It is not the screen: close it and look again.
+dismiss_intro() {
+  local i
+  for i in 1 2 3; do
+    dump
+    if has "فهمت"; then
+      if tap_label "فهمت"; then log "dismissed the lane intro with «فهمت»"; sleep 1; continue; fi
+    fi
+    return 0
+  done
+}
+
 adb wait-for-device
 adb logcat -c >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1
@@ -62,6 +74,7 @@ done
 tap_frac 0.50 0.905
 if tap_label "سوبر جيت"; then
   sleep 3
+  dismiss_intro
 else
   log "SKIPPED everything (no سوبر جيت chip on the transit tab)"
   log "done"; exit 0
@@ -86,7 +99,7 @@ PY
 # ---- the two picks: a city, typed in Latin so adb can send it; the list matches nameEn too ----
 pick() {
   local ascii=$1 arabic=$2 tag=$3
-  if ! tap_label "اختار محطة" "اختيار محطة"; then
+  if ! tap_label "اختار محطة" "اختار محطة القيام"; then
     log "SKIPPED pick $tag (no «اختار محطة» field in view)"
     return 1
   fi
