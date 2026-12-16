@@ -71,6 +71,9 @@ jobs:
       - name: build the pre-v7 apk, for the upgrade proof
         run: |
           set -euo pipefail
+          # actions/checkout fetches one commit, so the parent is not in the repo yet: deepen by one first.
+          git fetch --deepen=1 origin "${GITHUB_REF_NAME}"
+          git log --oneline -2
           git worktree add /tmp/old HEAD~1
           cp app/google-services.json /tmp/old/app/google-services.json
           echo "old tree NotifChannels v6 lines: $(grep -c '_v6' /tmp/old/app/src/main/java/eg/rafeeq/app/notif/NotifChannels.kt)"
