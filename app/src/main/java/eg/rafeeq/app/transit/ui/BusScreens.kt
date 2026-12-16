@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -587,6 +590,16 @@ private fun BusPlacePickerRow(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                // The rows live in a capped, self-scrolling list. They used to grow the page instead, so on a
+                // 390dp screen the «إلى» field — which sits ~216px lower than «من» — opened with its first row
+                // exactly at the fold: a search box, no stations, and nothing to tap (runner, 2026-12-16). The
+                // cap keeps the field, its rows and the date row on one screen at any font size.
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 224.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
                 shown.forEach { candidate ->
                     // A company's own station is a detail of its city, not a rival row: indented, with the
                     // city named on its caption line. Cities keep the full-width, unindented row.
@@ -610,6 +623,7 @@ private fun BusPlacePickerRow(
                                     .joinToString(" · ") { vm.operatorNameAr(it) },
                         )
                     }
+                }
                 }
                 if (matches.isEmpty()) {
                     BusMuted("مفيش محطة بالاسم ده في قوائم الشركات.")
