@@ -65,6 +65,42 @@ clear_overlays || true
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 4
 log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
 
+# الإيميوليتر مالوش مكان، فالتطبيق بيكتب snapshot من غير place والودجت بيرسم حالته الفاضية
+# («افتح رفيق عشان نعرف مكانك») — وده سلوك سليم مش عيب. عشان نشوف الرسم الحقيقي (مواقيت وعدّاد
+# وشريط تقدّم) بندّي الإيميوليتر إحداثيات القاهرة الأول، ولو التطبيق لسه من غير place بنكتب
+# snapshot بنفس الشكل اللي PrayerWidgetPush بيكتبه (نفس المفاتيح) — الرسم بيفضل من مساره الحقيقي.
+adb emu geo fix 31.2357 30.0444 >/dev/null 2>&1 || true
+sleep 6
+APP_SNAP=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')
+echo "$APP_SNAP" > "$OUT/wproof-app-snapshot.xml"
+log "app snapshot has place: $(printf '%s' "$APP_SNAP" | grep -c '\\"place\\":\\"[^\\"]' || true)"
+
+python3 - > /tmp/snap.json <<'PY4'
+import json, datetime, zoneinfo
+z = zoneinfo.ZoneInfo("Africa/Cairo")
+now = datetime.datetime.now(z)
+days = []
+for i in range(3):
+    d = (now + datetime.timedelta(days=i)).date()
+    days.append({"dateKey": d.isoformat(), "hijri": "١٤ رجب ١٤٤٨",
+                 "fajr": "05:42", "sunrise": "07:05", "dhuhr": "12:03",
+                 "asr": "14:41", "maghrib": "17:02", "isha": "18:20"})
+print(json.dumps({"version": 1, "place": "القاهرة", "method": "الهيئة المصرية العامة للمساحة",
+                  "timezone": "Africa/Cairo", "dhikr": ["سبحان الله وبحمده", "لا إله إلا الله"],
+                  "days": days}, ensure_ascii=False))
+PY4
+python3 - <<'PY5'
+import html
+snap = open('/tmp/snap.json', encoding='utf-8').read().strip()
+xml = ('<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n'
+       '    <string name="snapshot">' + html.escape(snap, quote=False) + '</string>\n</map>\n')
+open('/tmp/rafeeq_widget.xml', 'w', encoding='utf-8').write(xml)
+print('snapshot written', len(snap), 'chars')
+PY5
+adb push /tmp/rafeeq_widget.xml /data/local/tmp/rafeeq_widget.xml >/dev/null 2>&1
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_widget.xml shared_prefs/rafeeq_widget.xml
+log "widget prefs now: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | head -c 120)"
+
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
 # الضغط المطوّل على مكان فاضي بيفتح قايمة الرئيسية، ومنها «الودجات». القايمة ممكن متفتحش من
 # أول نقطة (اللانشر بيفتح قايمة التطبيق لو النقطة وقعت على أيقونة)، فبنجرّب تلات نقط، وبنكتب
@@ -100,8 +136,12 @@ PY
     set -- $PT
     log "drag the preview from $1,$2 to the home in one swipe (1500ms = hold then move)"
     # swipe واحد 1.5 ثانية بيعمل الضغطة المطوّلة والحركة في ستريم واحد، وده اللي اللانشر مستنيه.
-    adb shell input swipe "$1" "$2" 585 900 1500 >/dev/null 2>&1
-    sleep 6
+    adb shell input swipe "$1" "$2" 585 800 1500 >/dev/null 2>&1
+    sleep 5
+    # بعد السحب اللانشر بيرجع للرئيسية لوحده، لكن لو القايمة لسه مفتوحة الـBACK بيقفلها؛ ولو الودجت
+    # اتحط في وضع التحجيم الـBACK بيخرج منه. الاتنين بيسيبوا شاشة رئيسية عادية للتصوير.
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
     dump; shot wproof-home-placed; keep wproof-home-placed; texts > "$OUT/wproof-home-placed-text.txt"
     log "after swipe drag: $(texts | head -c 200)"
     BOX=$(widget_box)
@@ -115,36 +155,26 @@ PY
     fi
     log "widget box on home: ${BOX:-none}"
     if [ -n "${BOX:-}" ]; then
-      set -- $BOX
       shot wproof-size-4x2; cp /tmp/ui.xml "$OUT/wproof-size-4x2.xml" 2>/dev/null || true
-      CX=$(( ($1+$3)/2 )); CY=$(( ($2+$4)/2 ))
-      # (أ) 4×3: اضغط مطوّل على الودجت، وبعدين اسحب المقبض السفلي لتحت
-      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2; dump; keep wproof-resize-frame
-      adb shell input swipe "$1" "$4" "$1" $(( $4 + 300 )) 1200; sleep 3
-      dump; shot wproof-size-4x3; keep wproof-size-4x3
-      log "4x3 box: $(widget_box)"
-      # (ب) 4×1: اسحب المقبض السفلي لفوق
-      BOX=$(widget_box); set -- $BOX
-      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
-      adb shell input swipe "$1" "$4" "$1" $(( $4 - 400 )) 1200; sleep 3
-      dump; shot wproof-size-4x1; keep wproof-size-4x1
-      log "4x1 box: $(widget_box)"
-      # (ج) 2×2: اسحب الحد الجانبي
-      BOX=$(widget_box); set -- $BOX
-      CX=$(( ($1+$3)/2 )); CY=$(( ($2+$4)/2 ))
-      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
-      adb shell input swipe "$3" "$CY" $(( ($1+$3)/2 )) "$CY" 1200; sleep 3
-      dump; shot wproof-size-2x2; keep wproof-size-2x2
-      log "2x2 box: $(widget_box)"
-      # (د) رجّع 4×2
-      BOX=$(widget_box); set -- $BOX
-      CX=$(( ($1+$3)/2 )); CY=$(( ($2+$4)/2 ))
-      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
-      adb shell input swipe "$3" "$CY" 1100 "$CY" 1200; sleep 2
-      adb shell input swipe "$CX" "$CY" "$CX" "$CY" 1300; sleep 2
-      adb shell input swipe "$1" "$4" "$1" $(( $4 + 200 )) 1200; sleep 3
-      dump; shot wproof-size-4x2-back; keep wproof-size-4x2-back
-      log "back box: $(widget_box)"
+      log "4x2 box: $BOX"
+      # كل خطوة: ضغطة مطوّلة على الودجت (بتظهر مقابض التحجيم)، وبعدها سحب المقبض اليمين-تحت.
+      # أي خطوة مالهاش ودجت بتتسجّل وتتخطى بدل ما توقّع السكربت (ده اللي حصل في الرن اللي فات).
+      size_step() {
+        local name=$1 dw=$2 dh=$3 x1 y1 x2 y2 cx cy
+        if [ -z "${BOX:-}" ]; then log "no widget box before $name"; return 0; fi
+        set -- $BOX
+        x1=$1; y1=$2; x2=$3; y2=$4
+        cx=$(( (x1+x2)/2 )); cy=$(( (y1+y2)/2 ))
+        adb shell input swipe "$cx" "$cy" "$cx" "$cy" 800; sleep 2
+        adb shell input swipe "$x2" "$y2" $(( x2 + dw )) $(( y2 + dh )) 1200; sleep 3
+        adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+        dump; shot "$name"; keep "$name"; log "$name box: $(widget_box)"
+        BOX=$(widget_box)
+      }
+      size_step wproof-size-4x3 0 240
+      size_step wproof-size-4x1 0 -420
+      size_step wproof-size-2x2 -400 -80
+      size_step wproof-size-4x2-back 400 500
       # ============ ٢) تبديل الخلفية ============
       adb push app/src/main/res/drawable-nodpi/cairo_metro_map_2024.jpg /data/local/tmp/bg2.jpg >/dev/null 2>&1
       adb shell run-as "$PKG" cp /data/local/tmp/bg2.jpg files/bg2.jpg >/dev/null 2>&1
