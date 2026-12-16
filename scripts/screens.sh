@@ -104,6 +104,7 @@ pick() { # pick <row label>
   # below the fold: swipe the page up until the row is really in the tree before tapping it.
   for i in 1 2 3 4; do
     dump
+    if [ "$i" = 1 ]; then allnodes "picker-open-for-$row"; fi
     if tap_label "$row"; then
       sleep 2
       return 0
