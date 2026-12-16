@@ -34,6 +34,7 @@ object PermsGate {
 fun PermsScreen(
     services: AppServices,
     battery: BatteryExemption = NoBatteryExemption,
+    showWelcome: Boolean = false,
     onClose: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -85,7 +86,8 @@ fun PermsScreen(
         onOpenSettings = { services.appSettings.openLocationSettings() }, // app-details page: where the battery switch actually is
         exactOk = exactOk,
         onAskExact = { eg.rafeeq.app.core.ExactAlarms.open(exactCtx) },
-        onClose = onClose
+        onClose = onClose,
+        showWelcome = showWelcome
     )
 }
 
@@ -96,7 +98,9 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
     if (!show) { content(); return }
     // First impression is dark like the rest of the app (Ahmed, 2026-12-15): on a fresh install there is no
     // stored mode yet, so following the phone rendered this screen white on a light phone while the app
-    // behind it was dark. Only the first run is forced; reopening from «حسابي» keeps the user's own mode.
+    // behind it was dark. Only a truly fresh install is forced: an upgrading user with a saved light
+    // choice keeps it here too — a saved choice never changes. Reopening from «حسابي» keeps the user's mode.
+    val freshInstall = services.store.get("theme") == null
     // The system bars follow themes.xml (the phone), so on a light phone the
     // navigation bar stayed white under this dark screen while every other
     // screen's bar was dark. Paint both bars the app's night colour with
@@ -107,7 +111,7 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
         val prevStatus = window?.statusBarColor
         val prevNav = window?.navigationBarColor
         val prevVis = window?.decorView?.systemUiVisibility
-        if (window != null) {
+        if (window != null && freshInstall) {
             val night = android.graphics.Color.parseColor("#091D20")
             window.statusBarColor = night
             window.navigationBarColor = night
@@ -126,8 +130,8 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
             }
         }
     }
-    RafeeqTheme(forceDark = true) {
-        PermsScreen(services, battery) { PermsGate.markDone(services.store); show = false }
+    RafeeqTheme(forceDark = freshInstall) {
+        PermsScreen(services, battery, showWelcome = true) { PermsGate.markDone(services.store); show = false }
     }
 }
 

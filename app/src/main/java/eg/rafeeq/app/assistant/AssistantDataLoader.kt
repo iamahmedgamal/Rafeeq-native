@@ -47,11 +47,16 @@ object AssistantDataLoader {
     } catch (e: Exception) { emptyList() }
 
     /**
-     * There is no bundled emergency contact list to read, so these are the two numbers the app's own first-aid copy
-     * states (the ambulance in the family guide's banner, the poison centre in its poisoning entry). Nothing is added
-     * that the app does not already say.
+     * The same sourced list the web emergency screen publishes (services.js EMERGENCY,
+     * each row carrying its authority's page, checked 2026-12-08). The assistant used to
+     * answer with two numbers only, so «أرقام الطوارئ» in native missed police and fire.
      */
-    val EMERGENCY: List<Pair<String, String>> = listOf("الإسعاف" to "123", "مركز السموم" to "02-23647545")
+    val EMERGENCY: List<Pair<String, String>> = listOf(
+        "النجدة" to "122", "الإسعاف" to "123", "المطافئ" to "180",
+        "طوارئ الصحة والسموم" to "137", "طوارئ الغاز" to "129",
+        "طوارئ الكهرباء" to "121", "طوارئ المياه" to "125",
+        "نجدة الطفل" to "16000", "إغاثة الطرق" to "01221110000",
+    )
 
     fun build(
         servicesJson: String?, schoolsJson: String?, transitJson: String?,

@@ -3,7 +3,7 @@ package eg.rafeeq.app.products
 import java.security.MessageDigest
 
 /**
- * Product sheet («بدّل منتجك») — batch 2 pure logic, unit-tested without
+ * Product sheet («دليل المنتجات») — batch 2 pure logic, unit-tested without
  * Android. Everything here ports the legacy sheet contract verbatim:
  * `src/components/ProductSheet.jsx`, `src/utils/productRights.js`,
  * `src/utils/barcodeMiss.js`, and the licence notice in

@@ -10,6 +10,13 @@ import android.content.Intent
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
@@ -24,11 +31,12 @@ import java.util.Date
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
- * The home-screen prayer widget. It draws the snapshot the app writes and computes nothing about
- * where the person is: no city, no zone and no time is ever filled in here. When the snapshot has no
- * place or no usable day, it says so and shows no number.
+ * The home-screen prayer widget. It draws the snapshot the app writes; with no known place it
+ * shows Cairo explicitly labelled «القاهرة · افتراضي» with real Cairo times (Ahmed 2026-12-17),
+ * and a known city anywhere keeps its own place, zone and clock.
  */
 class PrayerWidgetProvider : AppWidgetProvider() {
 
@@ -63,6 +71,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private val NEXT_ROW_COLOR = 0xFFE8C36A.toInt()
         private val PAST_ROW_COLOR = 0x99E5EFE9.toInt()
         private val ROW_COLOR = 0xFFE5EFE9.toInt()
+        /** Shuruq is a time of day, not a prayer: always neutral, never the next-prayer gold. */
+        private val EVENT_ROW_COLOR = 0xFFA9C6BD.toInt()
         private const val THIN_SPACE = "\u2009"
 
         /**
@@ -133,7 +143,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 method = json.optString("method", ""),
                 timezone = json.optString("timezone", ""),
                 dhikr = dhikr,
-                days = days
+                days = days,
+                isDefaultPlace = json.optBoolean("placeIsDefault", false)
             )
         }
 
@@ -160,12 +171,22 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             R.id.widget_row_3, R.id.widget_row_4, R.id.widget_row_5
         )
 
+        /**
+         * The zone the clock and the midnight alarm draw in: the healed snapshot's own zone,
+         * or the device's when the snapshot carries none or an id nobody knows - getTimeZone
+         * answers GMT for an unknown id, and a GMT clock under a known city's name is a lie.
+         */
+        private fun zoneOf(snapshot: WidgetSnapshot): TimeZone {
+            val zoneId = PrayerWidgetLogic.validZoneId(snapshot.timezone)
+            return if (zoneId.isEmpty()) TimeZone.getDefault() else TimeZone.getTimeZone(zoneId)
+        }
+
         /** «4:48 م» in the place's own zone, Western digits, no seconds. */
         private fun clockText(now: Long, zone: TimeZone): String {
             val format = SimpleDateFormat("h:mm", Locale.US)
             format.timeZone = zone
             val hour = SimpleDateFormat("H", Locale.US).apply { timeZone = zone }.format(Date(now)).toIntOrNull() ?: 0
-            return ArabicDigits.of(format.format(Date(now))) + " " + if (hour < 12) "ص" else "م"
+            return ArabicDigits.of(format.format(Date(now))) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
         }
 
 
@@ -175,36 +196,95 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * is never a blank panel. A pushed file is decoded small enough for RemoteViews' binder
          * limit, and a file that will not decode falls back to the default rather than a hole.
          */
-        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
+        /** The selected picture itself (dashboard file, else the default preset), decoded small. */
+        private fun backgroundBitmap(context: Context): Bitmap? {
             val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(KEY_BG, "").orEmpty().trim()
+            val presetRes = PrayerCardBackground.presetDrawable(raw)
+            if (presetRes != null) {
+                return try {
+                    // Sample 4 (1200px -> 300px): RemoteViews bitmaps cross a binder
+                    // transaction; a 600px ARGB frame risks TransactionTooLargeException
+                    // when several widgets update together.
+                    BitmapFactory.decodeResource(context.resources, presetRes, BitmapFactory.Options().apply { inSampleSize = 4 })
+                } catch (_: Exception) { null }
+            }
             val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
             if (file.isNotEmpty()) {
                 val bitmap = try {
-                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    android.graphics.BitmapFactory.decodeFile(file, bounds)
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(file, bounds)
                     var sample = 1
-                    while (bounds.outWidth / sample > 720 || bounds.outHeight / sample > 720) sample *= 2
-                    android.graphics.BitmapFactory.decodeFile(
-                        file,
-                        android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
-                    )
+                    while (bounds.outWidth / sample > 480 || bounds.outHeight / sample > 480) sample *= 2
+                    BitmapFactory.decodeFile(file, BitmapFactory.Options().apply { inSampleSize = sample })
                 } catch (_: Exception) {
                     null
                 }
-                if (bitmap != null) {
-                    views.setImageViewBitmap(imageId, bitmap)
-                    return
+                if (bitmap != null) return bitmap
+            }
+            return try {
+                BitmapFactory.decodeResource(
+                    context.resources, DEFAULT_BG,
+                    BitmapFactory.Options().apply { inSampleSize = 4 }
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
+            val bitmap = backgroundBitmap(context)
+            if (bitmap != null) views.setImageViewBitmap(imageId, bitmap)
+            else views.setImageViewResource(imageId, DEFAULT_BG)
+        }
+
+        /**
+         * The 4x3 lower ground, generated from the selected picture itself (Ahmed, 16 Dec): the
+         * sky tone sampled from the picture's empty upper corner, darkened for legibility, running
+         * down into Nile Night. Changing the dashboard picture changes this gradient with it; it
+         * is never a fixed panel and never plain green.
+         */
+        private fun applyTallGradient(context: Context, views: RemoteViews, source: Bitmap? = backgroundBitmap(context)) {
+            var start = 0xFF101820.toInt()
+            if (source != null && source.width > 8 && source.height > 8) {
+                var r = 0L; var g = 0L; var b = 0L; var count = 0L
+                val x0 = (source.width * 0.70f).toInt(); val x1 = (source.width * 0.97f).toInt()
+                val y0 = (source.height * 0.04f).toInt(); val y1 = (source.height * 0.26f).toInt()
+                var y = y0
+                while (y < y1) {
+                    var x = x0
+                    while (x < x1) {
+                        val pixel = source.getPixel(x, y)
+                        r += Color.red(pixel); g += Color.green(pixel); b += Color.blue(pixel); count++
+                        x += 7
+                    }
+                    y += 7
+                }
+                if (count > 0) {
+                    // Blend 65% toward the deep ground so white/gold rows stay legible on any picture.
+                    fun mix(channel: Long, deep: Int): Int =
+                        (((channel / count) * 0.35) + deep * 0.65).toInt().coerceIn(0, 255)
+                    start = Color.rgb(mix(r, 0x10), mix(g, 0x18), mix(b, 0x20))
                 }
             }
-            views.setImageViewResource(imageId, DEFAULT_BG)
+            val gradient = Bitmap.createBitmap(2, 256, Bitmap.Config.ARGB_8888)
+            val paint = Paint().apply {
+                shader = LinearGradient(0f, 0f, 0f, 256f, start, 0xFF123F46.toInt(), Shader.TileMode.CLAMP)
+            }
+            Canvas(gradient).drawRect(0f, 0f, 2f, 256f, paint)
+            views.setImageViewBitmap(R.id.widget_gradient_bg, gradient)
         }
 
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val snapshot = parse(prefs.getString(KEY_SNAPSHOT, null))
+            // Heal a snapshot an older writer stored (blank place / Egypt place on a device
+            // zone) before anything draws: clock, state and alarm all read the healed zone,
+            // so a Cairo device never draws American time from a stale America/Los_Angeles.
+            val snapshot = PrayerWidgetLogic.healed(
+                parse(prefs.getString(KEY_SNAPSHOT, null)), TimeZone.getDefault().id
+            )
             val now = System.currentTimeMillis()
-            val state = PrayerWidgetLogic.state(snapshot, now)
+            val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
 
             val options = manager.getAppWidgetOptions(widgetId)
             val minWidth = if (options != null) options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) else 0
@@ -212,19 +292,21 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val size = sizeOf(minWidth, minHeight)
             val views = RemoteViews(context.packageName, layoutOf(size))
 
-            val zoneId = snapshot.timezone.trim()
-            val zone = if (zoneId.isEmpty()) TimeZone.getDefault() else TimeZone.getTimeZone(zoneId)
+            val zone = zoneOf(snapshot)
             views.setTextViewText(R.id.widget_clock, clockText(now, zone))
             if (size == WidgetSize.TALL) {
-                applyBackground(context, views, R.id.widget_hero)
+                val hero = backgroundBitmap(context)
+                if (hero != null) views.setImageViewBitmap(R.id.widget_hero, hero)
+                else views.setImageViewResource(R.id.widget_hero, DEFAULT_BG)
+                applyTallGradient(context, views, hero)
             } else {
                 applyBackground(context, views, R.id.widget_bg)
             }
 
             when (state) {
                 WidgetState.NoPlace -> {
-                    views.setTextViewText(R.id.widget_place, "رفيق · مواقيت الصلاة")
-                    views.setTextViewText(R.id.widget_next_label, "افتح رفيق عشان نعرف مكانك")
+                    views.setTextViewText(R.id.widget_place, WorshipChrome.tr("رفيق · مواقيت الصلاة"))
+                    views.setTextViewText(R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"))
                     views.setViewVisibility(R.id.widget_next_time, View.GONE)
                     views.setViewVisibility(R.id.widget_countdown, View.GONE)
                     views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
@@ -234,7 +316,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 }
                 is WidgetState.NoTimes -> {
                     views.setTextViewText(R.id.widget_place, state.place)
-                    views.setTextViewText(R.id.widget_next_label, "افتح رفيق لتحديث المواقيت")
+                    views.setTextViewText(R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"))
                     views.setViewVisibility(R.id.widget_next_time, View.GONE)
                     views.setViewVisibility(R.id.widget_countdown, View.GONE)
                     views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
@@ -243,7 +325,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     hideSecondary(views, size)
                 }
                 is WidgetState.Ready -> {
-                    val nextLabel = if (state.nextIsTomorrow) "${state.nextLabel} بكرة" else state.nextLabel
+                    val nextLabel = if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to (state.nextLabel))) else state.nextLabel
                     views.setTextViewText(R.id.widget_place, state.place)
                     views.setTextViewText(R.id.widget_next_label, nextLabel)
                     views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
@@ -288,7 +370,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
                     if (state.polar) {
                         views.setViewVisibility(R.id.widget_note, View.VISIBLE)
-                        views.setTextViewText(R.id.widget_note, "الشمس مش بتشرق ولا بتغيب النهارده")
+                        views.setTextViewText(R.id.widget_note, WorshipChrome.tr("الشمس مش بتشرق ولا بتغيب النهارده"))
                     } else {
                         views.setViewVisibility(R.id.widget_note, View.GONE)
                     }
@@ -328,6 +410,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(TALL_ROW_IDS[index], View.VISIBLE)
                 views.setTextViewText(TALL_ROW_IDS[index], rowText(row.label, row.time))
                 val color = when {
+                    row.isEvent -> EVENT_ROW_COLOR
                     row.isNext -> NEXT_ROW_COLOR
                     row.isPast -> PAST_ROW_COLOR
                     else -> ROW_COLOR
@@ -355,8 +438,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 context, REQUEST_REFRESH, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val zoneId = snapshot.timezone.trim()
-            val zone = if (zoneId.isEmpty()) TimeZone.getDefault() else TimeZone.getTimeZone(zoneId)
+            val zone = zoneOf(snapshot)
             val midnight = nextMidnight(zone, now)
             val at = when (state) {
                 // Minute boundary: the static countdown label changes once a minute.

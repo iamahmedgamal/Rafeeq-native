@@ -3,21 +3,45 @@ package eg.rafeeq.app.vault
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+
+/**
+ * The vault documents file exists but cannot be read as the document list it
+ * is supposed to hold. This is deliberately not an empty vault: treating
+ * corruption as "no documents" would let the next put/delete replace the
+ * only local copy with a nearly empty file.
+ */
+class VaultDocumentsUnreadableException(cause: Throwable? = null) :
+    IllegalStateException("Vault documents file is unreadable; refusing to treat it as empty", cause)
 
 /**
  * Persistent VaultDocuments: one JSON file in the app's private storage (filesDir), rewritten atomically (temp file then rename).
- * A missing or unreadable file reads as empty. Rows are the same maps the screen stores; newest first like MemoryVaultDocuments.
+ * A missing file reads as empty. An existing unreadable or malformed file
+ * fails with [VaultDocumentsUnreadableException], and every mutation reads
+ * first, so no mutation can overwrite that file as if the vault were empty.
+ * Rows are the same maps the screen stores; newest first like MemoryVaultDocuments.
  * This is the native stand-in for the web app's IndexedDB store: it does not read an old IndexedDB (migration is device-only work).
  */
 class FileVaultDocuments(private val file: File) : VaultDocuments {
-    private fun read(): MutableList<Map<String, Any?>> = try {
-        if (!file.exists()) mutableListOf() else {
+    private fun read(): MutableList<Map<String, Any?>> {
+        if (!file.exists()) return mutableListOf()
+        return try {
+            if (!file.isFile) throw IOException("Vault documents path is not a file")
             val a = JSONArray(file.readText())
-            val out = ArrayList<Map<String, Any?>>()
-            for (i in 0 until a.length()) a.optJSONObject(i)?.let { out.add(toMap(it)) }
+            val out = ArrayList<Map<String, Any?>>(a.length())
+            for (i in 0 until a.length()) {
+                val row = a.optJSONObject(i)
+                    ?: throw IllegalStateException("Vault document row $i is not an object")
+                out.add(toMap(row))
+            }
             out
+        } catch (e: VaultDocumentsUnreadableException) {
+            throw e
+        } catch (e: Exception) {
+            throw VaultDocumentsUnreadableException(e)
         }
-    } catch (e: Exception) { mutableListOf() }
+    }
 
     private fun toMap(o: JSONObject): Map<String, Any?> {
         val m = LinkedHashMap<String, Any?>()
@@ -41,8 +65,22 @@ class FileVaultDocuments(private val file: File) : VaultDocuments {
     private fun write(rows: List<Map<String, Any?>>) {
         file.parentFile?.mkdirs()
         val tmp = File(file.path + ".tmp")
-        tmp.writeText(JSONArray().also { a -> rows.forEach { a.put(toJson(it)) } }.toString())
-        if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+        try {
+            val bytes = JSONArray().also { a -> rows.forEach { a.put(toJson(it)) } }
+                .toString()
+                .toByteArray(Charsets.UTF_8)
+            FileOutputStream(tmp).use { out ->
+                out.write(bytes)
+                out.flush()
+                out.fd.sync()
+            }
+            // Never delete the current file to make room for the rename: a
+            // failed rename must leave the last complete vault untouched.
+            if (!tmp.renameTo(file)) throw IOException("Could not replace vault documents file")
+        } catch (e: Exception) {
+            tmp.delete()
+            throw e
+        }
     }
     private fun idOf(d: Map<String, Any?>) = d["id"]?.toString()
 
@@ -52,5 +90,11 @@ class FileVaultDocuments(private val file: File) : VaultDocuments {
         val rows = read(); rows.removeAll { idOf(it) == id }; rows.add(0, doc); write(rows)
     }
     @Synchronized override fun delete(id: String) { val rows = read(); rows.removeAll { idOf(it) == id }; write(rows) }
-    @Synchronized override fun clear() { file.delete() }
+    @Synchronized override fun clear() {
+        // Clear is used by wholesale replace/rollback paths, not as an
+        // informed "delete this corrupt file" action. Refuse to erase a
+        // file we could not read; a readable vault can still be cleared.
+        read()
+        if (file.exists() && !file.delete()) throw IOException("Could not clear vault documents file")
+    }
 }

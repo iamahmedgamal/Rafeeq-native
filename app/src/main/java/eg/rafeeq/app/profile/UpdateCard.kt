@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -136,7 +138,21 @@ object UpdateInstall {
 
     /** The one fingerprint rule: a manifest and an APK that do not match install nothing. */
     fun verify(target: File, expected: String): Boolean {
-        val got = try { sha256(target.readBytes()) } catch (e: Exception) { return false }
+        // Streamed, never readBytes(): the APK is tens of megabytes and the floor device is Android 7
+        // with little heap to spare, so holding the whole file to hash it is the one allocation that
+        // can kill the update on exactly the phones that need it most.
+        val got = try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            target.inputStream().use { input ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    digest.update(buf, 0, n)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (e: Exception) { return false }
         if (got == expected) return true
         target.delete()
         return false
@@ -159,6 +175,10 @@ object UpdateInstall {
                         return@withContext Result.failure(IllegalStateException("الخادم رد ${conn.responseCode}"))
                     }
                     val total = conn.contentLengthLong.takeIf { it > 0 } ?: m.size
+                    // The manifest names the size, so anything past it is not the published APK: stop
+                    // there instead of filling the cache until the fingerprint fails at the end. With no
+                    // published size, a generous ceiling still bounds a runaway response.
+                    val cap = if (m.size > 0) m.size else 256L * 1024 * 1024
                     var read = 0L
                     conn.inputStream.use { input ->
                         target.outputStream().use { out ->
@@ -166,8 +186,9 @@ object UpdateInstall {
                             while (true) {
                                 val n = input.read(buf)
                                 if (n <= 0) break
-                                out.write(buf, 0, n)
                                 read += n
+                                if (read > cap) throw IllegalStateException("الملف أكبر من الإصدار المنشور — التثبيت اتوقف")
+                                out.write(buf, 0, n)
                                 if (total > 0) onProgress(((read * 100) / total).toInt().coerceIn(0, 100))
                             }
                         }
@@ -258,22 +279,24 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
     if (m == null && msg.isEmpty()) return
 
     RfCard {
-        SectionTitle("تحديث جاهز")
+        SectionTitle(HomeProfileChrome.tr("تحديث جاهز"))
         if (m != null) {
-            val mb = if (m.size > 0) " · ${(m.size / 1048576.0).let { "%.1f".format(it) }} ميجا" else ""
-            MutedText("نسخة ${m.version} نزلت على الموقع$mb. التنزيل من جوه التطبيق والتثبيت بموافقتك.")
-            RfButton(if (busy) "بنزّل…" else "نزّل وثبّت", enabled = !busy, onClick = {
+            val mb = if (m.size > 0) " · ${"%.1f".format(m.size / 1048576.0)} ${HomeProfileChrome.tr("ميجا")}" else ""
+            MutedText(HomeProfileChrome.tr("نسخة {m_version} نزلت على الموقع{mb}. التنزيل من جوه التطبيق والتثبيت بموافقتك.", mapOf("m_version" to (m.version), "mb" to (mb))))
+            RfButton(if (busy) HomeProfileChrome.tr("بنزّل…") else HomeProfileChrome.tr("نزّل وثبّت"), enabled = !busy, onClick = {
                 busy = true
-                msg = "بنزّل النسخة… استنى شوية."
+                msg = HomeProfileChrome.tr("بنزّل النسخة… استنى شوية.")
                 scope.launch {
-                    val r = UpdateInstall.download(services.http, m, UpdateInstall.file(ctx))
+                    // Streaming like the banner and the gate: download() holds the whole APK in memory,
+                    // which is the allocation a low-heap Android 7 phone cannot spare.
+                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx))
                     r.onSuccess { f ->
                         val outcome = UpdateInstall.install(ctx, f)
                         msg = when (outcome) {
-                            UpdateInstall.Outcome.STARTED -> "المثبت فتح. كمّل التثبيت من شاشة أندرويد."
+                            UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("المثبت فتح. كمّل التثبيت من شاشة أندرويد.")
                             UpdateInstall.Outcome.NEEDS_PERMISSION ->
-                                "اسمح لرفيق بالتثبيت من الإعدادات اللي فتحت، وبعدين اضغط «نزّل وثبّت» تاني."
-                            UpdateInstall.Outcome.FAILED -> "معرفتش أفتح مثبت النظام. جرّب تاني."
+                                HomeProfileChrome.tr("اسمح لرفيق بالتثبيت من الإعدادات اللي فتحت، وبعدين اضغط «نزّل وثبّت» تاني.")
+                            UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
                         }
                         // Only a real hand-off quiets the card. Clearing it on NEEDS_PERMISSION/FAILED removed
                         // the very button the message tells the person to press again (the banner already
@@ -284,7 +307,7 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
                         }
                     }
                     r.onFailure { e ->
-                        msg = e.message ?: "التنزيل ما كمّلش. جرّب تاني."
+                        msg = e.message ?: HomeProfileChrome.tr("التنزيل ما كمّلش. جرّب تاني.")
                     }
                     busy = false
                 }
@@ -329,13 +352,13 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("فيه تحديث جديد", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(HomeProfileChrome.tr("فيه تحديث جديد"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text("  v${m.version}", fontSize = 12.sp)
                 }
-                MutedText("اختياري، نزّله وقت ما تحب.")
+                MutedText(HomeProfileChrome.tr("اختياري، نزّله وقت ما تحب."))
             }
             Text(
-                "بعدين",
+                HomeProfileChrome.tr("بعدين"),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable {
@@ -343,7 +366,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                     found = null
                 }.padding(horizontal = 10.dp, vertical = 8.dp),
             )
-            RfButton(if (pct != null) "${pct}%" else "حدّث", enabled = pct == null, onClick = {
+            RfButton(if (pct != null) "${pct}%" else HomeProfileChrome.tr("حدّث"), enabled = pct == null, onClick = {
                 pct = 0
                 notice = ""
                 scope.launch {
@@ -352,11 +375,11 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                         val outcome = UpdateInstall.install(ctx, f)
                         notice = when (outcome) {
                             UpdateInstall.Outcome.STARTED ->
-                                "كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني."
+                                HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني.")
                             UpdateInstall.Outcome.NEEDS_PERMISSION ->
-                                "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث» مرة أخرى."
+                                HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث» مرة أخرى.")
                             UpdateInstall.Outcome.FAILED ->
-                                "معرفتش أفتح مثبت النظام. جرّب تاني."
+                                HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
                         }
                         pct = null
                         // Only a real hand-off to the installer hides the banner. When Android sent the person to
@@ -367,9 +390,9 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                     r.onFailure { e ->
                         pct = null
                         notice = if (e.message?.contains("البصمة") == true) {
-                            "بيانات التحديث المنشور مش متطابقة، ما بدأش التنزيل. جرّب لاحقاً أو تواصل مع الدعم."
+                            HomeProfileChrome.tr("بيانات التحديث المنشور مش متطابقة، ما بدأش التنزيل. جرّب لاحقاً أو تواصل مع الدعم.")
                         } else {
-                            "تعذر تحميل التحديث داخل التطبيق: ${e.message ?: "الشبكة فصلت"}"
+                            HomeProfileChrome.tr("تعذر تحميل التحديث داخل التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
                         }
                     }
                 }
@@ -403,18 +426,18 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
         if (!UpdateCheck.blocksApp(policy, currentBuild, found != null)) return@LaunchedEffect
         blocking = true
         manifest = found
-        if (manifest == null) notice = "التحديث مش متاح دلوقتي. جرّب تفتح التطبيق تاني بعد شوية."
+        if (manifest == null) notice = HomeProfileChrome.tr("التحديث مش متاح دلوقتي. جرّب تفتح التطبيق تاني بعد شوية.")
     }
 
     if (!blocking) return
     Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
         RfCard(Modifier.padding(24.dp)) {
-            SectionTitle("محتاج تحدّث رفيق")
-            MutedText("النسخة دي مبقتش مدعومة. التحديث بيحافظ على بياناتك كلها.")
+            SectionTitle(HomeProfileChrome.tr("محتاج تحدّث رفيق"))
+            MutedText(HomeProfileChrome.tr("النسخة دي مبقتش مدعومة. التحديث بيحافظ على بياناتك كلها."))
             val m = manifest
             if (m != null) {
-                MutedText("النسخة الجديدة: v${m.version}")
-                RfButton(if (pct != null) "جاري التحميل ${pct}%" else "حدّث دلوقتي", enabled = pct == null, onClick = {
+                MutedText(HomeProfileChrome.tr("النسخة الجديدة: v{m_version}", mapOf("m_version" to (m.version))))
+                RfButton(if (pct != null) HomeProfileChrome.tr("جاري التحميل {pct}%", mapOf("pct" to (pct))) else HomeProfileChrome.tr("حدّث دلوقتي"), enabled = pct == null, onClick = {
                     pct = 0
                     notice = ""
                     scope.launch {
@@ -422,21 +445,21 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                         r.onSuccess { f ->
                             pct = null
                             notice = when (UpdateInstall.install(ctx, f)) {
-                                UpdateInstall.Outcome.STARTED -> "كمّل التثبيت من شاشة أندرويد."
+                                UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد.")
                                 UpdateInstall.Outcome.NEEDS_PERMISSION ->
-                                    "اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى."
-                                UpdateInstall.Outcome.FAILED -> "معرفتش أفتح مثبت النظام. جرّب تاني."
+                                    HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى.")
+                                UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
                             }
                         }
                         r.onFailure { e ->
                             pct = null
-                            notice = "تعذر تحميل التحديث داخل التطبيق: ${e.message ?: "الشبكة فصلت"}"
+                            notice = HomeProfileChrome.tr("تعذر تحميل التحديث داخل التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
                         }
                     }
                 })
             }
             if (notice.isNotEmpty()) MutedText(notice)
-            if (m == null) RfButton("حاول تاني", onClick = { notice = ""; retry++ })
+            if (m == null) RfButton(HomeProfileChrome.tr("حاول تاني"), onClick = { notice = ""; retry++ })
         }
     }
 }

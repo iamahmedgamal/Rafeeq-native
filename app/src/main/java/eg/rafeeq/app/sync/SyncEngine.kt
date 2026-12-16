@@ -169,7 +169,9 @@ class SyncEngine(
         // once the first-sync rule has run. Local sidecars come from meta stamps.
         if (remote != null && state.firstSyncDone && SyncMerge.isMergeable(localPayload)) {
             val localWithSidecars = withSidecars(localPayload, state)
-            val agreedAt = maxOf(state.lastDownloadedAt, state.localUpdatedAt)
+            // Last point both sides agreed on. Including localUpdatedAt here made
+            // localTime > agreedAt impossible, so conflicts were never reported.
+            val agreedAt = state.lastDownloadedAt
             val merged = SyncMerge.merge(
                 docId, localWithSidecars, state.localUpdatedAt,
                 remote.payload, remote.updatedAt, agreedAt

@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import java.time.DayOfWeek
 
 /** HomeHub.jsx:172-175 prayerPlace and :188-190 hijriToday, as pure functions. */
@@ -8,7 +10,7 @@ object HomePrayerText {
         if (locationIsGps) {
             if (weatherIsGps && weatherCoordMatches && weatherCity != "موقعك الحالي" && !weatherCity.isNullOrEmpty()) weatherCity
             else if (!gov.isNullOrEmpty() && !Regex("GPS|موقعك الحالي").containsMatchIn(gov)) gov
-            else "حسب موقع الجهاز"
+            else HomeProfileChrome.tr("حسب موقع الجهاز")
         } else eg.rafeeq.app.worship.PrayerCities.label(if (!city.isNullOrEmpty()) city else gov)
 
     /**
@@ -18,8 +20,8 @@ object HomePrayerText {
      * Every other reminder keeps its own title.
      */
     fun fastingLine(kind: String, title: String): String =
-        if (kind == "sunnah" && title.startsWith("غداً")) "صيام ${title.replace("غداً", "غدًا")} · سُنة مستحبة"
-        else if (kind == "sunnah") "$title · سُنة مستحبة"
+        if (kind == "sunnah" && title.startsWith("غداً")) HomeProfileChrome.tr("صيام {title} · سُنة مستحبة", mapOf("title" to (title.replace("غداً", "غدًا"))))
+        else if (kind == "sunnah") HomeProfileChrome.tr("{title} · سُنة مستحبة", mapOf("title" to (title)))
         else title
 
     /**
@@ -41,8 +43,8 @@ object HomePrayerText {
         val isTomorrow = (dayName == "الاثنين" && today == DayOfWeek.SUNDAY) ||
             (dayName == "الخميس" && today == DayOfWeek.WEDNESDAY)
         return when {
-            isToday -> "صيام $dayName · سُنة مستحبة"
-            isTomorrow -> "صيام غدًا $dayName · سُنة مستحبة"
+            isToday -> HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            isTomorrow -> HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             else -> fastingLine(kind, title)
         }
     }
@@ -65,7 +67,7 @@ object HomePrayerText {
             (dayName == "الخميس" && today in setOf(DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY))
         // A Monday fast line still showing on Tuesday is stale: drop it and let
         // the caller fall back to the date line instead of showing a wrong day.
-        return if (relevant) fastingLine("sunnah", "صيام $dayName", today) else null
+        return if (relevant) HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName)))) else null
     }
 
     /**
@@ -95,8 +97,8 @@ object HomePrayerText {
 fun wirdResumeLabel(page: Int, surahName: String?, audioAyah: Int? = null, audioPage: Int? = null): String {
     if (page == 0) return ""
     val surah = surahName?.let { cleanWirdText(it) }?.let { stripSurahPrefix(it) }?.takeIf { it.isNotEmpty() }
-    var label = if (surah != null) "صفحة $page · سورة $surah" else "صفحة $page"
-    if (audioAyah != null && audioPage == page) label += " · آخر تلاوة آية $audioAyah"
+    var label = if (surah != null) HomeProfileChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to (page), "surah" to (surah))) else HomeProfileChrome.tr("صفحة {page}", mapOf("page" to (page)))
+    if (audioAyah != null && audioPage == page) label += HomeProfileChrome.tr(" · آخر تلاوة آية {audioAyah}", mapOf("audioAyah" to (audioAyah)))
     return label
 }
 

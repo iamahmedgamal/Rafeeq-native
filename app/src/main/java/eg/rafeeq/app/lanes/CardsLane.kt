@@ -47,7 +47,7 @@ object CardsLane : LaneEntry {
             services.clock().atZone(PrayerCalendar.EGYPT).toLocalDate().toString()
         }
         val pool = remember { DailyCardDeck.rotationPool() }
-        val todayCard = remember(today) { DailyCardDeck.cardForDay(today) }
+        val todayCard = remember(today) { eg.rafeeq.app.cards.PublishedDailyCards.cardForDay(context, today) }
         // Index into the pool once browsing starts; null = still on today's card.
         var browseIndex by remember { mutableStateOf<Int?>(null) }
         val shown = browseIndex?.let { pool.getOrNull(it) } ?: todayCard

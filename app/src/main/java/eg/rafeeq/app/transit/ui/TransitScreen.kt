@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -45,7 +47,15 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
 @Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null,
                               transitCommunity: TransitCommunityRepository? = null) {
     val ctx = LocalContext.current
-    val repo = remember { TransitRepo.load(ctx) }
+    // First entry reads/parses both bundled transit JSON files: on IO,
+    // never on Main. Null = still loading; the section grid (and the
+    // trains tab, which needs no repo) stay usable meanwhile, and
+    // re-entry hits the process cache inside load().
+    val repoState by produceState<TransitRepo?>(initialValue = null, ctx) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            TransitRepo.load(ctx.applicationContext)
+        }
+    }
     var sub by rememberSaveable {
         // "best" was the metro's old name: an old route still lands on the
         // metro, it just never shows a chip of its own again.
@@ -56,7 +66,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // to scroll its content. Before this the scaffold got scroll = false and the sections carried their own
     // verticalScroll, and a swipe on the page background moved nothing (runner, 2026-12-16: five swipes, identical
     // bounds), so anything below the fold was unreachable.
-    ScreenScaffold("المواصلات", nav, scroll = (sub != "trains")) {
+    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = (sub != "trains")) {
         // Flexible section grid: 2 columns on narrow screens, 3 otherwise —
         // long labels («مواقف وميكروباص») never clip at 320dp.
         val sectionGrid: @Composable () -> Unit = {
@@ -101,15 +111,27 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                 // so it scrolls with the cards instead of covering them.
             }
         } else {
-        // Scaffold already pads 16dp horizontally; a second 12dp here (plus card
-        // 12dp) triple-padded and clipped the right edge. Only bottom clearance
-        // for the floating R button remains.
-        Column(Modifier.padding(bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Scaffold already pads 16dp horizontally and carries the one bottom
+        // clearance for the floating R button; a second 102dp here doubled the
+        // blank tail at the end of every transit section (Muse review, 16 Dec).
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Trip planner entry (Ahmed, 17 Dec 2026): one destination, every
+            // recorded way there. It sits above the section grid without
+            // joining it, so the locked section order stays exactly as it was.
+            SmallButton(
+                TransitServicesChrome.tr("مخطط رحلة — عايز تروح فين؟"),
+                onClick = { sub = if (sub == "planner") "metro" else "planner" },
+                modifier = Modifier.fillMaxWidth(), filled = sub == "planner"
+            )
             sectionGrid()
             // Each section fails alone: a broken source shows its own
             // honest fallback, the section (and screen) never goes empty.
             SectionGuard(sub) {
-            when (sub) {
+            val repo = repoState
+            if (repo == null) {
+                LoadingState(TransitServicesChrome.tr("بنجهّز المواصلات…"))
+            } else when (sub) {
+                "planner" -> TripPlannerTab(repo)
                 "metro" -> MetroTab(repo, services.store)
                 "buses" -> BusesTab(repo)
                 "stands" -> {
@@ -126,8 +148,8 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                         )
                     } else {
                         EmptyState(
-                            "افحص خط",
-                            "اقتراح الخطوط مش متاح في النسخة دي لإن إعدادات الخادم مش موجودة فيها."
+                            TransitServicesChrome.tr("افحص خط"),
+                            TransitServicesChrome.tr("اقتراح الخطوط مش متاح في النسخة دي لإن إعدادات الخادم مش موجودة فيها.")
                         )
                     }
                 }
@@ -139,7 +161,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             }
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
-            MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")
+            MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
         }
         }
     }
@@ -157,8 +179,8 @@ private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
     var failed by rememberSaveable(sectionKey) { mutableStateOf(false) }
     if (failed) {
         EmptyState(
-            "القسم ده مش متاح دلوقتي",
-            "حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية."
+            TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
+            TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
         )
     } else {
         // Composition-time guard: catches synchronous source failures
@@ -167,8 +189,8 @@ private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
         if (result.isFailure) {
             LaunchedEffect(sectionKey) { failed = true }
             EmptyState(
-                "القسم ده مش متاح دلوقتي",
-                "حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية."
+                TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
+                TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
             )
         }
     }

@@ -346,8 +346,7 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, o
                     // unverified, so the note says to confirm the address first; without coordinates there
                     // is no button at all.
                     if (row.lat != null && row.lng != null) {
-                        MutedText("إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح.")
-                        RfButton("افتحها في الخرائط", { onOpenMaps(row) })
+                        UnverifiedSchoolRoute(row, onOpenMaps)
                     }
                 }
                 RfButton(SchoolsCopy.CLOSE, onClose)
@@ -377,8 +376,7 @@ private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (Scho
                     // Item 21 (2026-12-09): the nearest school opens its maps link directly.
                     // Same precision honesty as the card: the coordinates are unverified.
                     if (row.lat != null && row.lng != null) {
-                        MutedText("إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح.")
-                        RfButton("افتحها في الخرائط", { onOpenMaps(row) })
+                        UnverifiedSchoolRoute(row, onOpenMaps)
                     }
                 }
             }
@@ -457,5 +455,23 @@ private fun PortalsBlock(ink: Color) {
                 Text("افتح ↗", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+/**
+ * Precision honesty (2026-12-17): bundled school coordinates are unverified, so the route
+ * is never one tap — the warning shows first and the user confirms, same rule as the web
+ * Places sheet for unofficial pins. No coordinates = no button at all (callers gate).
+ */
+@Composable
+private fun UnverifiedSchoolRoute(row: School, onOpenMaps: (School) -> Unit) {
+    var warn by remember(row.id) { mutableStateOf(false) }
+    MutedText("موقع تقريبي غير موثّق — أكّد العنوان قبل ما تروح.")
+    if (!warn) {
+        RfButton("ابدأ المسار", { warn = true })
+    } else {
+        MutedText("النقطة دي مش من مصدر منشور للمدرسة، وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك.")
+        RfButton("فهمت، افتح الاتجاهات", { onOpenMaps(row) })
+        RfButtonSecondary("إلغاء", { warn = false })
     }
 }

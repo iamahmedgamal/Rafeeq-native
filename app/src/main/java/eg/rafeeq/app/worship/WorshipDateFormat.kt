@@ -2,6 +2,7 @@ package eg.rafeeq.app.worship
 
 import java.time.LocalDate
 import kotlin.math.floor
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Port of the parts of src/utils/dateFormat.js the worship screens use: Egyptian date
@@ -13,9 +14,9 @@ object WorshipDateFormat {
     private val DMY = Regex("^(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4})$")
     private val HIJRI_API = Regex("^(\\d{1,2})-(\\d{1,2})-(\\d{4})$")
 
-    val HIJRI_MONTHS_AR = listOf(
-        "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
-        "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
+    val HIJRI_MONTHS_AR get() = listOf(
+        WorshipChrome.tr("محرم"), WorshipChrome.tr("صفر"), WorshipChrome.tr("ربيع الأول"), WorshipChrome.tr("ربيع الآخر"), WorshipChrome.tr("جمادى الأولى"), WorshipChrome.tr("جمادى الآخرة"),
+        WorshipChrome.tr("رجب"), WorshipChrome.tr("شعبان"), WorshipChrome.tr("رمضان"), WorshipChrome.tr("شوال"), WorshipChrome.tr("ذو القعدة"), WorshipChrome.tr("ذو الحجة")
     )
 
     fun dmy(value: String?): String? {
@@ -23,9 +24,9 @@ object WorshipDateFormat {
         return ISO_DATE.replace(value) { m -> "${m.groupValues[3]}/${m.groupValues[2]}/${m.groupValues[1]}" }
     }
 
-    val GREGORIAN_MONTHS_AR = listOf(
-        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    val GREGORIAN_MONTHS_AR get() = listOf(
+        WorshipChrome.tr("يناير"), WorshipChrome.tr("فبراير"), WorshipChrome.tr("مارس"), WorshipChrome.tr("أبريل"), WorshipChrome.tr("مايو"), WorshipChrome.tr("يونيو"),
+        WorshipChrome.tr("يوليو"), WorshipChrome.tr("أغسطس"), WorshipChrome.tr("سبتمبر"), WorshipChrome.tr("أكتوبر"), WorshipChrome.tr("نوفمبر"), WorshipChrome.tr("ديسمبر")
     )
     private val MONTHS_EN = mapOf(
         "jan" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "may" to 5, "jun" to 6,
@@ -97,7 +98,7 @@ object WorshipDateFormat {
         val t = maxOf(0, floor(totalMinutes.toDouble()).toInt())
         val h = t / 60
         val m = t % 60
-        if (h == 0) return "متبقي $m د"
-        return if (m != 0) "متبقي $h س و $m د" else "متبقي $h س"
+        if (h == 0) return WorshipChrome.tr("متبقي {m} د", mapOf("m" to (m)))
+        return if (m != 0) WorshipChrome.tr("متبقي {h} س و {m} د", mapOf("h" to (h), "m" to (m))) else WorshipChrome.tr("متبقي {h} س", mapOf("h" to (h)))
     }
 }

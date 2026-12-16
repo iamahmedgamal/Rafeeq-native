@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Opaque reader colours per mode (the legacy reader palette). The reader
@@ -207,7 +208,9 @@ fun MushafReaderScreen(
     /** Null until the host wires a [MushafTafsirRepository]; the tafsir button hides then. */
     tafsir: MushafTafsirRepository? = null,
     /** Visible way out («رجوع» in the top bar); Back alone left users stranded in the overlay. */
-    onClose: (() -> Unit)? = null
+    onClose: (() -> Unit)? = null,
+    /** Explicit retry for the ayah-coordinate DB when it is not on disk yet (offline first open). */
+    onRetryAyahinfo: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var brightness by remember(state.page) {
@@ -297,7 +300,7 @@ fun MushafReaderScreen(
             ) {
                 if (onClose != null) {
                     TextButton(onClick = onClose, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
-                        Text("رجوع", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                        Text(WorshipChrome.tr("رجوع"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
                     }
                 }
                 // The page image prints its own cartouche (سورة · جزء · صفحة), so the app's copy of
@@ -318,13 +321,38 @@ fun MushafReaderScreen(
                 ) {
                     Text(
                         when (mode) {
-                            MushafSettings.ReaderMode.DAY -> "نهاري"
-                            MushafSettings.ReaderMode.SEPIA -> "ورقي"
-                            MushafSettings.ReaderMode.NIGHT -> "ليلي"
+                            MushafSettings.ReaderMode.DAY -> WorshipChrome.tr("نهاري")
+                            MushafSettings.ReaderMode.SEPIA -> WorshipChrome.tr("ورقي")
+                            MushafSettings.ReaderMode.NIGHT -> WorshipChrome.tr("ليلي")
                         },
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                         maxLines = 1, softWrap = false
                     )
+                }
+            }
+        }
+
+        // Muse, 16 Dec: without the coordinate DB, long-press selection cannot work — and it
+        // must say so instead of staying silent. One line under the chrome, with the retry that
+        // fetches the ~2.2 MB DB once; the ayah list below stays the selection path meanwhile.
+        if (chromeVisible && !state.highlightsAvailable && state.pageState == MushafReader.PageState.READY) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.bg)
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    WorshipChrome.tr("تحديد الآيات بالضغطة المطوّلة محتاج بيانات الآيات مرة واحدة من الإنترنت."),
+                    modifier = Modifier.weight(1f),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption)
+                )
+                if (onRetryAyahinfo != null) {
+                    TextButton(onClick = onRetryAyahinfo, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                        Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                    }
                 }
             }
         }
@@ -339,23 +367,23 @@ fun MushafReaderScreen(
             when (state.pageState) {
                 MushafReader.PageState.LOADING -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(color = colors.accentText)
-                    Text("جارٍ تحميل الصفحة…", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                    Text(WorshipChrome.tr("جارٍ تحميل الصفحة…"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                 }
                 MushafReader.PageState.OFFLINE_EMPTY -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "لا توجد صفحات محفوظة بعد. حمّل المصحف أول مرة من الإنترنت.",
+                        WorshipChrome.tr("لا توجد صفحات محفوظة بعد. حمّل المصحف أول مرة من الإنترنت."),
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }) { Text("حاول تاني") }
+                    Button(onClick = { reader.openPage(state.page) }) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى.",
+                        WorshipChrome.tr("تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى."),
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }) { Text("حاول تاني") }
+                    Button(onClick = { reader.openPage(state.page) }) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -368,7 +396,7 @@ fun MushafReaderScreen(
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
-                                contentDescription = "صفحة ${state.page} من المصحف",
+                                contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page))),
                                 // The whole page must stay ABOVE the control
                                 // strip (2026-12-16): fillMaxWidth + the page's
                                 // own ratio made the image 1893px tall inside a
@@ -469,12 +497,11 @@ fun MushafReaderScreen(
                                                     } ?: (hitIndex..hitIndex)
                                                 }
                                                 // A long-press on empty
-                                                // space (or without the DB)
-                                                // is a no-op: nothing to
-                                                // select, and no "download
-                                                // files" dialog — the
-                                                // native auto-fetches the
-                                                // DB (see KDoc).
+                                                // space is a no-op. Without
+                                                // the DB the banner above
+                                                // the page says why and
+                                                // offers the one-time
+                                                // download — never silent.
                                             },
                                             onDoubleTap = {
                                                 // Clear the selection,
@@ -489,7 +516,7 @@ fun MushafReaderScreen(
                                 )
                             )
                         } else {
-                            Text("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً.", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                            Text(WorshipChrome.tr("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً."), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                         }
                     } else if (file != null && state.format == MushafPageFormat.SVG) {
                         // SVG page: drawn natively by SvgPageImage (parsed
@@ -529,13 +556,13 @@ fun MushafReaderScreen(
                                 modifier = Modifier.fillMaxSize().pointerInput(Unit) {
                                     detectTapGestures(onTap = { chromeVisible = !chromeVisible })
                                 },
-                                contentDescription = "صفحة ${state.page} من المصحف"
+                                contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page)))
                             )
                         } else {
-                            Text("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً.", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                            Text(WorshipChrome.tr("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً."), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                         }
                     } else {
-                        Text("صفحة ${state.page} — جارٍ تجهيز العرض…", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                        Text(WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
             }
@@ -556,7 +583,7 @@ fun MushafReaderScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(onClick = { reader.playAyahAt(first) }) {
-                    Text("استمع من هنا")
+                    Text(WorshipChrome.tr("استمع من هنا"))
                 }
                 if (tafsir != null) {
                     OutlinedButton(
@@ -566,23 +593,23 @@ fun MushafReaderScreen(
                         },
                         colors = outlinedColors
                     ) {
-                        Text("تفسير")
+                        Text(WorshipChrome.tr("تفسير"))
                     }
                 }
                 OutlinedButton(
                     onClick = { shareAyahs(context, ayahs, selectionRange) },
                     colors = outlinedColors
                 ) {
-                    Text("مشاركة")
+                    Text(WorshipChrome.tr("مشاركة"))
                 }
                 OutlinedButton(
                     onClick = { copyAyahs(context, ayahs, selectionRange) },
                     colors = outlinedColors
                 ) {
-                    Text("نسخ")
+                    Text(WorshipChrome.tr("نسخ"))
                 }
                 TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
-                    Text("إلغاء التحديد")
+                    Text(WorshipChrome.tr("إلغاء التحديد"))
                 }
             }
         }
@@ -600,7 +627,7 @@ fun MushafReaderScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp),
                 // Bottom clearance inside the list (report39): the last
                 // ayah row can scroll clear of the bottom chrome instead
-                // of sitting flush against it. The Ask circle itself
+                // of sitting flush against it. The Ask pill itself
                 // does not move — Ahmed, 2026-12-14; it hides only while
                 // this reader is open (AppHost).
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 78.dp),
@@ -649,7 +676,7 @@ fun MushafReaderScreen(
                             modifier = Modifier.weight(1f).padding(end = 8.dp),
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)
                         )
-                        Text(text = "آية ${ayah.numberInSurah}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 1, softWrap = false)
+                        Text(text = WorshipChrome.tr("آية {n}", mapOf("n" to (ayah.numberInSurah))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -660,7 +687,7 @@ fun MushafReaderScreen(
         if (chromeVisible) {
             Column(
                 // 78dp of bottom padding used to lift the last control row
-                // clear of the Ask circle — but AppHost does not compose the
+                // clear of the Ask pill — but AppHost does not compose the
                 // circle at all while this reader is open, so that space was
                 // dead: it held the page 234px short of the screen bottom and
                 // the page had to be fitted ~15% smaller to stay whole above
@@ -677,34 +704,34 @@ fun MushafReaderScreen(
                 // The old long labels («استماع للتلاوة», «الصفحة السابقة») were ellipsised to
                 // «استماع للتلا...» on a 390dp phone, so the words are short and never clipped.
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StripButton("السابق", eg.rafeeq.app.R.drawable.lucide_chevron_right,
+                    StripButton(WorshipChrome.tr("السابق"), eg.rafeeq.app.R.drawable.lucide_chevron_right,
                         enabled = state.page > 1, tint = colors.ink) { reader.previousPage() }
-                    StripButton("التالي", eg.rafeeq.app.R.drawable.lucide_chevron_left,
+                    StripButton(WorshipChrome.tr("التالي"), eg.rafeeq.app.R.drawable.lucide_chevron_left,
                         enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink) { reader.nextPage() }
                     StripButton(
-                        if (state.isPlaying) "إيقاف" else "استماع",
+                        if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
                         if (state.isPlaying) eg.rafeeq.app.R.drawable.lucide_pause else eg.rafeeq.app.R.drawable.lucide_play,
                         enabled = state.isPlaying || ayahs.isNotEmpty(), tint = colors.ink
                     ) { reader.togglePlayback() }
-                    StripButton("تفسير", eg.rafeeq.app.R.drawable.lucide_book_open,
+                    StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.lucide_book_open,
                         enabled = tafsir != null, tint = colors.ink) {
                         tafsirTargetIndex = state.activeAyahIndex
                         tafsirOpen = true
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StripButton(if (ayahsVisible) "إخفاء" else "آيات", eg.rafeeq.app.R.drawable.lucide_eye,
+                    StripButton(if (ayahsVisible) WorshipChrome.tr("إخفاء") else WorshipChrome.tr("آيات"), eg.rafeeq.app.R.drawable.lucide_eye,
                         enabled = ayahs.isNotEmpty(), tint = colors.ink) { ayahsVisible = !ayahsVisible }
-                    StripButton("من الأول", eg.rafeeq.app.R.drawable.lucide_refresh_cw,
+                    StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.lucide_refresh_cw,
                         enabled = !state.isPlaying && ayahs.isNotEmpty(), tint = colors.ink) { reader.playFromPageStart() }
                     StripButton(
-                        if (markedPages.contains(state.page)) "معلّمة" else "علامة",
+                        if (markedPages.contains(state.page)) WorshipChrome.tr("معلّمة") else WorshipChrome.tr("علامة"),
                         eg.rafeeq.app.R.drawable.lucide_star,
                         tint = if (markedPages.contains(state.page)) colors.brass else colors.ink
                     ) {
                         markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
                     }
-                    StripButton("سطوع", eg.rafeeq.app.R.drawable.lucide_sun,
+                    StripButton(WorshipChrome.tr("سطوع"), eg.rafeeq.app.R.drawable.lucide_sun,
                         tint = if (brightnessOpen) colors.accentText else colors.ink) { brightnessOpen = !brightnessOpen }
                 }
                 // Brightness: 50–100, step 5, % shown. Behind «سطوع», so the strip stays two rows.
@@ -714,7 +741,7 @@ fun MushafReaderScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("سطوع الصفحة", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                        Text(WorshipChrome.tr("سطوع الصفحة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                         Slider(
                             value = brightness,
                             onValueChange = { brightness = it },
@@ -730,7 +757,7 @@ fun MushafReaderScreen(
                                 MushafSettings.BRIGHTNESS_STEP - 1,
                             modifier = Modifier.weight(1f)
                         )
-                        Text("${brightness.toInt()}٪", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        Text(WorshipChrome.tr("{n}٪", mapOf("n" to (brightness.toInt()))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }
                 // Resume line: only when the person actually read something.
@@ -741,7 +768,7 @@ fun MushafReaderScreen(
                         colors = outlinedColors,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("كمّل من هنا — صفحة ${resume.page}")
+                        Text(WorshipChrome.tr("كمّل من هنا — صفحة {page}", mapOf("page" to (resume.page))))
                     }
                 }
             }
@@ -828,14 +855,14 @@ private fun TafsirSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val surahName = state.meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
-                    ?: "سورة ${MushafConfig.surahForPage(state.page)}"
-                Text("تفسير آيات صفحة ${state.page} ($surahName)", Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    ?: WorshipChrome.tr("سورة {name}", mapOf("name" to (MushafConfig.surahForPage(state.page))))
+                Text(WorshipChrome.tr("تفسير آيات صفحة {page} ({surah})", mapOf("page" to (state.page), "surah" to (surahName))), Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
-                    Text("إغلاق")
+                    Text(WorshipChrome.tr("إغلاق"))
                 }
             }
             Text(
-                text = "اضغط على أي آية للاستماع لتلاوتها مباشرة بصوت القارئ المختار",
+                text = WorshipChrome.tr("اضغط على أي آية للاستماع لتلاوتها مباشرة بصوت القارئ المختار"),
                 modifier = Modifier.padding(bottom = 8.dp),
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)
             )
@@ -871,28 +898,28 @@ private fun TafsirSheet(
                         enabled = state.page > 1,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
                     ) {
-                        Text("ص ${state.page - 1}")
+                        Text(WorshipChrome.tr("ص {n}", mapOf("n" to (state.page - 1))))
                     }
                     OutlinedButton(
                         onClick = { reader.openPage(state.page + 1) },
                         enabled = state.page < MushafConfig.TOTAL_PAGES,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
                     ) {
-                        Text("ص ${state.page + 1}")
+                        Text(WorshipChrome.tr("ص {n}", mapOf("n" to (state.page + 1))))
                     }
                 }
             }
             when (val s = tafsirState) {
                 MushafTafsirRepository.State.Loading -> {
                     Text(
-                        text = "جاري تحميل تفسير الصفحة ${state.page}...",
+                        text = WorshipChrome.tr("جاري تحميل تفسير الصفحة {page}...", mapOf("page" to (state.page))),
                         modifier = Modifier.padding(vertical = 32.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
                 }
                 MushafTafsirRepository.State.Error -> {
                     Text(
-                        text = "تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً.",
+                        text = WorshipChrome.tr("تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً."),
                         modifier = Modifier.padding(vertical = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
@@ -915,7 +942,7 @@ private fun TafsirSheet(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("${item.surahNameAr} · آية ${item.numberInSurah}", Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                                    Text(WorshipChrome.tr("{surah} · آية {n}", mapOf("surah" to (item.surahNameAr), "n" to (item.numberInSurah))), Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                                     val ayahIndex = state.meta?.ayahs?.indexOfFirst {
                                         it.sura == item.sura &&
                                             it.numberInSurah == item.numberInSurah
@@ -925,7 +952,7 @@ private fun TafsirSheet(
                                             onClick = { reader.playAyahAt(ayahIndex) },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
                                         ) {
-                                            Text("استمع للآية")
+                                            Text(WorshipChrome.tr("استمع للآية"))
                                         }
                                     }
                                 }
@@ -1089,7 +1116,8 @@ private fun shareAyahs(
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(sendIntent, "مشاركة الآية"))
+    // No share target on the device is a dead button, not a crash.
+    runCatching { context.startActivity(Intent.createChooser(sendIntent, WorshipChrome.tr("مشاركة الآية"))) }
 }
 
 /** Copy the selected ayah(s) as plain text to the clipboard. */
@@ -1102,6 +1130,6 @@ private fun copyAyahs(
     if (text.isEmpty()) return
     val clipboard =
         context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText("آية", text))
+    clipboard.setPrimaryClip(ClipData.newPlainText(WorshipChrome.tr("آية"), text))
 }
 

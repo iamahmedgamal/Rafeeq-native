@@ -54,7 +54,7 @@ object AdviceScheduler {
         NotifChannels.ensure(ctx)
         cancelAll(ctx)
         for (p in planned) {
-            val channel = if (p.silent) NotifChannels.withVibSuffix(NotifChannels.SILENT_CHANNEL, prefs.vibration) else NotifChannels.toneChannelId(prefs.appTone, prefs.vibration)
+            val channel = if (p.silent) NotifChannels.withVibSuffix(NotifChannels.GENERAL_SILENT_CHANNEL, prefs.vibration) else NotifChannels.toneChannelId(prefs.appTone, prefs.vibration)
             val pi = pending(ctx, p.id, p.title, p.body, p.isoDay, p.hour, p.minute, channel)
             eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)
         }

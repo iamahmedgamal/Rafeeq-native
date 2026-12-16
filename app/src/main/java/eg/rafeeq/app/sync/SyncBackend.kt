@@ -44,7 +44,9 @@ class FirestoreSyncBackend(
 
     override val currentUid: String?
         get() = try {
-            auth.currentUser?.uid?.takeIf { it.isNotBlank() }
+            // A guest/anonymous session is not an account: user data written under
+            // its uid would be stranded (or leak across guests), so it never syncs.
+            auth.currentUser?.takeIf { !it.isAnonymous }?.uid?.takeIf { it.isNotBlank() }
         } catch (e: Exception) {
             null
         }

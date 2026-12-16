@@ -1,10 +1,9 @@
 package eg.rafeeq.app.ui.home
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import eg.rafeeq.app.i18n.HomeProfileChrome
+import eg.rafeeq.app.i18n.Strings
+
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -15,6 +14,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -28,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -56,11 +60,10 @@ object AskFabRule {
 }
 
 /**
- * Icon-only 44dp circle: nile (brand in dark), white R logo, shadow.
- * Placed bottom 84dp (+ nav inset) and physical right 12dp, even in RTL.
- * Home bottom clearance (HomeModel.HomeLayout) reserves offset+44+gap so
- * the FAB never covers the last tile row or the card below it.
- * Accessible name «اسأل رفيق».
+ * Labelled pill «اسأل رفيق» with the R mark (Ahmed 17 Dec: must read as
+ * tappable; name allowed; permanent pulse not needed). 48dp tall, nile,
+ * physical right 12dp even in RTL. Home bottom clearance reserves
+ * offset+48+gap so it never covers the last tile row.
  */
 @Composable
 fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = null) {
@@ -73,45 +76,72 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         val deltaDp = (scrollPx - lastScrollPx) / density.density
         visible = AskFabRule.nextVisible(visible, scrollPx / density.density, deltaDp)
         lastScrollPx = scrollPx
+        // Ahmed 17 Dec: hide while scrolling down, come back when the
+        // scroll stops (or at the top) — no permanent pulse to find it by,
+        // the label itself says what it is.
+        kotlinx.coroutines.delay(600)
+        visible = true
     }
     val shown = forceVisible ?: visible
     val t by animateFloatAsState(if (shown) 0f else 1f, tween(200), label = "askfab")
-    val pulse = rememberInfiniteTransition(label = "askfab-pulse")
-    val pulseScale by pulse.animateFloat(1f, 1.45f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "askfab-pulse-scale")
-    val pulseAlpha by pulse.animateFloat(0.45f, 0f, infiniteRepeatable(tween(1600), RepeatMode.Restart), label = "askfab-pulse-alpha")
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // Nav inset counted once here (tab bar counts its own); offset math
         // and the gap over the tab bar live in EdgeClearance, unit-tested.
         // If the FAB moves into a Scaffold-padded shell, drop this padding
         // or the nav inset double-counts and the FAB floats a bar too high.
-        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars), contentAlignment = Alignment.BottomEnd) {
-            Box(
-                Modifier.padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp)
-                    .graphicsLayer { translationY = 56.dp.toPx() * t }.alpha(1f - t)
-                    .shadow(8.dp, CircleShape).size(44.dp).clip(CircleShape).background(Color(0xFF123F46))
-                    .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
-                    .semantics { contentDescription = "اسأل رفيق"; role = Role.Button },
-                contentAlignment = Alignment.Center
+        Box(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp),
+            contentAlignment = Alignment.BottomEnd,
+        ) {
+            // Ahmed 17 Dec: the entry must read as tappable and say what it
+            // is — a labelled pill «اسأل رفيق» with the R mark, no permanent
+            // pulse. At least 48dp tall (touch target above the 44 floor,
+            // growing with enlarged font instead of clipping the label);
+            // bottom clearance reserves offset+48+gap so it never covers
+            // content. The pill sits physical-right (the LTR box above),
+            // but its insides follow the language like the web pill: mark
+            // on the start side, label after it.
+            CompositionLocalProvider(
+                LocalLayoutDirection provides if (Strings.lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
             ) {
-                if (shown) Box(Modifier.size(44.dp).graphicsLayer { scaleX = pulseScale; scaleY = pulseScale; alpha = pulseAlpha }.border(2.dp, if (dark) p.mint else p.brand, CircleShape))
-                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(22.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
+                Row(
+                    Modifier.graphicsLayer { translationY = 64.dp.toPx() * t }.alpha(1f - t)
+                        .shadow(8.dp, RoundedCornerShape(24.dp)).heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(24.dp)).background(Color(0xFF123F46))
+                        .border(1.dp, if (dark) p.mint else Color(0xFF0F766E), RoundedCornerShape(24.dp))
+                        .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
+                        // Hidden means gone for TalkBack too, not an invisible
+                        // button; shown merges mark+label into one button node.
+                        .then(
+                            if (!shown) Modifier.clearAndSetSemantics {}
+                            else Modifier.semantics(mergeDescendants = true) {
+                                contentDescription = HomeProfileChrome.tr("اسأل رفيق"); role = Role.Button
+                            }
+                        )
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(24.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
+                    Text(HomeProfileChrome.tr("اسأل رفيق"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
             }
         }
     }
 }
 
 /**
- * Shell-level Ask Rafeeq entry: the same 44dp #123F46 circle, physical
+ * Shell-level Ask Rafeeq entry: the same labelled #123F46 pill, physical
  * bottom-right, on every screen except the assistant sheet itself, any
  * screen with the keyboard open, and the first-run permissions intro.
- * No text pill beside it.
  */
 @Composable
-fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean) {
+fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = true) {
     var askOpen by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
     if (!hidden && !askOpen && imeBottom == 0) {
-        AskFab(scrollPx = 0, onClick = { askOpen = true }, forceVisible = true)
+        AskFab(scrollPx = 0, onClick = { askOpen = true }, forceVisible = scrollVisible)
     }
     // The guide is read only when the assistant is opened, off the main
     // thread, and cached for the next open — never with the home screen,
@@ -159,7 +189,7 @@ fun AskRafeeqModalSheet(
             sheetState = sheetState,
             windowInsets = WindowInsets.ime,
         ) {
-            androidx.compose.material3.Text("بنجهّز دليل رفيق…", modifier = Modifier.padding(24.dp))
+            androidx.compose.material3.Text(HomeProfileChrome.tr("بنجهّز دليل رفيق…"), modifier = Modifier.padding(24.dp))
         }
     } else {
         eg.rafeeq.app.assistant.ui.AskRafeeqSheet(

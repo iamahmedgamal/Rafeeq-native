@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +35,7 @@ private val GOLD = Color(0xFFF4B942)
 private val BRASS = Color(0xFFF4B942)
 
 @Composable private fun ink() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
-@Composable private fun slate600() = if (LocalIsDark.current) Color(0xFFCBD5E1) else Color(0xFF475569)
+@Composable private fun slate600() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
 
 /** ProLimitCard: shown inline when a Free limit is reached. Never blocks anything. */
 @Composable
@@ -48,7 +50,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
         }
         Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             colors = ButtonDefaults.buttonColors(containerColor = p.brand, contentColor = Color.White)) {
-            Text(if (health) "شوف رفيق Pro" else "شوف المزايا", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
     }
@@ -56,8 +58,8 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
 
 /** ProGate: children when Pro, a loading state while checking, otherwise the locked card plus the subscription card slot. */
 @Composable
-fun ProGate(isPro: Boolean, loading: Boolean, title: String = "ميزة رفيق Pro", description: String = "", subscriptionCard: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
-    if (loading) { LoadingState("جاري التحقق من حالة الاشتراك..."); return }
+fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr("ميزة رفيق Pro"), description: String = "", subscriptionCard: @Composable () -> Unit = {}, content: @Composable () -> Unit) {
+    if (loading) { LoadingState(ProTravelChrome.tr("جاري التحقق من حالة الاشتراك...")); return }
     if (isPro) { content(); return }
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -66,9 +68,9 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = "ميزة رفيق
                 Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(22.dp), tint = GOLD)
                 }
-                Text("$title — متاحة لباقة Pro", Modifier.padding(top = 12.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
+                Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
                 if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = 12.sp, lineHeight = 24.sp, color = slate600(), textAlign = TextAlign.Center)
-                MutedText("بياناتك المحلية المحفوظة سابقاً آمنة ولن تُحذف، وستظهر فور تفعيل اشتراك Pro.", Modifier.padding(top = 8.dp))
+                MutedText(ProTravelChrome.tr("بياناتك المحلية المحفوظة سابقاً آمنة ولن تُحذف، وستظهر فور تفعيل اشتراك Pro."), Modifier.padding(top = 8.dp))
             }
         }
         subscriptionCard()
@@ -84,22 +86,22 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
-                    Text("رفيق Pro", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+                    Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
                 }
-                IconButton(onClick = onDismiss, Modifier.size(44.dp)) { Icon(painterResource(R.drawable.lucide_x), "إغلاق", Modifier.size(16.dp)) }
+                IconButton(onClick = onDismiss, Modifier.size(44.dp)) { Icon(painterResource(R.drawable.lucide_x), ProTravelChrome.tr("إغلاق"), Modifier.size(16.dp)) }
             }
-            Text("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
+            Text(ProTravelChrome.tr("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate600()) }
             }
             Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Text("شوف الباقات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(ProTravelChrome.tr("شوف الباقات"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
             TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.textButtonColors(containerColor = if (dark) p.night else p.paper, contentColor = slate600())) {
-                Text("مش دلوقتي", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(ProTravelChrome.tr("مش دلوقتي"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -109,7 +111,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
 @Composable
 fun ProLockIcon(upsellEnabled: Boolean, size: Int = 12) {
     if (!upsellEnabled) return
-    Icon(painterResource(R.drawable.lucide_lock), "رفيق Pro", Modifier.size(size.dp), tint = BRASS)
+    Icon(painterResource(R.drawable.lucide_lock), ProTravelChrome.tr("رفيق Pro"), Modifier.size(size.dp), tint = BRASS)
 }
 
 /** ProBanner: top-of-account banner for Free users, direct APK only. */
@@ -122,8 +124,8 @@ fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick:
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
-            Text("رفيق Pro", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
-            Text("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات.", fontSize = 12.sp, color = slate600())
+            Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+            Text(ProTravelChrome.tr("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات."), fontSize = 12.sp, color = slate600())
         }
     }
 }

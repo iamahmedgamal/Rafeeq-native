@@ -106,6 +106,16 @@ class UpdateCheckTest {
         Unit
     }
 
+    @Test fun verifyHashesTheFileOnDiskAndDeletesAMismatch() {
+        val bytes = ByteArray(200_000) { (it % 251).toByte() }
+        val target = java.io.File.createTempFile("rafeeq-update-verify", ".apk")
+        target.writeBytes(bytes)
+        assertTrue("the streamed fingerprint matches the bytes", UpdateInstall.verify(target, UpdateInstall.sha256(bytes)))
+        assertTrue("a matching file is kept for the installer", target.exists())
+        assertEquals("a mismatched fingerprint verifies nothing", false, UpdateInstall.verify(target, "c".repeat(64)))
+        assertEquals("the rejected file is deleted, not left behind", false, target.exists())
+    }
+
     @Test fun thePublishedFloorBlocksOnlyBuildsBelowIt() {
         val policy = UpdateCheck.parsePolicy(org.json.JSONObject().put("updateMode", "optional").put("minSupportedBuild", 400))
         assertTrue("a build below the floor must be blocked", UpdateCheck.mustUpdate(policy, 399))

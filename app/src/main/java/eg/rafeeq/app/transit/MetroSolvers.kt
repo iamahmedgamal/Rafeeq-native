@@ -66,7 +66,7 @@ class TransitData(val root: Map<String, Any?>) {
         if (i1 == -1 || i2 == -1 || i1 == i2) return null
         val steps = if (i1 < i2) list.subList(i1, i2 + 1) else list.subList(i2, i1 + 1).reversed()
         val count = steps.size
-        val fare = if (count <= 4) 5 else if (count <= 10) 10 else if (count <= 14) 15 else null
+        val fare = if (count <= 4) 5 else if (count <= 9) 10 else if (count <= 14) 15 else null
         return BrtRoute(from, to, count, fare, max(5, (count - 1) * 3), steps)
     }
 

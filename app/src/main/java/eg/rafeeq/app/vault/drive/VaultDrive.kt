@@ -3,6 +3,7 @@ package eg.rafeeq.app.vault.drive
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.sync.VaultSync
 import eg.rafeeq.app.vault.VaultDocuments
+import eg.rafeeq.app.vault.VaultDocumentsUnreadableException
 
 /**
  * The vault's backup lives in the person's own Drive now, not in a Firestore document.
@@ -64,7 +65,13 @@ object VaultDriveBackup {
 
     suspend fun backup(drive: VaultDrive, store: KeyValueStore, docs: VaultDocuments, nowMs: Long = System.currentTimeMillis()): Backup {
         if (drive.token() == null) return Backup.NeedsSignIn
-        val snapshot = VaultSync.snapshotPayload(store, docs) ?: return Backup.NothingToBackup
+        // Corrupt local documents must fail the backup, never upload an
+        // apparently empty vault over the person's last good Drive copy.
+        val snapshot = (try {
+            VaultSync.snapshotPayload(store, docs)
+        } catch (_: VaultDocumentsUnreadableException) {
+            return Backup.Failed
+        }) ?: return Backup.NothingToBackup
         val folder = drive.ensureFolder() ?: return Backup.Failed
         val existing = drive.findBackup()
         val id = drive.upload(existing?.first, snapshot.payload) ?: return Backup.Failed

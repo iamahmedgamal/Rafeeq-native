@@ -17,44 +17,44 @@ class HomeTimeTest {
         assertNull(HomeTime.remaining(80, 100, 100))
     }
     @Test fun specialDaysWin() {
-        assertEquals("عيد فطر مبارك · كل عام بخير", HomeTime.occasion("01-10-1448",true,""))
-        assertEquals("عيد الأضحى · تاني يوم", HomeTime.occasion("11-12-1448",false,null))
+        assertEquals("عيد فطر مبارك · كل عام بخير", HomeTime.occasion("01-10-1448",true,"",resolved=true))
+        assertEquals("عيد الأضحى · تاني يوم", HomeTime.occasion("11-12-1448",false,null,resolved=true))
         assertTrue(HomeTime.occasion("",true,null)!!.contains("الكهف"))
         assertTrue(HomeTime.occasion("",true,null)!!.contains("جمعة مباركة"))
         // Arafah/Ramadan on a Friday beats the weekly Friday line.
-        assertEquals("يوم عرفة · يكفّر سنتين", HomeTime.occasion("09-12-1448",true,"صيام يوم عرفة"))
-        assertEquals("شهر رمضان المبارك", HomeTime.occasion("05-09-1448",true,"شهر رمضان المبارك"))
+        assertEquals("يوم عرفة · يكفّر سنتين", HomeTime.occasion("09-12-1448",true,"صيام يوم عرفة",resolved=true))
+        assertEquals("شهر رمضان المبارك", HomeTime.occasion("05-09-1448",true,"شهر رمضان المبارك",resolved=true))
         assertNull(HomeTime.occasion("",false,null))
         // Eid al-Fitr greeting holds 1-3 Shawwal, like Adha's 10-13.
-        assertTrue(HomeTime.occasion("02-10-1448",false,null)!!.contains("الفطر"))
-        assertTrue(HomeTime.occasion("03-10-1448",false,null)!!.contains("الفطر"))
-        assertNull(HomeTime.occasion("04-10-1448",false,null))
+        assertTrue(HomeTime.occasion("02-10-1448",false,null,resolved=true)!!.contains("الفطر"))
+        assertTrue(HomeTime.occasion("03-10-1448",false,null,resolved=true)!!.contains("الفطر"))
+        assertNull(HomeTime.occasion("04-10-1448",false,null,resolved=true))
         // Hijri new year, and Arafah by date even with no reminder text.
-        assertTrue(HomeTime.occasion("01-01-1448",false,null)!!.contains("رأس السنة الهجرية"))
-        assertEquals("يوم عرفة · يكفّر سنتين", HomeTime.occasion("09-12-1448",false,null))
+        assertTrue(HomeTime.occasion("01-01-1448",false,null,resolved=true)!!.contains("رأس السنة الهجرية"))
+        assertEquals("يوم عرفة · يكفّر سنتين", HomeTime.occasion("09-12-1448",false,null,resolved=true))
     }
 
     @Test fun webParityOccasions() {
         // Same card text as web occasions.js for every Hijri occasion.
-        assertEquals("رأس السنة الهجرية", HomeTime.occasion("01-01-1448",false,null))
-        assertEquals("تاسوعاء · صيامه سُنة", HomeTime.occasion("09-01-1448",false,null))
-        assertEquals("عاشوراء · يكفّر سنة", HomeTime.occasion("10-01-1448",false,null))
-        assertEquals("المولد النبوي", HomeTime.occasion("12-03-1448",false,null))
-        assertEquals("رمضان كريم · الشهر بدأ", HomeTime.occasion("01-09-1448",false,null))
-        assertEquals("عيد فطر مبارك · كل عام بخير", HomeTime.occasion("01-10-1448",false,null))
-        assertEquals("عيد الفطر · تاني يوم", HomeTime.occasion("02-10-1448",false,null))
-        assertEquals("عيد الفطر · تالت يوم", HomeTime.occasion("03-10-1448",false,null))
-        assertEquals("عيد أضحى مبارك · كل عام بخير", HomeTime.occasion("10-12-1448",false,null))
-        assertEquals("عيد الأضحى · رابع يوم", HomeTime.occasion("13-12-1448",false,null))
+        assertEquals("رأس السنة الهجرية", HomeTime.occasion("01-01-1448",false,null,resolved=true))
+        assertEquals("تاسوعاء · صيامه سُنة", HomeTime.occasion("09-01-1448",false,null,resolved=true))
+        assertEquals("عاشوراء · يكفّر سنة", HomeTime.occasion("10-01-1448",false,null,resolved=true))
+        assertEquals("المولد النبوي", HomeTime.occasion("12-03-1448",false,null,resolved=true))
+        assertEquals("رمضان كريم · الشهر بدأ", HomeTime.occasion("01-09-1448",false,null,resolved=true))
+        assertEquals("عيد فطر مبارك · كل عام بخير", HomeTime.occasion("01-10-1448",false,null,resolved=true))
+        assertEquals("عيد الفطر · تاني يوم", HomeTime.occasion("02-10-1448",false,null,resolved=true))
+        assertEquals("عيد الفطر · تالت يوم", HomeTime.occasion("03-10-1448",false,null,resolved=true))
+        assertEquals("عيد أضحى مبارك · كل عام بخير", HomeTime.occasion("10-12-1448",false,null,resolved=true))
+        assertEquals("عيد الأضحى · رابع يوم", HomeTime.occasion("13-12-1448",false,null,resolved=true))
         assertEquals("جمعة مباركة · لا تنسَ سورة الكهف", HomeTime.occasion("",true,null))
     }
     @Test fun tomorrowAndNationalAndPriority() {
         assertEquals("غدًا يوم عرفة · يكفّر سنتين",
-            HomeTime.occasion("08-12-1448",false,null,tomorrowHijri="09-12-1448"))
+            HomeTime.occasion("08-12-1448",false,null,tomorrowHijri="09-12-1448",resolved=true,tomorrowResolved=true))
         assertEquals("غدًا عيد الفطر · كل عام بخير",
-            HomeTime.occasion("29-09-1448",false,null,tomorrowHijri="01-10-1448"))
+            HomeTime.occasion("29-09-1448",false,null,tomorrowHijri="01-10-1448",tomorrowResolved=true))
         assertEquals("غدًا المولد النبوي",
-            HomeTime.occasion("11-03-1448",false,null,tomorrowHijri="12-03-1448"))
+            HomeTime.occasion("11-03-1448",false,null,tomorrowHijri="12-03-1448",tomorrowResolved=true))
         // National today with the decree caveat, beating Friday.
         assertEquals("ثورة 23 يوليو · الإجازة بقرار",
             HomeTime.occasion("",true,null,dateKey="2027-07-23"))
@@ -62,12 +62,22 @@ class HomeTimeTest {
             HomeTime.occasion("",false,null,dateKey="2027-01-25"))
         // Order: occasion > national > fasting > tomorrow > Friday.
         assertEquals("المولد النبوي",
-            HomeTime.occasion("12-03-1448",true,"صيام",dateKey="2027-07-23",tomorrowHijri="01-10-1448"))
+            HomeTime.occasion("12-03-1448",true,"صيام",dateKey="2027-07-23",tomorrowHijri="01-10-1448",resolved=true,tomorrowResolved=true))
         assertEquals("ثورة 23 يوليو · الإجازة بقرار",
-            HomeTime.occasion("",true,"صيام",dateKey="2027-07-23",tomorrowHijri="01-10-1448"))
+            HomeTime.occasion("",true,"صيام",dateKey="2027-07-23",tomorrowHijri="01-10-1448",tomorrowResolved=true))
         assertEquals("صيام الاثنين",
-            HomeTime.occasion("",true,"صيام الاثنين",tomorrowHijri="01-10-1448"))
+            HomeTime.occasion("",true,"صيام الاثنين",tomorrowHijri="01-10-1448",tomorrowResolved=true))
         assertEquals("غدًا عيد الفطر · كل عام بخير",
-            HomeTime.occasion("",true,null,tomorrowHijri="01-10-1448"))
+            HomeTime.occasion("",true,null,tomorrowHijri="01-10-1448",tomorrowResolved=true))
+    }
+
+    @Test fun unsettledDayNamesNoOccasion() {
+        // Dar al-Ifta gate: calculated Eid/Ramadan/Arafah stay silent until announced.
+        assertNull(HomeTime.occasion("01-10-1448", false, null))
+        assertNull(HomeTime.occasion("01-09-1448", false, null))
+        assertNull(HomeTime.occasion("09-12-1448", false, null))
+        assertNull(HomeTime.occasion("29-09-1448", false, null, tomorrowHijri = "01-10-1448"))
+        // Friday line still shows on an unsettled Friday.
+        assertEquals("جمعة مباركة · لا تنسَ سورة الكهف", HomeTime.occasion("01-10-1448", true, null))
     }
 }

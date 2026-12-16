@@ -6,6 +6,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.worship.PrayerCityTables
+import eg.rafeeq.app.worship.PrayerSolar
 
 const val KEY_FAJR = "fajr"
 const val KEY_SUNRISE = "sunrise"
@@ -18,11 +21,11 @@ const val KEY_ISHA = "isha"
 val FARD_KEYS = listOf(KEY_FAJR, KEY_DHUHR, KEY_ASR, KEY_MAGHRIB, KEY_ISHA)
 
 val PRAYER_LABELS = mapOf(
-    KEY_FAJR to "الفجر",
-    KEY_DHUHR to "الظهر",
-    KEY_ASR to "العصر",
-    KEY_MAGHRIB to "المغرب",
-    KEY_ISHA to "العشاء"
+    KEY_FAJR to WorshipChrome.tr("الفجر"),
+    KEY_DHUHR to WorshipChrome.tr("الظهر"),
+    KEY_ASR to WorshipChrome.tr("العصر"),
+    KEY_MAGHRIB to WorshipChrome.tr("المغرب"),
+    KEY_ISHA to WorshipChrome.tr("العشاء")
 )
 
 /** One stored day, exactly as the app wrote it. Empty strings are days or prayers with no time. */
@@ -48,15 +51,18 @@ data class WidgetDay(
 }
 
 /**
- * Everything the widget is allowed to know. Empty fields mean the app does not know, and the widget
- * then says so; it never fills a place, a zone or a time in by itself.
+ * Everything the widget is allowed to know. Empty fields mean the app does not know: with no
+ * known place the widget falls back to Cairo, explicitly labelled «القاهرة · افتراضي» with
+ * locally computed Cairo times; a known place is never replaced.
  */
 data class WidgetSnapshot(
     val place: String = "",
     val method: String = "",
     val timezone: String = "",
     val dhikr: List<String> = emptyList(),
-    val days: List<WidgetDay> = emptyList()
+    val days: List<WidgetDay> = emptyList(),
+    /** True only for the Cairo fallback shown when no place is known yet; labelled as such. */
+    val isDefaultPlace: Boolean = false
 )
 
 /**
@@ -151,7 +157,7 @@ object PrayerWidgetLogic {
         val minute = total % 60
         val clock = String.format(Locale.US, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
         val padded = if (clock.length < 5) "0$clock" else clock
-        return ArabicDigits.of(padded) + " " + if (hour < 12) "ص" else "م"
+        return ArabicDigits.of(padded) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
     }
 
     /**
@@ -199,13 +205,17 @@ object PrayerWidgetLogic {
         return format.format(Date(millis))
     }
 
-    fun nextDateKey(dateKey: String): String? {
+    fun nextDateKey(dateKey: String): String? = shiftedDateKey(dateKey, 1)
+
+    fun previousDateKey(dateKey: String): String? = shiftedDateKey(dateKey, -1)
+
+    private fun shiftedDateKey(dateKey: String, days: Int): String? {
         val parsed = parseDateKey(dateKey) ?: return null
         val utc = TimeZone.getTimeZone("UTC")
         val calendar = Calendar.getInstance(utc, Locale.US)
         calendar.clear()
         calendar.set(parsed.first, parsed.second - 1, parsed.third, 12, 0, 0)
-        calendar.add(Calendar.DAY_OF_MONTH, 1)
+        calendar.add(Calendar.DAY_OF_MONTH, days)
         val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         format.timeZone = utc
         return format.format(calendar.time)
@@ -238,8 +248,8 @@ object PrayerWidgetLogic {
         if (totalMinutes <= 0) return ""
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        val hoursPart = if (hours > 0) "${hours}س " else ""
-        return ArabicDigits.of("بعد $hoursPart${minutes}د")
+        val hoursPart = if (hours > 0) WorshipChrome.tr("{h}س ", mapOf("h" to (hours))) else ""
+        return ArabicDigits.of(WorshipChrome.tr("بعد {hours}{minutes}د", mapOf("hours" to (hoursPart), "minutes" to (minutes))))
     }
 
     /** «الأحد 16 ديسمبر 2026» in the place's own zone, Western digits. */
@@ -262,8 +272,8 @@ object PrayerWidgetLogic {
         val clamped = clampedKeys(day)
         val order = listOf(
             KEY_FAJR to (PRAYER_LABELS[KEY_FAJR] ?: ""),
-            KEY_SUNRISE to "الشروق",
-            KEY_DHUHR to (PRAYER_LABELS[KEY_DHUHR] ?: ""),
+            KEY_SUNRISE to WorshipChrome.tr("الشروق"),
+            KEY_DHUHR to if (isFridayLabel(day.dateKey, zone)) WorshipChrome.tr("الجمعة") else (PRAYER_LABELS[KEY_DHUHR] ?: ""),
             KEY_ASR to (PRAYER_LABELS[KEY_ASR] ?: ""),
             KEY_MAGHRIB to (PRAYER_LABELS[KEY_MAGHRIB] ?: ""),
             KEY_ISHA to (PRAYER_LABELS[KEY_ISHA] ?: "")
@@ -296,19 +306,133 @@ object PrayerWidgetLogic {
         return calendar.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
     }
 
-    fun state(snapshot: WidgetSnapshot, nowMillis: Long): WidgetState {
+    /** A zone id the app can stand behind, or "" - getTimeZone answers GMT for an id it does not know. */
+    fun validZoneId(raw: String): String {
+        val zoneId = raw.trim()
+        if (zoneId.isEmpty()) return ""
+        return if (TimeZone.getTimeZone(zoneId).id == zoneId || zoneId == "GMT") zoneId else ""
+    }
+
+    /**
+     * The place a zone names, for a snapshot whose writer left the place blank. Any real zone
+     * counts, not Africa/Cairo by name: a device in Riyadh or Los Angeles holding computed days
+     * must show them, labelled by the zone those days were computed in.
+     */
+    fun placeLabelForZone(rawZoneId: String): String = when (val zoneId = validZoneId(rawZoneId)) {
+        "" -> ""
+        "Africa/Cairo" -> WorshipChrome.tr("القاهرة")
+        else -> zoneId.substringAfterLast('/').replace('_', ' ')
+    }
+
+    /**
+     * True when a place label names Egypt: «مصر · القاهرة», any governorate label or key
+     * («الجيزة» / "Giza"), and the English forms the language switch writes ("Egypt · Cairo").
+     * Matching is per separator token, never substring: «ليبيا · مصراتة» contains «مصر» and
+     * «الصحراء الغربية»/«تيمور الشرقية» contain governorate labels, and a substring check
+     * forced those known world cities onto Africa/Cairo.
+     */
+    fun isEgyptPlace(rawPlace: String): Boolean {
+        val place = rawPlace.trim()
+        if (place.isEmpty()) return false
+        val tokens = place.split("·", "-", ",", "/").map { it.trim() }.filter { it.isNotEmpty() }
+        if (tokens.any { it == "مصر" || it.equals("Egypt", ignoreCase = true) }) return true
+        return PrayerCityTables.CITIES.any { (key, label) ->
+            tokens.any { token ->
+                token == label || token == "محافظة $label" || token.equals(key, ignoreCase = true)
+            }
+        }
+    }
+
+    /** The explicit Cairo fallback label: never presented as the user's own city. */
+    fun defaultPlaceLabel(): String = WorshipChrome.tr("القاهرة · افتراضي")
+
+    /**
+     * A stored snapshot with its place/zone made consistent. Ahmed 2026-12-17: with no GPS
+     * and no known place the widget shows Cairo by default, explicitly labelled default,
+     * instead of «افتح رفيق عشان نعرف مكانك». A known city anywhere keeps its own place
+     * and zone untouched; a blank place over computed days is labelled from those days'
+     * own zone. An Egypt place always draws in Africa/Cairo.
+     */
+    fun healed(
+        snapshot: WidgetSnapshot,
+        deviceZoneId: String = "",
+        daysPresent: Boolean = snapshot.days.isNotEmpty()
+    ): WidgetSnapshot {
         val place = snapshot.place.trim()
-        if (place.isEmpty()) return WidgetState.NoPlace
+        return when {
+            snapshot.isDefaultPlace ->
+                snapshot.copy(place = defaultPlaceLabel(), timezone = "Africa/Cairo")
+            isEgyptPlace(place) -> snapshot.copy(place = place, timezone = "Africa/Cairo")
+            place.isNotEmpty() -> snapshot.copy(place = place)
+            validZoneId(deviceZoneId) == "Africa/Cairo" -> snapshot.copy(
+                place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
+            )
+            validZoneId(snapshot.timezone).isNotEmpty() && daysPresent ->
+                snapshot.copy(place = placeLabelForZone(snapshot.timezone))
+            else -> snapshot.copy(
+                place = defaultPlaceLabel(), timezone = "Africa/Cairo", isDefaultPlace = true
+            )
+        }
+    }
+
+    /**
+     * Cairo's own day computed locally (Egyptian method: Fajr 19.5, Isha 17.5, Asr shadow 1)
+     * for the default fallback before the app has ever written a snapshot. Real solar
+     * calculation for Cairo's coordinates, not a guessed or stale time.
+     */
+    fun defaultCairoDay(dateKey: String): WidgetDay? {
+        val (lat, lng) = PrayerCityTables.COORDS["Cairo"] ?: return null
+        val sun = PrayerSolar.solarDay(dateKey, lat, lng, "Africa/Cairo") ?: return null
+        fun fmt(minutes: Double?): String {
+            if (minutes == null || !minutes.isFinite()) return ""
+            val total = Math.round(minutes).toInt()
+            if (total !in 0..1439) return ""
+            return String.format(Locale.US, "%02d:%02d", total / 60, total % 60)
+        }
+        return WidgetDay(
+            dateKey = dateKey,
+            fajr = fmt(sun.timeAtAngle(-19.5, false)),
+            sunrise = fmt(sun.sunrise),
+            dhuhr = fmt(sun.transit),
+            asr = fmt(sun.timeAtAsr(1)),
+            maghrib = fmt(sun.sunset),
+            isha = fmt(sun.timeAtAngle(-17.5, true))
+        )
+    }
+
+    fun state(snapshot: WidgetSnapshot, nowMillis: Long, deviceZoneId: String = ""): WidgetState {
+        val snapshot = healed(snapshot, deviceZoneId)
+        // Muse, 16 Dec: 62 stored days with a blank place said «افتح رفيق عشان نعرف مكانك»
+        // on the home screen while the app showed Cairo. Days the app computed are shown;
+        // a blank place is labelled from the days' own zone - any zone, not Cairo by name -
+        // and is never a reason to hide times the app already holds.
         val zoneId = snapshot.timezone.trim()
+        val place = snapshot.place.trim().ifEmpty { placeLabelForZone(zoneId) }
+        if (place.isEmpty()) return WidgetState.NoPlace
         if (zoneId.isEmpty()) return WidgetState.NoTimes(place)
         val zone = TimeZone.getTimeZone(zoneId)
         // getTimeZone answers GMT for an id it does not know; the widget must not show a zone the app
         // never computed with.
         if (zone.id != zoneId && zoneId != "GMT") return WidgetState.NoTimes(place)
         val todayKey = dateKeyOf(nowMillis, zone)
-        val today = snapshot.days.firstOrNull { it.dateKey == todayKey } ?: return WidgetState.NoTimes(place)
         val tomorrowKey = nextDateKey(todayKey)
-        val tomorrow = if (tomorrowKey == null) null else snapshot.days.firstOrNull { it.dateKey == tomorrowKey }
+        // Default Cairo with no usable stored day for today (app never opened, or a stored
+        // row whose times are all blank): compute Cairo locally so the widget is alive
+        // immediately, still labelled default. A known city never gets computed times.
+        fun usable(day: WidgetDay?): WidgetDay? =
+            day?.takeIf { stored -> FARD_KEYS.any { hasTime(stored.time(it)) } }
+        val today = usable(snapshot.days.firstOrNull { it.dateKey == todayKey })
+            ?: if (snapshot.isDefaultPlace) defaultCairoDay(todayKey) else null
+            ?: return WidgetState.NoTimes(place)
+        val tomorrow = usable(
+            if (tomorrowKey == null) null else snapshot.days.firstOrNull { it.dateKey == tomorrowKey }
+        ) ?: if (snapshot.isDefaultPlace && tomorrowKey != null) defaultCairoDay(tomorrowKey) else null
+        // Yesterday only floors the progress bar: without it the bar sat at zero all night
+        // between Isha and Fajr, because today/tomorrow hold no prayer before Fajr.
+        val yesterdayKey = previousDateKey(todayKey)
+        val yesterday = usable(
+            if (yesterdayKey == null) null else snapshot.days.firstOrNull { it.dateKey == yesterdayKey }
+        ) ?: if (snapshot.isDefaultPlace && yesterdayKey != null) defaultCairoDay(yesterdayKey) else null
 
         var bestKey = ""
         var bestAt = Long.MAX_VALUE
@@ -333,13 +457,13 @@ object PrayerWidgetLogic {
             .map { key ->
                 WidgetRow(
                     key = key,
-                    label = if (key == KEY_DHUHR && isFridayLabel(todayKey, zone)) "الجمعة" else (PRAYER_LABELS[key] ?: ""),
+                    label = if (key == KEY_DHUHR && isFridayLabel(todayKey, zone)) WorshipChrome.tr("الجمعة") else (PRAYER_LABELS[key] ?: ""),
                     time = formatTime(today.time(key)),
                     isNext = bestDay == today && key == bestKey
                 )
             }
         var previousAt = 0L
-        for (day in listOfNotNull(today, tomorrow)) {
+        for (day in listOfNotNull(yesterday, today, tomorrow)) {
             val clampedForPrevious = clampedKeys(day)
             for (key in FARD_KEYS) {
                 if (clampedForPrevious.contains(key)) continue

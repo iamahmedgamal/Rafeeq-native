@@ -35,6 +35,7 @@ object ProfileLane : LaneEntry {
         var delOutcome by remember { mutableStateOf<DeleteOutcome?>(null) }
         var delState by remember { mutableStateOf("") }
         var delScheduled by remember { mutableStateOf("") }
+        var delCancelMsg by remember { mutableStateOf("") }
         // One writer for the whole alarm window: NotifReplan rebuilds the prayer and the advice alarms together.
         // Forced, because a setting the user just changed can leave the plan looking identical to the last one.
         val reschedule: (android.content.Context, AppServices, NotifPrefs) -> Unit = { c, svc, p ->
@@ -219,7 +220,7 @@ object ProfileLane : LaneEntry {
             actions = profileActions,
             startSheet = route,
             user = user, themeMode = s.mode, onThemeMode = s::chooseMode, hapticLevel = s.haptic, onHaptic = s::chooseHaptic,
-            appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = proNow,
+            appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = proNow, lang = s.lang, onLang = s::chooseLang,
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
             versionName = eg.rafeeq.app.BuildConfig.VERSION_NAME, buildNo = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
             notifPrefs = prefs, notifPolicy = policy, remoteAudio = remote,
@@ -244,9 +245,9 @@ object ProfileLane : LaneEntry {
             onFixAlarms = if (exactGranted) null else ({ eg.rafeeq.app.core.ExactAlarms.open(ctxForAlarms) }),
             deleteOutcome = delOutcome,
             onDismissDeleteOutcome = { delOutcome = null },
-            // The confirm says «تأكيد طلب الحذف», a request rather than an instant delete, so the outcome has to match
-            // that word: sign out and clear this device, then say plainly that the server has not been told yet.
-            // When the server action lands, the send goes here and the outcome reports the state it returns.
+            // The confirm says «تأكيد طلب الحذف», a request rather than an instant delete: the
+            // server queue records it for execution after 7 days, and the outcome reports
+            // whether that registration actually landed.
             hasDriveBackup = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store) != null,
             onDeleteConfirmed = { driveToo ->
                 scope.launch {
@@ -311,11 +312,16 @@ object ProfileLane : LaneEntry {
                         eg.rafeeq.app.ui.kit.MutedText("طلبك مسجل وهيتنفذ يوم $delScheduled. تقدر تلغيه لحد يوم التنفيذ.")
                         eg.rafeeq.app.ui.kit.RfButtonSecondary("إلغاء طلب الحذف", onClick = {
                             scope.launch {
+                                delCancelMsg = ""
                                 val tok = services.auth.idToken()
                                 val r = try { services.http.postJson("/api/account", org.json.JSONObject().put("action", "cancel_deletion"), if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap()) } catch (e: Exception) { null }
+                                // A failed cancel must say so: silence here reads as success
+                                // while the 7-day clock keeps running.
                                 if (r?.optBoolean("ok") == true) delState = "cancelled"
+                                else delCancelMsg = "تعذر إلغاء طلب الحذف. الطلب لسه مسجل وهيتنفذ في معاده لو ما اتلغاش. جرّب تاني أو الغيه من الموقع."
                             }
                         })
+                        if (delCancelMsg.isNotEmpty()) eg.rafeeq.app.ui.kit.MutedText(delCancelMsg)
                     }
                 }
                 eg.rafeeq.app.profile.UpdateCard(services)
@@ -338,6 +344,10 @@ object ProfileLane : LaneEntry {
                     // and offering the manual route inside the store build is the reason a review gets rejected,
                     // so the Play channel sells through Play and nothing else. The website APK keeps it.
                     manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
+                    // Code redemption is not a sale: it runs in both builds, through the same
+                    // server gates as the web. Without this the seam stayed NoPromoRedeemer and
+                    // the code field never rendered in the native app at all.
+                    promo = remember { eg.rafeeq.app.pro.HttpPromoRedeemer(services.http, services.auth) },
                     manualPro = {
                         if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.ui.ManualProBlock(
                             config = proReq.config, busy = proReq.busy, result = proReq.result, sent = proReq.sent,
