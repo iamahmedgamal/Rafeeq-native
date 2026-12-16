@@ -313,3 +313,29 @@ fi
 
 adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost|ayahinfo|Ayahinfo|MushafArchive" | tail -60 > "$OUT/logcat-proof.txt" || true
 log "done"
+
+# ============ ٤) المواصلات بعد حزمة ميوز ٢: القطارات وسوبر جيت ============
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+adb shell input tap 585 2291 >/dev/null 2>&1; sleep 3
+clear_overlays || true
+dump; shot 40-transit; keep 40-transit; texts > "$OUT/40-transit-text.txt"
+log "transit: $(head -c 200 "$OUT/40-transit-text.txt")"
+if tap "القطارات"; then
+  sleep 3; dump; shot 41-trains-top; keep 41-trains-top; texts > "$OUT/41-trains-top-text.txt"
+  log "trains top: $(head -c 200 "$OUT/41-trains-top-text.txt")"
+  adb shell input swipe 585 1700 585 800 300; sleep 2
+  if tap "اعرض" "ابحث" "دوّر" "شوف"; then
+    sleep 7; dump; shot 42-trains-result; keep 42-trains-result; texts > "$OUT/42-trains-result-text.txt"
+    log "trains result: $(head -c 300 "$OUT/42-trains-result-text.txt")"
+  else
+    log "SKIPPED 42-trains-result (no search button)"
+  fi
+else
+  log "SKIPPED 41-trains (no القطارات chip)"
+fi
+tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
+dump; shot 43-superjet; keep 43-superjet; texts > "$OUT/43-superjet-text.txt"
+log "superjet: $(head -c 200 "$OUT/43-superjet-text.txt")"
+log "done"

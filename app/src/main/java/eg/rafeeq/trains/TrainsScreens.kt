@@ -427,11 +427,11 @@ fun TrainsSearchCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (from != null) {
-                    RfButtonSecondary(
-                        text = "اتجاه ${from.displayAr()} على الخريطة",
-                        onClick = { openStationDirections(context, from) },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
+                    // Muse, 16 Dec: directions are a side link, not a second primary button —
+                    // the station name is already in the field above, so one short line is enough.
+                    TextButton(onClick = { openStationDirections(context, from) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                        Text("الاتجاه على الخريطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
+                    }
                 }
                 TextButton(onClick = onSwap, modifier = Modifier.fillMaxHeight().heightIn(min = 48.dp)) {
                     SwapGlyph(color = p.brand)
@@ -441,11 +441,9 @@ fun TrainsSearchCard(
             }
             StationPickerRow(label = "محطة النزول", station = to, onPick = { onRouteChange(from, it, date) })
             if (to != null) {
-                RfButtonSecondary(
-                    text = "اتجاه ${to.displayAr()} على الخريطة",
-                    onClick = { openStationDirections(context, to) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                TextButton(onClick = { openStationDirections(context, to) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("الاتجاه على الخريطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
+                }
             }
             // The travel date is a real picker, not display-only text:
             // Material 3 DatePickerDialog, past dates rejected (the

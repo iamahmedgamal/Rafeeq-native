@@ -83,6 +83,19 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // and the next launch retries — report39).
     LaunchedEffect(Unit) {
         run {
+            // Muse, 16 Dec: the widget must never say «افتح رفيق عشان نعرف مكانك» while the app
+            // itself is already showing a place from cache. Seed it from the cached calendar first;
+            // the fresh fetch below overwrites it when it lands, and a failed fetch leaves the
+            // widget on the same days the home card is showing.
+            val cachedDays = prayerCalendar.orEmpty()
+            if (cachedDays.isNotEmpty()) {
+                eg.rafeeq.app.widget.PrayerWidgetPush.save(
+                    ctx, cachedDays,
+                    place = prayerPlace,
+                    method = prayerSnapshot?.methodName.orEmpty(),
+                    dhikr = eg.rafeeq.app.worship.WorshipData.ADHKAR.map { it.text },
+                )
+            }
             val place = resolvePlace()
             val source = if (place.byCoords) eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method)
                 else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http)

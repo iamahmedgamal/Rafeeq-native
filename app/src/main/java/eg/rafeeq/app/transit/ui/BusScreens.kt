@@ -359,14 +359,12 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 },
                             )
                             from?.let { f ->
-                                RfButtonSecondary(
-                                    text = "اتجاه محطة القيام (${f.displayName}) على الخريطة",
-                                    onClick = {
-                                        val coords = f.coordinates()
-                                        openPlaceDirections(context, f.displayName, coords?.first, coords?.second)
-                                    },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
+                                TextButton(onClick = {
+                                    val coords = f.coordinates()
+                                    openPlaceDirections(context, f.displayName, coords?.first, coords?.second)
+                                }, modifier = Modifier.heightIn(min = 40.dp)) {
+                                    Text("الاتجاه على الخريطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption, maxLines = 1)
+                                }
                             }
                             BusPlacePickerRow(
                                 label = "إلى",
@@ -376,14 +374,12 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 onPick = { vm.selectTo(it) },
                             )
                             to?.let { t ->
-                                RfButtonSecondary(
-                                    text = "اتجاه محطة النزول (${t.displayName}) على الخريطة",
-                                    onClick = {
-                                        val coords = t.coordinates()
-                                        openPlaceDirections(context, t.displayName, coords?.first, coords?.second)
-                                    },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
+                                TextButton(onClick = {
+                                    val coords = t.coordinates()
+                                    openPlaceDirections(context, t.displayName, coords?.first, coords?.second)
+                                }, modifier = Modifier.heightIn(min = 40.dp)) {
+                                    Text("الاتجاه على الخريطة", fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption, maxLines = 1)
+                                }
                             }
                             }  // end of the station-fields group
                             // Date calendar + departure-time filter, same
