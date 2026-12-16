@@ -84,6 +84,8 @@ capture_page probe2-mushaf-604-night
 if tap "آيات"; then
   sleep 2; dump; keep probe2-mushaf-ayah-list; texts > "$OUT/probe2-mushaf-ayah-list-text.txt"
   log "ayah list nodes with text: $(grep -c 'آية ' /tmp/ui.xml)"
+  adb shell run-as "$PKG" ls -R files 2>/dev/null | head -40 | tee "$OUT/probe2-app-files.txt"
+  log "ayahinfo db on device: $(adb shell run-as "$PKG" ls files 2>/dev/null | grep -ci ayah)"
   if tap "إخفاء"; then sleep 2; fi
 else
   log "NOT FOUND: آيات chip"
@@ -119,30 +121,29 @@ else
   log "NOT FOUND: ليلي chip"
 fi
 
-# ============ ٢) شيت مقدمة المنتجات ============
+# ============ ٢) شيت مقدمة المنتجات (من غير pm clear — الدليل بيظهر أول زيارة في كل رن) ============
 adb shell cmd uimode night yes >/dev/null 2>&1; sleep 1
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-adb shell pm clear "$PKG" >/dev/null 2>&1; sleep 1
-printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
-adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
-adb shell run-as "$PKG" mkdir -p shared_prefs
-adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 14
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 tap_frac 0.90 0.905; sleep 3
 clear_overlays || true
-dump; log "home texts: $(texts | head -c 160)"
 reach_products() {
   local i
-  for i in 1 2 3 4; do
+  for i in 1 2 3 4 5; do
     dump
-    if tap "بدّل منتجك" "منتجك"; then sleep 3; clear_overlays || true; dump; return 0; fi
+    if tap "بدّل منتجك" "منتجك"; then sleep 4; return 0; fi
     adb shell input swipe 585 1700 585 900 300; sleep 2
   done
   return 1
 }
-reach_products || log "products tile not reachable"
-dump
+if reach_products; then
+  log "products screen reached"
+  sleep 2; dump
+else
+  log "products tile not reachable"
+fi
+sleep 2; dump
 if grep -qF "فهمت" /tmp/ui.xml; then
   shot probe2-guide-open; keep probe2-guide-open; texts > "$OUT/probe2-guide-open-text.txt"
   log "guide open; فهمت bounds: $(grep -o 'text="فهمت"[^/]*bounds="[^"]*"' /tmp/ui.xml | head -1)"
@@ -161,7 +162,8 @@ if grep -qF "فهمت" /tmp/ui.xml; then
   fi
   dump; shot probe2-guide-after; keep probe2-guide-after; texts > "$OUT/probe2-guide-after-text.txt"
 else
-  log "guide did not open"; shot probe2-guide-none; keep probe2-guide-none; texts > "$OUT/probe2-guide-none-text.txt"
+  log "guide did not open"
+  shot probe2-guide-none; keep probe2-guide-none; texts > "$OUT/probe2-guide-none-text.txt"
 fi
 
 # ============ ٣) الباركود: «ابحث بالباركود» قبل وبعد الكيبورد ============
