@@ -27,7 +27,7 @@ val RafeeqPalette.action: Color get() = brand
 
 /** A chosen chip, tab or filter: the wash, with [selectedText] on it and [selectedBorder] around it. */
 val RafeeqPalette.selectedFill: Color get() = mintWash
-val RafeeqPalette.selectedText: Color get() = nile
+val RafeeqPalette.selectedText: Color get() = if (isLightPalette) nile else paper
 val RafeeqPalette.selectedBorder: Color get() = nile
 
 /** A segmented control's chosen segment may fill solidly with this and set its label in [selectedOnFill]. */
@@ -91,21 +91,24 @@ val RafeeqPalette.goldSurface: Color get() = goldWash
 val RafeeqPalette.brandText: Color get() = accentText
 val RafeeqPalette.actionSoft: Color get() = mintWash
 
+/** Text on [actionSoft]: dark nile on the light wash, paper on the dark one (the wash is dark there). */
+val RafeeqPalette.actionSoftText: Color get() = if (isLightPalette) nile else paper
+
 /** The rose scale for error surfaces: a failed-answer bubble's wash, its deep text and its hairline. */
 val RafeeqPalette.failureSurface: Color get() = failureWash
 val RafeeqPalette.failureText: Color get() = failureDeep
 val RafeeqPalette.failureBorder: Color get() = failureLine
 
 /**
- * The calm card (daily card, product placeholder): the mint wash in both themes, with
- * dark-on-light text tokens that stay dark in dark mode too — [mutedText]/[brandText]
- * swap to light values for night surfaces and would vanish on the wash. The wash is
- * also what the dark-tile logo needs under it (brand rule: never the dark tile on dark).
+ * The calm card (daily card, product placeholder): the mint wash, with its own text tokens. The wash follows the
+ * theme — light mint on the light palettes, #1E4149 on the dark ones ([withDarkWash]) — so the card is a tinted
+ * surface in both, never a light block on a dark page. Text is dark ink on the light wash and paper on the dark
+ * one (10.21:1); the accent is the brand on light and mint on dark (8.06:1), because brand alone is 2.01:1 there.
  */
 val RafeeqPalette.calmCard: Color get() = mintWash
-val RafeeqPalette.calmCardText: Color get() = ink
-val RafeeqPalette.calmCardMuted: Color get() = readable(muted, mintWash)
-val RafeeqPalette.calmCardAccent: Color get() = readable(brand, mintWash)
+val RafeeqPalette.calmCardText: Color get() = if (isLightPalette) ink else paper
+val RafeeqPalette.calmCardMuted: Color get() = if (isLightPalette) readable(muted, mintWash) else mint
+val RafeeqPalette.calmCardAccent: Color get() = if (isLightPalette) readable(brand, mintWash) else mint
 
 /**
  * The boycott verdict («مقاطعة»): one solid red pill with white text in both themes,
@@ -134,6 +137,24 @@ fun contrastRatio(a: Color, b: Color): Float {
     val lb = relativeLuminance(b)
     return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
 }
+
+/**
+ * True for the light palettes: the generated light `card` is white, and [forDark] swaps it for the night card. The
+ * same tell [cardSurface] and [boycottFill] already use, so a role can pick its light or dark twin without a
+ * `LocalIsDark` at every call site.
+ */
+val RafeeqPalette.isLightPalette: Boolean get() = card == Color.White
+
+/**
+ * The mint wash's dark twin. Muse's call (2026-12-16, through Ahmed): «يتحول لغامق مع الثيم، الكارت والغسلة كلها
+ * معاه» — a light block in a dark app glares. #1E4149 is 1.58:1 against the classic night (#091D20): a visible
+ * step above the page, not a glare, and light text on it reads at 10.21:1.
+ *
+ * It lives here and not in `Palettes.kt`: that file is generated from the web app's index.css by gen_theme.mjs,
+ * which is not in this repo, so a hand edit there would be thrown away by the next generation. This is the same
+ * hand-written layer as [withDarkerCardBorder].
+ */
+fun RafeeqPalette.withDarkWash(): RafeeqPalette = copy(mintWash = Color(0xFF1E4149))
 
 /**
  * [text] moved toward [ink] only as far as it must be to reach [min] against [surface]; unchanged when it already

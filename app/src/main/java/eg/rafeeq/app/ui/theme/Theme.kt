@@ -55,7 +55,7 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
     // dark surfaces get the dark text tokens, so every screen reads p.danger / p.warning and is right on both.
     // Light takes the one-step-darker card border (Roles.kt cardBorder: 1.18:1 -> 1.40:1 classic);
     // applied here, the single place the palette is provided, so every p.line border follows.
-    val p = if (dark) surface0.forDark() else surface0.withDarkerCardBorder()
+    val p = if (dark) surface0.forDark().withDarkWash() else surface0.withDarkerCardBorder()
     val scheme = if (dark) darkColorScheme(
         primary = p.brandLight, onPrimary = p.night, background = p.night, onBackground = p.paper,
         surface = p.night2, onSurface = p.paper, outline = p.nightLine, secondary = p.brass

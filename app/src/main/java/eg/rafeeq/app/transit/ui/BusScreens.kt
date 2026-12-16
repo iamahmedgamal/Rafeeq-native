@@ -73,6 +73,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.actionSoftText
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
@@ -552,10 +553,10 @@ private fun BusPlacePickerRow(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     place?.displayName ?: "اختار محطة",
-                    // The field sits on [actionSoft] (a light mint wash) in both themes, so the value takes the
-                    // theme's ink, not the ambient content colour: on dark that colour is white, and white on the
-                    // wash is the pale «القاهرة» Ahmed flagged on 2026-12-15. [nile] is what selectedText uses.
-                    color = p.nile,
+                    // The field sits on [actionSoft], which follows the theme: light mint on the light palettes,
+                    // #1E4149 on the dark ones. [actionSoftText] is the ink for whichever one is in play — dark
+                    // nile on light, paper on dark — so «القاهرة» reads on both (10.2:1 on the dark wash).
+                    color = p.actionSoftText,
                     fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -878,7 +879,7 @@ private fun BusSeatMapView(map: BusSeatMap) {
                 .sortedWith(compareBy({ it.row ?: Int.MAX_VALUE }, { it.col ?: Int.MAX_VALUE }, { it.no }))
                 .forEach { seat ->
                     val (bg, fg) = when (seat.taken) {
-                        false -> p.actionSoft to p.brand
+                        false -> p.actionSoft to p.actionSoftText
                         true -> p.actionSoft.copy(alpha = 0.4f) to p.mutedText
                         null -> p.goldSurface to p.goldText
                     }
