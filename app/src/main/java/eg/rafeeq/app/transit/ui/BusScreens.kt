@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
@@ -536,6 +537,7 @@ fun BusBoardScreen(vm: BusViewModel) {
  * pattern). Each entry is labelled with the companies serving it, so
  * coverage is stated, never implied.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BusPlacePickerRow(
     label: String,
