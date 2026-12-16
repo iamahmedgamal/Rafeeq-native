@@ -706,7 +706,19 @@ private fun BusOperatorGroupSection(
                                 "group ${group.operatorId} trips=${state.trips.size} shown=${shown.size} " +
                                     "first=${state.trips.firstOrNull()?.departAt} last=${state.trips.lastOrNull()?.departAt}",
                             )
-                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
+                            // Every trip the company answered with, in its own bounded scroller. The page's own
+                            // scroll never moved on the runner (five swipes, identical bounds), so with 11 GoBus
+                            // trips — the 23:00 among them — only the first card was reachable. A capped list that
+                            // scrolls itself keeps the board's shape and makes all 11 reachable.
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 520.dp)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                            ) {
+                                shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
+                            }
                         }
                     }
                 }
