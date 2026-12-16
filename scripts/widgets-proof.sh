@@ -378,3 +378,23 @@ tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
 dump; shot 43-superjet; keep 43-superjet; texts > "$OUT/43-superjet-text.txt"
 log "superjet: $(head -c 200 "$OUT/43-superjet-text.txt")"
 log "done"
+
+# ============ ٥) شاشة الاشتراك: الباقات التلاتة والربع سنوية ============
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4
+clear_overlays || true
+dump; shot 50-account; keep 50-account; texts > "$OUT/50-account-text.txt"
+log "account: $(head -c 250 "$OUT/50-account-text.txt")"
+if tap "رفيق Pro" "Pro" "الباقات" "اشترك" "ترقية"; then
+  sleep 4; clear_overlays || true
+  dump; shot 51-subscription; keep 51-subscription; texts > "$OUT/51-subscription-text.txt"
+  log "subscription: $(head -c 400 "$OUT/51-subscription-text.txt")"
+  adb shell input swipe 585 1700 585 900 400; sleep 2
+  dump; shot 51b-subscription-scrolled; keep 51b-subscription-scrolled; texts > "$OUT/51b-subscription-text.txt"
+  log "subscription scrolled: $(head -c 400 "$OUT/51b-subscription-text.txt")"
+else
+  log "NOT FOUND: the Pro row on the account screen"
+fi
+log "done"
