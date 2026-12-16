@@ -34,6 +34,25 @@ object DataPackUpdater {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (!DataPackLogic.shouldCheck(prefs.getLong(KEY_LAST_CHECK, 0L), now)) return 0
+        // The live pack API first (Muse, 16 Dec): the dashboard publishes there, and the
+        // static /data/manifest.json is a 404 on the deployment — reading only it meant
+        // no dashboard pack ever reached a native device.
+        val apiManifest = http.getJson("/api/account?action=pack_manifest")
+        val apiPacks = apiManifest?.optJSONObject("packs")
+        if (apiPacks != null) {
+            prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
+            var installedApi = 0
+            for (pack in DataPacks.REGISTRY) {
+                val hash = apiPacks.optString(pack.id, "").trim()
+                if (hash.isEmpty() || hash == DataPacks.installedHash(context, pack.id)) continue
+                val body = http.getJson("/api/account?action=pack&name=${pack.id}&v=$hash") ?: continue
+                if (DataPacks.installDocument(context, pack.id, hash, body.toString())) installedApi++
+            }
+            if (installedApi > 0) {
+                try { eg.rafeeq.app.widget.PrayerCardBackground.sync(context) } catch (_: Exception) { }
+            }
+            return installedApi
+        }
         val manifestJson = http.getJson(MANIFEST_PATH) ?: return 0
         val manifest = parseManifest(manifestJson) ?: return 0
         // Stamp only after a manifest actually arrived: a failed check retries next start.

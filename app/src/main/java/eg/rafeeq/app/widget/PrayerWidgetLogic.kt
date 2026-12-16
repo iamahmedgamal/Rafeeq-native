@@ -263,7 +263,7 @@ object PrayerWidgetLogic {
         val order = listOf(
             KEY_FAJR to (PRAYER_LABELS[KEY_FAJR] ?: ""),
             KEY_SUNRISE to "الشروق",
-            KEY_DHUHR to (PRAYER_LABELS[KEY_DHUHR] ?: ""),
+            KEY_DHUHR to if (isFridayLabel(day.dateKey, zone)) "الجمعة" else (PRAYER_LABELS[KEY_DHUHR] ?: ""),
             KEY_ASR to (PRAYER_LABELS[KEY_ASR] ?: ""),
             KEY_MAGHRIB to (PRAYER_LABELS[KEY_MAGHRIB] ?: ""),
             KEY_ISHA to (PRAYER_LABELS[KEY_ISHA] ?: "")
@@ -297,9 +297,12 @@ object PrayerWidgetLogic {
     }
 
     fun state(snapshot: WidgetSnapshot, nowMillis: Long): WidgetState {
-        val place = snapshot.place.trim()
-        if (place.isEmpty()) return WidgetState.NoPlace
+        // Muse, 16 Dec: 62 stored days with a blank place said «افتح رفيق عشان نعرف مكانك»
+        // on the home screen while the app showed Cairo. Days the app computed are shown;
+        // a blank place on the Cairo zone is the app's own default, never a reason to hide times.
         val zoneId = snapshot.timezone.trim()
+        val place = snapshot.place.trim().ifEmpty { if (zoneId == "Africa/Cairo") "القاهرة" else "" }
+        if (place.isEmpty()) return WidgetState.NoPlace
         if (zoneId.isEmpty()) return WidgetState.NoTimes(place)
         val zone = TimeZone.getTimeZone(zoneId)
         // getTimeZone answers GMT for an id it does not know; the widget must not show a zone the app

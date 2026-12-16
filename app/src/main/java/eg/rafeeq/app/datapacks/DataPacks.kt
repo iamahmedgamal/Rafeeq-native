@@ -83,12 +83,46 @@ object DataPacks {
         }.getOrNull()
     }
 
+    /**
+     * Install a hash-versioned document pack from the live pack API
+     * (/api/account?action=pack_manifest + action=pack). The static
+     * /data/manifest.json this updater used to read does not exist on the
+     * deployment (404, verified 16 Dec), so no dashboard pack ever reached
+     * a native device. Same gate as [install]: whole-pack validation first,
+     * pointer flips last.
+     */
+    fun installDocument(context: Context, id: String, hash: String, text: String): Boolean {
+        if (pack(id) == null || hash.isBlank()) return false
+        val json = runCatching { JSONObject(text) }.getOrNull() ?: return false
+        if (!PackValidators.isValid(id, json)) return false
+        val directory = dir(context, id)
+        return runCatching {
+            val temp = File(directory, "$hash.json.tmp")
+            val target = File(directory, "$hash.json")
+            temp.writeText(text, Charsets.UTF_8)
+            if (target.exists()) target.delete()
+            check(temp.renameTo(target)) { "rename failed" }
+            val pointerTemp = File(directory, "current.tmp")
+            pointerTemp.writeText(hash)
+            val pointerFile = pointer(context, id)
+            if (pointerFile.exists()) pointerFile.delete()
+            check(pointerTemp.renameTo(pointerFile)) { "pointer rename failed" }
+            true
+        }.getOrElse { false }
+    }
+
+    /** Hash of the installed document pack [id], or "" when none. */
+    fun installedHash(context: Context, id: String): String =
+        runCatching { pointer(context, id).readText().trim() }.getOrNull()
+            ?.takeIf { it.isNotEmpty() && it.toIntOrNull() == null } ?: ""
+
     /** Installed diff text for [id] when present and parseable, else null (no bundled fallback). */
     fun readInstalledText(context: Context, id: String): String? {
         val pack = pack(id) ?: return null
-        val version = runCatching { pointer(context, id).readText().trim().toInt() }.getOrNull() ?: return null
-        if (version <= pack.bundledVersion) return null
-        val text = runCatching { File(dir(context, id), "$version.json").readText(Charsets.UTF_8) }.getOrNull()
+        val pointerText = runCatching { pointer(context, id).readText().trim() }.getOrNull() ?: return null
+        val version = pointerText.toIntOrNull()
+        if (version != null && version <= pack.bundledVersion) return null
+        val text = runCatching { File(dir(context, id), "$pointerText.json").readText(Charsets.UTF_8) }.getOrNull()
         return text?.takeIf { runCatching { JSONObject(it) }.isSuccess }
     }
 
