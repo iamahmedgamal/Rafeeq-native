@@ -129,7 +129,17 @@ dismiss_perms() {
 }
 dismiss_perms || true
 
-capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || { sleep 3; dismiss_perms || true; capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" || true; }
+# The first run opens the app's own permissions sheet over the home screen. Its labels live inside
+# merged Compose nodes, so this retries: dismiss, look again, and only capture when the section
+# heading is really on the frame.
+home_ok=0
+for attempt in 1 2 3 4; do
+  dismiss_perms && sleep 2 || sleep 2
+  capture 01-home "الأقسام الرئيسية" "بطاقة اليوم" && { home_ok=1; break; }
+  log "01-home attempt $attempt missed; dismissing and retrying"
+done
+[ "$home_ok" = 1 ] || log "01-home NOT CAPTURED after 4 attempts"
+if [ "$home_ok" = 1 ]; then
 dump; cp /tmp/ui.xml "$OUT/01-home-hierarchy.xml" 2>/dev/null || true
 python3 - "$OUT/01-home-hierarchy.xml" <<'PY2' >> "$REPORT" 2>&1 || true
 import re,sys,xml.etree.ElementTree as ET
@@ -147,6 +157,7 @@ if hint and fab:
 else:
     print("[screens] hint/fab node missing from the dump")
 PY2
+fi
 # عنوان «الأقسام الرئيسية» لازم يبان كامل مش تحت زرار R العائم (طلب 2026-12-15).
 adb shell input swipe 585 1500 585 1100 300; sleep 1.5
 capture 34-home-sections "الأقسام الرئيسية" "اضغط مطولًا للترتيب"
