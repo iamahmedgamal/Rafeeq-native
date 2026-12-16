@@ -73,6 +73,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.calmCardAccent
 import eg.rafeeq.app.ui.theme.actionSoftText
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
@@ -195,7 +196,8 @@ private fun BusPill(text: String) {
             .background(p.actionSoft)
             .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
     ) {
-        Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // [calmCardAccent], not [brand]: the pill sits on the wash, and brand on the dark wash is 2.01:1.
+        Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.calmCardAccent, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

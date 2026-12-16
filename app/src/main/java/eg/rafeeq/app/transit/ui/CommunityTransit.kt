@@ -37,6 +37,8 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.actionSoftText
+import eg.rafeeq.app.ui.theme.calmCardAccent
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
@@ -372,9 +374,11 @@ private fun StatusPill(label: String, tone: String) {
     // warning role, neutral as muted text on the soft action surface.
     val (background, foreground) = when (tone) {
         "gold" -> pal.goldSurface to pal.goldText
-        "emerald" -> pal.actionSoft to pal.brand
+        // The wash follows the theme now, so the ink on it does too: brand is 2.01:1 and slate-400 4.29:1 on the
+        // dark wash, while calmCardAccent (mint) is 8.06:1, paper 10.21:1 and warningTime (amber-300) 7.63:1.
+        "emerald" -> pal.actionSoft to pal.calmCardAccent
         "coral" -> pal.actionSoft to pal.warningTime
-        else -> pal.actionSoft to pal.mutedText
+        else -> pal.actionSoft to pal.actionSoftText
     }
     Text(
         label, Modifier.clip(RoundedCornerShape(50))
