@@ -87,27 +87,23 @@ dump
 shot 70-board-dark
 allnodes 70-board-dark
 
-pick() { # pick <query> <row label>
-  local query="$1" row="$2"
-  if tap_label "اكتب اسم المحطة أو المدينة"; then
-    adb shell input text "$query"
-    sleep 3
-    dump
-    if tap_label "$row"; then
-      sleep 2
-      return 0
-    fi
-    log "row «$row» not offered after typing «$query»"
-    return 1
+# The city is taken from the list itself, not typed: the keyboard's autocorrect turns «cairo» into
+# «Cairo's» on the runner, and a proof run must not depend on the IME's mood. Cities are the first rows now.
+pick() { # pick <row label>
+  local row="$1"
+  dump
+  if tap_label "$row"; then
+    sleep 2
+    return 0
   fi
-  log "no search field in the picker"
+  log "row «$row» not in the picker's open list"
   return 1
 }
 
-# «من»: the city is picked the way a person picks it — type the English name, take the city row.
+# «من» = القاهرة
 if tap_label "اختار محطة"; then
   sleep 2
-  if pick "cairo" "القاهرة"; then
+  if pick "القاهرة"; then
     dump
     shot 71-from-cairo
     allnodes 71-from-cairo
@@ -116,10 +112,10 @@ else
   log "SKIPPED 71-from-cairo (no «من» field)"
 fi
 
-# «إلى»
+# «إلى» = الإسكندرية
 if tap_label "اختار محطة"; then
   sleep 2
-  if pick "alexandria" "الإسكندرية"; then
+  if pick "الإسكندرية"; then
     dump
     shot 72-to-alexandria
     allnodes 72-to-alexandria
@@ -139,7 +135,7 @@ done
 if [ "$found" = yes ]; then
   if tap_label "اعرض الرحلات"; then
     log "pressed اعرض الرحلات — waiting for the live answers"
-    sleep 25
+    sleep 30
     dump
     shot 73-trips
     allnodes 73-trips
