@@ -89,7 +89,7 @@
             android:textStyle="bold"
             android:maxLines="1" />
 
-        <eg.rafeeq.app.widget.ArabicChronometer
+        <Chronometer
             android:id="@+id/widget_countdown_tick"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
