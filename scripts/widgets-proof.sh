@@ -98,12 +98,22 @@ PY
 )
   if [ -n "${PT:-}" ]; then
     set -- $PT
-    log "drag-and-drop the preview from $1,$2"
-    adb shell input draganddrop "$1" "$2" 585 900 1500 >/dev/null 2>&1 || adb shell input swipe "$1" "$2" 585 900 2000
-    sleep 5
+    log "drag the preview from $1,$2 to the home in one swipe (1500ms = hold then move)"
+    # swipe واحد 1.5 ثانية بيعمل الضغطة المطوّلة والحركة في ستريم واحد، وده اللي اللانشر مستنيه.
+    adb shell input swipe "$1" "$2" 585 900 1500 >/dev/null 2>&1
+    sleep 6
     dump; shot wproof-home-placed; keep wproof-home-placed; texts > "$OUT/wproof-home-placed-text.txt"
-    log "after drag: $(texts | head -c 200)"
-    BOX=$(widget_box); log "widget box on home: ${BOX:-none}"
+    log "after swipe drag: $(texts | head -c 200)"
+    BOX=$(widget_box)
+    if [ -z "${BOX:-}" ]; then
+      log "one-swipe drag placed nothing; trying a held press then move"
+      adb shell "input motionevent DOWN $1 $2; sleep 1; input motionevent MOVE $1 $(( $2 - 12 )); sleep 1; input motionevent MOVE 585 900; sleep 1; input motionevent UP 585 900" >/dev/null 2>&1
+      sleep 6
+      dump; shot wproof-home-placed2; keep wproof-home-placed2; texts > "$OUT/wproof-home-placed2-text.txt"
+      BOX=$(widget_box)
+      log "after held press: $(texts | head -c 200)"
+    fi
+    log "widget box on home: ${BOX:-none}"
     if [ -n "${BOX:-}" ]; then
       set -- $BOX
       shot wproof-size-4x2; cp /tmp/ui.xml "$OUT/wproof-size-4x2.xml" 2>/dev/null || true
@@ -213,19 +223,28 @@ log "ayahinfo db bytes on runner: $(wc -c < /tmp/ayahinfo.db 2>/dev/null)"
 sqlite3 /tmp/ayahinfo.db "select type||':'||name from sqlite_master order by name;" 2>&1 | head -20 | tee "$OUT/ayahinfo-tables.txt"
 log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1 | head -1)"
 adb logcat -d 2>/dev/null | grep -iE "ayahinfo|archive|DbFetch|mushaf" | tail -40 > "$OUT/logcat-mushaf.txt" || true
-# ضغطة مطوّلة بـmotionevent (DOWN ثم UP بعد ~1.2 ثانية) في وسط الصفحة
-adb shell input motionevent DOWN 585 1240; sleep 1; adb shell input motionevent UP 585 1240; sleep 3
-dump; shot wproof-mushaf-select; keep wproof-mushaf-select; texts > "$OUT/wproof-mushaf-select-text.txt"
-log "selection row: $(grep -c 'استمع من هنا' /tmp/ui.xml)"
-if grep -q "استمع من هنا" /tmp/ui.xml; then
-  if tap "تفسير"; then sleep 3; dump; shot wproof-mushaf-tafsir; keep wproof-mushaf-tafsir
-    log "tafsir title: $(grep -o 'تفسير آيات صفحة [0-9]* ([^)]*)' /tmp/ui.xml | head -1)"
-  fi
-else
-  # ضغطة مطوّلة بديلة: سحب بطيء بمسافة صغيرة
-  adb shell input swipe 585 1240 590 1240 1500; sleep 3
-  dump; shot wproof-mushaf-select2; keep wproof-mushaf-select2; texts > "$OUT/wproof-mushaf-select2-text.txt"
-  log "selection row (2nd try): $(grep -c 'استمع من هنا' /tmp/ui.xml)"
+# الضغطة المطوّلة بأمر واحد: swipe بنفس النقطة 1.2 ثانية = DOWN ثم UP بعد 1.2 ثانية بدون حركة،
+# فالـdetectTapGestures بيطلّق onLongPress عند 500ms. (motionevent في عمليتين مختلفتين كان
+# بيدي downTime مختلف وممكن مايتقراش كضغطة واحدة، فمش بنعتمد عليه.)
+# قبل اللمس: هل قايمة الآيات (meta) اتحمّلت؟ لو «آيات» فتحت نص، الـmeta موجود وindexOfFirst هيلاقي.
+tap "آيات" >/dev/null 2>&1 || true; sleep 3
+dump; texts > "$OUT/wproof-ayahlist-text.txt"
+log "ayah list: $(head -c 200 "$OUT/wproof-ayahlist-text.txt")"
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+
+SEL=0
+for pt in "585 1240" "585 900" "585 1500"; do
+  set -- $pt
+  adb shell input swipe "$1" "$2" "$1" "$2" 800; sleep 3
+  dump; shot "wproof-select-$1-$2"; keep "wproof-select-$1-$2"
+  texts > "$OUT/wproof-select-$1-$2-text.txt"
+  N=$(grep -c 'استمع من هنا' /tmp/ui.xml || true)
+  log "long-press at $1,$2 -> actions row: $N"
+  if [ "${N:-0}" -gt 0 ]; then SEL=1; cp /tmp/ui.xml "$OUT/wproof-mushaf-select.xml"; shot wproof-mushaf-select; break; fi
+done
+if [ "$SEL" = 1 ] && tap "تفسير"; then
+  sleep 3; dump; shot wproof-mushaf-tafsir; keep wproof-mushaf-tafsir
+  log "tafsir title: $(grep -o 'تفسير آيات صفحة [0-9]* ([^)]*)' /tmp/ui.xml | head -1)"
 fi
 
 adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost|mushaf|Ayahinfo" | tail -60 > "$OUT/logcat-proof.txt" || true
