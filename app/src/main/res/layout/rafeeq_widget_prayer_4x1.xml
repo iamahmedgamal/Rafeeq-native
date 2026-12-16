@@ -60,7 +60,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <View
+        <TextView
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
@@ -98,7 +98,7 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <View
+        <TextView
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
@@ -125,7 +125,7 @@
 
     <ProgressBar
         android:id="@+id/widget_progress"
-        style="?android:attr/progressBarStyleHorizontal"
+        style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent"
         android:layout_height="4dp"
         android:layout_marginTop="6dp"

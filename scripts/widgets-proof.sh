@@ -86,7 +86,11 @@ fi
 adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' > "$OUT/widgets-prefs-before.txt" || true
 log "widget prefs: $(head -c 300 "$OUT/widgets-prefs-before.txt")"
 
-# ٤) لقطات نهائية
+# ٤) أي خطأ في نفخ الودجت بيبان في اللانشر — بنسجّله
+adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost" | tail -60 > "$OUT/logcat-widget.txt" || true
+log "launcher widget log lines: $(wc -l < "$OUT/logcat-widget.txt" 2>/dev/null)"
+
+# ٥) لقطات نهائية
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
 shot widgets-home-final; dump; keep widgets-home-final; texts > "$OUT/widgets-home-final-text.txt"
 log "done"
