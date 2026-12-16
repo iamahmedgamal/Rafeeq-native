@@ -59,7 +59,19 @@ data class WidgetSnapshot(
     val days: List<WidgetDay> = emptyList()
 )
 
-data class WidgetRow(val key: String, val label: String, val time: String, val isNext: Boolean)
+/**
+ * One line of the six the 4x3 widget draws. [isEvent] marks the one that is not a prayer — Shuruq:
+ * it belongs in the list because people plan their morning by it, but it is never «the next prayer»
+ * and never takes the gold next-prayer mark (Ahmed 2026-12-16).
+ */
+data class WidgetRow(
+    val key: String,
+    val label: String,
+    val time: String,
+    val isNext: Boolean,
+    val isPast: Boolean = false,
+    val isEvent: Boolean = false
+)
 
 sealed class WidgetState {
     /** No place stored: the widget names no city and shows no time. */
@@ -75,7 +87,17 @@ sealed class WidgetState {
         val nextLabel: String,
         val nextTime: String,
         val nextAtMillis: Long,
-        val dhikr: String
+        val dhikr: String,
+        /** When the prayer before the next one happened: the progress bar's floor. 0 when unknown. */
+        val previousAtMillis: Long = 0L,
+        /** The place's own date, written out, for the widget's bottom line. */
+        val gregorian: String = "",
+        /** The next prayer falls on tomorrow's page (after Isha), so the row says «بكرة». */
+        val nextIsTomorrow: Boolean = false,
+        /** The six times in order, Shuruq included, for the 4x3 layout. */
+        val allRows: List<WidgetRow> = emptyList(),
+        /** Friday: the Dhuhr row is named «الجمعة». */
+        val friday: Boolean = false
     ) : WidgetState()
 }
 
@@ -220,6 +242,60 @@ object PrayerWidgetLogic {
         return ArabicDigits.of("بعد $hoursPart${minutes}د")
     }
 
+    /** «الأحد 16 ديسمبر 2026» in the place's own zone, Western digits. */
+    fun gregorianDate(nowMillis: Long, zone: TimeZone): String {
+        val format = SimpleDateFormat("EEEE d MMMM yyyy", Locale("ar", "EG"))
+        format.timeZone = zone
+        return ArabicDigits.of(format.format(Date(nowMillis)))
+    }
+
+    /** 0..1: how much of the gap between the last prayer and the next one has passed. */
+    fun progressFraction(previousAtMillis: Long, nextAtMillis: Long, nowMillis: Long): Float {
+        if (previousAtMillis <= 0L || nextAtMillis <= previousAtMillis) return 0f
+        val span = (nextAtMillis - previousAtMillis).toDouble()
+        val done = (nowMillis - previousAtMillis).toDouble()
+        return (done / span).coerceIn(0.0, 1.0).toFloat()
+    }
+
+    /** The six rows of the 4x3 layout: the five prayers plus Shuruq, in the order they happen. */
+    fun sixRows(day: WidgetDay, nextKey: String, nextIsToday: Boolean, nowMillis: Long, zone: TimeZone): List<WidgetRow> {
+        val clamped = clampedKeys(day)
+        val order = listOf(
+            KEY_FAJR to (PRAYER_LABELS[KEY_FAJR] ?: ""),
+            KEY_SUNRISE to "الشروق",
+            KEY_DHUHR to (PRAYER_LABELS[KEY_DHUHR] ?: ""),
+            KEY_ASR to (PRAYER_LABELS[KEY_ASR] ?: ""),
+            KEY_MAGHRIB to (PRAYER_LABELS[KEY_MAGHRIB] ?: ""),
+            KEY_ISHA to (PRAYER_LABELS[KEY_ISHA] ?: "")
+        )
+        val out = ArrayList<WidgetRow>(6)
+        for ((key, label) in order) {
+            if (key != KEY_SUNRISE && clamped.contains(key)) continue
+            if (!hasTime(day.time(key))) continue
+            val at = instantOf(day, key, zone)
+            out.add(
+                WidgetRow(
+                    key = key,
+                    label = label,
+                    time = formatTime(day.time(key)),
+                    isNext = nextIsToday && key == nextKey,
+                    isPast = at != null && at <= nowMillis,
+                    isEvent = key == KEY_SUNRISE
+                )
+            )
+        }
+        return out
+    }
+
+    /** Friday in the place's own zone: the Dhuhr row is called «الجمعة». */
+    fun isFridayLabel(dateKey: String, zone: TimeZone): Boolean {
+        val parsed = parseDateKey(dateKey) ?: return false
+        val calendar = Calendar.getInstance(zone, Locale.US)
+        calendar.clear()
+        calendar.set(parsed.first, parsed.second - 1, parsed.third, 12, 0, 0)
+        return calendar.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+    }
+
     fun state(snapshot: WidgetSnapshot, nowMillis: Long): WidgetState {
         val place = snapshot.place.trim()
         if (place.isEmpty()) return WidgetState.NoPlace
@@ -257,11 +333,22 @@ object PrayerWidgetLogic {
             .map { key ->
                 WidgetRow(
                     key = key,
-                    label = PRAYER_LABELS[key] ?: "",
+                    label = if (key == KEY_DHUHR && isFridayLabel(todayKey, zone)) "الجمعة" else (PRAYER_LABELS[key] ?: ""),
                     time = formatTime(today.time(key)),
                     isNext = bestDay == today && key == bestKey
                 )
             }
+        var previousAt = 0L
+        for (day in listOfNotNull(today, tomorrow)) {
+            val clampedForPrevious = clampedKeys(day)
+            for (key in FARD_KEYS) {
+                if (clampedForPrevious.contains(key)) continue
+                val at = instantOf(day, key, zone) ?: continue
+                if (at <= nowMillis && at > previousAt) previousAt = at
+            }
+        }
+        val six = sixRows(today, bestKey, bestDay == today, nowMillis, zone)
+        val isFriday = isFridayLabel(todayKey, zone)
         val dhikr = if (snapshot.dhikr.isEmpty()) "" else {
             val index = dhikrIndex(todayKey, snapshot.dhikr.size)
             if (index < 0) "" else snapshot.dhikr[index]
@@ -275,7 +362,12 @@ object PrayerWidgetLogic {
             nextLabel = PRAYER_LABELS[bestKey] ?: "",
             nextTime = formatTime(bestDay.time(bestKey)),
             nextAtMillis = bestAt,
-            dhikr = dhikr
+            dhikr = dhikr,
+            previousAtMillis = previousAt,
+            gregorian = gregorianDate(nowMillis, zone),
+            nextIsTomorrow = bestDay != today,
+            allRows = six,
+            friday = isFriday
         )
     }
 }
