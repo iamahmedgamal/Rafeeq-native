@@ -124,7 +124,7 @@ if [ "$opened" = 1 ]; then
   sleep 4; dump; log "picker apps: $(texts | head -c 160)"
   for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
   if tap "رفيق"; then sleep 3; dump; keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"; fi
-  PT=$(python3 - /tmp/ui.xml <<'PY'
+  PT=$(python3 - /tmp/ui.xml <<'PYA'
 import sys, re, xml.etree.ElementTree as ET
 t=ET.parse(sys.argv[1]); best=None
 for n in t.iter('node'):
@@ -132,31 +132,31 @@ for n in t.iter('node'):
     m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     x1,y1,x2,y2=map(int,m.groups())
-    if 'مواقيت الصلاة' in hay and (y2-y1) > 120:
-        best=((x1+x2)//2,(y1+y2)//2); break
+    if 'مواقيت الصلاة' in hay and 'widget' in hay:
+        best=(x1,y1,x2,y2); break
 print(" ".join(map(str,best)) if best else "")
-PY
+PYA
 )
+  log "preview bounds: ${PT:-NOT-IN-TREE}"
   if [ -n "${PT:-}" ]; then
     set -- $PT
-    log "drag the preview from $1,$2 to the home in one swipe (1500ms = hold then move)"
-    # swipe واحد 1.5 ثانية بيعمل الضغطة المطوّلة والحركة في ستريم واحد، وده اللي اللانشر مستنيه.
-    adb shell input swipe "$1" "$2" 585 800 1500 >/dev/null 2>&1
-    sleep 5
-    # بعد السحب اللانشر بيرجع للرئيسية لوحده، لكن لو القايمة لسه مفتوحة الـBACK بيقفلها؛ ولو الودجت
-    # اتحط في وضع التحجيم الـBACK بيخرج منه. الاتنين بيسيبوا شاشة رئيسية عادية للتصوير.
+    log "preview box: $1,$2 -> $3,$4"
+    PCX=$(( ($1+$3)/2 )); PCY=$(( ($2+$4)/2 ))
+    log "long-press the preview centre $PCX,$PCY then drag to the home centre"
+    adb shell input draganddrop "$PCX" "$PCY" 585 800 1800 >/dev/null 2>&1
+    sleep 6
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
     dump; shot wproof-home-placed; keep wproof-home-placed; texts > "$OUT/wproof-home-placed-text.txt"
-    log "after swipe drag: $(texts | head -c 200)"
     BOX=$(widget_box)
     if [ -z "${BOX:-}" ]; then
-      log "one-swipe drag placed nothing; trying a held press then move"
-      adb shell "input motionevent DOWN $1 $2; sleep 1; input motionevent MOVE $1 $(( $2 - 12 )); sleep 1; input motionevent MOVE 585 900; sleep 1; input motionevent UP 585 900" >/dev/null 2>&1
+      log "draganddrop placed nothing; holding the preview down and moving it"
+      adb shell "input motionevent DOWN $PCX $PCY; sleep 1; input motionevent MOVE $PCX $(( PCY - 12 )); sleep 1; input motionevent MOVE $(( (PCX + 585) / 2 )) 1200; sleep 1; input motionevent MOVE 585 800; sleep 1; input motionevent UP 585 800" >/dev/null 2>&1
       sleep 6
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
       dump; shot wproof-home-placed2; keep wproof-home-placed2; texts > "$OUT/wproof-home-placed2-text.txt"
       BOX=$(widget_box)
-      log "after held press: $(texts | head -c 200)"
     fi
     log "widget box on home: ${BOX:-none}"
     if [ -n "${BOX:-}" ]; then
@@ -268,16 +268,13 @@ log "ayah list: $(head -c 200 "$OUT/wproof-ayahlist-text.txt")"
 # الـBACK بيقفل القايمة، وساعات بيخرج من القارئ كمان (حصل في رن 49896949407 فوقعنا على شاشة
 # العبادات والضغطات التلاتة ضاعت). فبعد الـBACK بنتأكد إن القارئ لسه على الشاشة، ولو لأ بنرجعه.
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-dump
-if ! grep -q 'صفحة 604 من المصحف' /tmp/ui.xml; then
-  log "reader not on screen after the ayah list; reopening"
-  clear_overlays || true
-  tap "المصحف" >/dev/null 2>&1 || true; sleep 4
-  clear_overlays || true
-  tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
-  clear_overlays || true
-  dump; keep wproof-mushaf-reopen; texts > "$OUT/wproof-mushaf-reopen-text.txt"
-fi
+# بنرجع القارئ من غير ما نفترض إن الـBACK سابه مفتوح: «المصحف» ← «كمّل من هنا» على طول.
+clear_overlays || true
+tap "المصحف" >/dev/null 2>&1 || true; sleep 4
+clear_overlays || true
+tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+clear_overlays || true
+dump; keep wproof-mushaf-reopen; texts > "$OUT/wproof-mushaf-reopen-text.txt"
 log "reader before long-press: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
 
 SEL=0
