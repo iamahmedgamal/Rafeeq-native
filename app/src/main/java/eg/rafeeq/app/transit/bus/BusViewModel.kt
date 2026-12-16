@@ -58,10 +58,16 @@ class BusViewModel(
     sealed interface PlacesState {
         data object Idle : PlacesState
         data object Loading : PlacesState
-        /** Unified picker entries plus the live companies whose station list failed to load. */
+        /**
+         * Unified picker entries plus the live companies whose station list is missing, split by WHY it is
+         * missing: [failedOperatorIds] never answered, [emptyOperatorIds] answered with no stations at all.
+         * Both are named on screen — a company that returns an empty list is not a company with no stations,
+         * and a picker that shows the rest as if it were everything is the one thing the owner ruled out.
+         */
         data class Ready(
             val places: List<UnifiedBusPlace>,
             val failedOperatorIds: List<String>,
+            val emptyOperatorIds: List<String> = emptyList(),
         ) : PlacesState
         data class Failed(val reasonAr: String) : PlacesState
     }
@@ -132,19 +138,13 @@ class BusViewModel(
             val results = coroutineScope {
                 liveOperatorIds.map { id -> async { id to repository.places(id) } }.awaitAll()
             }
-            val byOperator = LinkedHashMap<String, List<BusPlace>>()
-            val failed = ArrayList<String>()
-            for ((id, result) in results) {
-                when (result) {
-                    is BusPlacesResult.Ok -> byOperator[id] = result.places
-                    is BusPlacesResult.Failed -> failed += id
-                }
-            }
+            val split = partitionPlacesResults(results)
+            val byOperator = split.byOperator
             _places.value = if (byOperator.isEmpty()) {
                 PlacesState.Failed("قوائم المحطات ما اتحمّلتش — جرّب تاني.")
             } else {
                 placesByOperator = byOperator
-                PlacesState.Ready(mergeBusPlaces(byOperator), failed)
+                PlacesState.Ready(mergeBusPlaces(byOperator), split.failed, split.empty)
             }
         }
     }
@@ -257,4 +257,32 @@ class BusViewModel(
             _seatMapBusy.value = _seatMapBusy.value - key
         }
     }
+}
+
+/**
+ * Splits the per-company station-list answers three ways: the lists that arrived with stations, the companies
+ * that did not answer, and the companies that answered with NOTHING.
+ *
+ * The third case is the one that hurt: GoBus and High Jet answered 200 with an empty list on the runner
+ * (2026-12-16), which read as success, so the picker showed the two Distribusion cities and said nothing — a
+ * partial list that looked complete. An empty answer is not a company without stations; it is a list we do not
+ * have, and the screen has to say so.
+ */
+data class PlacesResultsSplit(
+    val byOperator: LinkedHashMap<String, List<BusPlace>>,
+    val failed: List<String>,
+    val empty: List<String>,
+)
+
+fun partitionPlacesResults(results: List<Pair<String, BusPlacesResult>>): PlacesResultsSplit {
+    val byOperator = LinkedHashMap<String, List<BusPlace>>()
+    val failed = ArrayList<String>()
+    val empty = ArrayList<String>()
+    for ((id, result) in results) {
+        when (result) {
+            is BusPlacesResult.Ok -> if (result.places.isEmpty()) empty += id else byOperator[id] = result.places
+            is BusPlacesResult.Failed -> failed += id
+        }
+    }
+    return PlacesResultsSplit(byOperator, failed, empty)
 }

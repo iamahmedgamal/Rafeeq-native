@@ -320,6 +320,13 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         ps.failedOperatorIds.joinToString(" و") { vm.operatorNameAr(it) } +
                                         " ما اتحمّلتش دلوقتي، فمش داخلة في البحث ده.",
                                 )
+                                if (ps.emptyOperatorIds.isNotEmpty()) {
+                                    BusAmber(
+                                        "محطات " +
+                                            ps.emptyOperatorIds.joinToString(" و") { vm.operatorNameAr(it) } +
+                                            " رجعت فاضية — يعني مش داخلة في البحث ده، مش إنها مفيش محطات.",
+                                    )
+                                }
                                 TextButton(onClick = { vm.loadPlaces() }) {
                                     Text(
                                         "جرّب تاني",
