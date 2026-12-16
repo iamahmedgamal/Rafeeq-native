@@ -122,7 +122,8 @@ fun mergeBusPlaces(placesByOperator: Map<String, List<BusPlace>>): List<UnifiedB
         .sortedWith(
             compareBy<UnifiedBusPlace>(
                 { if (it.isCity) 0 else 1 },
-                { it.regionKey.orEmpty() },
+                // A stop that publishes no region at all cannot be grouped under a city, so it goes last.
+                { it.regionKey ?: "\uFFFF" },
                 { it.displayName },
             ),
         )
