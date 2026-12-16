@@ -108,7 +108,7 @@ jobs:
             adb shell wm density 480
             adb shell wm size | tee shots/size.txt
             adb shell wm density | tee -a shots/size.txt
-            bash scripts/final3.sh
+            bash scripts/mushaf.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
