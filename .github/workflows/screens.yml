@@ -115,6 +115,40 @@ jobs:
             # The model lock is generated from the app; the test writes it here so a data change can be regenerated from the run instead of guessed.
             cp app/build/lock-actual.json shots/lock-actual.json 2>/dev/null || true
             bash scripts/widgets-proof.sh
+      # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
+      # nine PNGs absent, and the report then said "success" for work that had no evidence. The
+      # expected names are a file in the repo; one absent or empty name fails the job and says which.
+      - name: every expected shot exists, or the job is red
+        if: always()
+        run: |
+          set -uo pipefail
+          test -f scripts/expected-shots.txt || { echo "::error::scripts/expected-shots.txt is missing"; exit 1; }
+          missing=0
+          while read -r name; do
+            [ -n "$name" ] || continue
+            if [ ! -s "shots/$name.png" ]; then
+              echo "::error::MISSING SHOT $name"
+              missing=$((missing + 1))
+            fi
+          done < scripts/expected-shots.txt
+          total=$(grep -c . scripts/expected-shots.txt)
+          echo "shots expected=$total missing=$missing"
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::$missing of $total screenshots are missing — see the MISSING SHOT lines above"
+            exit 1
+          fi
+          # Two shots with the same bytes are one screenshot wearing two names: wproof-home-placed and
+          # wproof-size-4x2 came out identical in run 50116701660, and the "4x2 size" shot was not a
+          # different size at all. A duplicate pair fails the job and names both files.
+          dups=$(cd shots && sha256sum *.png 2>/dev/null | sort | awk '{print $1}' | uniq -d)
+          if [ -n "$dups" ]; then
+            for h in $dups; do
+              pair=$(cd shots && sha256sum *.png | awk -v h="$h" '$1==h{print $2}' | tr '\n' ' ')
+              echo "::error::IDENTICAL SHOTS $pair (same sha256)"
+            done
+            exit 1
+          fi
+          echo "no two shots share bytes"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

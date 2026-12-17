@@ -570,7 +570,10 @@ for _i in 1 2 3; do
   sleep 3
 done
 clear_overlays || true
-probe 44-station-sheet 'android.widget.EditText|اكتب اسم المحطة' 15 || true
+# الشرط القديم كان فيه بديل `android.widget.EditText` — وخانة بحث الرئيسية كمان EditText، فالپروب
+# قبل الرئيسية وصوّرها باسم شيت المحطة (أرتيفاكت 50116701660، اتأكد من البكسل). الشرط بقى نص
+# الشيت نفسه بس: «اكتب اسم المحطة» مش موجود على الرئيسية.
+probe 44-station-sheet 'اكتب اسم المحطة' 15 || true
 tapclass EditText >/dev/null 2>&1 || true; sleep 1
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 # «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
