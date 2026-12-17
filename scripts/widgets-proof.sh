@@ -200,7 +200,8 @@ transit_home() { # transit_home
   for i in 1 2 3 4; do
     navtab transit
     scroll_top; dump
-    grep -qE 'قطار العاصمة|Monorail|سوبر جيت' /tmp/ui.xml && { log "transit_home ok (try $i)"; return 0; }
+    # اللغة مش شرط: التاب المفتوح هو الدليل، والشرايح بتتغير أسماؤها مع اللغة.
+    tabsel 'مواصلات|Transit' >/dev/null && { log "transit_home ok (try $i)"; return 0; }
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
   done
   log "transit_home: صف الشرايح مش ظاهر"
