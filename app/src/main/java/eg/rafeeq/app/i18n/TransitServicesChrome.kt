@@ -22,6 +22,12 @@ object TransitServicesChrome {
         "راجعه فريق رفيق" to "Reviewed by the Rafeeq team",
         "بيانات قديمة" to "Outdated data",
         "مرفوض" to "Rejected",
+        // The five report reasons on the community transit screen: the code is the stored value, these are the labels.
+        "معلومات المسار غير دقيقة" to "Route information is inaccurate",
+        "تغيير في الأجرة / التعريفة" to "Fare or tariff changed",
+        "الخط توقف أو اتلغى" to "The line stopped or was cancelled",
+        "تغيير في المحطات أو الوقفات" to "Stops or stations changed",
+        "معلومات قديمة أو مشبوهة" to "Outdated or suspicious information",
         " — {pastDayNote}" to " — {pastDayNote}",
         " — من صفحة الخدمة" to " — from the service page",
         " — من مسار الطلب" to " — from the request path",
