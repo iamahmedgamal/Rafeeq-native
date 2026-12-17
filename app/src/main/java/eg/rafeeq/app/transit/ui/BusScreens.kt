@@ -402,7 +402,12 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 enabled = vm.canSearch(),
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            if (!vm.canSearch()) BusMuted(TransitServicesChrome.tr("اختار نقطة القيام والوصول (لازم يكونوا مختلفين)."))
+                            // The Ask FAB floats over the bottom of this form and cut this line in
+                            // 43-superjet (run 50162683892): the note keeps the same lane the rest of
+                            // the app uses, so the sentence stays whole beside the button.
+                            if (!vm.canSearch()) Box(Modifier.padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
+                                BusMuted(TransitServicesChrome.tr("اختار نقطة القيام والوصول (لازم يكونوا مختلفين)."))
+                            }
                         }
                     }
                 }
