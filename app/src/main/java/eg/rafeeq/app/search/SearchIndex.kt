@@ -1,5 +1,7 @@
 package eg.rafeeq.app.search
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 /**
  * The home search box, searching only what the app already holds on the phone: the services corpus, the transit
  * stations, the surahs, the schools, the product catalogue. No network, no server query, nothing invented.
