@@ -126,7 +126,10 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // name wraps inside its tile instead of ellipsising.
     // Selected is a state, not a primary action (Roles.kt): wash + border,
     // never a solid brand fill competing with the screen's real button.
-    val fill by animateColorAsState(if (selected) (if (dark) p.night2 else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
+    // Muse (18 Dec 2026): on dark the chosen chip used night2 — the same colour as the card behind it — so
+    // chosen and unchosen chips looked identical and the white label made the unchosen one look stronger.
+    // selectedFill is the Nile Night wash (#123F46) that RfChip already uses, and the 1.5dp border carries it.
+    val fill by animateColorAsState(if (selected) p.selectedFill else rafeeqCard(), tween(150), label = "tchip-fill")
     // COMPACT (Mewiz, 2026-12-15: the transit chips are big and eat the
     // screen). The sides stay 16dp — Ahmed called the label squeezed at 8dp — and the height is
     // 48dp, the standard touch target (Muse, 2026-12-17 evening: the code had 44, the expected 48).

@@ -1,6 +1,7 @@
 package eg.rafeeq.trains
 
 import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.ui.ltr
 
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -615,14 +618,32 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                shown.forEach { candidate ->
-                    Text(
-                        candidate.displayName(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                // Muse (18 Dec 2026): the stations ran together as one block of text with no row edge and no
+                // mark on the one already chosen. Each row now draws its own hairline and the current station
+                // carries a check and the brand colour, so the list reads as rows and the choice is visible.
+                shown.forEachIndexed { index, candidate ->
+                    if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+                    val chosen = candidate.displayName() == station?.displayName()
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .clickable { onPick(candidate); expanded = false; query = "" }
                             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                    ) {
+                        if (chosen) Icon(
+                            painterResource(R.drawable.lucide_check),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = p.brandText,
+                        ) else Spacer(Modifier.size(16.dp))
+                        Text(
+                            candidate.displayName(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
+                            color = if (chosen) p.brandText else p.ink,
+                        )
+                    }
                 }
                 if (matches.isEmpty()) {
                     Text(

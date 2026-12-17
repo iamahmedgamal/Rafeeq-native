@@ -106,6 +106,10 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // LazyColumn is the one scroller. Do not move it back inside
             // the verticalScroll branch below.
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Muse (18 Dec 2026): the planner banner is not drawn on this tab, so the section chips
+                // started 56dp higher here than on every other tab and jumped when you switched. The
+                // banner's height is reserved, so the grid sits at the same place on all eight sections.
+                Spacer(Modifier.height(56.dp))
                 sectionGrid()
                 Box(Modifier.weight(1f)) {
                     SectionGuard(sub) { eg.rafeeq.trains.TrainsScreenHost() }

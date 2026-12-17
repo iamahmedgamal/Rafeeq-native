@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import android.content.Context
@@ -267,27 +268,13 @@ fun BusBoardScreen(vm: BusViewModel) {
                 val selectedCompanyAr = operatorFilter
                     ?.let { id -> vm.operators.firstOrNull { it.id == id }?.nameAr }
                     ?: TransitServicesChrome.tr("كل الشركات")
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RfChip(
-                        text = selectedCompanyAr,
-                        selected = true,
-                        onClick = { companiesOpen = !companiesOpen },
-                    )
-                    TextButton(
-                        onClick = { companiesOpen = !companiesOpen },
-                        modifier = Modifier.height(40.dp),
-                    ) {
-                        Text(
-                            if (companiesOpen) TransitServicesChrome.tr("طيّ") else TransitServicesChrome.tr("تغيير الشركة"),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = RafeeqType.body,
-                        )
-                    }
-                }
+                // Muse (18 Dec 2026): the chip and «تغيير الشركة» were two controls for one action. The chip
+                // is the filter; tapping it opens and closes the company row, and its own state says which.
+                RfChip(
+                    text = selectedCompanyAr,
+                    selected = true,
+                    onClick = { companiesOpen = !companiesOpen },
+                )
                 if (companiesOpen) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         item {
@@ -357,15 +344,17 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 vm = vm,
                                 onPick = { vm.selectFrom(it) },
                                 onDirections = from?.let { f -> { val coords = f.coordinates(); openPlaceDirections(context, f.displayName, coords?.first, coords?.second) } },
-                                trailing = {
-                                    Box(
-                                        Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
-                                            .clickable { vm.swapPlaces() }
-                                            .semantics { contentDescription = TransitServicesChrome.tr("بدّل المحطتين") },
-                                        contentAlignment = Alignment.Center,
-                                    ) { BusSwapGlyph(color = p.brand) }
-                                },
                             )
+                            // Muse (18 Dec 2026): the swap sat inside «من», where it read as part of that
+                            // field. It owns the gap between the two fields instead, on the same 34dp target.
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                Box(
+                                    Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
+                                        .clickable { vm.swapPlaces() }
+                                        .semantics { contentDescription = TransitServicesChrome.tr("بدّل المحطتين") },
+                                    contentAlignment = Alignment.Center,
+                                ) { BusSwapGlyph(color = p.brand) }
+                            }
                             BusPlacePickerRow(
                                 label = TransitServicesChrome.tr("إلى"),
                                 place = to,
@@ -380,34 +369,49 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 // Both on one line at caption size (Mewiz,
                                 // 2026-12-15): as two 48dp rows they cost the
                                 // button its place on the first screen.
+                                // Muse (18 Dec 2026): both read as plain text, so nobody could tell they open a
+                                // picker. Each sits in its own bordered field with a chevron, like every other
+                                // tappable value on the screen.
                                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                                    TextButton(onClick = { showDatePicker = true }, modifier = Modifier.height(36.dp)) {
+                                    Row(
+                                        Modifier.weight(1f).heightIn(min = 36.dp).clip(RoundedCornerShape(10.dp))
+                                            .border(1.dp, p.line, RoundedCornerShape(10.dp))
+                                            .clickable { showDatePicker = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
                                         Text(
                                             "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                                         )
+                                        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(14.dp), tint = p.mutedText)
                                     }
-                                    TextButton(onClick = { showTimePicker = true }, modifier = Modifier.height(36.dp)) {
+                                    Row(
+                                        Modifier.weight(1f).heightIn(min = 36.dp).clip(RoundedCornerShape(10.dp))
+                                            .border(1.dp, p.line, RoundedCornerShape(10.dp))
+                                            .clickable { showTimePicker = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
                                         Text(
                                             if (afterMinutes != null) TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to (formatMinutesOfDay(afterMinutes)))) else TransitServicesChrome.tr("القيام: أي وقت"),
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                                         )
+                                        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(14.dp), tint = p.mutedText)
                                     }
                                 }
+                            // Muse (18 Dec 2026): the reason a disabled button does nothing belongs above it,
+                            // where it is read before the tap — and under it the Ask FAB was covering it
+                            // (43-superjet, run 50162683892).
+                            if (!vm.canSearch()) BusMuted(TransitServicesChrome.tr("اختار نقطة القيام والوصول (لازم يكونوا مختلفين)."))
                             RfButton(
                                 text = TransitServicesChrome.tr("اعرض الرحلات"),
                                 onClick = { vm.loadBoard() },
                                 enabled = vm.canSearch(),
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            // The Ask FAB floats over the bottom of this form and cut this line in
-                            // 43-superjet (run 50162683892): the note keeps the same lane the rest of
-                            // the app uses, so the sentence stays whole beside the button.
-                            if (!vm.canSearch()) Box(Modifier.padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
-                                BusMuted(TransitServicesChrome.tr("اختار نقطة القيام والوصول (لازم يكونوا مختلفين)."))
-                            }
                         }
                     }
                 }
