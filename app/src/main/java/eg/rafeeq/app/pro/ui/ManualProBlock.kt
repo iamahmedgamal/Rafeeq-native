@@ -2,12 +2,8 @@ package eg.rafeeq.app.pro.ui
 
 import eg.rafeeq.app.i18n.ProTravelChrome
 
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import eg.rafeeq.app.R
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,14 +40,6 @@ import kotlinx.coroutines.launch
  * The block never decides that anyone is Pro. It collects a request; the owner activates the account from the
  * dashboard and the app reads that back through Entitlements.
  */
-
-/**
- * Which brand mark a payment route gets. «إنستاباي» contains «باي», so a bare substring test gave
- * InstaPay PayPal's mark — one company's logo on another company's row, on a payment screen
- * (Ahmed, 2026-12-17). Match the id, or the full word «باي بال», never the fragment.
- */
-private fun isPaypalRoute(id: String, label: String): Boolean =
-    id.contains("paypal", true) || label.contains("PayPal", true) || label.contains("باي بال", true)
 
 @Composable private fun mpInk() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
 @Composable private fun mpMuted() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
@@ -148,11 +138,18 @@ fun ManualProBlock(
                             Modifier.fillMaxWidth().clickable(enabled = !busy) { methodId = r.id }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Muse (2026-12-17): the payment logos sit in white panels even on the dark
-                            // screen — the brand marks are drawn for white and go muddy on night2.
                             Surface(shape = RoundedCornerShape(10.dp), color = Color.White, modifier = Modifier.size(42.dp)) {
                                 Image(
-                                    painterResource(if (isPaypalRoute(r.id, r.label)) R.drawable.paypal_logo else R.drawable.instapay_logo),
+                                    // InstaPay first and exact: «إنستاباي» contains «باي», so a bare
+                                    // contains("باي") check dressed the InstaPay row in PayPal's logo
+                                    // (Instinct screenshot, 17 Dec 2026). Only «باي بال» means PayPal.
+                                    painterResource(
+                                        when {
+                                            r.id.contains("instapay", true) || r.label.contains("InstaPay", true) || r.label.contains("إنستاباي") -> R.drawable.instapay_logo
+                                            r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي بال") -> R.drawable.paypal_logo
+                                            else -> R.drawable.instapay_logo
+                                        }
+                                    ),
                                     contentDescription = r.label,
                                     modifier = Modifier.fillMaxSize().padding(6.dp)
                                 )
@@ -219,6 +216,9 @@ fun ManualProBlock(
                 onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
                 // Start is physical right in RTL: a 64dp lane keeps the floating R off the button.
+                // Muse's file pins 64dp here. Read through the kit helper instead: it is the same
+                // 64dp in a release build, and a debug build can photograph the lane at 0 for a
+                // before/after on one hash (Ahmed's 9 Dec rule).
                 modifier = Modifier.fillMaxWidth().padding(start = eg.rafeeq.app.ui.kit.fabLaneDp().dp).heightIn(min = 44.dp),
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)

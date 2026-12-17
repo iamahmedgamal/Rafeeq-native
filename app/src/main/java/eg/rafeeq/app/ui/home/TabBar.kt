@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.home
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
+import eg.rafeeq.app.i18n.Strings
 
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.mutedText
@@ -22,7 +23,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -35,20 +35,17 @@ data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
  * «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no tab, no tile, no page inside «حسابي».
  */
 fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
-    add(Tab("home", HomeProfileChrome.tr("الرئيسية"), R.drawable.lucide_home))
-    add(Tab("services", HomeProfileChrome.tr("خلّص ورقك"), R.drawable.lucide_landmark))
-    add(Tab("transit", HomeProfileChrome.tr("مواصلات"), R.drawable.lucide_train))
-    add(Tab("worship", HomeProfileChrome.tr("صلاتك"), R.drawable.lucide_book_open))
-    add(Tab("profile", HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
+    // Tab labels are one short word in English: the full dictionary forms
+    // («Get your paperwork done», «Your prayer», «My account») collided and
+    // clipped in the five equal tab slots (Instinct screenshot, 17 Dec 2026).
+    // Full forms stay everywhere else; only the tab bar shortens.
+    val en = Strings.lang == "en"
+    add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.lucide_home))
+    add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.lucide_landmark))
+    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.lucide_train))
+    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.lucide_book_open))
+    add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
-
-/** Tab-bar names: the short English form, so nothing is cut. Arabic is untouched. */
-private fun tabLabel(label: String): String = when (label) {
-    "Get your paperwork done" -> "Papers"
-    "Your prayer" -> "Prayer"
-    "My account" -> "Account"
-    else -> label
-}
 
 /** Same structure as the legacy nav: equal-width tabs, 3dp top indicator on the active one, border-top hairline. */
 @Composable
@@ -87,10 +84,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             modifier = Modifier.size(19.dp)
                         )
                         Spacer(Modifier.height(4.dp))
-                        // The English names are longer than the Arabic ones and were clipped mid-word
-                        // at 390dp («My account» cut at the edge, «Get your» alone). The bar gets short
-                        // names; the full ones stay in the dictionary for every other screen.
-                        Text(tabLabel(t.label), color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(t.label, color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
                         Spacer(Modifier.height(8.dp))
                     }
                 }
