@@ -277,6 +277,7 @@ object ProTravelChrome {
         "مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك " to "on this device, then try again. If you subscribed before, restore your purchases ",
         "من الزرار اللي تحت." to "with the button below.",
         "مش قادرين نوصل لجوجل بلاي دلوقتي" to "We can't reach Google Play right now",
+        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "This version's subscription goes through Google Play. Make sure the internet works and a Google account is signed in on the device, then try again. If you subscribed before, restore your purchase from the button below.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
