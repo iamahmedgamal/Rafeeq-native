@@ -37,7 +37,7 @@ object OfflineEssentials {
         OfflineItem("adhkar", "worship", "الأذكار والمسبحة"),
         OfflineItem("transit", "transit", "المواصلات: مترو وقطارات ومواقف وخطوط"),
         OfflineItem("services", "services", "أدلة المصالح الحكومية والرسوم"),
-        OfflineItem("products", "products", "دليل المنتجات والبدائل"),
+        OfflineItem("products", "products", "دليل المنتجات"),
         OfflineItem("schools", "schools", "دليل المدارس"),
         OfflineItem("bills", "bills", "حاسبة الفواتير")
     )
@@ -113,10 +113,10 @@ private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
             Text(
                 item.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                 color = when {
-                    dark && strong -> androidx.compose.ui.graphics.Color(0xFFE2E8F0)
-                    dark -> androidx.compose.ui.graphics.Color(0xFFCBD5E1)
-                    strong -> androidx.compose.ui.graphics.Color(0xFF0F172A)
-                    else -> androidx.compose.ui.graphics.Color(0xFF475569)
+                    dark && strong -> androidx.compose.ui.graphics.Color(0xFFDFE9E6)
+                    dark -> androidx.compose.ui.graphics.Color(0xFFC4D6D2)
+                    strong -> androidx.compose.ui.graphics.Color(0xFF0B1C20)
+                    else -> androidx.compose.ui.graphics.Color(0xFF40565B)
                 },
                 modifier = Modifier.background(
                     // A pill, not a card: it keeps its own fill so it stays visible on a card and on the page alike.

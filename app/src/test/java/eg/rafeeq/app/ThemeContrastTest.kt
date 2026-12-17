@@ -3,6 +3,9 @@ package eg.rafeeq.app
 import androidx.compose.ui.graphics.Color
 import eg.rafeeq.app.ui.theme.RafeeqThemes
 import eg.rafeeq.app.ui.theme.cardBorder
+import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.subtleText
+import eg.rafeeq.app.ui.theme.withDarkWash
 import eg.rafeeq.app.ui.theme.withDarkerCardBorder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -68,13 +71,29 @@ class ThemeContrastTest {
     }
 
     @Test
+    fun selectedBorderAndSubtleTextClearTheirFloorsInEveryTheme() {
+        // Audit 2026-12-17: dark selectedBorder was brand on the nile wash at 1.55–2.56:1
+        // (a chosen chip's edge needs 3:1); raw subtle is 4.37–4.44:1 on light paper, so
+        // screens must take the subtleText role, which steps it to 4.5:1.
+        for ((name, p) in RafeeqThemes.all) {
+            val dark = p.forDark().withDarkWash()
+            check(name, "selectedBorder-dark-on-wash", dark.selectedBorder, dark.mintWash, "darkWash", min = 3.0)
+            check(name, "selectedBorder-dark-on-night", dark.selectedBorder, p.night, "night", min = 3.0)
+            check(name, "selectedBorder-amoled", dark.selectedBorder, Color.Black, "amoled", min = 3.0)
+            check(name, "subtleText-light", p.subtleText, p.paper, "paper")
+            check(name, "subtleText-dark", dark.subtleText, p.night2, "night2")
+        }
+        assertTrue("contrast under its minimum:\n$failures", failures.isEmpty())
+    }
+
+    @Test
     fun manualProDisabledLabelStaysReadableOnItsOwnBackground() {
         // ManualProBlock paints its submit background itself (mpLine when not ready), so the shared
         // button's disabled colours never applied and the white label sat at 1.27:1 (sweep #28).
         // The label now takes mpMuted() when disabled; guard that exact pair in every theme.
         for ((name, p) in RafeeqThemes.all) {
-            check(name, "pro-disabled-label", Color(0xFF475569), p.withDarkerCardBorder().line, "line")
-            check(name, "pro-disabled-label-dark", Color(0xFFCBD5E1), p.nightLine, "nightLine")
+            check(name, "pro-disabled-label", Color(0xFF40565B), p.withDarkerCardBorder().line, "line")
+            check(name, "pro-disabled-label-dark", Color(0xFFC4D6D2), p.nightLine, "nightLine")
         }
         assertTrue("contrast under its minimum:\n$failures", failures.isEmpty())
     }

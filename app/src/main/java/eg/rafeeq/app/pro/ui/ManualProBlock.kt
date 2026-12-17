@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,7 +39,7 @@ import kotlinx.coroutines.launch
  */
 
 @Composable private fun mpInk() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
-@Composable private fun mpMuted() = if (LocalIsDark.current) Color(0xFFCBD5E1) else Color(0xFF475569)
+@Composable private fun mpMuted() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
 @Composable private fun mpPaper() = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White
 @Composable private fun mpLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 
@@ -79,10 +81,10 @@ fun ManualProBlock(
     val ready = plan != null && route != null && shot != null && !busy && !sent
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showTitle) Text(ManualPro.TITLE, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = mpInk())
-        Text(ManualPro.HOW, fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+        if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = mpInk())
+        Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
         if (config != null && config.note.isNotBlank()) {
-            Text(config.note, fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+            Text(ProTravelChrome.tr(config.note), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
         }
 
         if (sent) {
@@ -91,7 +93,7 @@ fun ManualProBlock(
                 border = BorderStroke(1.dp, p.brand.copy(alpha = 0.40f))
             ) {
                 Text(
-                    ManualPro.PENDING, Modifier.fillMaxWidth().padding(12.dp),
+                    ProTravelChrome.tr(ManualPro.PENDING), Modifier.fillMaxWidth().padding(12.dp),
                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = mpInk()
                 )
             }
@@ -109,7 +111,7 @@ fun ManualProBlock(
                         Modifier.fillMaxWidth().clickable(enabled = !busy) { planId = pl.id }.padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(pl.label, Modifier.weight(1f).padding(end = 8.dp), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                        Text(ProTravelChrome.tr(pl.label), Modifier.weight(1f).padding(end = 8.dp), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
                         Text(pl.priceText, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) p.brand else mpInk())
                     }
                 }
@@ -117,9 +119,9 @@ fun ManualProBlock(
 
             if (routes.isEmpty()) {
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
-                Text(ManualPro.ROUTES_MISSING, fontSize = 12.sp, lineHeight = 20.sp, color = p.warning)
+                Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = 12.sp, lineHeight = 20.sp, color = p.warning)
             } else {
-                Text("حوّلت على إيه؟", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                Text(ProTravelChrome.tr("حوّلت على إيه؟"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
                 routes.forEach { r ->
                     val selected = r.id == methodId
                     Surface(
@@ -132,10 +134,10 @@ fun ManualProBlock(
                             Modifier.fillMaxWidth().clickable(enabled = !busy) { methodId = r.id }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("حوّل على " + r.label, Modifier.weight(1f).padding(end = 8.dp), fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                            Text(ProTravelChrome.tr("حوّل على {route}", mapOf("route" to ProTravelChrome.tr(r.label))), Modifier.weight(1f).padding(end = 8.dp), fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
                             // Opening the link is separate from choosing the method: a person can look at the
                             // address before they pay, and choosing the row is what the request records.
-                            Text("افتح الرابط ↗", Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                            Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
                         }
                     }
                 }
@@ -153,19 +155,19 @@ fun ManualProBlock(
                                 is ScreenshotPick.Ok -> { shot = picked; shotMsg = "" }
                                 // A cancelled or unreadable pick never throws away
                                 // an image that was already ready to send.
-                                ScreenshotPick.TooBig -> if (shot == null) shotMsg = ManualPro.TOO_BIG
-                                ScreenshotPick.Failed -> if (shot == null) shotMsg = ManualPro.PICK_FAILED
+                                ScreenshotPick.TooBig -> if (shot == null) shotMsg = ProTravelChrome.tr(ManualPro.TOO_BIG)
+                                ScreenshotPick.Failed -> if (shot == null) shotMsg = ProTravelChrome.tr(ManualPro.PICK_FAILED)
                             }
                         }
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        shot?.let { "الصورة جاهزة · " + ManualPaymentRules.bytesLabel(it.bytes) } ?: "ارفع صورة التحويل",
+                        shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),
                         fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk()
                     )
-                    Text(if (shot == null) "اختار صورة ↑" else "غيّر", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                    Text(if (shot == null) ProTravelChrome.tr("اختار صورة ↑") else ProTravelChrome.tr("غيّر"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
                 }
             }
             if (shotMsg.isNotEmpty()) Text(shotMsg, fontSize = 12.sp, lineHeight = 20.sp, color = p.danger)
@@ -173,7 +175,7 @@ fun ManualProBlock(
             // The request is reviewed by hand and nothing here activates anything. Said before the button rather than
             // after the tap, so nobody pays expecting the feature to unlock the moment they submit.
             Text(
-                "الطلب بيتبعت للمراجعة، وبنفعّل رفيق Pro على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري.",
+                ProTravelChrome.tr("الطلب بيتبعت للمراجعة، وبنفعّل رفيق Pro على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري."),
                 fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted()
             )
 
@@ -204,7 +206,7 @@ fun ManualProBlock(
                     // The Box paints its own background, so the shared button's disabled colours never reach
                     // here: white on the disabled mpLine() was 1.27:1, unreadable in sweep #28. The label
                     // follows the same state as the background — white on the gradient, muted on the line.
-                    Text(if (busy) "بنبعت الطلب..." else "إرسال الطلب", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (ready) Color.White else mpMuted())
+                    Text(if (busy) ProTravelChrome.tr("بنبعت الطلب...") else ProTravelChrome.tr("إرسال الطلب"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (ready) Color.White else mpMuted())
                 }
             }
         }
@@ -232,7 +234,7 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "رجوع",
+                ProTravelChrome.tr("رجوع"),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = LocalRafeeq.current.brand,
@@ -241,7 +243,7 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             // No weighted spacer: it squeezed the title into half the row
             // and broke «Pro» onto its own line (sweep #26). The title
             // takes the rest of the row and stays on one line.
-            Text(ManualPro.TITLE, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = mpInk(), maxLines = 1)
+            Text(ProTravelChrome.tr(ManualPro.TITLE), Modifier.weight(1f), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = mpInk(), maxLines = 1)
         }
         // HOW is printed once, inside the block below — not again here.
         ManualProBlock(

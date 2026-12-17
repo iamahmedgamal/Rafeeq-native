@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import eg.rafeeq.app.community.CommunityProfile
 
 /** The signed-in person as the Profile page needs them. */
@@ -12,9 +14,9 @@ data class ProfileUser(
 
 /** Share text and link pieces from Profile (App.jsx 475-478). */
 object ProfileLogic {
-    const val DEFAULT_SHARE = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقط هدية فوراً:"
+    val DEFAULT_SHARE get() = HomeProfileChrome.tr("أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE} عشان تاخد نقط هدية فوراً:")
     /** The same invitation with no promise of points, for as long as rewards are not live. */
-    const val DEFAULT_SHARE_NO_POINTS = "أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE}:"
+    val DEFAULT_SHARE_NO_POINTS get() = HomeProfileChrome.tr("أنا بستخدم تطبيق رفيق — تطبيق مصري شامل للمصالح الحكومية، المواصلات، والمصحف أوفلاين بعد أول تحميل! نزّله من هنا واستخدم كود الدعوة بتاعي {CODE}:")
 
     /**
      * `rewards` decides which text the code is shared with: the legacy one promises gift points, so it is only used
@@ -22,9 +24,9 @@ object ProfileLogic {
      */
     fun shareBase(remote: String?, code: String, rewards: Boolean = false) =
         (if (!remote.isNullOrEmpty()) remote else if (rewards) DEFAULT_SHARE else DEFAULT_SHARE_NO_POINTS).replace("{CODE}", code)
-    fun inviteHint(invitee: Int = 5, inviter: Int = 15) = "صاحبك ياخد $invitee نقط وانت تاخد $inviter"
+    fun inviteHint(invitee: Int = 5, inviter: Int = 15) = HomeProfileChrome.tr("صاحبك ياخد {invitee} نقط وانت تاخد {inviter}", mapOf("invitee" to (invitee), "inviter" to (inviter)))
     fun tier(points: Int) = CommunityProfile.tierForPoints(points)
-    fun headerName(u: ProfileUser) = u.communityName.ifEmpty { u.displayName ?: "" }.ifEmpty { "ملفك الشخصي" }
+    fun headerName(u: ProfileUser) = u.communityName.ifEmpty { u.displayName ?: "" }.ifEmpty { HomeProfileChrome.tr("ملفك الشخصي") }
 
     /** utils/communityProfile.js referralCodeForUid (FNV-1a over UTF-16 units). */
     fun referralCodeForUid(uid: String = ""): String {

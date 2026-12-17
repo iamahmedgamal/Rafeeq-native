@@ -11,6 +11,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import java.io.ByteArrayOutputStream
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * The shareable dhikr card: legacy's «بطاقة الذكر (صورة)» (Worship.jsx:1398-1410), which is the devotional skin of
@@ -34,7 +35,7 @@ object DhikrCardImage {
     const val INK = 0xFFFFF9E9.toInt()
     const val ACCENT = 0xFFD9BC7F.toInt()
 
-    const val BRAND = "رفيق | Rafeeq"
+    val BRAND get() = WorshipChrome.tr("رفيق | Rafeeq")
 
     private const val MARGIN = WIDTH * 0.12f
     private const val TEXT_WIDTH = WIDTH - 2 * MARGIN
@@ -48,7 +49,7 @@ object DhikrCardImage {
 
     /** `[ref, count>1 ? "N مرات" : ""].filter(Boolean).join(" · ")`, with Latin digits as legacy prints them. */
     fun attribution(ref: String, count: Int): String =
-        listOfNotNull(ref.trim().takeIf { it.isNotEmpty() }, if (count > 1) "$count مرات" else null)
+        listOfNotNull(ref.trim().takeIf { it.isNotEmpty() }, if (count > 1) WorshipChrome.tr("{count} مرات", mapOf("count" to (count))) else null)
             .joinToString(" · ")
 
     /**

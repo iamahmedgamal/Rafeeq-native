@@ -1,5 +1,7 @@
 package eg.rafeeq.app.assistant.ui
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -95,14 +97,16 @@ fun AskRafeeqSheet(
         val base = if (retry) messages.filter { !it.error } else messages + ChatMsg("user", query)
         messages = base; busy = true
         scope.launch {
+            // Computed before the call and kept for the failure paths: a dead network
+            // still answers from the saved guide instead of a bare error.
+            val local = AssistantGuidance.localSmartAnswer(query, data, health)
             val next = try {
-                val local = AssistantGuidance.localSmartAnswer(query, data, health)
                 val reply = withTimeout(AssistantChat.CLIENT_TIMEOUT_MS) { backend.ask(query, chatId, AssistantChat.historyForServer(base.dropLast(1))) } ?: AiReply()
                 if (reply.remaining != null && reply.limit != null) meta = reply.remaining to reply.limit
                 AssistantChat.nextFromReply(base, reply, local)
-            } catch (e: TimeoutCancellationException) { AssistantChat.nextFromFailure(base, query, true)
+            } catch (e: TimeoutCancellationException) { AssistantChat.nextFromFailure(base, query, true, local)
             } catch (e: CancellationException) { throw e
-            } catch (e: Exception) { AssistantChat.nextFromFailure(base, query, false) }
+            } catch (e: Exception) { AssistantChat.nextFromFailure(base, query, false, local) }
             busy = false; messages = next
             chats = AssistantChat.persist(chats, chatId, next, services.clock().toEpochMilli()).also { AssistantChat.save(services.store, it) }
         }
@@ -138,37 +142,37 @@ fun AskRafeeqSheet(
             Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                 Box { RafeeqAvatar(38); Box(Modifier.align(Alignment.BottomEnd).size(12.dp).background(p.action, CircleShape).border(2.dp, sheetBg, CircleShape)) }
                 Column(Modifier.weight(1f)) {
-                    Text("رفيق", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    Text(if (busy) "بيكتب…" else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: "اسأل عن ورقك ومشاويرك", fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(ProductsSearchAssistantChrome.tr("رفيق"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(if (busy) ProductsSearchAssistantChrome.tr("بيكتب…") else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: ProductsSearchAssistantChrome.tr("اسأل عن ورقك ومشاويرك"), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
-                IconBtn(R.drawable.lucide_history, "المحادثات") { view = if (view == "history") "chat" else "history" }
-                IconBtn(R.drawable.lucide_plus, "محادثة جديدة") { startNew() }
-                IconBtn(R.drawable.lucide_x, "إغلاق", onClick = onClose)
+                IconBtn(R.drawable.lucide_history, ProductsSearchAssistantChrome.tr("المحادثات")) { view = if (view == "history") "chat" else "history" }
+                IconBtn(R.drawable.lucide_plus, ProductsSearchAssistantChrome.tr("محادثة جديدة")) { startNew() }
+                IconBtn(R.drawable.lucide_x, ProductsSearchAssistantChrome.tr("إغلاق"), onClick = onClose)
             }
             HorizontalDivider(color = line)
             if (view == "history") {
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("محادثاتك", Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text(ProductsSearchAssistantChrome.tr("محادثاتك"), Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true }, Modifier.heightIn(min = 44.dp)) {
                             Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = p.danger); Spacer(Modifier.width(RafeeqSpacing.xs))
-                            Text("مسح الكل", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger, maxLines = 1, softWrap = false)
+                            Text(ProductsSearchAssistantChrome.tr("مسح الكل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger, maxLines = 1, softWrap = false)
                         }
                     }
                     if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         Box(Modifier.size(44.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_history), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand) }
-                        Text("لسه مفيش محادثات محفوظة.", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
-                        Text("أي سؤال بتسأله هنا بيتحفظ عشان ترجعله بعدين.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted, textAlign = TextAlign.Center)
+                        Text(ProductsSearchAssistantChrome.tr("لسه مفيش محادثات محفوظة."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
+                        Text(ProductsSearchAssistantChrome.tr("أي سؤال بتسأله هنا بيتحفظ عشان ترجعله بعدين."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted, textAlign = TextAlign.Center)
                     } else LazyColumn(Modifier.weight(1f, fill = false)) {
                         itemsIndexed(chats) { _, c ->
                             Column(Modifier.fillMaxWidth().clickable { chatId = c.id; messages = listOf(welcome) + c.messages; view = "chat" }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
-                                Text(c.title.ifEmpty { "محادثة" }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                Text(c.title.ifEmpty { ProductsSearchAssistantChrome.tr("محادثة") }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 Text("${ltr(DmyTime.format(c.updatedAt))} · ${ltr("${c.messages.size} رسالة")}", Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                             HorizontalDivider(color = line)
                         }
                     }
-                    Text("المحادثات بتتحفظ على جهازك. لو داخل بحساب جوجل بتتحفظ كمان في حسابك عشان تكمّل بعدين، وتقدر تمسحها في أي وقت.", Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.sm, bottom = 20.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ على جهازك. لو داخل بحساب جوجل بتتحفظ كمان في حسابك عشان تكمّل بعدين، وتقدر تمسحها في أي وقت."), Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.sm, bottom = 20.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                 }
             } else {
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().background(if (dark) p.night else p.paper), state = listState, contentPadding = PaddingValues(horizontal = 14.dp, vertical = RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -186,17 +190,17 @@ fun AskRafeeqSheet(
                                     }
                                 }
                                 if (!m.welcome) FlowRow(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.xs), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                                    if (m.error) SmallAction(R.drawable.lucide_rotate_cw, "حاول تاني", p.failure, bold = true) { ask(m.retryText, retry = true) }
-                                    else SmallAction(if (copied == idx) R.drawable.lucide_check else R.drawable.lucide_copy, if (copied == idx) "اتنسخ" else "نسخ", p.mutedText) {
+                                    if (m.error) SmallAction(R.drawable.lucide_rotate_cw, ProductsSearchAssistantChrome.tr("حاول تاني"), p.failure, bold = true) { ask(m.retryText, retry = true) }
+                                    else SmallAction(if (copied == idx) R.drawable.lucide_check else R.drawable.lucide_copy, if (copied == idx) ProductsSearchAssistantChrome.tr("اتنسخ") else ProductsSearchAssistantChrome.tr("نسخ"), p.mutedText) {
                                         clipboard.setText(AnnotatedString(m.text)); copied = idx; scope.launch { delay(1500); if (copied == idx) copied = -1 } }
                                     if (m.mode == "ai") {
-                                        Text("رد آلي", fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
-                                        if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, "اتبلّغ، شكرًا", p.brand)
+                                        Text(ProductsSearchAssistantChrome.tr("رد آلي"), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
+                                        if (reported[idx] == "sent") SmallAction(R.drawable.lucide_check, ProductsSearchAssistantChrome.tr("اتبلّغ، شكرًا"), p.brand)
                                         // A failed report used to fall through to the same chips, so a send that never left
                                         // the phone looked like one that did. Say it did not, and offer the reasons again.
                                         else if (reported[idx] == "error") FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                                            Text("البلاغ ما اتبعتش. جرّب تاني.", fontSize = RafeeqType.caption, color = p.failure, maxLines = 1, softWrap = false)
-                                            Text("إبلاغ تاني", Modifier.clickable { reported = reported + (idx to "") }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
+                                            Text(ProductsSearchAssistantChrome.tr("البلاغ ما اتبعتش. جرّب تاني."), fontSize = RafeeqType.caption, color = p.failure, maxLines = 1, softWrap = false)
+                                            Text(ProductsSearchAssistantChrome.tr("إبلاغ تاني"), Modifier.clickable { reported = reported + (idx to "") }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
                                         }
                                         // Report reasons wrap: four chips never fit one line at large fonts.
                                         else if (reportIdx == idx) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -206,7 +210,7 @@ fun AskRafeeqSheet(
                                                     scope.launch { val ok = try { backend.reportAnswer(k, m.text.take(600)) } catch (e: Exception) { false }; reported = reported + (idx to if (ok) "sent" else "error") }
                                                 }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                             }
-                                        } else Text("إبلاغ عن الإجابة", Modifier.clickable { reportIdx = idx }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
+                                        } else Text(ProductsSearchAssistantChrome.tr("إبلاغ عن الإجابة"), Modifier.clickable { reportIdx = idx }.padding(vertical = RafeeqSpacing.md), fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -215,31 +219,31 @@ fun AskRafeeqSheet(
                     if (busy) item { Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) { RafeeqAvatar(28); Box(Modifier.background(eg.rafeeq.app.ui.theme.rafeeqCard(), RoundedCornerShape(20.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { Text("•••", color = muted, fontSize = RafeeqType.body) } } }
                     if (messages.size <= 1 && !busy) item {
                         FlowRowCompat { AssistantChat.CHIPS.forEach { chip ->
-                            Text(chip, Modifier.clip(RoundedCornerShape(50)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text(ProductsSearchAssistantChrome.tr(chip), Modifier.clip(RoundedCornerShape(50)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         } }
                     }
                 }
             }
             HorizontalDivider(color = line)
             Column(Modifier.fillMaxWidth().background(sheetBg).imePadding().padding(start = RafeeqSpacing.md, end = RafeeqSpacing.md, top = 10.dp, bottom = 10.dp)) {
-                Text("الردود دي مولّدة آليًا وممكن تغلط. اتأكد من الجهة نفسها قبل ما تعتمد عليها.", Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
+                Text(ProductsSearchAssistantChrome.tr("الردود دي مولّدة آليًا وممكن تغلط. اتأكد من الجهة نفسها قبل ما تعتمد عليها."), Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = 0.dp).padding(bottom = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(21.dp)).border(1.dp, line, RoundedCornerShape(21.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
                         BasicTextField(q, { if (it.length <= 400) q = it }, Modifier.fillMaxWidth(), textStyle = TextStyle(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) p.paper else p.ink), cursorBrush = SolidColor(p.brand), maxLines = 4)
-                        if (q.isEmpty()) Text("اكتب سؤالك", fontSize = RafeeqType.body, color = muted)
+                        if (q.isEmpty()) Text(ProductsSearchAssistantChrome.tr("اكتب سؤالك"), fontSize = RafeeqType.body, color = muted)
                     }
                     val can = !busy && q.isNotBlank()
                     Box(Modifier.size(42.dp).clip(CircleShape).background(p.brand.copy(alpha = if (can) 1f else 0.4f)).clickable(enabled = can) { view = "chat"; ask() }, contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_send), "إرسال", Modifier.size(17.dp).then(Modifier.graphicsMirror()), tint = p.paper)
+                        Icon(painterResource(R.drawable.lucide_send), ProductsSearchAssistantChrome.tr("إرسال"), Modifier.size(17.dp).then(Modifier.graphicsMirror()), tint = p.paper)
                     }
                 }
-                Text("المحادثات بتتحفظ لتحسين رفيق. متكتبش الرقم القومي أو أي بيانات خاصة.", Modifier.fillMaxWidth().padding(top = 6.dp), fontSize = RafeeqType.caption, color = muted, textAlign = TextAlign.Center)
+                Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ لتحسين رفيق. متكتبش الرقم القومي أو أي بيانات خاصة."), Modifier.fillMaxWidth().padding(top = 6.dp), fontSize = RafeeqType.caption, color = muted, textAlign = TextAlign.Center)
             }
         }
     }
-    if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, text = { Text("تمسح كل المحادثات المحفوظة؟") },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew(); scope.launch { try { backend.deleteConversations() } catch (_: Exception) {} } }) { Text("تمام") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("إلغاء") } })
+    if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, text = { Text(ProductsSearchAssistantChrome.tr("تمسح كل المحادثات المحفوظة؟")) },
+        confirmButton = { TextButton(onClick = { confirmDelete = false; AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew(); scope.launch { try { backend.deleteConversations() } catch (_: Exception) {} } }) { Text(ProductsSearchAssistantChrome.tr("تمام")) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(ProductsSearchAssistantChrome.tr("إلغاء")) } })
 }
 
 @Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) {

@@ -50,10 +50,51 @@ class LiveSeats2Test {
 
     @Test
     fun highJetRouteMappingHonest() {
+        // Verified live 2026-12-17: routes 3 and 6 both run Cairo->Hurghada
+        // (00:00 and 14:00), route 1 is the reverse.
+        assertEquals(listOf("3", "6"), HighJetRoutes.routeIdsFor("القاهرة", "الغردقة"))
+        assertEquals(listOf("1"), HighJetRoutes.routeIdsFor("الغردقة", "القاهرة"))
         assertEquals("3", HighJetRoutes.routeIdFor("القاهرة", "الغردقة"))
-        assertNull(HighJetRoutes.routeIdFor("الغردقة", "القاهرة")) // reverse id unverified
         assertNull(HighJetRoutes.routeIdFor("القاهرة", "الأقصر"))
+        assertTrue(HighJetRoutes.routeIdsFor("القاهرة", "الأقصر").isEmpty())
         assertTrue(HighJetLiveEndpoints.tripsUrl("3", date).contains("route_id=3"))
+    }
+
+    @Test
+    fun highJetSourceResolvesNamesNeverSendsCityAsRouteId() = runBlocking {
+        // The board passes picker city names; a name in route_id is ignored
+        // by their server and answers every trip that day, so the source
+        // must resolve verified ids itself and ask each route.
+        val asked = ArrayList<String>()
+        val source = HighJetLiveSeatsSource(
+            getJson = { url ->
+                asked += url
+                if (url.contains("route_id=6")) mapOf(
+                    "data" to listOf(
+                        mapOf(
+                            "id" to 639.0, "trip_name" to "C - H - 2 PM",
+                            "departure_time" to "14:00:00", "arrival_time" to "20:00:00",
+                            "base_price" to 425.0, "available_seats" to 45.0, "status" to "scheduled",
+                        ),
+                    ),
+                ) else highJetPayload()
+            },
+            fromName = { "القاهرة" },
+            toName = { "الغردقة" },
+        )
+        val trips = source.fetch("القاهرة", "الغردقة", date)!!
+        assertEquals(2, asked.size)
+        assertTrue(asked.all { it.contains("route_id=3") || it.contains("route_id=6") })
+        assertEquals(3, trips.size) // 00:00 + 08:00 from route 3, 14:00 from route 6
+        assertEquals("2026-12-13T14:00:00", trips.last().departAt)
+
+        // Unmapped pair: no request at all, empty answer, never another route's buses.
+        val unmapped = HighJetLiveSeatsSource(
+            getJson = { fail("unmapped pair must not request"); null },
+            fromName = { "القاهرة" },
+            toName = { "الأقصر" },
+        )
+        assertTrue(unmapped.fetch("القاهرة", "الأقصر", date)!!.isEmpty())
     }
 
     // ── White Bus fixtures: verified page fragments 2026-12-11 ──

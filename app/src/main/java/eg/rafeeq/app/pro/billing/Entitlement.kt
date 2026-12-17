@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.billing
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -75,9 +77,9 @@ object PaywallModel {
             PaywallState.Loading
         entitlement.isPro -> PaywallState.AlreadyPro
         availability == BillingAvailability.NOT_CONFIGURED ->
-            PaywallState.Unavailable("الاشتراك مش متاح دلوقتي — جرّب بعدين.")
+            PaywallState.Unavailable(ProTravelChrome.tr("الاشتراك مش متاح دلوقتي — جرّب بعدين."))
         availability == BillingAvailability.UNAVAILABLE || products.isEmpty() ->
-            PaywallState.Unavailable("مش قادرين نوصل لمتجر جوجل بلاي دلوقتي — اتأكد من النت وجرّب تاني.")
+            PaywallState.Unavailable(ProTravelChrome.tr("مش قادرين نوصل لمتجر جوجل بلاي دلوقتي — اتأكد من النت وجرّب تاني."))
         else -> PaywallState.Products(products)
     }
 }

@@ -22,7 +22,7 @@ object PrayerTimesUrl {
      * exactly as the web app sends it (src/utils/prayerCalendar.js), which is why it takes the coordinate path and
      * not the Egyptian city-name one.
      */
-    fun calendarUrl(city: String?, byGps: Boolean, lat: Double? = null, lng: Double? = null, year: Int, month: Int, method: Int? = null): String? {
+    fun calendarUrl(city: String?, byGps: Boolean, lat: Double? = null, lng: Double? = null, year: Int, month: Int, method: Int? = null, asrSchool: AsrSchool = AsrSchool.SHAFI): String? {
         val coords = if (byGps) {
             if (lat != null && lng != null && lat.isFinite() && lng.isFinite()) lat to lng else null
         } else {
@@ -33,6 +33,9 @@ object PrayerTimesUrl {
         // none, so the provider applies the method of the country the person is in.
         val chosen = method ?: if (!byGps) 5 else null
         if (chosen != null) params.append("&method=$chosen")
+        // Asr school is the person's explicit pick (AsrSchool.kt). Shafi'i is the provider's own
+        // default, so only Hanafi is sent and the default request stays exactly what it was.
+        if (asrSchool == AsrSchool.HANAFI) params.append("&school=1")
         val path = if (coords != null) {
             params.append("&latitude=${num(coords.first)}&longitude=${num(coords.second)}")
             "calendar"

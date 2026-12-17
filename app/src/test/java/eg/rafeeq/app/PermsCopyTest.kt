@@ -11,7 +11,7 @@ import org.junit.Test
 class PermsCopyTest {
 
     private fun all() = listOf(
-        PermsCopy.title, PermsCopy.intro, PermsCopy.locationTitle, PermsCopy.locationNote, PermsCopy.notifTitle,
+        PermsCopy.welcomeTitle, PermsCopy.welcomeValue, PermsCopy.welcomeNote, PermsCopy.setupPerms, PermsCopy.title, PermsCopy.intro, PermsCopy.locationTitle, PermsCopy.locationNote, PermsCopy.notifTitle,
         PermsCopy.notifNote, PermsCopy.batteryTitle, PermsCopy.batteryOkNote, PermsCopy.batteryRestrictedNote,
         PermsCopy.allowLocation, PermsCopy.allowNotif, PermsCopy.openSettings, PermsCopy.busy, PermsCopy.skip,
         PermsCopy.start
@@ -30,6 +30,11 @@ class PermsCopyTest {
         assertEquals(PermsCopy.openSettings, PermsCopy.actionLabel(RowKind.NOTIFICATIONS, PermState.DENIED))
         assertEquals(PermsCopy.allowLocation, PermsCopy.actionLabel(RowKind.LOCATION, PermState.UNKNOWN))
         assertEquals(PermsCopy.allowNotif, PermsCopy.actionLabel(RowKind.NOTIFICATIONS, PermState.UNKNOWN))
+    }
+
+    @Test fun theWelcomeStatesTheValueBeforeAnyPermission() {
+        assertEquals("صلاتك وخدماتك ومواصلاتك في مكان واحد.", PermsCopy.welcomeValue)
+        assertEquals("تخطى دلوقتي", PermsCopy.skip)
     }
 
     @Test fun theIntroKeepsLegacysSkipLine() {

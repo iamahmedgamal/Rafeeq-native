@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * The optional daily khatma reminder (Worship.jsx:1318-1324): a time, a notification at that time every
@@ -12,9 +13,9 @@ import java.time.ZonedDateTime
  */
 object KhatmaReminder {
     const val NOTIF_ID = 7001
-    const val TITLE = "وردك اليومي من القرآن"
-    const val BODY = "خد دقايق النهاردة لوردك. ربنا يتقبل منك."
-    const val UNSCHEDULED_NOTE = "التذكير بيشتغل على تطبيق الأندرويد بعد ما تسمح بالإشعارات."
+    val TITLE get() = WorshipChrome.tr("وردك اليومي من القرآن")
+    val BODY get() = WorshipChrome.tr("خد دقايق النهاردة لوردك. ربنا يتقبل منك.")
+    val UNSCHEDULED_NOTE get() = WorshipChrome.tr("التذكير بيشتغل على تطبيق الأندرويد بعد ما تسمح بالإشعارات.")
 
     /** "HH:MM" or null. */
     fun parse(time: String?): LocalTime? {

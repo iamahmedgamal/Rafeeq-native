@@ -28,6 +28,7 @@ import eg.rafeeq.app.expenses.CustomCategories
 import eg.rafeeq.app.expenses.ExpensesLog
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.expenses.SmartExpense
+import eg.rafeeq.app.i18n.ExpensesChrome
 import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
@@ -89,8 +90,8 @@ fun BudgetPanel(
     fun addSmart(raw: String) {
         val parsed = SmartExpense.parse(raw)
         if (parsed == null) {
-            voiceMsg = if (voiceAvailable) "اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)"
-                else "اكتب المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)"
+            voiceMsg = if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
+                else ExpensesChrome.tr("اكتب المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
             return
         }
         val createdAt = services.clock().toEpochMilli()
@@ -106,7 +107,7 @@ fun BudgetPanel(
             )
         )
         smartText = ""
-        voiceMsg = "تم تسجيل ${ltr("${ExpensesLog.fmtMoney(parsed.amount)} ج.م")} في (${parsed.categoryLabel}) ✓"
+        voiceMsg = ExpensesChrome.tr("تم تسجيل {amount} ج.م في ({label}) ✓", mapOf("amount" to ltr(ExpensesLog.fmtMoney(parsed.amount)), "label" to ExpensesChrome.tr(parsed.categoryLabel)))
     }
     // BudgetTotals.parseAmount, not toDoubleOrNull: the field accepts Arabic-Indic digits (Char.isDigit is true
     // for ٠-٩), which toDoubleOrNull reads as null, so a typed ١٢٣ used to wipe the limit instead of setting it.
@@ -126,29 +127,29 @@ fun BudgetPanel(
 
     // Smart entry: typed or dictated sentence, parsed by SmartExpense (BudgetPanel.jsx:104-120).
     RfCard {
-        MutedText(if (voiceAvailable) "اكتب أو انطق المصروف وهيتسجل لوحده" else "اكتب المصروف وهيتسجل لوحده")
+        MutedText(if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المصروف وهيتسجل لوحده") else ExpensesChrome.tr("اكتب المصروف وهيتسجل لوحده"))
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = smartText,
             onValueChange = { smartText = it.take(200) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("مثال: 150 جنيه بنزين، أو الصق رسالة خصم البنك / إنستا باي...", fontSize = RafeeqType.body) }
+            placeholder = { Text(ExpensesChrome.tr("مثال: 150 جنيه بنزين، أو الصق رسالة خصم البنك / إنستا باي..."), fontSize = RafeeqType.body) }
         )
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (voiceAvailable) {
                 RfButton(
-                    text = if (voiceBusy) "جاري الاستماع..." else "بالصوت",
+                    text = if (voiceBusy) ExpensesChrome.tr("جاري الاستماع...") else ExpensesChrome.tr("بالصوت"),
                     onClick = {
                         if (!voiceBusy) {
                             scope.launch {
                                 voiceBusy = true
-                                voiceMsg = "اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)..."
+                                voiceMsg = ExpensesChrome.tr("اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)...")
                                 val heard = runCatching { services.voice.listen() }.getOrNull()
                                 voiceBusy = false
                                 if (heard.isNullOrBlank()) {
-                                    voiceMsg = "تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ."
+                                    voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
                                 } else {
                                     smartText = heard
                                     addSmart(heard)
@@ -158,7 +159,7 @@ fun BudgetPanel(
                     }
                 )
             }
-            RfButton(text = "+ تسجيل", onClick = { addSmart(smartText) })
+            RfButton(text = ExpensesChrome.tr("+ تسجيل"), onClick = { addSmart(smartText) })
         }
         if (voiceMsg.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
@@ -167,10 +168,10 @@ fun BudgetPanel(
     }
     Spacer(Modifier.height(10.dp))
     RfCard {
-        SectionTitle("الميزانية الشهرية والحركات")
-        MutedText("الحركات بتتحفظ على الجهاز ده.")
+        SectionTitle(ExpensesChrome.tr("الميزانية الشهرية والحركات"))
+        MutedText(ExpensesChrome.tr("الحركات بتتحفظ على الجهاز ده."))
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        MutedText("هدف الميزانية")
+        MutedText(ExpensesChrome.tr("هدف الميزانية"))
         OutlinedTextField(
             value = limitText,
             onValueChange = { raw ->
@@ -182,10 +183,10 @@ fun BudgetPanel(
             placeholder = { Text("0", fontSize = RafeeqType.title) }
         )
         Spacer(Modifier.height(6.dp))
-        MutedText("الشهر: ${ExpensesLog.fmtMonth(month)}")
+        MutedText(ExpensesChrome.tr("الشهر: {month}", mapOf("month" to ExpensesLog.fmtMonth(month))))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Text(
-            "المصروف الفعلي · ${ltr("${ExpensesLog.fmtMoney(spent)} ج.م")}",
+            ExpensesChrome.tr("المصروف الفعلي · {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(spent)))),
             fontSize = RafeeqType.body,
             fontWeight = FontWeight.Bold,
             color = p.onCardText
@@ -193,8 +194,8 @@ fun BudgetPanel(
         if (remaining != null) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             Text(
-                if (remaining >= 0) "متبقي من الميزانية: ${ltr("${ExpensesLog.fmtMoney(remaining)} ج.م")}"
-                else "تجاوزت الميزانية بـ ${ltr("${ExpensesLog.fmtMoney(Math.abs(remaining))} ج.م")}",
+                if (remaining >= 0) ExpensesChrome.tr("متبقي من الميزانية: {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(remaining))))
+                else ExpensesChrome.tr("تجاوزت الميزانية بـ {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(Math.abs(remaining))))),
                 fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = if (remaining >= 0) p.brandText else p.danger
@@ -202,7 +203,7 @@ fun BudgetPanel(
         }
         if (budget.income > 0) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText("الدخل المسجل · ${ltr("${ExpensesLog.fmtMoney(budget.income)} ج.م")}")
+            MutedText(ExpensesChrome.tr("الدخل المسجل · {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(budget.income)))))
         }
         Row(
             Modifier.fillMaxWidth().clickable {
@@ -215,13 +216,13 @@ fun BudgetPanel(
                 alertOn = next
                 kv.set(ALERT_KEY, if (next) "1" else "0")
             })
-            MutedText("ورّيني تنبيه الميزانية هنا")
+            MutedText(ExpensesChrome.tr("ورّيني تنبيه الميزانية هنا"))
         }
         if (pct != null) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
             Box(
                 Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
-                    .semantics { contentDescription = "المصروف من الميزانية" }
+                    .semantics { contentDescription = ExpensesChrome.tr("المصروف من الميزانية") }
                     .background(if (dark) p.nightLine else p.line)
             ) {
                 Box(
@@ -237,7 +238,7 @@ fun BudgetPanel(
             if (alertOn && pct >= 80) {
                 Spacer(Modifier.height(RafeeqSpacing.xs))
                 Text(
-                    "المصروف المسجل وصل لـ80٪ أو أكتر من الميزانية.",
+                    ExpensesChrome.tr("المصروف المسجل وصل لـ80٪ أو أكتر من الميزانية."),
                     fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.Bold,
                     color = p.warning
@@ -266,34 +267,34 @@ fun BudgetPanel(
     val utilities = elec + water + gas
     val estimate = Math.round(utilities + net + mob + budget.transit + smartTotal)
     val cairoDate = now.atZone(BudgetTotals.CAIRO)
-    val monthLabel = "${AR_MONTHS[cairoDate.monthValue - 1]} ${cairoDate.year}"
+    val monthLabel = "${ExpensesChrome.tr(AR_MONTHS[cairoDate.monthValue - 1])} ${cairoDate.year}"
 
     Spacer(Modifier.height(10.dp))
     RfCard {
-        SectionTitle("ميزانية البيت والفواتير الشهرية الموحدة")
-        Text("تقدير الشهر مع الفواتير: $estimate ج.م", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+        SectionTitle(ExpensesChrome.tr("ميزانية البيت والفواتير الشهرية الموحدة"))
+        Text(ExpensesChrome.tr("تقدير الشهر مع الفواتير: {total} ج.م", mapOf("total" to estimate)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
         if (utilities == 0.0) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText("لسه مسجلتش فواتير الشهر ده. سجّل قراءة العداد عشان البطاقة تطلع بأرقامك.")
+            MutedText(ExpensesChrome.tr("لسه مسجلتش فواتير الشهر ده. سجّل قراءة العداد عشان البطاقة تطلع بأرقامك."))
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             Column(Modifier.weight(1f)) {
-                MutedText("كهرباء + مياه + غاز")
+                MutedText(ExpensesChrome.tr("كهرباء + مياه + غاز"))
                 // No recorded bills reads as «لسه مش مسجلة», never as 0 ج.م, which would look like a real total.
-                if (utilities > 0.0) Text("${ltr("${Math.round(utilities)} ج.م")}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
-                else Text("لسه مش مسجلة", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+                if (utilities > 0.0) Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ltr("${Math.round(utilities)}"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+                else Text(ExpensesChrome.tr("لسه مش مسجلة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
             }
             Column(Modifier.weight(1f)) {
-                MutedText("مصاريف المشاوير المسجلة")
-                Text("${ltr("${ExpensesLog.fmtMoney(budget.transit)} ج.م")}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brandText)
+                MutedText(ExpensesChrome.tr("مصاريف المشاوير المسجلة"))
+                Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(budget.transit)))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brandText)
             }
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
         // Stacked on purpose: at 320dp two money fields side by side leave each one too narrow to read.
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(Modifier.fillMaxWidth()) {
-                MutedText("إنترنت (ج.م، اختياري)")
+                MutedText(ExpensesChrome.tr("إنترنت (ج.م، اختياري)"))
                 OutlinedTextField(
                     value = netText,
                     onValueChange = { raw ->
@@ -307,7 +308,7 @@ fun BudgetPanel(
                 )
             }
             Column(Modifier.fillMaxWidth()) {
-                MutedText("موبايل (ج.م، اختياري)")
+                MutedText(ExpensesChrome.tr("موبايل (ج.م، اختياري)"))
                 OutlinedTextField(
                     value = mobText,
                     onValueChange = { raw ->
@@ -322,10 +323,10 @@ fun BudgetPanel(
             }
         }
         Spacer(Modifier.height(RafeeqSpacing.xs))
-        MutedText("المصاريف اليومية المسجلة · ${ltr("${ExpensesLog.fmtMoney(smartTotal)} ج.م")}")
+        MutedText(ExpensesChrome.tr("المصاريف اليومية المسجلة · {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(smartTotal)))))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         RfButton(
-            text = "+ حفظ إجمالي هذا الشهر في السجل",
+            text = ExpensesChrome.tr("+ حفظ إجمالي هذا الشهر في السجل"),
             onClick = {
                 val row = linkedMapOf<String, Any?>(
                     "id" to "m_${now.toEpochMilli()}",
@@ -345,29 +346,33 @@ fun BudgetPanel(
         for (item in history.mapNotNull { Json.asObject(it) }) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val total = (item["total"] as? Number)?.toDouble() ?: 0.0
-            MutedText("${item["month"] as? String ?: ""} · ${ltr("${Math.round(total)} ج.م")}")
+            MutedText("${item["month"] as? String ?: ""} · ${ltr(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to Math.round(total))))}")
         }
     }
 
     if (budget.rows.isNotEmpty()) {
         Spacer(Modifier.height(10.dp))
         RfCard {
-            SectionTitle("الحركات")
+            SectionTitle(ExpensesChrome.tr("الحركات"))
             for (row in budget.rows.take(visibleEntries)) {
                 val amount = (row["amount"] as? Number)?.toDouble() ?: 0.0
                 val kind = row["kind"] as? String
-                val label = (row["note"] as? String)?.ifBlank { null }
-                    ?: (row["categoryLabel"] as? String)
-                    ?: (row["category"] as? String)?.let { id ->
-                        CustomCategories.labelOf(id, customCats) ?: ExpensesLog.catOf(id).label
-                    } ?: ""
+                val noteText = (row["note"] as? String)?.ifBlank { null }
+                val storedLabel = row["categoryLabel"] as? String
+                val label = if (noteText != null && noteText != storedLabel) noteText
+                    else ExpensesChrome.tr(
+                        storedLabel
+                            ?: (row["category"] as? String)?.let { id ->
+                                CustomCategories.labelOf(id, customCats) ?: ExpensesLog.catOf(id).label
+                            } ?: ""
+                    )
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(label, fontSize = RafeeqType.body, color = p.onCardText, modifier = Modifier.weight(1f))
                     Text(
-                        (if (kind == "income") "+" else "−") + ExpensesLog.fmtMoney(amount) + " ج.م",
+                        (if (kind == "income") "+" else "−") + ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ExpensesLog.fmtMoney(amount))),
                         fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
                         color = p.onCardText
@@ -375,7 +380,7 @@ fun BudgetPanel(
                     Spacer(Modifier.width(RafeeqSpacing.sm))
                     Icon(
                         painterResource(R.drawable.lucide_x),
-                        contentDescription = "حذف الحركة",
+                        contentDescription = ExpensesChrome.tr("حذف الحركة"),
                         modifier = Modifier.size(15.dp).clickable { (row["id"] as? String)?.let(onDelete) },
                         tint = p.dangerSoft
                     )
@@ -384,7 +389,7 @@ fun BudgetPanel(
             if (budget.rows.size > visibleEntries) {
                 Spacer(Modifier.height(6.dp))
                 RfButton(
-                    text = "اعرض حركات أقدم (${budget.rows.size - visibleEntries})",
+                    text = ExpensesChrome.tr("اعرض حركات أقدم ({count})", mapOf("count" to budget.rows.size - visibleEntries)),
                     onClick = { visibleEntries += 20 }
                 )
             }

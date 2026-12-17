@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.floor
 import kotlin.random.Random
+import eg.rafeeq.app.i18n.ExpensesChrome
 
 /** The minimal key-value surface the store needs; the foundation's KeyValueStore adapts to it. */
 interface ExpensesKeyValue {
@@ -22,6 +23,10 @@ interface ExpensesKeyValue {
 object ExpensesLog {
     const val EXPENSES_KEY = "rfq_expenses_v1"
     const val EXPENSES_SETTINGS_KEY = "rfq_expenses_settings_v1"
+    /** Per-row deletion tombstones: a JSON array of {"id","deletedAt"} that syncs with the
+     *  expenses group, so a row deleted here is not resurrected by another device's copy.
+     *  Ids are unique per row (re-adding mints a new id), so a tombstone wins for its id. */
+    const val EXPENSES_DELETED_KEY = "rfq_expenses_deleted_v1"
     const val EXPENSES_TZ = "Africa/Cairo"
     const val MAX_AMOUNT = 10_000_000.0
     const val LEGACY_EXPENSES_KEY = "rfq_smart_expenses"
@@ -252,6 +257,31 @@ object ExpensesLog {
         }
     }
 
+    /** Deleted row ids with their deletion millis. Unreadable sidecar = no tombstones known. */
+    fun tombstones(store: ExpensesKeyValue?): Map<String, Long> = try {
+        val rows = Json.asArray(Json.parse(store?.get(EXPENSES_DELETED_KEY) ?: "[]")) ?: emptyList()
+        rows.mapNotNull { Json.asObject(it) }
+            .mapNotNull { row -> Json.string(row["id"])?.takeIf { it.isNotEmpty() }
+                ?.let { it to (Json.number(row["deletedAt"])?.toLong() ?: 0L) } }
+            .toMap()
+    } catch (e: Exception) { emptyMap() }
+
+    /** Records [id] as deleted at [nowMillis] in the synced sidecar. Keeps the newest stamp per id. */
+    fun recordDeletion(store: ExpensesKeyValue?, id: String, nowMillis: Long) {
+        if (store == null || id.isEmpty()) return
+        val next = tombstones(store).toMutableMap()
+        next[id] = maxOf(next[id] ?: 0L, nowMillis)
+        store.set(EXPENSES_DELETED_KEY, Json.write(
+            next.entries.sortedBy { it.value }.map { linkedMapOf<String, Any?>("id" to it.key, "deletedAt" to it.value) }
+        ))
+    }
+
+    /** Deletes row [id]: tombstone first, then the filtered list for the caller to persist. */
+    fun deleteExpense(rows: List<Expense>?, id: String, store: ExpensesKeyValue?, nowMillis: Long): List<Expense> {
+        recordDeletion(store, id, nowMillis)
+        return clean(rows).filter { it.id != id }
+    }
+
     /** The log as it really stands: absent, readable, or unreadable. A corrupt log is not an empty one. */
     fun loadExpensesState(store: ExpensesKeyValue?, now: Instant): eg.rafeeq.app.storage.Stored<List<Expense>> {
         migrateLegacyExpenses(store, now)
@@ -260,7 +290,8 @@ object ExpensesLog {
         }
         return eg.rafeeq.app.storage.StoredRead.parse(raw) { text ->
             val rows = Json.asArray(Json.parse(text)) ?: return@parse null
-            clean(rows.mapNotNull { Json.asObject(it)?.let(::fromJson) })
+            val deleted = tombstones(store)
+            clean(rows.mapNotNull { Json.asObject(it)?.let(::fromJson) }).filter { it.id !in deleted }
         }
     }
 
@@ -268,7 +299,8 @@ object ExpensesLog {
         eg.rafeeq.app.storage.StoredRead.valueOrEmpty(loadExpensesState(store, now))
 
     fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean = try {
-        store?.set(EXPENSES_KEY, Json.write(clean(rows).map { it.toJson() }))
+        val deleted = tombstones(store)
+        store?.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
         true
     } catch (e: Exception) {
         false
@@ -355,13 +387,13 @@ object ExpensesLog {
         if (k.length < 7) return k
         val m = k.substring(5, 7).toIntOrNull() ?: return k
         if (m !in 1..12) return k
-        return MONTHS[m - 1] + " " + k.substring(0, 4)
+        return ExpensesChrome.tr(MONTHS[m - 1]) + " " + k.substring(0, 4)
     }
 
     fun fmtDay(key: String?): String {
         if (!isDateKey(key)) return ""
         val day = key!!.substring(8, 10).toInt()
-        val month = MONTHS[key.substring(5, 7).toInt() - 1]
+        val month = ExpensesChrome.tr(MONTHS[key.substring(5, 7).toInt() - 1])
         return "$day $month"
     }
 
@@ -372,11 +404,11 @@ object ExpensesLog {
         val period = periodFor(todayKey, startDay) ?: return emptyMap()
         val s = summarize(loadExpenses(store, now), period, todayKey)
         return linkedMapOf(
-            "expTitle" to "💸 مصروفاتك",
-            "expMain" to "${fmtMoney(s.spent)} ج.م",
-            "expSub" to if (s.count > 0) "من ${fmtDay(period.start)} · ${s.count} عملية"
-            else "من ${fmtDay(period.start)} · لسه مفيش مصروفات",
-            "expToday" to "النهارده ${fmtMoney(s.today)} ج.م",
+            "expTitle" to ExpensesChrome.tr("💸 مصروفاتك"),
+            "expMain" to ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to fmtMoney(s.spent))),
+            "expSub" to if (s.count > 0) ExpensesChrome.tr("من {start} · {count} عملية", mapOf("start" to fmtDay(period.start), "count" to s.count))
+            else ExpensesChrome.tr("من {start} · لسه مفيش مصروفات", mapOf("start" to fmtDay(period.start))),
+            "expToday" to ExpensesChrome.tr("النهارده {amount} ج.م", mapOf("amount" to fmtMoney(s.today))),
             "expPeriodEnd" to period.end,
             "expPeriodStart" to period.start,
             "expSpentNum" to jsNum(s.spent),

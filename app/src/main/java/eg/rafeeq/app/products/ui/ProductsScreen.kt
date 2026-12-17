@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.products.ui
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -24,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.launch
@@ -44,8 +47,10 @@ import eg.rafeeq.app.products.ProductCatalog
 import eg.rafeeq.app.products.FirestoreProductReporter
 import eg.rafeeq.app.products.ProductLogic
 import eg.rafeeq.app.products.ProductReporter
+import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -54,7 +59,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
 
 /**
- * «بدّل منتجك» directory — batch 1 data/directory, batch 2 sheet.
+ * «دليل المنتجات» directory — batch 1 data/directory, batch 2 sheet.
  *
  * Replaces the placeholder screen that said no verified catalogue ships:
  * the bundled pack (375 products) now loads through the data-packs floor.
@@ -73,7 +78,16 @@ import eg.rafeeq.app.ui.theme.brandText
 @Composable
 fun ProductsScreen(services: AppServices, nav: Nav) {
     val context = LocalContext.current
-    val products = remember { ProductCatalog.load(context) }
+    // First entry parses ~3.3MB / ~6,500 rows (seed + OFF merge): that
+    // read/parse/merge runs on IO, never on Main. Null = still loading,
+    // distinct from a genuinely empty catalogue, so counts never flash 0.
+    // Re-entry hits the process cache inside load() and returns at once.
+    val productsState by produceState<List<Product>?>(initialValue = null, context) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            ProductCatalog.load(context.applicationContext)
+        }
+    }
+    val products = productsState ?: emptyList()
     var query by rememberSaveable { mutableStateOf("") }
     var classification by rememberSaveable { mutableStateOf(ProductLogic.CLASS_ALL) }
     var category by rememberSaveable { mutableStateOf(ProductLogic.CATEGORY_ALL) }
@@ -127,7 +141,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
     val verdictCounts = remember(products) { ProductLogic.classificationCounts(products) }
 
-    ScreenScaffold("بدّل منتجك", nav, scroll = false) {
+    ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false) {
+        if (productsState == null) {
+            LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
+            return@ScreenScaffold
+        }
         selected?.let { product ->
             ProductSheetContent(product, reporter) { selectedKey = null }
             return@ScreenScaffold
@@ -144,7 +162,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("اسم المنتج أو العلامة أو الباركود") },
+                    label = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود")) },
                     leadingIcon = {
                         Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
                     },
@@ -189,14 +207,19 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 }
             }
             item {
+                // «اقترح منتج أو تصحيح» — same queue as the web: pending in
+                // Radar for team review, never a direct edit or auto-publish.
+                ProductSuggestCard(services)
+            }
+            item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    RfChip("الكل ${products.size}", classification == ProductLogic.CLASS_ALL) {
+                    RfChip(ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to products.size)), classification == ProductLogic.CLASS_ALL) {
                         classification = ProductLogic.CLASS_ALL
                     }
-                    RfChip("مقاطعة ${verdictCounts.first}", classification == ProductLogic.CLASS_LISTED) {
+                    RfChip(ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to verdictCounts.first)), classification == ProductLogic.CLASS_LISTED) {
                         classification = ProductLogic.CLASS_LISTED
                     }
-                    RfChip("مش في قائمة المقاطعة ${verdictCounts.second}", classification == ProductLogic.CLASS_REVIEWED) {
+                    RfChip(ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة {count}", mapOf("count" to verdictCounts.second)), classification == ProductLogic.CLASS_REVIEWED) {
                         classification = ProductLogic.CLASS_REVIEWED
                     }
                 }
@@ -208,12 +231,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // breakdown, so the line says only what they do not: how many
                 // products still have no verdict. 6189 + 211 + 164 = 6564.
                 val unclassified = (products.size - verdictCounts.first - verdictCounts.second).coerceAtLeast(0)
-                MutedText("لسه ما اتصنّفوش " + unclassified)
+                MutedText(ProductsSearchAssistantChrome.tr("لسه ما اتصنّفوش ") + unclassified)
             }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     item {
-                        RfChip("كل التصنيفات", category == ProductLogic.CATEGORY_ALL) {
+                        RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
                             category = ProductLogic.CATEGORY_ALL
                         }
                     }
@@ -228,7 +251,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "النتائج", fontSize = RafeeqType.title,
+                        ProductsSearchAssistantChrome.tr("النتائج"), fontSize = RafeeqType.title,
                         fontWeight = FontWeight.ExtraBold,
                     )
                     Spacer(Modifier.weight(1f))
@@ -241,15 +264,15 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             if (products.isEmpty()) {
                 item {
                     EmptyProducts(
-                        title = "الدليل مش قابل للقراءة دلوقتي",
-                        body = "ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق.",
+                        title = ProductsSearchAssistantChrome.tr("الدليل مش قابل للقراءة دلوقتي"),
+                        body = ProductsSearchAssistantChrome.tr("ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق."),
                     )
                 }
             } else if (results.isEmpty()) {
                 item {
                     EmptyProducts(
-                        title = "ملقيناش منتج مطابق",
-                        body = "عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة — معناه إن معندناش معلومات كفاية عنه لسه. جرّب اسم تاني أو امسح الفلاتر.",
+                        title = ProductsSearchAssistantChrome.tr("ملقيناش منتج مطابق"),
+                        body = ProductsSearchAssistantChrome.tr("عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة — معناه إن معندناش معلومات كفاية عنه لسه. جرّب اسم تاني أو امسح الفلاتر."),
                     )
                 }
             } else if (query.isBlank() && category == ProductLogic.CATEGORY_ALL) {
@@ -363,7 +386,7 @@ private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
             BarcodeLogic.UNKNOWN_TITLE, fontSize = RafeeqType.body,
             fontWeight = FontWeight.Bold,
         )
-        MutedText("باركود: $code")
+        MutedText(ProductsSearchAssistantChrome.tr("باركود: {code}", mapOf("code" to code)))
         MutedText(BarcodeLogic.UNKNOWN_BODY)
         OutlinedTextField(
             value = name, onValueChange = { name = it },
@@ -396,13 +419,89 @@ private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
         }
         val message = when (state) {
             "sending" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING
-            "sent" -> "وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكراً إنك نبهتنا."
-            "already" -> "الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة."
+            "sent" -> ProductsSearchAssistantChrome.tr("وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكراً إنك نبهتنا.")
+            "already" -> ProductsSearchAssistantChrome.tr("الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة.")
             "signin" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN
             "limit" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT
             "failed" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_FAILED
             else -> null
         }
         message?.let { MutedText(it) }
+    }
+}
+
+/**
+ * Suggestion form, mirroring the web directory: name + (https source or a
+ * valid barcode). Sending needs a signed-in verified account; the server
+ * queues it pending in Radar and nothing publishes itself.
+ */
+@Composable
+private fun ProductSuggestCard(services: AppServices) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var source by rememberSaveable { mutableStateOf("") }
+    var gtin by rememberSaveable { mutableStateOf("") }
+    var state by rememberSaveable { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val suggester = remember(services) {
+        eg.rafeeq.app.products.HttpProductSuggester(services.http, services.auth)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+        RfChip(ProductsSearchAssistantChrome.tr("اقترح منتج أو تصحيح"), selected = open) { open = !open }
+        if (open) {
+            RfCard {
+                Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    MutedText(ProductsSearchAssistantChrome.tr("اقتراح للمراجعة، مش تعديل مباشر على سجل منشور. الفريق بيراجعه قبل أي نشر."))
+                    OutlinedTextField(
+                        value = name, onValueChange = { name = it.take(100) },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج")) }, shape = RoundedCornerShape(12.dp),
+                    )
+                    OutlinedTextField(
+                        value = source, onValueChange = { source = it.take(500) },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text(ProductsSearchAssistantChrome.tr("رابط المصدر (HTTPS)")) }, shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    )
+                    OutlinedTextField(
+                        value = gtin, onValueChange = { gtin = it.take(14) },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text(ProductsSearchAssistantChrome.tr("الباركود لو موجود")) }, shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                    RfButton(
+                        text = if (state == "sending") ProductsSearchAssistantChrome.tr("بيتبعت…") else ProductsSearchAssistantChrome.tr("ابعت للمراجعة"),
+                        enabled = state != "sending",
+                        onClick = {
+                            val draft = eg.rafeeq.app.products.ProductSuggestLogic.Draft(name, source, gtin)
+                            val problem = eg.rafeeq.app.products.ProductSuggestLogic.problem(draft)
+                            if (problem != null) {
+                                state = "problem:$problem"
+                            } else {
+                                state = "sending"
+                                scope.launch {
+                                    state = when (suggester.suggest(draft)) {
+                                        eg.rafeeq.app.products.ProductSuggester.Outcome.Sent -> "sent"
+                                        eg.rafeeq.app.products.ProductSuggester.Outcome.Already -> "already"
+                                        eg.rafeeq.app.products.ProductSuggester.Outcome.SignIn -> "signin"
+                                        eg.rafeeq.app.products.ProductSuggester.Outcome.Invalid -> "failed"
+                                        eg.rafeeq.app.products.ProductSuggester.Outcome.Failed -> "failed"
+                                    }
+                                }
+                            }
+                        },
+                    )
+                    val message = when {
+                        state == "sent" -> ProductsSearchAssistantChrome.tr("الاقتراح وصل لرادار للمراجعة. شكرًا إنك ساعدتنا.")
+                        state == "already" -> ProductsSearchAssistantChrome.tr("الاقتراح ده متسجل النهارده وهو في قايمة المراجعة.")
+                        state == "signin" -> ProductsSearchAssistantChrome.tr("سجّل الدخول بحساب ببريد مؤكد عشان تبعت الاقتراح.")
+                        state == "failed" -> ProductsSearchAssistantChrome.tr("الاقتراح ما اتبعتش. اتأكد من الاتصال وحاول تاني.")
+                        state.startsWith("problem:") -> state.removePrefix("problem:")
+                        else -> null
+                    }
+                    message?.let { MutedText(it) }
+                }
+            }
+        }
     }
 }

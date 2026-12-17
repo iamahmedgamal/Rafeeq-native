@@ -3,9 +3,10 @@ package eg.rafeeq.app.products
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import eg.rafeeq.app.core.ArabicDigits.latinDigits
 
 /**
- * Products catalogue («بدّل منتجك») — batch 1: bundled data + directory.
+ * Products catalogue («دليل المنتجات») — batch 1: bundled data + directory.
  *
  * Data provenance: converted verbatim from legacy `src/data/productsSeed.js`
  * (EGYPT_PRODUCTS_SEED), 375 items, pack `products` v1. The bundled
@@ -77,8 +78,26 @@ object ProductCatalog {
      */
     val OFF_ASSETS = listOf("data/productsOffEgypt.json", "data/productsOffEgypt622.json")
 
+    // Process cache: seed + two OFF assets are ~3.3MB and ~6,500 rows;
+    // re-entering the screen must not re-read/re-parse/re-merge them.
+    // Keyed by the installed pack identity so a dashboard diff landing
+    // mid-process is picked up on the next entry, never served stale.
+    @Volatile private var cachedKey: String? = null
+    @Volatile private var cached: List<Product>? = null
+
     /** Installed dashboard diff when present, otherwise the bundled asset, plus the OFF rows. */
-    fun load(context: Context): List<Product> = runCatching {
+    fun load(context: Context): List<Product> {
+        val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, PACK_ID).toString() +
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, PACK_ID)
+        cached?.takeIf { cachedKey == key }?.let { return it }
+        return synchronized(this) {
+            cached?.takeIf { cachedKey == key } ?: loadFresh(context).also {
+                if (it.isNotEmpty()) { cached = it; cachedKey = key }
+            }
+        }
+    }
+
+    private fun loadFresh(context: Context): List<Product> = runCatching {
         val text = eg.rafeeq.app.datapacks.DataPacks.readText(context, PACK_ID)
             ?: context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
         val seed = parse(text)
@@ -111,23 +130,23 @@ object ProductCatalog {
                 add(
                     Product(
                         id = row.str("id"),
-                        name = name,
-                        nameEn = row.str("nameEn"),
+                        name = latinDigits(name),
+                        nameEn = row.str("nameEn")?.let(::latinDigits),
                         gtin = row.str("gtin"),
-                        brand = row.str("brand"),
-                        parent = row.str("parent"),
-                        origin = row.str("origin"),
-                        manufacture = row.str("manufacture"),
-                        ownership = row.str("ownership"),
+                        brand = row.str("brand")?.let(::latinDigits),
+                        parent = row.str("parent")?.let(::latinDigits),
+                        origin = row.str("origin")?.let(::latinDigits),
+                        manufacture = row.str("manufacture")?.let(::latinDigits),
+                        ownership = row.str("ownership")?.let(::latinDigits),
                         classification = row.str("classification") ?: "unknown",
                         verdict = row.str("verdict") ?: "unknown",
-                        campaign = row.str("campaign"),
-                        reason = row.str("reason"),
+                        campaign = row.str("campaign")?.let(::latinDigits),
+                        reason = row.str("reason")?.let(::latinDigits),
                         campaignSource = row.str("campaignSource"),
                         source = row.str("source"),
                         verifiedAt = row.str("verifiedAt"),
                         category = ProductLogic.normaliseCategory(row.str("category") ?: ""),
-                        aliases = row.strings("aliases"),
+                        aliases = row.strings("aliases").map(::latinDigits),
                         alternatives = row.alternatives(),
                         imageUrl = ProductLogic.resolveImageUrl(
                             row.str("imageUrl") ?: row.str("logo")
@@ -156,7 +175,7 @@ object ProductCatalog {
             for (i in 0 until array.length()) {
                 val row = array.optJSONObject(i) ?: continue
                 val name = row.str("name") ?: continue
-                add(ProductAlternative(name, row.str("source"), row.str("reason")))
+                add(ProductAlternative(latinDigits(name), row.str("source"), row.str("reason")?.let(::latinDigits)))
             }
         }
     }

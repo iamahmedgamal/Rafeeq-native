@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,7 +57,7 @@ fun LiveSeatsBoardSection(
                 MutedText(titleAr, size = 14)
                 MutedText(loadingAr)
                 if (!bookingUrl.isNullOrBlank()) {
-                    RfButtonSecondary("الحجز من موقع المشغل", onClick = { openBooking(bookingUrl) })
+                    RfButtonSecondary(TransitServicesChrome.tr("الحجز من موقع المشغل"), onClick = { openBooking(bookingUrl) })
                 }
             }
         }

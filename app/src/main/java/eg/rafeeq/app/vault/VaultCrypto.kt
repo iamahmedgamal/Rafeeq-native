@@ -38,7 +38,8 @@ object VaultCrypto {
     fun randomIv(): ByteArray = ByteArray(IV_BYTES).also { random.nextBytes(it) }
 
     fun deriveVaultKey(pin: String, saltB64: String, iterations: Int = PBKDF2_ITERATIONS): SecretKey {
-        val spec = PBEKeySpec(pin.toCharArray(), fromB64(saltB64), iterations, KEY_BITS)
+        // Floor: meta travels in backups; a lowered iteration count must never weaken the key.
+        val spec = PBEKeySpec(pin.toCharArray(), fromB64(saltB64), maxOf(iterations, 100000), KEY_BITS)
         val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
         val raw = factory.generateSecret(spec).encoded
         spec.clearPassword()

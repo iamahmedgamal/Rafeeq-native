@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,9 +57,10 @@ fun ProfileHost(
     trainsSources: TrainsSourcesProvider? = null,
     /** The host's Nav, passed through to [ProfileScreen] so it renders in the shared
      *  [ScreenScaffold] frame (title «حسابي», home logo, back). Null keeps the old frame. */
-    nav: Nav? = null,
+    nav: Nav? = null, lang: String = "ar", onLang: (String) -> Unit = {},
 ) {
     var sheet by rememberSaveable { mutableStateOf(startSheet) }
+    var tourStep by rememberSaveable { mutableStateOf(-1) }
     val context = LocalContext.current
     val resolvedTrainsSources = trainsSources ?: remember(context) {
         runCatching { TrainsGraph.sourcesProvider(context) }.getOrNull()
@@ -68,20 +71,20 @@ fun ProfileHost(
     var upsell by rememberSaveable { mutableStateOf(false) }
     val themeName = AppThemes.all.find { it.id == appTheme }?.label ?: ""
     ProfileScreen(user, themeMode, onThemeMode, hapticLevel, onHaptic, themeName, prayersOn, silentAdhan, versionName, buildNo,
-        unreadSupport, onOpenSupport, onOpenPermissions, { sheet = it }, onOpenFamily = onOpenFamily, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true }, onOpenPackages = onSubscribe,
-        gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive, nav = nav)
-    if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", "تنبيهات الصلاة", { sheet = null }) {
+        unreadSupport, onOpenSupport, onOpenPermissions, { if (it == "tour") tourStep = 0 else sheet = it }, onOpenFamily = onOpenFamily, actions, message = message, accountTools = accountTools, onDeleteAccount = { delOpen = true }, onOpenPackages = onSubscribe,
+        gBusy = signInBusy, signInError = signInError, rewardsLive = rewardsLive, nav = nav, lang = lang, onLang = onLang)
+    if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", HomeProfileChrome.tr("تنبيهات الصلاة"), { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
             alarmNote = alarmNote, onFixAlarms = onFixAlarms,
             adhanChoice = adhanChoice, onAdhanChange = onAdhanChange, adhanPreviewId = adhanPreviewId, rawExists = rawExists)
     }
-    if (editInitial != null) PfSheet(sheet == "edit", "تعديل البروفايل", { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile) }
-    PfSheet(sheet == "themes", "ثيمات الألوان", { sheet = null }) {
+    if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile) }
+    PfSheet(sheet == "themes", HomeProfileChrome.tr("ثيمات الألوان"), { sheet = null }) {
         ThemesSheetBody(
             appTheme, isPro, grantedThemes, themeMsg,
             onPick = { themeMsg = ""; onAppTheme(it) },
             onLockedTap = {
-                themeMsg = "هذه السمة متاحة للمشتركين فقط."
+                themeMsg = HomeProfileChrome.tr("هذه السمة متاحة للمشتركين فقط.")
                 // With the real card supplied, the sheet itself is where the person can act; the pointer dialog is
                 // only the fallback for a caller that has no card to offer.
                 if (themeProWall == null) upsell = true
@@ -89,43 +92,45 @@ fun ProfileHost(
             proWall = themeProWall ?: {},
         )
     }
-    PfSheet(sheet == "sources", "مصادر المعلومات", { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl, trainsSources = resolvedTrainsSources) }
-    PfSheet(sheet == "official", "المصادر الرسمية", { sheet = null }) { OfficialSheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
-    PfSheet(sheet == "privacy", "سياسة الخصوصية وحذف البيانات", { sheet = null }) { PrivacySheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
-    // The outcome of a confirmed deletion request, stated as what actually happened: the device's data went, the
-    // account itself did not, because there is no server action to send the request to yet. Two different facts, so
-    // two different sentences, and the route to finish the request is right here rather than in a support article.
+    if (tourStep >= 0) eg.rafeeq.app.tutorial.TourDialog(tourStep, { tourStep = it }, { tourStep = -1 })
+    PfSheet(sheet == "sources", HomeProfileChrome.tr("مصادر المعلومات"), { sheet = null }) { SourcesSheetBody({ sheet = null }, actions::openUrl, trainsSources = resolvedTrainsSources) }
+    PfSheet(sheet == "all-sources", HomeProfileChrome.tr("كل المصادر"), { sheet = null }) { AllSourcesSheetBody({ sheet = null }, actions::openUrl) }
+    PfSheet(sheet == "official", HomeProfileChrome.tr("المصادر الرسمية"), { sheet = null }) { OfficialSheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
+    PfSheet(sheet == "privacy", HomeProfileChrome.tr("سياسة الخصوصية وحذف البيانات"), { sheet = null }) { PrivacySheetBody({ sheet = null }, actions::openUrl, SITE_ORIGIN) }
+    // The outcome of a confirmed deletion request, stated as what actually happened: the server
+    // queue either recorded it (executed after 7 days, cancellable until then) or it did not,
+    // and nothing on the device was wiped either way. The fallback routes sit right here.
     if (deleteOutcome != null) androidx.compose.ui.window.Dialog(onDismissRequest = onDismissDeleteOutcome) {
         RfCard {
-            SectionTitle("طلب حذف الحساب")
-            MutedText("حسابك وبياناتك على الجهاز زي ما هما لحد يوم التنفيذ.")
+            SectionTitle(HomeProfileChrome.tr("طلب حذف الحساب"))
+            MutedText(HomeProfileChrome.tr("حسابك وبياناتك على الجهاز زي ما هما لحد يوم التنفيذ."))
             Spacer(Modifier.height(6.dp))
-            MutedText(if (deleteOutcome.requestSent) "طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من حسابي أو من الموقع." else "الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب.")
+            MutedText(if (deleteOutcome.requestSent) HomeProfileChrome.tr("طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من حسابي أو من الموقع.") else HomeProfileChrome.tr("الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب."))
             Spacer(Modifier.height(6.dp))
-            MutedText("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب.")
+            MutedText(HomeProfileChrome.tr("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب."))
             Spacer(Modifier.height(6.dp))
             // A paid subscription is Google's, not the account's: deleting the account does not end it, and a
             // person who thinks it does keeps paying for something they can no longer use.
-            MutedText("لو عندك اشتراك مدفوع في رفيق من Google Play، حذف الحساب مش بيلغيه. الغيه من Play Store ← الاشتراكات.")
+            MutedText(HomeProfileChrome.tr("لو عندك اشتراك مدفوع في رفيق من Google Play، حذف الحساب مش بيلغيه. الغيه من Play Store ← الاشتراكات."))
             Spacer(Modifier.height(10.dp))
             if (onDeleteDriveBackup != null) {
                 Spacer(Modifier.height(6.dp))
-                MutedText("نسخة الخزنة في درايفك مش بتتمسح مع الحساب. ملفات درايفك ملكك، فسايبينها زي ما هي إلا لو قلت.")
-                RfButtonSecondary("امسح مجلد Rafiq Vault من درايفي", onClick = { onDeleteDriveBackup() })
+                MutedText(HomeProfileChrome.tr("نسخة الخزنة في درايفك مش بتتمسح مع الحساب. ملفات درايفك ملكك، فسايبينها زي ما هي إلا لو قلت."))
+                RfButtonSecondary(HomeProfileChrome.tr("امسح مجلد Rafiq Vault من درايفي"), onClick = { onDeleteDriveBackup() })
             }
             Spacer(Modifier.height(6.dp))
-            RfButton("صفحة حذف الحساب", onClick = { actions.openUrl(AccountDeletion.PAGE) })
+            RfButton(HomeProfileChrome.tr("صفحة حذف الحساب"), onClick = { actions.openUrl(AccountDeletion.PAGE) })
             Spacer(Modifier.height(8.dp))
-            RfButtonSecondary("ابعت الطلب بالإيميل", onClick = { actions.openUrl(AccountDeletion.mailto()) })
+            RfButtonSecondary(HomeProfileChrome.tr("ابعت الطلب بالإيميل"), onClick = { actions.openUrl(AccountDeletion.mailto()) })
             Spacer(Modifier.height(8.dp))
-            RfButtonSecondary("تم", onClick = { onDismissDeleteOutcome() })
+            RfButtonSecondary(HomeProfileChrome.tr("تم"), onClick = { onDismissDeleteOutcome() })
         }
     }
     if (upsell) androidx.compose.ui.window.Dialog(onDismissRequest = { upsell = false }) {
         eg.rafeeq.app.pro.ui.ProUpsellCard(eg.rafeeq.app.pro.ProPolicy(), false, onSubscribe = { upsell = false; onSubscribe() }, onDismiss = { upsell = false })
     }
-    ConfirmModal(delOpen, "حذف الحساب والبيانات", "طلبك هيتسجل وهيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ. بعد التنفيذ الحذف ما بيتراجعش عنه.",
-        { delOpen = false; onDeleteConfirmed(driveToo) }, { delOpen = false }, confirmText = "تأكيد طلب الحذف", danger = true,
+    ConfirmModal(delOpen, HomeProfileChrome.tr("حذف الحساب والبيانات"), HomeProfileChrome.tr("طلبك هيتسجل وهيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ. بعد التنفيذ الحذف ما بيتراجعش عنه."),
+        { delOpen = false; onDeleteConfirmed(driveToo) }, { delOpen = false }, confirmText = HomeProfileChrome.tr("تأكيد طلب الحذف"), danger = true,
         // Asked here, before anything is deleted, and off by default: the encrypted backup sits in the person's own
         // Drive, and deleting a Rafeeq account is not a reason to take their files. Saying nothing keeps it.
         extra = if (!hasDriveBackup) null else {
@@ -133,7 +138,7 @@ fun ProfileHost(
                 Row(Modifier.fillMaxWidth().clickable { driveToo = !driveToo }, verticalAlignment = Alignment.CenterVertically) {
                     Text(if (driveToo) "☑" else "☐", fontSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
                     Text(
-                        "امسح كمان مجلد Rafiq Vault من درايفي. سايبه زي ما هو لو ما اخترتهوش: ملفات درايفك ملكك.",
+                        HomeProfileChrome.tr("امسح كمان مجلد Rafiq Vault من درايفي. سايبه زي ما هو لو ما اخترتهوش: ملفات درايفك ملكك."),
                         fontSize = 12.sp, lineHeight = 22.sp
                     )
                 }

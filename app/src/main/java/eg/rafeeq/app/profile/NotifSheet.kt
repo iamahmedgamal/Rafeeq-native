@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -34,32 +36,32 @@ import eg.rafeeq.app.ui.theme.subtleText
 
 /* Notification sheet (App.jsx 643-730). Device work (audio preview, settings intent, test notification) is behind NotifActions. */
 
-val ADHAN_STYLE_OPTIONS = listOf("voice" to "تنبيه صوتي باسم الصلاة", "silent" to "تنبيه صامت")
-val APP_TONE_OPTIONS = listOf("default" to "النغمة الافتراضية للموبايل")
-val PRAYER_ROWS = listOf("Fajr" to "الفجر", "Dhuhr" to "الظهر", "Asr" to "العصر", "Maghrib" to "المغرب", "Isha" to "العشاء")
-val PRAYER_MODE_OPTIONS = listOf("adhan" to "صوت", "silent" to "صامت", "off" to "إيقاف")
+val ADHAN_STYLE_OPTIONS = listOf("voice" to HomeProfileChrome.tr("تنبيه صوتي باسم الصلاة"), "silent" to HomeProfileChrome.tr("تنبيه صامت"))
+val APP_TONE_OPTIONS = listOf("default" to HomeProfileChrome.tr("النغمة الافتراضية للموبايل"))
+val PRAYER_ROWS = listOf("Fajr" to HomeProfileChrome.tr("الفجر"), "Dhuhr" to HomeProfileChrome.tr("الظهر"), "Asr" to HomeProfileChrome.tr("العصر"), "Maghrib" to HomeProfileChrome.tr("المغرب"), "Isha" to HomeProfileChrome.tr("العشاء"))
+val PRAYER_MODE_OPTIONS = listOf("adhan" to HomeProfileChrome.tr("صوت"), "silent" to HomeProfileChrome.tr("صامت"), "off" to HomeProfileChrome.tr("إيقاف"))
 /** HEALTH_FEATURES is false on this build, so the family advice row is not offered. */
 val SMART_CAT_ROWS = listOf(
-    Triple("smartAdhkar", "أذكار الصباح والمساء والنوم والجمعة", "تذكير يومي بأذكار الصباح والمساء والنوم وسورة الكهف"),
-    Triple("smartFasting", "صيام الاثنين والخميس والأيام البيض", "تذكير ليلة الصيام بفضل صيام التطوع"),
-    Triple("smartServices", "تذكيرات المصالح والفواتير والخدمات", "قراءة العداد وتجديد الأوراق الرسمية"),
-    Triple("smartGeneral", "إشعارات عامة وتربوية ودينية", "رسائل تحفيزية وأدعية مختارة من رفيق"),
+    Triple("smartAdhkar", HomeProfileChrome.tr("أذكار الصباح والمساء والنوم والجمعة"), HomeProfileChrome.tr("تذكير يومي بأذكار الصباح والمساء والنوم وسورة الكهف")),
+    Triple("smartFasting", HomeProfileChrome.tr("صيام الاثنين والخميس والأيام البيض"), HomeProfileChrome.tr("تذكير ليلة الصيام بفضل صيام التطوع")),
+    Triple("smartServices", HomeProfileChrome.tr("تذكيرات المصالح والفواتير والخدمات"), HomeProfileChrome.tr("قراءة العداد وتجديد الأوراق الرسمية")),
+    Triple("smartGeneral", HomeProfileChrome.tr("إشعارات عامة وتربوية ودينية"), HomeProfileChrome.tr("رسائل تحفيزية وأدعية مختارة من رفيق")),
 )
 val SMART_MODE_OPTIONS = listOf(
-    Triple("sound", "بصوت", R.drawable.lucide_volume_2),
-    Triple("silent", "صامت", R.drawable.lucide_bell_off),
-    Triple("off", "إيقاف", R.drawable.lucide_ban),
+    Triple("sound", HomeProfileChrome.tr("بصوت"), R.drawable.lucide_volume_2),
+    Triple("silent", HomeProfileChrome.tr("صامت"), R.drawable.lucide_bell_off),
+    Triple("off", HomeProfileChrome.tr("إيقاف"), R.drawable.lucide_ban),
 )
 
 object NotifCopy {
-    const val SILENT = "الوضع صامت حالياً."
-    const val AUDIO_FAIL = "تعذر تشغيل الصوت، تأكد من رفع صوت الجهاز."
-    const val TONE_OK = "تم تشغيل نغمة الإشعار"
-    const val TONE_FAIL = "تأكد من رفع صوت الموبايل."
-    const val PREPARING = "جاري تجهيز إشعار تجريبي..."
-    const val TEST_FAIL = "فشل الاختبار: "
-    const val FALLBACK = "حاول مرة أخرى."
-    const val NO_SCHEDULE = "تعذر جدولة الإشعار."
+    val SILENT get() = HomeProfileChrome.tr("الوضع صامت حالياً.")
+    val AUDIO_FAIL get() = HomeProfileChrome.tr("تعذر تشغيل الصوت، تأكد من رفع صوت الجهاز.")
+    val TONE_OK get() = HomeProfileChrome.tr("تم تشغيل نغمة الإشعار")
+    val TONE_FAIL get() = HomeProfileChrome.tr("تأكد من رفع صوت الموبايل.")
+    val PREPARING get() = HomeProfileChrome.tr("جاري تجهيز إشعار تجريبي...")
+    val TEST_FAIL get() = HomeProfileChrome.tr("فشل الاختبار: ")
+    val FALLBACK get() = HomeProfileChrome.tr("حاول مرة أخرى.")
+    val NO_SCHEDULE get() = HomeProfileChrome.tr("تعذر جدولة الإشعار.")
 }
 
 interface NotifActions {
@@ -96,14 +98,14 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (selected) Icon(painterResource(R.drawable.lucide_check), contentDescription = "مختار", modifier = Modifier.size(14.dp), tint = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
+            if (selected) Icon(painterResource(R.drawable.lucide_check), contentDescription = HomeProfileChrome.tr("مختار"), modifier = Modifier.size(14.dp), tint = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = pfInk())
                 Text(note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted())
             }
         }
         if (onPreview != null) Text(
-            if (previewing) "إيقاف" else "اسمع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
+            if (previewing) HomeProfileChrome.tr("إيقاف") else HomeProfileChrome.tr("اسمع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
             color = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onPreview() }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs)
         )
@@ -153,8 +155,8 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
                     OutlinedTextField(mm, { mm = it.filter(Char::isDigit).take(2) }, Modifier.width(72.dp), singleLine = true, textStyle = TextStyle(textDirection = TextDirection.Ltr))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    TextButton({ onDismiss() }, Modifier.weight(1f)) { Text("إلغاء", color = pfMuted(), fontWeight = FontWeight.Bold) }
-                    Button({ onDone("$hh:$mm") }, Modifier.weight(1f), enabled = ok, colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand)) { Text("حفظ", fontWeight = FontWeight.Bold) }
+                    TextButton({ onDismiss() }, Modifier.weight(1f)) { Text(HomeProfileChrome.tr("إلغاء"), color = pfMuted(), fontWeight = FontWeight.Bold) }
+                    Button({ onDone("$hh:$mm") }, Modifier.weight(1f), enabled = ok, colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand)) { Text(HomeProfileChrome.tr("حفظ"), fontWeight = FontWeight.Bold) }
                 }
             }
         }
@@ -162,7 +164,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
 }
 
 /**
- * Body of the "تنبيهات الصلاة" sheet. [remote] is the cached remote audio config; only `disabledTones` is read here.
+ * Body of the HomeProfileChrome.tr("تنبيهات الصلاة") sheet. [remote] is the cached remote audio config; only `disabledTones` is read here.
  * [message] is the sheet's status line (preview result or test-notification result).
  */
 @Composable
@@ -200,7 +202,7 @@ fun NotifSheetBody(
         }
         Column {
             Row(Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                label("كل صلاة")
+                label(HomeProfileChrome.tr("كل صلاة"))
                 // A quiet tonal chip, not a red one: muting is reversible, and red is destructive and failure now.
                 // It also states the condition instead of firing one way, so it never argues with the five rows
                 // underneath it that already spell out each prayer's state.
@@ -210,7 +212,7 @@ fun NotifSheetBody(
                         .clickable {
                             actions.haptic()
                             undoPrefs = prefs
-                            undoMessage = if (audible) "اتكتمت كل الصلوات." else "اتشغّلت كل الصلوات."
+                            undoMessage = if (audible) HomeProfileChrome.tr("اتكتمت كل الصلوات.") else HomeProfileChrome.tr("اتشغّلت كل الصلوات.")
                             onChange(if (audible) prefs.withAllPrayersOff() else prefs.withAllPrayersOn())
                         }
                         .padding(horizontal = 10.dp, vertical = RafeeqSpacing.xs),
@@ -221,7 +223,7 @@ fun NotifSheetBody(
                         null, Modifier.size(13.dp), tint = mutedText
                     )
                     Text(
-                        if (audible) "كتم الكل" else "تشغيل الكل",
+                        if (audible) HomeProfileChrome.tr("كتم الكل") else HomeProfileChrome.tr("تشغيل الكل"),
                         fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1
                     )
                 }
@@ -243,7 +245,7 @@ fun NotifSheetBody(
                 ) {
                     Text(undoMessage, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText)
                     Text(
-                        "تراجع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.selectedText,
+                        HomeProfileChrome.tr("تراجع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.selectedText,
                         textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                         modifier = Modifier.clickable { actions.haptic(); onChange(before); undoPrefs = null }.padding(horizontal = 8.dp, vertical = 6.dp)
                     )
@@ -252,7 +254,7 @@ fun NotifSheetBody(
         }
 
         Column {
-            label("نمط التنبيه", Modifier.padding(bottom = RafeeqSpacing.sm))
+            label(HomeProfileChrome.tr("نمط التنبيه"), Modifier.padding(bottom = RafeeqSpacing.sm))
             // The preview belongs inside the control it previews. A pill beside the track is the same defect as a
             // pill on the heading, one size smaller, so «اسمع» is the track's trailing segment: after a hairline,
             // in plain ink, never in the selected fill, because it is a thing to press and not a state.
@@ -261,7 +263,7 @@ fun NotifSheetBody(
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_volume_2), null, Modifier.size(14.dp), tint = pfInk())
                     Spacer(Modifier.width(6.dp))
-                    Text(if (previewPlaying) "إيقاف" else "اسمع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
+                    Text(if (previewPlaying) HomeProfileChrome.tr("إيقاف") else HomeProfileChrome.tr("اسمع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
                 }
             }
             // Recorded adhan (AdhanPicker.jsx, dec10 37ab3776): one recording for
@@ -274,17 +276,17 @@ fun NotifSheetBody(
                 val available = AdhanSounds.availableSounds(rawExists)
                 val afterDua = AdhanSounds.availableAfterDua(rawExists)
                 Column(Modifier.padding(top = RafeeqSpacing.md)) {
-                    label("تسجيل الأذان", Modifier.padding(bottom = RafeeqSpacing.sm))
+                    label(HomeProfileChrome.tr("تسجيل الأذان"), Modifier.padding(bottom = RafeeqSpacing.sm))
                     card {
                         AdhanPickRow(
-                            label = "التنبيه الصوتي باسم الصلاة", note = "الافتراضي",
+                            label = HomeProfileChrome.tr("التنبيه الصوتي باسم الصلاة"), note = HomeProfileChrome.tr("الافتراضي"),
                             selected = adhanChoice.sound == AdhanSounds.ADHAN_NONE,
                             previewing = false, onPreview = null,
                             onPick = { actions.haptic(); onAdhanChange(adhanChoice.copy(sound = AdhanSounds.ADHAN_NONE)) }
                         )
                         if (available.isEmpty()) {
                             HorizontalDivider(color = pfLine())
-                            Text("مفيش تسجيلات أذان متاحة — التنبيه الصوتي باسم الصلاة هو اللي شغّال.",
+                            Text(HomeProfileChrome.tr("مفيش تسجيلات أذان متاحة — التنبيه الصوتي باسم الصلاة هو اللي شغّال."),
                                 Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = pfMuted())
                         }
                         available.forEach { sound ->
@@ -300,7 +302,7 @@ fun NotifSheetBody(
                         if (afterDua != null) {
                             HorizontalDivider(color = pfLine())
                             AdhanPickRow(
-                                label = afterDua.label, note = formatAdhanSeconds(afterDua.seconds) + " · يُسمَع بعد الأذان",
+                                label = afterDua.label, note = formatAdhanSeconds(afterDua.seconds) + HomeProfileChrome.tr(" · يُسمَع بعد الأذان"),
                                 selected = false, previewing = adhanPreviewId == afterDua.id,
                                 onPreview = { if (adhanPreviewId == afterDua.id) actions.stopAdhanSound() else actions.previewAdhanSound(afterDua.id) },
                                 onPick = null
@@ -320,7 +322,7 @@ fun NotifSheetBody(
                                         val per = adhanChoice.perPrayer.toMutableMap()
                                         if (v == "same") per.remove(k) else per[k] = v
                                         onAdhanChange(adhanChoice.copy(perPrayer = per))
-                                    }, listOf(Triple("same", "نفس الكل", null)) + applying.map { Triple(it.id, it.shortLabel, null) })
+                                    }, listOf(Triple("same", HomeProfileChrome.tr("نفس الكل"), null)) + applying.map { Triple(it.id, HomeProfileChrome.tr(it.shortLabel), null) })
                                 }
                             }
                         }
@@ -331,8 +333,8 @@ fun NotifSheetBody(
 
 
         Column {
-            label("هزاز الإشعارات", Modifier.padding(bottom = RafeeqSpacing.sm))
-            PfSegment(if (prefs.vibration) "on" else "off", { v -> actions.haptic(); onChange(prefs.copy(vibration = v == "on")) }, listOf(Triple("on", "مفعّل", null), Triple("off", "بدون هزاز", null)))
+            label(HomeProfileChrome.tr("هزاز الإشعارات"), Modifier.padding(bottom = RafeeqSpacing.sm))
+            PfSegment(if (prefs.vibration) "on" else "off", { v -> actions.haptic(); onChange(prefs.copy(vibration = v == "on")) }, listOf(Triple("on", HomeProfileChrome.tr("مفعّل"), null), Triple("off", HomeProfileChrome.tr("بدون هزاز"), null)))
         }
 
 
@@ -340,7 +342,7 @@ fun NotifSheetBody(
             // One line per reminder with its state as a word, and the three-way control opens on the line you tap.
             // The old shape repeated a segmented control on every row, so the sheet was a wall of pills and you could
             // not tell at a glance which reminders were on - the state was drawn, never stated.
-            label("النصائح والتذكيرات الاختيارية", Modifier.padding(bottom = RafeeqSpacing.sm))
+            label(HomeProfileChrome.tr("النصائح والتذكيرات الاختيارية"), Modifier.padding(bottom = RafeeqSpacing.sm))
             card {
                 SMART_CAT_ROWS.forEachIndexed { i, (key, lbl, sub) ->
                     val value = prefs.smart[key] ?: "off"
@@ -378,25 +380,25 @@ fun NotifSheetBody(
 
         Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.night else p.paper) {
             Text(
-                "مواقيت الصلاة وتذكيراتك اللي ضبطتها بنفسك بتوصل دايماً. " + if (policy.enabled)
-                    "النصائح والتذكيرات الاختيارية بتتوقف في ساعات الهدوء، وبحد أقصى ${policy.maxPerDay} في اليوم."
-                else "النصائح الاختيارية موقوفة حالياً من إعدادات رفيق.",
+                HomeProfileChrome.tr("مواقيت الصلاة وتذكيراتك اللي ضبطتها بنفسك بتوصل دايماً. ") + if (policy.enabled)
+                    HomeProfileChrome.tr("النصائح والتذكيرات الاختيارية بتتوقف في ساعات الهدوء، وبحد أقصى {policy_maxPerDay} في اليوم.", mapOf("policy_maxPerDay" to (policy.maxPerDay)))
+                else HomeProfileChrome.tr("النصائح الاختيارية موقوفة حالياً من إعدادات رفيق."),
                 Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText,
             )
         }
 
         Column {
-            label("ساعات الهدوء للنصائح", Modifier.padding(bottom = RafeeqSpacing.sm))
-            PfSegment(if (prefs.quietHours.enabled == false) "off" else "on", { v -> actions.haptic(); onChange(prefs.withQuietEnabled(v == "on")) }, listOf(Triple("on", "مفعّلة", null), Triple("off", "مقفولة", null)))
+            label(HomeProfileChrome.tr("ساعات الهدوء للنصائح"), Modifier.padding(bottom = RafeeqSpacing.sm))
+            PfSegment(if (prefs.quietHours.enabled == false) "off" else "on", { v -> actions.haptic(); onChange(prefs.withQuietEnabled(v == "on")) }, listOf(Triple("on", HomeProfileChrome.tr("مفعّلة"), null), Triple("off", HomeProfileChrome.tr("مقفولة"), null)))
             if (prefs.quietHours.enabled != false) {
                 val qh = prefs.quietHours
                 Row(Modifier.fillMaxWidth().padding(top = RafeeqSpacing.sm), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("من", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.subtleText else p.mutedText)
+                        Text(HomeProfileChrome.tr("من"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.subtleText else p.mutedText)
                         TimeField(qh.from ?: "23:00") { timeEdit = "from" }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("لحد", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.subtleText else p.mutedText)
+                        Text(HomeProfileChrome.tr("لحد"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.subtleText else p.mutedText)
                         TimeField(qh.to ?: "06:30") { timeEdit = "to" }
                     }
                 }
@@ -406,26 +408,26 @@ fun NotifSheetBody(
         if (isNative) {
             Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.night else p.paper) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm)) {
-                    Text("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم تنبيه الصلاة زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل).", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText)
+                    Text(HomeProfileChrome.tr("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم تنبيه الصلاة زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل)."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText)
                     Box(Modifier.padding(top = RafeeqSpacing.sm).clip(RoundedCornerShape(8.dp)).background(p.brand).clickable { actions.openNotifSettings() }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp)) {
-                        Text("افتح إعدادات الإشعارات", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
+                        Text(HomeProfileChrome.tr("افتح إعدادات الإشعارات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                     }
                 }
             }
         }
 
         Column {
-            label("تذكيرات الوثائق والخدمات اللي ضبطتها", Modifier.padding(bottom = RafeeqSpacing.sm))
-            PfSegment(if (prefs.family && prefs.general) "on" else "off", { v -> actions.haptic(); onChange(prefs.withReminderToggles(v == "on")) }, listOf(Triple("on", "شغّالة", null), Triple("off", "متوقفة", null)))
+            label(HomeProfileChrome.tr("تذكيرات الوثائق والخدمات اللي ضبطتها"), Modifier.padding(bottom = RafeeqSpacing.sm))
+            PfSegment(if (prefs.family && prefs.general) "on" else "off", { v -> actions.haptic(); onChange(prefs.withReminderToggles(v == "on")) }, listOf(Triple("on", HomeProfileChrome.tr("شغّالة"), null), Triple("off", HomeProfileChrome.tr("متوقفة"), null)))
         }
 
         Column {
-            label("تنبيه قبل انتهاء الاشتراك (اختياري)", Modifier.padding(bottom = RafeeqSpacing.sm))
-            PfSegment(if (prefs.renewalReminders) "on" else "off", { v -> actions.haptic(); onChange(prefs.copy(renewalReminders = v == "on")) }, listOf(Triple("on", "شغّال", null), Triple("off", "متوقف", null)))
+            label(HomeProfileChrome.tr("تنبيه قبل انتهاء الاشتراك (اختياري)"), Modifier.padding(bottom = RafeeqSpacing.sm))
+            PfSegment(if (prefs.renewalReminders) "on" else "off", { v -> actions.haptic(); onChange(prefs.copy(renewalReminders = v == "on")) }, listOf(Triple("on", HomeProfileChrome.tr("شغّال"), null), Triple("off", HomeProfileChrome.tr("متوقف"), null)))
         }
 
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (testBusy) it else it.clickable { actions.testNotification() } }.padding(vertical = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-            Text(if (testBusy) "جاري الاختبار..." else "جرّب تنبيه الصلاة بعد 5 ثواني", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
+            Text(if (testBusy) HomeProfileChrome.tr("جاري الاختبار...") else HomeProfileChrome.tr("جرّب تنبيه الصلاة بعد 5 ثواني"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
         }
         if (message.isNotEmpty()) {
             Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.7f)) {
@@ -435,7 +437,7 @@ fun NotifSheetBody(
     }
 
     timeEdit?.let { which ->
-        TimeDialog(if (which == "from") "من" else "لحد", if (which == "from") prefs.quietHours.from ?: "23:00" else prefs.quietHours.to ?: "06:30",
+        TimeDialog(if (which == "from") HomeProfileChrome.tr("من") else HomeProfileChrome.tr("لحد"), if (which == "from") prefs.quietHours.from ?: "23:00" else prefs.quietHours.to ?: "06:30",
             onDone = { v -> onChange(if (which == "from") prefs.withQuietTime(from = v) else prefs.withQuietTime(to = v)); timeEdit = null },
             onDismiss = { timeEdit = null })
     }

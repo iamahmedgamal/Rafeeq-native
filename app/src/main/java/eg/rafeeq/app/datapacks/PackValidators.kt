@@ -16,6 +16,8 @@ object PackValidators {
         // Section flags / points / redeem catalog: same validation the
         // dashboard publish endpoint must run server-side.
         "remote-config" -> remoteConfig(json) != null
+        "prayerCard" -> eg.rafeeq.app.widget.PrayerCardBackground.isValidPack(json)
+        "cardTemplates" -> eg.rafeeq.app.cards.PublishedDailyCards.isValidPack(json)
         else -> true
     }
 }

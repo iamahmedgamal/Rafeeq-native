@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.UriHandler
@@ -36,7 +38,7 @@ internal fun rememberBookingAction(handler: UriHandler): (String) -> Unit {
         try {
             handler.openUri(url)
         } catch (_: Exception) {
-            Toast.makeText(context, "مش قادر أفتح الحجز. اتأكد إن فيه متصفح متاح.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, TransitServicesChrome.tr("مش قادر أفتح الحجز. اتأكد إن فيه متصفح متاح."), Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -47,9 +49,9 @@ internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
 
 /** Arabic seats line for one live trip; Western digits. */
 fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
-    SeatsState.SOLD_OUT -> "نفدت المقاعد"
-    SeatsState.UNCERTAIN -> "المقاعد غير مؤكدة — اتأكد وقت الحجز"
-    SeatsState.KNOWN -> "متبقي ${trip.seatsLeft} مقعد"
+    SeatsState.SOLD_OUT -> TransitServicesChrome.tr("نفدت المقاعد")
+    SeatsState.UNCERTAIN -> TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+    SeatsState.KNOWN -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to (trip.seatsLeft)))
 }
 
 /** Departure clock "HH:mm" from an ISO wall-clock string, or null. */
@@ -63,7 +65,7 @@ fun fareEgpAr(fare: Double?): String? {
     if (fare == null || !fare.isFinite() || fare <= 0) return null
     val rounded = Math.round(fare * 100) / 100.0
     val text = if (rounded == Math.floor(rounded)) rounded.toLong().toString() else rounded.toString()
-    return "$text ج.م"
+    return TransitServicesChrome.tr("{fare} ج.م", mapOf("fare" to (text)))
 }
 
 /**
@@ -85,9 +87,9 @@ fun LiveSeatsBoardCard(
             result.staleLabelAr(now)?.let { MutedText(it) }
             when {
                 result.freshness == LiveFreshness.UNAVAILABLE ->
-                    MutedText("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل.")
+                    MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
                 result.trips.isEmpty() ->
-                    MutedText("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني.")
+                    MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
                 else -> result.trips.forEach { trip ->
                     Column(
                         Modifier.fillMaxWidth(),
@@ -112,7 +114,7 @@ fun LiveSeatsBoardCard(
             }
             val booking = result.bookingUrl
             if (!booking.isNullOrBlank()) {
-                RfButtonSecondary("الحجز من موقع المشغل", onClick = { openBooking(booking) })
+                RfButtonSecondary(TransitServicesChrome.tr("الحجز من موقع المشغل"), onClick = { openBooking(booking) })
             }
         }
     }
@@ -139,7 +141,7 @@ fun MetroFareTiersLine(legLines: List<String?>) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         MutedText(MetroFare.TIERS_LINE)
         if (MetroFare.needsFareCaution(legLines)) {
-            MutedText("الأجرة دي بالشرائح المنشورة — اتأكد من المحطة قبل الركوب.")
+            MutedText(TransitServicesChrome.tr("الأجرة دي بالشرائح المنشورة — اتأكد من المحطة قبل الركوب."))
         }
     }
 }

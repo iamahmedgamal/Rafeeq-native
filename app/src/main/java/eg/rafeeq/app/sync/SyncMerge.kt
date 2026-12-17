@@ -23,10 +23,12 @@ import eg.rafeeq.app.expenses.Json
  * Inside a key whose value is a JSON array of objects carrying `id` (expenses
  * rows, family members, goals), items merge by id with the item's own
  * `updatedAt`/`createdAt` as its time, so two devices adding different rows
- * both survive. Item deletions inside an array are NOT tombstoned yet (no
- * per-item delete stamps exist in the stored shapes): a row deleted on one
- * device can return from the other. That is the documented remaining gap;
- * it errs toward keeping data, never toward losing it.
+ * both survive. Expense row deletions ARE tombstoned: the synced sidecar
+ * `rfq_expenses_deleted_v1` holds {"id","deletedAt"} rows, merges by id like
+ * any row array, and after the per-key merge every tombstoned id is stripped
+ * from the merged expenses array, so a deleted row cannot return from the
+ * other device (ids are unique; re-adding mints a new one). Goals carry
+ * the same sidecar (`rfq_goals_deleted_v1`) and the same stripping.
  *
  * Vault/homeOrder/settings do not merge here: vault rows are ciphertext with
  * their own meta coupling, home order is one list, settings are three scalars
@@ -142,6 +144,8 @@ object SyncMerge {
             }
         }
 
+        stripTombstonedRows(mergedKeys)
+
         val payload = Json.write(
             linkedMapOf<String, Any?>(
                 "keys" to mergedKeys,
@@ -155,6 +159,33 @@ object SyncMerge {
             changedLocal = !sameKeys(payload, localPayload),
             changedRemote = !sameKeys(payload, remotePayload)
         )
+    }
+
+    /** Removes rows whose id carries a deletion tombstone in the merged sidecar. */
+    private fun stripTombstonedRows(mergedKeys: LinkedHashMap<String, String>) {
+        stripTombstoned(mergedKeys,
+            eg.rafeeq.app.expenses.ExpensesLog.EXPENSES_KEY,
+            eg.rafeeq.app.expenses.ExpensesLog.EXPENSES_DELETED_KEY)
+        stripTombstoned(mergedKeys,
+            eg.rafeeq.app.goals.GoalsStore.KEY,
+            eg.rafeeq.app.goals.GoalsStore.DELETED_KEY)
+    }
+
+    private fun stripTombstoned(mergedKeys: LinkedHashMap<String, String>, rowsKey: String, sidecarKey: String) {
+        val rowsText = mergedKeys[rowsKey] ?: return
+        val sidecar = mergedKeys[sidecarKey] ?: return
+        val deleted = (Json.asArray(Json.parse(sidecar)) ?: return)
+            .mapNotNull { Json.asObject(it)?.let { row -> Json.string(row["id"]) } }
+            .toSet()
+        if (deleted.isEmpty()) return
+        val rows = Json.asArray(Json.parse(rowsText)) ?: return
+        val kept = rows.filter { row ->
+            val id = Json.asObject(row)?.let { Json.string(it["id"]) }
+            id == null || id !in deleted
+        }
+        if (kept.size != rows.size) {
+            mergedKeys[rowsKey] = Json.write(kept)
+        }
     }
 
     /** Compares only the keys map (sidecar-only differences need no apply/upload). */
@@ -183,7 +214,7 @@ object SyncMerge {
         val local = rows(localValue) ?: return null
         val remote = rows(remoteValue) ?: return null
         fun timeOf(row: Map<String, Any?>): Long =
-            (Json.number(row["updatedAt"]) ?: Json.number(row["createdAt"]))?.toLong() ?: 0L
+            (Json.number(row["deletedAt"]) ?: Json.number(row["updatedAt"]) ?: Json.number(row["createdAt"]))?.toLong() ?: 0L
         val merged = LinkedHashMap<String, Map<String, Any?>>()
         for (id in LinkedHashSet<String>().apply { addAll(local.keys); addAll(remote.keys) }) {
             val l = local[id]

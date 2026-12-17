@@ -17,9 +17,14 @@ object NightModes {
 
     val ALL = listOf(LIGHT, NIGHT, AMOLED, SYSTEM)
 
-    /** Unknown or missing stored values fall back to system, never to a forced dark. */
+    /**
+     * First install opens dark (Muse's decision for Ahmed, 2026-12-16, after the
+     * pale trial he rejected); «تلقائي» stays an explicit option in «حسابي».
+     * A saved valid choice is returned untouched — this only decides the
+     * missing/unknown case, so no existing user's mode ever changes.
+     */
     fun normalise(stored: String?): String =
-        if (stored != null && stored in ALL) stored else SYSTEM
+        if (stored != null && stored in ALL) stored else NIGHT
 
     fun isDark(mode: String?, systemDark: Boolean): Boolean = when (normalise(mode)) {
         NIGHT, AMOLED -> true

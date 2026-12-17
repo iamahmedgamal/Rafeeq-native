@@ -1,7 +1,7 @@
 package eg.rafeeq.app.worship.ui
 
+import eg.rafeeq.app.core.ArabicDigits
 import eg.rafeeq.app.worship.MushafPage
-import eg.rafeeq.app.ui.ltr
 
 /**
  * The two pure text helpers the mushaf reader's ayah sheet uses. They lived in the dead
@@ -21,7 +21,9 @@ internal fun ayahSheetText(page: MushafPage): Pair<String, List<IntRange>> {
     page.ayahs.forEachIndexed { i, a ->
         if (i > 0) sb.append(' ')
         val start = sb.length
-        sb.append(a.text).append(" ﴿").append(ltr("${a.n}")).append("﴾")
+        // The ayah-end marker is part of the Quran text run, so its number keeps
+        // Arabic-Indic digits (ArabicDigits.ayahMarker) — never Western.
+        sb.append(a.text).append(" ﴿").append(ArabicDigits.ayahMarker(a.n)).append("﴾")
         ranges.add(start until sb.length)
     }
     return sb.toString() to ranges

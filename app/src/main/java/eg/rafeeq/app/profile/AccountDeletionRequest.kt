@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 /**
  * Pure account-deletion request logic, extracted for testing without
  * touching ProfileLane. The lane supplies its real http/token; tests
@@ -32,7 +34,7 @@ object AccountDeletionRequest {
 
     fun outcomeTextAr(requestSent: Boolean): String =
         if (requestSent)
-            "طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من هنا أو من الموقع."
+            HomeProfileChrome.tr("طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من هنا أو من الموقع.")
         else
-            "الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب."
+            HomeProfileChrome.tr("الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب.")
 }

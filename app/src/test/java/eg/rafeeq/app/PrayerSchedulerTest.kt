@@ -38,4 +38,13 @@ class PrayerSchedulerTest {
         val now = java.time.Instant.parse("2026-12-04T10:00:00Z").toEpochMilli()
         assertEquals(listOf(true, true, true), PrayerScheduler.plan(listOf(day("2026-12-04")), prefs(all, "silent"), now).map { it.silent })
     }
+
+    @Test fun globalCityAlarmsFireInThatCitysOwnZone() {
+        // Riyadh Fajr 05:01 Asia/Riyadh (UTC+3) is 02:01Z, never Cairo-shifted.
+        val riyadh = PrayerDay("2026-12-07", "Asia/Riyadh", linkedMapOf("Fajr" to "05:01", "Dhuhr" to "11:44", "Asr" to "14:45", "Maghrib" to "17:04", "Isha" to "18:34"))
+        val all = mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "adhan", "Maghrib" to "adhan", "Isha" to "adhan")
+        val now = java.time.Instant.parse("2026-12-06T20:00:00Z").toEpochMilli()
+        val p = PrayerScheduler.plan(listOf(riyadh), prefs(all), now)
+        assertEquals(java.time.Instant.parse("2026-12-07T02:01:00Z").toEpochMilli(), p.first().atMillis)
+    }
 }

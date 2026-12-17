@@ -5,6 +5,8 @@ import eg.rafeeq.app.core.AndroidHttp
 import eg.rafeeq.app.core.AndroidLocationProvider
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.widget.PrayerWidgetPush
+import eg.rafeeq.app.worship.AsrSchool
+import eg.rafeeq.app.worship.HighLatitudeRule
 import eg.rafeeq.app.worship.PrayerDay
 import eg.rafeeq.app.worship.PrayerMonthWindow
 import eg.rafeeq.app.worship.PrayerPicker
@@ -33,17 +35,24 @@ object PrayerRefresh {
         val countryKey = store.get(PrayerPicker.COUNTRY_KEY).orEmpty()
         val countryCity = store.get(PrayerPicker.COUNTRY_CITY_KEY).orEmpty()
         val cityKey = if (WorshipCache.cityPreference(store).isNotEmpty()) store.get(WorshipCache.CITY_KEY).orEmpty() else ""
-        val needsFix = countryKey.isEmpty() && cityKey.isBlank()
+        // Only explicit «حسب موقعي» needs a fix. A fresh install (no mode saved) is the Cairo
+        // default: treating it as GPS made this return the empty cache forever when permission
+        // was never granted, so boot/worker never fetched the default place at all.
+        val needsFix = countryKey.isEmpty() && cityKey.isBlank() &&
+            store.get(WorshipCache.CITY_MODE_KEY) == "auto"
         val fix = if (needsFix) try { AndroidLocationProvider(ctx) { false }.current() } catch (e: Exception) { null } else null
         if (needsFix && fix == null) return cached
         val place = PrayerPicker.resolve(countryKey, countryCity, cityKey, fix)
-        val source = HttpPrayerTimesSource(AndroidHttp(), place.byCoords, place.latitude, place.longitude, place.method)
+        val source = HttpPrayerTimesSource(AndroidHttp(), place.byCoords, place.latitude, place.longitude, place.method, AsrSchool.read(store), HighLatitudeRule.read(store))
         val window = PrayerMonthWindow.start(LocalDate.parse(todayKey))
         val days = try { source.month(place.city, window.year, window.monthValue) } catch (e: Exception) { null }
         if (days.isNullOrEmpty()) return cached
-        val snapshot = days.firstOrNull { it.dateKey == todayKey } ?: days.firstOrNull()
+        // Name the place on the snapshot: a blank gov reached the widget as "" and it
+        // defaulted to «القاهرة» on the Cairo zone whatever place these days are for.
+        val placeLabel = PrayerPicker.placeLabel(countryKey, countryCity, cityKey, fromDevice = fix != null)
+        val snapshot = (days.firstOrNull { it.dateKey == todayKey } ?: days.firstOrNull())?.copy(gov = placeLabel)
         WorshipCache.saveDays(store, days, snapshot) { fresh, snap ->
-            PrayerWidgetPush.save(ctx, fresh, snap?.gov.orEmpty(), snap?.methodName.orEmpty(), WorshipData.ADHKAR.map { it.text })
+            PrayerWidgetPush.save(ctx, fresh, snap?.gov?.takeIf { it.isNotBlank() } ?: placeLabel, snap?.methodName.orEmpty(), WorshipData.ADHKAR.map { it.text })
         }
         return days
     }

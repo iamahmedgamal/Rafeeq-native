@@ -1,6 +1,5 @@
 package eg.rafeeq.app.worship.ui
 
-import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.worship.MushafPage
 import eg.rafeeq.app.worship.PageAyah
 import org.junit.Assert.assertEquals
@@ -17,7 +16,8 @@ class AyahSheetTextTest {
 
     @Test fun theRunIsByteIdenticalToThePlainJoinedString() {
         val (body, ranges) = ayahSheetText(page(1 to "أَحَدٌ", 2 to "صَمَدٌ"))
-        assertEquals("أَحَدٌ ﴿${ltr("1")}﴾ صَمَدٌ ﴿${ltr("2")}﴾", body)
+        // Ayah-end markers inside the Quran text keep Arabic-Indic digits.
+        assertEquals("أَحَدٌ ﴿١﴾ صَمَدٌ ﴿٢﴾", body)
         assertEquals(2, ranges.size)
     }
 

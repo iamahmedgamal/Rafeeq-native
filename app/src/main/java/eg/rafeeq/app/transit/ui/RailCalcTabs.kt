@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.layout.*
@@ -27,7 +29,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
 /** Legacy sub='brt'. Source note and expense log wired; share card NOT ported. */
 @Composable fun BrtTab(repo: TransitRepo, store: KeyValueStore) {
     val stations = repo.data.brtStations
-    if (stations.isEmpty()) { RfCard { Muted("محطات الأتوبيس الترددي مش متاحة دلوقتي.") }; return }
+    if (stations.isEmpty()) { RfCard { Muted(TransitServicesChrome.tr("محطات الأتوبيس الترددي مش متاحة دلوقتي.")) }; return }
     var q by remember { mutableStateOf("") }
     var from by remember { mutableStateOf(stations.first()) }; var to by remember { mutableStateOf(stations.getOrElse(11) { stations.last() }) }
     val solved = repo.data.solveBrtRoute(from, to)
@@ -39,18 +41,18 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 Column(Modifier.weight(1f)) { Bold(brt["name"]?.toString() ?: "", 14); Muted("${stations.size} محطة · طول المسار ${T.strOr(brt["lengthKm"])} كم · يومياً 6 ص – 12 م (كل 5–10 د)") }
                 }
             Inner {
-                Bold("حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)", 12)
-                SelectField(stations, from, { from = it }, { "من: $it" })
-                SelectField(stations, to, { to = it }, { "إلى: $it" })
+                Bold(TransitServicesChrome.tr("حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)"), 12)
+                SelectField(stations, from, { from = it }, { TransitServicesChrome.tr("من: {from}", mapOf("from" to (it))) })
+                SelectField(stations, to, { to = it }, { TransitServicesChrome.tr("إلى: {to}", mapOf("to" to (it))) })
                 if (solved != null) {
-                    if (solved.fare != null) BrandPill("التذكرة: ${ltr("${solved.fare} ج.م")}") else SoftPill("التذكرة: غير مؤكدة رسميًا")
-                    Bold("${solved.count} محطة · ~${solved.minutes} دقيقة", 12)
-                    if (solved.fare != null) SmallButton("+ سجل التكلفة", { logExpense(store, "ترددي BRT: $from ← $to", solved.fare.toDouble()) })
+                    if (solved.fare != null) BrandPill("التذكرة: ${ltr("${solved.fare} ج.م")}") else SoftPill(TransitServicesChrome.tr("التذكرة: غير مؤكدة رسميًا"))
+                    Bold(TransitServicesChrome.tr("{count} محطة · ~{minutes} دقيقة", mapOf("count" to (solved.count), "minutes" to (solved.minutes))), 12)
+                    if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, TransitServicesChrome.tr("ترددي BRT: {from} ← {to}", mapOf("from" to (from), "to" to (to))), solved.fare.toDouble()) })
                 }
             }
             T.jmaps(brt["fares"]).forEach { f -> SoftPill("${f.s("label")}: ${f.s("price")}") }
             if (T.truthy(brt["faresNote"])) Muted(brt.s("faresNote"))
-            SearchField(q, { q = it }, "ابحث باسم محطة الأتوبيس الترددي (مثال: عدلي منصور، المعادي، المريوطية)...")
+            SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم محطة الأتوبيس الترددي (مثال: عدلي منصور، المعادي، المريوطية)..."))
         }
         RfCard { shown.forEachIndexed { idx, s ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -58,7 +60,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             } } }
         // Item 21 (2026-12-09): BRT stations are bare names with no coordinates — the name-search maps button
         // is gone, like every other name-search in the app. Item 13: no source name here either.
-        Muted("التعريفة المسجلة تحتاج مراجعة دورية قبل اعتمادها كسعر حالي.")
+        Muted(TransitServicesChrome.tr("التعريفة المسجلة تحتاج مراجعة دورية قبل اعتمادها كسعر حالي."))
     }
 }
 
@@ -67,27 +69,28 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     val nets = repo.lrtNetworks
     var net by remember { mutableStateOf(initialNet) }
     fun names(id: String): List<String> = T.jmaps(nets.firstOrNull { it["id"] == id }?.get("stations")).map { it.s("name") }.filter { it.isNotEmpty() }
-    var from by remember { mutableStateOf(if (initialNet == "lrt") "عدلي منصور" else names(initialNet).firstOrNull() ?: "") }
-    var to by remember { mutableStateOf(if (initialNet == "lrt") "مدينة الفنون والثقافة" else names(initialNet).let { it[minOf(5, it.size - 1)] }) }
+    var from by remember { mutableStateOf(if (initialNet == "lrt") TransitServicesChrome.tr("عدلي منصور") else names(initialNet).firstOrNull() ?: "") }
+    var to by remember { mutableStateOf(if (initialNet == "lrt") TransitServicesChrome.tr("مدينة الفنون والثقافة") else names(initialNet).let { it[minOf(5, it.size - 1)] }) }
     val solved = repo.data.solveLrtOrMonorailRoute(net, from, to)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
-            Bold("حاسبة رحلات قطار العاصمة (LRT) والمونوريل", 12)
+            Bold(TransitServicesChrome.tr("حاسبة رحلات قطار العاصمة (LRT) والمونوريل"), 12)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(nets) { n -> val id = n.s("id")
-                TChip(when (id) { "lrt" -> "قطار العاصمة LRT"; "monorail_east" -> "مونوريل شرق النيل"; else -> "مونوريل غرب النيل" }, net == id) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l[minOf(5, l.size - 1)] } } }
-            SelectField(names(net), from, { from = it }, { "من: $it" })
-            SelectField(names(net), to, { to = it }, { "إلى: $it" })
+                TChip(when (id) { "lrt" -> TransitServicesChrome.tr("قطار العاصمة LRT"); "monorail_east" -> TransitServicesChrome.tr("مونوريل شرق النيل"); else -> TransitServicesChrome.tr("مونوريل غرب النيل") }, net == id) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l[minOf(5, l.size - 1)] } } }
+            SelectField(names(net), from, { from = it }, { TransitServicesChrome.tr("من: {from}", mapOf("from" to (it))) })
+            SelectField(names(net), to, { to = it }, { TransitServicesChrome.tr("إلى: {to}", mapOf("to" to (it))) })
             if (solved != null) Inner {
-                if (solved.fare == null) SoftPill("التعريفة غير معلنة") else BrandPill("التذكرة: ${ltr("${solved.fare} ج.م")}")
-                Bold("${solved.count} محطة · ~${solved.minutes} دقيقة", 12)
-                if (solved.fare != null) SmallButton("+ سجل التكلفة", { logExpense(store, "${solved.from} ← ${solved.to}", solved.fare.toDouble()) })
+                if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill("التذكرة: ${ltr("${solved.fare} ج.م")}")
+                Bold(TransitServicesChrome.tr("{count} محطة · ~{minutes} دقيقة", mapOf("count" to (solved.count), "minutes" to (solved.minutes))), 12)
+                if (solved.otherFareUnpublished) Muted(TransitServicesChrome.tr("{stations} تبادلية مع المونوريل، وتعريفة المونوريل مش معلنة على صفحة رسمية — السعر فوق تذكرة {operator} لوحده، ولو كملت بالمونوريل دي تذكرة تانية.", mapOf("stations" to solved.interchangeStations.joinToString(TransitServicesChrome.tr("، ")), "operator" to TransitServicesChrome.tr(if (net == "lrt") "القطار الكهربائي" else "المونوريل"))))
+                if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, "${solved.from} ← ${solved.to}", solved.fare.toDouble()) })
             }
         }
         nets.forEach { n -> RfCard {
             val st = T.jmaps(n["stations"])
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill("${st.size} محطة") }
-            SoftPill(n.s("fares"))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(TransitServicesChrome.tr("{n} محطة", mapOf("n" to (st.size)))) }
+            if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية.")) else if (n.s("fares").isNotEmpty()) SoftPill(n.s("fares"))
             if (T.truthy(n["hours"])) Muted(n.s("hours"))
             st.forEach { s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])
                 if (has) SmallButton("📍 ${HamzaFix.fixHamza(s.s("name")) ?: s.s("name")}", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }) else Body("📍 ${HamzaFix.fixHamza(s.s("name")) ?: s.s("name")}", 12, bold = true) }

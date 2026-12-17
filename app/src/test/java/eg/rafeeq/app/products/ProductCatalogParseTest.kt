@@ -44,6 +44,21 @@ class ProductCatalogParseTest {
         assertEquals(pack, seed)
     }
 
+    @Test fun arabicIndicDataDigitsDisplayWestern() {
+        val products = ProductCatalog.parse(
+            """{"items":[{"id":"p٢","name":"برجر ٨ قطع","gtin":"6223000350065",
+              "brand":"أطياب ٢","aliases":["ناجتس ٢٠"],
+              "alternatives":[{"name":"بديل ٣","reason":"سبب ٤"}]}]}"""
+        )
+        assertEquals("برجر 8 قطع", products[0].name)
+        assertEquals("أطياب 2", products[0].brand)
+        assertEquals(listOf("ناجتس 20"), products[0].aliases)
+        assertEquals("بديل 3", products[0].alternatives[0].name)
+        // Identity is never rewritten.
+        assertEquals("p٢", products[0].id)
+        assertEquals("6223000350065", products[0].gtin)
+    }
+
     @Test fun unknownShapeParsesEmptyNotCrash() {
         assertTrue(ProductCatalog.parse("""{"somethingElse":[]}""").isEmpty())
         assertTrue(ProductCatalog.parse("""{"EGYPT_PRODUCTS_SEED":[]}""").isEmpty())

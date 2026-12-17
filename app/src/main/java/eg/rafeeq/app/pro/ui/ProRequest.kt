@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,7 +102,7 @@ fun rememberProRequest(services: AppServices): ProRequest {
         }
         if (uid.isNullOrBlank()) {
             // Nothing to attach the request to: say it instead of writing a ticket no one can tie to an account.
-            result = ManualPro.SIGNED_OUT
+            result = ProTravelChrome.tr(ManualPro.SIGNED_OUT)
             return@submit
         }
         busy = true
@@ -133,7 +135,7 @@ fun rememberProRequest(services: AppServices): ProRequest {
                 outcome is TicketLoad.Loaded && source.sends -> { sent = true; result = "" }
                 // Saved but not sent: the same honest line the support form uses.
                 outcome is TicketLoad.Loaded -> result = TicketRules.LOCAL_NOTE
-                else -> result = ManualPro.SEND_FAILED
+                else -> result = ProTravelChrome.tr(ManualPro.SEND_FAILED)
             }
             busy = false
         }

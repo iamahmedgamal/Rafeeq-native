@@ -33,6 +33,7 @@ import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /** Playback. The live implementation owns the audio session and the media notification; until it exists nothing plays. */
 interface ListenPlayer {
@@ -48,13 +49,13 @@ interface ListenPlayer {
 
 /** Worship.jsx error copy for the surah player (1502-1527) and the radio (216, 441, 782, 1112), verbatim. */
 object ListenCopy {
-    const val SURAH_NO_INTERNET = "تعذر تشغيل التلاوة. تأكد من الإنترنت."
-    const val SURAH_PLAY_FAILED = "تعذر تشغيل التلاوة. تأكد من الإنترنت وجرّب مرة تانية."
-    const val SURAH_CHECK_CONNECTION = "تعذر تشغيل التلاوة. تحقق من اتصالك."
-    const val RADIO_TIMEOUT = "البث أخد وقت طويل في الاتصال. جرّب تبديل السيرفر أو حاول تاني."
-    const val RADIO_STOPPED_OR_FAILED = "البث وقف أو تعذر تشغيله. اتأكد من الاتصال وحاول تاني."
-    const val RADIO_STOPPED = "توقف البث. جرّب سيرفر تاني."
-    const val RADIO_UNAVAILABLE = "تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية."
+    val SURAH_NO_INTERNET get() = WorshipChrome.tr("تعذر تشغيل التلاوة. تأكد من الإنترنت.")
+    val SURAH_PLAY_FAILED get() = WorshipChrome.tr("تعذر تشغيل التلاوة. تأكد من الإنترنت وجرّب مرة تانية.")
+    val SURAH_CHECK_CONNECTION get() = WorshipChrome.tr("تعذر تشغيل التلاوة. تحقق من اتصالك.")
+    val RADIO_TIMEOUT get() = WorshipChrome.tr("البث أخد وقت طويل في الاتصال. جرّب تبديل السيرفر أو حاول تاني.")
+    val RADIO_STOPPED_OR_FAILED get() = WorshipChrome.tr("البث وقف أو تعذر تشغيله. اتأكد من الاتصال وحاول تاني.")
+    val RADIO_STOPPED get() = WorshipChrome.tr("توقف البث. جرّب سيرفر تاني.")
+    val RADIO_UNAVAILABLE get() = WorshipChrome.tr("تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية.")
 }
 
 object SilentPlayer : ListenPlayer {
@@ -84,13 +85,15 @@ fun stepSurah(current: Int, delta: Int): Int {
 fun surahLabel(number: Int, name: String): String = ltr(number.toString()) + ". " + name
 
 /** The player card title; the two fields below it carry their own labels. */
-const val LISTEN_TITLE = "استماع للقرآن"
+val LISTEN_TITLE get() = WorshipChrome.tr("استماع للقرآن")
 
 /** 4. الاستماع: surah player + Cairo Quran radio (Worship.jsx:1442-1477, 622-780). */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, startError: String = "", startRadioError: String = "") {
     val kv = remember { KvWorship(services.store) }
+    val listenContext = androidx.compose.ui.platform.LocalContext.current
+    fun servicesContext() = listenContext
     val p = LocalRafeeq.current
     // A saved id from an older list (or a corrupt surah number) used to show a
     // blank reciter field and silently play the fallback voice. Validate both
@@ -104,18 +107,20 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
     var surah by remember { mutableStateOf((kv.get("rafeeq_listen_surah")?.toIntOrNull() ?: 1).coerceIn(1, 114)) }
     // Not saveable: leaving or rotating stops the player (DisposableEffect
     // below), so a restored "playing" would claim audio that is not there.
-    var playing by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(ListenPlayback.playing && !ListenPlayback.isRadio) }
     var surahLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(startError) }
     var radioLoading by remember { mutableStateOf(false) }
-    var radioPlaying by remember { mutableStateOf(false) }
+    var radioPlaying by remember { mutableStateOf(ListenPlayback.playing && ListenPlayback.isRadio) }
     var radioServer by rememberSaveable { mutableStateOf(0) }
     var radioError by remember { mutableStateOf(startRadioError) }
     var surahMenu by rememberSaveable { mutableStateOf(false) }
     var reciterMenu by rememberSaveable { mutableStateOf(false) }
-    // Nothing stopped playback when this screen went away: leaving the tab, or closing the app's reader, left the
-    // recitation or the live stream running with no control on screen anywhere.
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { player.stop() } }
+    // Playback is application-scoped with a foreground-service notification
+    // (ListenPlaybackService): leaving this screen keeps the radio/surah
+    // playing in the background, controllable from the notification, and
+    // returning here restores the true state above. It is never stopped by
+    // navigation alone.
 
     fun playSurah(next: Int, reciterId: String = reciter) {
         val target = if (next in 1..114) next else stepSurah(surah, if (next < 1) -1 else 1)
@@ -133,7 +138,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             playing = false
             surahLoading = false
             player.stop()
-            error = "التلاوة الكاملة مش متاحة للقارئ ده حالياً. جرّب قارئ تاني."
+            error = WorshipChrome.tr("التلاوة الكاملة مش متاحة للقارئ ده حالياً. جرّب قارئ تاني.")
             return
         }
         // «بيتشغّل دلوقتي» only once audio actually starts, not while the
@@ -143,8 +148,16 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
         val name = WorshipData.SURAHS.getOrNull(target - 1)?.name ?: ""
         player.play(
             url, name,
-            onError = { msg -> error = msg; playing = false; surahLoading = false },
-            onPrepared = { playing = true; surahLoading = false },
+            onError = { msg ->
+                error = msg; playing = false; surahLoading = false
+                ListenPlayback.clear()
+                eg.rafeeq.app.worship.ui.ListenPlaybackService.stop(servicesContext())
+            },
+            onPrepared = {
+                playing = true; surahLoading = false
+                ListenPlayback.mark(name, radio = false)
+                eg.rafeeq.app.worship.ui.ListenPlaybackService.start(servicesContext(), name)
+            },
         )
     }
 
@@ -160,15 +173,21 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
         playing = false
         surahLoading = false
         player.play(
-            WorshipData.RADIO_FALLBACKS[server], "إذاعة القرآن الكريم من القاهرة",
+            WorshipData.RADIO_FALLBACKS[server], WorshipChrome.tr("إذاعة القرآن الكريم من القاهرة"),
             onError = { msg ->
                 if (msg.isNotEmpty() && attemptsLeft > 1) {
                     playRadio((server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1)
                 } else {
                     radioError = msg; radioPlaying = false; radioLoading = false
+                    ListenPlayback.clear()
+                    eg.rafeeq.app.worship.ui.ListenPlaybackService.stop(servicesContext())
                 }
             },
-            onPrepared = { radioPlaying = true; radioLoading = false },
+            onPrepared = {
+                radioPlaying = true; radioLoading = false
+                ListenPlayback.mark(WorshipChrome.tr("إذاعة القرآن الكريم من القاهرة"), radio = true)
+                eg.rafeeq.app.worship.ui.ListenPlaybackService.start(servicesContext(), WorshipChrome.tr("إذاعة القرآن الكريم من القاهرة"))
+            },
         )
     }
 
@@ -184,7 +203,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 value = WorshipData.RECITERS.firstOrNull { it.id == reciter }?.name ?: "",
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("القارئ", fontSize = RafeeqType.caption) },
+                label = { Text(WorshipChrome.tr("القارئ"), fontSize = RafeeqType.caption) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = reciterMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
@@ -209,7 +228,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 value = surahLabel(surah, current?.name ?: ""),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("السورة", fontSize = RafeeqType.caption) },
+                label = { Text(WorshipChrome.tr("السورة"), fontSize = RafeeqType.caption) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = surahMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
@@ -238,24 +257,24 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
-            RfButtonSecondary("السابقة", onClick = { playSurah(stepSurah(surah, -1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
+            RfButtonSecondary(WorshipChrome.tr("السابقة"), onClick = { playSurah(stepSurah(surah, -1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
             RfButton(
-                if (surahLoading) "جاري التشغيل… اضغط للإلغاء" else if (playing) "إيقاف" else "تشغيل",
+                if (surahLoading) WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء") else if (playing) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("تشغيل"),
                 onClick = {
-                    if (playing || surahLoading) { playing = false; surahLoading = false; player.stop() }
+                    if (playing || surahLoading) { playing = false; surahLoading = false; player.stop(); ListenPlayback.clear(); ListenPlaybackService.stop(servicesContext()) }
                     else playSurah(surah)
                 }, modifier = Modifier.weight(1.2f), contentPadding = tight
             )
-            RfButtonSecondary("التالية", onClick = { playSurah(stepSurah(surah, 1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
+            RfButtonSecondary(WorshipChrome.tr("التالية"), onClick = { playSurah(stepSurah(surah, 1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
         }
         if (playing) {
             Spacer(Modifier.height(6.dp))
-            MutedText("بيتشغّل دلوقتي: ${current?.name ?: ""}")
+            MutedText(WorshipChrome.tr("بيتشغّل دلوقتي: {name}", mapOf("name" to (current?.name ?: ""))))
         }
         if (error.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
-            RfButtonSecondary("حاول تاني", onClick = { playSurah(surah) })
+            RfButtonSecondary(WorshipChrome.tr("حاول تاني"), onClick = { playSurah(surah) })
         }
     }
 
@@ -272,18 +291,20 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 Icon(painterResource(R.drawable.lucide_radio), null, Modifier.size(28.dp), tint = p.brandText)
             }
             Spacer(Modifier.height(10.dp))
-            Text("إذاعة القرآن الكريم من القاهرة", fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
+            Text(WorshipChrome.tr("إذاعة القرآن الكريم من القاهرة"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText("بث مباشر.")
+            MutedText(WorshipChrome.tr("بث مباشر."))
             Spacer(Modifier.height(14.dp))
             RfButton(
-                if (radioLoading) "جاري التشغيل… اضغط للإلغاء"
-                else if (radioPlaying) "إيقاف مؤقت" else "تشغيل البث المباشر",
+                if (radioLoading) WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء")
+                else if (radioPlaying) WorshipChrome.tr("إيقاف مؤقت") else WorshipChrome.tr("تشغيل البث المباشر"),
                 onClick = {
                     if (radioPlaying || radioLoading) {
                         radioPlaying = false
                         radioLoading = false
                         player.stop()
+                        ListenPlayback.clear()
+                        ListenPlaybackService.stop(servicesContext())
                     } else {
                         // The server the person picked with «تبديل السيرفر» is
                         // the one that plays; this used to reset to server 0,
@@ -293,7 +314,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 }
             )
             Spacer(Modifier.height(RafeeqSpacing.sm))
-            RfButtonSecondary("تبديل السيرفر", onClick = {
+            RfButtonSecondary(WorshipChrome.tr("تبديل السيرفر"), onClick = {
                 val next = (radioServer + 1) % WorshipData.RADIO_FALLBACKS.size
                 if (radioPlaying || radioLoading) {
                     playRadio(next, WorshipData.RADIO_FALLBACKS.size)
@@ -302,11 +323,11 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 }
             })
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText("السيرفر ${radioServer + 1} من ${WorshipData.RADIO_FALLBACKS.size}")
+            MutedText(WorshipChrome.tr("السيرفر {n} من {total}", mapOf("n" to (radioServer + 1), "total" to (WorshipData.RADIO_FALLBACKS.size))))
             if (radioError.isNotEmpty() && !radioPlaying && !radioLoading) {
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 Text(radioError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
-                RfButtonSecondary("حاول تاني", onClick = {
+                RfButtonSecondary(WorshipChrome.tr("حاول تاني"), onClick = {
                     playRadio(radioServer, WorshipData.RADIO_FALLBACKS.size)
                 })
             }

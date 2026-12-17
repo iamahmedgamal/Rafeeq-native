@@ -7,7 +7,7 @@ data class Step(val station: String, val line: String?)
 data class Interchange(val station: String, val from: String?, val to: String?)
 data class MetroRoute(val from: String, val to: String, val count: Int, val minutes: Int, val fare: Int, val interchanges: List<Interchange>, val steps: List<Step>)
 data class BrtRoute(val from: String, val to: String, val count: Int, val fare: Int?, val minutes: Int, val steps: List<String>)
-data class LrtRoute(val networkName: String, val from: String, val to: String, val count: Int, val fare: Int?, val fareConfirmed: Boolean, val minutes: Int, val steps: List<Map<String, Any?>>)
+data class LrtRoute(val networkName: String, val from: String, val to: String, val count: Int, val fare: Int?, val fareConfirmed: Boolean, val minutes: Int, val steps: List<Map<String, Any?>>, val interchangeStations: List<String>, val otherFareUnpublished: Boolean)
 
 class TransitData(val root: Map<String, Any?>) {
     private fun m(k: String): Map<String, Any?> = T.jmap(root[k])
@@ -60,19 +60,42 @@ class TransitData(val root: Map<String, Any?>) {
         return MetroRoute(from, to, count, minutes, fare, inter, steps)
     }
 
-    fun solveBrtRoute(from: String, to: String): BrtRoute? {
+    // Old BRT names carried the interchange hint inside the name; the clean name lives in
+    // BRT_ROUTE.stations. Mirror of canonicalBrtStation in web src/data/transit.js so a saved
+    // or fixture old name still solves instead of returning null (270 of 870 ordered pairs).
+    private val brtLegacyNames = mapOf(
+        "المرج (تبادلية مترو 1)" to "المرج",
+        "عدلي منصور (تبادلية مترو 3 وLRT)" to "عدلي منصور",
+        "المشير طنطاوي (مونوريل)" to "المشير طنطاوي",
+        "الزهراء (مترو 1)" to "الزهراء",
+        "صن كابيتال (طريق الفيوم)" to "صن كابيتال",
+    )
+
+    fun canonicalBrtStation(name: String): String? {
+        val raw = name.trim()
         val list = brtStations
-        val i1 = list.indexOf(from); val i2 = list.indexOf(to)
-        if (i1 == -1 || i2 == -1 || i1 == i2) return null
-        val steps = if (i1 < i2) list.subList(i1, i2 + 1) else list.subList(i2, i1 + 1).reversed()
-        val count = steps.size
-        val fare = if (count <= 4) 5 else if (count <= 10) 10 else if (count <= 14) 15 else null
-        return BrtRoute(from, to, count, fare, max(5, (count - 1) * 3), steps)
+        if (list.contains(raw)) return raw
+        brtLegacyNames[raw]?.let { return it }
+        val bare = raw.replace(Regex("\\s*\\([^)]*\\)\\s*$"), "").trim()
+        return if (list.contains(bare)) bare else null
     }
 
+    fun solveBrtRoute(from: String, to: String): BrtRoute? {
+        val list = brtStations
+        val fromName = canonicalBrtStation(from); val toName = canonicalBrtStation(to)
+        val i1 = list.indexOf(fromName); val i2 = list.indexOf(toName)
+        if (fromName == null || toName == null || i1 == -1 || i2 == -1 || i1 == i2) return null
+        val steps = if (i1 < i2) list.subList(i1, i2 + 1) else list.subList(i2, i1 + 1).reversed()
+        val count = steps.size
+        val fare = if (count <= 4) 5 else if (count <= 9) 10 else if (count <= 14) 15 else null
+        return BrtRoute(fromName, toName, count, fare, max(5, (count - 1) * 3), steps)
+    }
+
+    // Mirror of lrtOrMonorailFare in web src/data/transit.js: no official page publishes a
+    // monorail fare (east or west), so monorail returns null and the UI shows
+    // «التعريفة غير معلنة» instead of an unconfirmed number. Only the LRT ladder is published.
     fun lrtOrMonorailFare(networkId: String, count: Int): Int? = when (networkId) {
         "lrt" -> if (count <= 3) 10 else if (count <= 7) 15 else 20
-        "monorail_east" -> if (count <= 5) 20 else if (count <= 10) 40 else if (count <= 15) 55 else 80
         else -> null
     }
 
@@ -101,7 +124,14 @@ class TransitData(val root: Map<String, Any?>) {
         val count = steps.size
         val fare = lrtOrMonorailFare(networkId, count)
         val per = if (networkId == "lrt") 5 else 3
-        return LrtRoute(T.strOr(net["name"]), from, to, count, fare, fare != null, max(5, (count - 1) * per), steps)
+        // Mirror of solveLrtOrMonorailRoute in web src/data/transit.js: a station name that also
+        // exists in another network is an interchange, not a shared ticket. The fare buys this
+        // operator's ride only; carrying on with the other operator is a second ticket, and that
+        // operator's fare can be unpublished (monorail fares are null in the data).
+        val others = lrtAndMonorail.filter { it["id"] != networkId }
+        val interchangeStations = path.filter { name -> others.any { o -> T.jmaps(o["stations"]).any { it["name"] == name } } }
+        val otherFareUnpublished = others.any { o -> o["fares"] == null && T.jmaps(o["stations"]).any { interchangeStations.contains(it["name"]) } }
+        return LrtRoute(T.strOr(net["name"]), from, to, count, fare, fare != null, max(5, (count - 1) * per), steps, interchangeStations, otherFareUnpublished)
     }
 
     companion object {

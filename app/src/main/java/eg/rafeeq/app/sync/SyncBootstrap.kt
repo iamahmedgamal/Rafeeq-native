@@ -74,7 +74,9 @@ object SyncBootstrap {
         if (auth != null) {
             auth.addAuthStateListener { firebaseAuth ->
                 val uid = try {
-                    firebaseAuth.currentUser?.uid
+                    // Anonymous = guest: never bind sync bookkeeping to it (binding
+                    // resets meta) and never launch a pass under it.
+                    firebaseAuth.currentUser?.takeIf { !it.isAnonymous }?.uid
                 } catch (e: Exception) {
                     null
                 }
