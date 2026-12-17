@@ -50,7 +50,8 @@ fun runModelParity(): Int {
         .joinToString("") { "%02x".format(it.toInt() and 0xff) }
     val lockSha = lock["dataSha256"]?.toString()
     val lockFresh = lockSha != null && lockSha == dataSha
-    if (!lockFresh) println("LOCK STALE: transit_data.json is $dataSha, the lock was generated against ${lockSha ?: "(no hash)"} - rebuild it from build/lock-actual.json")
+    // A stale lock is one named failure, never a quiet skip: green has to mean every lock check ran.
+    if (!lockFresh) chk(false) { "LOCK STALE: transit_data.json is $dataSha, the lock was generated against ${lockSha ?: "(no hash)"} - rebuild it from lock-actual.json" }
     fun lockChk(ok: Boolean, m: () -> String) { if (lockFresh) chk(ok, m) }
     for (c in lock["enrFmt"] as List<List<Any?>>) lockChk(enr.formatClasses(c[0] as List<List<Any?>>) == c[1]) { "LOCK enrFmt $c" }
     val rail = TransitModel.railStations(trains)
