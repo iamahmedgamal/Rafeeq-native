@@ -1,6 +1,5 @@
 package eg.rafeeq.app.transit
 
-import java.text.Collator
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
@@ -69,10 +68,8 @@ object TransitModel {
     @Suppress("UNCHECKED_CAST")
     fun cleanTrains(trains: List<JMap>): List<JMap> = trains.map { t -> LinkedHashMap(t).also { it["stops"] = ((t["stops"] as? List<Any?>) ?: emptyList()).filterIsInstance<String>() } }
     @Suppress("UNCHECKED_CAST")
-    fun railStations(allTrains: List<JMap>): List<String> {
-        val c = Collator.getInstance(Locale("ar")); c.strength = Collator.TERTIARY
-        return allTrains.flatMap { T.jstrings(it["stops"]) }.distinct().sortedWith { a, b -> c.compare(a, b) }
-    }
+    fun railStations(allTrains: List<JMap>): List<String> =
+        allTrains.flatMap { T.jstrings(it["stops"]) }.distinct().sortedWith(arabicNameOrder)
     fun filterBuses(buses: List<JMap>, q: String): List<Int> {
         val n = T.trim(q).lowercase()
         return buses.mapIndexedNotNull { i, b -> if (n.isEmpty() || "${T.str(b["no"])} ${T.str(b["type"])} ${T.str(b["route"])}".lowercase().contains(n)) i else null }
@@ -221,4 +218,31 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
         if (no == "965" && Regex("المنصورة").containsMatchIn(T.strOr(train?.get("line")))) return "الدرجة غير مؤكدة"
         return ""
     }
+}
+
+/**
+ * The order Arabic station names are read in. `java.text.Collator("ar")` keeps أ/إ/آ as letters of
+ * their own and files them before bare ا, so «أسوان» sorted ahead of «اباظه» — nobody looks for a
+ * station under a separate «أ». The web sorts with `localeCompare('ar')`, which files all four alef
+ * forms under «ا», and the station list has to read the same in both. Folding أإآٱ to ا, ى to ي and
+ * dropping harakat and tatweel reproduces the web's order over all 650 stations; folding ة to ه does
+ * NOT (seven names swap, «القاهرة (رمسيس)» and «القاهره» among them), so ة keeps its own weight.
+ */
+internal fun arabicSortKey(s: String): String {
+    val out = StringBuilder(s.length)
+    for (ch in s) when {
+        ch == 'أ' || ch == 'إ' || ch == 'آ' || ch == 'ٱ' -> out.append('ا')
+        ch == 'ى' -> out.append('ي')
+        ch == 'ـ' -> {}
+        ch in '\u064B'..'\u0652' -> {}
+        ch == '\u0670' || ch in '\u0653'..'\u0655' -> {}
+        else -> out.append(ch)
+    }
+    return out.toString()
+}
+
+/** [arabicSortKey] first, then the text itself, so two names that fold alike keep a fixed order. */
+internal val arabicNameOrder = Comparator<String> { a, b ->
+    val c = arabicSortKey(a).compareTo(arabicSortKey(b))
+    if (c != 0) c else a.compareTo(b)
 }
