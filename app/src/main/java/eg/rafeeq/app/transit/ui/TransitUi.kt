@@ -127,12 +127,10 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // never a solid brand fill competing with the screen's real button.
     val fill by animateColorAsState(if (selected) (if (dark) p.night2 else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
     // COMPACT (Mewiz, 2026-12-15: the transit chips are big and eat the
-    // screen). The height stays 44dp and the sides 16dp: a guard test
-    // (MushafReaderColorsTest.transportTilesKeepBreathingPadding) holds those
-    // two values because Ahmed had called the label squeezed at 8dp sides and
-    // a 34dp pill. The screen is given back through the inner vertical
-    // padding (4dp, was 7dp) and the row spacing instead.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(50), color = fill,
+    // screen). The sides stay 16dp — Ahmed called the label squeezed at 8dp — and the height is
+    // 48dp, the standard touch target (Muse, 2026-12-17 evening: the code had 44, the expected 48).
+    // The screen is still given back through the inner vertical padding (4dp) and the row spacing.
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(50), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Box(contentAlignment = Alignment.Center) {
             Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
