@@ -18,8 +18,11 @@ on:
         default: "website"
       # The full sweep takes 25-45 minutes and Ahmed counts every one of them. "targeted" runs
       # scripts/targeted.sh: the shots that are actually missing, nothing else.
+      # A full sweep is 69 shots and does not fit the 15-minute step cap Ahmed set (run 50184026717
+      # was killed at 15:00 with 42 names missing). day + night are the same sweep split in two runs
+      # on ONE hash, each under the cap; the expected list follows the phase.
       shots:
-        description: "all (full sweep) or targeted (the missing shots only)"
+        description: "all | targeted | day | night"
         required: false
         default: "all"
 
@@ -96,6 +99,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           OUT: shots
+          PHASE: ${{ inputs.shots == 'night' && 'night' || (inputs.shots == 'day' && 'day' || 'all') }}
           # كل لقطة بتطبع أول ١٢ حرف من الهاش في ركنها (Muse, 18 Dec): الصورة تبقى دليل قايم بذاته.
           GIT_SHA: ${{ github.sha }}
         with:
@@ -140,7 +144,11 @@ jobs:
         run: |
           set -uo pipefail
           LIST=scripts/expected-shots.txt
-          if [ "${{ inputs.shots }}" = "targeted" ]; then LIST=scripts/expected-targeted.txt; fi
+          case "${{ inputs.shots }}" in
+            targeted) LIST=scripts/expected-targeted.txt ;;
+            day) LIST=scripts/expected-day.txt ;;
+            night) LIST=scripts/expected-night.txt ;;
+          esac
           test -f "$LIST" || { echo "::error::$LIST is missing"; exit 1; }
           missing=0
           while read -r name; do

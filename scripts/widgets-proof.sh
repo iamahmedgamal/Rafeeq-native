@@ -332,6 +332,7 @@ sleep 3
 log "device zone: $(adb shell getprop persist.sys.timezone < /dev/null 2>/dev/null | tr -d '\r')"
 log "device date: $(adb shell date < /dev/null 2>/dev/null | tr -d '\r')"
 
+day_phase() {
 # ============ ١) الودجت على الشاشة الرئيسية ============
 # المحاولة التانية للمكان: geo fix وmock_location **قبل** ما التطبيق يشتغل (المحاولة الأولى كانت بعده
 # والتطبيق كتب place فاضي).
@@ -824,6 +825,9 @@ PYPROD
 else
   log "PROBE FAILED 62-products: مفيش كارت «دليل المنتجات» على الرئيسية"
 fi
+}
+
+night_phase() {
 
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3; dump
@@ -849,6 +853,9 @@ if [ -s /tmp/ayahinfo.db ]; then
 fi
 into_reader() { # يدخل القارئ من أي حالة: يشيل إشعار أول تشغيل ويضغط «كمّل من هنا»
   tap "فهمت" >/dev/null 2>&1 || true; sleep 2; dump
+  # مرحلة الليل بتشتغل لوحدها (بدون قسم ٣ النهاري)، فقاعدة الآيات مش موجودة على الجهاز — بننزّلها
+  # من نفس القارئ بدل ما اللقطة تطلع على شاشة «محتاج بيانات الآيات».
+  if grep -q 'نزّلها' /tmp/ui.xml; then tap "نزّلها" >/dev/null 2>&1 || true; sleep 15; dump; fi
   if grep -q 'كمّل من هنا' /tmp/ui.xml; then tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6; dump; fi
 }
 mushaf_night() { # mushaf_night <page> <name>
@@ -1231,3 +1238,12 @@ clear_overlays || true
 probe 60b-home-en 'Main sections' 20 'Home' || true
 fabcheck 60b-home-en
 log "done"
+
+}
+
+# phase: day | night | all (all = one script, needs > 15 min on the emulator)
+case "${PHASE:-all}" in
+  day) day_phase ;;
+  night) night_phase ;;
+  *) day_phase; night_phase ;;
+esac
