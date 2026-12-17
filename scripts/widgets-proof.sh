@@ -954,6 +954,20 @@ share_clip() { # share_clip <name>
   fi
 }
 share_clip f-share-sheet
+# 97/98: كتلة الاشتراك اليدوي — الممر بقى physical right في اللغتين (ميوز، ١٧ ديسمبر).
+# التغيير تصميم مش إصلاح، فمطلوب لقطة إنجليزي ولقطة عربي على نفس الهاش.
+manualpro() { # manualpro <name> <theme> <lang>
+  set_lang "$2" "$3"
+  restart_home
+  goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  clear_overlays || true
+  goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
+  scroll_to_end 8
+  probe "$1" 'الاشتراك اليدوي|Manual Rafeeq Pro subscription' 20 || true
+  fabcheck "$1"
+}
+manualpro 97-manualpro-ar dark ar
+manualpro 98-manualpro-en dark en
 # 95: كارت الدليل بالإنجليزي — الباجد والهيدج تحت الكارت
 restart_home
 tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true

@@ -3,12 +3,14 @@ package eg.rafeeq.app.i18n
 /**
  * Expenses English dictionary (Ahmed, 17 Dec 2026): every label, button, empty/error state,
  * content description and template in expenses, the monthly/household budget, goals, the
- * report/share strings and the widget strings. Keyed by the Arabic source string; an
- * untranslated string stays visibly Arabic and fails the coverage test. Stored category
- * names stay Arabic keys — only their display translates through this dictionary; user
- * notes/custom categories are never looked up as chrome. Currency ج.م shows as EGP.
- * Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 254 (web mirror: src/utils/expensesI18n.js, generated from the same source).
+ * bills calculator, the report/share strings and the widget strings. Keyed by the Arabic
+ * source string; an untranslated string stays visibly Arabic and fails the coverage test.
+ * Stored category names stay Arabic keys — only their display translates through this
+ * dictionary; user notes/custom categories are never looked up as chrome. Currency ج.م
+ * shows as EGP. Templates use {name} placeholders filled by [tr] after lookup.
+ * Entries: 288 (254 generated from one source for both surfaces; 34 bills-calculator
+ * entries added native-side 17 Dec 2026 — web mirror owed).
+ * Web mirror: src/utils/expensesI18n.js.
  */
 object ExpensesChrome {
     val en: Map<String, String> = mapOf(
@@ -266,6 +268,43 @@ object ExpensesChrome {
         "سجّل مصروف" to "Log an expense",
         "اكتب مبلغ صح أكبر من صفر" to "Enter a valid amount above zero",
         "ما اتحفظش، جرّب تاني" to "Couldn't save — try again",
+        // Bills calculator (lanes/BillsLane + bills/InvoiceEstimate labels, units and
+        // rejection reasons). The Arabic label/unit/reason stay the logic values; only
+        // their display goes through here.
+        "حاسبة الفواتير" to "Bill calculator",
+        "احسبها قبل ما تدفع" to "Work it out before you pay",
+        "اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده." to "Enter the tariff and charges from your bill; Rafeeq never assumes prices of its own.",
+        "نوع الفاتورة" to "Bill type",
+        "كهربا" to "Electricity",
+        "مياه" to "Water",
+        "غاز" to "Gas",
+        "إنترنت" to "Internet",
+        "موبايل" to "Mobile",
+        "كيلوواط ساعة" to "kWh",
+        "متر مكعب" to "m³",
+        "وحدة استهلاك" to "consumption unit",
+        "شهر" to "month",
+        "قراءة العداد" to "Meter reading",
+        "القراءة السابقة" to "Previous reading",
+        "القراءة الحالية" to "Current reading",
+        "الاستهلاك = القراءة الحالية − القراءة السابقة ({unit})" to "Usage = current reading − previous reading ({unit})",
+        "فاتورة شهرية" to "Monthly bill",
+        "هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد." to "Enter the plan price as the unit price; the quantity counts as one month.",
+        "الأسعار والرسوم" to "Prices and charges",
+        "سعر {unit} بالجنيه" to "Price per {unit} (EGP)",
+        "رسوم ثابتة" to "Fixed charges",
+        "مبالغ إضافية" to "Additional amounts",
+        "خصم (لو موجود)" to "Discount (if any)",
+        "احسب الفاتورة" to "Calculate the bill",
+        "الإجمالي التقديري" to "Estimated total",
+        "الاستهلاك ({usage} {unit})" to "Usage ({usage} {unit})",
+        "الخصم" to "Discount",
+        "ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية." to "This is a rough estimate based on the numbers you entered, not a payment demand or an official tariff.",
+        "راجع الأرقام اللي كتبتها" to "Check the numbers you entered",
+        "الأسعار والرسوم والخصم لازم تكون صفر أو أكتر" to "Prices, charges and discount must be zero or more",
+        "قراءات العداد ما ينفعش تكون بالسالب" to "Meter readings can't be negative",
+        "القراءة الحالية أقل من القراءة السابقة" to "The current reading is lower than the previous reading",
+        "الخصم أكبر من قيمة الاستهلاك والرسوم" to "The discount is more than the usage and charges",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
