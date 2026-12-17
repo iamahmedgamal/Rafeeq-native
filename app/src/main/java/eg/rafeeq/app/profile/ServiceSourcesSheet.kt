@@ -3,6 +3,7 @@ package eg.rafeeq.app.profile
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -172,7 +173,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 row.lines.forEach { line ->
                                     Column(
                                         Modifier.fillMaxWidth()
-                                            .androidx.compose.foundation.background(if (dark) p.night else p.paper, RoundedCornerShape(8.dp))
+                                            .background(if (dark) p.night else p.paper, RoundedCornerShape(8.dp))
                                             .padding(8.dp)
                                     ) {
                                         Text(line.text, fontSize = 12.sp, lineHeight = 24.sp, color = ink)
@@ -225,7 +226,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             }
         }
         Box(
-            Modifier.fillMaxWidth().androidx.compose.foundation.background(p.brand, RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().background(p.brand, RoundedCornerShape(12.dp))
                 .clickable(onClick = onClose).padding(vertical = 8.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center
         ) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = 14.sp, color = androidx.compose.ui.graphics.Color.White) }

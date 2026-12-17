@@ -81,6 +81,7 @@ internal fun foldStationName(s: String): String {
     return out.toString()
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun MetroMapDialog(
     repo: TransitRepo,

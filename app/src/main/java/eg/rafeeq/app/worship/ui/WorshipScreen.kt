@@ -862,7 +862,10 @@ fun AdhkarScreen(services: AppServices, initialAllCategories: Boolean = false) {
     AdhkarBody(services, initialAllCategories)
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+)
 @Composable
 private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = false) {
     val kv = remember { KvWorship(services.store) }
