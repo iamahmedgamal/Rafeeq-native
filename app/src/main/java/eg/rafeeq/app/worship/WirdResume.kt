@@ -1,5 +1,6 @@
 package eg.rafeeq.app.worship
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.expenses.Json
 import java.time.Instant
 
@@ -191,6 +192,6 @@ object WirdResumeReader {
     fun wirdResumeLabel(resume: WirdResume?): String {
         if (resume == null || resume.page == 0) return ""
         val surah = cleanText(resume.surahName, 40)
-        return if (surah.isNotEmpty()) "صفحة ${resume.page} · سورة $surah" else "صفحة ${resume.page}"
+        return if (surah.isNotEmpty()) HomeProfileChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to surah)) else HomeProfileChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to ""))
     }
 }

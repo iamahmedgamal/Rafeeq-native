@@ -132,7 +132,7 @@ object ShareCardImage {
         val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = PAPER; textSize = 38f; typeface = bold; textAlign = Paint.Align.RIGHT
         }
-        c.drawText("رفيق", W - PAD - 96f, 112f, brandPaint)
+        c.drawText(if (spec.english) "Rafeeq" else "رفيق", W - PAD - 96f, 112f, brandPaint)
         if (spec.tag.isNotBlank()) {
             val tagPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = SUN; textSize = 27f; typeface = bold; textAlign = Paint.Align.CENTER
@@ -187,7 +187,7 @@ object ShareCardImage {
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = MINT; textSize = 26f; typeface = semi; textAlign = Paint.Align.RIGHT
             }
-            c.drawText("والباقي جوه التطبيق", W - PAD, afterRows + 34f, p)
+            c.drawText(if (spec.english) "and the rest is in the app" else "والباقي جوه التطبيق", W - PAD, afterRows + 34f, p)
         }
         if (footnote != null) {
             c.save(); c.translate(PAD, footTop); footnote.draw(c); c.restore()
@@ -200,7 +200,7 @@ object ShareCardImage {
         val ctaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = DEEP; textSize = 30f; typeface = bold; textAlign = Paint.Align.RIGHT
         }
-        c.drawText("حمّل رفيق مجانًا", W - PAD - 110f, stripTop + 64f, ctaPaint)
+        c.drawText(if (spec.english) "Download Rafeeq free" else "حمّل رفيق مجانًا", W - PAD - 110f, stripTop + 64f, ctaPaint)
         val hostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = DEEP; textSize = 27f; typeface = bold; textAlign = Paint.Align.LEFT
         }

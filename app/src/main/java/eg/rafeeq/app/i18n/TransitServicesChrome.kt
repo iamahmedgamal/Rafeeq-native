@@ -1456,6 +1456,11 @@ Data {date}",
         ". مش سعر ثابت، بيتغير حسب اليوم والدرجة." to ". Not a fixed price, it changes with the day and the class.",
         "الموقع ما ردّش، والتوافر مش متأكد. جرّب تاني أو احجز من موقع الشركة." to "The site did not respond and availability is not confirmed. Try again or book on the company site.",
         "{cached} / {total} محفوظة أوفلاين" to "{cached} / {total} saved offline",
+        // 18 Dec 2026: the worship lane, ENR train name and the live-seat lines.
+        "حسب موقعك" to "From your location",
+        "قطار {name}" to "Train {name}",
+        "المقاعد مش متاحة دلوقتي" to "Seats are not available right now",
+        "آخر تحديث من {n} دقيقة" to "Last update {n} minutes ago",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

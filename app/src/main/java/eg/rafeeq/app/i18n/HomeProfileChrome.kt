@@ -638,6 +638,22 @@ object HomeProfileChrome {
         "لو مسحت باركود مش موجود في دليل المنتجات، التطبيق بيقولك إنه مش في الدليل وخلاص. مفيش رقم باركود بيتبعت لينا، ومفيش أي حاجة بتتحفظ عن المسح. ولو ضغطت «ابلغني لما يتضاف»، التنبيه ده بيتحفظ على جهازك وبيوصلك من التطبيق نفسه، مش من سيرفر ومش برمز إشعارات." to "If you scan a barcode that is not in the product guide, the app tells you it is not there and nothing more. No barcode number is sent to us and nothing about the scan is stored. If you tap «tell me when it is added», that alert is saved on your phone and arrives from the app itself, not from a server and not by a push token.",
         "رفيق Pro في نسخة Google Play بيتدفع من خلال Google Play بس، وبيانات الدفع بتفضل عند جوجل ومش بتوصلنا." to "Rafeeq Pro in the Google Play build is paid through Google Play only, and the payment details stay with Google and never reach us.",
         "التطبيق مابيقرأش أي كود دعوة من Google Play، ومابيتتبعش من أي رابط أو حملة تثبيت." to "The app does not read any referral code from Google Play, and is not tracked from any link or install campaign.",
+        // 18 Dec 2026: the app host, qr, ticket store, device info, adhan, mushaf and ticket labels.
+        "القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي." to "This section is paused by the team for now; the rest of the app works normally.",
+        "ارجع للرئيسية" to "Back to home",
+        "تعذر رسم الرمز. جرّب تقصّر البيانات." to "Could not draw the code. Try shorter data.",
+        "سجل المحادثات ما اتحمّلش. جرّب تاني." to "The conversation history didn't load. Try again.",
+        "تطبيق أندرويد (APK)" to "Android app (APK)",
+        "جهاز أندرويد" to "Android device",
+        "تذكير رفيق" to "Rafeeq reminder",
+        "الأذان" to "Adhan",
+        "{surah} — آية {n}" to "{surah} — verse {n}",
+        "صورة {surah} — آية {n}" to "Surah {surah} — verse {n}",
+        "بلاغ: {name}" to "Report: {name}",
+        "رسالة" to "Message",
+        "غير كده" to "Other",
+        "القسم ده متاحش دلوقتي" to "This section is not available right now",
+        "اتصال بـ {name}، {number}" to "Call {name}, {number}",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

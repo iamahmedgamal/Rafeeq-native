@@ -82,7 +82,7 @@ object SearchIndex {
         }
         val known = GROUP_ORDER.toSet()
         val rest = hits.filter { it.group !in known }.take(perGroup)
-        val allGroups = if (rest.isEmpty()) groups else groups + SearchGroup("غير كده", rest)
+        val allGroups = if (rest.isEmpty()) groups else groups + SearchGroup(HomeProfileChrome.tr("غير كده"), rest)
         return SearchResult(query, allGroups, if (allGroups.isEmpty()) nearest(q, items) else emptyList())
     }
 

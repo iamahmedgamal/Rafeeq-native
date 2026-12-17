@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.bus
 
+import eg.rafeeq.app.i18n.LanesChrome
 import java.time.Instant
 import java.time.LocalDate
 
@@ -165,7 +166,7 @@ object BusOperators {
                 id = BusOperatorIds.WHITEBUS, nameAr = "وايت باص", kind = BusOperatorKind.HANDOFF,
                 siteUrl = "https://whitebusegypt.com",
                 bookingUrl = "https://whitebusegypt.com",
-                handoffReasonAr = "وايت باص ملهاش واجهة برمجية عامة للحجز أو المقاعد، فالرحلات والأسعار الحية مش متاحة هنا — احجز من موقع الشركة.",
+                handoffReasonAr = LanesChrome.tr("وايت باص ملهاش واجهة برمجية عامة للحجز أو المقاعد، فالرحلات والأسعار الحية مش متاحة هنا — احجز من موقع الشركة."),
             ),
         ),
         HandoffBusOperator(
@@ -174,7 +175,7 @@ object BusOperators {
                 // No single booking site exists for these companies: the action is the phone, not a URL.
                 siteUrl = null,
                 bookingUrl = null,
-                handoffReasonAr = "شركات القطاع العام ملهاش حجز أونلاين هنا — احجز من تطبيق «سهل» أو اتصل بالخط الساخن.",
+                handoffReasonAr = LanesChrome.tr("شركات القطاع العام ملهاش حجز أونلاين هنا — احجز من تطبيق «سهل» أو اتصل بالخط الساخن."),
                 dialNumber = "5900",
             ),
         ),

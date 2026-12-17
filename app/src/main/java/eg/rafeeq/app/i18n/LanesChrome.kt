@@ -159,6 +159,9 @@ object LanesChrome {
         "شارك" to "Share",
         "مشاركة تقرير الإغلاق" to "Share the crash report",
         "إغلاق" to "Close",
+        // 18 Dec 2026: the two handoff reasons on the bus tabs.
+        "وايت باص ملهاش واجهة برمجية عامة للحجز أو المقاعد، فالرحلات والأسعار الحية مش متاحة هنا — احجز من موقع الشركة." to "White Bus has no public API for booking or seats, so live trips and prices are not available here — book on the company site.",
+        "شركات القطاع العام ملهاش حجز أونلاين هنا — احجز من تطبيق «سهل» أو اتصل بالخط الساخن." to "Public-sector companies have no online booking here — book from the «Sahl» app or call the hotline.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
