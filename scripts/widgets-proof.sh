@@ -724,8 +724,11 @@ restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb sh
 restart_home
 goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
 clear_overlays || true
-# «مصادر المعلومات» تحت الطية في حسابي (رن 50040942795 وقف على «المظهر والاهتزاز») — بنسحب لها
-if ! goto "مصادر المعلومات"; then tapscroll "مصادر المعلومات" || true; sleep 3; clear_overlays || true; fi
+# «مصادر المعلومات» تحت الطية في حسابي — بنسحب لها. وممنوع clear_overlays بعد الفتح:
+# الشيت نفسه فيه زرار «إغلاق»، وclear_overlays كان بيقفله فورًا (رن 50055508023).
+tapscroll "مصادر المعلومات" || true
+sleep 4
+dump
 # الشرط لازم يكون نصًّا جوه الشيت نفسه: «مصادر المعلومات» مكتوبة كمان في صف «حسابي»،
 # فرن 50048444282 صوّر قائمة الحساب وسمّاها المصادر. الجملة الافتتاحية للشيت مش موجودة غير جواه.
 probe 81-night-sources 'رفيق مبادرة مستقلة' 20 || true
