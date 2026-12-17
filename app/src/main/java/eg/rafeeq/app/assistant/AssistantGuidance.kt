@@ -38,11 +38,18 @@ object AssistantGuidance {
     private val RAMSES = Regex("رمسيس|محطه مصر|الشهداء|ramses")
     private val TRANSIT = Regex("سوبر جيت|جو باص|بلو باص|سفر|train|bus|metro|transit|مواصلات|قطار|مترو")
     private val SCHOOL = Regex("مدرسه|مدارس|مصروفات|school")
+    private val DOSE = Regex("جرعه|جرعات|وصفه طبي|dose|dosage|prescription|diagnos", RegexOption.IGNORE_CASE)
 
     fun localSmartAnswer(value: String?, data: AssistantData, health: Boolean, lang: String = "ar"): String {
         val q = normalize(value)
         val en = lang == "en" || (Regex("[a-z]", RegexOption.IGNORE_CASE).containsMatchIn(q) && !Regex("[\u0600-\u06ff]").containsMatchIn(q))
         fun say(ar: String, e: String) = if (en) e else ar
+        // Web assistantGuidance.js:15-17 - a dose or diagnosis question never gets a directory answer, it
+        // points at a doctor or pharmacist. Muse's medical-safety branch, 17 Dec; q is already normalised
+        // (ة→ه), so «الجرعة» matches «جرعه».
+        if (DOSE.containsMatchIn(q)) {
+            return say(ProductsSearchAssistantChrome.tr("اسأل الطبيب أو الصيدلي عن الجرعة والعلاج."), "Ask your doctor or pharmacist about doses or treatments.")
+        }
         if (EMERGENCY.containsMatchIn(q)) {
             return say(ProductsSearchAssistantChrome.tr("أهم أرقام الطوارئ في مصر:"), "Emergency contacts in Egypt:") + "\n" + data.emergency.joinToString("\n") { (n, num) -> "• $n: $num" }
         }
