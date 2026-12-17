@@ -79,7 +79,7 @@ object PaywallModel {
         availability == BillingAvailability.NOT_CONFIGURED ->
             PaywallState.Unavailable(ProTravelChrome.tr("الاشتراك مش متاح دلوقتي — جرّب بعدين."))
         availability == BillingAvailability.UNAVAILABLE || products.isEmpty() ->
-            PaywallState.Unavailable(ProTravelChrome.tr("مش قادرين نوصل لمتجر جوجل بلاي دلوقتي — اتأكد من النت وجرّب تاني."))
+            PaywallState.Unavailable(ProTravelChrome.tr("الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت."))
         else -> PaywallState.Products(products)
     }
 }

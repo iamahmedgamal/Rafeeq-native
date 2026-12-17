@@ -531,11 +531,11 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
     var expanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val matches = remember(query) {
-        if (query.isBlank()) EnrStations.ALL
+        if (query.isBlank()) EnrStations.ALL.filterNot { EnrStations.isEnrServicePoint(it) }
         else {
             val normalized = EnrStations.normalise(query)
             val exact = EnrStations.findByName(query)
-            val contains = EnrStations.ALL.filter {
+            val contains = EnrStations.ALL.filterNot { EnrStations.isEnrServicePoint(it) }.filter {
                 EnrStations.normalise(it.ar).contains(normalized) ||
                     it.en.lowercase().contains(query.trim().lowercase())
             }

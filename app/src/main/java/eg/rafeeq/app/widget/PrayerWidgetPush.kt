@@ -27,6 +27,15 @@ object PrayerWidgetPush {
     )
 
     private val DATE_KEY = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+    private val TIME_HEAD = Regex("^(\\d{1,2}):(\\d{2})")
+
+    /**
+     * The writer stores a clean "HH:mm" from now on: AlAdhan's "05:12 (EET)" suffix
+     * is cut here, and a value with no time head is written missing, never raw.
+     * The reader stays tolerant of snapshots already stored with the suffix.
+     */
+    private fun cleanTime(value: String?): String =
+        TIME_HEAD.find(value?.trim().orEmpty())?.value.orEmpty()
 
     /**
      * The snapshot JSON: version, the place and its own zone, the dhikr list, and one row per day with the
@@ -69,10 +78,7 @@ object PrayerWidgetPush {
             val row = JSONObject()
             row.put("dateKey", day.dateKey)
             row.put("hijri", day.hijri)
-            // The clock alone is what the widget draws; the zone has its own field. The provider
-            // appends the zone to the time («05:12 (EET)»), so it is dropped here - and the reader
-            // still accepts snapshots written before this, so nothing old breaks.
-            for ((from, to) in TIMING_KEYS) row.put(to, day.timings[from].orEmpty().substringBefore(' ').trim())
+            for ((from, to) in TIMING_KEYS) row.put(to, cleanTime(day.timings[from]))
             array.put(row)
         }
         json.put("days", array)

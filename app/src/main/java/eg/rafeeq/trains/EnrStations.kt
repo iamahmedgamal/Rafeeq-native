@@ -177,6 +177,13 @@ object EnrStations {
 
     fun findById(id: String): EnrStation? = ALL.firstOrNull { it.id == id }
 
+    // Mirror of web isEnrServicePoint: ticket/subscription/collecting offices are
+    // classified, never deleted, and never offered as a boarding station.
+    private val SERVICE_POINT_AR = Regex("مكتب|مكاتب|اشتراكات|متحصلات|تذاكر")
+    private val SERVICE_POINT_EN = Regex("\\b(offices?\\d*|subscription|TOM)\\b", RegexOption.IGNORE_CASE)
+    fun isEnrServicePoint(station: EnrStation): Boolean =
+        SERVICE_POINT_AR.containsMatchIn(station.ar) || SERVICE_POINT_EN.containsMatchIn(station.en)
+
     /** ENR class codes in the order a passenger reads them. */
     val CLASS_ORDER: List<String> = listOf("PRIMUM VIP", "AC 1", "AC 2", "AC 3", "GA 2")
 

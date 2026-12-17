@@ -22,9 +22,10 @@ class PrivacyCopyGuardTest {
         assertTrue("the deletion paragraph is the one that must name it", named.any { it.contains("حذف الحساب") || it.contains("اطلب الحذف") })
     }
 
-    @Test fun theVaultLinePutsTheBackupInTheirAccountNotOnThePhone() {
+    @Test fun theVaultLineNamesTheAutomaticBackupAndTheCopyTheyAskFor() {
         val vault = paragraphs().first { it.contains("الخزنة") }
-        assertTrue("the encrypted copy goes to their Google account", vault.contains("في النسخة الاحتياطية بتاعة جوجل في حسابك"))
+        assertTrue("the automatic Google backup carries no copy", vault.contains("مفيش نسخة منها في النسخة الاحتياطية التلقائية بتاعة جوجل"))
+        assertTrue("the Drive copy is made only when they ask for it", vault.contains("بتتعمل بس لو طلبتها بنفسك"))
         assertFalse("nothing may claim the encrypted copy stays on the phone only", vault.contains("على جهازك فقط"))
     }
 

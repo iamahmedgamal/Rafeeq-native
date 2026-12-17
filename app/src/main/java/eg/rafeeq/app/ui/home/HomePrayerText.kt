@@ -67,7 +67,13 @@ object HomePrayerText {
             (dayName == "الخميس" && today in setOf(DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY))
         // A Monday fast line still showing on Tuesday is stale: drop it and let
         // the caller fall back to the date line instead of showing a wrong day.
-        return if (relevant) HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName)))) else null
+        val isTomorrow = (dayName == "الاثنين" && today == DayOfWeek.SUNDAY) ||
+            (dayName == "الخميس" && today == DayOfWeek.WEDNESDAY)
+        return when {
+            isTomorrow -> HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            relevant -> HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            else -> null
+        }
     }
 
     /**
