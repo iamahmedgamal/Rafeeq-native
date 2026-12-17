@@ -1,5 +1,6 @@
 package eg.rafeeq.app.weather
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import org.json.JSONObject
 import java.util.Locale
 
@@ -12,7 +13,9 @@ interface CityResolver { suspend fun resolve(lat: Double, lng: Double): String }
 
 object Weather {
     const val TTL_MS = 2 * 60 * 60 * 1000L
-    fun wmoToArabic(code: Int) = when {
+    // The label is shown on the home weather line, so it is chrome: the Arabic source is the dictionary key and the
+    // English build reads English (Ahmed, 17 Dec 2026). The function keeps its name so callers do not move.
+    fun wmoToArabic(code: Int) = HomeProfileChrome.tr(when {
         code == 0 -> "سماء صافية"
         code <= 3 -> "غائم جزئياً"
         code <= 48 -> "شبورة / ضباب"
@@ -22,7 +25,7 @@ object Weather {
         code <= 86 -> "زخات ثلج"
         code >= 95 -> "عواصف رعدية"
         else -> "تقلبات جوية"
-    }
+    })
     private fun fixed2(d: Double) = String.format(Locale.ROOT, "%.2f", d)
     fun coordTag(lat: Double, lng: Double) = "${fixed2(lat)},${fixed2(lng)}"
     fun url(lat: Double, lng: Double) = "https://api.open-meteo.com/v1/forecast?latitude=${n(lat)}&longitude=${n(lng)}&current=temperature_2m,weather_code&timezone=auto"

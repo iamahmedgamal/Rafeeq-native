@@ -6,6 +6,16 @@ package eg.rafeeq.app.i18n
  * Entries: 585. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
+        // 17 Dec 2026: the home weather line. WMO code to label, shown beside the temperature and the city.
+        "سماء صافية" to "Clear sky",
+        "غائم جزئياً" to "Partly cloudy",
+        "شبورة / ضباب" to "Mist or fog",
+        "أمطار خفيفة" to "Light rain",
+        "ثلج" to "Snow",
+        "زخات مطر" to "Rain showers",
+        "زخات ثلج" to "Snow showers",
+        "عواصف رعدية" to "Thunderstorms",
+        "تقلبات جوية" to "Changeable weather",
         "الرئيسية" to "Home",
         "شعار رفيق" to "Rafeeq logo",
         "رفيق" to "Rafeeq",
