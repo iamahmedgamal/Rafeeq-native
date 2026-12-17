@@ -1,5 +1,6 @@
 package eg.rafeeq.app.offices.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.offices.OfficesLogic
 import eg.rafeeq.app.util.HamzaFix
 
@@ -59,10 +60,12 @@ object OfficesCopy {
     const val FOOTNOTE = "مكاتب كتير مفيش لها موقع على الخريطة، وبعضها من غير مواعيد أو تليفون. راجع المكتب قبل ما تروح."
 
     fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
-    fun cardAddress(address: String): String = "العنوان: $address"
-    fun cardHours(hours: String): String = "المواعيد: $hours"
-    fun cardPhone(phone: String): String = "تليفون: \u2066$phone\u2069"
-    fun cardNote(note: String): String = "ملاحظة: $note"
+    // The four card labels are dictionary templates: the value is data and stays as it is, the label around it speaks
+    // the interface language (Ahmed, 17 Dec 2026).
+    fun cardAddress(address: String): String = TransitServicesChrome.tr("العنوان: {address}", mapOf("address" to address))
+    fun cardHours(hours: String): String = TransitServicesChrome.tr("المواعيد: {hours}", mapOf("hours" to hours))
+    fun cardPhone(phone: String): String = TransitServicesChrome.tr("تليفون: {phone}", mapOf("phone" to phone))
+    fun cardNote(note: String): String = TransitServicesChrome.tr("ملاحظة: {note}", mapOf("note" to note))
 
     /** "<category label> · <governorate/area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
     fun subtitle(cat: String, group: String, area: String): String =
