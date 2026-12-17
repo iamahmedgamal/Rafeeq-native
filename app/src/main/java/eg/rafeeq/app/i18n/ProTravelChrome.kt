@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * (ticket kind, request body) and never the HamzaFix normalisation word list.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic
  * and fails the coverage test. Templates use {name} placeholders filled by [tr].
- * Entries: 265 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
+ * Entries: 266 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
@@ -276,6 +276,7 @@ object ProTravelChrome {
         "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل " to "Subscriptions in this version go through Google Play. Make sure you're online and signed in to your Google account ",
         "مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك " to "on this device, then try again. If you subscribed before, restore your purchases ",
         "من الزرار اللي تحت." to "with the button below.",
+        "مش قادرين نوصل لجوجل بلاي دلوقتي" to "We can't reach Google Play right now",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
