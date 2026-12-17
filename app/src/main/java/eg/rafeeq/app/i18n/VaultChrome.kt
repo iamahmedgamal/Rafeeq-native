@@ -295,9 +295,9 @@ object VaultChrome {
         "مستنداتك" to "Your documents",
         "حذف المستند من الجهاز؟ اضغط تاني للحذف" to "Delete this document from the device? Tap again to delete",
         "صلاحية مستندك بتخلص" to "Your document is expiring",
-        "«{title}» النهاردة. جدّده قبل ما يقف." to "“{title}” expires today. Renew it before it stops.",
-        "«{title}» بكرة. جدّده قبل ما يقف." to "“{title}” expires tomorrow. Renew it before it stops.",
-        "«{title}» خلال {days} يوم. جدّده قبل ما يقف." to "“{title}” expires in {days} days. Renew it before it stops.",
+        "«{title}» بيخلص النهاردة. جدّده قبل ما يقف." to "“{title}” expires today. Renew it before it stops.",
+        "«{title}» بيخلص بكرة. جدّده قبل ما يقف." to "“{title}” expires tomorrow. Renew it before it stops.",
+        "«{title}» بيخلص خلال {days} يوم. جدّده قبل ما يقف." to "“{title}” expires in {days} days. Renew it before it stops.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
