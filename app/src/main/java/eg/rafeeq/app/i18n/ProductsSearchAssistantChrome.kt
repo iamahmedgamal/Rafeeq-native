@@ -315,6 +315,13 @@ object ProductsSearchAssistantChrome {
         "الباركود لازم يكون 8 أو 12 أو 13 أو 14 رقم." to "A barcode must be 8, 12, 13 or 14 digits.",
         "البلاغ محتاج تسجيل دخول بحسابك الأول عشان يوصل لفريق المراجعة." to "Reporting needs you signed in first so it reaches the review team.",
         "التبليغ مش متاح دلوقتي من التطبيق." to "Reporting is not available from the app right now.",
+        "العلامة" to "Brand",
+        "الشركة الأم" to "Parent company",
+        "المنشأ" to "Origin",
+        "بلد التصنيع" to "Country of manufacture",
+        "الملكية" to "Ownership",
+        "التصنيف" to "Classification",
+        "الباركود" to "Barcode",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

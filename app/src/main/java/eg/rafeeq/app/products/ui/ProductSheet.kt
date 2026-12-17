@@ -1,6 +1,7 @@
 package eg.rafeeq.app.products.ui
 
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+import eg.rafeeq.app.i18n.Strings
 
 import android.content.Intent
 import android.net.Uri
@@ -143,7 +144,7 @@ internal fun ProductVerdictBadge(product: Product) {
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
-            ProductSheetLogic.verdictLabel(product),
+            if (Strings.lang == "en") ProductSheetLogic.verdictLabelEn(product) else ProductSheetLogic.verdictLabel(product),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
             color = if (listed || reviewed) Color.White else p.calmCardAccent,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -164,7 +165,7 @@ private fun FactRows(product: Product) {
                 )
             }
             Row(Modifier.fillMaxWidth()) {
-                MutedText(row.label, Modifier.weight(0.45f))
+                MutedText(ProductsSearchAssistantChrome.tr(row.label), Modifier.weight(0.45f))
                 Spacer(Modifier.width(RafeeqSpacing.md))
                 Text(
                     row.value, fontSize = RafeeqType.body,

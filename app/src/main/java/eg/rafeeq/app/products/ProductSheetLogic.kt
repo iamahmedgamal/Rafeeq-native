@@ -60,6 +60,19 @@ object ProductSheetLogic {
         }
 
     /**
+     * The same badge in English. Muse's call (17 Dec 2026): the verdict and the labels read
+     * `Boycotted / Not boycotted`; the notes under them stay Arabic because they are source text.
+     * It is a separate function, not a dictionary entry, because the Arabic word «مقاطعة» is also
+     * the filter chip and must not change there.
+     */
+    fun verdictLabelEn(product: Product): String =
+        when {
+            isListed(product) -> "Boycotted"
+            product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" -> "Not boycotted"
+            else -> "Not confirmed"
+        }
+
+    /**
      * The sentence under the badge. Not-listed keeps the hedge so it never
      * reads as a clean bill; listed states the sourced-claim framing.
      */
