@@ -654,6 +654,9 @@ object HomeProfileChrome {
         "غير كده" to "Other",
         "القسم ده متاحش دلوقتي" to "This section is not available right now",
         "اتصال بـ {name}، {number}" to "Call {name}, {number}",
+        // 18 Dec 2026: the first-run location note and the assistant offline note.
+        "عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط." to "So prayer times and the weather line up with your exact place.",
+        "{why} الإرشاد ده من دليل رفيق المحفوظ." to "{why} This guidance comes from the saved Rafeeq guide.",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

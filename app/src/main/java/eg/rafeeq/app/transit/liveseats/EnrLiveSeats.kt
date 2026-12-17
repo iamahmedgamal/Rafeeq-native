@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.liveseats
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.trains.EnrStations
 import java.time.LocalDate
 
@@ -80,7 +81,7 @@ object EnrLiveNormalizers {
                 operator = "enr",
                 departAt = departAt,
                 arriveAt = arriveAt,
-                className = if (trainName.isNotEmpty()) "قطار $trainName" else null,
+                className = if (trainName.isNotEmpty()) TransitServicesChrome.tr("قطار {name}", mapOf("name" to trainName)) else null,
                 fromName = stationAr(first["from"]).ifEmpty { fromName },
                 toName = stationAr(steps.last()["to"]).ifEmpty { toName },
                 fareEgp = cheapestClassFare,

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.liveseats
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import java.time.Instant
 import java.time.LocalDate
 
@@ -62,7 +63,7 @@ data class LiveSeatsResult(
         LiveFreshness.UNAVAILABLE -> "المقاعد مش متاحة دلوقتي"
         LiveFreshness.STALE -> {
             val mins = ((now.toEpochMilli() - fetchedAt.toEpochMilli()) / 60_000).coerceAtLeast(1)
-            "آخر تحديث من $mins دقيقة"
+            TransitServicesChrome.tr("آخر تحديث من {n} دقيقة", mapOf("n" to mins))
         }
     }
 }

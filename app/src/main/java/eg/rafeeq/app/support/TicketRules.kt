@@ -80,7 +80,7 @@ object TicketRules {
 
     /** The ticket's heading: a report names its service, anything else its kind (App.jsx:863). */
     fun heading(serviceId: String?, serviceName: String?, kind: String?): String =
-        if (serviceId != null && serviceId != "suggestion" && !serviceName.isNullOrBlank()) "بلاغ: $serviceName"
+        if (serviceId != null && serviceId != "suggestion" && !serviceName.isNullOrBlank()) HomeProfileChrome.tr("بلاغ: {name}", mapOf("name" to serviceName))
         else kind?.takeIf { it.isNotBlank() } ?: "رسالة"
 
     private fun escape(s: String): String =

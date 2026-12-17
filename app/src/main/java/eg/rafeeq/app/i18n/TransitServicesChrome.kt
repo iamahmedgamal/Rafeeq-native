@@ -1406,12 +1406,8 @@ object TransitServicesChrome {
         "الأسعار والمواعيد في القائمة مش متراجعة كلها: القطارات اللي عليها «عينة أسعار» بس اتطابقت مع موقع الحجز يوم {observedOn} لرحلة {tripDate}، وباقي الأسعار والمواعيد محتاجة تأكيد. {note}" to "The prices and times in the list are not all reviewed: only the trains marked «price sample» were matched against the booking site on {observedOn} for a trip on {tripDate}, and the rest of the prices and times need confirming. {note}",
         "تاريخ مذكور في الدليل: {date}. {note}" to "Date recorded in the guide: {date}. {note}",
         // 18 Dec 2026: the train fare label and the metro ticket tiers.
-        "{amount} جنيه · {label}
-بيانات {date}" to "{amount} EGP · {label}
-Data {date}",
-        "{amount} جنيه
-بيانات {date}" to "{amount} EGP
-Data {date}",
+        "{amount} جنيه · {label}\nبيانات {date}" to "{amount} EGP · {label}\nData {date}",
+        "{amount} جنيه\nبيانات {date}" to "{amount} EGP\nData {date}",
         "أجرة الاتجاه العكسي" to "Reverse-direction fare",
         "شريحة {n} محطات" to "{n}-station tier",
         "شريحة {n} محطة" to "{n}-station tier",

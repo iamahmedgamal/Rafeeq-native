@@ -42,7 +42,7 @@ object PermsCopy {
     const val title = "أذونات رفيق"
     const val intro = "شوية ظبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»."
     const val locationTitle = "الموقع (GPS)"
-    const val locationNote = "عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط."
+    val locationNote = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط.")
     const val notifTitle = "الإشعارات"
     const val notifNote = "عشان يوصلك تنبيه الصلاة وتنبيهاتك المهمة في معادها."
     const val batteryTitle = "توفير البطارية"
