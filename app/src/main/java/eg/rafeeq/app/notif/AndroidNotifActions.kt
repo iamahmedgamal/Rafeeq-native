@@ -1,5 +1,6 @@
 package eg.rafeeq.app.notif
 
+import eg.rafeeq.app.i18n.WorshipChrome
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -74,7 +75,7 @@ class AndroidNotifActions(
         val channel = NotifChannels.adhanChannelId("Fajr", silent, p.vibration)
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val title = "تجربة تنبيه الصلاة — رفيق"
-        val body = if (silent) "تنبيه صامت شغّال بنجاح!" else "حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!"
+        val body = if (silent) WorshipChrome.tr("تنبيه صامت شغّال بنجاح!") else WorshipChrome.tr("حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!")
         Handler(Looper.getMainLooper()).postDelayed({
             try {
                 val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)

@@ -552,6 +552,22 @@ object WorshipChrome {
         "القبلة على {degrees}° {north}، يعني ناحية {dir}.{tail}" to "The qibla is at {degrees}° {north}, towards the {dir}.{tail}",
         "بعد {hours}{minutes}د" to "in {hours}{minutes}",
         "جارٍ تحميل المصحف…" to "Loading the Mushaf…",
+        // 18 Dec 2026: the Android notification channel names and descriptions (NotifChannels).
+        "الأذان قيد التشغيل" to "Adhan playing",
+        "إشعار الأذان أثناء تشغيله، مع زر إيقاف" to "Adhan notification while it plays, with a stop button",
+        " (بدون هزاز)" to " (no vibration)",
+        "تنبيهات الصلاة الصامتة{v}" to "Silent prayer alerts{v}",
+        "تنبيهات رفيق الصامتة{v}" to "Rafeeq silent alerts{v}",
+        "تنبيهات عامة بدون صوت" to "General alerts without sound",
+        "تنبيه صلاة {p}{v}" to "Prayer alert: {p}{v}",
+        "تنبيه صوتي لوقت صلاة {p}" to "Voice alert at {p} prayer",
+        "إشعارات رفيق (افتراضي){v}" to "Rafeeq notifications (default){v}",
+        "يستخدم نغمة النظام الافتراضية" to "Uses the system's default tone",
+        "النغمة الافتراضية للموبايل" to "The phone's default tone",
+        "حان الآن وقت صلاة {p}" to "It is time for {p} prayer",
+        "حان الآن وقت الصلاة" to "It is time for prayer",
+        "تنبيه صامت شغّال بنجاح!" to "Silent alert is working!",
+        "حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!" to "It is time for the Fajr adhan — notifications are working!",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

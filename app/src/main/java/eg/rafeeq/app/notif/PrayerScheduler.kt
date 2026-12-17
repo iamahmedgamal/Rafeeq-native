@@ -1,5 +1,6 @@
 package eg.rafeeq.app.notif
 
+import eg.rafeeq.app.i18n.WorshipChrome
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -95,7 +96,7 @@ object PrayerScheduler {
         for (p in planned) {
             val label = PRAYERS.first { it.first == p.prayer }.second
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
-            val title = "حان الآن وقت صلاة $label"
+            val title = WorshipChrome.tr("حان الآن وقت صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
             if (p.adhanRawName != null) {
                 // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
                 // this prayer. The receiver posts that same notification itself when the recording cannot play
