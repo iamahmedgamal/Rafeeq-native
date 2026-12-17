@@ -35,15 +35,20 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String, val s
  * reserved with «1 دولار = … جنيه» instead of vanishing silently.
  * Incomplete weather (blank city/label) is hidden, never a fake reading.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
     val fxColor = if (dark) p.mint else p.brand
-    Row(
-        Modifier.fillMaxWidth().height(34.dp).padding(horizontal = RafeeqSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+    // FlowRow, not Row: in English the rate reads «1 US dollar = 54.22 Egyptian pounds» and takes
+    // 710px of the 1074px strip, which squeezed the weather to 217px and clipped it to «...12 القاهرة»
+    // (60b-home-en, run 50162683892). Wrapping lets the rate drop to its own line when it does not
+    // fit beside the weather, instead of eating the weather's width. Arabic still fits on one line.
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().heightIn(min = 34.dp).padding(horizontal = RafeeqSpacing.xs),
+        verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.SpaceBetween
     ) {
         // No real reading, no weather end: a blank city/label is missing data,
         // not a place to print next to a degree figure. The local val also
@@ -57,11 +62,19 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         // rate both fit whole. Ellipsis stays only as a last resort for very
         // long city names / enlarged fonts.
         val cityShort = shownWeather?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
-        if (shownWeather != null && cityShort != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
+        // The city is stored in Arabic (PrayerCityTables), so English mode printed «القاهرة 12°» in an
+        // otherwise English strip. The table already carries both names; read the English one back out
+        // of it rather than inventing a second dictionary.
+        val cityLabel = when {
+            cityShort == null -> null
+            eg.rafeeq.app.i18n.Strings.lang != "en" -> cityShort
+            else -> eg.rafeeq.app.worship.PrayerCityTables.CITIES.firstOrNull { it.second == cityShort }?.first ?: cityShort
+        }
+        if (shownWeather != null && cityLabel != null) Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
-            Text("$cityShort ${shownWeather.tempC}° ${shownWeather.label}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        } else Spacer(Modifier.weight(1f))
+            Text("$cityLabel ${shownWeather.tempC}° ${shownWeather.label}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else Spacer(Modifier)
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
         Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {

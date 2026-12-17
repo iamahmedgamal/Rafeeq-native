@@ -140,14 +140,28 @@ PYTAB
 }
 # التابات الخمسة أماكنها ثابتة في اللغتين، فالتنقّل بالإحداثيات وبعدها نتحقق من الـselected.
 navtab() { # navtab <home|paper|transit|prayer|account>
-  case "$1" in
-    account) adb shell input tap 117 2291 >/dev/null 2>&1 ;;
-    prayer)  adb shell input tap 351 2291 >/dev/null 2>&1 ;;
-    transit) adb shell input tap 585 2291 >/dev/null 2>&1 ;;
-    paper)   adb shell input tap 819 2291 >/dev/null 2>&1 ;;
-    home)    adb shell input tap 1053 2291 >/dev/null 2>&1 ;;
+  # بالاسم مش بالإحداثيات: شريط التابات بيتقلب مع اتجاه اللغة (في الإنجليزي «صلاتك» بقيت في
+  # مكان «ورقك»)، فالإحداثيات العربية وقعت على دليل الخدمات في رن 50162683892. الاسم موجود في
+  # الشجرة في اللغتين، والتحقق من selected="true" هو اللي بيقفل الموضوع.
+  local key=$1 ar en
+  case "$key" in
+    home)    ar="الرئيسية"; en="Home" ;;
+    paper)   ar="ورقك";    en="Paperwork" ;;
+    transit) ar="مواصلات"; en="Transit" ;;
+    prayer)  ar="صلاتك";   en="Prayer" ;;
+    account) ar="حسابي";   en="Account" ;;
   esac
-  sleep 4
+  local i
+  for i in 1 2 3; do
+    dump
+    tap "$ar" "$en" >/dev/null 2>&1 || true
+    sleep 4
+    dump
+    tabsel "$ar|$en" >/dev/null && { log "navtab $key ok"; return 0; }
+    log "navtab $key: التاب مش محدّد بعد المحاولة $i"
+    sleep 2
+  done
+  return 1
 }
 # الشريحة اللي بره الشاشة: بنرجع لفوق، وبنسحب صف الشرايح أفقيًا في الاتجاهين لحد ما تبان.
 chip_tap() { # chip_tap <regex>

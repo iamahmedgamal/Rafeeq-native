@@ -20,6 +20,14 @@ products_sheet() { # products_sheet <name> <query> <badge-regex>
   restart_home
   tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
   sleep 12; clear_overlays || true
+  # رن 50162683892: الپروب وقف على كوچ-مارك («1 اكتب اسم المنتج أو امسح الباركود… فهمت») وعلى
+  # الشاشة زر «إغلاق» كمان. بنشيله بالاسم وبنتأكد إنه مش موجود قبل أي كتابة.
+  for _i in 1 2 3 4 5; do
+    dump
+    grep -qE 'اكتب اسم المنتج أو امسح الباركود|Type a product name or scan the barcode' /tmp/ui.xml || break
+    tap "فهمت" "GOT IT" "إغلاق" "Close" >/dev/null 2>&1 || true
+    sleep 2
+  done
   type_text "$2" 2 || log "products_sheet $1: الكتابة ما ثبتتش"
   sleep 5
   dump
@@ -95,6 +103,17 @@ for _i in 1 2 3; do
   sleep 3
 done
 probe 44-station-sheet 'اكتب اسم المحطة' 15 || true
+if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
+  log "44b: الشيت مش مفتوح — بنعيد المسار كامل"
+  restart_home; transit_home || true
+  chip_tap '^القطارات$' || true; sleep 4; dump
+  for _i in 1 2 3; do
+    dump
+    grep -q 'اكتب اسم المحطة' /tmp/ui.xml && break
+    tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || true
+    sleep 3
+  done
+fi
 tapclass EditText >/dev/null 2>&1 || true; sleep 1
 type_text "shubra" 2 || log "44b: الكتابة ما ثبتتش"
 sleep 3; dump
