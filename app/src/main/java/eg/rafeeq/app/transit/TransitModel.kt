@@ -206,7 +206,7 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
             val fares = if (classes.isNotEmpty()) "، والسعر ${classes.filter { it.size >= 2 }.joinToString(" · ") { "\u2066${it[0]}: ${T.str(it[1])}\u2069 ج" }}" else ""
             val sameDep = toMinutes(dep) == toMinutes(train?.get("dep"))
             val times = if (sameDep) "القيام $dep زي الدليل، والوصول $arr (الدليل ${T.trim(T.strOr(train?.get("arr")))})" else "القيام $dep والوصول $arr"
-            return "موعد مختلف في موقع الحجز الرسمي لرحلة ${DateFormat.dmy(T.strOr(conflictDates["tripDate"]))}: $times$fares. ده يوم واحد بس ومش بيلغي موعد الدليل، فراجع الحجز لتاريخ رحلتك."
+            return "موعد مختلف في موقع الحجز الرسمي لرحلة ${DateFormat.ar(T.strOr(conflictDates["tripDate"]))} (اتراجع ${DateFormat.ar(T.strOr(conflictDates["readOn"]))}): $times$fares. ده يوم واحد بس ومش بيلغي موعد الدليل، فراجع الحجز لتاريخ رحلتك."
         }
         return NOTES[no] ?: ""
     }
