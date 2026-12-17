@@ -192,6 +192,11 @@ object WirdResumeReader {
     fun wirdResumeLabel(resume: WirdResume?): String {
         if (resume == null || resume.page == 0) return ""
         val surah = cleanText(resume.surahName, 40)
-        return if (surah.isNotEmpty()) HomeProfileChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to surah)) else HomeProfileChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to ""))
+        // Two templates, not one with an empty placeholder: a resume with no surah name reads
+        // «صفحة 1», never «صفحة 1 · سورة » with the label left hanging.
+        return if (surah.isNotEmpty())
+            HomeProfileChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to surah))
+        else
+            HomeProfileChrome.tr("صفحة {page}", mapOf("page" to resume.page))
     }
 }
