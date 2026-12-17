@@ -7,7 +7,9 @@
 set -u
 OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
-log() { echo "[wproof] $*"; }
+# اللوج بيتكتب في ملف جوه مجلد اللقطات كمان: مخرجات سكربت الإيميوليتور مش بتوصل للوج بتاع
+# GitHub (رن 50168385709 طلع من غير سطر واحد من السكربت)، فمن غير الملف ده السبب بيبقى مجهول.
+log() { echo "[wproof] $*"; [ -n "${OUT:-}" ] && printf '%s\n' "[wproof] $*" >> "$OUT/run.log" 2>/dev/null; true; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 # كل لقطة بتطبع الهاش اللي اتبنت منه في ركنها، من السكربت نفسه — عشان الصورة تبقى دليل قايم
 # بذاته مش محتاجة تقرير جنبها (ميوز، ١٨ ديسمبر). لو مفيش ImageMagick على الماكينة بنكتب ملف
