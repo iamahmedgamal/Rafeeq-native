@@ -12,10 +12,11 @@ class AskFabRuleTest {
         assertFalse(AskFabRule.nextVisible(previous = true, scrollDp = 300f, deltaDp = 20f))
         assertTrue(AskFabRule.nextVisible(previous = false, scrollDp = 300f, deltaDp = -20f))
     }
-    // Ahmed 17 Dec: labelled pill, 48dp tall, clearance reserves it fully.
-    @Test fun pillGeometry() {
-        assertEquals(48f, EdgeClearance.FAB_SIZE_DP, 0f)
-        assertTrue(EdgeClearance.contentBottomClearanceDp(0f, 0f) >=
-            EdgeClearance.FAB_BOTTOM_OFFSET_DP + EdgeClearance.FAB_SIZE_DP)
+    // Ahmed (recorded 7 Dec, confirmed 13 Dec): circular R logo, 44dp
+    // visual, 48dp touch; clearance reserves offset+touch+gap = 164.
+    @Test fun circleGeometry() {
+        assertEquals(44f, EdgeClearance.FAB_SIZE_DP, 0f)
+        assertEquals(48f, EdgeClearance.FAB_TOUCH_DP, 0f)
+        assertEquals(164f, EdgeClearance.contentBottomClearanceDp(0f, 0f), 0f)
     }
 }

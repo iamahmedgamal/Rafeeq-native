@@ -71,8 +71,8 @@ object HomeModel {
         val radius = 18.dp
     }
 
-    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 48dp labelled pill sitting
-     * 84dp above the bottom) plus a 32dp gap, so the last tile row and the card below it clear the FAB. */
+    /** Bottom clearance above the tab bar, derived from the Ask FAB (AskFab.kt: a 44dp visual circle in a
+     * 48dp touch target sitting 84dp above the bottom) plus a 32dp gap, so the last tile row clears it. */
     object HomeLayout {
         val fabSize = 48.dp
         val fabBottomOffset = 84.dp

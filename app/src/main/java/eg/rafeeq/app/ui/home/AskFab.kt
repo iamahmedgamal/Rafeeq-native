@@ -1,7 +1,6 @@
 package eg.rafeeq.app.ui.home
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
-import eg.rafeeq.app.i18n.Strings
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -60,10 +59,10 @@ object AskFabRule {
 }
 
 /**
- * Labelled pill «اسأل رفيق» with the R mark (Ahmed 17 Dec: must read as
- * tappable; name allowed; permanent pulse not needed). 48dp tall, nile,
- * physical right 12dp even in RTL. Home bottom clearance reserves
- * offset+48+gap so it never covers the last tile row.
+ * Ahmed's recorded decision (7 Dec, confirmed 13 Dec): a circular R-logo
+ * button — 44dp visual circle centred in a 48dp touch target, nile,
+ * physical right 12dp even in RTL, low. No text pill. Accessible name
+ * «اسأل رفيق». Bottom clearance reserves offset+48+gap = 164.
  */
 @Composable
 fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = null) {
@@ -87,44 +86,33 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // Nav inset counted once here (tab bar counts its own); offset math
         // and the gap over the tab bar live in EdgeClearance, unit-tested.
-        // If the FAB moves into a Scaffold-padded shell, drop this padding
-        // or the nav inset double-counts and the FAB floats a bar too high.
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp),
             contentAlignment = Alignment.BottomEnd,
         ) {
-            // Ahmed 17 Dec: the entry must read as tappable and say what it
-            // is — a labelled pill «اسأل رفيق» with the R mark, no permanent
-            // pulse. At least 48dp tall (touch target above the 44 floor,
-            // growing with enlarged font instead of clipping the label);
-            // bottom clearance reserves offset+48+gap so it never covers
-            // content. The pill sits physical-right (the LTR box above),
-            // but its insides follow the language like the web pill: mark
-            // on the start side, label after it.
-            CompositionLocalProvider(
-                LocalLayoutDirection provides if (Strings.lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
+            // 48dp touch target; the 44dp visual circle is centred in it.
+            Box(
+                Modifier.graphicsLayer { translationY = 64.dp.toPx() * t }.alpha(1f - t)
+                    .size(eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP.dp)
+                    .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
+                    // Hidden means gone for TalkBack too, not an invisible button.
+                    .then(
+                        if (!shown) Modifier.clearAndSetSemantics {}
+                        else Modifier.semantics(mergeDescendants = true) {
+                            contentDescription = HomeProfileChrome.tr("اسأل رفيق"); role = Role.Button
+                        }
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                Row(
-                    Modifier.graphicsLayer { translationY = 64.dp.toPx() * t }.alpha(1f - t)
-                        .shadow(8.dp, RoundedCornerShape(24.dp)).heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(24.dp)).background(Color(0xFF123F46))
-                        .border(1.dp, if (dark) p.mint else Color(0xFF0F766E), RoundedCornerShape(24.dp))
-                        .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
-                        // Hidden means gone for TalkBack too, not an invisible
-                        // button; shown merges mark+label into one button node.
-                        .then(
-                            if (!shown) Modifier.clearAndSetSemantics {}
-                            else Modifier.semantics(mergeDescendants = true) {
-                                contentDescription = HomeProfileChrome.tr("اسأل رفيق"); role = Role.Button
-                            }
-                        )
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Box(
+                    Modifier.size(eg.rafeeq.app.ui.EdgeClearance.FAB_SIZE_DP.dp)
+                        .shadow(8.dp, CircleShape).clip(CircleShape)
+                        .background(Color(0xFF123F46))
+                        .border(1.dp, if (dark) p.mint else Color(0xFF0F766E), CircleShape),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(24.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
-                    Text(HomeProfileChrome.tr("اسأل رفيق"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(22.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
                 }
             }
         }
@@ -132,7 +120,7 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
 }
 
 /**
- * Shell-level Ask Rafeeq entry: the same labelled #123F46 pill, physical
+ * Shell-level Ask Rafeeq entry: the same circular #123F46 R button, physical
  * bottom-right, on every screen except the assistant sheet itself, any
  * screen with the keyboard open, and the first-run permissions intro.
  */

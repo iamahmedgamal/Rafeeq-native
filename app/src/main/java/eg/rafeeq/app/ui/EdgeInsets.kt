@@ -24,8 +24,11 @@ import androidx.compose.ui.platform.LocalContext
  */
 object EdgeClearance {
 
-    /** Ask pill geometry (Ahmed 17 Dec: labelled, 48dp tall, physical right, low). */
-    const val FAB_SIZE_DP = 48f
+    /** Ask circle geometry (Ahmed, recorded 7 Dec, confirmed 13 Dec):
+     *  circular R logo, 44dp visual inside a 48dp touch target, physical
+     *  right, low. No label pill — that was never his decision. */
+    const val FAB_SIZE_DP = 44f
+    const val FAB_TOUCH_DP = 48f
 
     /**
      * FAB bottom offset above the navigation-bar inset. The tab bar is
@@ -53,7 +56,7 @@ object EdgeClearance {
      * HomeScreen already uses with HomeModel.HomeLayout.bottomClearance.
      */
     fun contentBottomClearanceDp(scaffoldBottomPaddingDp: Float, minDp: Float): Float {
-        val needed = FAB_BOTTOM_OFFSET_DP + FAB_SIZE_DP + 32f
+        val needed = FAB_BOTTOM_OFFSET_DP + FAB_TOUCH_DP + 32f
         return (needed - scaffoldBottomPaddingDp.coerceAtLeast(0f)).coerceAtLeast(minDp)
     }
 }
