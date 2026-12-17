@@ -778,7 +778,9 @@ fab_pair() { # fab_pair <before|after>
   restart_home
   goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
   clear_overlays || true
-  adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1; sleep 2; dump
+  # «سياسة الخصوصية» آخر القائمة — سحبة واحدة ما بتوصلهاش (رن 50061321935)
+  for _i in 1 2 3; do adb shell input swipe 585 1700 585 800 300 >/dev/null 2>&1; sleep 2; done
+  dump
   probe "86-account-$1" 'سياسة الخصوصية' 15 || true
   fabcheck "86-account-$1"
   restart_home
@@ -803,9 +805,9 @@ sub_shot() { # sub_shot <name> <theme> <lang>
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
-  goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  goto "حسابي" "My account" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
   clear_overlays || true
-  goto "باقات Pro" "الباقات" "Pro" "Packages" || true
+  goto "باقات Pro" "Pro plans" "الباقات" "Pro" || true
   scroll_to_end 8
   probe "$1" 'إرسال الطلب|Send the request|بنبعت الطلب' 20 || true
   fabcheck "$1"
