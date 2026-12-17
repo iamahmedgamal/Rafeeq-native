@@ -712,4 +712,46 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; probe 75-night-products 'مش في قائمة المقاطعة [0-9]+' 20 || true
 else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المنتجات»"; fi
+
+# ============ ٨) ست شاشات لميوز في الوضع الغامق (طلب أحمد، ١٧ ديسمبر) ============
+# الرئيسية هي 71-night-home على نفس الهاش — مفيش لقطة تانية بنفس الاسم لنفس الشاشة.
+longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input swipe "$1" "$2" "$1" "$2" 900; }
+restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10; clear_overlays || true; }
+
+# 81: المصادر — «حسابي» ← «مصادر المعلومات»
+restart_home
+goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+clear_overlays || true
+goto "مصادر المعلومات" || true
+probe 81-night-sources 'مصادر الأسعار وطريقة التحقق|مصادر المعلومات' 20 || true
+fabcheck 81-night-sources
+
+# 82: ترتيب الكروت — ضغطة مطوّلة على «الأقسام الرئيسية» بتفتح وضع الترتيب (HomeScreen.kt:153)
+restart_home
+adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+dump
+longpress "الأقسام الرئيسية" || longpress "اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه." || true
+sleep 2; dump
+probe 82-night-cardorder 'رجّع الترتيب الأصلي' 15 || true
+fabcheck 82-night-cardorder
+
+# 83: الودجت — بيتصوّر في القسم ١ على شاشة المشغّل (wproof-home-placed / wproof-size-*)؛
+# خلفية الودجت بتيجي من إعداد الكارت مش من وضع التطبيق، فمش بيتغيّر مع theme.
+
+# 84: المحطة — مواصلات ← القطارات ← خانة «محطة القيام»
+restart_home
+goto "مواصلات" || true
+goto "القطارات" || true
+dump; tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+probe 84-night-station 'اكتب اسم المحطة|محطة القيام' 15 || true
+fabcheck 84-night-station
+
+# 85: الاشتراك — «حسابي» ← «باقات Pro»
+restart_home
+goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+clear_overlays || true
+goto "باقات Pro" "الباقات" "Pro" || true
+probe 85-night-subscription 'الباقات|رفيق Pro|اشترك' 20 || true
+fabcheck 85-night-subscription
 log "done"
