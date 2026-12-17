@@ -98,7 +98,23 @@ for rel, chrome in MAPS.items():
         if target not in CHROME.get(chrome, set()):
             problems.append(f"{rel}: \"{target[:50]}\" — مفيش ترجمة في {chrome}")
 
-print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked}")
+# 4) A Kotlin file whose `package` line comes after an `import` does not parse at all: the whole
+# module stops at "Expecting a top level declaration" (run 50178012150, SchoolsScreen.kt:4:1 —
+# a @file:OptIn block and one import landed above package). Only @file: annotations may sit
+# above the package line; imports never may.
+imports_before_package = 0
+for path in list(SRC.rglob("*.kt")):
+    lines = path.read_text(encoding="utf-8").split("\n")
+    pkg = next((i for i, l in enumerate(lines) if l.startswith("package ")), None)
+    if pkg is None:
+        continue
+    for l in lines[:pkg]:
+        if l.startswith("import "):
+            imports_before_package += 1
+            problems.append(f"{path.relative_to(ROOT)}: import فوق سطر package — الملف ما بيتفسّرش")
+            break
+
+print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked} | files with import above package: {imports_before_package}")
 if problems:
     print(f"FAILED: {len(problems)} مشكلة")
     for p in problems:
