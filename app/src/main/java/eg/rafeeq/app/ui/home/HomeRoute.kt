@@ -167,8 +167,15 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     }
     // A store that will not parse is not «0.00 ج.م». The read seam keeps "nothing recorded" and "cannot read it"
     // apart, and on the second the card states no total at all rather than a false one.
+    // Three states, kept apart: a store that will not parse, a day with nothing recorded, and a day with
+    // a total. The middle one used to reach the card as «0.00 ج.م» (home screen, 17 Dec), which reads as a
+    // real zero; the card already knows how to say «لسه مفيش مصروفات» when it gets null.
     val expenses = if (ExpensesLog.loadExpensesState(KvExpenses(services.store), now) is eg.rafeeq.app.storage.Stored.Broken) null
-    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expToday"]?.removePrefix("النهارده ")
+    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now).let { d ->
+        val today = d["expTodayNum"]?.toDoubleOrNull()
+        // substringAfter(' ') drops the leading day word in whichever language it was built in.
+        if (today == null || today == 0.0) null else d["expToday"]?.substringAfter(' ')
+    }
     // Delay reading and parsing bundled directories until the assistant is requested.
     var askOpen by remember { mutableStateOf(false) }
     var cachedGuide by remember(ctx) { mutableStateOf<eg.rafeeq.app.assistant.AssistantData?>(null) }

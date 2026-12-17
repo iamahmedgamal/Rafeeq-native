@@ -49,7 +49,10 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         // not a place to print next to a degree figure. The local val also
         // smart-casts for the row below (a delegated state prop would not).
         val shownWeather = weather?.takeIf { it.city.isNotBlank() && it.label.isNotBlank() }
-        if (shownWeather != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
+        // The weather and the rate used to size themselves intrinsically and split the row, so a normal
+        // reading lost its tail to an ellipsis («سماء صافـ..» on the home screen, 17 Dec). The weather now
+        // takes the width left after the rate, which is the side that can afford to be short.
+        if (shownWeather != null) Row(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
             Text("${shownWeather.city} ${shownWeather.tempC}° ${shownWeather.label}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
