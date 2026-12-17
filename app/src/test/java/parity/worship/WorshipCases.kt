@@ -1707,7 +1707,7 @@ object WorshipCases {
         listOf("ar.unknown", "2", "3"),
     )
     val reciters = listOf(
-        listOf(),
+        listOf<String>(),
     )
 
     val mushafInkBox = listOf(
