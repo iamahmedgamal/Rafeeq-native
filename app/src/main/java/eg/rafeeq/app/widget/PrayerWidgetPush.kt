@@ -69,7 +69,10 @@ object PrayerWidgetPush {
             val row = JSONObject()
             row.put("dateKey", day.dateKey)
             row.put("hijri", day.hijri)
-            for ((from, to) in TIMING_KEYS) row.put(to, day.timings[from].orEmpty())
+            // The clock alone is what the widget draws; the zone has its own field. The provider
+            // appends the zone to the time («05:12 (EET)»), so it is dropped here - and the reader
+            // still accepts snapshots written before this, so nothing old breaks.
+            for ((from, to) in TIMING_KEYS) row.put(to, day.timings[from].orEmpty().substringBefore(' ').trim())
             array.put(row)
         }
         json.put("days", array)

@@ -83,4 +83,24 @@ class PrayerWidgetPushTest {
         val foreign = written(listOf(day("Asia/Riyadh")), "السعودية · الرياض")
         assertEquals("Asia/Riyadh", foreign.getString("timezone"))
     }
+
+    @Test
+    fun `a stored time is the clock alone, with the zone kept in its own field`() {
+        // The provider hands the time with its zone («05:12 (EET)»); the snapshot keeps the clock
+        // clean and the zone in "timezone", and the reader still accepts the old shape.
+        val provider = PrayerDay(
+            dateKey = "2026-12-17",
+            timezone = "Africa/Cairo",
+            timings = mapOf(
+                "Fajr" to "05:12 (EET)", "Sunrise" to "06:44 (EET)", "Dhuhr" to "11:51 (EET)",
+                "Asr" to "14:39 (EET)", "Maghrib" to "16:58 (EET)", "Isha" to "18:21 (EET)",
+            ),
+        )
+        val json = written(listOf(provider), "مصر · القاهرة")
+        assertEquals("Africa/Cairo", json.getString("timezone"))
+        val row = json.getJSONArray("days").getJSONObject(0)
+        assertEquals("05:12", row.getString("fajr"))
+        assertEquals("18:21", row.getString("isha"))
+        assertEquals(false, row.toString().contains("(EET)"))
+    }
 }
