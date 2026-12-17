@@ -610,7 +610,14 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             // The Ask FAB floats over the station list: in the 44-station-sheet frame it covered
             // «أسوان» mid-list (run 50162683892). The list keeps the same 64dp lane the prayers tab
             // and the profile screens use, so no station name runs under the button.
-            Column(Modifier.padding(top = RafeeqSpacing.xs).padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
+            // Muse (18 Dec 2026): the lane alone still leaves the list under the button at rest, and she asked
+            // for 96dp of bottom padding inside the sheet. Both: the rows keep the lane so no name runs under
+            // the button, and the block carries 96dp of bottom padding so the list can scroll clear of it.
+            Column(
+                Modifier.padding(top = RafeeqSpacing.xs)
+                    .padding(eg.rafeeq.app.ui.kit.fabLanePadding())
+                    .padding(bottom = 96.dp)
+            ) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
