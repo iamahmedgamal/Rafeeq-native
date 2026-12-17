@@ -25,6 +25,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.action
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.i18n.LanesChrome
 
 /**
  * 1.7 support portal, the half that needs no server: the new-ticket form with legacy's own validation, and the
@@ -80,12 +81,12 @@ fun SupportScreen(
         RfCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    if (onBack == null) Text("تواصل معانا", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                    MutedText("اقتراح، مشكلة، أو سؤال؟ ابعت وهنرد عليك هنا في المحادثة.")
+                    if (onBack == null) Text(LanesChrome.tr("تواصل معانا"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    MutedText(LanesChrome.tr("اقتراح، مشكلة، أو سؤال؟ ابعت وهنرد عليك هنا في المحادثة."))
                 }
                 Spacer(Modifier.width(RafeeqSpacing.sm))
                 Button(onClick = { newOpen = !newOpen; error = ""; savedNote = "" }, shape = RoundedCornerShape(12.dp)) {
-                    Text(if (newOpen) "إلغاء" else "رسالة جديدة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                    Text(if (newOpen) LanesChrome.tr("إلغاء") else LanesChrome.tr("رسالة جديدة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -95,7 +96,7 @@ fun SupportScreen(
             Spacer(Modifier.height(10.dp))
             RfCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text("رجوع", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text(LanesChrome.tr("رجوع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
                     Spacer(Modifier.weight(1f))
                     Text(TicketRules.heading("suggestion", cur.kind, cur.kind), Modifier.weight(1f).padding(horizontal = RafeeqSpacing.sm), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = scheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(RafeeqSpacing.sm))
@@ -114,7 +115,7 @@ fun SupportScreen(
                             ) {
                                 Text(m.text, fontSize = RafeeqType.body, color = if (m.by == "staff") scheme.onSurface else scheme.onPrimary)
                             }
-                            Text(if (m.by == "staff") "فريق رفيق" else "أنت", fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
+                            Text(if (m.by == "staff") LanesChrome.tr("فريق رفيق") else LanesChrome.tr("أنت"), fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -125,7 +126,7 @@ fun SupportScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = draft, onValueChange = { if (it.length <= 900) draft = it }, singleLine = true,
-                            placeholder = { Text("اكتب رسالتك...", fontSize = RafeeqType.body) },
+                            placeholder = { Text(LanesChrome.tr("اكتب رسالتك..."), fontSize = RafeeqType.body) },
                             modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                         )
                         Spacer(Modifier.width(RafeeqSpacing.sm))
@@ -144,7 +145,7 @@ fun SupportScreen(
                                 }
                             },
                             enabled = draft.isNotBlank() && !sending, shape = RoundedCornerShape(12.dp)
-                        ) { Text("إرسال", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                        ) { Text(LanesChrome.tr("إرسال"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
                     }
                     if (replyNote.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
@@ -175,19 +176,19 @@ fun SupportScreen(
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
-                    placeholder = { Text("اسمك", fontSize = RafeeqType.body) },
+                    placeholder = { Text(LanesChrome.tr("اسمك"), fontSize = RafeeqType.body) },
                     modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = email, onValueChange = { email = it }, singleLine = true,
-                    placeholder = { Text("البريد الإلكتروني", fontSize = RafeeqType.body) },
+                    placeholder = { Text(LanesChrome.tr("البريد الإلكتروني"), fontSize = RafeeqType.body) },
                     modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = text, onValueChange = { if (it.length <= 900) text = it }, minLines = 4,
-                    placeholder = { Text("اكتب رسالتك...", fontSize = RafeeqType.body) },
+                    placeholder = { Text(LanesChrome.tr("اكتب رسالتك..."), fontSize = RafeeqType.body) },
                     modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                 )
                 Spacer(Modifier.height(10.dp))
@@ -222,7 +223,7 @@ fun SupportScreen(
                     },
                     enabled = !sending,
                     shape = RoundedCornerShape(12.dp)
-                ) { Text(if (sending) "بنبعت…" else "إرسال", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
+                ) { Text(if (sending) LanesChrome.tr("بنبعت…") else LanesChrome.tr("إرسال"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
             }
         }
 
@@ -232,24 +233,24 @@ fun SupportScreen(
         }
 
         Spacer(Modifier.height(RafeeqSpacing.md))
-        if (showList) SectionTitle("تذاكرك")
+        if (showList) SectionTitle(LanesChrome.tr("تذاكرك"))
 
         if (!showList) {
             // nothing below an open thread
         } else if (load == null) {
-            RfCard { MutedText("جاري تحميل سجل المحادثات…") }
+            RfCard { MutedText(LanesChrome.tr("جاري تحميل سجل المحادثات…")) }
         } else if (load is TicketLoad.Failed) {
             RfCard {
                 Text((load as TicketLoad.Failed).message, fontSize = RafeeqType.caption, color = scheme.error)
                 Spacer(Modifier.height(6.dp))
-                TextButton(onClick = { revision++ }) { Text("حاول تاني", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                TextButton(onClick = { revision++ }) { Text(LanesChrome.tr("حاول تاني"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
             }
         } else if (tickets.isEmpty()) {
             RfCard {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("لسه مفيش محادثات.", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                    Text(LanesChrome.tr("لسه مفيش محادثات."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.xs))
-                    MutedText("اضغط «رسالة جديدة» وابعتلنا أي حاجة على بالك.")
+                    MutedText(LanesChrome.tr("اضغط «رسالة جديدة» وابعتلنا أي حاجة على بالك."))
                 }
             }
         } else {
@@ -275,7 +276,7 @@ fun SupportScreen(
         }
         Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }
-    if (onBack != null) ScreenScaffold("تواصل معانا", onBack = onBack) { body() }
+    if (onBack != null) ScreenScaffold(LanesChrome.tr("تواصل معانا"), onBack = onBack) { body() }
     else Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(RafeeqSpacing.lg)) { body() }
 }
 
@@ -285,7 +286,7 @@ fun StatusBadge(t: LocalTicket) {
     val p = LocalRafeeq.current
     val meta = if (t.localOnly) null else TicketRules.statusMeta(t.status)
     // An unknown server status must not crash the badge; it reads as itself, neutrally.
-    val label = if (t.localOnly) "محفوظة على الجهاز" else meta?.label ?: t.status
+    val label = if (t.localOnly) LanesChrome.tr("محفوظة على الجهاز") else LanesChrome.tr(meta?.label ?: t.status)
     val tone = when (meta?.tone ?: TicketTone.NEUTRAL) {
         TicketTone.GOLD -> p.goldText
         TicketTone.EMERALD -> p.action

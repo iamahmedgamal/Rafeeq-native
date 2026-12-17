@@ -270,6 +270,20 @@ class PrayerWidgetLogicTest {
     }
 
     @Test
+    fun `an English widget writes the date in English`() {
+        val zone = TimeZone.getTimeZone("Asia/Riyadh")
+        val was = eg.rafeeq.app.i18n.Strings.lang
+        try {
+            eg.rafeeq.app.i18n.Strings.lang = "en"
+            val text = PrayerWidgetLogic.gregorianDate(1797411600000L, zone)
+            assertTrue(text, text.contains("December"))
+            assertFalse(text, text.any { it in '\u0600'..'\u06FF' })
+        } finally {
+            eg.rafeeq.app.i18n.Strings.lang = was
+        }
+    }
+
+    @Test
     fun `the time splits into digits and a meridiem that can be drawn apart`() {
         assertEquals("٠٥:٠١" to "ص", PrayerWidgetLogic.timeParts("٠٥:٠١ ص"))
         assertEquals("٠٢:٤٥" to "م", PrayerWidgetLogic.timeParts("٠٢:٤٥ م"))

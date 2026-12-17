@@ -29,6 +29,7 @@ import eg.rafeeq.app.worship.PrayerCalendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import eg.rafeeq.app.i18n.LanesChrome
 
 /**
  * Lane H: «بطاقة اليوم». Today's card from [DailyCardDeck] (same Cairo day the home
@@ -57,7 +58,7 @@ object CardsLane : LaneEntry {
         fun share(card: DailyCard, format: DailyCardShareImage.Format) {
             if (busy) return
             if (!services.exportIo.available()) {
-                note = "المشاركة مش متاحة دلوقتي."
+                note = LanesChrome.tr("المشاركة مش متاحة دلوقتي.")
                 return
             }
             busy = true
@@ -72,7 +73,7 @@ object CardsLane : LaneEntry {
                     )
                 }.getOrDefault(false)
                 busy = false
-                if (!ok) note = "المشاركة ما تمتش. جرّب تاني."
+                if (!ok) note = LanesChrome.tr("المشاركة ما تمتش. جرّب تاني.")
             }
         }
 
@@ -86,16 +87,16 @@ object CardsLane : LaneEntry {
                 )
                 busy = false
                 note = if (ok) {
-                    "اتحفظت صورة الستوري في معرض الصور."
+                    LanesChrome.tr("اتحفظت صورة الستوري في معرض الصور.")
                 } else {
-                    "الحفظ المباشر مش متاح على الجهاز ده. شارك الصورة واحفظها من هناك."
+                    LanesChrome.tr("الحفظ المباشر مش متاح على الجهاز ده. شارك الصورة واحفظها من هناك.")
                 }
             }
         }
 
-        ScreenScaffold("بطاقة اليوم", nav) {
+        ScreenScaffold(LanesChrome.tr("بطاقة اليوم"), nav) {
             if (shown == null) {
-                EmptyState("مفيش بطاقة النهاردة", "جرّب تفتح الشاشة تاني بعد شوية.")
+                EmptyState(LanesChrome.tr("مفيش بطاقة النهاردة"), LanesChrome.tr("جرّب تفتح الشاشة تاني بعد شوية."))
             } else {
                 DailyCardTile(shown, onShare = { share(shown, DailyCardShareImage.Format.STORY) })
                 // One row, one line each: the default 24dp button side
@@ -105,21 +106,21 @@ object CardsLane : LaneEntry {
                 val tightPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButton(
-                        "مشاركة ستوري",
+                        LanesChrome.tr("مشاركة ستوري"),
                         onClick = { share(shown, DailyCardShareImage.Format.STORY) },
                         modifier = Modifier.weight(1f),
                         enabled = !busy,
                         contentPadding = tightPadding,
                     )
                     RfButtonSecondary(
-                        "مشاركة مربعة",
+                        LanesChrome.tr("مشاركة مربعة"),
                         onClick = { share(shown, DailyCardShareImage.Format.SQUARE) },
                         modifier = Modifier.weight(1f),
                         enabled = !busy,
                         contentPadding = tightPadding,
                     )
                     RfButtonSecondary(
-                        "حفظ الصورة",
+                        LanesChrome.tr("حفظ الصورة"),
                         onClick = { save(shown) },
                         modifier = Modifier.weight(1f),
                         enabled = !busy,
@@ -129,7 +130,7 @@ object CardsLane : LaneEntry {
                 note?.let { MutedText(it) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButtonSecondary(
-                        "البطاقة اللي قبلها",
+                        LanesChrome.tr("البطاقة اللي قبلها"),
                         onClick = {
                             val cur = browseIndex ?: pool.indexOfFirst { it.id == todayCard?.id }.coerceAtLeast(0)
                             browseIndex = if (pool.isEmpty()) null else (cur - 1 + pool.size) % pool.size
@@ -139,7 +140,7 @@ object CardsLane : LaneEntry {
                         enabled = pool.isNotEmpty()
                     )
                     RfButtonSecondary(
-                        "بطاقة تانية",
+                        LanesChrome.tr("بطاقة تانية"),
                         onClick = {
                             val cur = browseIndex ?: pool.indexOfFirst { it.id == todayCard?.id }.coerceAtLeast(0)
                             browseIndex = if (pool.isEmpty()) null else (cur + 1) % pool.size
@@ -151,7 +152,7 @@ object CardsLane : LaneEntry {
                 }
                 if (browseIndex != null) {
                     RfButtonSecondary(
-                        "ارجع لبطاقة النهاردة",
+                        LanesChrome.tr("ارجع لبطاقة النهاردة"),
                         onClick = { browseIndex = null; note = null },
                         modifier = Modifier.fillMaxWidth()
                     )
