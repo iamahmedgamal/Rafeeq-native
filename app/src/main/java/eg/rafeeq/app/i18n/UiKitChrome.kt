@@ -1,9 +1,9 @@
 package eg.rafeeq.app.i18n
 
 /**
- * App-wide kit chrome: the confirm modal, the offline notice and the "not built yet" placeholders (Muse, 17 Dec
- * 2026 — the English build must carry no Arabic interface text). Keyed by the Arabic source string, the same shape
- * as the other chrome objects; an untranslated string stays visibly Arabic and fails the coverage test.
+ * The confirm modal's two defaults (Muse, 17 Dec 2026 — the English build must carry no Arabic interface text).
+ * The rest of the kit was already translated on main; this object holds only what was still missing, so it does not
+ * duplicate an entry that exists elsewhere.
  */
 object UiKitChrome {
     val en: Map<String, String> = mapOf(
