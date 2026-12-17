@@ -72,11 +72,11 @@ PYTAPFIRST
 # وقت/عدّاد بس: تسلسل أرقام فيه نقطتين على الأقل (6:21 م، 1:10:07، ⁦22:30⁩). أرقام البيانات
 # (عدد المنتجات، عدد الرحلات) مش متجاهلة — دي محتوى الشاشة، والفرق فيها فرق حقيقي.
 clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
-probe() { # probe <name> <regex> [<wait-seconds>]
-  local name=$1 want=$2 wait=${3:-0} i=0
+probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
+  local name=$1 want=$2 wait=${3:-0} tabre=${4:-} i=0
   while :; do
     dump
-    if grep -qE "$want" /tmp/ui.xml; then
+    if grep -qE "$want" /tmp/ui.xml && { [ -z "$tabre" ] || tabsel "$tabre" >/dev/null; }; then
       # The PNG and the tree were taken at two different moments, and on a live screen the
       # numbers move between them: 74-night-trains shipped a PNG saying 21 next to a tree
       # saying 20 (17 Dec). Take the shot, read the tree again, and only accept the pair when
@@ -111,6 +111,85 @@ probe() { # probe <name> <regex> [<wait-seconds>]
   # الفشل بيسيب الشجرة كاملة والنص كامل، عشان السبب يتشخّص من غير رن تاني.
   keep "$name-failed"; texts > "$OUT/$name-failed-text.txt"
   log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب | الشاشة: $(head -c 400 "$OUT/$name-failed-text.txt")"
+  return 1
+}
+# التاب المفتوح هو الدليل، مش نص جوه الشاشة: «Prayer times» موجودة على الرئيسية كمان، و«سوبر جيت»
+# موجودة على شريحة. الشرط بقى حالة selected="true" على التاب نفسه (رن 50132009058: ٩٩ج/٩٩ح طلعت
+# الرئيسية، لأن تاب الصلاة في الإنجليزي اسمه Prayer مش Your prayer).
+tabsel() { # tabsel <label-regex>
+  python3 - /tmp/ui.xml "$1" <<'PYTAB'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = re.compile(sys.argv[2])
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+sel = [x for x in (b(n) for n in root.iter('node') if n.get('selected') == 'true') if x]
+if not sel:
+    print('no-selected'); raise SystemExit(1)
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not want.search(t): continue
+    bb = b(n)
+    if not bb: continue
+    cx, cy = (bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2
+    for s in sel:
+        if s[0] - 60 <= cx <= s[2] + 60 and s[1] - 90 <= cy <= s[3] + 90:
+            print('selected'); raise SystemExit(0)
+print('not-selected'); raise SystemExit(1)
+PYTAB
+}
+# التابات الخمسة أماكنها ثابتة في اللغتين، فالتنقّل بالإحداثيات وبعدها نتحقق من الـselected.
+navtab() { # navtab <home|paper|transit|prayer|account>
+  case "$1" in
+    account) adb shell input tap 117 2291 >/dev/null 2>&1 ;;
+    prayer)  adb shell input tap 351 2291 >/dev/null 2>&1 ;;
+    transit) adb shell input tap 585 2291 >/dev/null 2>&1 ;;
+    paper)   adb shell input tap 819 2291 >/dev/null 2>&1 ;;
+    home)    adb shell input tap 1053 2291 >/dev/null 2>&1 ;;
+  esac
+  sleep 4
+}
+# الشريحة اللي بره الشاشة: بنرجع لفوق، وبنسحب صف الشرايح أفقيًا في الاتجاهين لحد ما تبان.
+chip_tap() { # chip_tap <regex>
+  local want=$1 i xy
+  for i in $(seq 1 10); do
+    dump
+    xy=$(python3 - /tmp/ui.xml "$want" <<'PYCHIP'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = re.compile(sys.argv[2])
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not want.search(t): continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < 300 or y1 > 2150: continue
+    print((x1 + x2) // 2, (y1 + y2) // 2); raise SystemExit(0)
+raise SystemExit(1)
+PYCHIP
+) || true
+    if [ -n "${xy:-}" ]; then set -- $xy; adb shell input tap "$1" "$2"; log "chip_tap $want @ $1,$2"; return 0; fi
+    case $((i % 3)) in
+      1) adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1 ;;   # لفوق
+      2) adb shell input swipe 900 1250 200 1250 300 >/dev/null 2>&1 ;;  # صف الشرايح يمين→شمال
+      *) adb shell input swipe 200 1250 900 1250 300 >/dev/null 2>&1 ;;  # وبالعكس
+    esac
+    sleep 2
+  done
+  log "chip_tap: $want مش ظاهرة بعد ١٠ محاولات"
+  return 1
+}
+# شاشة المواصلات الرئيسية (صف الشرايح ظاهر). التطبيق بيرجّع آخر تاب (LRT) بعد restart، فصف
+# الشرايح بيبقى مستخبي ورا نتيجة قديمة — بنفكّها بـBACK قبل أي ضغط على شريحة.
+transit_home() { # transit_home
+  local i
+  for i in 1 2 3 4; do
+    navtab transit
+    scroll_top; dump
+    grep -qE 'قطار العاصمة|Monorail|سوبر جيت' /tmp/ui.xml && { log "transit_home ok (try $i)"; return 0; }
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+  done
+  log "transit_home: صف الشرايح مش ظاهر"
   return 1
 }
 # زر «اسأل رفيق» عائم فوق المحتوى، فالمطلوب إن مفيش نص تحته عند آخر السكرول — بنقيسه من الشجرة.
@@ -581,9 +660,12 @@ log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || tr
 # رن 50116701660: بعد ما ٤٤ فتح الشيت، اللي بعده وقع على كارت الخزنة. بنتأكد إن الشيت لسه مفتوح،
 # وبنكتب بالدالة اللي بتقرا الخانة، وبنعيد فتح الشيت لو اتقفل.
 if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
-  log "44b: الشيت مش مفتوح — بنرجعه"
-  restart_home; goto "مواصلات" || true; goto "القطارات" || true; sleep 2; dump
-  tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3
+  log "44b: الشيت مش مفتوح — بنعيد المسار كامل من تاب المواصلات"
+  restart_home; transit_home || true
+  chip_tap '^القطارات$' || tap "القطارات" >/dev/null 2>&1 || true; sleep 4; dump
+  tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || true; sleep 4
+  probe 44b-reopen 'اكتب اسم المحطة' 15 || true
+  tapclass EditText >/dev/null 2>&1 || true; sleep 1
 fi
 type_text "shubra" 2 || log "44b: الكتابة ما ثبتتش"
 sleep 3
@@ -629,22 +711,15 @@ fabcheck 46-lrt-bottom
 # «سوبر جيت» لوحدها مكتوبة على شريحة التاب، فالشرط ده كان بيقبل شاشة تانية (رن 50080984861 صوّر
 # المونوريل وسمّاها سوبر جيت). من تطبيق جديد على التاب، والشرط عنوان اللوحة نفسه.
 restart_home
-# رن 50116701660: الشجرة كانت الرئيسية، يعني goto "مواصلات" ما وصّلش للتاب. بنضغط التاب بالإحداثيات
-# (نفس اللي بيستخدمه باقي السكربت)، وبنثبت إننا على المواصلات قبل أي حاجة تانية.
-adb shell input tap 585 2291 >/dev/null 2>&1; sleep 4
-clear_overlays || true
-if ! probe 43a-transit 'مخطط رحلة|Route planner' 20; then
-  adb shell input tap 585 2291 >/dev/null 2>&1; sleep 4; clear_overlays || true
-  probe 43a-transit 'مخطط رحلة|Route planner' 20 || true
-fi
-scroll_top
-dump
-tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1 || true
-sleep 5
-if ! probe 43-superjet 'سوبر جيت والشركات' 20; then
-  dump; tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1 || true
+# رن 50132009058: بعد restart التطبيق رجع على تاب LRT ومعاه نتيجة قديمة، فالشجرة كانت محطات
+# المونوريل وصف الشرايح مش موجود — والضغط وقع على الفراغ. transit_home بيفكّ الحالة دي.
+transit_home || true
+probe 43a-transit 'مخطط رحلة|Route planner|قطار العاصمة' 20 'مواصلات|Transit' || true
+if chip_tap '^سوبر جيت$'; then
   sleep 5
-  probe 43-superjet 'سوبر جيت والشركات' 20 || true
+  probe 43-superjet 'سوبر جيت والشركات' 20 'مواصلات|Transit' || true
+else
+  log "PROBE FAILED 43-superjet: شريحة سوبر جيت مش ظاهرة في صف الشرايح — مفيش ملف اتكتب"
 fi
 log "done"
 
@@ -979,24 +1054,31 @@ products_sheet() { # products_sheet <name> <query> <badge-regex>
   # أول كارت نتيجة تحت الشريط — بنضغط على أول نص عربي طويل تحت y=700
   # رن 50116701660: البحث رجّع «Results 16» بس قايمة النتايج مكانتش في الشجرة، فالضغط وقع على الفراغ.
   # بنسحب لحد ما اسم منتج يبان في الشجرة، وبعدها بس بندوس عليه.
-  for _i in 1 2 3 4 5; do
-    dump
-    if python3 - /tmp/ui.xml <<'PYRES'
+  # رن 50132009058: النتايج مش متعرّضة في شجرة الـUI خالص — الشجرة بتقفز من هيدر «Results» للشريط
+  # السفلي (شوف 95-directory-en.xml، ٢٣ عقدة بس). فالضغط بالاسم مستحيل مهما سحبنا. بنحسب مكان أول
+  # كارت من تحت الهيدر نفسه وندوس بالإحداثيات، وبعدها بنطبع الشجرة كاملة لو الشيت ما فتحش.
+  dump
+  xy=$(python3 - /tmp/ui.xml <<'PYCARD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
+best = None
 for n in root.iter('node'):
     t = (n.get('text') or '').strip()
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    if t and m and int(m.group(2)) > 900 and len(t) > 5 and not re.search(r'[A-Za-z]', t):
-        raise SystemExit(0)
-raise SystemExit(1)
-PYRES
-    then break; fi
-    adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 2
-  done
-  dump
-  tapfirst '^[^A-Za-z]{6,}$' 900 >/dev/null 2>&1 || tapfirst "$2" 700 >/dev/null 2>&1 || true
-  sleep 5
+    if not m: continue
+    if re.match(r'^(Results|النتايج|النتائج)$', t):
+        best = tuple(map(int, m.groups()))
+if not best: raise SystemExit(1)
+x1, y1, x2, y2 = best
+print(360, min(y2 + 140, 2050))
+PYCARD
+) || true
+  if [ -n "${xy:-}" ]; then
+    set -- $xy; log "products_sheet $1: أول كارت عند $1,$2"; adb shell input tap "$1" "$2"
+  else
+    log "products_sheet $1: هيدر النتايج مش موجود — مفيش ضغط"
+  fi
+  sleep 6
   probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
   badge "$1-badge.txt" "$3"
 }
@@ -1034,9 +1116,11 @@ manualpro() { # manualpro <name> <theme> <lang>
   goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
   sleep 2
   # رن 50116701660: الشجرة كانت آخر شاشة حسابي، يعني شاشة الاشتراك ما اتفتحتش. بنثبتها بشرطها.
-  probe "$1-step1" '1 · اختر الباقة|1 · Choose a plan' 20 || true
-  scroll_to_end 8
-  probe "$1" 'الاشتراك اليدوي|Manual Rafeeq Pro subscription' 20 || true
+  # رن 50132009058: الشاشة كانت مفتوحة فعلًا (خطوات ١ و٢ و٣ ظاهرة في شجرة الفشل)، والشرط
+  # «الاشتراك اليدوي» مش مكتوب عليها — الشرط اتصلّح على نص موجود فيها.
+  probe "$1-step1" 'اختر الباقة|Choose a plan' 20 || true
+  scroll_to_end 20
+  probe "$1" 'ارفع صورة التحويل|Upload the transfer screenshot' 20 || true
   fabcheck "$1"
 }
 manualpro 97-manualpro-ar dark ar
@@ -1057,13 +1141,18 @@ lane_prefs() { # lane_prefs <theme> <lang> <start>
 lane_shot() { # lane_shot <name> <theme> <lang> <start> <profile|worship>
   lane_prefs "$2" "$3" "$4"
   if [ "$5" = profile ]; then
-    goto "حسابي" "Account" "My account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
-    sleep 3; clear_overlays || true
+    # «قوة الاهتزاز» مش على شاشة حسابي نفسها — جوه «المظهر والاهتزاز»، والشاشة مسجّلة خروج
+    # (سجّل دخولك) ومع ذلك الصف موجود. الرن 50132009058 وقف عند حسابي وخلاص.
+    navtab account
+    sleep 2; clear_overlays || true
+    tap "المظهر والاهتزاز" "Appearance and vibration" >/dev/null 2>&1 || true
+    sleep 3
     probe "$1" 'قوة الاهتزاز|Vibration strength' 20 || true
   else
-    goto "صلاتك" "Your prayer" "Worship" || true
-    sleep 3; clear_overlays || true
-    probe "$1" 'مواقيت الصلاة|Prayer times' 20 || true
+    navtab prayer
+    sleep 2; clear_overlays || true
+    # «الشروق» صف موجود في شاشة المواقيت بس — مش على كارت الرئيسية.
+    probe "$1" 'الشروق|Sunrise' 20 'صلاتك|Prayer' || true
   fi
   fabcheck "$1"
 }
