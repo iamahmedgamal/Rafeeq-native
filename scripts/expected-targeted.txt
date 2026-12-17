@@ -1,7 +1,4 @@
-60-home
 60b-home-en
-43-superjet
-44-station-sheet
 44b-station-search
 91-sheet-en-boycotted
 96-sheet-ar

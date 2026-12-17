@@ -69,11 +69,7 @@ lane_worship() { # lane_worship <name> <theme> <lang> <start>
 
 log "targeted run: $(date -u +%H:%M:%SZ)"
 
-# ٦٠ و٦٠ب — الرئيسية في اللغتين: الفراغ لازم يبقى نفس الناحية، وده الإثبات الوحيد على ممر الفاب.
-restart_home
-tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
-probe 60-home 'الخزنة' 20 'الرئيسية|Home' || true
-fabcheck 60-home
+# 60b — الرئيسية إنجليزي: إعادة تصوير بعد إصلاح سطر الجو (الالتفاف + اسم المدينة الإنجليزي).
 set_lang dark en
 restart_home
 sleep 2
@@ -81,17 +77,7 @@ probe 60b-home-en 'Main sections' 20 'Home' || true
 fabcheck 60b-home-en
 set_lang dark ar
 
-# ٤٣ — سوبر جيت: لازم صف الشرايح يبان، والشريحة تتضغط.
-restart_home
-transit_home || true
-if chip_tap '^سوبر جيت$'; then
-  sleep 5
-  probe 43-superjet 'سوبر جيت والشركات' 20 'مواصلات|Transit' || true
-else
-  log "PROBE FAILED 43-superjet: شريحة سوبر جيت مش ظاهرة"
-fi
-
-# ٤٤ و٤٤ب — شيت المحطة وبحثها، على نفس الجلسة من غير restart في النص.
+# 44b — بحث المحطة: الشيت يتفتح ويتأكد إنه مفتوح (بصمة) قبل الكتابة.
 restart_home
 transit_home || true
 chip_tap '^القطارات$' || tap "القطارات" >/dev/null 2>&1 || true
@@ -102,30 +88,22 @@ for _i in 1 2 3; do
   tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || true
   sleep 3
 done
-probe 44-station-sheet 'اكتب اسم المحطة' 15 || true
-if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
-  log "44b: الشيت مش مفتوح — بنعيد المسار كامل"
-  restart_home; transit_home || true
-  chip_tap '^القطارات$' || true; sleep 4; dump
-  for _i in 1 2 3; do
-    dump
-    grep -q 'اكتب اسم المحطة' /tmp/ui.xml && break
-    tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || true
-    sleep 3
-  done
+if grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
+  tapclass EditText >/dev/null 2>&1 || true; sleep 1
+  type_text "shubra" 2 || log "44b: الكتابة ما ثبتتش"
+  sleep 3; dump
+  if ! tap "شبرا"; then
+    for _i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    sleep 2; dump
+    for _i in 1 2 3 4; do if tap "شبرا"; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
+  fi
+  sleep 4
+  probe 44b-station-search 'شبرا' 15 || true
+else
+  log "PROBE FAILED 44b-station-search: شيت المحطة مش مفتوح — مفيش ملف اتكتب"
 fi
-tapclass EditText >/dev/null 2>&1 || true; sleep 1
-type_text "shubra" 2 || log "44b: الكتابة ما ثبتتش"
-sleep 3; dump
-if ! tap "شبرا"; then
-  for _i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
-  sleep 2; dump
-  for _i in 1 2 3 4; do if tap "شبرا"; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
-fi
-sleep 4
-probe 44b-station-search 'شبرا' 15 || true
 
-# شيت المنتج: إنجليزي (الحكم) وعربي (ريجريشن).
+# شيت المنتج: إنجليزي (الحكم) وعربي (ريجريشن). الكوچ-مارك بيتشال بالاسم قبل أي كتابة.
 set_lang dark en
 products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
 set_lang dark ar
