@@ -662,18 +662,29 @@ probe 70-home-light 'الخزنة' 20 || true
 set_theme dark
 probe 71-night-home 'الخزنة' 20 || true
 fabcheck 71-night-home
+# كل تبويب بيطلع «جولة تعريفية» أول مرة («فهمت» / «إغلاق»). رن 50025015882 صوّر الخزنة
+# وفيها الجولة فوقها، وفشّل الصلاة والمواصلات لأن النص المستهدف كان متغطي. goto بيسحب
+# الشجرة، يضغط، وبعد الضغط يقفل الجولة — وبعدها بس الپروب بيشوف الشاشة الحقيقية.
+goto() { # goto <label> [<alt>]
+  dump
+  tap "$@" >/dev/null 2>&1 || return 1
+  sleep 4
+  clear_overlays || true
+  sleep 1
+  return 0
+}
 # 72: الخزنة — من كارت «الخزنة» على الرئيسية
-dump
-if tap "الخزنة"; then sleep 4; probe 72-night-vault 'الرقم السري|إضافة مستند|مستند' 15 || true; else log "PROBE FAILED 72-night-vault: مفيش كارت الخزنة"; fi
+if goto "الخزنة"; then probe 72-night-vault 'الرقم السري|إضافة مستند|مستند' 15 || true; else log "PROBE FAILED 72-night-vault: مفيش كارت الخزنة"; fi
 # 73: الصلاة
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+goto "صلاتك" || true
 probe 73-night-prayer 'مواقيت الصلاة' 20 || true
 # 74: المواصلات — نتيجة قطار
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-dump; tap "مواصلات" >/dev/null 2>&1 || true; sleep 4
-dump; tap "القطارات" >/dev/null 2>&1 || true; sleep 4
-dump; tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 12
+goto "مواصلات" || true
+goto "القطارات" || true
+goto "اعرض القطارات" "اعرض" || true
+sleep 12; clear_overlays || true
 probe 74-night-trains 'رحلة معروضة|مقاعد|جنيه' 20 || true
 fabcheck 74-night-trains
 # 75: المنتجات — دليل المنتجات من الرئيسية
