@@ -96,7 +96,10 @@ object OfficesCopy {
     fun nearestRemaining(remaining: Int): String {
         val english = Strings.lang == "en"
         val unitEn = if (remaining == 1) "office" else "offices"
-        return if (english) TransitServicesChrome.tr("{more} ({n} left)", mapOf("more" to TransitServicesChrome.tr(LOAD_MORE), "n" to "$remaining $unitEn"))
+        // The English text was passed as the source key, so the dictionary lookup missed and the gate
+        // caught it (pre-push-check: «{more} ({n} left)» not in the dictionary). tr() takes the Arabic
+        // source and returns English; the English unit is passed in the value.
+        return if (english) TransitServicesChrome.tr("{more} ({n} متبقية)", mapOf("more" to TransitServicesChrome.tr(LOAD_MORE), "n" to "$remaining $unitEn"))
         else TransitServicesChrome.tr("{more} ({n} متبقية)", mapOf("more" to LOAD_MORE, "n" to "$remaining ${OfficesLogic.officeUnit(remaining)}"))
     }
 }
