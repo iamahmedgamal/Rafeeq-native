@@ -1,7 +1,5 @@
 package eg.rafeeq.app.ui.kit
 
-import eg.rafeeq.app.i18n.UiKitChrome
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,35 +23,35 @@ import eg.rafeeq.app.i18n.LanesChrome
  * utils/onlineStatus.js: what keeps working from what is saved on the phone, and what waits for the network.
  */
 object OfflineCopy {
-    val banner get() = UiKitChrome.tr("مفيش نت دلوقتي. الأساسيات شغالة من المحفوظ على موبايلك.")
-    val toggle get() = UiKitChrome.tr("إيه اللي شغال أوفلاين؟")
-    val worksTitle get() = UiKitChrome.tr("شغال دلوقتي")
-    val needsTitle get() = UiKitChrome.tr("بيستنى رجوع النت")
+    const val banner = "مفيش نت دلوقتي. الأساسيات شغالة من المحفوظ على موبايلك."
+    const val toggle = "إيه اللي شغال أوفلاين؟"
+    const val worksTitle = "شغال دلوقتي"
+    const val needsTitle = "بيستنى رجوع النت"
 }
 
 data class OfflineItem(val id: String, val tab: String, val label: String)
 
 object OfflineEssentials {
     val works: List<OfflineItem> = listOf(
-        OfflineItem("prayer", "worship", UiKitChrome.tr("مواقيت الصلاة من آخر جدول محفوظ")),
-        OfflineItem("mushaf", "worship", UiKitChrome.tr("صفحات المصحف اللي نزّلتها قبل كده")),
-        OfflineItem("adhkar", "worship", UiKitChrome.tr("الأذكار والمسبحة")),
-        OfflineItem("transit", "transit", UiKitChrome.tr("المواصلات: مترو وقطارات ومواقف وخطوط")),
-        OfflineItem("services", "services", UiKitChrome.tr("أدلة المصالح الحكومية والرسوم")),
+        OfflineItem("prayer", "worship", "مواقيت الصلاة من آخر جدول محفوظ"),
+        OfflineItem("mushaf", "worship", "صفحات المصحف اللي نزّلتها قبل كده"),
+        OfflineItem("adhkar", "worship", "الأذكار والمسبحة"),
+        OfflineItem("transit", "transit", "المواصلات: مترو وقطارات ومواقف وخطوط"),
+        OfflineItem("services", "services", "أدلة المصالح الحكومية والرسوم"),
         OfflineItem("products", "products", "دليل المنتجات"),
         OfflineItem("schools", "schools", "دليل المدارس"),
-        OfflineItem("bills", "bills", UiKitChrome.tr("حاسبة الفواتير"))
+        OfflineItem("bills", "bills", "حاسبة الفواتير")
     )
 
     val needsNet: List<OfflineItem> = listOf(
         OfflineItem("community", "community", "اسأل مجرب"),
         OfflineItem("ask", "ask", "اسأل رفيق"),
-        OfflineItem("rates", "abroad", UiKitChrome.tr("أسعار العملات والدهب الحية")),
-        OfflineItem("refresh", "worship", UiKitChrome.tr("تحديث المواقيت والطقس والبيانات الجديدة"))
+        OfflineItem("rates", "abroad", "أسعار العملات والدهب الحية"),
+        OfflineItem("refresh", "worship", "تحديث المواقيت والطقس والبيانات الجديدة")
     )
 
     fun worksFor(healthFeatures: Boolean): List<OfflineItem> = works + OfflineItem(
-        "local", "expenses", UiKitChrome.tr("بياناتك على الموبايل: مصروفاتك والخزنة")
+        "local", "expenses", "بياناتك على الموبايل: مصروفاتك والخزنة"
     )
 }
 
