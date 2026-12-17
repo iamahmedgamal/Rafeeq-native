@@ -133,7 +133,11 @@ class PrayerWidgetLogicTest {
         assertEquals("12:46 م", PrayerWidgetLogic.formatTime("12:46"))
         assertEquals("", PrayerWidgetLogic.formatTime(""))
         assertEquals("", PrayerWidgetLogic.formatTime("—"))
-        assertEquals("", PrayerWidgetLogic.formatTime("25:00"))
+        // 24:03..47:59 is the app-wide after-midnight encoding (HighLatitude.normalizeDayTimes,
+        // PrayerCalendar.prayerInstant), so 25:00 is 1:00 AM the next day, not a bad time. The
+        // guard against an impossible value moves to 48:00, which the encoding does not cover.
+        assertEquals("1:00 ص", PrayerWidgetLogic.formatTime("25:00"))
+        assertEquals("", PrayerWidgetLogic.formatTime("48:00"))
         assertFalse(PrayerWidgetLogic.hasTime("abc"))
     }
 

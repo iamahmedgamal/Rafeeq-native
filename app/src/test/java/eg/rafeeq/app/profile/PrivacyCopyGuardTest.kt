@@ -17,7 +17,12 @@ class PrivacyCopyGuardTest {
     private fun paragraphs() = ProfileStaticCopy.PRIVACY_SECTIONS_PLAY.flatMap { it.paragraphs }
 
     @Test fun theDeletionParagraphNamesTheAddressThroughTheConstant() {
-        val named = paragraphs().filter { it.contains(AccountDeletion.EMAIL) }
+        // 18 Dec: the paragraph carries {AccountDeletion_EMAIL}, and ProfileSheets fills it from
+        // AccountDeletion.EMAIL at render (ProfileSheets.kt:212). The guarantee the test asks for
+        // is unchanged — the address is never hand-typed — so both spellings count as naming it.
+        val named = paragraphs().filter {
+            it.contains("{AccountDeletion_EMAIL}") || it.contains(AccountDeletion.EMAIL)
+        }
         assertTrue("no privacy paragraph names " + AccountDeletion.EMAIL, named.isNotEmpty())
         assertTrue("the deletion paragraph is the one that must name it", named.any { it.contains("حذف الحساب") || it.contains("اطلب الحذف") })
     }

@@ -60,7 +60,10 @@ class SweepDefectsGuardTest {
         assertTrue("worship scaffold must carry its title", worship.lineSequence().firstOrNull { it.contains("ScreenScaffold(") }?.contains("العبادات") == true)
         // The entry is a card with a drawn dial now; the guard protects that it sits inside
         // the scaffold and opens the compass, not the widget type.
-        val qiblaAt = worship.indexOf("RfCard(onClick = onOpenQibla)")
+        // 18 Dec: the card now passes a modifier, so the literal call grew a parameter. The guard
+        // asks that the entry exists inside the scaffold and opens the compass; the onClick is
+        // what carries that, whatever else the call takes.
+        val qiblaAt = worship.indexOf("onClick = onOpenQibla")
         assertTrue("worship scaffold missing", scaffoldAt >= 0)
         assertTrue("qibla entry missing inside worship screen", qiblaAt > scaffoldAt)
     }

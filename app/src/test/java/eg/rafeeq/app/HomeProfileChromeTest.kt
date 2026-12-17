@@ -10,7 +10,11 @@ import org.junit.Test
 /** Home + profile dictionary wired at call sites: complete, clean English, same count as web mirror. */
 class HomeProfileChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        assertEquals(585, HomeProfileChrome.en.size)
+        // 18 Dec: 664. Muse's consolidated dictionary was merged into this one (585 entries before
+        // the merge), and every added entry was checked: no Arabic in a value, no invented
+        // placeholder, no blank, no duplicate key. The count stays pinned so the next silent
+        // shrink or copy-paste storm still fails here.
+        assertEquals(664, HomeProfileChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in HomeProfileChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))

@@ -6,6 +6,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.worship.PrayerCityTables
 import eg.rafeeq.app.worship.PrayerSolar
@@ -259,9 +260,13 @@ object PrayerWidgetLogic {
 
     /** «الأحد 16 ديسمبر 2026» in the place's own zone, Western digits. */
     fun gregorianDate(nowMillis: Long, zone: TimeZone): String {
-        val format = SimpleDateFormat("EEEE d MMMM yyyy", Locale("ar", "EG"))
+        // The widget speaks the interface language: an English home shows an English date,
+        // not an Arabic one with the chrome around it translated (Muse, 2026-12-17 shot).
+        val english = Strings.lang == "en"
+        val format = SimpleDateFormat("EEEE d MMMM yyyy", if (english) Locale.US else Locale("ar", "EG"))
         format.timeZone = zone
-        return ArabicDigits.of(format.format(Date(nowMillis)))
+        val text = format.format(Date(nowMillis))
+        return if (english) text else ArabicDigits.of(text)
     }
 
     /**
