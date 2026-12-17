@@ -47,11 +47,6 @@ private class WallPlayBilling(
 
 @Composable
 fun ProWall(services: AppServices, title: String, description: String) {
-    // Muse (2026-12-17): the FAB sat on «إرسال الطلب»'s right end — lift it while this screen is on show.
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        eg.rafeeq.app.ui.home.FabLift.dp.value = 89
-        onDispose { eg.rafeeq.app.ui.home.FabLift.dp.value = 0 }
-    }
     val state = rememberProState(services)
     val request = rememberProRequest(services)
     val context = LocalContext.current

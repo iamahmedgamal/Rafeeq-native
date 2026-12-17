@@ -106,7 +106,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             // never moves (his 44dp / right / low decision), so the content keeps a corridor clear of
             // it — the same 64dp the trains list already uses. Bottom padding alone cannot fix it: the
             // covered rows are mid-list at rest, and a bottom pad only clears the last one.
-            "prayers" -> Column(Modifier.fillMaxWidth().padding(start = prayersCorridor(services).dp)) {
+            "prayers" -> Column(Modifier.fillMaxWidth().padding(start = eg.rafeeq.app.ui.kit.fabLaneDp().dp)) {
                 PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
             }
             "adhkar" -> AdhkarScreen(services)
@@ -126,22 +126,6 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
         onClose = { readerPage = null; bookmarksVersion += 1 }
     )
     }
-}
-
-/**
- * Ahmed (2026-12-17): the Ask FAB floated over «العصر» and «المغرب» on the prayers tab. The FAB never
- * moves (his 44dp / right / low decision), so the tab keeps a corridor clear of it — the same 64dp the
- * trains list already uses. Bottom padding cannot fix it: the covered rows sit mid-list at rest, and a
- * bottom pad only clears the last one.
- *
- * A layout shift this size is shown to him before/after on one hash (rule, 2026-12-09), so a DEBUG
- * build can pin the corridor through the store and photograph the "before". Release builds are always
- * 64dp: the override cannot change what a person sees.
- */
-private fun prayersCorridor(services: eg.rafeeq.app.core.AppServices): Int {
-    val fallback = 64
-    if (!eg.rafeeq.app.BuildConfig.DEBUG) return fallback
-    return services.store.get("rfq_prayers_corridor")?.toIntOrNull()?.coerceIn(0, 120) ?: fallback
 }
 
 /**

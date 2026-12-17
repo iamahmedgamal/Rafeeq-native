@@ -88,14 +88,9 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // Nav inset counted once here (tab bar counts its own); offset math
         // and the gap over the tab bar live in EdgeClearance, unit-tested.
-        val pinned = if (eg.rafeeq.app.BuildConfig.DEBUG) {
-            val prefs = LocalContext.current.getSharedPreferences("rafeeq_local", android.content.Context.MODE_PRIVATE)
-            if (prefs.contains("rfq_fab_lift")) prefs.getInt("rfq_fab_lift", 0) else -1
-        } else -1
-        val lift = if (pinned >= 0) pinned else FabLift.dp.value
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP + lift).dp, end = 12.dp),
+                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
@@ -137,15 +132,6 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
  */
 object FabScroll { val px = androidx.compose.runtime.mutableStateOf(0) }
 
-/**
- * How far a screen lifts the FAB while it is on show. Muse (2026-12-17): on «الاشتراك» the
- * button sat under the FAB's right end, and the same on «حسابي»'s privacy row — she chose to
- * raise the button over the row rather than inset the content. A screen sets this on mount and
- * clears it on leave, so every other screen keeps Ahmed's 44dp / right / low position.
- * A DEBUG build can pin the lift through the store (`rfq_fab_lift`, 0 = no lift) so the same
- * hash can be photographed before and after; release always uses the screen's own value.
- */
-object FabLift { val dp = androidx.compose.runtime.mutableStateOf(0) }
 
 /**
  * Shell-level Ask Rafeeq entry: the same circular #123F46 R button, physical
