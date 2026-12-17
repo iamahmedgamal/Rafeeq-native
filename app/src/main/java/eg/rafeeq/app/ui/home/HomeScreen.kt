@@ -98,6 +98,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     ) { pad ->
         // Top padding lg, not md: the prayer card's top edge sat clipped
         // against the header/search above it (Ahmed's video, 2026-12-14).
+        // The Ask FAB floats over the card stack: in 60b-home-en it sat on the Vault card's edge. The content
+        // keeps the same physical-right lane the prayers tab uses, so no card runs under the button.
         Column(Modifier.padding(pad).verticalScroll(scroll).padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg,
             // Bottom clearance inside the scroll from the one formula
             // (EdgeClearance): FAB offset + size + gap, minus the tab-bar
@@ -105,7 +107,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // grid row scrolls clear of both the tab bar and the Ask FAB.
             bottom = eg.rafeeq.app.ui.EdgeClearance
                 .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value)
-                .dp),
+                .dp)
+                // 64dp on the physical right: the FAB covers the Vault card's edge and the section header
+                // (60b-home-en, 18 Dec). Same lane the prayers tab and the profile screens already use.
+                .padding(eg.rafeeq.app.ui.kit.fabLanePadding())),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
