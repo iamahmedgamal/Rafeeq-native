@@ -696,8 +696,8 @@ set_corridor 0
 prayer_shot 73b-night-prayer-before
 set_corridor 64
 prayer_shot 73-night-prayer
-# 74: المواصلات — نتيجة قطار
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+# 74: المواصلات — نتيجة قطار (من رئيسية نضيفة: BACK من تبويب الصلاة ما رجّعش للرئيسية في رن 50040942795)
+restart_home
 goto "مواصلات" || true
 goto "القطارات" || true
 # «اعرض القطارات» تحت الطية — من غير السحبة دي الضغط بيقع على الفراغ والشاشة تفضل فورم
@@ -722,7 +722,8 @@ restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb sh
 restart_home
 goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
 clear_overlays || true
-goto "مصادر المعلومات" || true
+# «مصادر المعلومات» تحت الطية في حسابي (رن 50040942795 وقف على «المظهر والاهتزاز») — بنسحب لها
+if ! goto "مصادر المعلومات"; then tapscroll "مصادر المعلومات" || true; sleep 3; clear_overlays || true; fi
 probe 81-night-sources 'مصادر الأسعار وطريقة التحقق|مصادر المعلومات' 20 || true
 fabcheck 81-night-sources
 
