@@ -215,11 +215,12 @@ fun ManualProBlock(
             Button(
                 onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
-                // Start is physical right in RTL: a 64dp lane keeps the floating R off the button.
-                // Muse's file pins 64dp here. Read through the kit helper instead: it is the same
-                // 64dp in a release build, and a debug build can photograph the lane at 0 for a
-                // before/after on one hash (Ahmed's 9 Dec rule).
-                modifier = Modifier.fillMaxWidth().padding(start = eg.rafeeq.app.ui.kit.fabLaneDp().dp).heightIn(min = 44.dp),
+                // The floating R is physical bottom-right in both languages (AskFab forces LTR), so
+                // the 64dp lane beside it must be physical right too: padding(start) was right in RTL
+                // and put the lane on the left in English, under the R (Muse, 17 Dec 2026).
+                // Still read through the kit helper: it is the same 64dp in a release build, and a
+                // debug build can photograph the lane at 0 for a before/after on one hash (9 Dec rule).
+                modifier = Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding()).heightIn(min = 44.dp),
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {

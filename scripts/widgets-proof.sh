@@ -25,6 +25,28 @@ PY
 }
 tap() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+# الكتابة: `input text` مرة واحدة كانت بتوصل حرف واحد (الخانة استلمت "c" بدل "coca" في رن
+# 50106924172، والنتايج طلعت 3034 منتج). بنكتب حرف حرف بمهلة، وبنقرا الخانة بعدها، وبنعيد لو
+# النص ناقص — لأن أي لقطة فيها بحث هتضرب بنفس الطريقة.
+type_text() { # type_text <text> [tries]
+  local want=$1 tries=${2:-2} t k
+  for (( t=0; t<tries; t++ )); do
+    dump
+    tapclass EditText >/dev/null 2>&1 || true
+    sleep 1
+    for (( k=0; k<${#want}; k++ )); do
+      adb shell input text "${want:$k:1}" >/dev/null 2>&1 || true
+      sleep 0.4
+    done
+    sleep 2
+    dump
+    grep -qF "$want" /tmp/ui.xml && { log "typed: $want"; return 0; }
+    log "typed: الخانة ما استلمتش $want — بنعيد ($((t+1))/$tries)"
+    for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    sleep 1
+  done
+  return 1
+}
 tapfirst() { # tapfirst <regex> [min-y]
   local xy; xy=$(python3 - /tmp/ui.xml "$1" "${2:-0}" <<'PYTAPFIRST'
 import re, sys, xml.etree.ElementTree as ET
@@ -534,12 +556,17 @@ restart_home
 goto "مواصلات" || true
 goto "القطارات" || true
 sleep 2
-# رن 50097869482: ضغطة واحدة على «القاهرة» ما فتحتش الشيت. بنعيد لحد ٣ مرات وبنجرّب عنوان الحقل
-# كمان، وبنقيس الفتح من الشجرة نفسها مش من عدد الضغطات.
+# شجرة الفشل (رن 50106924172) وضّحت السبب: الشاشة كانت نتيجة البحث، والنتيجة مالهاش خانة محطة —
+# فمهما دُست على «القاهرة» الشيت مش هيفتح. نرجع للفورم الأول (BACK مرة)، وبعدها ندوس الخانة نفسها.
+dump
+if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml && grep -qE 'رحلة متبقية|قطارات .* ←' /tmp/ui.xml; then
+  log "44: إحنا على نتيجة البحث — بنرجع للفورم"
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; dump
+fi
 for _i in 1 2 3; do
   dump
   grep -q 'اكتب اسم المحطة' /tmp/ui.xml && break
-  tapx "القاهرة" >/dev/null 2>&1 || tap "محطة القيام" >/dev/null 2>&1 || true
+  tapx "القاهرة" >/dev/null 2>&1 || tap "محطة القيام" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || true
   sleep 3
 done
 clear_overlays || true
@@ -584,16 +611,18 @@ fabcheck 46-lrt-bottom
 # «سوبر جيت» لوحدها مكتوبة على شريحة التاب، فالشرط ده كان بيقبل شاشة تانية (رن 50080984861 صوّر
 # المونوريل وسمّاها سوبر جيت). من تطبيق جديد على التاب، والشرط عنوان اللوحة نفسه.
 restart_home
-goto "مواصلات" || true
-# رن 50097869482: التطبيق رجع على شاشة مسار المونوريل (سكرين عميق)، فالضغط على شريحة «سوبر جيت»
-# ما عملش حاجة واللقطة طلعت المسار. بنرجع بـBACK لحد ما الشريحة تبقى على شاشة قابلة للضغط.
-for _i in 1 2 3 4; do
-  dump
-  if tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1; then break; fi
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-done
+goto "مواصلات" "Transit" || true
+# الـBACK اللي كان هنا لفّ على شاشة الصلاة (رن 50106924172) — فاتشال. الترتيب: تطبيق جديد، تاب
+# المواصلات، لفّ لفوق عشان الشرايط تبان، دوس الشريحة، وبعدها القياس.
+scroll_top
+dump
+tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1 || true
 sleep 5
-probe 43-superjet 'سوبر جيت والشركات' 20 || true
+if ! probe 43-superjet 'سوبر جيت والشركات' 20; then
+  dump; tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1 || true
+  sleep 5
+  probe 43-superjet 'سوبر جيت والشركات' 20 || true
+fi
 log "done"
 
 # ============ ٥) شاشة الاشتراك: الباقات التلاتة والربع سنوية ============
@@ -921,8 +950,8 @@ products_sheet() { # products_sheet <name> <query> <badge-regex>
   restart_home
   tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
   sleep 14; clear_overlays || true
-  dump; tapclass EditText >/dev/null 2>&1 || true; sleep 1
-  adb shell input text "$2" >/dev/null 2>&1 || true; sleep 6
+  type_text "$2" 2 || log "products_sheet $1: الكتابة ما ثبتتش"
+  sleep 5
   dump
   # أول كارت نتيجة تحت الشريط — بنضغط على أول نص عربي طويل تحت y=700
   tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || tapfirst "$2" 700 >/dev/null 2>&1 || true
@@ -954,6 +983,20 @@ share_clip() { # share_clip <name>
   fi
 }
 share_clip f-share-sheet
+# 97/98: كتلة الاشتراك اليدوي — الممر بقى physical right في اللغتين (ميوز، ١٧ ديسمبر).
+# التغيير تصميم مش إصلاح، فمطلوب لقطة إنجليزي ولقطة عربي على نفس الهاش.
+manualpro() { # manualpro <name> <theme> <lang>
+  set_lang "$2" "$3"
+  restart_home
+  goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  clear_overlays || true
+  goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
+  scroll_to_end 8
+  probe "$1" 'الاشتراك اليدوي|Manual Rafeeq Pro subscription' 20 || true
+  fabcheck "$1"
+}
+manualpro 97-manualpro-ar dark ar
+manualpro 98-manualpro-en dark en
 # 95: كارت الدليل بالإنجليزي — الباجد والهيدج تحت الكارت
 restart_home
 tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
@@ -961,8 +1004,11 @@ sleep 14; clear_overlays || true
 probe 95-directory-en 'Boycott [0-9]+' 20 || true
 # 94: مسار خدمة بالإنجليزي — ليبلات المصدر العربي
 restart_home
-tapscroll "Services" "خلّص ورقك" >/dev/null 2>&1 || true
+# رن 50106924172: «Services»/«خلّص ورقك» وقع على «بطاقة اليوم». بنفتح الدليل ونتأكد من عنوانه
+# المميّز («دليل الخدمات»/«Services directory») قبل أي قياس، وبعدها بنفتح أول خدمة.
+tapscroll "Get your paperwork done" "خلّص ورقك" >/dev/null 2>&1 || true
 sleep 10; clear_overlays || true
+probe 94a-service-directory-en 'Services directory|دليل الخدمات' 20 || true
 tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || true
 sleep 6
 probe 94-service-en '— Arabic source' 20 || true

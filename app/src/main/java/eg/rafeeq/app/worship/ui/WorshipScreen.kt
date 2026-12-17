@@ -106,7 +106,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             // never moves (his 44dp / right / low decision), so the content keeps a corridor clear of
             // it — the same 64dp the trains list already uses. Bottom padding alone cannot fix it: the
             // covered rows are mid-list at rest, and a bottom pad only clears the last one.
-            "prayers" -> Column(Modifier.fillMaxWidth().padding(start = eg.rafeeq.app.ui.kit.fabLaneDp().dp)) {
+            "prayers" -> Column(Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
                 PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
             }
             "adhkar" -> AdhkarScreen(services)

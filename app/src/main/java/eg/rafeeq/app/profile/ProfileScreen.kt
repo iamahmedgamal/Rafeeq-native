@@ -165,9 +165,9 @@ fun ProfileScreen(
     // subscription button and the trains list use. A lift would move the FAB per screen; the lane
     // leaves it where Ahmed put it.
     if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable) {
-        Column(Modifier.fillMaxWidth().padding(start = eg.rafeeq.app.ui.kit.fabLaneDp().dp)) { body() }
+        Column(Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding())) { body() }
     }
-    else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md).padding(start = eg.rafeeq.app.ui.kit.fabLaneDp().dp)) { body() }
+    else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md).padding(eg.rafeeq.app.ui.kit.fabLanePadding())) { body() }
 }
 
 @Composable
