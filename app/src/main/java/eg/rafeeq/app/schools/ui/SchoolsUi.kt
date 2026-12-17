@@ -63,13 +63,13 @@ data class SchoolsUi(
     val nearestMessage: String? = null,
     val wizard: Wizard = Wizard()
 ) {
-    /** The whole loaded set, filtered. The heading count and the paging both read this. */
-    val filtered: List<School>
-        get() = SchoolsLogic.filter(rows, filters.type, filters.region, filters.area, filters.stage, filters.query)
+    /** The whole loaded set, filtered. Lazy per state instance: phase/shown/heading/hasMore/remaining each read it in one composition, and the getter re-filtered every row each time. */
+    val filtered: List<School> by lazy {
+        SchoolsLogic.filter(rows, filters.type, filters.region, filters.area, filters.stage, filters.query)
+    }
 
     /** Area chips for the current region, «الكل» first; rebuilt whenever rows or region change. */
-    val areaOptions: List<String>
-        get() = SchoolsLogic.areaOptions(rows, filters.region)
+    val areaOptions: List<String> by lazy { SchoolsLogic.areaOptions(rows, filters.region) }
 
     val shown: List<School> get() = SchoolsLogic.page(filtered, visible)
     /** The "عرض المزيد" button: more loaded rows than shown, or a full last page meaning the source has more. */

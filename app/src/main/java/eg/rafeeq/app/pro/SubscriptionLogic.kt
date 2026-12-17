@@ -42,13 +42,25 @@ object SubscriptionLogic {
     fun fmtDate(iso: String?): String {
         if (iso.isNullOrEmpty()) return "—"
         return try {
-            val t = Instant.parse(iso).atZone(CAIRO)
-            "%02d/%02d/%04d".format(t.dayOfMonth, t.monthValue, t.year)
+            // JS Date.parse also accepts offsets and date-only strings; the
+            // server has sent both shapes and they read as "Invalid Date" here.
+            val instant = try { Instant.parse(iso) }
+                catch (e: Exception) {
+                    try { java.time.OffsetDateTime.parse(iso).toInstant() }
+                    catch (e2: Exception) { java.time.LocalDate.parse(iso).atStartOfDay(CAIRO).toInstant() }
+                }
+            val t = instant.atZone(CAIRO)
+            // Locale pinned: the default locale can print Arabic-Indic digits.
+            "%02d/%02d/%04d".format(java.util.Locale.US, t.dayOfMonth, t.monthValue, t.year)
         } catch (e: Exception) { "Invalid Date" }
     }
 
-    fun playBoughtMessage(expiresAt: String?) = ProTravelChrome.tr("تم تفعيل رفيق Pro بنجاح حتى {date}", mapOf("date" to fmtDate(expiresAt)))
-    fun playRestoredMessage(expiresAt: String?) = ProTravelChrome.tr("تم استرجاع اشتراكك حتى {date}", mapOf("date" to fmtDate(expiresAt)))
+    fun playBoughtMessage(expiresAt: String?) =
+        if (expiresAt.isNullOrBlank()) ProTravelChrome.tr("تمام، Pro بقى شغال على حسابك.")
+        else ProTravelChrome.tr("تم تفعيل رفيق Pro بنجاح حتى {date}", mapOf("date" to fmtDate(expiresAt)))
+    fun playRestoredMessage(expiresAt: String?) =
+        if (expiresAt.isNullOrBlank()) ProTravelChrome.tr("لقينا اشتراكك، Pro شغال.")
+        else ProTravelChrome.tr("تم استرجاع اشتراكك حتى {date}", mapOf("date" to fmtDate(expiresAt)))
     val PLAY_RESTORE_NONE: String get() = ProTravelChrome.tr("مش لاقيين اشتراك نربطه من الموبايل ده. لو اشتركت بحساب رفيق تاني، سجّل الدخول بيه وهيظهر اشتراكك تلقائي.")
     val PLAY_RESTORE_FAILED: String get() = ProTravelChrome.tr("تعذر استرجاع الاشتراك")
     val PLAY_BUY_FAILED: String get() = ProTravelChrome.tr("العملية اتلغت أو ما اكتملتش")

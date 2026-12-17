@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -21,8 +22,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
 /** Legacy sub='trains': EnrDatedSamples and the dated price panel. Share card, remote train notes and nearest are NOT ported. The source disclosure was removed (item 13, 2026-12-10) — sources live only in «مصادر المعلومات». */
 @Composable fun TrainsTab(repo: TransitRepo) {
     val periods = listOf("all" to TransitServicesChrome.tr("الكل"), "dawn" to TransitServicesChrome.tr("فجراً"), "morning" to TransitServicesChrome.tr("صباحاً"), "afternoon" to TransitServicesChrome.tr("بعد الظهر"), "night" to TransitServicesChrome.tr("مساءً"))
-    var period by remember { mutableStateOf("all") }; var cls by remember { mutableStateOf("all") }
-    var from by remember { mutableStateOf("الكل") }; var to by remember { mutableStateOf("الكل") }; var q by remember { mutableStateOf("") }
+    var period by rememberSaveable { mutableStateOf("all") }; var cls by rememberSaveable { mutableStateOf("all") }
+    var from by rememberSaveable { mutableStateOf("الكل") }; var to by rememberSaveable { mutableStateOf("الكل") }; var q by rememberSaveable { mutableStateOf("") }
     val trains = repo.trains
     val rows = TransitModel.filterTrains(trains, q, period, cls, from, to)
     val stationOpts = listOf(TransitServicesChrome.tr("الكل")) + repo.railStations
@@ -34,11 +35,11 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         Amber(TransitServicesChrome.tr("الدليل السابق ومحطاته، غير مراجع بالكامل"))
         Amber(TransitServicesChrome.tr("الدليل اللي تحت فيه مواعيد قديمة أو متعارضة — العينات المؤرخة فوق هي المرجع، واتأكد قبل الحجز."))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(periods) { (k, l) -> TChip(l, period == k) { period = k } } }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(c.s("label"), cls == c.s("id")) { cls = c.s("id") } } }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(TransitServicesChrome.tr(c.s("label")), cls == c.s("id")) { cls = c.s("id") } } }
         RfCard {
             SmallButton(TransitServicesChrome.tr("موقع الحجز الرسمي (سكك حديد مصر) ↗"), { uri.openUri("https://obs.enr.gov.eg") }, filled = true)
-            SelectField(stationOpts, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to (it))) })
-            SelectField(stationOpts, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to (it))) })
+            SelectField(stationOpts, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
+            SelectField(stationOpts, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
             SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث برقم القطار أو المحطة أو الدرجة (مثال: 2023، تالجو، بشتيل، أسيوط)..."))
         }
         if (from != "الكل" && to != "الكل") {
@@ -49,8 +50,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         rows.forEach { (i, leg) -> val t = trains[i]
             val flag = repo.enr.recordFlag(t)
             RfCard {
-                Bold(TransitServicesChrome.tr("قطار {no} — ", mapOf("no" to t.s("no"))) + (if (flag == "الدرجة غير مؤكدة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else t.s("type")), 14)
-                if (flag.isNotEmpty()) SoftPill(flag)
+                Bold(TransitServicesChrome.tr("قطار {no}", mapOf("no" to t.s("no"))) + " — " + (if (flag == "الدرجة غير مؤكدة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else TransitServicesChrome.tr(t.s("type"))), 14)
+                if (flag.isNotEmpty()) SoftPill(TransitServicesChrome.tr(flag))
                 Muted(t.s("line"))
                 if ((t["contentEdit"] as? JMap)?.get("verification") == "unconfirmed")
                     ManualEntryNote(t, TransitServicesChrome.tr("اتعدّلت يدويًا ولسه ما اتأكدتش"), TransitServicesChrome.tr(" راجع الجهة لتاريخ رحلتك."))
@@ -62,7 +63,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                     Body((if (leg.scheduled) TransitServicesChrome.tr("المواعيد المجدولة") else TransitServicesChrome.tr("مواعيد استرشادية من الدليل")) + ": " + legTimes.joinToString(" · "))
                 if (T.truthy(t["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات القطار غير مؤكدة رسمياً — اتأكد من موقع الحجز الرسمي لتاريخ رحلتك."))
                 RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it) }
-                var open by remember { mutableStateOf(false) }
+                if (T.truthy(t["sampleDate"])) Amber(TransitServicesChrome.tr("عينة مواعيد وأسعار ليوم {date}. المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز.", mapOf("date" to DateFormat.dmy(t.s("sampleDate")))))
+                var open by rememberSaveable(t.s("no"), i) { mutableStateOf(false) }
                 SmallButton(if (open) TransitServicesChrome.tr("المحطات والمواعيد ▲") else TransitServicesChrome.tr("المحطات والمواعيد ▼"), { open = !open })
                 // Share this train as a clean card with the download link. Only the
                 // published price travels, and only when it carries a reading date.
@@ -71,7 +73,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                         no = t.s("no"),
                         from = if (from == "الكل") leg.stops.firstOrNull()?.let { T.strOr(it) } ?: "" else from,
                         to = if (to == "الكل") leg.stops.lastOrNull()?.let { T.strOr(it) } ?: "" else to,
-                        dateLabel = if (T.truthy(t["sampleDate"])) DateFormat.ar(t.s("sampleDate")) else "",
+                        dateLabel = if (T.truthy(t["sampleDate"])) DateFormat.dmy(t.s("sampleDate")) else "",
                         depart = T.strOr(leg.dep).trim(),
                         arrive = T.strOr(leg.arr).trim(),
                         duration = "",

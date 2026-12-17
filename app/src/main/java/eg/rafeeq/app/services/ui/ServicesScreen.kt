@@ -175,8 +175,8 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         }
         item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(44.dp))
-            RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).height(44.dp))
+            RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
+            RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).height(48.dp))
         }
         }
         item {
@@ -306,7 +306,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     ArabicSourceLabel("اسم الخدمة وبيانات التقديم — المصدر بالعربية")
                     Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
-                    Text(service.online.ifBlank { TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.") }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                    Text((variant?.online?.takeIf { it.isNotBlank() } ?: service.online).ifBlank { TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.") }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (service.phone.isNotBlank()) RfButton(TransitServicesChrome.tr("اتصل"), onClick = {
                             runCatching {
@@ -316,10 +316,11 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         val official = service.link.ifBlank { service.sourceUrl }
                         if (official.startsWith("http")) RfButton(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).height(48.dp))
                     }
-                    if (service.office.isNotBlank()) {
+                    val officeText = variant?.office?.takeIf { it.isNotBlank() } ?: service.office
+                    if (officeText.isNotBlank()) {
                         Spacer(Modifier.height(RafeeqSpacing.sm))
                         Text(TransitServicesChrome.tr("مكان التقديم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
-                        Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        Text(officeText, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                     // Nearest office per service, filtered to the service's own office category
                     // (web officeCats.js): a traffic service's nearest is a traffic unit, never
@@ -350,7 +351,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     ArabicSourceLabel("تفاصيل الحالة — المصدر بالعربية")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
-                            RfChip(c.label, selected = c.id == caseId, onClick = {
+                            RfChip(TransitServicesChrome.tr(c.label), selected = c.id == caseId, onClick = {
                                 val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
                                 if (v?.goto != null) nav.push("service:${v.goto}")
                                 else { caseId = c.id; typeIdx = 0 }
@@ -379,7 +380,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // A checklist, not a numbered wall (web parity): tick each paper as it is ready,
                     // persisted per service+case so leaving and returning keeps the ticks.
                     var have by remember(service.id, caseId) { mutableStateOf(loadDocHave(services)) }
-                    val doneCount = docs.indices.count { have[docKey(service.id, caseId, it)] == true }
+                    val doneCount = docs.count { have[docKey(service.id, caseId, it)] == true }
                     SectionTitle(TransitServicesChrome.tr("الأوراق المطلوبة"))
                     RfCard {
                         Text(
@@ -388,11 +389,11 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand,
                         )
                         ArabicSourceLabel("قائمة الأوراق — المصدر بالعربية")
-                        docs.forEachIndexed { index, doc ->
-                            val key = docKey(service.id, caseId, index)
+                        docs.forEach { doc ->
+                            val key = docKey(service.id, caseId, doc)
                             val checked = have[key] == true
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                     .toggleable(value = checked, role = Role.Checkbox) {
                                         have = have + (key to !checked)
                                         saveDocHave(services, have)
@@ -460,7 +461,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         if (service.fees.size > 1) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                                 service.fees.forEachIndexed { i, fee ->
-                                    RfChip(fee.label, selected = i == typeIdx, onClick = { typeIdx = i })
+                                    RfChip(TransitServicesChrome.tr(fee.label), selected = i == typeIdx.coerceIn(service.fees.indices), onClick = { typeIdx = i })
                                 }
                             }
                             Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -514,7 +515,7 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
 }
 
 private const val DOC_HAVE_KEY = "rfq_svc_have"
-private fun docKey(serviceId: String, caseId: String?, index: Int) = "$serviceId|${caseId ?: ""}|$index"
+private fun docKey(serviceId: String, caseId: String?, doc: String) = "$serviceId|${caseId ?: ""}|${doc.hashCode()}"
 private fun loadDocHave(services: AppServices): Map<String, Boolean> = runCatching {
     val o = JSONObject(services.store.get(DOC_HAVE_KEY) ?: "{}")
     o.keys().asSequence().associateWith { o.optBoolean(it) }

@@ -86,7 +86,7 @@ fun TransportPricesPanel(
     val index = indexResult.getOrNull()
     if (index == null) {
         // No snapshot to date the panel with, so there is no dated summary to show: the failure stands alone, with its retry.
-        RfCard { ErrorStateCompact(TransportPrices.INDEX_FAILED, onRetry = { reload++ }) }
+        RfCard { ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.INDEX_FAILED), onRetry = { reload++ }) }
         return
     }
     Border {
@@ -186,26 +186,26 @@ fun TransportPricesView(
         if (mode == "bus" && busDates.size > 1) {
             SelectField(
                 busDates, busDate.orEmpty(), { onBusDate(it) },
-                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.ar(it) }, Modifier.fillMaxWidth()
+                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(
                 origins.map { it.origin }, from, onFrom,
-                { if (it.isEmpty()) TransportPrices.FROM else it }, Modifier.weight(1f)
+                { if (it.isEmpty()) TransitServicesChrome.tr(TransportPrices.FROM) else TransitServicesChrome.tr(it) }, Modifier.weight(1f)
             )
             // Legacy renders the destination picker disabled until an origin is picked; a disabled dropdown in this
             // kit would still open, so it appears once there is something to choose from.
             // The new index carries no per-origin destinations, so the list is derived from the loaded rows.
             if (from.isNotEmpty()) SelectField(
                 TransportPrices.destinations(rows), to, onTo,
-                { if (it.isEmpty()) TransportPrices.TO else it }, Modifier.weight(1f)
+                { if (it.isEmpty()) TransitServicesChrome.tr(TransportPrices.TO) else TransitServicesChrome.tr(it) }, Modifier.weight(1f)
             )
         }
-        if (entry != null && rowsFailed) ErrorStateCompact(TransportPrices.ROWS_FAILED, onRetry)
-        if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransportPrices.EMPTY)
+        if (entry != null && rowsFailed) ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.ROWS_FAILED), onRetry)
+        if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransitServicesChrome.tr(TransportPrices.EMPTY))
         shown.take(limit).forEach { r -> TransportPriceRow(mode, r) }
-        if (shown.size > limit) SmallButton(TransportPrices.more(shown.size - limit), onMore)
+        if (shown.size > limit) SmallButton(TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to (shown.size - limit))), onMore)
     }
 }
 

@@ -88,8 +88,10 @@ object NoMushafTafsir : MushafTafsir {
 }
 
 /** The three reading modes, in the order the mode button cycles them (Worship.jsx:826). */
-enum class ReaderMode(val key: String, val label: String) {
-    DAY("day", WorshipChrome.tr("نهاري")), SEPIA("sepia", WorshipChrome.tr("ورقي")), NIGHT("night", WorshipChrome.tr("ليلي"));
+enum class ReaderMode(val key: String, private val labelKey: String) {
+    DAY("day", "نهاري"), SEPIA("sepia", "ورقي"), NIGHT("night", "ليلي");
+
+    val label: String get() = WorshipChrome.tr(labelKey)
 
     fun next(): ReaderMode = entries[(ordinal + 1) % entries.size]
 

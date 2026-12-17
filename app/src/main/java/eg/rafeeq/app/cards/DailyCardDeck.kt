@@ -229,19 +229,26 @@ object DailyCardDeck {
         val mine = personal.filterNotNull()
         val devotionalIndex = Math.floorDiv(index, DEVOTIONAL_EVERY.toLong())
         val informationIndex = index - Math.floorDiv(index + 1, DEVOTIONAL_EVERY.toLong())
-        if (isDevotionalDay(day) && devotional.isNotEmpty()) return devotional[(devotionalIndex % devotional.size).toInt()]
-        if (mine.isNotEmpty() && informationIndex % PERSONAL_EVERY == PERSONAL_EVERY - 1L) return mine[(Math.floorDiv(informationIndex, PERSONAL_EVERY.toLong()) % mine.size).toInt()]
+        if (isDevotionalDay(day) && devotional.isNotEmpty()) {
+            return devotional[Math.floorMod(devotionalIndex, devotional.size.toLong()).toInt()]
+        }
+        if (mine.isNotEmpty() && Math.floorMod(informationIndex, PERSONAL_EVERY.toLong()) == PERSONAL_EVERY - 1L) {
+            return mine[Math.floorMod(Math.floorDiv(informationIndex, PERSONAL_EVERY.toLong()), mine.size.toLong()).toInt()]
+        }
         if (information.isNotEmpty()) {
             val deckIndex = informationIndex - (if (mine.isNotEmpty()) Math.floorDiv(informationIndex + 1, PERSONAL_EVERY.toLong()) else 0)
             return information[(((deckIndex % information.size) + information.size) % information.size).toInt()]
         }
-        if (mine.isNotEmpty()) return mine[(informationIndex % mine.size).toInt()]
-        return if (devotional.isNotEmpty()) devotional[(devotionalIndex % devotional.size).toInt()] else null
+        if (mine.isNotEmpty()) return mine[Math.floorMod(informationIndex, mine.size.toLong()).toInt()]
+        return if (devotional.isNotEmpty()) {
+            devotional[Math.floorMod(devotionalIndex, devotional.size.toLong()).toInt()]
+        } else null
     }
 
     private fun dayCardFallback(day: String): DailyCard? {
         if (DECK.isEmpty()) return null
         val index = ordinal(day)
-        return DECK[(((index % DECK.size) + DECK.size) % DECK.size).toInt()]
+        if (index == Long.MIN_VALUE) return null
+        return DECK[Math.floorMod(index, DECK.size.toLong()).toInt()]
     }
 }

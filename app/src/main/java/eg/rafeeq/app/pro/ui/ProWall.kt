@@ -37,12 +37,19 @@ private class WallPlayBilling(
                 if (!outcome.purchase.acknowledged) gateway.acknowledge(outcome.purchase.purchaseToken)
                 null
             }
+            // Pending is not activated: the card shows the still-confirming line.
+            PurchaseOutcome.Pending -> throw IllegalStateException(
+                ProTravelChrome.tr("الشراء تم، ولسه بنأكد التفعيل — دوس «استرجاع المشتريات» لو ما ظهرش.")
+            )
             PurchaseOutcome.UserCancelled -> throw IllegalStateException(ProTravelChrome.tr("العملية اتلغت"))
             is PurchaseOutcome.Failed -> throw IllegalStateException(ProTravelChrome.tr("تعذر إتمام الشراء دلوقتي"))
         }
     }
     override suspend fun restore(): String? =
-        if (gateway.queryOwnedPurchases().isEmpty()) null else ""
+        if (gateway.queryOwnedPurchases().any { purchase ->
+                purchase.productIds.any { it in eg.rafeeq.app.pro.billing.PlayBillingConfig.PRO_PRODUCT_IDS }
+            }
+        ) "" else null
 }
 
 @Composable

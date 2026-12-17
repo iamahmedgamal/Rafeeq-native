@@ -8,7 +8,7 @@ package eg.rafeeq.app.i18n
  * Stored category names stay Arabic keys — only their display translates through this
  * dictionary; user notes/custom categories are never looked up as chrome. Currency ج.م
  * shows as EGP. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 288 (254 generated from one source for both surfaces; 34 bills-calculator
+ * Entries: 290 (254 generated from one source for both surfaces; 34 bills-calculator
  * entries added native-side 17 Dec 2026 — web mirror owed).
  * Web mirror: src/utils/expensesI18n.js.
  */
@@ -307,6 +307,8 @@ object ExpensesChrome {
         "الخصم أكبر من قيمة الاستهلاك والرسوم" to "The discount is more than the usage and charges",
         // 18 Dec 2026: the goals delete confirmation, the due date and the tour sheet button.
         "فهمت" to "Got it",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "التصنيف ده موجود قبل كده أو وصلت لآخر عدد من التصنيفات." to "This category already exists or you've reached the maximum number of categories.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

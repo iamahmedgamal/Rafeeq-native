@@ -31,7 +31,7 @@ object SearchIndex {
     private val spaces = Regex("\\s+")
     fun norm(value: String): String = value.lowercase(java.util.Locale.ROOT)
         .replace(alef, "ا").replace("ة", "ه").replace("ى", "ي").replace("ؤ", "و").replace("ئ", "ي").replace("ء", "")
-        .replace(marks, "").trim().replace(spaces, " ").split(" ").joinToString(" ") { w -> if (w.length > 4 && w.startsWith("ال")) w.drop(2) else w }
+        .replace(marks, "").replace(Regex("[^\\p{L}\\p{N} ]"), " ").trim().replace(spaces, " ").split(" ").joinToString(" ") { w -> if (w.length > 4 && w.startsWith("ال")) w.drop(2) else w }
         .let { text ->
             if (text.none { it in '٠'..'٩' || it in '۰'..'۹' }) text
             else buildString(text.length) {
@@ -75,6 +75,7 @@ object SearchIndex {
             item to (rank to item.title.length)
         }.sortedWith(compareBy({ it.second.first }, { it.second.second }))
             .map { it.first }
+            .distinctBy { Triple(it.title, it.subtitle, it.target) }
 
         val groups = GROUP_ORDER.mapNotNull { name ->
             val inGroup = hits.filter { it.group == name }.take(perGroup)

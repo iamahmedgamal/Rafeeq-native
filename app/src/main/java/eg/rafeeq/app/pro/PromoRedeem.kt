@@ -30,7 +30,7 @@ object PromoRedeemLogic {
         .put("code", cleanCode(code))
 
     /** RedeemResult on a proven activation; throws the server's Arabic refusal otherwise. */
-    fun parse(result: JSONObject?): RedeemResult {
+    fun parse(result: JSONObject?, nowMs: Long = System.currentTimeMillis()): RedeemResult {
         if (result == null) throw IllegalStateException(SubscriptionLogic.REDEEM_FAILED)
         if (!result.optBoolean("ok", false)) {
             throw IllegalStateException(
@@ -39,7 +39,8 @@ object PromoRedeemLogic {
         }
         val expiresAt = result.optString("expiresAt")
         val parsed = try { Instant.parse(expiresAt) } catch (e: Exception) { null }
-        if (parsed == null) {
+        // An expiry already in the past is not an activation, whatever ok says.
+        if (parsed == null || parsed.toEpochMilli() <= nowMs - 5 * 60_000L) {
             throw IllegalStateException(ProTravelChrome.tr("الكود ما اتفعّلش على السيرفر (مفيش تاريخ صلاحية). جرّب تاني."))
         }
         return RedeemResult(result.optString("packageName").ifBlank { null }, expiresAt)
@@ -69,6 +70,8 @@ class HttpPromoRedeemer(
                 "/api/promo", PromoRedeemLogic.body(clean),
                 mapOf("Authorization" to "Bearer $token"),
             )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         }

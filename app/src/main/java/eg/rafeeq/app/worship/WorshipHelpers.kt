@@ -21,6 +21,9 @@ object WorshipHelpers {
     data class Qibla(val degrees: Int, val dirLabel: String)
 
     fun calcQiblaAngle(lat: Double, lng: Double): Qibla {
+        if (!lat.isFinite() || !lng.isFinite() || lat !in -90.0..90.0 || lng !in -180.0..180.0) {
+            return Qibla(0, DIRS[0])
+        }
         val rad = Math.PI / 180.0
         val deg = 180.0 / Math.PI
         val dLng = rad * (KAABA.second - lng)
@@ -28,7 +31,7 @@ object WorshipHelpers {
         val phi2 = rad * KAABA.first
         val y = Math.sin(dLng) * Math.cos(phi2)
         val x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLng)
-        val bearing = ((Math.atan2(y, x) * deg + 360.0) % 360.0).roundToInt()
+        val bearing = ((Math.atan2(y, x) * deg + 360.0) % 360.0).roundToInt() % 360
         val dirLabel = DIRS[(bearing / 45.0).roundToInt() % 8]
         return Qibla(bearing, dirLabel)
     }

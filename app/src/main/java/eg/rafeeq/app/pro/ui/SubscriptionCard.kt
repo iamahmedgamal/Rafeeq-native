@@ -78,6 +78,10 @@ fun SubscriptionCard(
     val grace = status?.inRenewalGrace == true
     val showPayment = !loading && ProCopy.shouldShowPayment(isPro, grace)
     var retry by remember { mutableStateOf(0) }
+    // Synchronous guards: busy state alone lets a same-frame double tap launch
+    // two purchases / two promo redemptions before recomposition disables it.
+    val playGuard = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    val promoGuard = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     var loadingPlans by remember { mutableStateOf(false) }
     LaunchedEffect(expanded, showPayment, onAndroid, playEnabled, retry) {
         if (expanded && showPayment && onAndroid && playEnabled) {
@@ -221,10 +225,14 @@ fun SubscriptionCard(
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         planRow.forEach { plan ->
                                             Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(grad).clickable2(!playBusy) {
+                                                if (!playGuard.compareAndSet(false, true)) return@clickable2
+                                                playBusy = true; playMsg = ""
                                                 scope.launch {
-                                                    playBusy = true; playMsg = ""
-                                                    playMsg = try { SubscriptionLogic.playBoughtMessage(billing.buy(plan)) } catch (e: Exception) { e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.PLAY_BUY_FAILED }
-                                                    playBusy = false
+                                                    try {
+                                                        playMsg = try { SubscriptionLogic.playBoughtMessage(billing.buy(plan)) }
+                                                            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                                            catch (e: Exception) { e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.PLAY_BUY_FAILED }
+                                                    } finally { playBusy = false; playGuard.set(false) }
                                                 }
                                             }.padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                                                 Text("${SubscriptionLogic.planLabel(plan.id)} · \u2066${plan.priceString}\u2069", fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.paper)
@@ -234,10 +242,14 @@ fun SubscriptionCard(
                                     }
                                     }
                                     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).clickable2(!playBusy) {
+                                        if (!playGuard.compareAndSet(false, true)) return@clickable2
+                                        playBusy = true; playMsg = ""
                                         scope.launch {
-                                            playBusy = true; playMsg = ""
-                                            playMsg = try { billing.restore()?.let { SubscriptionLogic.playRestoredMessage(it) } ?: SubscriptionLogic.PLAY_RESTORE_NONE } catch (e: Exception) { e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.PLAY_RESTORE_FAILED }
-                                            playBusy = false
+                                            try {
+                                                playMsg = try { billing.restore()?.let { SubscriptionLogic.playRestoredMessage(it) } ?: SubscriptionLogic.PLAY_RESTORE_NONE }
+                                                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                                    catch (e: Exception) { e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.PLAY_RESTORE_FAILED }
+                                            } finally { playBusy = false; playGuard.set(false) }
                                         }
                                     }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(ProTravelChrome.tr("استرجاع اشتراكي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = slate) }
                                     Text(ProTravelChrome.tr("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play."), fontSize = RafeeqType.caption, lineHeight = 20.sp, color = muted)
@@ -262,11 +274,14 @@ fun SubscriptionCard(
                             }
                             val can = SubscriptionLogic.canRedeem(code, busy)
                             Box(Modifier.clip(RoundedCornerShape(12.dp)).background(grad).clickable2(can) {
+                                if (!promoGuard.compareAndSet(false, true)) return@clickable2
+                                busy = true; msg = "" to ""
                                 scope.launch {
-                                    busy = true; msg = "" to ""
-                                    try { val r = promo.redeem(code); code = ""; msg = "ok" to SubscriptionLogic.redeemedMessage(r) }
-                                    catch (e: Exception) { msg = "err" to (e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.REDEEM_FAILED) }
-                                    busy = false
+                                    try {
+                                        try { val r = promo.redeem(code); code = ""; msg = "ok" to SubscriptionLogic.redeemedMessage(r) }
+                                        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                        catch (e: Exception) { msg = "err" to (e.message?.takeIf { it.isNotEmpty() } ?: SubscriptionLogic.REDEEM_FAILED) }
+                                    } finally { busy = false; promoGuard.set(false) }
                                 }
                             }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
                                 Text(if (busy) ProTravelChrome.tr("جاري التفعيل...") else ProTravelChrome.tr("تفعيل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper.copy(alpha = if (can || busy) 1f else 0.5f))

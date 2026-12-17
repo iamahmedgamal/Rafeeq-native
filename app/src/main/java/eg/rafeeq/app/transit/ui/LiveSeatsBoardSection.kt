@@ -31,10 +31,10 @@ fun LiveSeatsBoardSection(
     operator: String,
     fromId: String,
     toId: String,
-    date: LocalDate = LocalDate.now(),
+    date: LocalDate = LocalDate.now(java.time.ZoneId.of("Africa/Cairo")), // device zone abroad must not shift the travel day
     bookingUrl: String? = null,
     /** What the card says while the operator answers. A city sweep takes a few seconds, so it says what it is doing. */
-    loadingAr: String = "جارٍ قراءة المقاعد…",
+    loadingAr: String? = null,
 ) {
     // No concrete route (blank or «الكل») = no board, no request.
     if (fromId.isBlank() || toId.isBlank() || fromId == "الكل" || toId == "الكل") return
@@ -55,7 +55,7 @@ fun LiveSeatsBoardSection(
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MutedText(titleAr, size = 14)
-                MutedText(loadingAr)
+                MutedText(loadingAr ?: TransitServicesChrome.tr("جارٍ قراءة المقاعد…"))
                 if (!bookingUrl.isNullOrBlank()) {
                     RfButtonSecondary(TransitServicesChrome.tr("الحجز من موقع المشغل"), onClick = { openBooking(bookingUrl) })
                 }

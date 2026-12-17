@@ -1,5 +1,7 @@
 package eg.rafeeq.app.cards
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,8 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,10 +88,14 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             )
             if (onShare != null) {
                 Row(
-                    Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onShare)
-                        .heightIn(min = 36.dp)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                        .semantics { contentDescription = "مشاركة البطاقة كصورة" },
+                    Modifier.clip(RoundedCornerShape(50))
+                        .clickable(
+                            onClickLabel = HomeProfileChrome.tr("مشاركة البطاقة كصورة"),
+                            role = Role.Button,
+                            onClick = onShare,
+                        )
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -98,7 +103,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
                         painterResource(R.drawable.lucide_share_2), null,
                         tint = p.calmCardAccent, modifier = Modifier.size(16.dp),
                     )
-                    Text("مشاركة", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
+                    Text(HomeProfileChrome.tr("مشاركة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
                 }
             }
         }

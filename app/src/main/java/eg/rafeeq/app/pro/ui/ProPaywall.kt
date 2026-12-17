@@ -85,6 +85,10 @@ object ProPaywallCopy {
         is PurchaseOutcome.Success ->
             if (nowPro) ProTravelChrome.tr("تمام، Pro بقى شغال على حسابك.")
             else ProTravelChrome.tr("الشراء تم، ولسه بنأكد التفعيل — دوس «استرجاع المشتريات» لو ما ظهرش.")
+        // Money not landed yet: say activation is still being confirmed,
+        // never that Pro is on.
+        PurchaseOutcome.Pending ->
+            ProTravelChrome.tr("الشراء تم، ولسه بنأكد التفعيل — دوس «استرجاع المشتريات» لو ما ظهرش.")
         PurchaseOutcome.UserCancelled -> null
         is PurchaseOutcome.Failed ->
             ProTravelChrome.tr("الشراء ما كملش. اتأكد من وسيلة الدفع في جوجل بلاي وجرّب تاني.")
@@ -120,6 +124,7 @@ class ProPaywallController(
         PaywallModel.state(store.state.value, gateway.availability.value, _products.value)
 
     suspend fun load() {
+        if (_busy.value) return
         _busy.value = true
         try {
             gateway.connect()
@@ -141,7 +146,16 @@ class ProPaywallController(
         _busy.value = true
         try {
             val outcome = launch(productId)
-            if (outcome is PurchaseOutcome.Success) store.refresh()
+            // Success, pending, or already-owned (7): re-read entitlement. A
+            // refresh failure after money moved must not turn the message into
+            // "purchase failed" — the outcome message below says what happened.
+            if (outcome is PurchaseOutcome.Success || outcome is PurchaseOutcome.Pending ||
+                (outcome is PurchaseOutcome.Failed && outcome.responseCode == 7)
+            ) {
+                try { store.refresh() }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { /* message below still reports the purchase */ }
+            }
             _messageAr.value =
                 ProPaywallCopy.outcomeMessageAr(outcome, store.state.value.isPro)
         } catch (e: Exception) {

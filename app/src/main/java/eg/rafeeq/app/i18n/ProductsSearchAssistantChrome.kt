@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * stopwords, or matching regexes, which stay Arabic so matching keeps working.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 354 (289 generated from one source for both surfaces; 13 barcode/report entries
+ * Entries: 355 (289 generated from one source for both surfaces; 13 barcode/report entries
  * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants; 22 product-sheet
  * fact/category/alternatives labels added native-side 17 Dec 2026, kept from our tree because
  * Muse's bundle predates them — web mirror owed).
@@ -381,6 +381,8 @@ object ProductsSearchAssistantChrome {
         // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
         "مش مقاطعة" to "Not boycotted",
         "مش في قائمة المقاطعة — غير مؤكد" to "Not on the boycott list — not confirmed",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "{count} رسالة" to "{count} messages",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

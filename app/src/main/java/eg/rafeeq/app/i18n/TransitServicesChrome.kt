@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * never station/office/city proper names from data, which stay Arabic beside the English chrome.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 1491. Native is a superset of the web mirror
+ * Entries: 1504. Native is a superset of the web mirror
  * (src/utils/transitServicesI18n.js): it carries native-only entries the
  * web file does not, including 8 government-services Arabic-source labels
  * added 17 Dec 2026 pending web mirror. Regenerating this file from the
@@ -1526,6 +1526,20 @@ object TransitServicesChrome {
         "بوابة التقدم لمدارس المتفوقين واستمارات الشروط" to "Application portal for gifted schools and condition forms",
         "نظام التقديم لرياض الأطفال والصف الأول الابتدائي (وزارة التربية والتعليم)" to "Application system for kindergarten and first primary (Ministry of Education)",
         "المدارس الرسمية الدولية (IPS) - التقديم لـ KG1" to "International Public Schools (IPS) — KG1 application",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "أقرب محطة مترو: {name}" to "Nearest metro station: {name}",
+        "قطار {no} · {route}" to "Train {no} · {route}",
+        "{n} محطة · طول المسار {km} كم · يومياً 6 ص – 12 م (كل 5–10 د)" to "{n} stations · route length {km} km · daily 6 AM – 12 PM (every 5–10 min)",
+        "التذكرة: {fare}" to "Ticket: {fare}",
+        "الانطلاق: {time}" to "Departure: {time}",
+        "العودة: {time}" to "Return: {time}",
+        "المدة: {duration}" to "Duration: {duration}",
+        "قطار {no}" to "Train {no}",
+        "السعر المنشور: {price}" to "Published price: {price}",
+        "نقص {label}" to "Decrease {label}",
+        "زود {label}" to "Increase {label}",
+        "{from} {arrow} {to} ({fare} ج · {count} محطة)" to "{from} {arrow} {to} ({fare} EGP · {count} stations)",
+        "مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية." to "No company matches this search. Try another city or company.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

@@ -73,6 +73,9 @@ object SubscriptionUpgrade {
 
 sealed interface PurchaseOutcome {
     data class Success(val purchase: OwnedPurchase) : PurchaseOutcome
+    /** Play accepted the order but the money has not landed (pending/cash payment):
+     *  not a grant, and never announced as one. */
+    data object Pending : PurchaseOutcome
     data object UserCancelled : PurchaseOutcome
     data class Failed(val responseCode: Int, val message: String) : PurchaseOutcome
 }
@@ -102,8 +105,20 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         val callback = pendingPurchase
         pendingPurchase = null
         when {
-            result.responseCode == BillingClient.BillingResponseCode.OK && !purchases.isNullOrEmpty() ->
-                callback?.invoke(PurchaseOutcome.Success(purchases.first().toOwned()))
+            result.responseCode == BillingClient.BillingResponseCode.OK && !purchases.isNullOrEmpty() -> {
+                // enablePendingPurchases means OK can carry a PENDING purchase
+                // (cash payment not yet made). Granting on that gave Pro away
+                // before any money moved; only PURCHASED is a success.
+                val bought = purchases.firstOrNull { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                val pending = purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }
+                callback?.invoke(
+                    when {
+                        bought != null -> PurchaseOutcome.Success(bought.toOwned())
+                        pending -> PurchaseOutcome.Pending
+                        else -> PurchaseOutcome.Failed(result.responseCode, result.debugMessage)
+                    }
+                )
+            }
             result.responseCode == BillingClient.BillingResponseCode.USER_CANCELED ->
                 callback?.invoke(PurchaseOutcome.UserCancelled)
             else ->
@@ -180,6 +195,13 @@ class PlayBillingGateway(context: Context) : BillingGateway {
     override suspend fun launchPurchase(activity: Activity, productId: String): PurchaseOutcome {
         if (!PlayBillingConfig.isConfigured)
             return PurchaseOutcome.Failed(-1, "Play Billing not configured")
+        // A second flow would overwrite pendingPurchase and leave the first
+        // caller suspended forever.
+        if (pendingPurchase != null)
+            return PurchaseOutcome.Failed(-2, "A purchase is already in progress")
+        connect()
+        if (_availability.value != BillingAvailability.READY)
+            return PurchaseOutcome.Failed(-3, "Play Billing unavailable")
         val details = productDetailsById[productId]
             ?: run { queryProducts(); productDetailsById[productId] }
             ?: return PurchaseOutcome.Failed(-1, "Product not found: $productId")
@@ -190,6 +212,7 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         val oldToken = SubscriptionUpgrade.oldTokenToReplace(queryOwnedPurchases(), productId)
         return suspendCancellableCoroutine { cont ->
             pendingPurchase = { outcome -> if (cont.isActive) cont.resume(outcome) }
+            cont.invokeOnCancellation { pendingPurchase = null }
             val builder = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(
                     listOf(

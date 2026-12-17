@@ -80,36 +80,45 @@ fun rememberProRequest(services: AppServices): ProRequest {
     var config by remember { mutableStateOf<ManualProConfig?>(null) }
     var asked by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    // Synchronous double-submit guard (busy state alone races a double tap).
+    val submitGuard = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     var result by remember { mutableStateOf("") }
     var sent by remember { mutableStateOf(false) }
 
     val load: () -> Unit = {
         if (!asked) {
             asked = true
-            scope.launch { config = try { configSource.load() } catch (e: Exception) { ManualPro.defaults() } }
+            scope.launch {
+                config = try { configSource.load() }
+                    catch (e: kotlinx.coroutines.CancellationException) { asked = false; throw e }
+                    catch (e: Exception) { asked = false; ManualPro.defaults() }
+            }
         }
     }
 
     val submit: (ManualPlan, ManualPayRoute, ScreenshotPick.Ok) -> Unit = submit@{ plan, route, shot ->
-        if (busy) return@submit // one request per submit, not one per double-tap
+        if (busy || !submitGuard.compareAndSet(false, true)) return@submit // one request per submit, not one per double-tap
         // The size is checked here as well as in the picker, before anything is written: an image that will not fit
         // is refused, never cut down, because half a data URL is a corrupt image that arrives looking like proof.
         val why = ManualPaymentRules.validate(plan, route, shot.dataUrl)
         val uid = services.auth.user?.uid
         if (why != null) {
             result = why
+            submitGuard.set(false)
             return@submit
         }
         if (uid.isNullOrBlank()) {
             // Nothing to attach the request to: say it instead of writing a ticket no one can tie to an account.
             result = ProTravelChrome.tr(ManualPro.SIGNED_OUT)
+            submitGuard.set(false)
             return@submit
         }
         busy = true
         result = ""
+        val u = services.auth.user
         scope.launch {
+          try {
             val now = services.clock().toEpochMilli()
-            val u = services.auth.user
             val req = ManualPaymentRequest(
                 planId = plan.id, planLabel = plan.label, amount = plan.amount,
                 currency = plan.currency, methodId = route.id, methodLabel = route.label,
@@ -120,7 +129,8 @@ fun rememberProRequest(services: AppServices): ProRequest {
             )
             val meta = DeviceMetaReader.read(ctx, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString())
             val ticket = LocalTicket(
-                id = "pro-" + now,
+                // Millis alone collided on a fast resubmit and overwrote the first request.
+                id = "pro-" + now + "-" + kotlin.random.Random.nextInt(100000, 1000000),
                 kind = ManualPro.KIND,
                 name = u?.name.orEmpty(),
                 email = TicketRules.normaliseEmail(u?.email.orEmpty()),
@@ -130,14 +140,19 @@ fun rememberProRequest(services: AppServices): ProRequest {
                 paymentJson = req.toJson().toString()
             )
             val source = tickets ?: LocalTicketSource(services.store)
-            val outcome = try { source.create(ticket, uid, meta) } catch (e: Exception) { null }
+            val outcome = try { source.create(ticket, uid, meta) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { null }
             when {
                 outcome is TicketLoad.Loaded && source.sends -> { sent = true; result = "" }
                 // Saved but not sent: the same honest line the support form uses.
                 outcome is TicketLoad.Loaded -> result = TicketRules.LOCAL_NOTE
                 else -> result = ProTravelChrome.tr(ManualPro.SEND_FAILED)
             }
+          } finally {
             busy = false
+            submitGuard.set(false)
+          }
         }
     }
 

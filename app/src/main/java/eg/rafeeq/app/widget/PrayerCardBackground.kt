@@ -52,13 +52,15 @@ object PrayerCardBackground {
         val today = LocalDate.now(ZoneId.of("Africa/Cairo")).toString()
         var chosen: JSONObject? = null
         var chosenFrom = ""
+        var imageChanged = false
         val scheduled = doc.optJSONArray("scheduled")
         if (scheduled != null) {
             for (i in 0 until scheduled.length()) {
                 val row = scheduled.optJSONObject(i) ?: continue
                 val from = row.optString("from", "")
                 val to = row.optString("to", "")
-                if ((from.isEmpty() || today >= from) && (to.isEmpty() || today <= to) && from >= chosenFrom) {
+                if ((from.isEmpty() || (isRealDate(from) && today >= from)) &&
+                    (to.isEmpty() || (isRealDate(to) && today <= to)) && from >= chosenFrom) {
                     chosen = row; chosenFrom = from
                 }
             }
@@ -72,14 +74,33 @@ object PrayerCardBackground {
                 val bytes = runCatching {
                     Base64.decode(chosen.optString("image").substringAfter(","), Base64.DEFAULT)
                 }.getOrNull() ?: return
-                if (bytes.isEmpty() || bytes.size > 60 * 1024) return
+                if (bytes.size > 60 * 1024 || !isWebP(bytes)) return
                 val file = File(context.filesDir, "prayer-card-bg.webp")
-                runCatching { file.writeBytes(bytes) }.getOrElse { return }
+                val previous = runCatching { if (file.isFile) file.readBytes() else null }.getOrNull()
+                imageChanged = previous == null || !previous.contentEquals(bytes)
+                if (imageChanged) {
+                    // Write beside the target, then rename: a reader never sees
+                    // a half-written background, and a failed write keeps the old one.
+                    val tmp = File(context.filesDir, "prayer-card-bg.webp.tmp")
+                    val written = runCatching {
+                        tmp.writeBytes(bytes)
+                        if (!tmp.renameTo(file)) {
+                            tmp.copyTo(file, overwrite = true)
+                            tmp.delete()
+                        }
+                    }
+                    if (written.isFailure) {
+                        runCatching { tmp.delete() }
+                        return
+                    }
+                }
                 "file:${file.absolutePath}"
             }
             else -> return
         }
-        if (value != stored(context)) {
+        // The uploaded-image path is constant, so a changed image with the
+        // same stored value must still refresh the widget.
+        if (value != stored(context) || imageChanged) {
             context.getSharedPreferences(PrayerWidgetProvider.PREFS, Context.MODE_PRIVATE)
                 .edit().putString(PrayerWidgetProvider.KEY_BG, value).apply()
             PrayerWidgetProvider.refreshAll(context)
@@ -101,7 +122,6 @@ object PrayerCardBackground {
         if (!rowOk(doc.optJSONObject("default"))) return false
         val scheduled = doc.optJSONArray("scheduled") ?: return true
         if (scheduled.length() > 12) return false
-        val dateRe = Regex("^\\d{4}-\\d{2}-\\d{2}$")
         for (i in 0 until scheduled.length()) {
             val row = scheduled.optJSONObject(i)
             if (!rowOk(row)) return false
@@ -110,10 +130,22 @@ object PrayerCardBackground {
             val from = row?.optString("from", "").orEmpty()
             val to = row?.optString("to", "").orEmpty()
             if (from.isEmpty() && to.isEmpty()) return false
-            if (from.isNotEmpty() && !dateRe.matches(from)) return false
-            if (to.isNotEmpty() && !dateRe.matches(to)) return false
+            if (from.isNotEmpty() && !isRealDate(from)) return false
+            if (to.isNotEmpty() && !isRealDate(to)) return false
             if (from.isNotEmpty() && to.isNotEmpty() && from > to) return false
         }
         return true
     }
+
+    private fun isRealDate(value: String): Boolean =
+        Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(value) &&
+            runCatching { LocalDate.parse(value) }.isSuccess
+
+    /** RIFF....WEBP magic — a data URL claiming WebP is not proof of one. */
+    private fun isWebP(bytes: ByteArray): Boolean =
+        bytes.size >= 12 &&
+            bytes[0] == 'R'.code.toByte() && bytes[1] == 'I'.code.toByte() &&
+            bytes[2] == 'F'.code.toByte() && bytes[3] == 'F'.code.toByte() &&
+            bytes[8] == 'W'.code.toByte() && bytes[9] == 'E'.code.toByte() &&
+            bytes[10] == 'B'.code.toByte() && bytes[11] == 'P'.code.toByte()
 }

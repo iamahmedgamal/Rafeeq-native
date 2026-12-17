@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -71,11 +72,12 @@ fun busStopRowAr(stop: BusStop): List<String> {
 fun OperatorSectionHeader(operatorKey: String, titleAr: String) {
     val ctx = LocalContext.current
     val asset = OperatorLogoRegistry.headerLogo(operatorKey)
-    val bitmap = remember(asset) {
-        asset?.let {
-            runCatching {
-                ctx.assets.open(it).use { s -> BitmapFactory.decodeStream(s) }
-            }.getOrNull()
+    // Decode on IO: remember{} ran it on the main thread at first composition.
+    val bitmap by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(null, asset) {
+        value = asset?.let {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { ctx.assets.open(it).use { s -> BitmapFactory.decodeStream(s) } }.getOrNull()
+            }
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -256,18 +256,27 @@ object ManualPaymentRules {
     fun validate(plan: ManualPlan?, route: ManualPayRoute?, screenshot: String): String? = when {
         plan == null -> ProTravelChrome.tr(ManualPro.NEED_PLAN)
         route == null -> ProTravelChrome.tr(ManualPro.NEED_METHOD)
+        // A plan with no real amount or a route that is not https is a broken
+        // config, not something to collect a payment screenshot against.
+        !plan.amount.isFinite() || plan.amount <= 0 -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
+        !route.url.startsWith("https://") -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
         screenshot.isBlank() -> ProTravelChrome.tr(ManualPro.NEED_SCREENSHOT)
+        // Anything that is not an image data URL arrives as unopenable "proof".
+        !screenshot.startsWith("data:image/") || !screenshot.contains(";base64,") ->
+            ProTravelChrome.tr(ManualPro.PICK_FAILED)
         screenshot.length > MAX_DATA_URL_CHARS -> ProTravelChrome.tr(ManualPro.TOO_BIG)
         else -> null
     }
 
     /** One line a human reads in the ticket list. No dash and no zero where a value does not exist. */
     fun summary(r: ManualPaymentRequest): String {
-        val amount = String.format(Locale.US, if (r.amount == kotlin.math.floor(r.amount)) "%.0f" else "%.2f", r.amount)
+        val safeAmount = if (r.amount.isFinite()) r.amount else 0.0
+        val amount = String.format(Locale.US, if (safeAmount == kotlin.math.floor(safeAmount)) "%.0f" else "%.2f", safeAmount)
         val parts = mutableListOf(ProTravelChrome.tr("طلب تفعيل Pro"), ProTravelChrome.tr(r.planLabel))
         parts += "$amount ${ProTravelChrome.tr(ManualPro.CURRENCY_AR)}"
         if (r.methodLabel.isNotBlank()) parts += ProTravelChrome.tr(r.methodLabel)
-        parts += ProTravelChrome.tr("تاريخ التحويل {date}", mapOf("date" to ProDateFormat.dmy(r.paidAtMs)))
+        val paidDate = ProDateFormat.dmy(r.paidAtMs)
+        if (paidDate.isNotEmpty()) parts += ProTravelChrome.tr("تاريخ التحويل {date}", mapOf("date" to paidDate))
         parts += ProTravelChrome.tr(
             "صورة التحويل {v} ({kb} ك.ب)",
             mapOf("v" to r.screenshotSha256, "kb" to (r.screenshotBytes / 1024)),
@@ -287,7 +296,7 @@ object ProDateFormat {
     private val CAIRO = java.time.ZoneId.of("Africa/Cairo")
     fun dmy(ms: Long): String {
         if (ms <= 0L) return ""
-        val d = java.time.Instant.ofEpochMilli(ms).atZone(CAIRO)
+        val d = runCatching { java.time.Instant.ofEpochMilli(ms).atZone(CAIRO) }.getOrNull() ?: return ""
         return String.format(Locale.US, "%02d/%02d/%04d", d.dayOfMonth, d.monthValue, d.year)
     }
 }

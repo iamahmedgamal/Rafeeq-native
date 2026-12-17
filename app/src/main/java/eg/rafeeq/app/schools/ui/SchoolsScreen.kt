@@ -1,10 +1,14 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.schools.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -40,7 +44,6 @@ import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
-import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.ui.theme.brandText
 
 /**
@@ -66,12 +69,28 @@ fun SchoolsScreen(
 
     val loader = remember { SchoolsLoader(source, services.store) { schoolsStamp(services) } }
 
-    fun refresh() { scope.launch { ui = loader.refresh(ui) } }
-    fun appendPage() { scope.launch { ui = loader.appendPage(ui) } }
-    fun openCard(row: School) { scope.launch { ui = loader.openCard(ui, row.id) } }
+    // Loader calls suspend; their result is merged into the CURRENT ui, never
+    // assigned over it — a filter typed, a wizard doc ticked or another card
+    // opened while loading must not be reverted by the stale snapshot.
+    fun refresh() { val base = ui; scope.launch { val r = loader.refresh(base)
+        ui = ui.copy(source = r.source, rows = r.rows, cached = r.cached, syncedAt = r.syncedAt,
+            append = r.append, sourceHasMore = r.sourceHasMore, offline = r.offline) } }
+    fun appendPage() { val base = ui; scope.launch { val r = loader.appendPage(base)
+        ui = ui.copy(rows = r.rows, append = r.append, syncedAt = r.syncedAt,
+            sourceHasMore = r.sourceHasMore, offline = r.offline,
+            visible = if (ui.filters == base.filters) r.visible else ui.visible) } }
+    fun openCard(row: School) { openCardById(row.id) }
+    fun openCardById(id: String) {
+        // BUSY first (state 13 was unreachable: the loader result was the
+        // first ui change), and a slower earlier card never overwrites a
+        // newer pick or a close.
+        ui = ui.cardBusy(id); val base = ui
+        scope.launch { val r = loader.openCard(base, id)
+            if (ui.cardId == id) ui = ui.copy(card = r.card, cardId = r.cardId, cardRow = r.cardRow) }
+    }
 
     /** The card's own retry: the same id again, nothing else on the screen moves. */
-    fun retryCard() { ui.cardId?.let { id -> scope.launch { ui = loader.openCard(ui, id) } } }
+    fun retryCard() { ui.cardId?.let { id -> openCardById(id) } }
 
     /** The offline retry: re-read the device cache and never call the source. */
     fun retryCache() { ui = loader.retryFromCache(ui) }
@@ -339,7 +358,7 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
                 Modifier
                     .height(48.dp)
                     .semantics { this.selected = isSelected }
-                    .clickable { onPick(option) },
+                    .clickable(role = Role.RadioButton) { onPick(option) },
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -392,7 +411,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
         // block repeated on every card (video 2026-12-14).
         RfButtonSecondary(
             SchoolsCopy.CARD_BUTTON, onCard,
-            modifier = Modifier.align(Alignment.Start),
+            modifier = Modifier.align(Alignment.Start).heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
         )
     }
@@ -496,7 +515,8 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
             flow.docs.forEachIndexed { index, doc ->
                 val checked = ui.wizard.isChecked(flow.id, index, doc.label)
                 Row(
-                    Modifier.fillMaxWidth().clickable { onToggleDoc(flow.id, index, doc.label) },
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(flow.id, index, doc.label) },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
@@ -524,7 +544,7 @@ private fun PortalsBlock(ink: Color) {
         // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
         SchoolsFlows.portals.forEach { portal ->
             Row(
-                Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)

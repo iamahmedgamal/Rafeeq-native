@@ -24,11 +24,11 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
         Muted(TransitServicesChrome.tr("مشاوير من غير خط واحد — من تجارب الناس، من غير أسعار. اتأكد من الموقف قبل ما تتحرك."))
         SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
         rows.forEach { t -> Inner {
-            Bold("${t.s("from")} ← ${t.s("to")}", 12); Body(t.s("summary"))
-            T.jmaps(t["steps"]).forEachIndexed { i, s -> Muted("${i + 1}. ${MODE[s.s("mode")] ?: s.s("mode")}: ${s.s("detail")}") }
+            Bold("${t.s("from")} ${routeArrow()} ${t.s("to")}", 12); Body(t.s("summary"))
+            T.jmaps(t["steps"]).forEachIndexed { i, s -> Muted("${i + 1}. ${TransitServicesChrome.tr(MODE[s.s("mode")] ?: s.s("mode"))}: ${s.s("detail")}") }
             if (T.truthy(t["caveats"])) Amber(t.s("caveats"))
             // Confidence stays; the review date is source filler («حسابي» only).
-            Muted(CONF[t.s("confidence")] ?: t.s("confidence"))
+            Muted(TransitServicesChrome.tr(CONF[t.s("confidence")] ?: t.s("confidence")) )
             // Item 13 (2026-12-09): the per-tip source buttons are gone — sources live only in
             // «مصادر المعلومات». The tip text and its confidence stay.
         } }
@@ -39,14 +39,15 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
 /** Port of NileBusCard.jsx. */
 @Composable fun NileBusCard(repo: TransitRepo) {
     val n = T.jmap(repo.extra["NILE_BUS"])
+    if (n.isEmpty()) return
     RfCard {
-        Bold(n.s("mode"), 14); Muted(n.s("note"))
+        Bold(TransitServicesChrome.tr(n.s("mode")), 14); if (n.s("note").isNotEmpty()) Muted(n.s("note"))
         Muted(TransitServicesChrome.tr("المراسي: ") + T.jmaps(n["landings"]).joinToString(" · ") { it.s("name") + (if (T.truthy(it["detail"])) " (${it.s("detail")})" else "") })
         T.jmaps(n["routes"]).forEach { r -> Inner {
-            Bold("${r.s("from")} ← ${r.s("to")}", 12)
-            Muted(TransitServicesChrome.tr("الانطلاق: {v}", mapOf("v" to r.s("departs"))))
+            Bold("${r.s("from")} ${routeArrow()} ${r.s("to")}", 12)
+            if (r.s("departs").isNotEmpty()) Muted(TransitServicesChrome.tr("الانطلاق: {v}", mapOf("v" to r.s("departs"))))
             if (T.truthy(r["returns"])) Muted(TransitServicesChrome.tr("العودة: {v}", mapOf("v" to r.s("returns"))))
-            Muted(TransitServicesChrome.tr("المدة: {v}", mapOf("v" to r.s("duration"))))
+            if (r.s("duration").isNotEmpty()) Muted(TransitServicesChrome.tr("المدة: {v}", mapOf("v" to r.s("duration"))))
             // Item 13 (2026-12-09): the per-route source buttons are gone — sources live only in
             // «مصادر المعلومات». The route, the review date and the caveats stay.
         } }

@@ -73,6 +73,7 @@ fun ManualProBlock(
     var methodId by remember(config) { mutableStateOf("") }
     var shot by remember { mutableStateOf<ScreenshotPick.Ok?>(null) }
     var shotMsg by remember { mutableStateOf("") }
+    var picking by remember { mutableStateOf(false) }
 
     val plans = config?.plans.orEmpty()
     val routes = config?.routes.orEmpty()
@@ -163,7 +164,10 @@ fun ManualProBlock(
                 }
             }
 
-            if (routes.isEmpty()) {
+            if (config == null) {
+                // Still loading: «الدفع مش متاح» here was a false alarm on every open.
+                Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+            } else if (routes.isEmpty()) {
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
                 Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = 12.sp, lineHeight = 20.sp, color = p.warning)
             } else {
@@ -230,8 +234,11 @@ fun ManualProBlock(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    Modifier.fillMaxWidth().clickable(enabled = !busy) {
+                    Modifier.fillMaxWidth().clickable(enabled = !busy && !picking) {
+                        if (picking) return@clickable
+                        picking = true
                         scope.launch {
+                          try {
                             when (val picked = picker.pick()) {
                                 is ScreenshotPick.Ok -> { shot = picked; shotMsg = "" }
                                 // A cancelled or unreadable pick never throws away
@@ -239,6 +246,7 @@ fun ManualProBlock(
                                 ScreenshotPick.TooBig -> if (shot == null) shotMsg = ProTravelChrome.tr(ManualPro.TOO_BIG)
                                 ScreenshotPick.Failed -> if (shot == null) shotMsg = ProTravelChrome.tr(ManualPro.PICK_FAILED)
                             }
+                          } finally { picking = false }
                         }
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically

@@ -17,7 +17,7 @@ fun prayerPermissionPanels(cityChosen: Boolean, hasFix: Boolean, location: PermS
     val auto = !cityChosen && !hasFix
     return PrayerPermissionPanels(
         locationRefused = auto && location == PermState.DENIED,
-        locationNotGranted = auto && location != PermState.DENIED,
+        locationNotGranted = auto && location == PermState.UNKNOWN,
         notificationsRefused = notifications == PermState.DENIED
     )
 }

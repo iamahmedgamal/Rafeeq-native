@@ -52,15 +52,19 @@ object MushafPackLogic {
         }
     }
 
-    /** Version to record after a run: only a complete pack earns it. */
+    /** Version to record after a run: only a complete pack earns it, and a
+     * refresh that failed on any page earns nothing — the old pages are
+     * still complete, so the count alone would falsely claim the new version. */
     fun versionAfterRun(
         cachedPages: Int,
         totalPages: Int = MushafConfig.TOTAL_PAGES,
         installedVersion: Int,
         manifestVersion: Int,
+        failedPages: Int = 0,
     ): Int =
-        if (cachedPages >= totalPages) maxOf(installedVersion, manifestVersion, BASELINE_VERSION)
-        else installedVersion
+        if (cachedPages >= totalPages && failedPages <= 0) {
+            maxOf(installedVersion, manifestVersion, BASELINE_VERSION)
+        } else installedVersion
 
     fun percent(done: Int, total: Int): Int =
         if (total <= 0) 0 else (done.coerceIn(0, total) * 100 / total)
