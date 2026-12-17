@@ -298,7 +298,7 @@ fun CommunityTransitCard(
                                 if (suggester.isNotEmpty()) " · " + TransitCommunity.SUGGESTER_PREFIX + suggester else ""
                         )
                     }
-                    StatusPill(statusLabel, tone)
+                    StatusPill(TransitServicesChrome.tr(statusLabel), tone)
                 }
                 @Suppress("UNCHECKED_CAST")
                 val stops = ((route["stops"] as? List<Any?>) ?: emptyList()).filterIsInstance<String>()
