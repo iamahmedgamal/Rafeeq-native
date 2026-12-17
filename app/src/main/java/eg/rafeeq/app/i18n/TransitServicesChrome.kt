@@ -1429,6 +1429,14 @@ Data {date}",
         "الخط الرابع" to "Line 4",
         "أقرب محطة مترو: {station}" to "Nearest metro station: {station}",
         "الإحداثيات موثّقة لـ {v} مكتب رسمي من {w} {date}— أكّد العنوان قبل ما تروح." to "Coordinates verified for {v} official offices of {w} {date}— confirm the address before you go.",
+        // 18 Dec 2026: the SuperJet per-line notes.
+        "في موقع الحجز الرسمي يوم {travel}: {price} لراكب واحد ({rides} رحلة في النتيجة). عينة يوم واحد، مش سعر ثابت ولا تأكيد إن فيه مقاعد." to "On the official booking site for {travel}: {price} per passenger ({rides} trips in the result). A one-day sample, not a fixed price and not a confirmation that seats exist.",
+        "{to}: {price} ج.م لراكب واحد، قيام {dep}" to "{to}: {price} EGP per passenger, departing {dep}",
+        "{to}: مش مسجلة كمدينة في الموقع" to "{to}: not registered as a city on the site",
+        "{to}: نتيجة فاضية" to "{to}: empty result",
+        "بحث موقع الحجز الرسمي ليوم {travel} لكل وجهة لوحدها من نقطة القيام المعروفة: {parts}. النتيجة الفاضية مش دليل إن الخط موقوف، والسعر عينة يوم واحد." to "The official booking site searched for {travel} for each destination separately from the known departure point: {parts}. An empty result is not proof the line is suspended, and the price is a one-day sample.",
+        "بحث موقع الحجز الرسمي ليوم {travel} رجّع نتيجة فاضية للخط ده. ده مش دليل إن الخط موقوف، راجع الموقع لتاريخ رحلتك." to "The official booking site returned an empty result for this line on {travel}. That is not proof the line is suspended; check the site for your travel date.",
+        "المدينة دي مش مسجلة كمدينة رئيسية في موقع الحجز الرسمي، فمفيش سعر مؤكد من هناك." to "This city is not registered as a main city on the official booking site, so there is no confirmed price from there.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
