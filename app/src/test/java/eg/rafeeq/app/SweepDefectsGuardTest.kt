@@ -54,7 +54,10 @@ class SweepDefectsGuardTest {
             lane.contains("TextButton(onClick = { nav.push(\"qibla\") })"),
         )
         val worship = source("eg/rafeeq/app/worship/ui/WorshipScreen.kt")
-        val scaffoldAt = worship.indexOf("ScreenScaffold(\"العبادات\"")
+        // The title now goes through WorshipChrome.tr, so the guard looks for the call and the word
+        // on the same line instead of one exact literal.
+        val scaffoldAt = worship.indexOf("ScreenScaffold(")
+        assertTrue("worship scaffold must carry its title", worship.lineSequence().firstOrNull { it.contains("ScreenScaffold(") }?.contains("العبادات") == true)
         // The entry is a card with a drawn dial now; the guard protects that it sits inside
         // the scaffold and opens the compass, not the widget type.
         val qiblaAt = worship.indexOf("RfCard(onClick = onOpenQibla)")

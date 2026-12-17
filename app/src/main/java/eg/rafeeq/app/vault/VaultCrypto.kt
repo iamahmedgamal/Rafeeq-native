@@ -38,8 +38,11 @@ object VaultCrypto {
     fun randomIv(): ByteArray = ByteArray(IV_BYTES).also { random.nextBytes(it) }
 
     fun deriveVaultKey(pin: String, saltB64: String, iterations: Int = PBKDF2_ITERATIONS): SecretKey {
-        // Floor: meta travels in backups; a lowered iteration count must never weaken the key.
-        val spec = PBEKeySpec(pin.toCharArray(), fromB64(saltB64), maxOf(iterations, 100000), KEY_BITS)
+        // The stored count is the one that made this vault's key: opening must use it exactly, or an
+        // older vault (backups and web vaults carry their own count) stops opening on the phone while
+        // the web still opens it. A tampered-down count does not hand anyone a weaker key - it hands
+        // them a different one, and decryption fails. The floor lives in createVaultMeta instead.
+        val spec = PBEKeySpec(pin.toCharArray(), fromB64(saltB64), iterations, KEY_BITS)
         val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
         val raw = factory.generateSecret(spec).encoded
         spec.clearPassword()
@@ -60,8 +63,11 @@ object VaultCrypto {
     }
 
     fun createVaultMeta(pin: String, iterations: Int = PBKDF2_ITERATIONS, salt: String = randomSaltB64()): Pair<SecretKey, VaultMeta> {
-        val key = deriveVaultKey(pin, salt, iterations)
-        return key to VaultMeta(v = 2, salt = salt, iterations = iterations, verifier = encryptText(key, "\"$VERIFIER_TEXT\""))
+        // A new vault is never created below the published count (web: vaultCrypto.js PBKDF2_ITERATIONS
+        // = 310000), whatever a caller passes in.
+        val safeIterations = maxOf(iterations, PBKDF2_ITERATIONS)
+        val key = deriveVaultKey(pin, salt, safeIterations)
+        return key to VaultMeta(v = 2, salt = salt, iterations = safeIterations, verifier = encryptText(key, "\"$VERIFIER_TEXT\""))
     }
 
     /** The key when the PIN is right, null when it is wrong (same as openVault). */

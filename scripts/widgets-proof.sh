@@ -403,6 +403,15 @@ log "station search: $(head -c 300 "$OUT/44b-station-search-text.txt")"
 log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 log "shubra rows on screen: $(grep -c 'شبرا' /tmp/ui.xml || true)"
 
+# حاسبة LRT: تبويب «قطار العاصمة» ← عدلي منصور ← مدينة الفنون والثقافة، والملحوظة تحت النتيجة.
+tap "قطار العاصمة" >/dev/null 2>&1 || true; sleep 4; dump
+shot 45-lrt-tab; keep 45-lrt-tab; texts > "$OUT/45-lrt-tab-text.txt"
+log "lrt tab: $(head -c 300 "$OUT/45-lrt-tab-text.txt")"
+tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
+tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
+shot 45-lrt-route; keep 45-lrt-route; texts > "$OUT/45-lrt-route-text.txt"
+log "lrt route: $(head -c 400 "$OUT/45-lrt-route-text.txt")"
+
 tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
 dump; shot 43-superjet; keep 43-superjet; texts > "$OUT/43-superjet-text.txt"
 log "superjet: $(head -c 200 "$OUT/43-superjet-text.txt")"

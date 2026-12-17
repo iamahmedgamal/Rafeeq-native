@@ -50,7 +50,13 @@ object HighLatitude {
         val seen = mutableListOf<Triple<String, Int, Int>>() // key, minutes, clock
         for (key in ORDER) {
             val minutes = minutesOf(timings[key])
-            if (minutes == null) { problems += "$key missing"; continue }
+            if (minutes == null) {
+                // Sunrise is not a prayer: a day that carries the five prayers is still schedulable
+                // when the sunrise row is missing. Rejecting it would cost the user a whole day of
+                // alarms over a row the scheduler never rings for. A missing prayer still rejects.
+                if (key != "Sunrise") problems += "$key missing"
+                continue
+            }
             if (seen.isNotEmpty() && minutes <= seen.last().second) {
                 problems += "$key ${timings[key]} not after ${seen.last().first}"
             }

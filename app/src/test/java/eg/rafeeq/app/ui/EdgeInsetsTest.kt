@@ -22,9 +22,9 @@ class EdgeInsetsTest {
     }
 
     @Test fun contentClearanceSubtractsScaffoldPadding() {
-        // Needed total 84+44+32=160; scaffold already applied tab bar+nav.
-        assertEquals(160f, EdgeClearance.contentBottomClearanceDp(0f, 16f), 0.001f)
-        assertEquals(78f, EdgeClearance.contentBottomClearanceDp(82f, 16f), 0.001f)
+        // Needed total 84+48+32=164 (Ahmed 17 Dec: the ask pill is 48dp); scaffold already applied tab bar+nav.
+        assertEquals(164f, EdgeClearance.contentBottomClearanceDp(0f, 16f), 0.001f)
+        assertEquals(82f, EdgeClearance.contentBottomClearanceDp(82f, 16f), 0.001f)
         // Scaffold padding beyond the need never goes negative or below min.
         assertEquals(16f, EdgeClearance.contentBottomClearanceDp(300f, 16f), 0.001f)
     }
