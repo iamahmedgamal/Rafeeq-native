@@ -1,0 +1,35 @@
+package eg.rafeeq.app.widget
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * Muse (2026-12-17): a resized widget stretched the old RemoteViews and never redrew, so the tall
+ * layout's rows stayed empty until the next scheduled update. The provider had no resize hook at
+ * all. This is a source guard: the hook itself needs an AppWidgetManager and cannot run on the JVM,
+ * so the test locks the override and its render call in place instead of pretending to exercise it.
+ */
+class PrayerWidgetResizeTest {
+
+    private fun providerSource(): String {
+        val roots = listOf("src/main/java", "app/src/main/java")
+        val root = roots.map { File(it) }.firstOrNull { it.isDirectory }
+            ?: error("no main source root found from ${File("").absolutePath}")
+        return File(root, "eg/rafeeq/app/widget/PrayerWidgetProvider.kt").readText()
+    }
+
+    @Test
+    fun theWidgetRedrawsWhenItIsResized() {
+        val source = providerSource()
+        assertTrue(
+            "the provider must override onAppWidgetOptionsChanged",
+            source.contains("override fun onAppWidgetOptionsChanged(")
+        )
+        val hook = source.substringAfter("override fun onAppWidgetOptionsChanged(").substringBefore("override fun onReceive")
+        assertTrue(
+            "the resize hook must redraw that widget",
+            hook.contains("render(context, manager, appWidgetId)")
+        )
+    }
+}
