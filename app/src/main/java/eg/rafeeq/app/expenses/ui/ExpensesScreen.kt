@@ -22,7 +22,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
@@ -63,7 +65,7 @@ private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modif
     val foreground = if (selected) (if (dark) p.night else p.paper) else onInk()
     Box(
         modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(background)
             .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(20.dp))
@@ -134,10 +136,24 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         .let { if (it.isNaN() || it <= 0) null else it }
 
     fun persist(next: List<ExpensesLog.Expense>): Boolean {
-        rows = next
-        if (ExpensesLog.saveExpenses(next, kv)) return true
+        // The stored log would not parse: writing the in-memory list over it would
+        // destroy the only copy. Refuse until it reads again.
+        if (rowsUnreadable) {
+            error = ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
+            return false
+        }
+        if (ExpensesLog.saveExpenses(next, kv)) { rows = next; return true }
+        // The list on screen must not claim a save the device refused.
         error = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
         return false
+    }
+
+    /** Persist first, tombstone after: a failed write must not leave a tombstone
+     *  behind that deletes the row on the next load anyway. */
+    fun deleteRow(id: String) {
+        if (persist(rows.filter { it.id != id })) {
+            ExpensesLog.recordDeletion(kv, id, now.toEpochMilli())
+        }
     }
 
     fun cancelEdit() {
@@ -160,7 +176,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             return
         }
         if (editingId.isNotEmpty()) {
-            val r = ExpensesLog.updateExpense(rows, editingId, amount, category, note, dateIso)
+            val r = ExpensesLog.updateExpense(rows, editingId, amount, category, note, dateIso, CustomCategories.labelOf(category, customCats))
             if (!r.ok) {
                 error = when (r.error) {
                     "missing" -> ExpensesChrome.tr("المصروف ده مش موجود. ممكن يكون اتمسح.")
@@ -177,7 +193,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             saved = "edit"
             return
         }
-        val r = ExpensesLog.makeExpense(amount, category, note, dateIso, now)
+        val r = ExpensesLog.makeExpense(amount, category, note, dateIso, now, categoryLabel = CustomCategories.labelOf(category, customCats))
         if (!r.ok) {
             error = if (r.error == "amount_too_large") ExpensesChrome.tr("المبلغ كبير قوي. راجعه تاني.") else ExpensesChrome.tr("اكتب المبلغ بالأرقام (مثال: 150).")
             return
@@ -274,9 +290,10 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             MutedText(ExpensesChrome.tr("صرفت كام؟"))
             OutlinedTextField(
                 value = amount,
-                onValueChange = { amount = it; error = "" },
-                modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
+                onValueChange = { amount = it; error = ""; saved = "" },
+            modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 placeholder = { Text(ExpensesChrome.tr("مثال: 150"), fontSize = RafeeqType.heading) }
             )
             Spacer(Modifier.height(8.dp))
@@ -288,11 +305,12 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     dateText = masked
                     // Written unconditionally, blank included: a cleared or impossible date must clear the value
                     // the form would submit, not leave the last valid date standing under a new amount.
-                    dateIso = WorshipDateFormat.dmyToIso(masked)
-                    error = ""
-                },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                dateIso = WorshipDateFormat.dmyToIso(masked)
+                error = ""; saved = ""
+            },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 placeholder = { Text(ltr("05/03/2026"), fontSize = RafeeqType.body) }
             )
             Spacer(Modifier.height(8.dp))
@@ -329,10 +347,18 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 RfButton(text = ExpensesChrome.tr("أضف"), onClick = {
                     val result = CustomCategories.add(customCats, newCatText, ExpensesLog.EXPENSE_CATS.map { it.label })
                     if (result.ok) {
-                        customCats = result.items
-                        kv.set(CustomCategories.KEY, CustomCategories.write(result.items))
-                        result.id?.let { category = it }
-                        newCatText = ""
+                        val wrote = runCatching { kv.set(CustomCategories.KEY, CustomCategories.write(result.items)) }.isSuccess
+                        if (wrote) {
+                            customCats = result.items
+                            result.id?.let { category = it }
+                            newCatText = ""; error = ""
+                        } else {
+                            error = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
+                        }
+                    } else if (newCatText.isNotBlank()) {
+                        // Duplicate label or the 20-category cap: say so instead of
+                        // leaving the button looking dead.
+                        error = ExpensesChrome.tr("التصنيف ده موجود قبل كده أو وصلت لآخر عدد من التصنيفات.")
                     }
                 })
             }
@@ -419,30 +445,27 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                             if (r.note.isNotBlank()) MutedText(catLabel(r.category, customCats))
                         }
                         Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
-                        Spacer(Modifier.width(6.dp))
-                        Icon(
-                            painterResource(R.drawable.lucide_pencil),
-                            contentDescription = ExpensesChrome.tr("عدّل المصروف"),
-                            modifier = Modifier.size(16.dp).clickable { startEdit(r) }
-                        )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(2.dp))
+                        Box(Modifier.size(40.dp).clickable { startEdit(r) }, contentAlignment = Alignment.Center) {
+                            Icon(
+                                painterResource(R.drawable.lucide_pencil),
+                                contentDescription = ExpensesChrome.tr("عدّل المصروف"),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                         val asking = confirmId == r.id
-                        if (asking) {
+                        Box(
+                            Modifier.size(40.dp).clickable {
+                                if (asking) { confirmId = ""; deleteRow(r.id) } else confirmId = r.id
+                            },
+                            contentAlignment = Alignment.Center
+                        ) {
                             // Legacy swaps the aria-label to "اضغط تاني للحذف" and shows no extra text.
                             Icon(
                                 painterResource(R.drawable.lucide_trash_2),
-                                contentDescription = ExpensesChrome.tr("اضغط تاني للحذف"),
-                                modifier = Modifier.size(16.dp).clickable {
-                                    confirmId = ""
-                                    persist(ExpensesLog.deleteExpense(rows, r.id, kv, now.toEpochMilli()))
-                                },
-                                tint = p.dangerSoft
-                            )
-                        } else {
-                            Icon(
-                                painterResource(R.drawable.lucide_trash_2),
-                                contentDescription = ExpensesChrome.tr("حذف المصروف"),
-                                modifier = Modifier.size(16.dp).clickable { confirmId = r.id }
+                                contentDescription = ExpensesChrome.tr(if (asking) "اضغط تاني للحذف" else "حذف المصروف"),
+                                modifier = Modifier.size(16.dp),
+                                tint = if (asking) p.dangerSoft else onInk()
                             )
                         }
                     }
@@ -458,7 +481,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             services = services,
             entries = rows,
             onAdd = { entry -> persist(listOf(entry) + rows) },
-            onDelete = { id -> persist(ExpensesLog.deleteExpense(rows, id, kv, now.toEpochMilli())) }
+            onDelete = { id -> deleteRow(id) }
         )
         }
 

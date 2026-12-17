@@ -14,19 +14,29 @@ import eg.rafeeq.app.i18n.WorshipChrome
  * warning and is never printed as a time, scheduled, or called to. The stored value and key are
  * the web app's own, so a carried-over store resumes on the same pick.
  */
-enum class HighLatitudeRule(val id: String, val label: String, val note: String, val source: String) {
-    SEVENTH("seventh", WorshipChrome.tr("الأُسبع"),
-        WorshipChrome.tr("الليل يتقسم سبع أجزاء: الفجر قبل الشروق بجزء، والعشاء بعد المغرب بجزء."),
-        WorshipChrome.tr("رابطة العالم الإسلامي (طريقة MWL)")),
-    MIDDLE("middle", WorshipChrome.tr("منتصف الليل"),
-        WorshipChrome.tr("الفجر والعشاء عند منتصف الليل بين المغرب والشروق. لما الليل قصير جدًا بيرجعوا نفس اللحظة، وساعتها التطبيق بينبّه بدل ما يطبع وقت."),
-        WorshipChrome.tr("الجمعية الإسلامية لأمريكا الشمالية (ISNA)")),
-    ANGLE("angle", WorshipChrome.tr("زاوية مخفَّضة"),
-        WorshipChrome.tr("نفس زاوية الفجر والعشاء لكن بتتخفّض درجة درجة لحد ما الشمس توصلها فعلًا في اليوم ده."),
-        WorshipChrome.tr("ممارسة شائعة في الحساب الفلكي")),
-    NEAREST("nearest", WorshipChrome.tr("أقرب خط عرض"),
-        WorshipChrome.tr("لو الشمس مش بتغيب خالص، اليوم كله بيتحسب على أقرب خط عرض بتغيب فيه الشمس في نفس اليوم وبنفس خط الطول، والليل بيتقسم سبع أجزاء."),
-        WorshipChrome.tr("طريقة أقرب خط عرض في الحساب الفلكي"));
+enum class HighLatitudeRule(
+    val id: String,
+    private val labelKey: String,
+    private val noteKey: String,
+    private val sourceKey: String,
+) {
+    SEVENTH("seventh", "الأُسبع",
+        "الليل يتقسم سبع أجزاء: الفجر قبل الشروق بجزء، والعشاء بعد المغرب بجزء.",
+        "رابطة العالم الإسلامي (طريقة MWL)"),
+    MIDDLE("middle", "منتصف الليل",
+        "الفجر والعشاء عند منتصف الليل بين المغرب والشروق. لما الليل قصير جدًا بيرجعوا نفس اللحظة، وساعتها التطبيق بينبّه بدل ما يطبع وقت.",
+        "الجمعية الإسلامية لأمريكا الشمالية (ISNA)"),
+    ANGLE("angle", "زاوية مخفَّضة",
+        "نفس زاوية الفجر والعشاء لكن بتتخفّض درجة درجة لحد ما الشمس توصلها فعلًا في اليوم ده.",
+        "ممارسة شائعة في الحساب الفلكي"),
+    NEAREST("nearest", "أقرب خط عرض",
+        "لو الشمس مش بتغيب خالص، اليوم كله بيتحسب على أقرب خط عرض بتغيب فيه الشمس في نفس اليوم وبنفس خط الطول، والليل بيتقسم سبع أجزاء.",
+        "طريقة أقرب خط عرض في الحساب الفلكي");
+
+    // Translated on every read, never frozen at enum construction.
+    val label: String get() = WorshipChrome.tr(labelKey)
+    val note: String get() = WorshipChrome.tr(noteKey)
+    val source: String get() = WorshipChrome.tr(sourceKey)
 
     companion object {
         const val KEY = "rafeeq_high_latitude_rule"
@@ -40,23 +50,25 @@ object HighLatitude {
     private val ORDER = listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
 
     private fun minutesOf(value: String?): Int? {
-        val m = Regex("^(\\d{1,2}):(\\d{2})").find(value ?: "") ?: return null
-        return m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()
+        // Anchored to a real clock value (24:xx is a next-day sunset): an
+        // unanchored prefix read "5:123" as 5:12 and "99:99" as a time.
+        val m = Regex("^(\\d{1,2}):([0-5]\\d)(?:\\s.*)?$").find((value ?: "").trim()) ?: return null
+        val hour = m.groupValues[1].toInt()
+        if (hour > 29) return null
+        return hour * 60 + m.groupValues[2].toInt()
     }
 
-    /** A day is usable only when every time is present, strictly after the one before, on its own minute. */
+    /**
+     * A day is usable only when every prayer time is present, strictly after the one before,
+     * on its own minute. Sunrise is not a prayer: a missing Sunrise alone never makes the
+     * day unusable, so it cannot silence the day's adhan (Ahmed 2026-12-17).
+     */
     fun orderProblems(timings: Map<String, String>): List<String> {
         val problems = mutableListOf<String>()
         val seen = mutableListOf<Triple<String, Int, Int>>() // key, minutes, clock
         for (key in ORDER) {
             val minutes = minutesOf(timings[key])
-            if (minutes == null) {
-                // Sunrise is not a prayer: a day that carries the five prayers is still schedulable
-                // when the sunrise row is missing. Rejecting it would cost the user a whole day of
-                // alarms over a row the scheduler never rings for. A missing prayer still rejects.
-                if (key != "Sunrise") problems += "$key missing"
-                continue
-            }
+            if (minutes == null) { if (key != "Sunrise") problems += "$key missing"; continue }
             if (seen.isNotEmpty() && minutes <= seen.last().second) {
                 problems += "$key ${timings[key]} not after ${seen.last().first}"
             }
@@ -162,7 +174,11 @@ object HighLatitude {
             Regex("^\\d{1,2}:\\d{2}(.*)$").find(timings[key] ?: "")?.groupValues?.get(1) ?: ""
         fun keepDay(minutes: Double, up: Boolean): String {
             val total = if (up) ceil(minutes - 1e-9).toInt() else floor(minutes).toInt()
-            return "%02d:%02d".format(total / 60, total - (total / 60) * 60)
+            // A rule time before midnight is written on the same clock as a
+            // next-day time (24:xx / 23:xx), never as "00:-30".
+            val clock = Math.floorMod(total, 1440)
+            val hour = if (total < 0) clock / 60 else total / 60
+            return "%02d:%02d".format(hour, clock % 60)
         }
         fun finish(next: Map<String, String>, applied: String): Result {
             if (orderProblems(next).isNotEmpty()) {

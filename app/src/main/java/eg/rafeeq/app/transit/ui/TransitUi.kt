@@ -17,6 +17,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
@@ -29,6 +32,9 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedText
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
+/** Route arrow follows layout direction: «from ← to» in Arabic, "from → to" in English. */
+@Composable internal fun routeArrow(): String =
+    if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "←" else "→"
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
 @Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF8FA8AC) else Color(0xFF40565B)
 @Composable internal fun amberText(): Color = if (LocalIsDark.current) Color(0xFFFDE68A) else Color(0xFF92400E)
@@ -48,7 +54,8 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 /** Rounded inner block (bg-paper, 16dp radius). */
 @Composable internal fun Inner(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg()).let { if (onClick != null) it.clickable(onClick = onClick) else it }
+    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg())
+        .let { if (onClick != null) it.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick) else it }
     // 12dp sides: at 8dp the text sat against the tile edge («الخط زنق
     // في البلاطة», Ahmed on the transport tiles).
     Column(m.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
@@ -65,12 +72,12 @@ import eg.rafeeq.app.ui.theme.selectedText
 }
 @Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
     val p = LocalRafeeq.current
-    // A real button tile: 14dp sides, 44dp minimum height, centred label
+    // A real button tile: 14dp sides, 48dp minimum height (touch floor), centred label
     // that wraps instead of squeezing («احسب تكلفة مشوارك» family).
     Box(
-        modifier.heightIn(min = 44.dp).widthIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+        modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .background(if (filled) p.brand else p.brand.copy(alpha = 0.10f))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -90,7 +97,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable internal fun SelectField(options: List<String>, selected: String, onSelect: (String) -> Unit, label: (String) -> String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label(selected), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(6.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
@@ -141,7 +148,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // 14dp corners, not a full pill: the cards/fields around the chips sit
     // at 12-16dp, and a lone pill row read as a different design language.
     // 48dp minimum height is the touch floor Ahmed settled on.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp), color = fill,
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(14.dp), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Box(contentAlignment = Alignment.Center) {
             Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,

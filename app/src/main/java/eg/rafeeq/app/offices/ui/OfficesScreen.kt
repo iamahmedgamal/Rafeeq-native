@@ -1,4 +1,5 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package eg.rafeeq.app.offices.ui
 
 import eg.rafeeq.app.i18n.SchoolsChrome
@@ -60,6 +61,9 @@ fun OfficesScreen(
     var nearest by remember { mutableStateOf(NearestPhase.IDLE) }
     var nearestId by remember { mutableStateOf<String?>(null) }
     var nearestKm by remember { mutableStateOf<Double?>(null) }
+    // Bumped on every filter change: a location answer that arrives after the
+    // slice changed must not paint a result computed for the old slice.
+    var nearestGen by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
 
     fun refresh() {
@@ -82,6 +86,7 @@ fun OfficesScreen(
         cat = newCat; group = newGroup; query = newQuery
         visible = OfficesLogic.PAGE_SIZE
         nearest = NearestPhase.IDLE; nearestId = null; nearestKm = null
+        nearestGen++
     }
 
     val filtered = remember(rows, cat, group, query) { OfficesLogic.filter(rows, cat, group, query) }
@@ -95,13 +100,17 @@ fun OfficesScreen(
     }
 
     fun findNearest() {
+        if (nearest == NearestPhase.BUSY) return
         nearest = NearestPhase.BUSY
+        val gen = nearestGen
+        val slice = filtered
         scope.launch {
             val coords = location.coords()
+            if (gen != nearestGen) return@launch
             if (coords == null) {
                 nearest = NearestPhase.DENIED
             } else {
-                val best = OfficesLogic.nearest(filtered, coords)
+                val best = OfficesLogic.nearest(slice, coords)
                 if (best == null) nearest = NearestPhase.EMPTY
                 else {
                     nearestId = best.first.id; nearestKm = best.second
@@ -145,9 +154,9 @@ fun OfficesScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    catOptions.forEach { option ->
+                    (if (cat in catOptions) catOptions else catOptions + cat).forEach { option ->
                         val label = if (option == OfficesLogic.ALL) OfficesCopy.CAT_ALL else OfficesLogic.catLabel(option)
-                        RfChip(label, cat == option, { resetFilters(newCat = option, newGroup = OfficesLogic.ALL) })
+                        RfChip(TransitServicesChrome.tr(label), cat == option, { resetFilters(newCat = option, newGroup = OfficesLogic.ALL) })
                     }
                 }
 
@@ -157,9 +166,9 @@ fun OfficesScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    groupOptions.forEach { option ->
+                    (if (group in groupOptions) groupOptions else groupOptions + group).forEach { option ->
                         val label = if (option == OfficesLogic.ALL) OfficesCopy.GROUP_ALL else option
-                        RfChip(label, group == option, { resetFilters(newGroup = option) })
+                        RfChip(TransitServicesChrome.tr(label), group == option, { resetFilters(newGroup = option) })
                     }
                 }
 
@@ -174,9 +183,12 @@ fun OfficesScreen(
                         onCard = { card = row },
                         ink = ink
                     )
+                    // The card opens under the row that was tapped. After the whole
+                    // page of sixty it opened off-screen and the tap looked dead.
+                    if (card?.id == row.id) {
+                        card?.let { open -> CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink) }
+                    }
                 }
-
-                card?.let { open -> CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink) }
 
                 when {
                     OfficesLogic.hasMore(filtered, visible) -> {
@@ -260,8 +272,15 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
             }
             Spacer(Modifier.width(6.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    if (row.official) OfficesCopy.OFFICIAL_BADGE else OfficesCopy.MULTI_SOURCE_BADGE,
+                // «أكتر من مصدر» is a claim about the row: a non-official row with
+                // one (or zero) sources must not carry it.
+                val badge = when {
+                    row.official -> OfficesCopy.OFFICIAL_BADGE
+                    row.sourceCount() > 1 -> OfficesCopy.MULTI_SOURCE_BADGE
+                    else -> null
+                }
+                if (badge != null) Text(
+                    badge,
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                     color = if (row.official) p.brand else p.ink.copy(alpha = 0.6f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -310,7 +329,7 @@ private fun NearestMetroLine(row: Office) {
     val lat = row.lat; val lng = row.lng
     if (lat == null || lng == null) return
     val context = androidx.compose.ui.platform.LocalContext.current
-    val nearest = remember(row.id) {
+    val nearest = remember(row.id, lat, lng) {
         runCatching {
             eg.rafeeq.app.transit.TransitRepo.load(context).metroStations.mapNotNull { st ->
                 val slat = (st["lat"] as? Number)?.toDouble(); val slng = (st["lng"] as? Number)?.toDouble()
@@ -320,7 +339,9 @@ private fun NearestMetroLine(row: Office) {
             }.minByOrNull { it.third }
         }.getOrNull()
     }
-    if (nearest != null) MutedText(TransitServicesChrome.tr("أقرب محطة مترو: {station}", mapOf("station" to nearest.first)) + (if (nearest.second.isNotBlank()) " · ${nearest.second}" else "") + " · " + TransitServicesChrome.tr("{km} كم", mapOf("km" to OfficesLogic.formatKm(nearest.third))))
+    // A "nearest metro" hundreds of kilometres away (an office in Aswan, the
+    // Cairo network) is not guidance; past a plausible trip it stays unsaid.
+    if (nearest != null && nearest.third <= 15.0) MutedText(TransitServicesChrome.tr("أقرب محطة مترو: {station}", mapOf("station" to nearest.first)) + (if (nearest.second.isNotBlank()) " · ${nearest.second}" else "") + " · " + TransitServicesChrome.tr("{km} كم", mapOf("km" to OfficesLogic.formatKm(nearest.third))))
 }
 
 /** Unverified coordinates warn before directions; verified official pins open directly. */

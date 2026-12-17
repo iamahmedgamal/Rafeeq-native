@@ -1,13 +1,12 @@
 package eg.rafeeq.app.widget
 
-import eg.rafeeq.app.i18n.Strings
-
 import eg.rafeeq.app.core.ArabicDigits
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.worship.PrayerCityTables
 import eg.rafeeq.app.worship.PrayerSolar
@@ -184,6 +183,15 @@ object PrayerWidgetLogic {
         val month = parts[1].toIntOrNull() ?: return null
         val day = parts[2].toIntOrNull() ?: return null
         if (month !in 1..12 || day !in 1..31) return null
+        // Reject impossible dates (31 Feb) instead of letting a lenient
+        // Calendar silently roll them into the next month.
+        val leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+        val daysInMonth = when (month) {
+            2 -> if (leap) 29 else 28
+            4, 6, 9, 11 -> 30
+            else -> 31
+        }
+        if (day > daysInMonth) return null
         return Triple(year, month, day)
     }
 
@@ -198,12 +206,14 @@ object PrayerWidgetLogic {
         val calendar = Calendar.getInstance(zone, Locale.US)
         calendar.clear()
         calendar.set(parsed.first, parsed.second - 1, parsed.third, (total / 60) % 24, total % 60, 0)
-        var millis = calendar.timeInMillis + (total / 1440) * 24L * 60L * 60L * 1000L
+        // Calendar days, not fixed 24h spans: a wall-clock prayer time on the
+        // next day stays at that wall time across a DST change.
+        calendar.add(Calendar.DAY_OF_MONTH, total / 1440)
         val sunrise = minutes(day.sunrise)
         if ((key == KEY_MAGHRIB || key == KEY_ISHA) && sunrise >= 0 && total < sunrise) {
-            millis += 24L * 60L * 60L * 1000L
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
         }
-        return millis
+        return calendar.timeInMillis
     }
 
     fun dateKeyOf(millis: Long, zone: TimeZone): String {
@@ -261,10 +271,7 @@ object PrayerWidgetLogic {
 
     /** «الأحد 16 ديسمبر» in the place's own zone, Western digits. No year: the widget date line already carries the Hijri year, and both dates plus the countdown crowded one row. */
     fun gregorianDate(nowMillis: Long, zone: TimeZone): String {
-        // The widget draws in the chosen language: an English widget used to print «الأحد 16 ديسمبر 2026»
-        // under English prayer labels (Muse's evening audit, 17 Dec). Entry points load rfq_lang first,
-        // and applySavedLang() in the provider sets Strings.lang before every render.
-        val locale = if (Strings.lang == "en") Locale.UK else Locale("ar", "EG")
+        val locale = if (Strings.lang == "en") Locale.US else Locale("ar", "EG")
         val format = SimpleDateFormat("EEEE d MMMM", locale)
         format.timeZone = zone
         return ArabicDigits.of(format.format(Date(nowMillis)))

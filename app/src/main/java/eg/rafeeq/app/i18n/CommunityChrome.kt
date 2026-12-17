@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * surfaces — never members' posts or comments, never the sample questions, and never stored values
  * or comparison keys. Keyed by the Arabic source string; an untranslated string stays visibly
  * Arabic and fails the coverage test. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 336 (web mirror: src/utils/communityI18n.js, generated from the same source).
+ * Entries: 337 (web mirror: src/utils/communityI18n.js, generated from the same source).
  */
 object CommunityChrome {
     val en: Map<String, String> = mapOf(
@@ -347,6 +347,8 @@ object CommunityChrome {
         "يوم" to "day",
         "يومين" to "two days",
         "↩ رداً على @{username}" to "↩ Replying to @{username}",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "تعذّر نشر المنشور، حاول مرة أخرى." to "Couldn't publish the post, try again.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

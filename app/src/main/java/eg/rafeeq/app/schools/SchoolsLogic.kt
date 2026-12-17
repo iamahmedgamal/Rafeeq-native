@@ -34,7 +34,10 @@ object SchoolsLogic {
         val areaAliases: List<String> = emptyList(),
         val lat: Double? = null,
         val lng: Double? = null
-    )
+    ) {
+        /** Computed once per row: filtering 1,287 rows re-ran the regex scrub on every keystroke/recomposition. */
+        internal val searchKey: String by lazy { schoolSearchKey(this).replace('ة', 'ه').replace('ؤ', 'و').replace('ئ', 'ي').replace("ء", "") }
+    }
 
     // ---- text keys -------------------------------------------------------
 
@@ -169,13 +172,18 @@ object SchoolsLogic {
         stage: String = ALL,
         query: String = ""
     ): List<School> {
-        val nq = catalogSearchKey(query)
+        // Same folding the home search uses (ة/ه, ؤ/و, ئ/ي, ء dropped) and
+        // every typed word must match, in any order: «مدرسه النصر» and
+        // «النصر مدرسة» both missed before (exact-phrase contains, ة kept).
+        fun fold(v: String) = catalogSearchKey(v)
+            .replace('ة', 'ه').replace('ؤ', 'و').replace('ئ', 'ي').replace("ء", "")
+        val words = fold(query).split(" ").filter { it.isNotEmpty() }
         return rows.filter { s ->
             (type == ALL || typeKey(s.type) == type) &&
                 (region == ALL || schoolRegion(s) == region) &&
                 (area == ALL || areaKey(s.area) == area) &&
                 (stage == ALL || s.stages.contains(stage)) &&
-                (nq.isEmpty() || schoolSearchKey(s).contains(nq))
+                (words.isEmpty() || words.all { s.searchKey.contains(it) })
         }
     }
 

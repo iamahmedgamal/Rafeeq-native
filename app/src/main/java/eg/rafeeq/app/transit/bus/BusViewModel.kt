@@ -9,6 +9,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -106,6 +107,11 @@ class BusViewModel(
     private val _seatMapBusy = MutableStateFlow<Set<String>>(emptySet())
     val seatMapBusy: StateFlow<Set<String>> = _seatMapBusy.asStateFlow()
 
+    // In-flight work is cancelled by the next ask / a changed selection:
+    // a slow board for the old route must never land over the new fields.
+    private var placesJob: Job? = null
+    private var boardJob: Job? = null
+
     init {
         loadPlaces()
     }
@@ -117,6 +123,7 @@ class BusViewModel(
         if (id == _operatorFilter.value) return
         _operatorFilter.value = id
         _seatMaps.value = emptyMap()
+        boardJob?.cancel()
         val descriptor = id?.let { BusOperators.byId(it)?.descriptor }
         _board.value = if (descriptor != null && descriptor.kind == BusOperatorKind.HANDOFF) {
             BoardUiState.Handoff(descriptor, descriptor.handoffReasonAr ?: "")
@@ -127,7 +134,8 @@ class BusViewModel(
 
     /** Loads every live company's station list once and merges them for the pickers. */
     fun loadPlaces() {
-        viewModelScope.launch {
+        placesJob?.cancel()
+        placesJob = viewModelScope.launch {
             _places.value = PlacesState.Loading
             val results = coroutineScope {
                 liveOperatorIds.map { id -> async { id to repository.places(id) } }.awaitAll()
@@ -165,24 +173,28 @@ class BusViewModel(
 
     fun selectFrom(place: UnifiedBusPlace?) {
         _from.value = place
-        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
+        boardJob?.cancel()
+        if (_board.value !is BoardUiState.Handoff) _board.value = BoardUiState.Idle
     }
 
     fun selectTo(place: UnifiedBusPlace?) {
         _to.value = place
-        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
+        boardJob?.cancel()
+        if (_board.value !is BoardUiState.Handoff) _board.value = BoardUiState.Idle
     }
 
     fun swapPlaces() {
         val from = _from.value
         _from.value = _to.value
         _to.value = from
-        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
+        boardJob?.cancel()
+        if (_board.value !is BoardUiState.Handoff) _board.value = BoardUiState.Idle
     }
 
     fun setDate(date: LocalDate) {
         _date.value = date
-        if (_board.value is BoardUiState.Results) _board.value = BoardUiState.Idle
+        boardJob?.cancel()
+        if (_board.value !is BoardUiState.Handoff) _board.value = BoardUiState.Idle
     }
 
     fun canSearch(): Boolean {
@@ -206,7 +218,8 @@ class BusViewModel(
         if (filter != null && BusOperators.byId(filter)?.descriptor?.kind == BusOperatorKind.HANDOFF) return
         val operatorIds = if (filter != null) listOf(filter) else liveOperatorIds
         val date = _date.value
-        viewModelScope.launch {
+        boardJob?.cancel()
+        boardJob = viewModelScope.launch {
             _board.value = BoardUiState.Loading
             val groups = coroutineScope {
                 operatorIds.map { operatorId ->
@@ -250,11 +263,14 @@ class BusViewModel(
         if (trip.operator != BusOperatorIds.GOBUS || trip.tripDataId == null || trip.tripSubDataId == null) return
         val key = trip.id
         if (_seatMapBusy.value.contains(key)) return
+        _seatMapBusy.value = _seatMapBusy.value + key
         viewModelScope.launch {
-            _seatMapBusy.value = _seatMapBusy.value + key
-            val answer = repository.seatMap(trip)
-            _seatMaps.value = _seatMaps.value + (key to answer)
-            _seatMapBusy.value = _seatMapBusy.value - key
+            try {
+                val answer = repository.seatMap(trip)
+                _seatMaps.value = _seatMaps.value + (key to answer)
+            } finally {
+                _seatMapBusy.value = _seatMapBusy.value - key
+            }
         }
     }
 }

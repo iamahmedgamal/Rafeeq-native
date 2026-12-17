@@ -257,6 +257,9 @@ fun MushafReaderScreen(
     // stays visible while a selection exists, so a long-press selection
     // is always actionable.
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    // A non-ready page has no tap target to bring hidden chrome back, so the
+    // chrome (and its back button) always shows while loading/error/offline.
+    val effectiveChromeVisible = chromeVisible || state.pageState != MushafReader.PageState.READY
     // The ayah list duplicates the printed page underneath it; shown by
     // default it stole ~176dp from the page and shrank it to a thumbnail
     // at the top of a dark void (Ahmed's video). It is opt-in now via the
@@ -303,7 +306,7 @@ fun MushafReaderScreen(
     Column(modifier = Modifier.fillMaxSize().background(colors.bg)) {
         // Top bar: where am I. One line, no clutter. Hidden with the
         // chrome (tap the page to bring it back).
-        if (chromeVisible) {
+        if (effectiveChromeVisible) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -319,7 +322,7 @@ fun MushafReaderScreen(
                     // 40dp bordered chip with a clear chevron: a bare text
                     // label read as a caption, not a button (2026-12-18).
                     Row(
-                        modifier = Modifier.height(40.dp)
+                        modifier = Modifier.heightIn(min = 48.dp)
                             .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
                             .combinedClickable(onClick = onClose)
                             .padding(horizontal = 12.dp),
@@ -353,7 +356,7 @@ fun MushafReaderScreen(
                     softWrap = false,
                 )
                 Row(
-                    modifier = Modifier.height(40.dp)
+                    modifier = Modifier.heightIn(min = 48.dp)
                         .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
                         .combinedClickable(onClick = {
                         val next = when (mode) {
@@ -397,7 +400,7 @@ fun MushafReaderScreen(
         // Muse, 16 Dec: without the coordinate DB, long-press selection cannot work — and it
         // must say so instead of staying silent. One line under the chrome, with the retry that
         // fetches the ~2.2 MB DB once; the ayah list below stays the selection path meanwhile.
-        if (chromeVisible && !state.highlightsAvailable && state.pageState == MushafReader.PageState.READY) {
+        if (effectiveChromeVisible && !state.highlightsAvailable && state.pageState == MushafReader.PageState.READY) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -715,7 +718,7 @@ fun MushafReaderScreen(
 
         // Ayah list (the no-DB path, and the accessible path with a DB).
         // Hidden with the chrome; tap the page to bring it back.
-        if (chromeVisible && ayahsVisible && ayahs.isNotEmpty()) {
+        if (effectiveChromeVisible && ayahsVisible && ayahs.isNotEmpty()) {
             // Bounded, not weight(1f): an equal split with the page Box
             // shrank the printed page to half the screen and duplicated
             // its text underneath at the same visual weight. The page is
@@ -783,7 +786,7 @@ fun MushafReaderScreen(
 
         // Control strip: tafsir + one play/stop toggle + play-from-page-start.
         // Hidden with the chrome; tap the page to bring it back.
-        if (chromeVisible) {
+        if (effectiveChromeVisible) {
             Column(
                 // 78dp of bottom padding used to lift the last control row
                 // clear of the Ask circle — but AppHost does not compose the
@@ -803,10 +806,22 @@ fun MushafReaderScreen(
                 // The old long labels («استماع للتلاوة», «الصفحة السابقة») were ellipsised to
                 // «استماع للتلا...» on a 390dp phone, so the words are short and never clipped.
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StripButton(WorshipChrome.tr("السابق"), eg.rafeeq.app.R.drawable.lucide_chevron_right,
-                        enabled = state.page > 1, tint = colors.ink) { reader.previousPage() }
-                    StripButton(WorshipChrome.tr("التالي"), eg.rafeeq.app.R.drawable.lucide_chevron_left,
-                        enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink) { reader.nextPage() }
+                    // Page-turn chevrons follow the layout direction: in RTL
+                    // previous points right, in LTR (English) it points left.
+                    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+                        androidx.compose.ui.unit.LayoutDirection.Rtl
+                    StripButton(
+                        WorshipChrome.tr("السابق"),
+                        if (isRtl) eg.rafeeq.app.R.drawable.lucide_chevron_right
+                        else eg.rafeeq.app.R.drawable.lucide_chevron_left,
+                        enabled = state.page > 1, tint = colors.ink
+                    ) { reader.previousPage() }
+                    StripButton(
+                        WorshipChrome.tr("التالي"),
+                        if (isRtl) eg.rafeeq.app.R.drawable.lucide_chevron_left
+                        else eg.rafeeq.app.R.drawable.lucide_chevron_right,
+                        enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink
+                    ) { reader.nextPage() }
                     StripButton(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
                         if (state.isPlaying) eg.rafeeq.app.R.drawable.lucide_pause else eg.rafeeq.app.R.drawable.lucide_play,
@@ -822,7 +837,7 @@ fun MushafReaderScreen(
                 // reading session start under two full rows of eight buttons.
                 TextButton(
                     onClick = { moreControlsOpen = !moreControlsOpen },
-                    modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 40.dp),
+                    modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText),
                 ) {
                     Text(
@@ -1268,7 +1283,12 @@ private fun selectionShareText(
         .filter { it in ayahs.indices }
         .joinToString("\n") { i ->
             val ayah = ayahs[i]
-            "${ayah.text}\n(سورة ${ayah.surahNameAr}، آية ${ayah.numberInSurah})"
+            val surah = ayah.surahNameAr.removePrefix("سورة ").trim()
+            val citation = WorshipChrome.tr(
+                "(سورة {surah}، آية {n})",
+                mapOf("surah" to surah, "n" to ayah.numberInSurah),
+            )
+            "${ayah.text}\n$citation"
         }
 }
 

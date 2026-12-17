@@ -91,7 +91,7 @@ fun EditProfileBody(
             AvatarView(prevAv.ifEmpty { shownAv }, prevFrame.ifEmpty { shownFrame }, isPro = isPro || previewing, size = "md")
             if (previewing) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(HomeProfileChrome.tr("معاينة بس. متاحة للمشتركين."), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B))
-                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.clickable { prevAv = ""; prevFrame = "" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.heightIn(min = 48.dp).clickable { prevAv = ""; prevFrame = "" }.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
             }
         }
         Column { fieldLabel(HomeProfileChrome.tr("الاسم الظاهر للناس")); input(name, { name = it }) }

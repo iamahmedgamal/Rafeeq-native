@@ -53,7 +53,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable fun IntercityTab(repo: TransitRepo, todayCairoIso: String = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()) {
     val all = repo.intercity
     val opts = remember(all) { TransitModel.intercityOptions(all) }
-    var company by remember { mutableStateOf("الكل") }; var from by remember { mutableStateOf("الكل") }; var to by remember { mutableStateOf("الكل") }; var q by remember { mutableStateOf("") }
+    var company by rememberSaveable { mutableStateOf("الكل") }; var from by rememberSaveable { mutableStateOf("الكل") }; var to by rememberSaveable { mutableStateOf("الكل") }; var q by rememberSaveable { mutableStateOf("") }
     var catalogueOpen by rememberSaveable { mutableStateOf(false) }
     val idx = TransitModel.filterIntercity(all, company, from, to, q)
     val uri = LocalUriHandler.current
@@ -88,8 +88,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // dated price panel stay below it as they were.
         // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
         // the emptiest thing on this screen. The live board above it is the real answer.
+        if (catalogueOpen && idx.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية.")) }
         if (catalogueOpen) idx.forEach { i -> val it = all[i]
-            RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(it.s("badge")) }
+            RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); if (it.s("badge").isNotEmpty()) SoftPill(TransitServicesChrome.tr(it.s("badge"))) }
                 Body(it.s("route"), 12, bold = true)
                 val manualEdit = (it["contentEdit"] as? JMap)?.get("verification") == "unconfirmed"
                 if (manualEdit) ManualEntryNote(it, TransitServicesChrome.tr("اتعدّلت يدويًا ولسه ما اتأكدتش"), TransitServicesChrome.tr(" مش تأكيد سعر أو مقاعد أو جدول دائم."))
@@ -192,8 +193,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (shown.isEmpty()) Muted(TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."))
                 LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     items(shown.take(200)) { place ->
-                        Text(place, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                            .clickable { onPick(place) }.padding(RafeeqSpacing.sm),
+                        Text(place, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                            .clickable { onPick(place) }.padding(RafeeqSpacing.sm)
+                            .wrapContentHeight(Alignment.CenterVertically),
                             fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                             fontWeight = FontWeight.Bold, color = tx())
                     }
@@ -234,7 +236,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 PlaceField(TransitServicesChrome.tr("هتركب من"), from) { picker = "from" }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(999.dp))
+                        Modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
                             .background(p.selectedFill)
                             .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
                             .clickable { val t = from; from = to; to = t }
@@ -273,7 +275,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     SoftPill(b.s("type").ifEmpty { TransitServicesChrome.tr("نقل جماعي") })
                 }
                 if (b.s("from").isNotEmpty() || b.s("to").isNotEmpty())
-                    Body("${b.s("from")} ← ${b.s("to")}", 12, bold = true)
+                    Body("${b.s("from")} ${routeArrow()} ${b.s("to")}", 12, bold = true)
                 Muted(b.s("route"))
                 // Dated-source fare policy (Instinct 2026-12-11, legacy
                 // fareDisplay): amount prints only with source + date in
@@ -344,7 +346,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
-            ) { cities.forEach { c -> TChip(c, city == c) { city = c } } }
+            ) { cities.forEach { c -> TChip(TransitServicesChrome.tr(c), city == c) { city = c } } }
         }
     }
     if (f.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش موقف مسجل بالبحث ده.")) }

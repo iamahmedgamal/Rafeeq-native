@@ -73,15 +73,17 @@ data class Office(
     val phonesAll: List<String> = emptyList(),
     val addresses: List<String> = emptyList()
 ) {
-    /** True only when the row actually carries coordinates. Directory rows never do. */
-    val hasCoordinates: Boolean get() = lat != null && lng != null
+    /** True only when the row carries usable coordinates. Directory rows never do;
+     *  a NaN or out-of-range pair is not a place and must not draw a maps button. */
+    val hasCoordinates: Boolean get() = lat != null && lng != null &&
+        lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0
 
     /**
      * Item 21 (2026-12-09): a direct maps link at the row's real coordinates — never a name
      * search. Null when the row has no coordinates, so the screen shows no button at all.
      */
     fun mapsUrl(): String? =
-        if (lat != null && lng != null) "https://www.google.com/maps/dir/?api=1&destination=$lat,$lng" else null
+        if (hasCoordinates) "https://www.google.com/maps/dir/?api=1&destination=$lat,$lng" else null
 
     /** The one source URL the screen may count, never display: the sources array, else sourceUrl. */
     fun sourceCount(): Int = if (sources.isNotEmpty()) sources.size else if (sourceUrl.isNotBlank()) 1 else 0
@@ -298,6 +300,8 @@ object OfficesLogic {
      * catalogBrowse.js:3-10 — NFKC, lower-case, strip harakat/tatweel, unify alef and ya,
      * Arabic-Indic digits to western, collapse whitespace. Same normalisation as SchoolsLogic.
      */
+    private val WHITESPACE = Regex("\\s+")
+
     fun catalogSearchKey(value: String?): String {
         var text = Normalizer.normalize(value ?: "", Normalizer.Form.NFKC).lowercase()
         val stripped = StringBuilder()
@@ -306,13 +310,17 @@ object OfficesLogic {
                 ch in '\u064B'..'\u065F' || ch == '\u0670' || ch == '\u0640' -> {}
                 ch == 'أ' || ch == 'إ' || ch == 'آ' || ch == 'ٱ' -> stripped.append('ا')
                 ch == 'ى' -> stripped.append('ي')
+                // Egyptians type ة as ه (القاهره for القاهرة): both sides fold to ه.
+                ch == 'ة' -> stripped.append('ه')
+                ch == 'ؤ' -> stripped.append('و')
+                ch == 'ئ' -> stripped.append('ي')
                 ch in '٠'..'٩' -> stripped.append(('0' + (ch - '٠')))
                 ch in '۰'..'۹' -> stripped.append(('0' + (ch - '۰')))
                 else -> stripped.append(ch)
             }
         }
         text = stripped.toString()
-        return text.replace(Regex("\\s+"), " ").trim()
+        return text.replace(WHITESPACE, " ").trim()
     }
 
     /** The query matches name, governorate/region, area, address and category label, like legacy. */
@@ -332,9 +340,14 @@ object OfficesLogic {
         else -> "مكتب"
     }
 
-    private val arabic: Collator = Collator.getInstance(Locale("ar")).apply { strength = Collator.PRIMARY }
+    // Collator is not thread-safe and this object is shared: a fresh one per sort.
+    private fun arabicCollator(): Collator =
+        Collator.getInstance(Locale("ar")).apply { strength = Collator.PRIMARY }
 
-    fun sortedArabic(values: Collection<String>): List<String> = values.sortedWith { a, b -> arabic.compare(a, b) }
+    fun sortedArabic(values: Collection<String>): List<String> {
+        val collator = arabicCollator()
+        return values.sortedWith { a, b -> collator.compare(a, b) }
+    }
 
     // ---- filter chain (OfficesDirectory.jsx) ------------------------------
 
@@ -380,10 +393,11 @@ object OfficesLogic {
         // Returned as codes (the filter compares codes); agreed priority first
         // (عمل، تأمينات، شهر عقاري، صحة، كهرباء، مرور، مياه، مديريات، غاز…),
         // the rest by Arabic label.
+        val collator = arabicCollator()
         return listOf(ALL) + codes.sortedWith { a, b ->
             val pa = CAT_PRIORITY.indexOf(a).let { if (it < 0) Int.MAX_VALUE else it }
             val pb = CAT_PRIORITY.indexOf(b).let { if (it < 0) Int.MAX_VALUE else it }
-            if (pa != pb) pa.compareTo(pb) else arabic.compare(catLabel(a), catLabel(b))
+            if (pa != pb) pa.compareTo(pb) else collator.compare(catLabel(a), catLabel(b))
         }
     }
 
@@ -408,7 +422,9 @@ object OfficesLogic {
         val dLng = Math.toRadians(lng2 - lng1)
         val a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
             Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2)
-        return r * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+        // Near-antipodal points can push `a` a hair past 1; sqrt(1-a) was NaN there.
+        val clamped = a.coerceIn(0.0, 1.0)
+        return r * 2 * Math.atan2(Math.sqrt(clamped), Math.sqrt(1 - clamped))
     }
 
     /**
@@ -417,13 +433,14 @@ object OfficesLogic {
      * directory is a plain list with no map pins, and this keeps it that way.
      */
     fun nearest(rows: List<Office>, at: Coords): Pair<Office, Double>? {
+        if (!at.lat.isFinite() || !at.lng.isFinite() || at.lat !in -90.0..90.0 || at.lng !in -180.0..180.0) return null
         var best: Office? = null
         var min = Double.MAX_VALUE
         rows.forEach { office ->
             if (office.hidden) return@forEach
             val lat = office.lat
             val lng = office.lng
-            if (lat != null && lng != null) {
+            if (office.hasCoordinates && lat != null && lng != null) {
                 val km = haversineKm(at.lat, at.lng, lat, lng)
                 if (km < min) {
                     min = km
@@ -436,7 +453,7 @@ object OfficesLogic {
     }
 
     fun formatKm(km: Double?): String {
-        if (km == null) return ""
+        if (km == null || !km.isFinite() || km < 0) return ""
         val scaled = Math.round(km * 10.0)
         return "${scaled / 10}.${Math.abs(scaled % 10)}"
     }

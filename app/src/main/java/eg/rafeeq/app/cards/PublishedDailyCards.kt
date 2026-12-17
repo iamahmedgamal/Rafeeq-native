@@ -3,6 +3,8 @@ package eg.rafeeq.app.cards
 import android.content.Context
 import eg.rafeeq.app.datapacks.DataPacks
 import org.json.JSONObject
+import java.net.URI
+import java.time.LocalDate
 
 /**
  * Dashboard-published daily cards on the device (17 Dec).
@@ -54,17 +56,21 @@ object PublishedDailyCards {
         for (i in 0 until templates.length()) {
             val row = templates.optJSONObject(i) ?: return null
             val id = row.optString("id", "").trim()
-            val title = row.optString("title", "").trim().take(64)
-            val body = row.optString("body", "").trim().take(700)
-            val source = row.optString("source", "").trim().take(500)
+            val title = row.optString("title", "").trim()
+            val body = row.optString("body", "").trim()
+            val source = row.optString("source", "").trim()
             val palette = row.optString("palette", "").trim()
             val kind = row.optString("kind", "").trim()
             if (!ID.matches(id) || !seen.add(id) || id in deckIds) return null
-            if (title.isEmpty() || body.isEmpty() || palette !in PALETTES) return null
-            if (!source.startsWith("https://")) return null
+            // Reject an over-long row whole instead of silently cutting a dua/ayah
+            // or its attribution in the middle (the document gate is all-or-nothing).
+            if (title.isEmpty() || title.length > 64 || body.isEmpty() || body.length > 700 ||
+                source.length > 500 || palette !in PALETTES) return null
+            if (!isHttpsUrl(source)) return null
             if (kind.isNotEmpty() && kind !in KINDS) return null
             if (row.optBoolean("published", false)) {
-                val attribution = row.optString("attribution", "").trim().take(100)
+                val attribution = row.optString("attribution", "").trim()
+                if (attribution.length > 100) return null
                 cards.add(
                     DailyCard(
                         id = id, title = title, body = body,
@@ -87,12 +93,20 @@ object PublishedDailyCards {
             if (pin.isNotEmpty() && from.isEmpty() && through.isEmpty()) {
                 pin = ""
             } else if (pin.isNotEmpty()) {
-                if (!DATE.matches(from) || !DATE.matches(through) || from > through) return null
+                if (!isRealDate(from) || !isRealDate(through) || from > through) return null
                 if (cards.none { it.id == pin }) return null
             }
         }
         return Published(cards, pin, if (pin.isEmpty()) "" else from, if (pin.isEmpty()) "" else through)
     }
+
+    private fun isRealDate(value: String): Boolean =
+        DATE.matches(value) && runCatching { LocalDate.parse(value) }.isSuccess
+
+    private fun isHttpsUrl(value: String): Boolean = runCatching {
+        val uri = URI(value)
+        uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null
+    }.getOrDefault(false)
 
     fun isValidPack(json: JSONObject): Boolean = parse(json) != null
 

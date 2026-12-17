@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * (ticket kind, request body) and never the HamzaFix normalisation word list.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic
  * and fails the coverage test. Templates use {name} placeholders filled by [tr].
- * Entries: 276 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
+ * Entries: 277 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
@@ -290,6 +290,8 @@ object ProTravelChrome {
         // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
         "أوفر {percent}٪" to "Save {percent}%",
         "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "جاري تحميل الباقات..." to "Loading plans...",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

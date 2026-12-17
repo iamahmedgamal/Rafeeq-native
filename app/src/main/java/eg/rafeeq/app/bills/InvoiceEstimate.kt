@@ -55,12 +55,17 @@ object InvoiceEstimate {
         }
         val usage = if (input.utility.readingBased) input.currentReading - input.previousReading else 1.0
         val consumption = money(usage * input.unitPrice)
-        val subtotal = consumption + input.fixedCharges + input.otherCharges - input.discount
-        if (subtotal < 0) return Outcome.Invalid("الخصم أكبر من قيمة الاستهلاك والرسوم")
+        // The total is the sum of the rounded lines the person actually reads:
+        // rounding only at the end printed lines that did not add up to the total.
+        val fixed = money(input.fixedCharges)
+        val other = money(input.otherCharges)
+        val discount = money(input.discount)
+        val total = money(consumption + fixed + other - discount)
+        if (total < 0) return Outcome.Invalid("الخصم أكبر من قيمة الاستهلاك والرسوم")
         return Outcome.Valid(Result(
             usage = money(usage), consumption = consumption,
-            fixedCharges = money(input.fixedCharges), otherCharges = money(input.otherCharges),
-            discount = money(input.discount), total = money(subtotal)
+            fixedCharges = fixed, otherCharges = other,
+            discount = discount, total = total
         ))
     }
 

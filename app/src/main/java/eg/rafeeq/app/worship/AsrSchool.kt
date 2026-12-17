@@ -17,9 +17,20 @@ import eg.rafeeq.app.i18n.WorshipChrome
  * value is the school's name under the web app's own key (src/utils/asrSchool.js), so a
  * store carried over from the old app resumes on the same pick.
  */
-enum class AsrSchool(val id: String, val shadowFactor: Int, val providerSchool: Int, val label: String, val note: String) {
-    SHAFI("shafi", 1, 0, WorshipChrome.tr("شافعي (الجمهور)"), WorshipChrome.tr("العصر لما ظل الحاجة يبقى قدّ طولها")),
-    HANAFI("hanafi", 2, 1, WorshipChrome.tr("حنفي"), WorshipChrome.tr("العصر لما ظل الحاجة يبقى ضعف طولها"));
+enum class AsrSchool(
+    val id: String,
+    val shadowFactor: Int,
+    val providerSchool: Int,
+    private val labelKey: String,
+    private val noteKey: String,
+) {
+    SHAFI("shafi", 1, 0, "شافعي (الجمهور)", "العصر لما ظل الحاجة يبقى قدّ طولها"),
+    HANAFI("hanafi", 2, 1, "حنفي", "العصر لما ظل الحاجة يبقى ضعف طولها");
+
+    // Translated on every read: an enum entry is built once, so a label
+    // translated in the constructor would freeze in the startup language.
+    val label: String get() = WorshipChrome.tr(labelKey)
+    val note: String get() = WorshipChrome.tr(noteKey)
 
     companion object {
         const val KEY = "rfq_asr_school"

@@ -45,7 +45,7 @@ internal fun rememberBookingAction(handler: UriHandler): (String) -> Unit {
 
 internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
     if (freshness == LiveFreshness.LIVE) seatsLineAr(trip)
-    else "المقاعد غير مؤكدة — اتأكد وقت الحجز"
+    else TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
 
 /** Arabic seats line for one live trip; Western digits. */
 fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
@@ -139,7 +139,7 @@ fun TrainFareLine(lookup: TrainFareLookup?) {
 @Composable
 fun MetroFareTiersLine(legLines: List<String?>) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        MutedText(MetroFare.TIERS_LINE)
+        MutedText(TransitServicesChrome.tr(MetroFare.TIERS_LINE))
         if (MetroFare.needsFareCaution(legLines)) {
             MutedText(TransitServicesChrome.tr("الأجرة دي بالشرائح المنشورة — اتأكد من المحطة قبل الركوب."))
         }

@@ -13,67 +13,71 @@ import eg.rafeeq.app.util.HamzaFix
  * This screen shows only the official / more-than-one-source badge, never a source link.
  */
 object OfficesCopy {
-    const val TITLE = "دليل المكاتب · رفيق"
-    const val HEADING = "دليل المكاتب"
-    const val RESET = "الكل"
+    val TITLE: String get() = TransitServicesChrome.tr("دليل المكاتب · رفيق")
+    val HEADING: String get() = TransitServicesChrome.tr("دليل المكاتب")
+    val RESET: String get() = TransitServicesChrome.tr("الكل")
 
-    const val LOADING = "جاري تحميل دليل المكاتب من التطبيق."
-    const val SOURCE_FAILED = "دليل المكاتب ما اتحمّلتش."
-    const val SOURCE_FAILED_HINT = "تحديث دليل المكاتب ما اكتملش. جرّب تاني، ولو فضلت المشكلة راجع المكتب قبل ما تروح."
-    const val SOURCE_READY = "اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مكتب."
-    const val NO_RESULTS = "مفيش مكاتب مطابقة للبحث ده."
-    const val RETRY = "جرّب تاني"
-    const val LOAD_MORE = "عرض المزيد"
-    const val SEARCH_LABEL = "ابحث في دليل المكاتب"
-    const val SEARCH_HINT = "ابحث باسم المكتب أو المحافظة أو العنوان..."
-    const val CAT_ALL = "كل أنواع المكاتب"
-    const val GROUP_ALL = "كل المحافظات"
-    const val CARD_BUTTON = "عرض بيانات المكتب"
-    const val CLOSE = "إغلاق"
+    val LOADING: String get() = TransitServicesChrome.tr("جاري تحميل دليل المكاتب من التطبيق.")
+    val SOURCE_FAILED: String get() = TransitServicesChrome.tr("دليل المكاتب ما اتحمّلتش.")
+    val SOURCE_FAILED_HINT: String get() = TransitServicesChrome.tr("تحديث دليل المكاتب ما اكتملش. جرّب تاني، ولو فضلت المشكلة راجع المكتب قبل ما تروح.")
+    val SOURCE_READY: String get() = TransitServicesChrome.tr("اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مكتب.")
+    val NO_RESULTS: String get() = TransitServicesChrome.tr("مفيش مكاتب مطابقة للبحث ده.")
+    val RETRY: String get() = TransitServicesChrome.tr("جرّب تاني")
+    val LOAD_MORE: String get() = TransitServicesChrome.tr("عرض المزيد")
+    val SEARCH_LABEL: String get() = TransitServicesChrome.tr("ابحث في دليل المكاتب")
+    val SEARCH_HINT: String get() = TransitServicesChrome.tr("ابحث باسم المكتب أو المحافظة أو العنوان...")
+    val CAT_ALL: String get() = TransitServicesChrome.tr("كل أنواع المكاتب")
+    val GROUP_ALL: String get() = TransitServicesChrome.tr("كل المحافظات")
+    val CARD_BUTTON: String get() = TransitServicesChrome.tr("عرض بيانات المكتب")
+    val CLOSE: String get() = TransitServicesChrome.tr("إغلاق")
 
-    const val OFFICIAL_BADGE = "مصدر رسمي"
-    const val MULTI_SOURCE_BADGE = "أكتر من مصدر"
+    val OFFICIAL_BADGE: String get() = TransitServicesChrome.tr("مصدر رسمي")
+    val MULTI_SOURCE_BADGE: String get() = TransitServicesChrome.tr("أكتر من مصدر")
 
     /** The directory-wide honesty line: 970 of the 978 official coordinates verified (2026-11-30); the 4,444 directory rows carry no coordinates at all. */
-    const val VERIFIED_LINE = "الإحداثيات موثّقة لـ 970 مكتب رسمي من 978 — أكّد العنوان قبل ما تروح."
+    val VERIFIED_LINE: String get() = TransitServicesChrome.tr("الإحداثيات موثّقة لـ 970 مكتب رسمي من 978 — أكّد العنوان قبل ما تروح.")
 
     /** Dynamic form of [VERIFIED_LINE], from the rows actually loaded. */
     fun verifiedLine(verified: Int, withCoords: Int, date: String): String =
-        if (verified <= 0) TransitServicesChrome.tr("الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح.")
+        if (verified <= 0 || withCoords <= 0) TransitServicesChrome.tr("الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح.")
         else TransitServicesChrome.tr(
             "الإحداثيات موثّقة لـ {v} مكتب رسمي من {w} {date}— أكّد العنوان قبل ما تروح.",
-            mapOf("v" to verified, "w" to withCoords, "date" to (if (date.isNotBlank()) TransitServicesChrome.tr("(اتوثقت يوم {date}) ", mapOf("date" to date)) else "")),
+            mapOf(
+                // Never print more verified than there are coordinates.
+                "v" to minOf(verified, withCoords), "w" to withCoords,
+                "date" to if (date.isNotBlank()) TransitServicesChrome.tr("(اتوثقت يوم {date}) ", mapOf("date" to date)) else ""
+            )
         )
 
     /** The line under a card whose coordinates are verified, with the verification date. */
     fun verifiedCoordsLine(date: String): String =
         // Verification date is source filler — it lives in «حسابي» > «مصادر المعلومات».
-        "إحداثيات موثّقة — أكّد العنوان قبل ما تروح."
-    const val NO_COORDS_LINE = "مفيش موقع على الخريطة — قائمة بدون خريطة."
-    const val UNVERIFIED_COORDS_LINE = "إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح."
-    const val OPEN_MAPS = "ابدأ المسار"
+        TransitServicesChrome.tr("إحداثيات موثّقة — أكّد العنوان قبل ما تروح.")
+    val NO_COORDS_LINE: String get() = TransitServicesChrome.tr("مفيش موقع على الخريطة — قائمة بدون خريطة.")
+    val UNVERIFIED_COORDS_LINE: String get() = TransitServicesChrome.tr("إحداثيات غير موثّقة — أكّد العنوان قبل ما تروح.")
+    val OPEN_MAPS: String get() = TransitServicesChrome.tr("ابدأ المسار")
 
-    const val NEAREST = "أقرب مكتب لي الآن"
-    const val NEAREST_BUSY = "جاري التحديد..."
-    const val NEAREST_DENIED = "مش قادرين نحدد موقعك دلوقتي."
-    const val NEAREST_EMPTY = "الدليل مفيهوش مكاتب بإحداثيات متاحة في الشريحة دي."
-    const val NEAREST_HINT = "الترتيب بالمسافة التقريبية. المكاتب اللي من غير إحداثيات مش بتدخل في الأقرب."
+    val NEAREST: String get() = TransitServicesChrome.tr("أقرب مكتب لي الآن")
+    val NEAREST_BUSY: String get() = TransitServicesChrome.tr("جاري التحديد...")
+    val NEAREST_DENIED: String get() = TransitServicesChrome.tr("مش قادرين نحدد موقعك دلوقتي.")
+    val NEAREST_EMPTY: String get() = TransitServicesChrome.tr("الدليل مفيهوش مكاتب بإحداثيات متاحة في الشريحة دي.")
+    val NEAREST_HINT: String get() = TransitServicesChrome.tr("الترتيب بالمسافة التقريبية. المكاتب اللي من غير إحداثيات مش بتدخل في الأقرب.")
 
-    const val CARD_SECTION = "بيانات المكتب المتاحة"
-    const val PAGING_END = "وصلنا لنهاية القراءة دي."
-    const val FOOTNOTE = "مكاتب كتير مفيش لها موقع على الخريطة، وبعضها من غير مواعيد أو تليفون. راجع المكتب قبل ما تروح."
+    val CARD_SECTION: String get() = TransitServicesChrome.tr("بيانات المكتب المتاحة")
+    val PAGING_END: String get() = TransitServicesChrome.tr("وصلنا لنهاية القراءة دي.")
+    val FOOTNOTE: String get() = TransitServicesChrome.tr("مكاتب كتير مفيش لها موقع على الخريطة، وبعضها من غير مواعيد أو تليفون. راجع المكتب قبل ما تروح.")
 
     fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
     // The four card labels are dictionary templates: the value is data and stays as it is, the label around it speaks
     // the interface language (Ahmed, 17 Dec 2026).
     fun cardAddress(address: String): String = TransitServicesChrome.tr("العنوان: {address}", mapOf("address" to address))
     fun cardHours(hours: String): String = TransitServicesChrome.tr("المواعيد: {hours}", mapOf("hours" to hours))
-    fun cardPhone(phone: String): String = TransitServicesChrome.tr("تليفون: {phone}", mapOf("phone" to phone))
+    fun cardPhone(phone: String): String = TransitServicesChrome.tr("تليفون: {phone}", mapOf("phone" to "\u2066$phone\u2069"))
     fun cardNote(note: String): String = TransitServicesChrome.tr("ملاحظة: {note}", mapOf("note" to note))
 
     /** "<category label> · <governorate/area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
     fun subtitle(cat: String, group: String, area: String): String =
-        listOf(OfficesLogic.catLabel(cat), HamzaFix.fixHamza(group) ?: group, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
+        listOf(TransitServicesChrome.tr(OfficesLogic.catLabel(cat)), HamzaFix.fixHamza(group) ?: group, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The counting forms: 1 = مكتب, 2 = مكتبين, 3-10 = مكاتب, 11+ = مكتب. */
     fun count(n: Int): String {
@@ -96,9 +100,6 @@ object OfficesCopy {
     fun nearestRemaining(remaining: Int): String {
         val english = Strings.lang == "en"
         val unitEn = if (remaining == 1) "office" else "offices"
-        // The English text was passed as the source key, so the dictionary lookup missed and the gate
-        // caught it (pre-push-check: «{more} ({n} left)» not in the dictionary). tr() takes the Arabic
-        // source and returns English; the English unit is passed in the value.
         return if (english) TransitServicesChrome.tr("{more} ({n} متبقية)", mapOf("more" to TransitServicesChrome.tr(LOAD_MORE), "n" to "$remaining $unitEn"))
         else TransitServicesChrome.tr("{more} ({n} متبقية)", mapOf("more" to LOAD_MORE, "n" to "$remaining ${OfficesLogic.officeUnit(remaining)}"))
     }

@@ -8,7 +8,7 @@ package eg.rafeeq.app.expenses
  */
 object Json {
     fun parse(text: String?): Any? = Reader(text ?: "").let {
-        val value = it.readValue()
+        val value = it.readValue(0)
         it.skipSpace()
         value
     }
@@ -34,7 +34,13 @@ object Json {
             is Boolean -> out.append(value)
             is Int -> out.append(value)
             is Long -> out.append(value)
-            is Double -> out.append(if (value == Math.floor(value) && !value.isInfinite()) value.toLong().toString() else value.toString())
+            // NaN/Infinity are not JSON: writing them verbatim corrupts the whole
+            // stored document. A huge integral double must not saturate toLong().
+            is Double -> out.append(when {
+                !value.isFinite() -> "null"
+                value == Math.floor(value) && Math.abs(value) < 1e15 -> value.toLong().toString()
+                else -> value.toString()
+            })
             is Map<*, *> -> {
                 out.append('{')
                 var first = true
@@ -76,12 +82,15 @@ object Json {
             while (i < text.length && text[i].isWhitespace()) i++
         }
 
-        fun readValue(): Any? {
+        fun readValue(depth: Int): Any? {
+            // Stored text is not trusted input: "[[[[…" must fail as data, not as a
+            // StackOverflowError that takes the screen down with it.
+            if (depth > 100) throw IllegalArgumentException("json nested too deep")
             skipSpace()
             if (i >= text.length) return null
             return when (text[i]) {
-                '{' -> readObject()
-                '[' -> readArray()
+                '{' -> readObject(depth)
+                '[' -> readArray(depth)
                 '"' -> readString()
                 't' -> { expect("true"); true }
                 'f' -> { expect("false"); false }
@@ -94,7 +103,7 @@ object Json {
             if (text.startsWith(word, i)) i += word.length else i = text.length
         }
 
-        private fun readObject(): Map<String, Any?> {
+        private fun readObject(depth: Int): Map<String, Any?> {
             val out = LinkedHashMap<String, Any?>()
             i++ // {
             skipSpace()
@@ -105,7 +114,7 @@ object Json {
                 val key = readString()
                 skipSpace()
                 if (i < text.length && text[i] == ':') i++
-                out[key] = readValue()
+                out[key] = readValue(depth + 1)
                 skipSpace()
                 if (i < text.length && text[i] == ',') { i++; continue }
                 if (i < text.length && text[i] == '}') { i++; break }
@@ -114,13 +123,13 @@ object Json {
             return out
         }
 
-        private fun readArray(): List<Any?> {
+        private fun readArray(depth: Int): List<Any?> {
             val out = ArrayList<Any?>()
             i++ // [
             skipSpace()
             if (i < text.length && text[i] == ']') { i++; return out }
             while (i < text.length) {
-                out.add(readValue())
+                out.add(readValue(depth + 1))
                 skipSpace()
                 if (i < text.length && text[i] == ',') { i++; continue }
                 if (i < text.length && text[i] == ']') { i++; break }
@@ -150,7 +159,8 @@ object Json {
                             'u' -> {
                                 val hex = text.substring(i, minOf(i + 4, text.length))
                                 i += hex.length
-                                sb.append(hex.toInt(16).toChar())
+                                // A bad \u escape is corrupt data, not a crash.
+                                sb.append((hex.toIntOrNull(16) ?: 0xFFFD).toChar())
                             }
                             else -> sb.append(esc)
                         }

@@ -30,7 +30,7 @@ object KhatmaReminder {
         val t = parse(time) ?: return null
         val today = now.atZone(zone).toLocalDate()
         var at = ZonedDateTime.of(today, t, zone)
-        if (!at.toInstant().isAfter(now)) at = ZonedDateTime.of(today.plusDays(1), t, zone)
+        if (at.toInstant().isBefore(now)) at = ZonedDateTime.of(today.plusDays(1), t, zone)
         return at.toInstant()
     }
 

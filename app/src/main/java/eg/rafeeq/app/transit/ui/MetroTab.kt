@@ -10,6 +10,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -101,7 +103,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 // as SuperJet: a text row read as a third field action.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(999.dp))
+                        Modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
                             .background(p.selectedFill)
                             .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
                             .clickable { val t = from; from = to; to = t }
@@ -127,8 +129,8 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 Text(TransitServicesChrome.tr("خيارات إضافية"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), modifier = Modifier.weight(1f))
                 Text(if (options) "▴" else "▾", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
             }
-            if (options) Row(Modifier.fillMaxWidth().clickable { includeLine4 = !includeLine4 }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.Checkbox(includeLine4, { includeLine4 = it }); Body(TransitServicesChrome.tr("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"), modifier = Modifier.weight(1f))
+            if (options) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = includeLine4, role = Role.Checkbox) { includeLine4 = it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.Checkbox(includeLine4, null); Body(TransitServicesChrome.tr("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"), modifier = Modifier.weight(1f))
             }
         }
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -146,7 +148,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 val v = when (i) { 0 -> paxReg; 1 -> paxSen; else -> paxDis }
                 fun set(n: Int) { when (i) { 0 -> paxReg = n; 1 -> paxSen = n; else -> paxDis = n } }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Bold(TransitServicesChrome.tr("{label} ({unit} ج)", mapOf("label" to (lbl), "unit" to (unit))), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }); Bold("$v", 14); SmallButton("+", { set(v + 1) }, filled = true) } }
+                    Bold(TransitServicesChrome.tr("{label} ({unit} ج)", mapOf("label" to (lbl), "unit" to (unit))), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("نقص {label}", mapOf("label" to lbl)) }, enabled = v > 0); Bold("$v", 14); SmallButton("+", { set(minOf(99, v + 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("زود {label}", mapOf("label" to lbl)) }, filled = true, enabled = v < 99) } }
             }
             val total = TransitModel.calcTotal(route.fare, paxReg, paxSen, paxDis)
             // FlowRow, not Row: the long «+ سجل في مصاريف مشاويري» tile
@@ -183,7 +185,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             Bold(TransitServicesChrome.tr("مشاويرك المحفوظة:"), 12)
             saved.forEach { t -> Inner(onClick = { from = T.strOr(t["from"]); to = T.strOr(t["to"]) }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Body("${t["from"]} ← ${t["to"]} (${T.strOr(t["fare"])} ج · ${T.strOr(t["count"])} محطة)", 12, bold = true, modifier = Modifier.weight(1f))
+                    Body(TransitServicesChrome.tr("{from} {arrow} {to} ({fare} ج · {count} محطة)", mapOf("from" to T.strOr(t["from"]), "arrow" to routeArrow(), "to" to T.strOr(t["to"]), "fare" to T.strOr(t["fare"]), "count" to T.strOr(t["count"]))), 12, bold = true, modifier = Modifier.weight(1f))
                     // No decorative trash icon beside «حذف»: it looked
                     // tappable and did nothing.
                     Spacer(Modifier.width(6.dp))
@@ -261,7 +263,10 @@ private fun SwapGlyph(color: Color) {
 @Composable private fun StationPicker(repo: TransitRepo, line4: Boolean, title: String, onPick: (String) -> Unit, onClose: () -> Unit) {
     var q by rememberSaveable { mutableStateOf("") }; var line by rememberSaveable { mutableStateOf("all") }
     val lines = listOf("all" to TransitServicesChrome.tr("الكل"), "line1" to TransitServicesChrome.tr("الخط 1"), "line2" to TransitServicesChrome.tr("الخط 2"), "line3" to TransitServicesChrome.tr("الخط 3")) + if (line4) listOf("line4" to TransitServicesChrome.tr("الخط 4")) else emptyList()
-    val list = repo.metroStations.filter { s -> (line == "all" || T.jlist(s["lines"]).contains(line)) && (T.trim(q).isEmpty() || T.strOr(s["name"]).contains(T.trim(q))) }
+    val needle = foldStationName(T.trim(q))
+    val list = repo.metroStations.filter { s -> (line == "all" || T.jlist(s["lines"]).contains(line)) &&
+        (needle.isEmpty() || foldStationName(T.strOr(s["name"])).contains(needle) ||
+            eg.rafeeq.app.search.SearchAliases.latinName(T.strOr(s["name"])).lowercase().contains(needle)) }
     Dialog(onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         // Opaque, full-width sheet: the picker column used to wrap its
         // content inside a default-width dialog, so the page text showed
@@ -280,7 +285,7 @@ private fun SwapGlyph(color: Color) {
             SearchField(q, { q = it }, TransitServicesChrome.tr("اكتب اسم المحطة..."))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }
             LazyColumn(Modifier.weight(1f, fill = false)) {
-                items(list) { s -> Row(Modifier.fillMaxWidth().clickable { onPick(T.strOr(s["name"])) }.padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                items(list, key = { T.strOr(it["name"]) }) { s -> Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(T.strOr(s["name"])) }.padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Bold(HamzaFix.fixHamza(T.strOr(s["name"])) ?: T.strOr(s["name"]), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { T.jlist(s["lines"]).forEach { Dot(lineColorOf(it as? String)) } } } }
                 if (list.isEmpty()) item { Muted(TransitServicesChrome.tr("لا توجد محطة بهذا الاسم.")) }
             }
@@ -315,7 +320,7 @@ private fun SwapGlyph(color: Color) {
             }
         }
         Text(
-            "${TransitModel.ticketTierName(route.count)} · ${MetroFare.tierLabel(route.count)}",
+            "${TransitServicesChrome.tr(TransitModel.ticketTierName(route.count))} · ${TransitServicesChrome.tr(MetroFare.tierLabel(route.count))}",
             Modifier.clip(RoundedCornerShape(50)).background(p.statusBadgeFill).border(1.dp, p.statusBadgeBorder, RoundedCornerShape(50))
                 .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
             color = p.statusBadgeText,
@@ -323,7 +328,7 @@ private fun SwapGlyph(color: Color) {
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
-        Muted(MetroFare.TIERS_LINE)
+        Muted(TransitServicesChrome.tr(MetroFare.TIERS_LINE))
         // The published tiers are documented for the operator's lines (line 3);
         // lines 1/2 have no operator document, so their fare carries a caution
         // instead of an invented source. Line-3-only routes show tiers as-is.
@@ -344,6 +349,7 @@ private fun SwapGlyph(color: Color) {
                 note = if (route.interchanges.isNotEmpty())
                     TransitServicesChrome.tr("تبديل في محطة {stations}", mapOf("stations" to (route.interchanges.joinToString(" ثم ") { it.station })))
                 else TransitServicesChrome.tr("مسار مباشر على نفس الخط بدون تبديل"),
+                english = eg.rafeeq.app.i18n.Strings.lang == "en",
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -351,9 +357,9 @@ private fun SwapGlyph(color: Color) {
             if (hasInter) SmallButton(if (expanded) TransitServicesChrome.tr("طي المحطات") else TransitServicesChrome.tr("كل المحطات"), { expanded = !expanded })
         }
         legs.forEachIndexed { i, leg ->
-            if (i > 0) Amber("بدّل في ${leg.stations.firstOrNull() ?: ""} إلى ${MetroPresentation.LINE_LABEL[leg.line] ?: ""}")
+            if (i > 0) Amber(TransitServicesChrome.tr("بدّل في {station} إلى {line}", mapOf("station" to (leg.stations.firstOrNull() ?: ""), "line" to TransitServicesChrome.tr(MetroPresentation.LINE_LABEL[leg.line] ?: ""))))
             Inner {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"]}", 12, modifier = Modifier.weight(1f), maxLines = 2) }; Spacer(Modifier.width(6.dp)); Muted(if (i == 0) TransitServicesChrome.tr("ابدأ من هنا") else TransitServicesChrome.tr("بعد التبديل"), maxLines = 1) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${TransitServicesChrome.tr(MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"] ?: "")}", 12, modifier = Modifier.weight(1f), maxLines = 2) }; Spacer(Modifier.width(6.dp)); Muted(if (i == 0) TransitServicesChrome.tr("ابدأ من هنا") else TransitServicesChrome.tr("بعد التبديل"), maxLines = 1) }
                 leg.stations.forEachIndexed { si, name ->
                     val edge = si == 0 || si == leg.stations.size - 1
                     if (!expanded && !edge) { if (si == 1) Muted(TransitServicesChrome.tr("{n} محطات بينية", mapOf("n" to (leg.stations.size - 2)))) }

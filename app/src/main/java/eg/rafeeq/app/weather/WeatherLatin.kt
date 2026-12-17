@@ -70,7 +70,9 @@ object WeatherLatin {
     fun display(arabic: String, english: Boolean, dictionary: (String) -> String = { it }): String {
         if (!english) return arabic
         val fromDict = dictionary(arabic)
-        if (fromDict != arabic) return fromDict
+        // A dictionary value that still carries Arabic is not an English
+        // display string; fall through to the tables/transliteration.
+        if (fromDict != arabic && fromDict.none { it.code in 0x0600..0x06FF }) return fromDict
         val key = normalize(arabic.removePrefix("محافظة ").trim())
         known[key]?.let { return it }
         conditions[key]?.let { return it }
@@ -85,7 +87,9 @@ object WeatherLatin {
         'ق' to "q", 'ك' to "k", 'ل' to "l", 'م' to "m", 'ن' to "n",
         'ه' to "h", 'و' to "w", 'ي' to "y", 'ة' to "a", 'ى' to "a",
         'ؤ' to "w", 'ئ' to "y", 'ء' to "'", 'أ' to "a", 'إ' to "i",
-        'آ' to "a", 'پ' to "p", 'ڤ' to "v", 'چ' to "ch", 'گ' to "g",
+        'آ' to "a", 'ٱ' to "a", 'پ' to "p", 'ڤ' to "v", 'چ' to "ch", 'گ' to "g",
+        '٠' to "0", '١' to "1", '٢' to "2", '٣' to "3", '٤' to "4",
+        '٥' to "5", '٦' to "6", '٧' to "7", '٨' to "8", '٩' to "9",
     )
 
     /**

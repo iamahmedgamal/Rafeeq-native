@@ -38,7 +38,7 @@ object SchoolsCopy {
 
     /** "<type> · <area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
     fun subtitle(type: String, area: String): String =
-        listOf(TransitServicesChrome.tr(type), HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
+        listOf(TransitServicesChrome.tr(type), TransitServicesChrome.tr(HamzaFix.fixHamza(area) ?: area)).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The spec's counting forms: 1 = مدرسة, 2 = مدرستين, 3-10 = مدارس, 11+ = مدرسة. */
     fun count(n: Int): String = "$n ${TransitServicesChrome.tr(SchoolsLogic.schoolUnit(n))}"
