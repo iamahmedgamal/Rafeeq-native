@@ -42,7 +42,7 @@ object OfficesCopy {
         if (verified <= 0) TransitServicesChrome.tr("الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح.")
         else TransitServicesChrome.tr(
             "الإحداثيات موثّقة لـ {v} مكتب رسمي من {w} {date}— أكّد العنوان قبل ما تروح.",
-            mapOf("v" to verified, "w" to withCoords, "date" to (if (date.isNotBlank()) "(اتوثقت يوم $date) " else "")),
+            mapOf("v" to verified, "w" to withCoords, "date" to (if (date.isNotBlank()) TransitServicesChrome.tr("(اتوثقت يوم {date}) ", mapOf("date" to date)) else "")),
         )
 
     /** The line under a card whose coordinates are verified, with the verification date. */
@@ -76,16 +76,26 @@ object OfficesCopy {
         listOf(OfficesLogic.catLabel(cat), HamzaFix.fixHamza(group) ?: group, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The counting forms: 1 = مكتب, 2 = مكتبين, 3-10 = مكاتب, 11+ = مكتب. */
-    fun count(n: Int): String =
-        if (Strings.lang == "en") "$n ${if (n == 1) "office" else "offices"}"
+    fun count(n: Int): String {
+        val english = Strings.lang == "en"
+        return if (english) "$n ${if (n == 1) "office" else "offices"}"
         else "$n ${OfficesLogic.officeUnit(n)}"
-    fun countOf(shown: Int, total: Int): String =
-        if (Strings.lang == "en") "${count(shown)} of ${count(total)}"
-        else "${count(shown)} من ${count(total)}"
+    }
 
-    fun nearestResult(name: String, km: String): String =
-        if (Strings.lang == "en") "$name ($km km)" else "$name ($km كم)"
-    fun nearestRemaining(remaining: Int): String =
-        if (Strings.lang == "en") "${TransitServicesChrome.tr(LOAD_MORE)} ($remaining ${if (remaining == 1) "office" else "offices"} left)"
+    fun countOf(shown: Int, total: Int): String {
+        val english = Strings.lang == "en"
+        return if (english) "${count(shown)} of ${count(total)}"
+        else "${count(shown)} من ${count(total)}"
+    }
+
+    fun nearestResult(name: String, km: String): String {
+        val english = Strings.lang == "en"
+        return if (english) "$name ($km km)" else "$name ($km كم)"
+    }
+
+    fun nearestRemaining(remaining: Int): String {
+        val english = Strings.lang == "en"
+        return if (english) "${TransitServicesChrome.tr(LOAD_MORE)} ($remaining ${if (remaining == 1) "office" else "offices"} left)"
         else "$LOAD_MORE ($remaining ${OfficesLogic.officeUnit(remaining)} متبقية)"
+    }
 }
