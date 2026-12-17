@@ -125,11 +125,22 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
  * screen with the keyboard open, and the first-run permissions intro.
  */
 @Composable
+/**
+ * The scroll offset of the screen on show, published by whoever owns that scroll
+ * (ScreenScaffold, the trains list). The shell mounts the FAB outside every screen,
+ * so it cannot read a scroll state directly — and it was mounted with a hard-coded
+ * 0, which meant AskFabRule never saw a scroll on any screen but home: the FAB sat
+ * over the trip times, «القيام: أي وقت» and «خيارات إضافية» on five screens. Every
+ * screen resets it to 0 when it mounts, so the button shows at the top as Ahmed's
+ * rule says.
+ */
+object FabScroll { val px = androidx.compose.runtime.mutableStateOf(0) }
+
 fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = true) {
     var askOpen by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
     if (!hidden && !askOpen && imeBottom == 0) {
-        AskFab(scrollPx = 0, onClick = { askOpen = true }, forceVisible = scrollVisible)
+        AskFab(scrollPx = FabScroll.px.value, onClick = { askOpen = true }, forceVisible = scrollVisible)
     }
     // The guide is read only when the assistant is opened, off the main
     // thread, and cached for the next open — never with the home screen,

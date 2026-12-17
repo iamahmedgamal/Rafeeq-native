@@ -257,6 +257,12 @@ import eg.rafeeq.app.ui.theme.selectedText
  * non-null Nav are unaffected.
  */
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    // The screen owns its scroll; the shell's Ask FAB reads it through FabScroll.
+    val scaffoldScroll = rememberScrollState()
+    androidx.compose.runtime.LaunchedEffect(scaffoldScroll) {
+        androidx.compose.runtime.snapshotFlow { scaffoldScroll.value }
+            .collect { eg.rafeeq.app.ui.home.FabScroll.px.value = it }
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
         // The shell (AppHost) owns the status-bar inset and consumes it, so
@@ -314,7 +320,7 @@ import eg.rafeeq.app.ui.theme.selectedText
             // 02-vault / 09-buses). The content area is what remains.
             Modifier.weight(1f).fillMaxWidth()
                 .imePadding()
-                .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .then(if (scroll) Modifier.verticalScroll(scaffoldScroll) else Modifier)
                 .padding(
                     start = RafeeqSpacing.lg,
                     end = RafeeqSpacing.lg,

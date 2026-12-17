@@ -212,7 +212,16 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
 
     // Hosted inside the transit scaffold, which already pads 16dp — an own
     // horizontal lg here double-padded and clipped the right edge.
+    // The trains list is its own scroller (the transit scaffold hands it the whole
+    // area), so it reports its own offset to the Ask FAB — otherwise the button
+    // keeps covering the first card's arrival time.
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    androidx.compose.runtime.LaunchedEffect(listState) {
+        androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex * 2000 + listState.firstVisibleItemScrollOffset }
+            .collect { eg.rafeeq.app.ui.home.FabScroll.px.value = it }
+    }
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         // 16dp left the last row under the bottom tab bar (its chip was cut
         // in half, Mewiz 2026-12-15). 110dp clears the bar plus the system
