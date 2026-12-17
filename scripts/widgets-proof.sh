@@ -637,4 +637,46 @@ mushaf_night() { # mushaf_night <page> <name>
 }
 mushaf_night 1 63-mushaf-night-1
 mushaf_night 604 64-mushaf-night-604
+
+# ============ ٧) الوضع الليلي: خمس شاشات على هاش واحد (طلب أحمد، ١٧ ديسمبر) ============
+# الوضع الليلي إعداد جوه التطبيق نفسه، مش وضع النظام: المفتاح «theme» في rafeeq_local.xml،
+# وقيمه light / dark / amoled / system (NightModes.kt). الافتراضي أول تشغيل dark.
+# عشان نثبت إنه ليلي فعلًا مش «غامق افتراضي»: بنصوّر الرئيسية في light كشاهد، وبعدها بنكتب
+# dark من جديد ونصوّر الخمسة — فالشاهد بيثبت إن نفس الشاشة بتتقلب بالإعداد ده بعينه.
+set_theme() { # set_theme <light|dark|amoled|system>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  STORED=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "theme=$1 stored=$STORED" >> "$OUT/theme-proof.txt"
+  log "theme=$1 stored=$STORED"
+}
+set_theme light
+probe 70-home-light 'الخزنة' 20 || true
+set_theme dark
+probe 71-night-home 'الخزنة' 20 || true
+fabcheck 71-night-home
+# 72: الخزنة — من كارت «الخزنة» على الرئيسية
+dump
+if tap "الخزنة"; then sleep 4; probe 72-night-vault 'الرقم السري|إضافة مستند|مستند' 15 || true; else log "PROBE FAILED 72-night-vault: مفيش كارت الخزنة"; fi
+# 73: الصلاة
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+probe 73-night-prayer 'مواقيت الصلاة' 20 || true
+# 74: المواصلات — نتيجة قطار
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+dump; tap "مواصلات" >/dev/null 2>&1 || true; sleep 4
+dump; tap "القطارات" >/dev/null 2>&1 || true; sleep 4
+dump; tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 12
+probe 74-night-trains 'رحلة معروضة|مقاعد|جنيه' 20 || true
+fabcheck 74-night-trains
+# 75: المنتجات — دليل المنتجات من الرئيسية
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; probe 75-night-products 'مش في قائمة المقاطعة [0-9]+' 20 || true
+else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المنتجات»"; fi
 log "done"
