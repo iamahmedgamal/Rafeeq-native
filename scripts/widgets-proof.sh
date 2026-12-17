@@ -28,15 +28,21 @@ tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/nul
 # كل لقطة لازم تثبت إنها هي قبل ما تتكتب: شرط نص فريد في الشجرة. لو الشرط ما اتحققش مفيش ملف
 # بيتكتب ورسالة فشل بتطلع بالاسم — اللقطة اللي بتسمّي نفسها غلط أخطر من لقطة ناقصة، و44-station-sheet
 # طلعت نسخة بالبايت من 42-trains-result وفضلت تقول إن الدليل كامل.
-probe() { # probe <name> <regex>
-  local name=$1 want=$2
-  dump
-  if ! grep -qE "$want" /tmp/ui.xml; then
-    log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب"
-    return 1
-  fi
-  shot "$name"; keep "$name"; texts > "$OUT/$name-text.txt"
-  log "probe $name ok: $(head -c 200 "$OUT/$name-text.txt")"
+probe() { # probe <name> <regex> [<wait-seconds>]
+  local name=$1 want=$2 wait=${3:-0} i=0
+  while :; do
+    dump
+    if grep -qE "$want" /tmp/ui.xml; then
+      shot "$name"; keep "$name"; texts > "$OUT/$name-text.txt"
+      log "probe $name ok: $(head -c 200 "$OUT/$name-text.txt")"
+      return 0
+    fi
+    i=$((i+3)); [ "$i" -le "$wait" ] || break
+    sleep 3
+  done
+  # الفشل بيطبع الشاشة اللي إحنا فيها فعلًا، عشان السبب يبقى مقروء من غير رن تاني.
+  log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب | الشاشة: $(texts | head -c 300)"
+  return 1
 }
 # زر «اسأل رفيق» عائم فوق المحتوى، فالمطلوب إن مفيش نص تحته عند آخر السكرول — بنقيسه من الشجرة.
 fabcheck() { # fabcheck <label>
@@ -475,8 +481,8 @@ for i in 1 2 3; do adb shell input swipe 585 1900 585 700 300 >/dev/null 2>&1; s
 probe 46-lrt-bottom 'قطار العاصمة|المونوريل' || true
 fabcheck 46-lrt-bottom
 
-tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
-probe 43-superjet 'سوبر جيت' || true
+tapscroll "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
+probe 43-superjet 'سوبر جيت' 12 || true
 log "done"
 
 # ============ ٥) شاشة الاشتراك: الباقات التلاتة والربع سنوية ============
@@ -509,7 +515,7 @@ probe 60-home 'الخزنة' || true
 # 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
 if tapscroll "دليل المنتجات"; then
   sleep 6
-  if probe 62-products 'مش في قائمة المقاطعة [0-9]+'; then
+  if probe 62-products 'مش في قائمة المقاطعة [0-9]+' 30; then
     python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
@@ -539,7 +545,8 @@ else
 fi
 
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
 tapscroll "المصحف" >/dev/null 2>&1 || true; sleep 6
-probe 61-mushaf 'صفحة [0-9]+ من المصحف' || true
+probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || true
 log "done"
