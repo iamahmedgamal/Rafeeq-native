@@ -354,6 +354,14 @@ object ProductsSearchAssistantChrome {
         "الباركود" to "Barcode",
         "بدائل مذكورة في سجل المراجعة (مش تقييم حالي)" to "Alternatives named in the review record (not a current assessment)",
         "بدائل من نفس التصنيف" to "Alternatives in the same category",
+        // 18 Dec 2026: the barcode screen notes, kept as parts so each part is a key of its own.
+        "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج " to "This barcode is not in the guide yet. Not appearing does not mean the product ",
+        "مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه." to "is not boycotted, and does not mean it is boycotted — it means we have no verified record of it.",
+        "رفيق بيستخدم الكاميرا لمسح الباركود بس. الصورة ما بتتخزنش وما " to "Rafeeq uses the camera only to scan the barcode. The image is not stored and does not ",
+        "بتطلعش من جهازك. ولو مش عايز تفعّل الكاميرا، اكتب أرقام " to "leave your phone. If you do not want to enable the camera, type the barcode ",
+        "الباركود بإيدك وهتوصل لنفس النتيجة." to "digits by hand and you get the same result.",
+        "الكاميرا مش مفعّلة. اكتب أرقام الباركود بإيدك، أو فعّل إذن " to "The camera is off. Type the barcode digits by hand, or turn on camera ",
+        "الكاميرا من إعدادات التطبيق لو حابب تمسح." to "permission in the app settings if you want to scan.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
