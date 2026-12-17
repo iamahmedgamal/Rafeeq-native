@@ -115,7 +115,9 @@ object PrayerWidgetLogic {
 
     /** Minutes after local midnight, or -1 when the value is not a time. */
     fun minutes(value: String): Int {
-        val parts = value.trim().split(":")
+        // The stored times carry their zone in the same string («05:12 (EET)»), so the clock is the
+        // token before the first space. A value without a suffix is read exactly as before.
+        val parts = value.trim().substringBefore(' ').trim().split(":")
         if (parts.size < 2) return -1
         val hour = parts[0].toIntOrNull() ?: return -1
         val minute = parts[1].toIntOrNull() ?: return -1

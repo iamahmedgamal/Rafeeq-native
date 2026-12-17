@@ -362,4 +362,13 @@ class PrayerWidgetLogicTest {
         assertTrue(day.fajr, day.fajr in "05:10".."05:14")
         assertTrue(day.maghrib, day.maghrib in "16:56".."17:00")
     }
+
+    @Test
+    fun `a stored time keeps its zone suffix out of the clock`() {
+        // The app stores «05:12 (EET)»; the widget must read the clock, not choke on the zone.
+        assertEquals(312, PrayerWidgetLogic.minutes("05:12 (EET)"))
+        assertEquals(312, PrayerWidgetLogic.minutes("05:12"))
+        assertEquals(-1, PrayerWidgetLogic.minutes(""))
+        assertEquals(-1, PrayerWidgetLogic.minutes("غير متاح"))
+    }
 }
