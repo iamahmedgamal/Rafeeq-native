@@ -50,6 +50,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
 
 @Composable
 fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {

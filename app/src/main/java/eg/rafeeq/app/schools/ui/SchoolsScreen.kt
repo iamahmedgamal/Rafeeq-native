@@ -34,6 +34,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
 import eg.rafeeq.app.i18n.SchoolsChrome
+import eg.rafeeq.app.ui.theme.brandText
 
 /**
  * دليل المدارس, built to docs/benchmark-spec.md (lane F). Strings live in SchoolsCopy, state in

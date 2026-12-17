@@ -45,6 +45,7 @@ import eg.rafeeq.app.search.SearchItem
 import eg.rafeeq.app.search.SearchItems
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
 
 /**
  * The home search box, one screen over everything the app holds on the phone: services, metro and train stations,
