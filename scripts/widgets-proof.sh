@@ -81,6 +81,29 @@ clear_overlays || true
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 4
 log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
 
+# زر «اسأل رفيق»: دايرة R بلا نص (قرار أحمد 7 ديسمبر، تأكد 13 ديسمبر). بنقيس حدود اللمس من الشجرة
+# ونطبع النص/الوصف، عشان الإثبات يكون من الواجهة نفسها مش من الأرقام في الكود.
+dump; shot 01-ask-fab; keep 01-ask-fab; texts > "$OUT/01-ask-fab-text.txt"
+python3 - /tmp/ui.xml > "$OUT/01-ask-fab-bounds.txt" <<'PYEOF'
+import sys, re, xml.etree.ElementTree as ET
+try: t = ET.parse(sys.argv[1])
+except Exception: print("no tree"); raise SystemExit
+for n in t.iter('node'):
+    cd = (n.get('content-desc') or '').strip()
+    if cd == 'اسأل رفيق':
+        b = re.findall(r'\d+', n.get('bounds') or '')
+        if len(b) == 4:
+            x1, y1, x2, y2 = map(int, b)
+            print("content-desc=%s bounds=%s size=%dx%d" % (cd, n.get('bounds'), x2 - x1, y2 - y1))
+        else:
+            print("content-desc=%s bounds=%s" % (cd, n.get('bounds')))
+        print("text=%r" % (n.get('text') or ''))
+        break
+else:
+    print("no node with content-desc")
+PYEOF
+log "ask fab: $(tr '\n' ' ' < "$OUT/01-ask-fab-bounds.txt")"
+
 # الإيميوليتر مالوش مكان، فالتطبيق بيكتب snapshot من غير place والودجت بيرسم حالته الفاضية
 # («افتح رفيق عشان نعرف مكانك») — وده سلوك سليم مش عيب. عشان نشوف الرسم الحقيقي (مواقيت وعدّاد
 # وشريط تقدّم) بندّي الإيميوليتر إحداثيات القاهرة الأول، ولو التطبيق لسه من غير place بنكتب
