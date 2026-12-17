@@ -515,8 +515,8 @@ probe 45-lrt-route 'المونوريل|جنيه' || true
 # آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
 # الإثبات من اللقطة مش من الكود: بنسحب ٣ مرات ونصوّر.
-scroll_to_end 12
-probe 46-lrt-bottom 'قطار العاصمة|المونوريل' || true
+scroll_to_end 30
+probe 46-lrt-bottom 'محطة|التعريفة' || true
 fabcheck 46-lrt-bottom
 
 scroll_top
@@ -553,6 +553,7 @@ probe 60-home 'الخزنة' || true
 fabcheck 60-home
 
 # 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
+dump
 if tapscroll "دليل المنتجات"; then
   sleep 18
   clear_overlays || true
@@ -587,11 +588,11 @@ else
 fi
 
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3
-tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
-tapx "المصحف" >/dev/null 2>&1 || tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3; dump
+tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
 if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
-  tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
+  dump; tapx "المصحف" >/dev/null 2>&1 || tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
   probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || true
 fi
 log "done"
