@@ -568,6 +568,9 @@ object WorshipChrome {
         "حان الآن وقت الصلاة" to "It is time for prayer",
         "تنبيه صامت شغّال بنجاح!" to "Silent alert is working!",
         "حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!" to "It is time for the Fajr adhan — notifications are working!",
+        "الإذن مقفول — فعّل الإشعارات من إعدادات الموبايل." to "Permission is off — turn on notifications in your phone settings.",
+        "تجربة تنبيه الصلاة — رفيق" to "Prayer alert test — Rafeeq",
+        "تم جدولة تنبيه الصلاة. اقفل الشاشة وهيوصلك خلال 5 ثواني." to "The prayer alert is scheduled. Lock the screen and it arrives within 5 seconds.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
