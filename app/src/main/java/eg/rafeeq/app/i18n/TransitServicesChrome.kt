@@ -1416,6 +1416,13 @@ Data {date}",
         "شريحة {n} محطات" to "{n}-station tier",
         "شريحة {n} محطة" to "{n}-station tier",
         "شرائح التذاكر: 9 محطات 10 ج · 16 محطة 12 ج · 23 محطة 15 ج · 39 محطة 20 ج" to "Ticket tiers: 9 stations 10 EGP · 16 stations 12 EGP · 23 stations 15 EGP · 39 stations 20 EGP",
+        // 18 Dec 2026: the source entries under Profile > information sources, and the trains change line.
+        "أتوبيسات بين المدن — عينة أسعار محفوظة" to "Intercity buses — saved price sample",
+        "عينة ليوم {date}، اتقرت {read} — أسعار بداية مش ثابتة، ومش مقاعد حية" to "Sample for {date}, read {read} — starting prices, not fixed, and not live seats",
+        "وايت باص — الحجز" to "White Bus — booking",
+        "الحجز من موقع الشركة؛ مفيش واجهة عامة للمقاعد والأسعار" to "Booking is on the company's site; there is no public seat or price interface",
+        "شركات القطاع العام — الحجز" to "Public-sector companies — booking",
+        "الحجز من تطبيق «سهل» أو الخط الساخن 5900؛ مفيش حجز أونلاين هنا" to "Book from the «Sahl» app or the 5900 hotline; there is no online booking here",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

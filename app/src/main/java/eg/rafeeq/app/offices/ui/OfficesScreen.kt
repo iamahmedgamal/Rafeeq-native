@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.offices.ui
 
+import eg.rafeeq.app.i18n.SchoolsChrome
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -328,8 +330,8 @@ private fun UnverifiedOfficeRoute(row: Office, onOpenMaps: (Office) -> Unit) {
     if (!warn) {
         RfButton(OfficesCopy.OPEN_MAPS, { warn = true })
     } else {
-        MutedText("النقطة دي غير موثّقة وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك.")
-        RfButton("فهمت، افتح الاتجاهات", { onOpenMaps(row) })
+        MutedText(TransitServicesChrome.tr("النقطة دي غير موثّقة وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك."))
+        RfButton(SchoolsChrome.tr("فهمت، افتح الاتجاهات"), { onOpenMaps(row) })
         RfButtonSecondary("إلغاء", { warn = false })
     }
 }

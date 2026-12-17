@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.bus
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.trains.SourceEntry
 import eg.rafeeq.trains.TrainsSourcesProvider
@@ -42,8 +43,8 @@ class BusSourcesProvider(
         }
         priceSource?.let { BusFallback.snapshotMeta(it) }?.let { (travelDate, fetchedAt) ->
             entries += SourceEntry(
-                titleAr = "أتوبيسات بين المدن — عينة أسعار محفوظة",
-                detailAr = "عينة ليوم $travelDate، اتقرت $fetchedAt — أسعار بداية مش ثابتة، ومش مقاعد حية",
+                titleAr = TransitServicesChrome.tr("أتوبيسات بين المدن — عينة أسعار محفوظة"),
+                detailAr = TransitServicesChrome.tr("عينة ليوم {date}، اتقرت {read} — أسعار بداية مش ثابتة، ومش مقاعد حية", mapOf("date" to travelDate, "read" to fetchedAt)),
                 url = null,
                 readAt = null,
                 datasetCheckedAt = fetchedAt,
@@ -51,14 +52,14 @@ class BusSourcesProvider(
         }
         // Handoff operators: the booking site IS the source the user can verify on.
         entries += SourceEntry(
-            titleAr = "وايت باص — الحجز",
-            detailAr = "الحجز من موقع الشركة؛ مفيش واجهة عامة للمقاعد والأسعار",
+            titleAr = TransitServicesChrome.tr("وايت باص — الحجز"),
+            detailAr = TransitServicesChrome.tr("الحجز من موقع الشركة؛ مفيش واجهة عامة للمقاعد والأسعار"),
             url = "https://whitebusegypt.com",
             readAt = null,
         )
         entries += SourceEntry(
-            titleAr = "شركات القطاع العام — الحجز",
-            detailAr = "الحجز من تطبيق «سهل» أو الخط الساخن 5900؛ مفيش حجز أونلاين هنا",
+            titleAr = TransitServicesChrome.tr("شركات القطاع العام — الحجز"),
+            detailAr = TransitServicesChrome.tr("الحجز من تطبيق «سهل» أو الخط الساخن 5900؛ مفيش حجز أونلاين هنا"),
             url = null,
             readAt = null,
         )
