@@ -719,7 +719,7 @@ private fun BusOperatorGroupSection(
                     RfCard {
                         BusAmber(
                             TransitServicesChrome.tr("الموقع ما ردّش، فدي عينة محفوظة مش رحلات حية: أسعار يوم ") +
-                                DateFormat.dmy(state.travelDate) +
+                                DateFormat.ar(state.travelDate) +
                                 TransitServicesChrome.tr(". التوافر غير مؤكد، والمواعيد مش مذكورة في العينة."),
                         )
                     }

@@ -186,7 +186,7 @@ fun TransportPricesView(
         if (mode == "bus" && busDates.size > 1) {
             SelectField(
                 busDates, busDate.orEmpty(), { onBusDate(it) },
-                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
+                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.ar(it) }, Modifier.fillMaxWidth()
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

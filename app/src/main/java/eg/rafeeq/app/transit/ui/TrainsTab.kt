@@ -62,7 +62,6 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                     Body((if (leg.scheduled) TransitServicesChrome.tr("المواعيد المجدولة") else TransitServicesChrome.tr("مواعيد استرشادية من الدليل")) + ": " + legTimes.joinToString(" · "))
                 if (T.truthy(t["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات القطار غير مؤكدة رسمياً — اتأكد من موقع الحجز الرسمي لتاريخ رحلتك."))
                 RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it) }
-                if (T.truthy(t["sampleDate"])) Amber(TransitServicesChrome.tr("عينة مواعيد وأسعار ليوم {date}. المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز.", mapOf("date" to DateFormat.dmy(t.s("sampleDate")))))
                 var open by remember { mutableStateOf(false) }
                 SmallButton(if (open) TransitServicesChrome.tr("المحطات والمواعيد ▲") else TransitServicesChrome.tr("المحطات والمواعيد ▼"), { open = !open })
                 // Share this train as a clean card with the download link. Only the
@@ -72,7 +71,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                         no = t.s("no"),
                         from = if (from == "الكل") leg.stops.firstOrNull()?.let { T.strOr(it) } ?: "" else from,
                         to = if (to == "الكل") leg.stops.lastOrNull()?.let { T.strOr(it) } ?: "" else to,
-                        dateLabel = if (T.truthy(t["sampleDate"])) DateFormat.dmy(t.s("sampleDate")) else "",
+                        dateLabel = if (T.truthy(t["sampleDate"])) DateFormat.ar(t.s("sampleDate")) else "",
                         depart = T.strOr(leg.dep).trim(),
                         arrive = T.strOr(leg.arr).trim(),
                         duration = "",
