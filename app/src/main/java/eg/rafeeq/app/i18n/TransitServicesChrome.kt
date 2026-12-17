@@ -269,6 +269,7 @@ object TransitServicesChrome {
         "الأرقام في جدول المحافظة الرسمي نفسه (مستند مصوّر) — مش منقولة في التطبيق. اللينك في «المصادر»." to "The numbers are in the official governorate table itself (a scanned document) — not transcribed in the app. The link is in Sources.",
         "الاستاد / التجمع" to "Stadium / El Tagamoa",
         "الأسعار والمواعيد قد تتغير — اتأكد قبل السفر." to "Prices and times may change — check before travelling.",
+        "الأسعار دي محزّمة مع النسخة، ومحاولة تحديثها من الشبكة فشلت — يعني ممكن تكون أقدم من النهاردة." to "These prices ship with the app, and the refresh from the network failed — so they may be older than today.",
         "الإسكندرية" to "Alexandria",
         "الإسكندرية الزراعي / الخصوص" to "Alexandria Agricultural Road / El Khosous",
         "الاسكندريه" to "Alexandria",
