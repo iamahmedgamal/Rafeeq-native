@@ -90,6 +90,9 @@ fun runModelParity(): Int {
     run {
         val dump = linkedMapOf<String, Any?>(
             "dataSha256" to dataSha,
+            "busFilter" to (lock["busFilter"] as List<List<Any?>>).map { c -> TransitModel.filterBuses(buses, c[0] as String) },
+            "icOpts" to linkedMapOf("comps" to o.companies, "froms" to o.froms, "tos" to o.tos),
+            "icFilter" to (lock["icFilter"] as List<JMap>).map { c -> val a = c["a"] as List<String>; TransitModel.filterIntercity(ic, a[0], a[1], a[2], a[3]) },
             "trainFilter" to (fx["trainFilter"] as List<JMap>).map { c ->
                 val a = c["a"] as List<String>
                 TransitModel.filterTrains(trains, a[0], a[1], a[2], a[3], a[4]).map { (i, leg) ->
