@@ -51,39 +51,67 @@ object ProductSheetLogic {
     val isListed: (Product) -> Boolean =
         { it.classification == ProductLogic.CLASS_LISTED }
 
-    /** Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else. */
-    fun verdictLabel(product: Product): String =
-        when {
-            isListed(product) -> "مقاطعة"
-            product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" -> "مش في قائمة المقاطعة"
-            else -> "التصنيف غير مؤكد"
-        }
-
     /**
-     * The same badge in English. Muse's call (17 Dec 2026): the verdict and the labels read
-     * `Boycotted / Not boycotted`; the notes under them stay Arabic because they are source text.
-     * It is a separate function, not a dictionary entry, because the Arabic word «مقاطعة» is also
-     * the filter chip and must not change there.
+     * Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else.
+     *
+     * English (Muse decision, 2026-12-17): "Boycotted" / "Not boycotted"
+     * for the two settled states. The unconfirmed state is NOT a clean
+     * bill, so it never says "Not boycotted": it keeps the not-on-the-list
+     * wording plus "not confirmed". Pure [english] flag instead of the
+     * chrome dictionary, because the dictionary's «مقاطعة» -> "Boycott"
+     * is the filter-chip noun and must not change; this stays unit-testable
+     * without the Strings global. Arabic strings are unchanged.
      */
-    fun verdictLabelEn(product: Product): String =
+    fun verdictLabel(product: Product, english: Boolean = false): String =
         when {
-            isListed(product) -> "Boycotted"
-            product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" -> "Not boycotted"
-            else -> "Not confirmed"
+            isListed(product) -> if (english) "Boycotted" else "مقاطعة"
+            product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" ->
+                if (english) "Not boycotted" else "مش في قائمة المقاطعة"
+            else -> if (english) "Not on the boycott list — not confirmed" else "التصنيف غير مؤكد"
         }
 
     /**
      * The sentence under the badge. Not-listed keeps the hedge so it never
      * reads as a clean bill; listed states the sourced-claim framing.
+     * English keeps the same hedge ("that doesn't mean it isn't
+     * boycotted") in both not-listed states, unconfirmed included.
      */
-    fun verdictNote(product: Product): String =
+    fun verdictNote(product: Product, english: Boolean = false): String =
         if (!isListed(product) && (product.classification != ProductLogic.CLASS_REVIEWED || product.verdict != "no")) {
-            "مفيش بيانات كفاية لتأكيد التصنيف."
+            if (english) {
+                "There isn't enough data to confirm the classification — " +
+                    "that doesn't mean it isn't boycotted."
+            } else {
+                "مفيش بيانات كفاية لتأكيد التصنيف."
+            }
         } else if (isListed(product)) {
-            "التصنيف منقول، مش حكم من رفيق."
+            if (english) {
+                "This classification is reported, not a ruling by Rafeeq."
+            } else {
+                "التصنيف منقول، مش حكم من رفيق."
+            }
         } else {
-            "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة."
+            if (english) {
+                "Not on our boycott list — and that doesn't mean it isn't boycotted."
+            } else {
+                "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة."
+            }
         }
+
+    /**
+     * Research/source text (campaign reason, alternative reasons, the
+     * consumer-rights checklist, origin/ownership values) stays Arabic
+     * verbatim in English mode — never machine-translated — and is
+     * explicitly labelled as Arabic source. Arabic mode shows no extra
+     * label, and no label appears when the shown text carries no Arabic.
+     */
+    const val SOURCE_LABEL_EN = "Source note — Arabic"
+
+    fun sourceLabel(english: Boolean, texts: Iterable<String?>): String? =
+        if (english && texts.any { text ->
+                text?.any { it in '\u0600'..'\u06FF' } == true
+            }
+        ) SOURCE_LABEL_EN else null
 
     /** Legacy brand-level record note, when the record is the brand itself. */
     fun isBrandLevelRecord(product: Product): Boolean {

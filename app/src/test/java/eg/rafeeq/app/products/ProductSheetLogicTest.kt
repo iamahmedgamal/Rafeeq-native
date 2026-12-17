@@ -185,4 +185,93 @@ class ProductSheetLogicTest {
         ))
         assertFalse(ProductSheetLogic.isBrandLevelRecord(product()))
     }
+
+    @Test fun verdictLabelEnglishThreeStates() {
+        // Muse decision, 2026-12-17: "Boycotted" / "Not boycotted", and
+        // the unconfirmed state must never read as a clean bill.
+        assertEquals("Boycotted", ProductSheetLogic.verdictLabel(product(), english = true))
+        assertEquals(
+            "Not boycotted",
+            ProductSheetLogic.verdictLabel(product(classification = "reviewed"), english = true),
+        )
+        val unconfirmed = ProductSheetLogic.verdictLabel(
+            product(classification = "unknown").copy(verdict = "unknown"), english = true,
+        )
+        assertEquals("Not on the boycott list — not confirmed", unconfirmed)
+        assertFalse(unconfirmed == "Not boycotted")
+        // Reviewed without a settled "no" is unconfirmed, not "Not boycotted".
+        assertEquals(
+            unconfirmed,
+            ProductSheetLogic.verdictLabel(
+                product(classification = "reviewed").copy(verdict = "unknown"), english = true,
+            ),
+        )
+    }
+
+    @Test fun verdictNoteEnglishKeepsHedge() {
+        val listed = ProductSheetLogic.verdictNote(product(), english = true)
+        assertTrue(listed.contains("reported, not a ruling by Rafeeq"))
+        val reviewed = ProductSheetLogic.verdictNote(
+            product(classification = "reviewed"), english = true,
+        )
+        assertTrue(reviewed.contains("that doesn't mean it isn't boycotted"))
+        val unconfirmed = ProductSheetLogic.verdictNote(
+            product(classification = "unknown").copy(verdict = "unknown"), english = true,
+        )
+        assertTrue(unconfirmed.contains("enough data to confirm"))
+        assertTrue(unconfirmed.contains("that doesn't mean it isn't boycotted"))
+    }
+
+    @Test fun arabicVerdictUnchangedByEnglishFlag() {
+        // Default and explicit arabic are byte-identical to the settled
+        // Arabic wording for every state.
+        val states = listOf(
+            product(),
+            product(classification = "reviewed"),
+            product(classification = "unknown").copy(verdict = "unknown"),
+        )
+        for (state in states) {
+            assertEquals(
+                ProductSheetLogic.verdictLabel(state),
+                ProductSheetLogic.verdictLabel(state, english = false),
+            )
+            assertEquals(
+                ProductSheetLogic.verdictNote(state),
+                ProductSheetLogic.verdictNote(state, english = false),
+            )
+        }
+        assertEquals("مقاطعة", ProductSheetLogic.verdictLabel(states[0], english = false))
+        assertEquals(
+            "مش في قائمة المقاطعة",
+            ProductSheetLogic.verdictLabel(states[1], english = false),
+        )
+        assertEquals(
+            "التصنيف غير مؤكد",
+            ProductSheetLogic.verdictLabel(states[2], english = false),
+        )
+        assertEquals(
+            "التصنيف منقول، مش حكم من رفيق.",
+            ProductSheetLogic.verdictNote(states[0], english = false),
+        )
+        assertEquals(
+            "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة.",
+            ProductSheetLogic.verdictNote(states[1], english = false),
+        )
+        assertEquals(
+            "مفيش بيانات كفاية لتأكيد التصنيف.",
+            ProductSheetLogic.verdictNote(states[2], english = false),
+        )
+    }
+
+    @Test fun sourceLabelEnglishOnlyForArabicSource() {
+        assertEquals(
+            "Source note — Arabic",
+            ProductSheetLogic.sourceLabel(english = true, listOf("سبب من المصدر")),
+        )
+        // Arabic mode shows nothing extra.
+        assertNull(ProductSheetLogic.sourceLabel(english = false, listOf("سبب من المصدر")))
+        // All-Latin source text needs no Arabic label.
+        assertNull(ProductSheetLogic.sourceLabel(english = true, listOf("Coca-Cola", null)))
+        assertNull(ProductSheetLogic.sourceLabel(english = true, emptyList()))
+    }
 }

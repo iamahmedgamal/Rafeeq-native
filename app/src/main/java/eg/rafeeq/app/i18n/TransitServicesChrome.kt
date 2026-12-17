@@ -7,8 +7,11 @@ package eg.rafeeq.app.i18n
  * never station/office/city proper names from data, which stay Arabic beside the English chrome.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 1328 (generated from one source for both surfaces).
- * Web mirror: src/utils/transitServicesI18n.js.
+ * Entries: 1336. Native is a superset of the web mirror
+ * (src/utils/transitServicesI18n.js): it carries native-only entries the
+ * web file does not, including 8 government-services Arabic-source labels
+ * added 17 Dec 2026 pending web mirror. Regenerating this file from the
+ * web source alone would silently drop those entries.
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
@@ -1341,6 +1344,17 @@ object TransitServicesChrome {
         "افتح ↗" to "Open ↗",
         "موقع تقريبي غير موثّق — أكّد العنوان قبل ما تروح." to "Approximate, unverified location — confirm the address before you go.",
         "النقطة دي مش من مصدر منشور للمدرسة، وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك." to "This point is not from a published source for the school and may be somewhere else. Check the address before you set off.",
+        // Services Arabic-source labels (2026-12-17): EN-only captions over researched
+        // content that stays in its Arabic source wording; gated on Strings.lang en
+        // in ServicesScreen, so these Arabic keys are never shown in Arabic mode.
+        "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service names, offices and categories — Arabic source",
+        "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and how to apply — Arabic source",
+        "تفاصيل الحالة — المصدر بالعربية" to "Case details — Arabic source",
+        "التنبيه — المصدر بالعربية" to "Notice — Arabic source",
+        "قائمة الأوراق — المصدر بالعربية" to "Document list — Arabic source",
+        "خطوات التنفيذ — المصدر بالعربية" to "Steps — Arabic source",
+        "أنواع الرسوم وقيمها — المصدر بالعربية" to "Fee types and amounts — Arabic source",
+        "الملاحظات — المصدر بالعربية" to "Notes — Arabic source",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

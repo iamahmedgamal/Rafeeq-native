@@ -25,6 +25,25 @@ PY
 }
 tap() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+tapfirst() { # tapfirst <regex> [min-y]
+  local xy; xy=$(python3 - /tmp/ui.xml "$1" "${2:-0}" <<'PYTAPFIRST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+floor = int(sys.argv[3])
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not re.search(sys.argv[2], t):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < floor:
+        continue
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYTAPFIRST
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 # كل لقطة لازم تثبت إنها هي قبل ما تتكتب: شرط نص فريد في الشجرة. لو الشرط ما اتحققش مفيش ملف
 # بيتكتب ورسالة فشل بتطلع بالاسم — اللقطة اللي بتسمّي نفسها غلط أخطر من لقطة ناقصة، و44-station-sheet
 # طلعت نسخة بالبايت من 42-trains-result وفضلت تقول إن الدليل كامل.
@@ -514,7 +533,16 @@ fi
 restart_home
 goto "مواصلات" || true
 goto "القطارات" || true
-dump; tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+sleep 2
+# رن 50097869482: ضغطة واحدة على «القاهرة» ما فتحتش الشيت. بنعيد لحد ٣ مرات وبنجرّب عنوان الحقل
+# كمان، وبنقيس الفتح من الشجرة نفسها مش من عدد الضغطات.
+for _i in 1 2 3; do
+  dump
+  grep -q 'اكتب اسم المحطة' /tmp/ui.xml && break
+  tapx "القاهرة" >/dev/null 2>&1 || tap "محطة القيام" >/dev/null 2>&1 || true
+  sleep 3
+done
+clear_overlays || true
 probe 44-station-sheet 'android.widget.EditText|اكتب اسم المحطة' 15 || true
 tapclass EditText >/dev/null 2>&1 || true; sleep 1
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
@@ -557,8 +585,14 @@ fabcheck 46-lrt-bottom
 # المونوريل وسمّاها سوبر جيت). من تطبيق جديد على التاب، والشرط عنوان اللوحة نفسه.
 restart_home
 goto "مواصلات" || true
-goto "سوبر جيت" || true
-sleep 4
+# رن 50097869482: التطبيق رجع على شاشة مسار المونوريل (سكرين عميق)، فالضغط على شريحة «سوبر جيت»
+# ما عملش حاجة واللقطة طلعت المسار. بنرجع بـBACK لحد ما الشريحة تبقى على شاشة قابلة للضغط.
+for _i in 1 2 3 4; do
+  dump
+  if tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1; then break; fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+done
+sleep 5
 probe 43-superjet 'سوبر جيت والشركات' 20 || true
 log "done"
 
@@ -823,7 +857,12 @@ fab_pair() { # fab_pair <before|after>
   # The second pass of this pair runs with the app in English (the language key is set before it),
   # so every anchor here is language-dependent: an Arabic-only anchor failed 86-account-after in run
   # 50080984861 and left no shot (17 Dec). Each one takes the English form as an alternative.
-  probe "86-account-$1" 'سياسة الخصوصية|Privacy policy' 15 || true
+  # رن 50097869482: بعد ما القائمة وصلت آخرها الصف بقى فوق الشاشة، فالشرط ما اتحققش. بنجرّب،
+  # ولو مش موجود بنرجع سحبة لفوق ونعيد — الشرط نفسه ما اتغيّرش.
+  for _i in 1 2 3 4; do
+    probe "86-account-$1" 'سياسة الخصوصية|Privacy policy' 5 && break
+    adb shell input swipe 585 800 585 1800 300 >/dev/null 2>&1; sleep 2
+  done
   fabcheck "86-account-$1"
   restart_home
   goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
@@ -857,4 +896,77 @@ sub_shot() { # sub_shot <name> <theme> <lang>
 sub_shot 88-sub-dark dark ar
 sub_shot 89-sub-light light ar
 sub_shot 90-sub-en dark en
+
+# ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
+# verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
+# confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
+# (reviewed/no)، Nutella (unknown) — مش أسماء مخترعة.
+# اللقطة بتحط شرطها على عنصر موجود في الشيت بس («حقوقك كمستهلك»)، والحكم بيتأكد من نفس الشجرة
+# في ملف جانبها — لأن الباجد نفسه مرسوم على كروت الدليل كمان، فلو كان هو الشرط اللقطة تقدر تبقى
+# الدليل مش الشيت.
+set_lang() { # set_lang <theme> <lang>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "lang=$2 theme=$1"
+}
+badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
+  if grep -qE "$2" /tmp/ui.xml; then echo "$2: موجود" > "$OUT/$1"; else echo "$2: مش موجود" > "$OUT/$1"; fi
+  log "badge $1: $(cat "$OUT/$1")"
+}
+products_sheet() { # products_sheet <name> <query> <badge-regex>
+  restart_home
+  tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+  sleep 14; clear_overlays || true
+  dump; tapclass EditText >/dev/null 2>&1 || true; sleep 1
+  adb shell input text "$2" >/dev/null 2>&1 || true; sleep 6
+  dump
+  # أول كارت نتيجة تحت الشريط — بنضغط على أول نص عربي طويل تحت y=700
+  tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || tapfirst "$2" 700 >/dev/null 2>&1 || true
+  sleep 5
+  probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
+  badge "$1-badge.txt" "$3"
+}
+set_lang dark en
+products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
+products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
+products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
+# لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
+# اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
+share_clip() { # share_clip <name>
+  adb shell rm -f /sdcard/share.mp4 >/dev/null 2>&1 || true
+  adb shell screenrecord --time-limit 5 --bit-rate 4000000 /sdcard/share.mp4 >/dev/null 2>&1 &
+  local rec=$!
+  sleep 2
+  tapfirst 'Share product card|شارك بطاقة المنتج' 0 >/dev/null 2>&1 || true
+  sleep 7
+  wait "$rec" 2>/dev/null || true
+  adb pull /sdcard/share.mp4 "$OUT/$1.mp4" >/dev/null 2>&1 || true
+  if [ -s "$OUT/$1.mp4" ]; then
+    log "share clip $1: $(wc -c < "$OUT/$1.mp4") بايت"
+  else
+    log "share clip $1: الإنكودر ما كتبش ملف — بنسيب فريمات"
+    for _i in 1 2 3 4 5 6; do shot "$1-frame-$_i"; sleep 1; done
+  fi
+}
+share_clip f-share-sheet
+# 95: كارت الدليل بالإنجليزي — الباجد والهيدج تحت الكارت
+restart_home
+tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+sleep 14; clear_overlays || true
+probe 95-directory-en 'Boycott [0-9]+' 20 || true
+# 94: مسار خدمة بالإنجليزي — ليبلات المصدر العربي
+restart_home
+tapscroll "Services" "خلّص ورقك" >/dev/null 2>&1 || true
+sleep 10; clear_overlays || true
+tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || true
+sleep 6
+probe 94-service-en '— Arabic source' 20 || true
+# 96: ريجريشن عربي — نفس الشيت بالإنجليزي اللي فوق، بس بالعربي: مفيش ليبل مصدر ولا باجد إنجليزي
+set_lang dark ar
+products_sheet 96-sheet-ar "coca" 'مقاطعة'
 log "done"
