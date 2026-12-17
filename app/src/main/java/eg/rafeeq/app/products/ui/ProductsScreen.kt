@@ -166,6 +166,13 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     }
     val categoryListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
+    // Counts sit on the chips themselves, in the open: listed + reviewed + the
+    // remainder = the total (Ahmed's defect ٢: the numbers must add up). The
+    // remainder keeps its hedged wording — not listed is not a clean bill —
+    // and its count is the leftover, never a fourth figure to reconcile.
+    val listedCount = remember(products) { products.count { it.classification == ProductLogic.CLASS_LISTED } }
+    val reviewedCount = remember(products) { products.count { it.classification == ProductLogic.CLASS_REVIEWED } }
+    val unclassifiedCount = (products.size - listedCount - reviewedCount).coerceAtLeast(0)
 
     ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false) {
         if (productsState == null) {
@@ -264,23 +271,23 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // full wording; not listed is not a clean bill).
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     item {
-                        RfChip(ProductsSearchAssistantChrome.tr("الكل"), classification == ProductLogic.CLASS_ALL) {
+                        RfChip(ProductsSearchAssistantChrome.tr("الكل") + " ${products.size}", classification == ProductLogic.CLASS_ALL) {
                             classification = ProductLogic.CLASS_ALL
                         }
                     }
                     item {
-                        RfChip(ProductsSearchAssistantChrome.tr("مقاطعة"), classification == ProductLogic.CLASS_LISTED) {
+                        RfChip(ProductsSearchAssistantChrome.tr("مقاطعة") + " $listedCount", classification == ProductLogic.CLASS_LISTED) {
                             classification = ProductLogic.CLASS_LISTED
                         }
                     }
                     item {
-                        RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة"), classification == ProductLogic.CLASS_REVIEWED) {
+                        RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة") + " $reviewedCount", classification == ProductLogic.CLASS_REVIEWED) {
                             classification = ProductLogic.CLASS_REVIEWED
                         }
                     }
                     item {
                         RfChip(
-                            ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد"),
+                            ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد") + " $unclassifiedCount",
                             classification == CLASS_UNCLASSIFIED,
                         ) {
                             classification = CLASS_UNCLASSIFIED

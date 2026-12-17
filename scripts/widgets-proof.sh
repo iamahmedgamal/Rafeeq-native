@@ -664,10 +664,16 @@ fi
 # لوحده مش بيفتح الشيت لأنها عنوان مش حقل.
 # رن 50080984861: الضغط على «القطارات» من شاشة النتيجة ما رجّعش للفورم، فالشيت ما فتحش واللقطة
 # طلعت نسخة من 42. من تطبيق جديد الطريق واحد ومحدد — نفس طريق 84 اللي نجح في نفس الرن.
-restart_home
-goto "مواصلات" || true
-goto "القطارات" || true
-sleep 2
+# رن 50184026717: restart_home + goto خلّت التطبيق على الرئيسية بخانة البحث، فشيت المحطة ما فتحش
+# والبروب وقع. بنستخدم نفس المسار اللي نجح في ٤٠/٤١/٤٢: force-stop، فتح جديد، ضغطة تاب المواصلات
+# بالإحداثيات، وبعدها شريحة القطارات.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+adb shell input tap 585 2291 >/dev/null 2>&1; sleep 3
+clear_overlays || true
+chip_tap '^القطارات$' || tap "القطارات" >/dev/null 2>&1 || true
+sleep 3
 # شجرة الفشل (رن 50106924172) وضّحت السبب: الشاشة كانت نتيجة البحث، والنتيجة مالهاش خانة محطة —
 # فمهما دُست على «القاهرة» الشيت مش هيفتح. نرجع للفورم الأول (BACK مرة)، وبعدها ندوس الخانة نفسها.
 dump
@@ -700,23 +706,23 @@ if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
   probe 44b-reopen 'اكتب اسم المحطة' 15 || true
   tapclass EditText >/dev/null 2>&1 || true; sleep 1
 fi
-type_text "shubra" 2 || log "44b: الكتابة ما ثبتتش"
+type_text "banha" 2 || log "44b: الكتابة ما ثبتتش"
 sleep 3
 dump
-if ! tap "شبرا"; then
-  log "station search: اللاتيني ما جابش «شبرا»، بننضّف الخانة وبننزل في القايمة"
+if ! tap "بنها"; then
+  log "station search: اللاتيني ما جابش «بنها»، بننضّف الخانة وبننزل في القايمة"
   adb shell input keyevent KEYCODE_MOVE_END >/dev/null 2>&1 || true
   for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
   sleep 2; dump
   for _i in 1 2 3 4 5 6; do
-    if tap "شبرا"; then break; fi
+    if tap "بنها"; then break; fi
     adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1 || true; sleep 2; dump
   done
 fi
 sleep 4
-probe 44b-station-search 'شبرا' || true
+probe 44b-station-search 'بنها' || true
 log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
-log "shubra rows on screen: $(grep -c 'شبرا' /tmp/ui.xml || true)"
+log "banha rows on screen: $(grep -c 'بنها' /tmp/ui.xml || true)"
 
 # حاسبة LRT: تبويب «قطار العاصمة» ← عدلي منصور ← مدينة الفنون والثقافة، والملحوظة تحت النتيجة.
 # ٤٥ بقت مستقلة: رن 50116701660 ورّثها شاشة الخزنة من ٤٤ب. من تطبيق جديد على تاب المواصلات.
@@ -789,7 +795,7 @@ dump
 if tapscroll "دليل المنتجات"; then
   sleep 18
   clear_overlays || true
-  if probe 62-products 'مش في قائمة المقاطعة [0-9]+' 20 || { clear_overlays || true; probe 62-products 'مش في قائمة المقاطعة [0-9]+' 20; }; then
+  if probe 62-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20 || { clear_overlays || true; probe 62-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20; }; then
     python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
@@ -801,9 +807,9 @@ def num(pat):
     return None
 total = num(r'^الكل (\d+)$')
 boycott = num(r'^مقاطعة (\d+)$')
-reviewed = num(r'^مش في قائمة المقاطعة (\d+)$')
-unclassified = num(r'^لسه ما اتصنّفوش\s*(\d+)$')
-line = 'الكل=%s مقاطعة=%s مش في القائمة=%s لسه ما اتصنّفوش=%s' % (total, boycott, reviewed, unclassified)
+reviewed = num(r'^مش مقاطعة (\d+)$')
+unclassified = num(r'^مش في قائمة المقاطعة — غير مؤكد (\d+)$')
+line = 'الكل=%s مقاطعة=%s مش مقاطعة=%s غير مؤكد=%s' % (total, boycott, reviewed, unclassified)
 if None in (total, boycott, reviewed, unclassified):
     line += ' | أرقام ناقصة على الشاشة'
 else:
