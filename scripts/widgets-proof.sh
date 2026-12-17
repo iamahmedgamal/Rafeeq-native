@@ -793,14 +793,17 @@ fab_pair() { # fab_pair <before|after>
   # «سياسة الخصوصية» آخر القائمة — سحبة واحدة ما بتوصلهاش (رن 50061321935)
   for _i in 1 2 3; do adb shell input swipe 585 1700 585 800 300 >/dev/null 2>&1; sleep 2; done
   dump
-  probe "86-account-$1" 'سياسة الخصوصية' 15 || true
+  # The second pass of this pair runs with the app in English (the language key is set before it),
+  # so every anchor here is language-dependent: an Arabic-only anchor failed 86-account-after in run
+  # 50080984861 and left no shot (17 Dec). Each one takes the English form as an alternative.
+  probe "86-account-$1" 'سياسة الخصوصية|Privacy policy' 15 || true
   fabcheck "86-account-$1"
   restart_home
-  goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
   clear_overlays || true
-  goto "باقات Pro" "الباقات" "Pro" || true
+  goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
   scroll_to_end 8
-  probe "87-subscription-$1" 'إرسال الطلب' 15 || true
+  probe "87-subscription-$1" 'إرسال الطلب|Send the request' 15 || true
   fabcheck "87-subscription-$1"
 }
 set_corridor_all 0
