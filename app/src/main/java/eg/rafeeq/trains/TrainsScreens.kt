@@ -604,7 +604,10 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             }
         }
         if (expanded) {
-            Column(Modifier.padding(top = RafeeqSpacing.xs)) {
+            // The Ask FAB floats over the station list: in the 44-station-sheet frame it covered
+            // «أسوان» mid-list (run 50162683892). The list keeps the same 64dp lane the prayers tab
+            // and the profile screens use, so no station name runs under the button.
+            Column(Modifier.padding(top = RafeeqSpacing.xs).padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
