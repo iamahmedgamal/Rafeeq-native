@@ -2,6 +2,11 @@ package eg.rafeeq.app.pro.ui
 
 import eg.rafeeq.app.i18n.ProTravelChrome
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import eg.rafeeq.app.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -98,6 +103,7 @@ fun ManualProBlock(
                 )
             }
         } else {
+            Text(ProTravelChrome.tr("1 · اختر الباقة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
             // The plans. One tap selects, and the price is the plan's own number, never a computed one.
             plans.forEach { pl ->
                 val selected = pl.id == planId
@@ -121,7 +127,7 @@ fun ManualProBlock(
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
                 Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = 12.sp, lineHeight = 20.sp, color = p.warning)
             } else {
-                Text(ProTravelChrome.tr("حوّلت على إيه؟"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                Text(ProTravelChrome.tr("2 · ادفع بالطريقة اللي تناسبك"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
                 routes.forEach { r ->
                     val selected = r.id == methodId
                     Surface(
@@ -134,7 +140,20 @@ fun ManualProBlock(
                             Modifier.fillMaxWidth().clickable(enabled = !busy) { methodId = r.id }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(ProTravelChrome.tr("حوّل على {route}", mapOf("route" to ProTravelChrome.tr(r.label))), Modifier.weight(1f).padding(end = 8.dp), fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                            // Muse (2026-12-17): the payment logos sit in white panels even on the dark
+                            // screen — the brand marks are drawn for white and go muddy on night2.
+                            Surface(shape = RoundedCornerShape(10.dp), color = Color.White, modifier = Modifier.size(42.dp)) {
+                                Image(
+                                    painterResource(if (r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي", true)) R.drawable.paypal_logo else R.drawable.instapay_logo),
+                                    contentDescription = r.label,
+                                    modifier = Modifier.fillMaxSize().padding(6.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                                Text(ProTravelChrome.tr(r.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = 12.sp, color = mpMuted())
+                            }
                             // Opening the link is separate from choosing the method: a person can look at the
                             // address before they pay, and choosing the row is what the request records.
                             Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
@@ -143,6 +162,7 @@ fun ManualProBlock(
                 }
             }
 
+            Text(ProTravelChrome.tr("3 · ارفع صورة التحويل"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
             // The screenshot. One image, the transfer itself.
             Surface(
                 shape = RoundedCornerShape(12.dp), color = mpPaper(), border = BorderStroke(1.dp, mpLine()),
@@ -190,7 +210,8 @@ fun ManualProBlock(
             Button(
                 onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                // Start is physical right in RTL: a 64dp lane keeps the floating R off the button.
+                modifier = Modifier.fillMaxWidth().padding(start = 64.dp).heightIn(min = 44.dp),
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {

@@ -795,4 +795,24 @@ set_fab_lift 0
 fab_pair before
 set_fab_lift off
 fab_pair after
+
+# 88/89/90: شاشة الاشتراك بالدفع الجديد — غامق · فاتح · إنجليزي (طلب ميوز في حزمة الدفع).
+# نفس المسار ونفس السكرول في التلاتة، والفرق بس المفتاحين theme وrfq_lang.
+sub_shot() { # sub_shot <name> <theme> <lang>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$2</string><string name=\"rfq_lang\">$3</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  clear_overlays || true
+  goto "باقات Pro" "الباقات" "Pro" "Packages" || true
+  scroll_to_end 8
+  probe "$1" 'إرسال الطلب|Send the request|بنبعت الطلب' 20 || true
+  fabcheck "$1"
+}
+sub_shot 88-sub-dark dark ar
+sub_shot 89-sub-light light ar
+sub_shot 90-sub-en dark en
 log "done"
