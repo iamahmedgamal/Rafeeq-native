@@ -593,10 +593,26 @@ tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
 tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
 if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
   dump; tapx "المصحف" >/dev/null 2>&1 || tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
+  # صفحة «أقسام العبادات» بتوقف هنا بدل القارئ — «كمّل من هنا» هي اللي بتفتح القارئ
+  if grep -q 'كمّل من هنا' /tmp/ui.xml; then tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6; dump; fi
+  tap "فهمت" >/dev/null 2>&1 || true; sleep 2
   probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || true
 fi
 
 # 63/64: المصحف في الوضع الليلي — صفحة ١ وصفحة ٦٠٤ على نفس الهاش (طلب ميوز، ١٧ ديسمبر).
+# رن 50012890711 فشل الاتنين لسبب سكربت مش عيب: إشعار أول تشغيل «المصحف بيتحمّل أول مرة»
+# كان واقف فوق القارئ، و61 وقع على صفحة «أقسام العبادات» بدل القارئ. الاتنين بيتحلوا هنا.
+# وكمان نرجّع قاعدة الآيات اللي اتمسحت في تجربة «من غير قاعدة» فوق، وإلا القارئ يطلب تنزيل.
+if [ -s /tmp/ayahinfo.db ]; then
+  adb push /tmp/ayahinfo.db /data/local/tmp/ayahinfo.db >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/ayahinfo.db files/mushaf/ayahinfo/ayahinfo_1280.db >/dev/null 2>&1
+  adb shell run-as "$PKG" chmod 700 files/mushaf/ayahinfo >/dev/null 2>&1
+  log "restored ayahinfo db: $(db_size)"
+fi
+into_reader() { # يدخل القارئ من أي حالة: يشيل إشعار أول تشغيل ويضغط «كمّل من هنا»
+  tap "فهمت" >/dev/null 2>&1 || true; sleep 2; dump
+  if grep -q 'كمّل من هنا' /tmp/ui.xml; then tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6; dump; fi
+}
 mushaf_night() { # mushaf_night <page> <name>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"rafeeq_last_mushaf_page\">$1</string><string name=\"rafeeq_mushaf_mode\">night</string></map>" > /tmp/rafeeq_local.xml
@@ -605,7 +621,18 @@ mushaf_night() { # mushaf_night <page> <name>
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
   clear_overlays || true
   dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
-  tapx "المصحف" >/dev/null 2>&1 || true; sleep 8
+  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+  into_reader
+  if ! grep -q "صفحة $1 من المصحف" /tmp/ui.xml; then
+    log "$2: مش في القارئ — محاولة تانية"
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+    clear_overlays || true
+    dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+    tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+    into_reader
+  fi
+  log "$2 state: $(grep -o "صفحة $1 من المصحف" /tmp/ui.xml | head -1) | night: $(grep -c 'ليلي' /tmp/ui.xml || true)"
   probe "$2" "صفحة $1 من المصحف" 20 || true
 }
 mushaf_night 1 63-mushaf-night-1
