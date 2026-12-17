@@ -675,10 +675,27 @@ goto() { # goto <label> [<alt>]
 }
 # 72: الخزنة — من كارت «الخزنة» على الرئيسية
 if goto "الخزنة"; then probe 72-night-vault 'الرقم السري|إضافة مستند|مستند' 15 || true; else log "PROBE FAILED 72-night-vault: مفيش كارت الخزنة"; fi
-# 73: الصلاة
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-goto "صلاتك" || true
-probe 73-night-prayer 'مواقيت الصلاة' 20 || true
+# 73: الصلاة — قبل/بعد الممر الجانبي على نفس الهاش (قاعدة ٩ ديسمبر: تغيير الشكل يتعرض بصورة).
+# الممر بيتقرأ من التفضيلات في بناء debug بس؛ في release دايمًا 64dp.
+set_corridor() { # set_corridor <dp>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rfq_prayers_corridor\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "corridor=$1"
+}
+prayer_shot() { # prayer_shot <name>
+  goto "صلاتك" || true
+  probe "$1" 'مواقيت الصلاة' 20 || true
+  fabcheck "$1"
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+}
+set_corridor 0
+prayer_shot 73b-night-prayer-before
+set_corridor 64
+prayer_shot 73-night-prayer
 # 74: المواصلات — نتيجة قطار
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 goto "مواصلات" || true
