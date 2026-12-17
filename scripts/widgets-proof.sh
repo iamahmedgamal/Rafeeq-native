@@ -69,6 +69,41 @@ for n in root.iter('node'):
 print(sys.argv[2] + ': FAB ' + str(fab) + ' | نصوص تحته: ' + (', '.join(hits) if hits else 'مفيش'))
 PYFAB
 }
+# الضغط على أول عنصر من نوع معيّن (خانة كتابة، مثلاً) — الشرط بيبقى على النوع مش على النص.
+tapclass() { local xy; xy=$(python3 - /tmp/ui.xml "$1" <<'PYTAP'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    if sys.argv[2] in (n.get('class') or ''):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2); break
+PYTAP
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+scroll_top() { local i; for i in 1 2 3 4; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
+# «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
+scroll_to_end() { local n=${1:-12} i=0 prev="" cur=""
+  while [ $i -lt $n ]; do
+    dump
+    cur=$(python3 - /tmp/ui.xml <<'PYEND'
+import re, sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: print(""); raise SystemExit
+ys = []
+for n in root.iter('node'):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if m: ys.append(int(m.group(2)))
+print(len(ys), sum(ys))
+PYEND
+)
+    if [ "$cur" = "$prev" ]; then log "scroll_to_end: المحتوى وقف بعد $i سحبة"; return 0; fi
+    prev=$cur
+    adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+    i=$((i + 1))
+  done
+  log "scroll_to_end: وصلنا الحد الأقصى ($n سحبة) والمحتوى لسه بيتحرك"
+}
 # عنصر ممكن يكون تحت الطية: بنجرّب، ولو مش موجود بنسحب ونعيد، ٣ مرات.
 tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
 clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "فهمت" || tap "إغلاق"; then sleep 2; else return 1; fi; done; }
@@ -445,8 +480,9 @@ fi
 # نرجع لتاب القطارات الأول، وبعدين نضغط خانة «محطة القيام» (القاهرة) — الضغط على «محطة القيام»
 # لوحده مش بيفتح الشيت لأنها عنوان مش حقل.
 tap "القطارات" >/dev/null 2>&1 || true; sleep 4; dump
-tapx "القاهرة" >/dev/null 2>&1 || true; sleep 4
-probe 44-station-sheet 'اكتب اسم المحطة' || true
+tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3
+probe 44-station-sheet 'class="android.widget.EditText"' 10 || true
+tapclass EditText >/dev/null 2>&1 || true; sleep 1
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 # «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
 # ولو الخانة ما طلعتش نتايج بندوّر على «شبرا» في القايمة نفسها ونضغطها — الخانة بتتملى والنتايج تظهر.
@@ -477,10 +513,11 @@ probe 45-lrt-route 'المونوريل|جنيه' || true
 # آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
 # الإثبات من اللقطة مش من الكود: بنسحب ٣ مرات ونصوّر.
-for i in 1 2 3; do adb shell input swipe 585 1900 585 700 300 >/dev/null 2>&1; sleep 2; done
+scroll_to_end 12
 probe 46-lrt-bottom 'قطار العاصمة|المونوريل' || true
 fabcheck 46-lrt-bottom
 
+scroll_top
 tapscroll "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
 probe 43-superjet 'سوبر جيت' 12 || true
 log "done"
@@ -511,10 +548,12 @@ clear_overlays || true
 # 60: الرئيسية — كارت المجتمع والخزنة والفراغات تحتهما (العيب ٤)
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
 probe 60-home 'الخزنة' || true
+fabcheck 60-home
 
 # 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
 if tapscroll "دليل المنتجات"; then
-  sleep 6
+  sleep 4
+  clear_overlays || true
   if probe 62-products 'مش في قائمة المقاطعة [0-9]+' 30; then
     python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
 import re, sys, xml.etree.ElementTree as ET
@@ -539,6 +578,7 @@ print(line)
 open(sys.argv[2], 'w', encoding='utf-8').write(line + '\n')
 PYPROD
     log "products counts: $(cat "$OUT/62-products-counts.txt")"
+    fabcheck 62-products
   fi
 else
   log "PROBE FAILED 62-products: مفيش كارت «دليل المنتجات» على الرئيسية"
@@ -547,6 +587,6 @@ fi
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
-tapscroll "المصحف" >/dev/null 2>&1 || true; sleep 6
-probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || true
+tap "استكمال القراءة" >/dev/null 2>&1 || tapscroll "المصحف" >/dev/null 2>&1 || true; sleep 6
+probe 61-mushaf 'صفحة [0-9]+ من المصحف' 20 || true
 log "done"
