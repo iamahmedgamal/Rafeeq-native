@@ -3,7 +3,9 @@ package eg.rafeeq.app.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -105,7 +107,31 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
             }
         }
     }
+    // Ahmed (2026-12-17): a dark app with white system bars read as broken. The two bars take the
+    // screen's own background — night in dark, paper in light — and their icons flip with it, so a
+    // dark screen never sits under a white strip. One place, so every screen follows.
+    SystemBars(dark = dark, background = if (dark) p.night else p.paper)
     CompositionLocalProvider(LocalLayoutDirection provides if (lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl, LocalUriHandler provides safeUriHandler) {
         CompositionLocalProvider(LocalRafeeq provides p, LocalIsDark provides dark) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
+    }
+}
+
+/**
+ * Ahmed (2026-12-17): the status and navigation bars follow the app's mode instead of the phone's
+ * system theme. Dark mode gets the night colour with light icons; light mode gets paper with dark
+ * icons. Without this a dark app sat between two white strips on a light phone.
+ */
+@Suppress("DEPRECATION")
+@androidx.compose.runtime.Composable
+private fun SystemBars(dark: Boolean, background: androidx.compose.ui.graphics.Color) {
+    val view = LocalView.current
+    val activity = LocalContext.current as? android.app.Activity
+    SideEffect {
+        val window = activity?.window ?: return@SideEffect
+        window.statusBarColor = background.toArgb()
+        window.navigationBarColor = background.toArgb()
+        val controller = androidx.core.view.WindowCompat.getInsetsController(window, view)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
     }
 }

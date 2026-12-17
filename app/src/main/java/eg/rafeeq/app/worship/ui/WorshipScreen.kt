@@ -102,7 +102,13 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             }
         }
         when (tab) {
-            "prayers" -> PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
+            // Ahmed (2026-12-17): the Ask FAB floated over «العصر» and «المغرب» on this tab. The FAB
+            // never moves (his 44dp / right / low decision), so the content keeps a corridor clear of
+            // it — the same 64dp the trains list already uses. Bottom padding alone cannot fix it: the
+            // covered rows are mid-list at rest, and a bottom pad only clears the last one.
+            "prayers" -> Column(Modifier.fillMaxWidth().padding(start = 64.dp)) {
+                PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
+            }
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
             "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion)
