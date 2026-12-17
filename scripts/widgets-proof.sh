@@ -33,9 +33,21 @@ probe() { # probe <name> <regex> [<wait-seconds>]
   while :; do
     dump
     if grep -qE "$want" /tmp/ui.xml; then
-      shot "$name"; keep "$name"; texts > "$OUT/$name-text.txt"
-      log "probe $name ok: $(head -c 200 "$OUT/$name-text.txt")"
-      return 0
+      # The PNG and the tree were taken at two different moments, and on a live screen the
+      # numbers move between them: 74-night-trains shipped a PNG saying 21 next to a tree
+      # saying 20 (17 Dec). Take the shot, read the tree again, and only accept the pair when
+      # the screen did not change across it — otherwise the number and the file are not the
+      # same evidence.
+      texts > /tmp/texts-a.txt
+      shot "$name"; keep "$name"
+      dump
+      texts > /tmp/texts-b.txt
+      if cmp -s /tmp/texts-a.txt /tmp/texts-b.txt; then
+        cp /tmp/texts-b.txt "$OUT/$name-text.txt"
+        log "probe $name ok (stable): $(head -c 200 "$OUT/$name-text.txt")"
+        return 0
+      fi
+      log "probe $name: الشاشة اتغيّرت بين اللقطة والشجرة — إعادة"
     fi
     i=$((i+3)); [ "$i" -le "$wait" ] || break
     sleep 3

@@ -639,7 +639,10 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
     // from the arithmetic.
     val parts = buildList {
         if (onSaleShown > 0) add(ltr("$onSaleShown رحلة معروضة للبيع"))
-        if (timetableShown > 0) add(ltr("$timetableShown في الجدول بس (مش معروضين للبيع)"))
+        // Ahmed (2026-12-17): the source answers with the day's *remaining* timetable, so this
+        // number falls through the day (22 -> 21 -> 20). A count that shrinks with no word for
+        // it reads as lost data. «متبقية النهاردة» says why it moves.
+        if (timetableShown > 0) add(ltr("$timetableShown رحلة متبقية النهاردة (مش معروضة للبيع)"))
         if (hiddenByFilter > 0) add(ltr("$hiddenByFilter مخفيين بالفلتر"))
     }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
