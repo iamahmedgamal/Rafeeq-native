@@ -78,6 +78,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                         classes = if (T.truthy(t["priceVerifiedAt"]) && t.s("price").isNotBlank())
                             listOf(t.s("type").ifBlank { TransitServicesChrome.tr("السعر المنشور") } to t.s("price"))
                         else emptyList(),
+                        english = eg.rafeeq.app.i18n.Strings.lang == "en",
                     )
                 }
                 if (open) Inner {

@@ -623,6 +623,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 times = PrayerCalendar.TIMES_LIST.map { (key, label) ->
                     label to PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key))
                 },
+                english = eg.rafeeq.app.i18n.Strings.lang == "en",
             )
         }
     }

@@ -320,6 +320,7 @@ private fun SwapGlyph(color: Color) {
                 note = if (route.interchanges.isNotEmpty())
                     TransitServicesChrome.tr("تبديل في محطة {stations}", mapOf("stations" to (route.interchanges.joinToString(" ثم ") { it.station })))
                 else TransitServicesChrome.tr("مسار مباشر على نفس الخط بدون تبديل"),
+                english = eg.rafeeq.app.i18n.Strings.lang == "en",
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
