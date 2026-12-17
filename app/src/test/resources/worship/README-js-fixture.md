@@ -13,3 +13,14 @@
 مش عندنا مدخلاتها في `WorshipCases.kt` (`arDate` · `arTime` · `mushafInkBox` ·
 `wirdResumePage` · `surahAudioUrls` …). **الفيكستشر ما بيقدرش ياخد ناتج من غير مدخل**،
 فالعائلات دي مستنّية حد يبعت الحالات نفسها مش النواتج بس.
+
+## عائلات مستثناة عن قصد (مش ناقصة)
+
+- **`mushafFrameAspect`:** حماية ويب من قص مزدوج مش موجود في النيتف. الويب بيقص الـSVG ويكتب
+  `data-mushaf-frame` عشان ما يقصّهوش تاني؛ التطبيق بيرسم من صندوق الحبر مباشرة و`cropMushafSvg`
+  صفر نداءات فيه، فمفيش قص مزدوج ومفيش حاجة تستاهل حماية.
+- **`pngCandidates` · `pngCandidates1024` · `pngWidth` · `pngCacheKey` · `pngPageUrl` · `mushafImageSource` (١٥ حالة، `source` = «الفرع»):**
+  الويب بيحل مرشّحي صورة الصفحة في المتصفح؛ النيتف بيبني URLين مباشرين (`mushafPngUrl` ·
+  `mushafCacheKeyUrl`) وده تصميمه. الـURL نفسه متغطّي في `pngUrl`.
+- **`arDateTime` · `arDateTimeNoTime` · `dateFieldError` (١٠ حالات):** أدوات ويب (تنسيق تاريخ+وقت،
+  ورسالة خطأ تحت حقل تاريخ) — التطبيق مالوش حقل تاريخ مستخدم بيحتاجها.
