@@ -17,6 +17,11 @@ data class LiveConfig(val cards: List<LiveCardRow>, val banner: LiveBanner)
 
 private fun JSONObject.text(k: String, limit: Int) = (opt(k) as? String)?.trim()?.take(limit) ?: ""
 
+/** Ahmed 2026-12-17: one calm name per family; a dashboard title saved before the unification must not resurrect a retired label. */
+val BANNED_LABELS = setOf("بدّل منتجك", "دليل المنتجات والمقاطعة", "مقاطعة المنتجات", "دليل المنتجات والبدائل", "ورقك ومصالحك", "ورقك والمصالح")
+fun String?.isBannedLabel() = this?.trim() in BANNED_LABELS
+private fun JSONObject.label(k: String, limit: Int) = text(k, limit).takeUnless { it.isBannedLabel() } ?: ""
+
 fun liveConfiguration(raw: JSONObject?): LiveConfig? {
     if (raw == null || raw.optInt("schemaVersion", -1) != 1) return null
     val cards = mutableListOf<LiveCardRow>(); val used = HashSet<String>()
@@ -30,7 +35,7 @@ fun liveConfiguration(raw: JSONObject?): LiveConfig? {
         cards += LiveCardRow(
             id, row.optBoolean("hidden", false) && id !in ALWAYS_VISIBLE, state,
             if (state != null) row.text("maintenance", 180) else "", if (state != null) row.text("maintenanceEn", 180) else "",
-            row.text("title", 65), row.text("titleEn", 65), row.text("description", 140), row.text("descriptionEn", 140)
+            row.label("title", 65), row.label("titleEn", 65), row.text("description", 140), row.text("descriptionEn", 140)
         )
     }
     val b = raw.optJSONObject("banner")

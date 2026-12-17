@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.mutedText
 
@@ -14,6 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,11 +34,11 @@ data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
  * «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no tab, no tile, no page inside «حسابي».
  */
 fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
-    add(Tab("home", "الرئيسية", R.drawable.lucide_home))
-    add(Tab("services", "ورقك", R.drawable.lucide_landmark))
-    add(Tab("transit", "مواصلات", R.drawable.lucide_train))
-    add(Tab("worship", "صلاتك", R.drawable.lucide_book_open))
-    add(Tab("profile", "حسابي", R.drawable.lucide_user))
+    add(Tab("home", HomeProfileChrome.tr("الرئيسية"), R.drawable.lucide_home))
+    add(Tab("services", HomeProfileChrome.tr("خلّص ورقك"), R.drawable.lucide_landmark))
+    add(Tab("transit", HomeProfileChrome.tr("مواصلات"), R.drawable.lucide_train))
+    add(Tab("worship", HomeProfileChrome.tr("صلاتك"), R.drawable.lucide_book_open))
+    add(Tab("profile", HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
 
 /** Same structure as the legacy nav: equal-width tabs, 3dp top indicator on the active one, border-top hairline. */
@@ -50,7 +56,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     val active = t.id == selected
                     // 60% ink measured 4.01:1 on the paper card; the muted role is the same grey at full strength (7.0:1).
                     val tint = if (active) primary else pal.mutedText
-                    Column(Modifier.weight(1f).clickable { onSelect(t.id) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Role + selected state for TalkBack: without them the
+                    // five tabs read as plain text and nothing announced
+                    // which section the person was standing in.
+                    Column(Modifier.weight(1f).clickable { onSelect(t.id) }
+                        .semantics { role = Role.Tab; this.selected = active }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.width(28.dp).height(3.dp).background(if (active) primary else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)))
                         Spacer(Modifier.height(8.dp))
                         val paths = when (t.icon) {

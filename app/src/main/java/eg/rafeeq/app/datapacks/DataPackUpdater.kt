@@ -34,6 +34,37 @@ object DataPackUpdater {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (!DataPackLogic.shouldCheck(prefs.getLong(KEY_LAST_CHECK, 0L), now)) return 0
+        // The live pack API first (Muse, 16 Dec): the dashboard publishes there, and the
+        // static /data/manifest.json is a 404 on the deployment — reading only it meant
+        // no dashboard pack ever reached a native device.
+        val apiManifest = http.getJson("/api/account?action=pack_manifest")
+        val apiPacks = apiManifest?.optJSONObject("packs")
+        if (apiPacks != null) {
+            var installedApi = 0
+            var failedApi = 0
+            // Document packs only: the live manifest also carries data packs
+            // (services, transitData…) whose hash versions must never overwrite
+            // the int-version pointer the bundled-data loaders read.
+            for (pack in DataPacks.REGISTRY.filter { it.id in DataPacks.DOCUMENT_PACK_IDS }) {
+                val hash = apiPacks.optString(pack.id, "").trim()
+                if (hash.isEmpty() || hash == DataPacks.installedHash(context, pack.id)) continue
+                // Shape-check before the hash is interpolated into the request
+                // URL or used as a filename; a malformed manifest value is a
+                // failed pack (retried next start), never a fetched path.
+                if (!DataPacks.isDocumentHash(hash)) { failedApi++; continue }
+                val body = http.getJson("/api/account?action=pack&name=${pack.id}&v=$hash")
+                if (body == null) { failedApi++; continue }
+                if (DataPacks.installDocument(context, pack.id, hash, body.toString())) installedApi++
+                else failedApi++
+            }
+            // Stamp only when nothing failed: a failed pack retries next start
+            // instead of waiting out the whole check interval.
+            if (failedApi == 0) prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
+            if (installedApi > 0) {
+                try { eg.rafeeq.app.widget.PrayerCardBackground.sync(context) } catch (_: Exception) { }
+            }
+            return installedApi
+        }
         val manifestJson = http.getJson(MANIFEST_PATH) ?: return 0
         val manifest = parseManifest(manifestJson) ?: return 0
         // Stamp only after a manifest actually arrived: a failed check retries next start.

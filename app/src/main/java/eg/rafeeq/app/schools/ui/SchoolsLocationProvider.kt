@@ -8,5 +8,11 @@ package eg.rafeeq.app.schools.ui
  * pure geometry and the interface gate-compilable is what lets the parity gate test the nearest-school rule.
  */
 class ProviderSchoolsLocation(private val provider: eg.rafeeq.app.core.LocationProvider) : SchoolsLocation {
-    override suspend fun coords(): Coords? = provider.current()?.let { Coords(it.lat, it.lng) }
+    // Contextual re-ask (2026-12-17): coords() is only called from the «nearest» button, so
+    // whoever skipped the welcome screen meets the system dialog here, where the need is
+    // obvious — not a silent DENIED. A refusal still returns null and the screen says so.
+    override suspend fun coords(): Coords? {
+        if (!provider.permitted && !provider.requestPermission()) return null
+        return provider.current()?.let { Coords(it.lat, it.lng) }
+    }
 }

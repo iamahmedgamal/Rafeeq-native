@@ -4,6 +4,7 @@ import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.vault.VaultBox
 import eg.rafeeq.app.vault.VaultDocuments
+import eg.rafeeq.app.vault.VaultDocumentsUnreadableException
 import eg.rafeeq.app.vault.VaultLock
 import eg.rafeeq.app.vault.VaultMeta
 import eg.rafeeq.app.vault.VaultRestore
@@ -73,7 +74,7 @@ object VaultSync {
     /**
      * Applies a downloaded vault payload: structural checks only, no PIN, no
      * decryption. A sealed row is checked the way [VaultRestore.boxOK] checks it;
-     * a plain row must pass [VaultRestore.plainOK]. Anything malformed refuses
+     * a plain row is refused outright. Anything malformed refuses
      * the whole payload — a half-restored vault is worse than no restore.
      * On success the local meta and documents are replaced wholesale.
      */
@@ -84,21 +85,27 @@ object VaultSync {
         if (version != 1 && version != 2) return VaultApplyResult(false, 0, "bad_version")
         val meta = root["meta"]?.let { VaultMeta.from(it) }
         if (root["meta"] != null && meta == null) return VaultApplyResult(false, 0, "bad_meta")
+        if (meta != null) {
+            val iterations = meta.iterations
+            val saltOk = meta.salt.length == 24 && meta.salt.all { it.isLetterOrDigit() || it == '+' || it == '/' || it == '=' }
+            if (meta.v != 2 || !saltOk || (iterations != null && (iterations < 1000 || iterations > 1000000)) ||
+                !VaultRestore.boxOK(meta.verifier)) return VaultApplyResult(false, 0, "bad_meta")
+        }
         val rawDocs = Json.asArray(root["docs"]) ?: return VaultApplyResult(false, 0, "bad_docs")
         val checked = ArrayList<Map<String, Any?>>(rawDocs.size)
         val ids = LinkedHashSet<String>()
         for (raw in rawDocs) {
             val row = Json.asObject(raw) ?: return VaultApplyResult(false, 0, "bad_doc")
             val id = Json.string(row["id"])
-            if (id.isNullOrEmpty() || !ids.add(id)) return VaultApplyResult(false, 0, "bad_doc_id")
+            if (id.isNullOrEmpty() || id.length > 200 || !ids.add(id)) return VaultApplyResult(false, 0, "bad_doc_id")
             if (Json.number(row["createdAt"]) == null) return VaultApplyResult(false, 0, "bad_doc")
-            val enc = row["enc"]
-            if (enc != null) {
-                if (meta == null || !VaultRestore.boxOK(VaultBox.from(enc))) {
-                    return VaultApplyResult(false, 0, "sealed_without_lock")
-                }
-            } else {
-                if (!VaultRestore.plainOK(row)) return VaultApplyResult(false, 0, "bad_plain_doc")
+            // Only ciphertext travels, in both directions: a plain row in a
+            // downloaded payload is refused, never stored readable. The file
+            // import path is where a plain legacy backup belongs, with the
+            // person's PIN asked for and the rows sealed on the way in.
+            val enc = row["enc"] ?: return VaultApplyResult(false, 0, "plain_doc_refused")
+            if (meta == null || !VaultRestore.boxOK(VaultBox.from(enc))) {
+                return VaultApplyResult(false, 0, "sealed_without_lock")
             }
             checked.add(row)
         }
@@ -106,11 +113,32 @@ object VaultSync {
         // keeps a download from wiping the vault this device already has.
         if (meta == null && checked.isEmpty()) return VaultApplyResult(false, 0, "empty_vault")
         val lock = VaultLock(store)
-        // A payload without a lock carries plain documents only: replace the
-        // documents, but never touch the lock this device already has.
-        if (meta != null) lock.saveMeta(meta)
-        docs.clear()
-        for (row in checked) docs.put(row)
+        // Wholesale replace, but never half of one: the old lock and rows are
+        // kept until every new row is stored, and a failure puts them back.
+        // The new lock is saved last, so it never points at documents that
+        // are not there yet.
+        val oldMeta = lock.meta()
+        // A corrupt local file is not an empty vault to replace. Fail before
+        // clear() so the only local copy remains exactly as it was.
+        val oldRows = try {
+            docs.list()
+        } catch (_: VaultDocumentsUnreadableException) {
+            return VaultApplyResult(false, 0, "local_vault_unreadable")
+        }
+        try {
+            docs.clear()
+            for (row in checked) docs.put(row)
+            if (meta != null) lock.saveMeta(meta)
+        } catch (e: Exception) {
+            try {
+                docs.clear()
+                for (row in oldRows) docs.put(row)
+                if (oldMeta != null) lock.saveMeta(oldMeta) else lock.removeMeta()
+            } catch (_: Exception) {
+                return VaultApplyResult(false, 0, "restore_incomplete")
+            }
+            return VaultApplyResult(false, 0, "restore_failed")
+        }
         return VaultApplyResult(true, checked.size)
     }
 }

@@ -56,6 +56,6 @@ class ProParityTest {
         assertEquals(listOf("documents", "ai", "edit", "look"), ProCopy.comparisonRows(p, false).map { it.id })
         assertEquals(4, ProCopy.benefits(40, false).size)
         assertTrue(ProCopy.limitMessage("child", p, false).contains("مع الاشتراك"))
-        assertTrue(ProCopy.shouldShowPayment(false)); assertFalse(ProCopy.shouldShowPayment(true)); assertTrue(ProCopy.shouldShowPayment(true, true))
+        assertTrue(ProCopy.shouldShowPayment(false)); assertTrue(ProCopy.shouldShowPayment(true)); assertTrue(ProCopy.shouldShowPayment(true, true))
     }
 }

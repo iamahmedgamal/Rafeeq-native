@@ -19,6 +19,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.community.*
+import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.transit.JMap
 
 private fun JMap.s(k: String) = if (this[k] == null) "" else Js.str(this[k])
@@ -68,10 +69,10 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             )
             // FlowRow: the long best-answer label wraps instead of crushing رد/حذف/إبلاغ.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (!locked) TextButton({ replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" }) { Text("رد", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                if (isOwner || isAdmin) TextButton({ onBest(id) }) { Text(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                if (CommunityDoc.isMine(c, myUid) || isAdmin) TextButton({ onDelete(id) }) { Text("حذف", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                TextButton({ onReport(id) }) { Text("إبلاغ", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                if (!locked) TextButton({ replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" }) { Text(CommunityChrome.tr("رد"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                if (isOwner || isAdmin) TextButton({ onBest(id) }) { Text(CommunityChrome.tr(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                if (CommunityDoc.isMine(c, myUid) || isAdmin) TextButton({ onDelete(id) }) { Text(CommunityChrome.tr("حذف"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                TextButton({ onReport(id) }) { Text(CommunityChrome.tr("إبلاغ"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
             }
             th.replies[id].orEmpty().forEach { rc ->
                 val rcHighlighted = rc.s("id") == highlightCommentId
@@ -85,7 +86,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             }
             if (replyTo?.s("id") == id) Row(Modifier.fillMaxWidth().padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 val target = replyTo
-                OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), enabled = !replySending, placeholder = { Text("رد على ${target?.s("authorUsername")?.ifEmpty { target.s("authorName") }.orEmpty()}...", maxLines = 1, overflow = TextOverflow.Ellipsis) })
+                OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), enabled = !replySending, placeholder = { Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to target?.s("authorUsername")?.ifEmpty { target.s("authorName") }.orEmpty())), maxLines = 1, overflow = TextOverflow.Ellipsis) })
                 Button(
                     {
                         replySending = true
@@ -96,13 +97,13 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                         }
                     },
                     enabled = ReplyDraft.canSend(draft, replySending)
-                ) { Text("رد", maxLines = 1, softWrap = false) }
+                ) { Text(CommunityChrome.tr("رد"), maxLines = 1, softWrap = false) }
             }
         }
-        if (locked) Text("تم إغلاق التعليقات على هذه المشاركة.", fontSize = 12.sp)
+        if (locked) Text(CommunityChrome.tr("تم إغلاق التعليقات على هذه المشاركة."), fontSize = 12.sp)
         else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(top, { top = it }, Modifier.weight(1f), enabled = !topSending, placeholder = { Text("اكتب تعليقك أو منشن @username...", maxLines = 1, overflow = TextOverflow.Ellipsis) })
+                OutlinedTextField(top, { top = it }, Modifier.weight(1f), enabled = !topSending, placeholder = { Text(CommunityChrome.tr("اكتب تعليقك أو منشن @username..."), maxLines = 1, overflow = TextOverflow.Ellipsis) })
                 Button(
                     {
                         topSending = true
@@ -112,7 +113,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                         }
                     },
                     enabled = ReplyDraft.canSend(top, topSending)
-                ) { Text("رد", maxLines = 1, softWrap = false) }
+                ) { Text(CommunityChrome.tr("رد"), maxLines = 1, softWrap = false) }
             }
         }
     }
@@ -128,9 +129,9 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
     Column(frame, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(c.s("authorName") + if (c.s("authorUsername").isNotEmpty()) "  @${c.s("authorUsername")}" else "", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-            if (best) Text("أفضل إجابة", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = pal.brandText, maxLines = 1, softWrap = false)
+            if (best) Text(CommunityChrome.tr("أفضل إجابة"), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = pal.brandText, maxLines = 1, softWrap = false)
         }
-        if (c.s("replyToUsername").isNotEmpty()) Text("↩ رداً على @${c.s("replyToUsername")}", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        if (c.s("replyToUsername").isNotEmpty()) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         Text(c.s("body"), fontSize = 12.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FilledTonalButton({ onVote(1) }, enabled = true) { Text("👍 ${c.n("likesCount")}${if (vote == 1) " ✓" else ""}", fontSize = 12.sp, maxLines = 1, softWrap = false) }

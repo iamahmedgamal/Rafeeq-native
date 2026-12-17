@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -43,9 +45,9 @@ fun busLineRowAr(pack: BusPack, line: BusLine): List<String> {
     val title = listOfNotNull(line.lineLabel, line.line).distinct().joinToString(" · ")
     out += title
     line.routeAr?.takeIf { it.isNotBlank() }?.let(out::add)
-        ?: out.add("نص المسار مش متاح للخط ده")
-    if (!line.gaps.hasStops) out += "مواقف الخط مش متاحة"
-    else line.stopCount?.let { out += "$it موقف" }
+        ?: out.add(TransitServicesChrome.tr("نص المسار مش متاح للخط ده"))
+    if (!line.gaps.hasStops) out += TransitServicesChrome.tr("مواقف الخط مش متاحة")
+    else line.stopCount?.let { out += TransitServicesChrome.tr("{count} موقف", mapOf("count" to (it))) }
     line.fareLabelAr(pack.sourceName(line.fare?.sourceId))?.let(out::add)
     return out
 }
@@ -54,7 +56,7 @@ fun busLineRowAr(pack: BusPack, line: BusLine): List<String> {
 fun busStopRowAr(stop: BusStop): List<String> {
     val out = mutableListOf(stop.name)
     if (stop.officialCtaLines.isNotEmpty()) {
-        out += "خطوط: " + stop.officialCtaLines.joinToString("، ")
+        out += TransitServicesChrome.tr("خطوط: ") + stop.officialCtaLines.joinToString(TransitServicesChrome.tr("، "))
     }
     stop.coordsLabelAr()?.let(out::add)
     return out
@@ -89,14 +91,14 @@ fun OperatorSectionHeader(operatorKey: String, titleAr: String) {
 fun BusLinesSection(pack: BusPack, query: String = "") {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // No official CTA logo exists: header runs text-only by decision.
-        OperatorSectionHeader("cta", "الأتوبيسات والنقل العام")
+        OperatorSectionHeader("cta", TransitServicesChrome.tr("الأتوبيسات والنقل العام"))
         pack.emptyLabelAr()?.let { MutedText(it); return@Column }
         val lines = pack.lines.filter {
             it.kind == BusKind.CTA &&
                 (query.isBlank() || it.line.contains(query) ||
                     it.routeAr?.contains(query) == true)
         }
-        if (lines.isEmpty()) MutedText("مفيش خطوط مطابقة لبحثك.")
+        if (lines.isEmpty()) MutedText(TransitServicesChrome.tr("مفيش خطوط مطابقة لبحثك."))
         lines.forEach { line ->
             RfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -123,13 +125,13 @@ fun MicrobusSection(
     onSuggestFare: ((BusLine) -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MutedText("الميكروباصات", size = 16)
+        MutedText(TransitServicesChrome.tr("الميكروباصات"), size = 16)
         pack.emptyLabelAr()?.let { MutedText(it); return@Column }
         ownSuggestions.forEach { MutedText(it.ownStateLabelAr(), size = 13) }
         val lines = pack.lines.filter {
             it.kind == BusKind.COLLECTIVE_MINIBUS || it.kind == BusKind.SERVIS
         }
-        if (lines.isEmpty()) MutedText("بيانات خطوط الميكروباص لسه بتتجمع.")
+        if (lines.isEmpty()) MutedText(TransitServicesChrome.tr("بيانات خطوط الميكروباص لسه بتتجمع."))
         lines.forEach { line ->
             RfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -137,7 +139,7 @@ fun MicrobusSection(
                     line.routeAr?.takeIf { it.isNotBlank() }?.let { MutedText(it, size = 13) }
                     approvedFares[line.id]?.publicLabelAr()?.let { MutedText(it, size = 13) }
                     // No dead button: shown only when a caller actually wires it.
-                    onSuggestFare?.let { suggest -> RfButtonSecondary("اقترح أجرة", onClick = { suggest(line) }) }
+                    onSuggestFare?.let { suggest -> RfButtonSecondary(TransitServicesChrome.tr("اقترح أجرة"), onClick = { suggest(line) }) }
                 }
             }
         }
@@ -152,13 +154,13 @@ fun StandsSection(
     onSuggestLine: (() -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MutedText("المواقف واقتراح الخطوط", size = 16)
-        onSuggestLine?.let { suggest -> RfButtonSecondary("اقترح خط", onClick = suggest) }
+        MutedText(TransitServicesChrome.tr("المواقف واقتراح الخطوط"), size = 16)
+        onSuggestLine?.let { suggest -> RfButtonSecondary(TransitServicesChrome.tr("اقترح خط"), onClick = suggest) }
         pack.emptyLabelAr()?.let { MutedText(it); return@Column }
         val stops = pack.stops.filter {
             query.isBlank() || it.name.contains(query)
         }
-        if (stops.isEmpty()) MutedText("مفيش مواقف مطابقة لبحثك.")
+        if (stops.isEmpty()) MutedText(TransitServicesChrome.tr("مفيش مواقف مطابقة لبحثك."))
         stops.forEach { stop ->
             RfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

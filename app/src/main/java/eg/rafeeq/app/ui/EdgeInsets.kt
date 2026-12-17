@@ -24,8 +24,8 @@ import androidx.compose.ui.platform.LocalContext
  */
 object EdgeClearance {
 
-    /** Ask FAB geometry (Ahmed: 44dp, physical right, low). */
-    const val FAB_SIZE_DP = 44f
+    /** Ask pill geometry (Ahmed 17 Dec: labelled, 48dp tall, physical right, low). */
+    const val FAB_SIZE_DP = 48f
 
     /**
      * FAB bottom offset above the navigation-bar inset. The tab bar is

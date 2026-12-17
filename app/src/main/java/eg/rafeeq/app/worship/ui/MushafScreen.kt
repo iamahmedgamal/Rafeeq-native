@@ -30,6 +30,7 @@ import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.worship.*
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /** Page files and the offline store. The seam the download block talks to; in production the caller
  * passes [eg.rafeeq.app.mushaf.MushafModule.downloadCache], the adapter over the Mushaf module's real
@@ -147,14 +148,15 @@ fun MushafScreen(
         )
     ) {
         RfCard {
-            Text("المصحف كامل، أوفلاين بعد أول تحميل", fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
+            Text(WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val downloading = packDownloading
             if (downloading != null) {
                 MutedText(
-                    "بيتحمّل دلوقتي تلقائياً (حوالي ${ltr("80")} ميجا مرة واحدة) — " +
-                        "${ltr("${downloading.done}")} من ${ltr("${downloading.total}")} صفحة. " +
-                        "الصفحات اللي وصلت تقدر تقراها، ولو التحميل اتقطع هيكمّل من حيث وقف."
+                    WorshipChrome.tr(
+                        "بيتحمّل دلوقتي تلقائياً (حوالي {size} ميجا مرة واحدة) — {done} من {total} صفحة. الصفحات اللي وصلت تقدر تقراها، ولو التحميل اتقطع هيكمّل من حيث وقف.",
+                        mapOf("size" to ltr("80"), "done" to ltr("${downloading.done}"), "total" to ltr("${downloading.total}"))
+                    )
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 val frac = (downloading.done.toFloat() / downloading.total).coerceIn(0f, 1f)
@@ -164,12 +166,14 @@ fun MushafScreen(
                 )
             } else {
                 MutedText(
-                    "الـ${ltr("604")} صفحة بيتحمّلوا تلقائياً أول ما تفتح المصحف (حوالي ${ltr("80")} ميجا، يُفضل على واي فاي) " +
-                        "وبعدها القراءة من غير نت. المحفوظ عندك ${ltr("$effectiveCached")} صفحة ومش بيضيع مع تحديث التطبيق."
+                    WorshipChrome.tr(
+                        "الـ{total} صفحة بيتحمّلوا تلقائياً أول ما تفتح المصحف (حوالي {size} ميجا، يُفضل على واي فاي) وبعدها القراءة من غير نت. المحفوظ عندك {saved} صفحة ومش بيضيع مع تحديث التطبيق.",
+                        mapOf("total" to ltr("604"), "size" to ltr("80"), "saved" to ltr("$effectiveCached"))
+                    )
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButton(
-                    if (packIncomplete != null || effectiveCached > 0) "كمّل تحميل المصحف" else "تحميل المصحف كاملاً",
+                    if (packIncomplete != null || effectiveCached > 0) WorshipChrome.tr("كمّل تحميل المصحف") else WorshipChrome.tr("تحميل المصحف كاملاً"),
                     onClick = { eg.rafeeq.app.mushaf.MushafPackDownloader.retry(packContext) }
                 )
             }
@@ -180,7 +184,7 @@ fun MushafScreen(
     // 2.2 resume card
     RfCard {
         // Worship.jsx:1127 - a small muted label, then the bold place, then what is on disk.
-        MutedText("استكمال القراءة والتدبر")
+        MutedText(WorshipChrome.tr("استكمال القراءة والتدبر"))
         val r = resume
         // Item 16 (2026-12-09): the resume button opens the saved resume page, or the stored last page when
         // no resume record exists — never page 1 by default. The display label still names الفاتحة · صفحة 1
@@ -193,15 +197,15 @@ fun MushafScreen(
         // empty state, so neither do we.
         Text("${r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: "الفاتحة"} · صفحة ${eg.rafeeq.app.core.ArabicDigits.of(page)}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
-        MutedText(if (effectiveCached > 0) "${eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)} صفحة محفوظة أوفلاين" else "حمّل جزءاً للقراءة بدون إنترنت")
+        MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to (eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            RfChip("التفسير الميسر", selected = false, onClick = { openPage(goPage) })
-            RfChip(if (settingsOpen) "إخفاء الإعدادات" else "إعدادات والتحميل", selected = false, onClick = {
+            RfChip(WorshipChrome.tr("التفسير الميسر"), selected = false, onClick = { openPage(goPage) })
+            RfChip(if (settingsOpen) WorshipChrome.tr("إخفاء الإعدادات") else WorshipChrome.tr("إعدادات والتحميل"), selected = false, onClick = {
                 settingsOpen = !settingsOpen
             })
-            RfButton("كمّل من هنا", onClick = { openPage(goPage) })
+            RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) })
         }
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
         // «مصادر المعلومات» in «حسابي» now.
@@ -223,9 +227,9 @@ fun MushafScreen(
                     onValueChange = { jump = it.filter { ch -> ch.isDigit() }.take(3) },
                     modifier = Modifier.width(110.dp),
                     singleLine = true,
-                    placeholder = { Text("صفحة ${ltr(eg.rafeeq.app.core.ArabicDigits.of("1-604"))}", fontSize = RafeeqType.caption) }
+                    placeholder = { Text(WorshipChrome.tr("صفحة {n}", mapOf("n" to ltr(eg.rafeeq.app.core.ArabicDigits.of("1-604")))), fontSize = RafeeqType.caption) }
                 )
-                RfButton("فتح", onClick = {
+                RfButton(WorshipChrome.tr("فتح"), onClick = {
                     val n = jump.toIntOrNull()
                     if (n != null && n in 1..Khatma.TOTAL_PAGES) { jump = ""; openPage(n) }
                 })
@@ -237,29 +241,29 @@ fun MushafScreen(
     if (settingsOpen) {
         Spacer(Modifier.height(RafeeqSpacing.sm))
         RfCard {
-            Text("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
+            Text(WorshipChrome.tr("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
             Text("${ltr("${eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)} / ${eg.rafeeq.app.core.ArabicDigits.of(604)}")} صفحة محفوظة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
             Spacer(Modifier.height(RafeeqSpacing.sm))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Select(
-                    value = "الجزء $juz",
-                    items = (1..30).map { "الجزء $it" },
+                    value = WorshipChrome.tr("الجزء {n}", mapOf("n" to (juz))),
+                    items = (1..30).map { WorshipChrome.tr("الجزء {n}", mapOf("n" to (it))) },
                     modifier = Modifier.width(130.dp)
                 ) { i -> juz = i + 1 }
-                RfButton("تحميل الجزء", enabled = !busy, onClick = {
+                RfButton(WorshipChrome.tr("تحميل الجزء"), enabled = !busy, onClick = {
                     val start = MushafTables.JUZ_START_PAGES[juz - 1]
                     val end = if (juz < 30) MushafTables.JUZ_START_PAGES[juz] - 1 else Khatma.TOTAL_PAGES
                     dlStart = start; dlTotal = end - start + 1; done = 0; failed = 0
                     busy = true
                 })
-                RfButton("تحميل المصحف كاملاً", enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
-                if (busy) RfButtonSecondary("إيقاف", onClick = { busy = false })
+                RfButton(WorshipChrome.tr("تحميل المصحف كاملاً"), enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
+                if (busy) RfButtonSecondary(WorshipChrome.tr("إيقاف"), onClick = { busy = false })
                 if (cached > 0 && !busy) {
                     androidx.compose.material3.IconButton(onClick = { cache.clear(); cached = 0 }) {
                         androidx.compose.material3.Icon(
                             androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_trash_2),
-                            contentDescription = "مسح الكاش", modifier = Modifier.size(18.dp), tint = p.onCardText
+                            contentDescription = WorshipChrome.tr("مسح الكاش"), modifier = Modifier.size(18.dp), tint = p.onCardText
                         )
                     }
                 }
@@ -272,7 +276,7 @@ fun MushafScreen(
                     color = p.brand, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
                 Spacer(Modifier.height(RafeeqSpacing.xs))
-                MutedText("تم تحميل ${ltr("$done")} من ${ltr("$dlTotal")} صفحة" + if (failed > 0) " (تعذر ${ltr("$failed")})" else "")
+                MutedText(WorshipChrome.tr("تم تحميل {done} من {total} صفحة", mapOf("done" to ltr("$done"), "total" to ltr("$dlTotal"))) + if (failed > 0) " " + WorshipChrome.tr("(تعذر {n})", mapOf("n" to ltr("$failed"))) else "")
             }
         }
     }
@@ -280,9 +284,9 @@ fun MushafScreen(
     // 2.6 bookmarks (Worship.jsx:1184-1191)
     if (bookmarks.isNotEmpty()) {
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        MutedText("علامات مرجعية:")
+        MutedText(WorshipChrome.tr("علامات مرجعية:"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            bookmarks.forEach { page -> RfChip("صفحة ${eg.rafeeq.app.core.ArabicDigits.of(page)}", selected = false, onClick = { openPage(page) }) }
+            bookmarks.forEach { page -> RfChip(WorshipChrome.tr("صفحة {n}", mapOf("n" to (eg.rafeeq.app.core.ArabicDigits.of(page)))), selected = false, onClick = { openPage(page) }) }
         }
     }
 
@@ -290,10 +294,10 @@ fun MushafScreen(
     // the matching surahs only once something is typed.
     Spacer(Modifier.height(RafeeqSpacing.sm))
     RfCard {
-        Text("انتقال سريع للسورة أو الجزء أو الصفحة", fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
+        Text(WorshipChrome.tr("انتقال سريع للسورة أو الجزء أو الصفحة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Select(
-            value = "", placeholder = "اختر السورة للفتح مباشرة...",
+            value = "", placeholder = WorshipChrome.tr("اختر السورة للفتح مباشرة..."),
             items = WorshipData.SURAHS.map { s ->
                 val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
                 ltr("${s.number}") + ". ${s.name} (${s.place} · ص ${ltr("$pg")})"
@@ -302,8 +306,8 @@ fun MushafScreen(
         ) { i -> openPage(MushafIndex.SURAH_START_PAGES.getOrNull(i) ?: 1) }
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Select(
-            value = "", placeholder = "اختر الجزء (${ltr("1 – 30")})...",
-            items = MushafTables.JUZ_START_PAGES.mapIndexed { i, pg -> "الجزء ${ltr("${i + 1}")} (ص ${ltr("$pg")})" },
+            value = "", placeholder = WorshipChrome.tr("اختر الجزء (1 – 30)..."),
+            items = MushafTables.JUZ_START_PAGES.mapIndexed { i, pg -> WorshipChrome.tr("الجزء {n} (ص {p})", mapOf("n" to ltr("${i + 1}"), "p" to ltr("$pg"))) },
             modifier = Modifier.fillMaxWidth()
         ) { i -> openPage(MushafTables.JUZ_START_PAGES[i]) }
         Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -312,11 +316,11 @@ fun MushafScreen(
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("أو ابحث باسم السورة...", fontSize = RafeeqType.body) }
+            placeholder = { Text(WorshipChrome.tr("أو ابحث باسم السورة..."), fontSize = RafeeqType.body) }
         )
         if (query.trim().isNotEmpty()) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
-            val matches = WorshipData.SURAHS.filter { it.name.contains(query.trim()) }
+            val matches = WorshipData.SURAHS.filter { normalizeArabicSearch(it.name).contains(normalizeArabicSearch(query.trim())) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), maxItemsInEachRow = 2) {
                 matches.forEach { s ->
                     val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
@@ -332,7 +336,7 @@ fun MushafScreen(
                             fontWeight = FontWeight.Bold, color = p.onCardText,
                             maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
-                        Text("ص ${ltr("$pg")}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.onCardText.copy(alpha = 0.6f), maxLines = 1, softWrap = false)
+                        Text(WorshipChrome.tr("ص {n}", mapOf("n" to ltr("$pg"))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.onCardText.copy(alpha = 0.6f), maxLines = 1, softWrap = false)
                     }
                 }
             }

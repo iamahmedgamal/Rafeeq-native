@@ -2,13 +2,15 @@ package eg.rafeeq.app.tutorial
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -19,7 +21,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import eg.rafeeq.app.R
 import eg.rafeeq.app.core.PermState
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
 
@@ -31,6 +35,10 @@ import eg.rafeeq.app.ui.theme.mutedText
  * byte, including «تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»».
  */
 object PermsCopy {
+    const val welcomeTitle = "أهلًا بيك في رفيق"
+    const val welcomeValue = "صلاتك وخدماتك ومواصلاتك في مكان واحد."
+    const val welcomeNote = "خطوتين ظبط سريع عشان المواقيت والتنبيهات تشتغل صح. ولو تخطيت دلوقتي، هنطلب كل إذن تاني بس لما تحتاجه فعلًا."
+    const val setupPerms = "ظبط الأذونات"
     const val title = "أذونات رفيق"
     const val intro = "شوية ظبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»."
     const val locationTitle = "الموقع (GPS)"
@@ -49,6 +57,9 @@ object PermsCopy {
     const val busy = "جاري…"
     const val skip = "تخطى دلوقتي"
     const val start = "يلا نبدأ"
+    const val next = "التالي"
+    const val back = "رجوع"
+    const val stepOf = "خطوة {n} من 2"
 
     /** The button a row offers, which depends on whether Android will still show its own dialog. */
     fun actionLabel(kind: RowKind, state: PermState): String = when {
@@ -77,11 +88,11 @@ private fun PermRow(
         ) { Icon(painterResource(icon), null, tint = if (granted) scheme.primary else scheme.onSurface, modifier = Modifier.size(19.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-            Text(note, fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.padding(top = 2.dp))
+            Text(HomeProfileChrome.tr(title), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+            Text(HomeProfileChrome.tr(note), fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.padding(top = 2.dp))
             if (!granted && action != null) {
                 Spacer(Modifier.height(8.dp))
-                RfButton(if (busy) PermsCopy.busy else action, onAction, Modifier.fillMaxWidth(), enabled = !busy)
+                RfButton(HomeProfileChrome.tr(if (busy) PermsCopy.busy else action), onAction, Modifier.fillMaxWidth(), enabled = !busy)
             }
         }
         if (granted) Icon(
@@ -107,56 +118,88 @@ fun FirstRunPermissions(
     onOpenSettings: () -> Unit = {},
     exactOk: Boolean? = null,
     onAskExact: () -> Unit = {},
-    onClose: () -> Unit = {}
+    onClose: () -> Unit = {},
+    showWelcome: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
+    // Two steps, no scroll (2026-12-16): step 1 location + notifications,
+    // step 2 battery + exact alarm. Four rows on one sheet forced a scroll
+    // on short phones and buried the start button below the fold.
+    var step by remember { mutableStateOf(if (showWelcome) 0 else 1) }
+    val hasStep2 = batteryOk != null || exactOk != null
     Column(
-        // legacy scrolls inside the card (max-h-[85vh] overflow-y-auto); three rows and two buttons do not fit a
-        // short phone, so the whole sheet scrolls rather than clipping the battery row
-        // Item 2 (2026-12-09): the first-run disclaimer reads smaller and takes less of the screen — tighter
-        // padding and a smaller title, mirroring the web's shrink (p-6 -> p-5, text-2xl -> text-xl).
-        Modifier.fillMaxSize().background(scheme.background).verticalScroll(rememberScrollState()).padding(16.dp)
+        Modifier.fillMaxSize().background(scheme.background).padding(16.dp),
+        verticalArrangement = Arrangement.Center
     ) {
         Column(
             Modifier.fillMaxWidth().background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
         ) {
-            Text(PermsCopy.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
+            if (step == 0) {
+                Text(HomeProfileChrome.tr(PermsCopy.welcomeTitle), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                Text(
+                    HomeProfileChrome.tr(PermsCopy.welcomeValue), fontSize = 15.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface, modifier = Modifier.padding(top = 8.dp)
+                )
+                Text(
+                    HomeProfileChrome.tr(PermsCopy.welcomeNote), fontSize = 12.sp, lineHeight = 20.sp,
+                    color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                    modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)
+                )
+            } else {
+            Text(HomeProfileChrome.tr(PermsCopy.title), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
             Text(
-                PermsCopy.intro, fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                HomeProfileChrome.tr(PermsCopy.intro), fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
             )
-            PermRow(
-                PermsCopy.locationTitle, PermsCopy.locationNote, loc == PermState.GRANTED,
-                PermsCopy.actionLabel(RowKind.LOCATION, loc), busyLocation, onAskLocation, R.drawable.lucide_map_pin
-            )
-            PermRow(
-                PermsCopy.notifTitle, PermsCopy.notifNote, notif == PermState.GRANTED,
-                PermsCopy.actionLabel(RowKind.NOTIFICATIONS, notif), busyNotif, onAskNotifications, R.drawable.lucide_bell_ring
-            )
-            if (batteryOk != null) {
-                PermRow(
-                    PermsCopy.batteryTitle,
-                    if (batteryOk) PermsCopy.batteryOkNote else PermsCopy.batteryRestrictedNote,
-                    batteryOk, if (batteryOk) null else PermsCopy.openSettings, false, onOpenSettings,
-                    R.drawable.lucide_battery_charging
+            if (hasStep2) {
+                Text(
+                    HomeProfileChrome.tr(PermsCopy.stepOf, mapOf("n" to step)), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText
                 )
             }
-            // Android 14+ does not grant exact alarms by default. Without this row the app simply fired late and
-            // nobody could do anything about it from inside the app.
-            if (exactOk != null) {
+            if (step == 1 || !hasStep2) {
                 PermRow(
-                    PermsCopy.exactTitle,
-                    if (exactOk) PermsCopy.exactOkNote else PermsCopy.exactNote,
-                    exactOk, if (exactOk) null else PermsCopy.openSettings, false, onAskExact,
-                    R.drawable.lucide_alarm_clock
+                    PermsCopy.locationTitle, PermsCopy.locationNote, loc == PermState.GRANTED,
+                    PermsCopy.actionLabel(RowKind.LOCATION, loc), busyLocation, onAskLocation, R.drawable.lucide_map_pin
                 )
+                PermRow(
+                    PermsCopy.notifTitle, PermsCopy.notifNote, notif == PermState.GRANTED,
+                    PermsCopy.actionLabel(RowKind.NOTIFICATIONS, notif), busyNotif, onAskNotifications, R.drawable.lucide_bell_ring
+                )
+            } else {
+                if (batteryOk != null) {
+                    PermRow(
+                        PermsCopy.batteryTitle,
+                        if (batteryOk) PermsCopy.batteryOkNote else PermsCopy.batteryRestrictedNote,
+                        batteryOk, if (batteryOk) null else PermsCopy.openSettings, false, onOpenSettings,
+                        R.drawable.lucide_battery_charging
+                    )
+                }
+                // Android 14+ does not grant exact alarms by default. Without this row the app simply fired late and
+                // nobody could do anything about it from inside the app.
+                if (exactOk != null) {
+                    PermRow(
+                        PermsCopy.exactTitle,
+                        if (exactOk) PermsCopy.exactOkNote else PermsCopy.exactNote,
+                        exactOk, if (exactOk) null else PermsCopy.openSettings, false, onAskExact,
+                        R.drawable.lucide_alarm_clock
+                    )
+                }
+            }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(PermsCopy.skip, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.clickableNoRipple(onClose).padding(horizontal = 8.dp, vertical = 10.dp))
-                RfButton(PermsCopy.start, onClose)
+                if (step == 0) {
+                    RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.skip), onClose)
+                } else if (step == 2 && hasStep2) {
+                    RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.back), { step = 1 })
+                } else {
+                    RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.skip), onClose)
+                }
+                if (step == 0) RfButton(HomeProfileChrome.tr(PermsCopy.setupPerms), { step = 1 })
+                else if (step == 1 && hasStep2) RfButton(HomeProfileChrome.tr(PermsCopy.next), { step = 2 })
+                else RfButton(HomeProfileChrome.tr(PermsCopy.start), onClose)
             }
         }
     }
 }
-
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)

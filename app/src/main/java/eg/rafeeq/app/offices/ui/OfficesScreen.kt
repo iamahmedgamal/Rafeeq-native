@@ -43,12 +43,14 @@ fun OfficesScreen(
     services: AppServices,
     nav: Nav,
     source: OfficesSource = NoOfficesSource,
-    location: OfficesLocation = NoOfficesLocation
+    location: OfficesLocation = NoOfficesLocation,
+    /** Category preselected from a service page's «أقرب مكتب» (OfficeCats); null = whole directory. */
+    initialCat: String? = null
 ) {
     var rows by remember { mutableStateOf<List<Office>>(emptyList()) }
     var phase by remember { mutableStateOf(Phase.LOADING) }
     var query by remember { mutableStateOf("") }
-    var cat by remember { mutableStateOf(OfficesLogic.ALL) }
+    var cat by remember(initialCat) { mutableStateOf(initialCat ?: OfficesLogic.ALL) }
     var group by remember { mutableStateOf(OfficesLogic.ALL) }
     var visible by remember { mutableStateOf(OfficesLogic.PAGE_SIZE) }
     var card by remember { mutableStateOf<Office?>(null) }
@@ -227,7 +229,10 @@ private fun NearestBlock(
                         else OfficesCopy.UNVERIFIED_COORDS_LINE
                     )
                     NearestMetroLine(row)
-                    if (row.hasCoordinates) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
+                    if (row.hasCoordinates) {
+                        if (row.coordinatesVerified) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
+                        else UnverifiedOfficeRoute(row, onOpenMaps)
+                    }
                 }
             }
             NearestPhase.DENIED, NearestPhase.EMPTY -> MutedText(
@@ -287,7 +292,8 @@ private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> 
                 if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
                 else OfficesCopy.UNVERIFIED_COORDS_LINE
             )
-            RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
+            if (row.coordinatesVerified) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
+            else UnverifiedOfficeRoute(row, onOpenMaps)
         } else {
             MutedText(OfficesCopy.NO_COORDS_LINE)
         }
@@ -312,4 +318,17 @@ private fun NearestMetroLine(row: Office) {
         }.getOrNull()
     }
     if (nearest != null) MutedText("أقرب محطة مترو: ${nearest.first}" + (if (nearest.second.isNotBlank()) " · ${nearest.second}" else "") + " · ${OfficesLogic.formatKm(nearest.third)} كم")
+}
+
+/** Unverified coordinates warn before directions; verified official pins open directly. */
+@Composable
+private fun UnverifiedOfficeRoute(row: Office, onOpenMaps: (Office) -> Unit) {
+    var warn by remember(row.id) { mutableStateOf(false) }
+    if (!warn) {
+        RfButton(OfficesCopy.OPEN_MAPS, { warn = true })
+    } else {
+        MutedText("النقطة دي غير موثّقة وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك.")
+        RfButton("فهمت، افتح الاتجاهات", { onOpenMaps(row) })
+        RfButtonSecondary("إلغاء", { warn = false })
+    }
 }

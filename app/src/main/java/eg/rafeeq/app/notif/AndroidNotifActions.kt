@@ -80,6 +80,7 @@ class AndroidNotifActions(
                 val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
                 val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
                 if (open != null) builder.setContentIntent(PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE))
+                if (Build.VERSION.SDK_INT < 26 && !silent) builder.setSound(NotifChannels.soundUriForPrayer(ctx, "Fajr"))
                 val n = builder.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body).setAutoCancel(true).build()
                 nm.notify(9999, n)
             } catch (e: Exception) { }

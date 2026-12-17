@@ -55,6 +55,7 @@ import eg.rafeeq.app.worship.MushafPage
 import eg.rafeeq.app.worship.WirdResumeReader
 import eg.rafeeq.app.worship.WorshipData
 import kotlinx.coroutines.withTimeoutOrNull
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * The page raster the reader draws. The live implementation decodes the downloaded page files;
@@ -88,7 +89,7 @@ object NoMushafTafsir : MushafTafsir {
 
 /** The three reading modes, in the order the mode button cycles them (Worship.jsx:826). */
 enum class ReaderMode(val key: String, val label: String) {
-    DAY("day", "نهاري"), SEPIA("sepia", "ورقي"), NIGHT("night", "ليلي");
+    DAY("day", WorshipChrome.tr("نهاري")), SEPIA("sepia", WorshipChrome.tr("ورقي")), NIGHT("night", WorshipChrome.tr("ليلي"));
 
     fun next(): ReaderMode = entries[(ordinal + 1) % entries.size]
 

@@ -7,6 +7,7 @@ import java.time.ZonedDateTime
 import java.time.YearMonth
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Port of src/utils/worshipHelpers.js: qibla bearing, the fasting reminder,
@@ -15,7 +16,7 @@ import kotlin.math.roundToInt
  */
 object WorshipHelpers {
     private val KAABA = 21.4225 to 39.8262
-    private val DIRS = listOf("شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب")
+    private val DIRS get() = listOf(WorshipChrome.tr("شمال"), WorshipChrome.tr("شمال شرق"), WorshipChrome.tr("شرق"), WorshipChrome.tr("جنوب شرق"), WorshipChrome.tr("جنوب"), WorshipChrome.tr("جنوب غرب"), WorshipChrome.tr("غرب"), WorshipChrome.tr("شمال غرب"))
 
     data class Qibla(val degrees: Int, val dirLabel: String)
 
@@ -34,7 +35,7 @@ object WorshipHelpers {
 
     data class FastingReminder(val kind: String, val title: String, val detail: String)
 
-    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null): FastingReminder? {
+    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false): FastingReminder? {
         val parts = (hijriDateStr.ifBlank { "" }).split("-").map { it.toIntOrNull() ?: 0 }
         val hDay = parts.getOrElse(0) { 0 }
         val hMonth = parts.getOrElse(1) { 0 }
@@ -45,20 +46,23 @@ object WorshipHelpers {
             ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).dayOfWeek.value % 7
         }
 
-        if (hMonth == 9) return FastingReminder("ramadan", "شهر رمضان المبارك", "نسأل الله أن يتقبل صيامكم وقيامكم.")
-        if (hMonth == 12 && hDay == 9) return FastingReminder("arafah", "صيام يوم عرفة", "يكفّر السنة الماضية والباقية بإذن الله.")
-        if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay == 1)) return null
-        if (hMonth == 1 && hDay == 10) return FastingReminder("ashura", "صيام يوم عاشوراء", "يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه.")
-        if (hMonth == 1 && hDay == 9) return FastingReminder("ashura", "تاسوعاء (وغداً عاشوراء)", "فرصة لصيام يومي تاسوعاء وعاشوراء.")
+        // Unsettled month edge: say only that, never a Ramadan/Eid/fast claim (web parity).
+        if (unresolved && (HijriEgypt.isUnsettledBoundary(hijriDateStr) || hDay <= 2 || hDay >= 28))
+            return FastingReminder("boundary", WorshipChrome.tr("قد يكون اليوم أول الشهر أو آخره، راجع إعلان دار الإفتاء المصرية."), "")
+        if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("نسأل الله أن يتقبل صيامكم وقيامكم."))
+        if (hMonth == 12 && hDay == 9 && !unresolved) return FastingReminder("arafah", WorshipChrome.tr("صيام يوم عرفة"), WorshipChrome.tr("يكفّر السنة الماضية والباقية بإذن الله."))
+        if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay >= 1 && (hDay <= 2 || (unresolved && hDay <= 3)))) return null
+        if (hMonth == 1 && hDay == 10) return FastingReminder("ashura", WorshipChrome.tr("صيام يوم عاشوراء"), WorshipChrome.tr("يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه."))
+        if (hMonth == 1 && hDay == 9) return FastingReminder("ashura", WorshipChrome.tr("تاسوعاء (وغداً عاشوراء)"), WorshipChrome.tr("فرصة لصيام يومي تاسوعاء وعاشوراء."))
         if (hDay == 13 || hDay == 14 || hDay == 15) {
-            return FastingReminder("white", "الأيام البيض (${hDay} هجرياً)", "من صيام ثلاثة أيام من كل شهر، كصيام الدهر.")
+            return FastingReminder("white", WorshipChrome.tr("الأيام البيض ({day} هجرياً)", mapOf("day" to (hDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
         }
-        if (hDay == 12) return FastingReminder("white", "غداً بداية الأيام البيض (13 هجرياً)", "ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري.")
+        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غداً بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
         if (wd == 1 || wd == 4) {
-            return FastingReminder("sunnah", if (wd == 1) "صيام الاثنين" else "صيام الخميس", "تُعرض الأعمال يومي الاثنين والخميس.")
+            return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) "غداً الاثنين" else "غداً الخميس", "سُنة مستحبة — انوِ الصيام قبل الفجر.")
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غداً الاثنين") else WorshipChrome.tr("غداً الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }
@@ -88,7 +92,7 @@ object WorshipHelpers {
         val fajr = parseMins(tomorrowTimings?.get("Fajr"))
         val rawFajr = tomorrowTimings?.get("Fajr")
         if (fajr != null && rawFajr != null) {
-            return NextPrayer("Fajr", "الفجر", rawFajr, (24 * 60 - cur) + fajr)
+            return NextPrayer("Fajr", WorshipChrome.tr("الفجر"), rawFajr, (24 * 60 - cur) + fajr)
         }
         return null
     }
@@ -150,7 +154,7 @@ object WorshipHelpers {
         if (nextIdx == -1) {
             prev = mins.last()
             val fajr = parseMins(tomorrowTimings?.get("Fajr")) ?: return null
-            next = Triple("Fajr", "الفجر", fajr)
+            next = Triple("Fajr", WorshipChrome.tr("الفجر"), fajr)
             elapsed = cur - prev.third
             total = (1440 - prev.third) + next.third
         } else if (nextIdx == 0) {
@@ -210,7 +214,7 @@ object WorshipHelpers {
                 if (day.timings.isNotEmpty() && day.dateKey in nearbyKeys) days[day.dateKey] = day
             }
         }
-        val prayers = days.values.flatMap { day ->
+        val prayers = days.values.filter { HighLatitude.dayUsable(it) }.flatMap { day ->
             PrayerCalendar.PRAYER_LIST.mapNotNull { (key, label) ->
                 val time = day.timings[key]
                 val at = PrayerCalendar.prayerInstant(day.dateKey, time, PrayerCalendar.zoneOf(day.timezone ?: timezone))

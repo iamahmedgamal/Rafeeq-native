@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.DeletePrompt
+import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -32,15 +33,15 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
     RfCard(Modifier.fillMaxWidth()) {
         Text(prompt.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(6.dp))
-        Text(prompt.message, fontSize = 12.sp, lineHeight = 22.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+        Text(prompt.message, fontSize = 12.sp, lineHeight = 22.sp, color = if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))
         if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C)) }
         Spacer(Modifier.height(10.dp))
-        Text(if (busy) "جاري الحذف…" else prompt.confirmText,
+        Text(if (busy) CommunityChrome.tr("جاري الحذف…") else prompt.confirmText,
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (busy) Color(0xFFF87171) else Color(0xFFDC2626))
                 .clickable(enabled = !busy, onClick = onConfirm).padding(vertical = 10.dp),
             fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
-        Text("إلغاء",
+        Text(CommunityChrome.tr("إلغاء"),
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper)
                 .clickable(enabled = !busy, onClick = onCancel).padding(vertical = 10.dp),
             fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)

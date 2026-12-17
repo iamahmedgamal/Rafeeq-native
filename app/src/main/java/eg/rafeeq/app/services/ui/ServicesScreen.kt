@@ -1,9 +1,15 @@
 package eg.rafeeq.app.services.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
+import org.json.JSONObject
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.*
@@ -26,10 +32,14 @@ import eg.rafeeq.app.services.GovernmentService
 import eg.rafeeq.app.services.ServiceCaseFlows
 import eg.rafeeq.app.services.ServiceCatalog
 import eg.rafeeq.app.services.ServiceFee
+import eg.rafeeq.app.services.ServiceReminders
 import eg.rafeeq.app.search.SearchAliases
+import eg.rafeeq.app.share.ShareCards
+import eg.rafeeq.app.share.ShareResultButton
 import eg.rafeeq.app.search.SearchIndex
 import org.json.JSONArray
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
@@ -44,7 +54,21 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 @Composable
 fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val catalog = remember { ServiceCatalog.load(context) }
+    // First entry reads/parses the 558KB catalogue: on IO, never on Main.
+    // Null = still loading (a deep link to one service waits for its row
+    // instead of flashing the directory); re-entry hits the process cache.
+    val catalogState by produceState<List<GovernmentService>?>(initialValue = null, context) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            ServiceCatalog.load(context.applicationContext)
+        }
+    }
+    val catalog = catalogState
+    if (catalog == null) {
+        ScreenScaffold(TransitServicesChrome.tr("خلّص ورقك"), nav, scroll = false, bottomClearance = false) {
+            LoadingState(TransitServicesChrome.tr("بنجهّز الخدمات…"))
+        }
+        return
+    }
     val selectedId = route?.takeIf { it.startsWith("service:") }?.removePrefix("service:")
     val selected = remember(catalog, selectedId) { catalog.firstOrNull { it.id == selectedId } }
     if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, services, nav)
@@ -87,7 +111,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
     // The directory's own title row is the shared ScreenScaffold header now
     // («خلّص ورقك», back, home logo); the subtitle, search and count stay,
     // and the list owns the scrolling (scroll = false).
-    ScreenScaffold("خلّص ورقك", nav, scroll = false, bottomClearance = false) {
+    ScreenScaffold(TransitServicesChrome.tr("خلّص ورقك"), nav, scroll = false, bottomClearance = false) {
         // ONE LazyColumn owns the whole directory — search, buttons,
         // chips and the 101 services. The old shape (fixed rows above a
         // weighted LazyColumn inside the scaffold column) left the list
@@ -108,34 +132,45 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(16.dp),
-            placeholder = { Text("دوّر على خدمة أو إجراء", fontSize = RafeeqType.caption) },
-            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = "بحث", modifier = Modifier.size(20.dp)) }
+            placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
+            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
         if (recent.isNotEmpty() && query.isBlank()) item {
           Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTitle("خدماتي")
+            SectionTitle(TransitServicesChrome.tr("خدماتي"))
             recent.forEach { service ->
+              key(service.id) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { ServiceListCard(service) { nav.push("service:${service.id}") } }
-                    RfChip("ذكّرني", selected = false, onClick = {
-                        services.notifier.scheduleDaily(9000 + (service.id.hashCode() and 0x3FF), 9, 0, "تذكير رفيق", service.name)
+                    // Toggle, not a one-way arm: an armed reminder shows its
+                    // state and tapping again cancels it. The id comes from
+                    // the allocation registry, never a truncated hash.
+                    var armed by remember(service.id) { mutableStateOf(ServiceReminders.isArmed(services, service.id)) }
+                    RfChip(if (armed) TransitServicesChrome.tr("إلغاء التذكير") else TransitServicesChrome.tr("ذكّرني"), selected = armed, onClick = {
+                        if (armed) {
+                            ServiceReminders.cancel(services, service.id)
+                            armed = false
+                        } else {
+                            armed = ServiceReminders.arm(services, service)
+                        }
                     })
                 }
+              }
             }
           }
         }
         item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RfButton("مشاويري", onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
-            RfButton("أقرب مكتب", onClick = { nav.push("offices") }, modifier = Modifier.weight(1f).height(48.dp))
+            RfButton(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
+            RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).height(48.dp))
         }
         }
-        item { RfButton("دليل مواقع المكاتب", onClick = { nav.push("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp)) }
+        item { RfButton(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp)) }
         item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RfChip("الكل", selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
-            RfChip("التصنيفات", selected = showCategories, onClick = { showCategories = !showCategories })
+            RfChip(TransitServicesChrome.tr("الكل"), selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
+            RfChip(TransitServicesChrome.tr("التصنيفات"), selected = showCategories, onClick = { showCategories = !showCategories })
         }
         }
         if (showCategories) item {
@@ -149,20 +184,20 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         }
         item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(if (query.isBlank() && selectedSource == null) "دليل الخدمات" else "نتائج البحث", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (query.isBlank() && selectedSource == null) TransitServicesChrome.tr("دليل الخدمات") else TransitServicesChrome.tr("نتائج البحث"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text("${filtered.size} خدمة", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brand, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brand, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         }
         if (catalog.isEmpty()) item {
             Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("بيانات الخدمات مش متاحة", fontWeight = FontWeight.Bold)
-                Text("جرّب تفتح التطبيق بعد التحقق من ملفات البيانات.", fontSize = RafeeqType.caption)
+                Text(TransitServicesChrome.tr("بيانات الخدمات مش متاحة"), fontWeight = FontWeight.Bold)
+                Text(TransitServicesChrome.tr("جرّب تفتح التطبيق بعد التحقق من ملفات البيانات."), fontSize = RafeeqType.caption)
             }
         } else if (filtered.isEmpty()) item {
             Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("ملقيناش خدمة بالاسم ده", fontWeight = FontWeight.Bold)
-                Text("جرّب كلمة تانية أو اسم الجهة.", fontSize = RafeeqType.caption)
+                Text(TransitServicesChrome.tr("ملقيناش خدمة بالاسم ده"), fontWeight = FontWeight.Bold)
+                Text(TransitServicesChrome.tr("جرّب كلمة تانية أو اسم الجهة."), fontSize = RafeeqType.caption)
             }
         } else {
             items(filtered, key = { it.id }) { service ->
@@ -193,7 +228,7 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
             Spacer(Modifier.width(10.dp))
-            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = "فتح", modifier = Modifier.size(24.dp), tint = p.brand)
+            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = TransitServicesChrome.tr("فتح"), modifier = Modifier.size(24.dp), tint = p.brand)
         }
     }
 }
@@ -216,33 +251,52 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     val steps = if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
-    ScreenScaffold("تفاصيل الخدمة", nav, scroll = false, bottomClearance = false) {
+    ScreenScaffold(TransitServicesChrome.tr("تفاصيل الخدمة"), nav, scroll = false, bottomClearance = false) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
                     Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
-                    Text(service.online.ifBlank { "راجع الجهة الرسمية لمعرفة طريقة التقديم." }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                    Text(service.online.ifBlank { TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.") }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (service.phone.isNotBlank()) RfButton("اتصل", onClick = {
+                        if (service.phone.isNotBlank()) RfButton(TransitServicesChrome.tr("اتصل"), onClick = {
                             runCatching {
                                 context2.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + service.phone.filter { it.isDigit() || it == '+' })))
                             }
                         }, modifier = Modifier.weight(1f).height(48.dp))
                         val official = service.link.ifBlank { service.sourceUrl }
-                        if (official.startsWith("http")) RfButton("الموقع الرسمي", onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).height(48.dp))
+                        if (official.startsWith("http")) RfButton(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).height(48.dp))
                     }
                     if (service.office.isNotBlank()) {
                         Spacer(Modifier.height(RafeeqSpacing.sm))
-                        Text("مكان التقديم", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+                        Text(TransitServicesChrome.tr("مكان التقديم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
                         Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
+                    // Nearest office per service, filtered to the service's own office category
+                    // (web officeCats.js): a traffic service's nearest is a traffic unit, never
+                    // whatever office happens to be closest. No category = whole directory.
+                    Spacer(Modifier.height(RafeeqSpacing.sm))
+                    RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices", eg.rafeeq.app.offices.OfficeCats.routeFor(service.id)) }, modifier = Modifier.fillMaxWidth().height(48.dp))
+                    Spacer(Modifier.height(RafeeqSpacing.sm))
+                    var reminderArmed by remember(service.id) { mutableStateOf(ServiceReminders.isArmed(services, service.id)) }
+                    RfButton(
+                        if (reminderArmed) TransitServicesChrome.tr("إلغاء التذكير اليومي") else TransitServicesChrome.tr("ذكّرني كل يوم 9 الصبح"),
+                        onClick = {
+                            if (reminderArmed) {
+                                ServiceReminders.cancel(services, service.id)
+                                reminderArmed = false
+                            } else {
+                                reminderArmed = ServiceReminders.arm(services, service)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    )
                 }
             }
             // Item 19 (2026-12-09): the case picker comes first. Until a case is picked, the papers,
             // steps and fees stay hidden — the base lists mix the cases together.
             if (flow != null) item {
-                SectionTitle("اختار حالتك")
+                SectionTitle(TransitServicesChrome.tr("اختار حالتك"))
                 RfCard {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
@@ -255,7 +309,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     }
                     if (pickedCase == null) {
                         Spacer(Modifier.height(RafeeqSpacing.sm))
-                        Text("اختار حالتك الأول.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+                        Text(TransitServicesChrome.tr("اختار حالتك الأول."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
                     }
                 }
             }
@@ -269,19 +323,64 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
             }
             if (casePicked && !(pickedCase != null && pickedCase.hideDocs)) {
                 if (docs.isNotEmpty()) item {
-                    SectionTitle("الأوراق المطلوبة")
+                    // A checklist, not a numbered wall (web parity): tick each paper as it is ready,
+                    // persisted per service+case so leaving and returning keeps the ticks.
+                    var have by remember(service.id, caseId) { mutableStateOf(loadDocHave(services)) }
+                    val doneCount = docs.indices.count { have[docKey(service.id, caseId, it)] == true }
+                    SectionTitle(TransitServicesChrome.tr("الأوراق المطلوبة"))
                     RfCard {
+                        Text(
+                            if (doneCount == docs.size) TransitServicesChrome.tr("أوراقك كلها متعلّم عليها. راجع الرسوم قبل الدفع، لأنها بتتغير.")
+                            else TransitServicesChrome.tr("جهّزت {done} من {total}", mapOf("done" to (doneCount), "total" to (docs.size))),
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand,
+                        )
                         docs.forEachIndexed { index, doc ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
-                                Text("${index + 1}.", color = p.brand, fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
+                            val key = docKey(service.id, caseId, index)
+                            val checked = have[key] == true
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                                    .toggleable(value = checked, role = Role.Checkbox) {
+                                        have = have + (key to !checked)
+                                        saveDocHave(services, have)
+                                    }
+                                    .padding(vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange = null)
                                 Spacer(Modifier.width(RafeeqSpacing.sm))
-                                Text(doc, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
+                                Text(
+                                    doc, fontSize = RafeeqType.caption,
+                                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                    textDecoration = if (checked) TextDecoration.LineThrough else null,
+                                    color = if (checked) p.mutedText else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
                         }
                     }
+                    // Share the papers list itself as a clean card; the person's own
+                    // ticks stay on the device and never travel with it.
+                    Spacer(Modifier.height(RafeeqSpacing.sm))
+                    ShareResultButton(TransitServicesChrome.tr("شارك الأوراق"), kind = "service") {
+                        ShareCards.servicePapers(service.name, docs, service.office)
+                    }
+                } else item {
+                    // No papers is two different facts (web docsNotice): reference = nothing to file;
+                    // gap = papers exist on the official page, not extracted yet. Never silent.
+                    SectionTitle(TransitServicesChrome.tr("الأوراق المطلوبة"))
+                    RfCard {
+                        Text(
+                            when (service.noDocs) {
+                                "reference" -> service.noDocsLine.ifBlank { TransitServicesChrome.tr("الخدمة دي مرجع: مفيش ورق بيتقدم فيها، والأرقام المنشورة هي المعلومة.") }
+                                "gap" -> TransitServicesChrome.tr("الصفحة الرسمية بتذكر مستندات للخدمة دي، ولسه ما استخرجناهاش؛ راجع الصفحة الرسمية قبل ما تروح.")
+                                else -> TransitServicesChrome.tr("الأوراق المطلوبة مش منشورة في الصفحة الرسمية اللي قريناها؛ راجع الجهة قبل ما تروح.")
+                            },
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        )
+                    }
                 }
                 if (steps.isNotEmpty()) item {
-                    SectionTitle("تعمل إيه؟")
+                    SectionTitle(TransitServicesChrome.tr("تعمل إيه؟"))
                     RfCard {
                         steps.forEachIndexed { index, step ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
@@ -295,7 +394,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     }
                 }
                 if (service.fees.isNotEmpty()) item {
-                    SectionTitle("الرسوم المنشورة")
+                    SectionTitle(TransitServicesChrome.tr("الرسوم المنشورة"))
                     RfCard {
                         // The type step is the fee-options step: with several fee rows the user picks a type
                         // first and sees its price; with one row there is no type to pick.
@@ -317,7 +416,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 }
             }
             if (casePicked && (variant?.note?.isNotBlank() == true || service.note.isNotBlank())) item {
-                SectionTitle("ملاحظات")
+                SectionTitle(TransitServicesChrome.tr("ملاحظات"))
                 Spacer(Modifier.height(8.dp))
                 RfCard {
                     if (variant?.note?.isNotBlank() == true) Text(variant.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
@@ -342,16 +441,28 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
             fee.price?.let { price -> Text(price, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         when (fee.state) {
-            "undated" -> Text("صفحة بلا تاريخ", fontSize = RafeeqType.caption, color = p.goldText)
+            "undated" -> Text(TransitServicesChrome.tr("صفحة بلا تاريخ"), fontSize = RafeeqType.caption, color = p.goldText)
             // Item 13 (2026-12-09): the fee state stays, the source name does not.
-            "unconfirmed" -> Text("مش منشورة", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
-            "not_published" -> Text("مش منشور", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
-            "missing" -> Text("مفيش قيمة منشورة", fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "unconfirmed" -> Text(TransitServicesChrome.tr("مش منشورة"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "not_published" -> Text(TransitServicesChrome.tr("مش منشور"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "missing" -> Text(TransitServicesChrome.tr("مفيش قيمة منشورة"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
         }
         // Ahmed 2026-12-14: no source/date filler beside fees — sources live only in
         // «حسابي» > «مصادر المعلومات». The fee and its state tag above stay.
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
     }
+}
+
+private const val DOC_HAVE_KEY = "rfq_svc_have"
+private fun docKey(serviceId: String, caseId: String?, index: Int) = "$serviceId|${caseId ?: ""}|$index"
+private fun loadDocHave(services: AppServices): Map<String, Boolean> = runCatching {
+    val o = JSONObject(services.store.get(DOC_HAVE_KEY) ?: "{}")
+    o.keys().asSequence().associateWith { o.optBoolean(it) }
+}.getOrDefault(emptyMap())
+private fun saveDocHave(services: AppServices, have: Map<String, Boolean>) {
+    val o = JSONObject()
+    have.forEach { (k, v) -> if (v) o.put(k, true) }
+    services.store.set(DOC_HAVE_KEY, o.toString())
 }
 
 private const val RECENT_KEY = "rfq_recent_services"

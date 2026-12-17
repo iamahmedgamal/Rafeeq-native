@@ -46,7 +46,9 @@ object WorshipCache {
             date = o.optString("dateReadable").ifBlank { o.optString("date") },
             methodId = method?.optInt("id"),
             methodName = method?.optString("name") ?: "",
-            gov = o.optString("gov")
+            gov = o.optString("gov"),
+            highLatitude = o.optString("highLatitude"),
+            timeWarning = o.optString("timeWarning")
         )
     }
 
@@ -132,8 +134,10 @@ object WorshipCache {
         // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
         // line goes blank on the first launch after a cache restore.
         val method = if (day.methodId != null) ",\"method\":{\"id\":${day.methodId},\"name\":\"${day.methodName}\"}" else ""
+        val hl = if (day.highLatitude.isNotBlank()) ",\"highLatitude\":\"${day.highLatitude}\"" else ""
+        val warn = if (day.timeWarning.isNotBlank()) ",\"timeWarning\":\"${day.timeWarning}\"" else ""
         return "{\"dateKey\":\"${day.dateKey}\",$tz\"timings\":{$timingsJson},\"hijri\":\"${day.hijri}\",\"dateReadable\":\"${day.date}\"," +
-            "\"gov\":\"${day.gov}\"$method}"
+            "\"gov\":\"${day.gov}\"$method$hl$warn}"
     }
 
     /**

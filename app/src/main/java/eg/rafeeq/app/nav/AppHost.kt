@@ -6,6 +6,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.BackHandler
 import eg.rafeeq.app.core.AppServices
@@ -53,9 +57,28 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     val remote = remember { RemoteConfigStore.load(ctx) }
     val health = services.flags.healthFeatures
     val disabledIds = remember(remote, health) { remote.disabledIds(health) }
-    // While the first-visit guide is open the Ask circle hides: it floats over the
+    // While the first-visit guide is open the Ask pill hides: it floats over the
     // Scaffold content, and the guide's «فهمت» row is exactly where it sits.
     var tutorialOpen by remember { mutableStateOf(false) }
+    // Same scroll rule outside home as on it (Ahmed 17 Dec): hide while
+    // scrolling down, back on scroll up or 600ms after the scroll stops.
+    // The shell observes nested-scroll deltas without consuming any, so
+    // every screen's own scroller drives the one pill.
+    var askScrollVisible by remember { mutableStateOf(true) }
+    var askScrollStamp by remember { mutableLongStateOf(0L) }
+    val askScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y < -8f) { askScrollVisible = false; askScrollStamp = System.nanoTime() }
+                else if (consumed.y > 8f) { askScrollVisible = true; askScrollStamp = System.nanoTime() }
+                return Offset.Zero
+            }
+        }
+    }
+    LaunchedEffect(askScrollStamp) {
+        if (askScrollStamp != 0L) { kotlinx.coroutines.delay(600); askScrollVisible = true }
+    }
+    LaunchedEffect(cur.tab) { askScrollVisible = true }
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
     // The crash report needs to know where the person was; the shell is the one place that always knows.
@@ -93,14 +116,14 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     } else {
         val entry = Routes.entries[cur.tab]
         // The Mushaf reader is a full-screen overlay inside the worship tab:
-        // while it is open the bottom tab bar and the Ask-Rafeeq circle hide
+        // while it is open the bottom tab bar and the Ask-Rafeeq pill hide
         // (both covered the page and its slider in Ahmed's video). The
         // reader host owns the flag; every other screen is untouched.
         val mushafReaderOpen = eg.rafeeq.app.mushaf.MushafReaderVisibility.open
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
             if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Box(Modifier.padding(pad).fillMaxSize().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
                 // Calm tab transition: a short fade, no slide, no bounce.
                 // Keyed by tab only, so moving inside a section (routes,
                 // sheets, the Mushaf reader) never re-animates or resets.
@@ -119,14 +142,23 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
                 onOpenChange = { tutorialOpen = it },
             )
         }
-        // Ask Rafeeq circle on every non-home screen; home keeps its own
-        // scroll-aware FAB. Not composed at all on the permissions intro
-        // or while the Mushaf reader is open (video2 — it covered the
-        // page and its slider); hidden while the first-visit guide is
-        // open (report39 — it floats over the guide's «فهمت» row); the
-        // host itself hides it while the assistant sheet or keyboard is
-        // open. The circle never moves; these are visibility rules only.
-        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(services, hidden = tutorialOpen)
+        // Ask Rafeeq pill on every non-home screen; home keeps its own
+        // scroll-aware pill, so the host pill must stay hidden there or
+        // two pills stack in the same corner and the host's always-visible
+        // one defeats home's hide-on-scroll. Not composed at all on the
+        // permissions intro or while the Mushaf reader is open (video2 —
+        // it covered the page and its slider); hidden while the
+        // first-visit guide is open (report39 — it floats over the
+        // guide's «فهمت» row); the host itself hides it while the
+        // assistant sheet or keyboard is open. Worship and emergency keep
+        // the pill, matching web. A dashboard-disabled «ask» section hides
+        // its entry too, the same rule the web shell applies; the toggle
+        // must not leave a working assistant behind.
+        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(
+            services,
+            hidden = tutorialOpen || !remote.isEnabled("ask", health) || cur.tab == "home",
+            scrollVisible = askScrollVisible,
+        )
     }
     }
     }

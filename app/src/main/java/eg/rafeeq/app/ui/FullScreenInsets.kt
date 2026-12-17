@@ -20,8 +20,7 @@ import androidx.compose.ui.Modifier
  * - Pro: banner/card/wall usages inside Profile accountTools; the
  *   pro/ui definitions are not in the local tree. No full-screen
  *   paywall exists locally.
- * - Compass: angle calc only, no screen yet; route names already
- *   reserved in AskFabScope.
+ * - Compass: angle calc only, no screen yet.
  *
  * So instead of reshipping stale copies of those screens, this is the
  * one modifier a standalone surface uses the day it lands (full-screen

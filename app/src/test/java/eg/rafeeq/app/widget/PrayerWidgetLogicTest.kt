@@ -147,8 +147,51 @@ class PrayerWidgetLogicTest {
     }
 
     @Test
-    fun `with no place the widget names no city and shows no time`() {
-        assertEquals(WidgetState.NoPlace, PrayerWidgetLogic.state(snapshot(riyadh, place = ""), 1796634000000L))
+    fun `a blank place is labelled from any real zone, not Cairo by name only`() {
+        // The device snapshot that hid 62 days: place "" on a non-Cairo zone.
+        val riyadhState = PrayerWidgetLogic.state(snapshot(riyadh, place = ""), 1796634000000L) as WidgetState.Ready
+        assertEquals("Riyadh", riyadhState.place)
+        val cairoState = PrayerWidgetLogic.state(
+            snapshot(riyadh, place = "", zone = "Africa/Cairo"), 1796634000000L
+        ) as WidgetState.Ready
+        assertEquals("القاهرة", cairoState.place)
+        // Ahmed 2026-12-17: no known place shows Cairo by default, explicitly labelled,
+        // never «افتح رفيق عشان نعرف مكانك» and never NoPlace.
+        val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
+        val defaultState = PrayerWidgetLogic.state(
+            WidgetSnapshot(), now, "Asia/Riyadh"
+        ) as WidgetState.Ready
+        assertEquals("القاهرة · افتراضي", defaultState.place)
+        assertEquals("الفجر", defaultState.nextLabel)
+        assertTrue(defaultState.nextTime.isNotEmpty())
+        val badZone = PrayerWidgetLogic.state(
+            snapshot(riyadh, place = "", zone = "Not/AZone"), now, "Asia/Riyadh"
+        ) as WidgetState.Ready
+        assertEquals("القاهرة · افتراضي", badZone.place)
+    }
+
+    @Test
+    fun `a stale blank place on Los Angeles days heals to Cairo on a Cairo device`() {
+        // Instinct's device proof: device Africa/Cairo, stored place "" + timezone
+        // America/Los_Angeles over 62 days, clock drawing 2:42 PM American time.
+        val cairoDays = listOf(
+            day("2026-12-17", "05:12", "06:45", "11:51", "14:39", "16:58", "18:21"),
+            day("2026-12-18", "05:13", "06:46", "11:52", "14:40", "16:59", "18:22"),
+        )
+        val stale = snapshot(cairoDays, place = "", zone = "America/Los_Angeles")
+        val healed = PrayerWidgetLogic.healed(stale, "Africa/Cairo")
+        assertEquals("القاهرة · افتراضي", healed.place)
+        assertEquals("Africa/Cairo", healed.timezone)
+        // 2026-12-17 00:41 Cairo: before Fajr, next is today's Fajr 05:12.
+        val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
+        val state = PrayerWidgetLogic.state(stale, now, "Africa/Cairo") as WidgetState.Ready
+        assertEquals("القاهرة · افتراضي", state.place)
+        assertEquals("05:12 ص", state.nextTime)
+        // An Egypt place stored on the American zone heals the same way, any governorate.
+        val giza = PrayerWidgetLogic.healed(
+            snapshot(cairoDays, place = "الجيزة", zone = "America/Los_Angeles"), "America/Los_Angeles"
+        )
+        assertEquals("Africa/Cairo", giza.timezone)
     }
 
     @Test
@@ -214,6 +257,7 @@ class PrayerWidgetLogicTest {
         val ready = state as WidgetState.Ready
         assertTrue(ready.friday)
         assertEquals("الجمعة", ready.rows.first { it.key == KEY_DHUHR }.label)
+        assertEquals("الجمعة", ready.allRows.first { it.key == KEY_DHUHR }.label)
     }
 
     @Test
@@ -231,5 +275,91 @@ class PrayerWidgetLogicTest {
         assertEquals("٠٢:٤٥" to "م", PrayerWidgetLogic.timeParts("٠٢:٤٥ م"))
         assertEquals("05:01" to "", PrayerWidgetLogic.timeParts("05:01"))
         assertEquals("" to "", PrayerWidgetLogic.timeParts(""))
+    }
+
+    @Test
+    fun `egypt matching is per token, so Misrata and look-alike foreign labels stay foreign`() {
+        assertTrue(PrayerWidgetLogic.isEgyptPlace("مصر · القاهرة"))
+        assertTrue(PrayerWidgetLogic.isEgyptPlace("الجيزة"))
+        assertTrue(PrayerWidgetLogic.isEgyptPlace("مصر · الدقهلية (المنصورة)"))
+        assertTrue(PrayerWidgetLogic.isEgyptPlace("Egypt · Cairo"))
+        assertTrue(PrayerWidgetLogic.isEgyptPlace("القاهرة · افتراضي"))
+        // Substrings of Egypt names inside foreign labels are not Egypt.
+        assertFalse(PrayerWidgetLogic.isEgyptPlace("ليبيا · مصراتة"))
+        assertFalse(PrayerWidgetLogic.isEgyptPlace("الصحراء الغربية · العيون"))
+        assertFalse(PrayerWidgetLogic.isEgyptPlace("تيمور الشرقية · ديلي"))
+        assertFalse(PrayerWidgetLogic.isEgyptPlace("السعودية · الرياض"))
+        assertFalse(PrayerWidgetLogic.isEgyptPlace("حسب موقع الجهاز"))
+        val misrata = PrayerWidgetLogic.healed(
+            snapshot(riyadh, place = "ليبيا · مصراتة", zone = "Africa/Tripoli"), "Africa/Cairo"
+        )
+        assertEquals("ليبيا · مصراتة", misrata.place)
+        assertEquals("Africa/Tripoli", misrata.timezone)
+        assertFalse(misrata.isDefaultPlace)
+    }
+
+    @Test
+    fun `the default place computes Cairo even over a stored row with blank times`() {
+        val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
+        val blankRow = WidgetSnapshot(
+            place = "القاهرة · افتراضي",
+            timezone = "Africa/Cairo",
+            days = listOf(day("2026-12-17", "", "", "", "", "", "")),
+            isDefaultPlace = true
+        )
+        val state = PrayerWidgetLogic.state(blankRow, now, "Asia/Riyadh") as WidgetState.Ready
+        assertEquals("القاهرة · افتراضي", state.place)
+        assertEquals("الفجر", state.nextLabel)
+        assertEquals("05:12 ص", state.nextTime)
+    }
+
+    @Test
+    fun `between Isha and Fajr the progress bar floors on yesterday's Isha, not zero`() {
+        // 2026-12-08 02:00 in Riyadh: yesterday's Isha 18:34 floors the bar to Fajr 05:02.
+        val now = java.time.Instant.parse("2026-12-07T23:00:00Z").toEpochMilli()
+        val state = PrayerWidgetLogic.state(snapshot(riyadh), now) as WidgetState.Ready
+        assertEquals("الفجر", state.nextLabel)
+        assertEquals(
+            java.time.Instant.parse("2026-12-07T15:34:00Z").toEpochMilli(),
+            state.previousAtMillis
+        )
+        val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
+        assertTrue(fraction.toString(), fraction > 0f && fraction < 1f)
+        // The Cairo default computes yesterday too: 00:41 Cairo floors on 16 Dec Isha.
+        val defaultNow = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
+        val defaultState = PrayerWidgetLogic.state(WidgetSnapshot(), defaultNow, "Asia/Riyadh")
+            as WidgetState.Ready
+        assertTrue(defaultState.previousAtMillis in
+            java.time.Instant.parse("2026-12-16T16:00:00Z").toEpochMilli()..
+            java.time.Instant.parse("2026-12-16T17:00:00Z").toEpochMilli())
+    }
+
+    @Test
+    fun `after Fajr and before Shuruq the next prayer is Dhuhr and Shuruq is never next`() {
+        // 2026-12-07 05:30 in Riyadh: Fajr 05:01 passed, Shuruq 06:24 still ahead.
+        val now = java.time.Instant.parse("2026-12-07T02:30:00Z").toEpochMilli()
+        val state = PrayerWidgetLogic.state(snapshot(riyadh), now) as WidgetState.Ready
+        assertEquals("الظهر", state.nextLabel)
+        val shuruq = state.allRows.first { it.key == KEY_SUNRISE }
+        assertTrue(shuruq.isEvent)
+        assertFalse(shuruq.isNext)
+        assertFalse(shuruq.isPast)
+        assertTrue(state.allRows.first { it.key == KEY_FAJR }.isPast)
+        assertEquals(
+            java.time.Instant.parse("2026-12-07T02:01:00Z").toEpochMilli(),
+            state.previousAtMillis
+        )
+    }
+
+    @Test
+    fun `a known city anywhere keeps its own place and zone, never the Cairo default`() {
+        val healed = PrayerWidgetLogic.healed(snapshot(riyadh), "Africa/Cairo")
+        assertEquals("السعودية · الرياض", healed.place)
+        assertEquals("Asia/Riyadh", healed.timezone)
+        assertFalse(healed.isDefaultPlace)
+        val day = PrayerWidgetLogic.defaultCairoDay("2026-12-17")!!
+        // Egyptian-method Cairo, 17 Dec 2026: Fajr about 05:12, Maghrib about 16:58.
+        assertTrue(day.fajr, day.fajr in "05:10".."05:14")
+        assertTrue(day.maghrib, day.maghrib in "16:56".."17:00")
     }
 }

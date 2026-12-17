@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -64,33 +66,33 @@ object ProPaywallCopy {
 
     /** ISO-8601 billing period from Play -> Arabic label. Unknown = null, never guessed. */
     fun periodLabelAr(iso: String?): String? = when (iso) {
-        "P1W" -> "أسبوعي"
-        "P1M" -> "شهري"
-        "P3M" -> "كل 3 شهور (مصر فقط)"
-        "P6M" -> "كل 6 شهور"
-        "P1Y" -> "سنوي"
+        "P1W" -> ProTravelChrome.tr("أسبوعي")
+        "P1M" -> ProTravelChrome.tr("شهري")
+        "P3M" -> ProTravelChrome.tr("كل 3 شهور (مصر فقط)")
+        "P6M" -> ProTravelChrome.tr("كل 6 شهور")
+        "P1Y" -> ProTravelChrome.tr("سنوي")
         else -> null
     }
 
     fun sourceLabelAr(source: GrantSource): String = when (source) {
-        GrantSource.PLAY_PURCHASE -> "اشتراكك شغال من جوجل بلاي."
-        GrantSource.SERVER_SUBSCRIPTION -> "اشتراكك مفعّل على حسابك."
-        GrantSource.MANUAL_GRANT -> "Pro مفعّل على حسابك من الإدارة."
+        GrantSource.PLAY_PURCHASE -> ProTravelChrome.tr("اشتراكك شغال من جوجل بلاي.")
+        GrantSource.SERVER_SUBSCRIPTION -> ProTravelChrome.tr("اشتراكك مفعّل على حسابك.")
+        GrantSource.MANUAL_GRANT -> ProTravelChrome.tr("Pro مفعّل على حسابك من الإدارة.")
     }
 
     /** What to tell the user after a purchase attempt. Cancel is silent (null). */
     fun outcomeMessageAr(outcome: PurchaseOutcome, nowPro: Boolean): String? = when (outcome) {
         is PurchaseOutcome.Success ->
-            if (nowPro) "تمام، Pro بقى شغال على حسابك."
-            else "الشراء تم، ولسه بنأكد التفعيل — دوس «استرجاع المشتريات» لو ما ظهرش."
+            if (nowPro) ProTravelChrome.tr("تمام، Pro بقى شغال على حسابك.")
+            else ProTravelChrome.tr("الشراء تم، ولسه بنأكد التفعيل — دوس «استرجاع المشتريات» لو ما ظهرش.")
         PurchaseOutcome.UserCancelled -> null
         is PurchaseOutcome.Failed ->
-            "الشراء ما كملش. اتأكد من وسيلة الدفع في جوجل بلاي وجرّب تاني."
+            ProTravelChrome.tr("الشراء ما كملش. اتأكد من وسيلة الدفع في جوجل بلاي وجرّب تاني.")
     }
 
     fun restoreMessageAr(nowPro: Boolean): String =
-        if (nowPro) "لقينا اشتراكك، Pro شغال."
-        else "ما لقيناش اشتراك شغال على حساب جوجل بلاي ده."
+        if (nowPro) ProTravelChrome.tr("لقينا اشتراكك، Pro شغال.")
+        else ProTravelChrome.tr("ما لقيناش اشتراك شغال على حساب جوجل بلاي ده.")
 }
 
 /**
@@ -125,7 +127,7 @@ class ProPaywallController(
             store.refresh()
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            _messageAr.value = "تعذر الوصول لجوجل بلاي دلوقتي. جرّب تاني."
+            _messageAr.value = ProTravelChrome.tr("تعذر الوصول لجوجل بلاي دلوقتي. جرّب تاني.")
         } finally {
             _busy.value = false
         }
@@ -144,7 +146,7 @@ class ProPaywallController(
                 ProPaywallCopy.outcomeMessageAr(outcome, store.state.value.isPro)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            _messageAr.value = "الشراء ما كملش. جرّب تاني."
+            _messageAr.value = ProTravelChrome.tr("الشراء ما كملش. جرّب تاني.")
         } finally {
             _busy.value = false
         }
@@ -159,7 +161,7 @@ class ProPaywallController(
             _messageAr.value = ProPaywallCopy.restoreMessageAr(store.state.value.isPro)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            _messageAr.value = "تعذر استرجاع المشتريات دلوقتي. جرّب تاني."
+            _messageAr.value = ProTravelChrome.tr("تعذر استرجاع المشتريات دلوقتي. جرّب تاني.")
         } finally {
             _busy.value = false
         }
@@ -196,7 +198,7 @@ fun ProPaywallScreen(
 
     val state = PaywallModel.state(entitlement, availability, products)
 
-    ScreenScaffold(title = "رفيق Pro", onBack = onBack) {
+    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack) {
         // Designed band, old identity: Nile -> teal.
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
@@ -205,7 +207,7 @@ fun ProPaywallScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 Text(
-                    "الاشتراك بيتم وبيتجدد من جوجل بلاي، وتقدر تلغيه في أي وقت من حسابك هناك.",
+                    ProTravelChrome.tr("الاشتراك بيتم وبيتجدد من جوجل بلاي، وتقدر تلغيه في أي وقت من حسابك هناك."),
                     color = p.mint,
                     fontSize = RafeeqType.caption,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -214,10 +216,10 @@ fun ProPaywallScreen(
         }
 
         when (state) {
-            PaywallState.Loading -> LoadingState("بنجيب الأسعار من جوجل بلاي…")
+            PaywallState.Loading -> LoadingState(ProTravelChrome.tr("بنجيب الأسعار من جوجل بلاي…"))
 
             PaywallState.AlreadyPro -> RfCard {
-                SectionTitle("Pro شغال على حسابك")
+                SectionTitle(ProTravelChrome.tr("Pro شغال على حسابك"))
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 entitlement.sources.forEach { source ->
                     MutedText(ProPaywallCopy.sourceLabelAr(source), size = 13)
@@ -230,7 +232,7 @@ fun ProPaywallScreen(
                         Row(Modifier.fillMaxWidth()) {
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    product.title.ifBlank { "رفيق Pro" },
+                                    product.title.ifBlank { ProTravelChrome.tr("رفيق Pro") },
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
@@ -252,7 +254,7 @@ fun ProPaywallScreen(
                         }
                         Spacer(Modifier.height(RafeeqSpacing.sm))
                         RfButton(
-                            text = "اشترك",
+                            text = ProTravelChrome.tr("اشترك"),
                             enabled = !busy,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
@@ -273,12 +275,21 @@ fun ProPaywallScreen(
             }
 
             is PaywallState.Unavailable -> RfCard {
-                SectionTitle("الاشتراك مش متاح دلوقتي")
+                // Muse's copy (17 Dec), verbatim: the store path says what to check and where
+                // restore lives, instead of a dead end. Two buttons only - retry and restore.
+                SectionTitle(ProTravelChrome.tr("مش قادرين نوصل لجوجل بلاي دلوقتي"))
                 Spacer(Modifier.height(RafeeqSpacing.sm))
-                MutedText(state.reasonAr, size = 13)
+                MutedText(
+                    ProTravelChrome.tr(
+                        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل " +
+                            "مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك " +
+                            "من الزرار اللي تحت."
+                    ),
+                    size = 13
+                )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButtonSecondary(
-                    text = "جرّب تاني",
+                    text = ProTravelChrome.tr("جرّب تاني"),
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { scope.launch { controller.load() } },
@@ -294,7 +305,7 @@ fun ProPaywallScreen(
         // must find the subscription again without buying twice.
         if (state !is PaywallState.Loading) {
             RfButtonSecondary(
-                text = "استرجاع المشتريات",
+                text = ProTravelChrome.tr("استرجاع المشتريات"),
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { scope.launch { controller.restore() } },

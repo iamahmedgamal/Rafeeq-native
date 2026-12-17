@@ -77,6 +77,15 @@ class SyncPayloadsTest {
     }
 
     @Test
+    fun aTombstoneDeletesTheLocalKey() {
+        val s = store("theme" to "classic", "rfq_app_theme" to "royal")
+        val payload = "{\"keys\":{\"theme\":\"dark\"},\"deletedKeys\":{\"rfq_app_theme\":400}}"
+        assertTrue(SyncPayloads.apply(SyncDocs.SETTINGS, payload, s, null))
+        assertEquals("dark", s.get("theme"))
+        assertNull(s.get("rfq_app_theme"))
+    }
+
+    @Test
     fun aChatsPayloadThatIsNotAListIsRefused() {
         assertFalse(SyncPayloads.apply(SyncDocs.CHATS, "{\"keys\":{}}", MemoryStore(), null))
     }

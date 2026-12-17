@@ -49,6 +49,8 @@ object PrayerScheduler {
     ): List<Planned> {
         val out = mutableListOf<Planned>()
         days.take(DAYS).forEachIndexed { di, day ->
+            // A high-latitude day the chosen rule could not put in order is never called to.
+            if (!eg.rafeeq.app.worship.HighLatitude.dayUsable(day)) return@forEachIndexed
             PRAYERS.forEachIndexed { pi, (key, _) ->
                 val mode = prefs.prayers[key] ?: "adhan"
                 if (mode == "off") return@forEachIndexed

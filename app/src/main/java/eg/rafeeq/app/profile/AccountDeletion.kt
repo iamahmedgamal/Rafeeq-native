@@ -1,20 +1,22 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.vault.VaultCrypto
 
 /**
- * What a deletion request can honestly do on the device today.
+ * The published deletion routes beside the in-app queue.
  *
- * The server action that deletes an account does not exist yet: /api/community authenticates before it dispatches, so
- * an action name cannot even be probed from outside, and the web client carries no delete action at all - the published
- * route is a request by email or the /delete-account page. So the app does the local half and says which half it did:
- * the device's own data goes, the account itself does not, and no screen may present the first as the second.
+ * The server queue exists and works (/api/account request_deletion: recorded now, executed after
+ * 7 days, cancellable until then — see AccountDeletionRequest and ProfileLane). This object holds
+ * only the fallback routes a screen can offer when that request cannot be registered: the public
+ * /delete-account page and a prefilled email the user sends from their own mail app.
  */
 object AccountDeletion {
     const val PAGE = "https://rafeeq-eg.pages.dev/delete-account"
     const val EMAIL = "rafeeqapp.eg@gmail.com"
-    const val SUBJECT = "طلب حذف حساب رفيق"
+    val SUBJECT get() = HomeProfileChrome.tr("طلب حذف حساب رفيق")
 
     /**
      * What the wipe leaves alone, and why each one stays:

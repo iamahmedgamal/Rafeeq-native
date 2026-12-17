@@ -1,5 +1,7 @@
 package eg.rafeeq.app.products.ui
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -36,6 +38,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.products.Product
 import eg.rafeeq.app.products.ProductLogic
+import eg.rafeeq.app.share.ShareCards
+import eg.rafeeq.app.share.ShareResultButton
 import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.products.ProductSheetLogic
 import eg.rafeeq.app.ui.kit.MutedText
@@ -77,8 +81,18 @@ fun ProductSheetContent(
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
-        TextButton(onClick = onBack) { Text("رجوع للدليل") }
+        TextButton(onClick = onBack) { Text(ProductsSearchAssistantChrome.tr("رجوع للدليل")) }
         SheetHeader(product)
+        // Share this verdict as a clean card with the download link.
+        ShareResultButton(ProductsSearchAssistantChrome.tr("شارك بطاقة المنتج"), kind = "product") {
+            ShareCards.product(
+                name = ProductLogic.displayName(product.name),
+                verdict = ProductSheetLogic.verdictLabel(product),
+                category = ProductLogic.categoryLabel(product.category),
+                origin = product.origin ?: "",
+                alternatives = product.alternatives.map { it.name },
+            )
+        }
         FactRows(product)
         ProductSheetLogic.campaignBlock(product)?.let { CampaignCard(it) }
         AlternativesCards(product)
@@ -165,7 +179,7 @@ private fun FactRows(product: Product) {
 @Composable
 private fun CampaignCard(block: ProductSheetLogic.CampaignBlock) {
     RfCard {
-        SectionTitle("سبب التصنيف")
+        SectionTitle(ProductsSearchAssistantChrome.tr("سبب التصنيف"))
         block.reason?.let { Text(it, fontSize = RafeeqType.body) }
         block.campaign?.let { MutedText(it) }
     }
@@ -197,12 +211,12 @@ private fun AlternativesCards(product: Product) {
 @Composable
 private fun RightsCard() {
     RfCard {
-        SectionTitle("حقوقك كمستهلك")
+        SectionTitle(ProductsSearchAssistantChrome.tr("حقوقك كمستهلك"))
         ProductSheetLogic.RIGHTS_CHECKLIST.forEach { item ->
             Text("• $item", fontSize = RafeeqType.body)
         }
         SheetLink(
-            "صفحة الشكاوى — جهاز حماية المستهلك",
+            ProductsSearchAssistantChrome.tr("صفحة الشكاوى — جهاز حماية المستهلك"),
             ProductSheetLogic.CPA_COMPLAINT_URL,
         )
     }
@@ -220,7 +234,7 @@ private fun ReportCard(product: Product, reporter: ProductReporter?) {
             reporter == null -> MutedText(ProductSheetLogic.REPORT_UNAVAILABLE)
             state == "sending" -> MutedText(ProductSheetLogic.REPORT_SENDING)
             state == "sent" -> MutedText(ProductSheetLogic.REPORT_SENT)
-            state == "already" -> MutedText("المنتج ده مبلغ عنه قبل كده وهو في قائمة المراجعة.")
+            state == "already" -> MutedText(ProductsSearchAssistantChrome.tr("المنتج ده مبلغ عنه قبل كده وهو في قائمة المراجعة."))
             state == "limit" -> MutedText(ProductSheetLogic.REPORT_LIMIT)
             state == "signin" -> MutedText(ProductSheetLogic.REPORT_SIGNIN)
             state == "failed" -> {
@@ -277,6 +291,6 @@ private fun SheetLink(label: String, url: String) {
                 }.isFailure
             }.padding(vertical = RafeeqSpacing.xs),
         )
-        if (failed) MutedText("الرابط ما فتحش على الجهاز ده.")
+        if (failed) MutedText(ProductsSearchAssistantChrome.tr("الرابط ما فتحش على الجهاز ده."))
     }
 }

@@ -75,6 +75,17 @@ android {
       buildConfigField("boolean", "PLAY_BUILD", "true")
     }
   }
+  buildTypes {
+    // Play readiness (Muse, 16 Dec): release was the implicit default — no minify, no
+    // resource shrink, so the AAB shipped every dex and resource whole. Signing stays
+    // with the authority holder's keystore (never in the repo); bundlePlayRelease is
+    // the Play artifact, assembleWebsiteRelease the site APK.
+    release {
+      isMinifyEnabled = true
+      isShrinkResources = true
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+    }
+  }
   buildFeatures { compose = true; buildConfig = true }
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
   compileOptions {
@@ -86,10 +97,9 @@ android {
     sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17
   }
   kotlinOptions { jvmTarget = "17" }
-  // Temporary workaround until the orphaned transportPrices *.json.gz files are deleted
-  // via a real checkout (snapshot-push cannot delete): the .json twins already carry the
-  // data and the index references no .gz file, so AAPT ignores them and the duplicate-
-  // resources merge error (CI run #16) goes away. Delete the .gz files properly later.
+  // The orphaned transportPrices *.json.gz files were deleted 2026-12-17 (the index
+  // references plain .json only). The !*.gz pattern stays as a guard so a stray .gz
+  // asset can never reintroduce the duplicate-resources merge error (CI run #16).
   aaptOptions { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.gz" }
   // The shot sources live in ONE tree, src/screenshotTest/kotlin. They used to be copied into src/test as well,
   // and the line below added the second copy on top of the first, so every Paparazzi run died on "Redeclaration"
@@ -194,7 +204,7 @@ dependencies {
   implementation("androidx.camera:camera-view:1.3.4")
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
-  implementation("com.android.billingclient:billing-ktx:6.2.1")
+  implementation("com.android.billingclient:billing-ktx:7.1.1")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without

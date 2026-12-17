@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -29,14 +31,14 @@ private class WallPlayBilling(
     override suspend fun loadPlans(): List<PlayPlan> =
         gateway.queryProducts().map { PlayPlan(it.productId, it.productId, it.formattedPrice) }
     override suspend fun buy(plan: PlayPlan): String? {
-        val act = activity() ?: throw IllegalStateException("تعذر فتح الدفع دلوقتي")
+        val act = activity() ?: throw IllegalStateException(ProTravelChrome.tr("تعذر فتح الدفع دلوقتي"))
         return when (val outcome = gateway.launchPurchase(act, plan.productId)) {
             is PurchaseOutcome.Success -> {
                 if (!outcome.purchase.acknowledged) gateway.acknowledge(outcome.purchase.purchaseToken)
                 null
             }
-            PurchaseOutcome.UserCancelled -> throw IllegalStateException("العملية اتلغت")
-            is PurchaseOutcome.Failed -> throw IllegalStateException("تعذر إتمام الشراء دلوقتي")
+            PurchaseOutcome.UserCancelled -> throw IllegalStateException(ProTravelChrome.tr("العملية اتلغت"))
+            is PurchaseOutcome.Failed -> throw IllegalStateException(ProTravelChrome.tr("تعذر إتمام الشراء دلوقتي"))
         }
     }
     override suspend fun restore(): String? =
@@ -62,6 +64,7 @@ fun ProWall(services: AppServices, title: String, description: String) {
             SubscriptionCard(
                 status = null, loading = false, viaFamily = false, startExpanded = true,
                 billing = billing,
+                promo = remember { eg.rafeeq.app.pro.HttpPromoRedeemer(services.http, services.auth) },
                 manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
                 manualPro = {
                     if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) ManualProBlock(

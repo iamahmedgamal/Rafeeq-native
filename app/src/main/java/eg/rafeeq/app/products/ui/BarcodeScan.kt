@@ -1,5 +1,7 @@
 package eg.rafeeq.app.products.ui
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -75,20 +77,20 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         if (granted && !cameraFailed) {
             CameraPreview(onCode) { cameraFailed = true }
-            MutedText("وجّه الكاميرا على الباركود وهيلقطه لوحده.")
+            MutedText(ProductsSearchAssistantChrome.tr("وجّه الكاميرا على الباركود وهيلقطه لوحده."))
         } else if (granted) {
             // A black preview with «وجّه الكاميرا» is a dead control; say it failed and keep manual entry.
-            MutedText("الكاميرا ما اشتغلتش على الجهاز ده. اكتب الباركود يدويًا تحت.")
+            MutedText(ProductsSearchAssistantChrome.tr("الكاميرا ما اشتغلتش على الجهاز ده. اكتب الباركود يدويًا تحت."))
         } else {
             MutedText(
                 if (asked) BarcodeLogic.CAMERA_DENIED
                 else BarcodeLogic.CAMERA_RATIONALE,
             )
-            RfChip("فعّل الكاميرا", selected = false) {
+            RfChip(ProductsSearchAssistantChrome.tr("فعّل الكاميرا"), selected = false) {
                 launcher.launch(Manifest.permission.CAMERA)
             }
         }
-        RfChip("إغلاق المسح", selected = false) { onClose() }
+        RfChip(ProductsSearchAssistantChrome.tr("إغلاق المسح"), selected = false) { onClose() }
     }
 }
 
@@ -109,7 +111,13 @@ private fun CameraPreview(onCode: (String) -> Unit, onError: () -> Unit = {}) {
             val previewView = PreviewView(ctx)
             val providerFuture = ProcessCameraProvider.getInstance(ctx)
             providerFuture.addListener({
-                val provider = providerFuture.get()
+                // get() rethrows a failed camera-provider init (no camera,
+                // provider died): that is the cameraFailed state, not a crash.
+                val provider = runCatching { providerFuture.get() }.getOrNull()
+                if (provider == null) {
+                    previewView.post { onError() }
+                    return@addListener
+                }
                 val preview = Preview.Builder().build().also {
                     it.setSurfaceProvider(previewView.surfaceProvider)
                 }
@@ -146,14 +154,16 @@ private fun CameraPreview(onCode: (String) -> Unit, onError: () -> Unit = {}) {
  * analysis frames arrive upright enough for 1D decoding in practice —
  * device verification item in the manifest).
  */
-private fun decode(image: ImageProxy): String? {
+private fun decode(image: ImageProxy): String? = runCatching { decodeFrame(image) }.getOrNull()
+
+private fun decodeFrame(image: ImageProxy): String? {
     val plane = image.planes.firstOrNull() ?: return null
     val buffer = plane.buffer
     val bytes = ByteArray(buffer.remaining())
     buffer.get(bytes)
     val width = image.width
     val height = image.height
-    if (bytes.size < width * height) return null
+    if (width <= 0 || height <= 0 || bytes.size < width * height) return null
     val source = PlanarYUVLuminanceSource(
         bytes, width, height, 0, 0, width, height, false,
     )

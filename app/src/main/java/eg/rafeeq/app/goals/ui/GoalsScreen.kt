@@ -53,7 +53,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val store = services.store
     // «لسه مفيش أهداف» is a claim about the list. A payload that would not parse cannot support that claim, so the
     // screen gets the read's own outcome instead of an empty list it did not read.
-    val goalState = remember { GoalsStore.readState(store.get(GoalsStore.KEY)) }
+    val goalState = remember { GoalsStore.readState(store.get(GoalsStore.KEY), store.get(GoalsStore.DELETED_KEY)) }
     var items by remember { mutableStateOf(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(goalState)) }
     val goalsUnreadable = goalState is eg.rafeeq.app.storage.Stored.Broken
     var title by remember { mutableStateOf("") }
@@ -65,8 +65,16 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val titleFocus = remember { FocusRequester() }
 
     fun save(next: List<GoalsStore.Goal>) {
-        items = next
-        store.set(GoalsStore.KEY, GoalsStore.write(next))
+        val kept = GoalsStore.withoutDeleted(next, store.get(GoalsStore.DELETED_KEY))
+        items = kept
+        store.set(GoalsStore.KEY, GoalsStore.write(kept, store.get(GoalsStore.DELETED_KEY)))
+    }
+
+    fun deleteGoal(doomed: GoalsStore.Goal) {
+        // Tombstone first, so a stale copy from another device cannot resurrect it.
+        val (next, sidecar) = GoalsStore.delete(items, doomed.id, store.get(GoalsStore.DELETED_KEY), services.clock().toEpochMilli())
+        store.set(GoalsStore.DELETED_KEY, sidecar)
+        save(next)
     }
 
     val stats = GoalsStore.stats(items)
@@ -80,7 +88,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             title = { Text("تحذف الهدف؟", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
             text = { Text("«${doomed.title}» هيتمسح نهائي، ومفيش رجوع.", fontSize = RafeeqType.caption) },
             confirmButton = {
-                TextButton(onClick = { save(GoalsStore.remove(items, doomed.id)); confirmDelete = null }) { Text("احذف") }
+                TextButton(onClick = { deleteGoal(doomed); confirmDelete = null }) { Text("احذف") }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("إلغاء") } }
         )
