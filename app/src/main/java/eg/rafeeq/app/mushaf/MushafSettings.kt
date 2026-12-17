@@ -136,6 +136,9 @@ class MushafSettings(
                 m.postConcat(hueRotateMatrix(180f))
                 m.postConcat(contrastMatrix(1.25f))
                 m.postConcat(brightnessMatrix(0.95f * b))
+                // Muse (2026-12-17): the night page must sit on the app's dark base
+                // #091D20, not pure black, so the sheet reads as part of the screen.
+                m.postConcat(nightBaseMatrix(m, 9, 29, 32))
                 m
             }
             ReaderMode.SEPIA -> {
@@ -152,6 +155,35 @@ class MushafSettings(
                 it.postConcat(brightnessMatrix(0.84f))
             }
         }
+    }
+
+    /**
+     * Muse (2026-12-17): the night page sits on the app's dark base #091D20 instead of
+     * pure black, so the page reads as part of the screen rather than a black hole.
+     *
+     * out = c + (1 - c)·in per channel: the page's white paper lands on exactly c, and
+     * the light ink stays light. [chain] is the night matrix this is appended to, and its
+     * own white output is read from the composed values because the chain is never
+     * clamped between steps — white paper leaves it at about -6.18, so a bare +c offset
+     * would give #03181B instead of #091D20.
+     */
+    private fun nightBaseMatrix(chain: ColorMatrix, r: Int, g: Int, b: Int): ColorMatrix {
+        val v = chain.array
+        val target = floatArrayOf(r.toFloat(), g.toFloat(), b.toFloat())
+        val scale = FloatArray(3) { i -> 1f - target[i] / 255f }
+        val translate = FloatArray(3) { i ->
+            val o = i * 5
+            val white = (v[o] + v[o + 1] + v[o + 2] + v[o + 3]) * 255f + v[o + 4]
+            target[i] - scale[i] * white
+        }
+        return ColorMatrix(
+            floatArrayOf(
+                scale[0], 0f, 0f, 0f, translate[0],
+                0f, scale[1], 0f, 0f, translate[1],
+                0f, 0f, scale[2], 0f, translate[2],
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
     }
 
     private fun brightnessMatrix(f: Float): ColorMatrix {
