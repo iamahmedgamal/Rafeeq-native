@@ -41,7 +41,9 @@ probe() { # probe <name> <regex> [<wait-seconds>]
     sleep 3
   done
   # الفشل بيطبع الشاشة اللي إحنا فيها فعلًا، عشان السبب يبقى مقروء من غير رن تاني.
-  log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب | الشاشة: $(texts | head -c 300)"
+  # الفشل بيسيب الشجرة كاملة والنص كامل، عشان السبب يتشخّص من غير رن تاني.
+  keep "$name-failed"; texts > "$OUT/$name-failed-text.txt"
+  log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب | الشاشة: $(head -c 400 "$OUT/$name-failed-text.txt")"
   return 1
 }
 # زر «اسأل رفيق» عائم فوق المحتوى، فالمطلوب إن مفيش نص تحته عند آخر السكرول — بنقيسه من الشجرة.
@@ -81,7 +83,7 @@ for n in root.iter('node'):
             print((x1 + x2) // 2, (y1 + y2) // 2); break
 PYTAP
 ); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
-scroll_top() { local i; for i in 1 2 3 4; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
+scroll_top() { local i; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
 # «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
 scroll_to_end() { local n=${1:-12} i=0 prev="" cur=""
   while [ $i -lt $n ]; do
@@ -481,7 +483,7 @@ fi
 # لوحده مش بيفتح الشيت لأنها عنوان مش حقل.
 tap "القطارات" >/dev/null 2>&1 || true; sleep 4; dump
 tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3
-probe 44-station-sheet 'class="android.widget.EditText"' 10 || true
+probe 44-station-sheet 'android.widget.EditText|اكتب اسم المحطة' 10 || true
 tapclass EditText >/dev/null 2>&1 || true; sleep 1
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 # «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
@@ -552,9 +554,9 @@ fabcheck 60-home
 
 # 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
 if tapscroll "دليل المنتجات"; then
-  sleep 4
+  sleep 18
   clear_overlays || true
-  if probe 62-products 'مش في قائمة المقاطعة [0-9]+' 30; then
+  if probe 62-products 'مش في قائمة المقاطعة [0-9]+' 20 || { clear_overlays || true; probe 62-products 'مش في قائمة المقاطعة [0-9]+' 20; }; then
     python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
@@ -587,6 +589,9 @@ fi
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
-tap "استكمال القراءة" >/dev/null 2>&1 || tapscroll "المصحف" >/dev/null 2>&1 || true; sleep 6
-probe 61-mushaf 'صفحة [0-9]+ من المصحف' 20 || true
+tapx "المصحف" >/dev/null 2>&1 || tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
+if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
+  tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
+  probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || true
+fi
 log "done"
