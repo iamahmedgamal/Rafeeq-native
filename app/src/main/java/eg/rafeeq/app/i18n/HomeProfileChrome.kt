@@ -602,6 +602,14 @@ object HomeProfileChrome {
         "نصيحة من رفيق، مش حديث ولا آية" to "Advice from Rafeeq — not a hadith or a verse",
         "القرآن الكريم" to "The Holy Quran",
         "القرآن الكريم · {ref}" to "The Holy Quran · {ref}",
+        // 18 Dec 2026: the sync attention card and the one-time PIN-loss warning, both rendered on Profile.
+        "المزامنة محتاجة انتباهك" to "Sync needs your attention",
+        "خزنتك كبيرة على المزامنة السحابية، فهي محفوظة على تليفونك بس دلوقتي. لو غيّرت التليفون مش هتلاقيها هناك. قلّل الصور اللي فيها أو خد نسخة احتياطية." to "Your vault is too large for cloud sync, so right now it is saved on your phone only. If you change phones you will not find it there. Remove some images or keep a backup.",
+        "فيه بيانات كبيرة على المزامنة السحابية ومحفوظة على تليفونك بس دلوقتي." to "Some data is too large for cloud sync and is saved on your phone only right now.",
+        "عدّلت نفس البيانات من تليفونين، فخدنا الأحدث. راجع آخر تعديلاتك للتأكد." to "The same data was edited on two phones, so we kept the newer one. Check your latest edits to be sure.",
+        "قبل ما تعمل الرقم السري" to "Before you set the PIN",
+        "الرقم السري ده هو المفتاح الوحيد لخزنتك. لو نسيته، محدش يقدر يفتح الخزنة — لا إحنا ولا أي حد، ومفيش زرار إعادة تعيين. احفظه في مكان آمن بره التليفون." to "This PIN is the only key to your vault. If you forget it, nobody can open the vault — not us and not anyone else, and there is no reset button. Keep it somewhere safe outside the phone.",
+        "فهمت، هحفظ الرقم في مكان آمن" to "Got it, I will keep the number somewhere safe",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

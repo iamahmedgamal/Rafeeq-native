@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.sync.SyncStatus
 import eg.rafeeq.app.sync.SyncStatusHolder
 import eg.rafeeq.app.sync.VaultPinWarning
@@ -40,7 +41,7 @@ fun SyncStatusCard(modifier: Modifier = Modifier) {
 
 @Composable
 fun SyncStatusCardContent(status: SyncStatus, modifier: Modifier = Modifier) {
-    val message = status.message ?: return
+    val message = status.message?.let(HomeProfileChrome::tr) ?: return
     val palette = LocalRafeeq.current
     Column(
         modifier
@@ -51,7 +52,7 @@ fun SyncStatusCardContent(status: SyncStatus, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)
     ) {
         Text(
-            "المزامنة محتاجة انتباهك",
+            HomeProfileChrome.tr("المزامنة محتاجة انتباهك"),
             fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             fontWeight = FontWeight.ExtraBold,
@@ -83,21 +84,21 @@ fun VaultPinWarningCard(onAcknowledge: () -> Unit, modifier: Modifier = Modifier
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
         Text(
-            VaultPinWarning.TITLE,
+            HomeProfileChrome.tr(VaultPinWarning.TITLE),
             fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             fontWeight = FontWeight.ExtraBold,
             color = palette.onCardText
         )
         Text(
-            VaultPinWarning.BODY,
+            HomeProfileChrome.tr(VaultPinWarning.BODY),
             fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             color = palette.mutedText
         )
         TextButton(onClick = onAcknowledge) {
             Text(
-                "فهمت، هحفظ الرقم في مكان آمن",
+                HomeProfileChrome.tr("فهمت، هحفظ الرقم في مكان آمن"),
                 fontSize = RafeeqType.body,
                 fontWeight = FontWeight.Bold
             )
