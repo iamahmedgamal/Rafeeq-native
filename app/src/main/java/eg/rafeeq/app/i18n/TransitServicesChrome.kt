@@ -7,44 +7,16 @@ package eg.rafeeq.app.i18n
  * never station/office/city proper names from data, which stay Arabic beside the English chrome.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 1336. Native is a superset of the web mirror
- * (src/utils/transitServicesI18n.js): it carries native-only entries the
- * web file does not, including 8 government-services Arabic-source labels
- * added 17 Dec 2026 pending web mirror. Regenerating this file from the
- * web source alone would silently drop those entries.
+ * Entries: 1328 (generated from one source for both surfaces).
+ * Web mirror: src/utils/transitServicesI18n.js.
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
-        // 17 Dec 2026: the community route-status pills. The status key stays the data value; only the pill label
-        // is translated here (Ahmed: a control the user reads must speak the interface language).
-        "مؤكد مجتمعياً" to "Community-confirmed",
-        "يحتاج مراجعة" to "Needs review",
-        "راجعه فريق رفيق" to "Reviewed by the Rafeeq team",
-        "بيانات قديمة" to "Outdated data",
-        "مرفوض" to "Rejected",
-        // The five report reasons on the community transit screen: the code is the stored value, these are the labels.
-        "معلومات المسار غير دقيقة" to "Route information is inaccurate",
-        "تغيير في الأجرة / التعريفة" to "Fare or tariff changed",
-        "الخط توقف أو اتلغى" to "The line stopped or was cancelled",
-        "تغيير في المحطات أو الوقفات" to "Stops or stations changed",
-        "معلومات قديمة أو مشبوهة" to "Outdated or suspicious information",
-        // 17 Dec 2026: the fare source line. The source name and the date are data; these templates are chrome.
-        "مراجعة {date}" to "Reviewed {date}",
-        "الوثيقة بتاريخ {date}" to "Document dated {date}",
-        "اتقرأت {date}" to "Read {date}",
-        "المصدر: {source} · {day}" to "Source: {source} · {day}",
-        "السعر المنشور في المصدر: {source} · {day}" to "Price published at the source: {source} · {day}",
-        // The offices card labels: the value is data, the label is chrome.
-        "العنوان: {address}" to "Address: {address}",
-        "المواعيد: {hours}" to "Hours: {hours}",
-        "تليفون: {phone}" to "Phone: {phone}",
-        "ملاحظة: {note}" to "Note: {note}",
         " — {pastDayNote}" to " — {pastDayNote}",
         " — من صفحة الخدمة" to " — from the service page",
         " — من مسار الطلب" to " — from the request path",
         " · {lastRead} {readAt}" to " · {lastRead} {readAt}",
         " · {unknown} غير مؤكد" to " · {unknown} unconfirmed",
-        "{count} رحلة متبقية النهاردة (مش معروضة للبيع)" to "{count} trips left today (not for sale)",
         " · آخر مراجعة " to " · Last reviewed ",
         " · المكان: " to " · Place: ",
         " · قيام {departure} حسب الموقع" to " · Departs {departure} according to the website",
@@ -325,6 +297,8 @@ object TransitServicesChrome {
         "الترددي BRT" to "BRT",
         "التشغيل الحالي غير مؤكد، راجع الجهة قبل التحرك." to "Current operation is unconfirmed; check with the operator before heading out.",
         "التصنيفات" to "Categories",
+        "التصنيفات: {source}" to "Categories: {source}",
+        "إلغاء التصنيف" to "Clear category",
         "التعديل اليدوي مسجّل بتاريخ" to "Manual edit recorded on",
         "التعريفة الرسمية للخدمة" to "Official tariff for the service",
         "التعريفة المسجلة تحتاج مراجعة دورية قبل اعتمادها كسعر حالي." to "The recorded fare needs periodic review before it can be relied on as a current price.",
@@ -408,6 +382,7 @@ object TransitServicesChrome {
         "الشركة بتفتح البيع لنافذة حوالي 30 يوم قدام. اليوم ده برّاها، فمفيش قراءة بنعملها — ده مش معناها إن الخط موقوف." to "The company opens sales for a window of about 30 days ahead. This day is outside it, so we don't read it — that doesn't mean the route is suspended.",
         "الشركة بتنشر ترتيب المحطات بس، مش ميعاد الوصول والقيام عند كل محطة." to "The company publishes only the order of stations, not arrival and departure times at each station.",
         "الشركة: الكل" to "Company: All",
+        "الشركة: {company}" to "Company: {company}",
         "الشروط والتفاصيل من الجهة" to "Terms and details from the authority",
         "الشهداء (1×2)" to "Al-Shohadaa (1×2)",
         "الشيخ زايد" to "Sheikh Zayed",
@@ -1255,6 +1230,24 @@ object TransitServicesChrome {
         "قطار {number} بقى معروض للبيع" to "Train {number} is now on sale",
         "سعر قطار {number} بقى {fresh} ج بدل {prev} ج" to "Train {number} fare is now {fresh} EGP instead of {prev} EGP",
         "قطار {number} مبقاش معروض للبيع" to "Train {number} is no longer on sale",
+        "قطار واحد للبيع" to "1 train on sale",
+        "قطاران للبيع" to "2 trains on sale",
+        "{count} قطارات للبيع" to "{count} trains on sale",
+        "{count} قطار للبيع" to "{count} trains on sale",
+        "قطار واحد في الجدول بس" to "1 train in the timetable only",
+        "قطاران في الجدول بس" to "2 trains in the timetable only",
+        "{count} قطارات في الجدول بس" to "{count} trains in the timetable only",
+        "{count} قطار في الجدول بس" to "{count} trains in the timetable only",
+        "قطار واحد مخفي بالفلتر" to "1 train hidden by the filter",
+        "قطاران مخفيان بالفلتر" to "2 trains hidden by the filter",
+        "{count} قطارات مخفية بالفلتر" to "{count} trains hidden by the filter",
+        "{count} قطار مخفي بالفلتر" to "{count} trains hidden by the filter",
+        "بريميوم" to "Premium",
+        "تكييف أولى" to "AC 1st",
+        "تكييف تانية" to "AC 2nd",
+        "تكييف تالتة" to "AC 3rd",
+        "عادية تانية" to "Regular 2nd",
+        "ابحث في كتالوج الشركات" to "Search the company catalogue",
         "دليل المكاتب · رفيق" to "Offices directory · Rafeeq",
         "دليل المكاتب" to "Offices directory",
         "جاري تحميل دليل المكاتب من التطبيق." to "Loading the offices directory from the app.",
@@ -1296,6 +1289,7 @@ object TransitServicesChrome {
         "تحديث دليل المدارس ما اكتملش. المعروض من الدليل الأساسي وآخر بيانات اتحملت، وممكن ما يشملش أحدث التعديلات. ده مش تأكيد إن مفيش مدارس أو تعديلات." to "The schools directory update didn't finish. What's shown is from the base directory and the last loaded data, and may not include the latest changes. This doesn't confirm there are no other schools or changes.",
         "اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مدرسة أو مصروفاتها." to "The available directory data loaded. This is not a fresh official check of every school or its fees.",
         "مفيش مدارس مطابقة للبحث ده." to "No schools match this search.",
+        "مفيش مدارس مطابقة في {area}. جرّب منطقة تانية أو امسح البحث." to "No matching schools in {area}. Try another area or clear the search.",
         "الدفعة التالية ما اتحمّلتش. السجلات السابقة ومكان الاستكمال محفوظين، جرّب نفس الدفعة تاني." to "The next batch didn't load. Previous records and your place are kept — try the same batch again.",
         "إعادة محاولة الدفعة التالية" to "Retry the next batch",
         "ابحث في دليل المدارس" to "Search the schools directory",
@@ -1310,6 +1304,10 @@ object TransitServicesChrome {
         "اختار حالتك:" to "Choose your situation:",
         "الخطوات:" to "Steps:",
         "المواعيد بتتغير كل سنة. راجع بوابة التقديم قبل ما تبدأ." to "Dates change every year. Check the application portal before you start.",
+        "العنوان: {address}" to "Address: {address}",
+        "المواعيد: {hours}" to "Hours: {hours}",
+        "تليفون: {phone}" to "Phone: {phone}",
+        "ملاحظة: {note}" to "Note: {note}",
         "مصروفات استرشادية: {fees} · راجع المدرسة" to "Indicative fees: {fees} · check with the school",
         "التليفون: {phone} (غير مؤكد)" to "Phone: {phone} (unconfirmed)",
         "· آخر تحديث {time}" to "· Last updated {time}",
@@ -1364,9 +1362,22 @@ object TransitServicesChrome {
         "افتح ↗" to "Open ↗",
         "موقع تقريبي غير موثّق — أكّد العنوان قبل ما تروح." to "Approximate, unverified location — confirm the address before you go.",
         "النقطة دي مش من مصدر منشور للمدرسة، وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك." to "This point is not from a published source for the school and may be somewhere else. Check the address before you set off.",
-        // Services Arabic-source labels (2026-12-17): EN-only captions over researched
-        // content that stays in its Arabic source wording; gated on Strings.lang en
-        // in ServicesScreen, so these Arabic keys are never shown in Arabic mode.
+        "مؤكد مجتمعياً" to "Community-confirmed",
+        "يحتاج مراجعة" to "Needs review",
+        "راجعه فريق رفيق" to "Reviewed by the Rafeeq team",
+        "بيانات قديمة" to "Outdated data",
+        "مرفوض" to "Rejected",
+        "معلومات المسار غير دقيقة" to "Route information is inaccurate",
+        "تغيير في الأجرة / التعريفة" to "Fare or tariff changed",
+        "الخط توقف أو اتلغى" to "The line stopped or was cancelled",
+        "تغيير في المحطات أو الوقفات" to "Stops or stations changed",
+        "معلومات قديمة أو مشبوهة" to "Outdated or suspicious information",
+        "مراجعة {date}" to "Reviewed {date}",
+        "الوثيقة بتاريخ {date}" to "Document dated {date}",
+        "اتقرأت {date}" to "Read {date}",
+        "المصدر: {source} · {day}" to "Source: {source} · {day}",
+        "السعر المنشور في المصدر: {source} · {day}" to "Price published at the source: {source} · {day}",
+        "{count} رحلة متبقية النهاردة (مش معروضة للبيع)" to "{count} trips left today (not for sale)",
         "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service names, offices and categories — Source in Arabic",
         "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and how to apply — Source in Arabic",
         "تفاصيل الحالة — المصدر بالعربية" to "Case details — Source in Arabic",

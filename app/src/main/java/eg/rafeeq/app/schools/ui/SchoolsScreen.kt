@@ -1,7 +1,11 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+import eg.rafeeq.app.i18n.TransitServicesChrome
 package eg.rafeeq.app.schools.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -15,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,10 +37,11 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
-import eg.rafeeq.app.i18n.SchoolsChrome
-import eg.rafeeq.app.ui.theme.brandText
 
 /**
  * دليل المدارس, built to docs/benchmark-spec.md (lane F). Strings live in SchoolsCopy, state in
@@ -136,7 +143,7 @@ fun SchoolsScaffold(
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
-    ScreenScaffold(SchoolsChrome.tr(SchoolsCopy.TITLE), nav) {
+    ScreenScaffold(SchoolsCopy.TITLE, nav) {
         SectionSwitch(ui = ui, section = section, onSection = onSection)
         when (section) {
             Section.WIZARD -> WizardBlock(ui, onFlow, onToggleDoc, ink, soft)
@@ -171,8 +178,8 @@ private fun SectionSwitch(ui: SchoolsUi, section: Section, onSection: (Section) 
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-            RfChip(SchoolsChrome.tr(SchoolsCopy.WIZARD_STEPS), section == Section.WIZARD, { onSection(Section.WIZARD) })
-            RfChip(SchoolsChrome.tr(SchoolsCopy.WIZARD_PORTALS), section == Section.PORTALS, { onSection(Section.PORTALS) })
+            RfChip(SchoolsCopy.WIZARD_STEPS, section == Section.WIZARD, { onSection(Section.WIZARD) })
+            RfChip(SchoolsCopy.WIZARD_PORTALS, section == Section.PORTALS, { onSection(Section.PORTALS) })
             RfChip(SchoolsCopy.heading(ui.headingCount), section == Section.DIR, { onSection(Section.DIR) })
         }
     }
@@ -201,12 +208,12 @@ private fun DirectoryBlock(
         when (ui.phase) {
             DirectoryPhase.LOADING -> LoadingState(SchoolsCopy.LOADING)
             // Offline, retry re-reads the cache and never reaches for the network.
-            DirectoryPhase.SOURCE_FAILED -> ErrorState(SchoolsChrome.tr(SchoolsCopy.SOURCE_FAILED), if (ui.offline) onRetryCache else onRefresh, SchoolsCopy.RETRY)
+            DirectoryPhase.SOURCE_FAILED -> ErrorState(SchoolsCopy.SOURCE_FAILED, if (ui.offline) onRetryCache else onRefresh, SchoolsCopy.RETRY)
             DirectoryPhase.OFFLINE_NO_CACHE -> {
-                EmptyState(SchoolsChrome.tr(SchoolsCopy.SOURCE_FAILED), SchoolsCopy.SOURCE_FAILED_HINT)
-                RfButton(SchoolsChrome.tr(SchoolsCopy.RETRY), onRetryCache)
+                EmptyState(SchoolsCopy.SOURCE_FAILED, SchoolsCopy.SOURCE_FAILED_HINT)
+                RfButton(SchoolsCopy.RETRY, onRetryCache)
             }
-            DirectoryPhase.SOURCE_EMPTY -> EmptyState(SchoolsChrome.tr("مفيش مدارس مسجلة دلوقتي."))
+            DirectoryPhase.SOURCE_EMPTY -> EmptyState("مفيش مدارس مسجلة دلوقتي.")
             else -> {
                 if (ui.cached && ui.syncedAt != null) MutedText(SchoolsCopy.syncStamp(ui.syncedAt))
                 else MutedText(SchoolsCopy.SOURCE_READY)
@@ -219,29 +226,41 @@ private fun DirectoryBlock(
         OutlinedTextField(
             value = ui.filters.query,
             onValueChange = { onFilters(ui.filters.copy(query = it)) },
-            label = { Text(SchoolsChrome.tr(SchoolsCopy.SEARCH_LABEL), fontSize = RafeeqType.caption) },
-            placeholder = { Text(SchoolsChrome.tr(SchoolsCopy.SEARCH_HINT), fontSize = RafeeqType.caption) },
+            label = { Text(SchoolsCopy.SEARCH_LABEL, fontSize = RafeeqType.caption) },
+            placeholder = { Text(SchoolsCopy.SEARCH_HINT, fontSize = RafeeqType.caption) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
-        ChipRow(SchoolsChrome.tr(SchoolsCopy.RESET), ui.filters.region, (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()) {
+        ChipRow(SchoolsCopy.RESET, ui.filters.region, (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()) {
             onFilters(ui.filters.copy(region = it))
         }
-        ChipRow(SchoolsChrome.tr(SchoolsCopy.STAGE_ALL), ui.filters.stage, (listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES).distinct()) {
+        // Area filter: one horizontally scrolling chip row under the region chips, «الكل» first,
+        // rebuilt from the loaded rows of the current region (SchoolsUi.areaOptions). Single
+        // selection, ANDed with region/stage/type and the search text in SchoolsLogic.filter.
+        // Hidden when the region offers no areas, so it never shows a lone «الكل».
+        if (ui.areaOptions.size > 1) {
+            AreaChipRow(ui.filters.area, ui.areaOptions) {
+                onFilters(ui.filters.copy(area = it))
+            }
+        }
+        ChipRow(SchoolsCopy.STAGE_ALL, ui.filters.stage, (listOf(SchoolsLogic.ALL) + SchoolsCopy.STAGES).distinct()) {
             onFilters(ui.filters.copy(stage = it))
         }
         // The chip shows the label and the filter compares the canonical key: SchoolsLogic.filter matches
         // typeKey(s.type) against the stored value, so passing the label made every type chip match nothing.
         ChipRow(
             ui.filters.type,
-            // The label is translated for the chip; the value stays the Arabic key the filter compares against.
-            (listOf(SchoolsLogic.ALL to SchoolsCopy.TYPE_ALL) + SchoolsLogic.typeChips(SchoolsCopy.TYPES))
-                .distinct().map { (key, label) -> key to SchoolsChrome.tr(label) }
+            (listOf(SchoolsLogic.ALL to SchoolsCopy.TYPE_ALL) + SchoolsLogic.typeChips(SchoolsCopy.TYPES)).distinct()
         ) { onFilters(ui.filters.copy(type = it)) }
 
-        // State 4.
-        if (ui.phase == DirectoryPhase.NO_RESULTS) EmptyState(SchoolsCopy.NO_RESULTS)
+        // State 4. With an area picked, name it so the empty list explains itself.
+        if (ui.phase == DirectoryPhase.NO_RESULTS) {
+            EmptyState(
+                if (ui.filters.area != SchoolsLogic.ALL) SchoolsCopy.noResultsInArea(ui.filters.area)
+                else SchoolsCopy.NO_RESULTS
+            )
+        }
 
         ui.shown.forEach { row ->
             SchoolRow(
@@ -262,10 +281,10 @@ private fun DirectoryBlock(
             ui.append == AppendPhase.LOADING -> MutedText(SchoolsCopy.APPENDING)
             ui.append == AppendPhase.FAILED -> {
                 MutedText(SchoolsCopy.APPEND_FAILED)
-                RfButton(SchoolsChrome.tr(SchoolsCopy.RETRY_APPEND), onAppend)
+                RfButton(SchoolsCopy.RETRY_APPEND, onAppend)
             }
             ui.hasMore -> {
-                MutedText(SchoolsChrome.tr(SchoolsCopy.PAGING_MORE) + " " + SchoolsCopy.count(ui.remaining))
+                MutedText(SchoolsCopy.PAGING_MORE + " " + SchoolsCopy.count(ui.remaining))
                 RfButton(SchoolsCopy.nearestRemaining(ui.remaining), onNextPage)
             }
             ui.rows.isNotEmpty() -> MutedText(SchoolsCopy.PAGING_END)
@@ -280,7 +299,7 @@ private fun ChipRow(selected: String, options: List<Pair<String, String>>, onPic
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        options.forEach { (key, label) -> RfChip(SchoolsChrome.tr(label), selected == key, { onPick(key) }) }
+        options.forEach { (key, label) -> RfChip(TransitServicesChrome.tr(label), selected == key, { onPick(key) }) }
     }
 }
 
@@ -293,7 +312,61 @@ private fun ChipRow(allLabel: String, selected: String, options: List<String>, o
     ) {
         options.forEach { option ->
             val label = if (option == SchoolsLogic.ALL) allLabel else option
-            RfChip(if (option == SchoolsLogic.ALL) label else SchoolsChrome.tr(option), selected == option, { onPick(option) })
+            RfChip(TransitServicesChrome.tr(label), selected == option, { onPick(option) })
+        }
+    }
+}
+
+/**
+ * Area chips: one horizontally scrolling row (like the transit chips), «الكل» first, single
+ * selection. Each chip's touch target is a full 48dp tall; the visible pill sits centred in it.
+ * Area names are proper names: they pass through tr() so known ones translate and the rest stay
+ * as the directory spells them.
+ */
+@Composable
+private fun AreaChipRow(selected: String, options: List<String>, onPick: (String) -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        options.forEach { option ->
+            val isSelected = selected == option
+            val label = if (option == SchoolsLogic.ALL) SchoolsCopy.RESET else TransitServicesChrome.tr(option)
+            Box(
+                Modifier
+                    .height(48.dp)
+                    .semantics { this.selected = isSelected }
+                    .clickable { onPick(option) },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (isSelected) p.selectedFill else Color.Transparent)
+                        .border(
+                            BorderStroke(
+                                if (isSelected) 1.5.dp else 1.dp,
+                                if (isSelected) p.selectedBorder else if (dark) p.nightLine else p.line
+                            ),
+                            RoundedCornerShape(12.dp)
+                        )
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        label,
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (isSelected) p.selectedText else if (dark) p.paper else p.nile
+                    )
+                }
+            }
         }
     }
 }
@@ -312,13 +385,13 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
             }
             if (marked && km != null) {
                 Spacer(Modifier.width(6.dp))
-                Text(SchoolsChrome.tr("{km} كم", mapOf("km" to formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Quiet outlined button at the start edge, not a full-width green
         // block repeated on every card (video 2026-12-14).
         RfButtonSecondary(
-            SchoolsChrome.tr(SchoolsCopy.CARD_BUTTON), onCard,
+            SchoolsCopy.CARD_BUTTON, onCard,
             modifier = Modifier.align(Alignment.Start),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
         )
@@ -335,7 +408,7 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, o
                 name?.let { Text(HamzaFix.fixHamza(it) ?: it, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink) }
                 LoadingState()
             }
-            CardPhase.FAILED -> ErrorState(SchoolsChrome.tr(SchoolsCopy.CARD_FAILED), onRetry, SchoolsCopy.RETRY)
+            CardPhase.FAILED -> ErrorState(SchoolsCopy.CARD_FAILED, onRetry, SchoolsCopy.RETRY)
             CardPhase.LOADED -> {
                 val row = ui.cardRow
                 if (row != null) {
@@ -353,7 +426,7 @@ private fun CardBlock(ui: SchoolsUi, onClose: () -> Unit, onRetry: () -> Unit, o
                         UnverifiedSchoolRoute(row, onOpenMaps)
                     }
                 }
-                RfButton(SchoolsChrome.tr(SchoolsCopy.CLOSE), onClose)
+                RfButton(SchoolsCopy.CLOSE, onClose)
             }
             CardPhase.CLOSED -> Unit
         }
@@ -365,7 +438,7 @@ private fun NearestBlock(ui: SchoolsUi, onNearest: () -> Unit, onOpenMaps: (Scho
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RfButton(
-                if (ui.nearest == NearestPhase.BUSY) SchoolsChrome.tr(SchoolsCopy.NEAREST_BUSY) else SchoolsChrome.tr(SchoolsCopy.NEAREST),
+                if (ui.nearest == NearestPhase.BUSY) SchoolsCopy.NEAREST_BUSY else SchoolsCopy.NEAREST,
                 onNearest,
                 enabled = ui.nearest != NearestPhase.BUSY
             )
@@ -409,16 +482,16 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-                SchoolsFlows.all.forEach { f -> RfChip(SchoolsChrome.tr(f.label), f.id == flow?.id, { onFlow(f.id) }) }
+                SchoolsFlows.all.forEach { f -> RfChip(f.label, f.id == flow?.id, { onFlow(f.id) }) }
             }
             // Item 19 (2026-12-09): no case picked yet — the steps and papers stay hidden behind the hint.
-            if (flow == null) MutedText(SchoolsChrome.tr("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك."))
+            if (flow == null) MutedText(TransitServicesChrome.tr("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك."))
         }
         if (flow != null) RfCard(Modifier.fillMaxWidth()) {
-            Text(SchoolsChrome.tr(flow.label), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
-            MutedText(SchoolsChrome.tr(flow.age))
+            Text(flow.label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
+            MutedText(flow.age)
             SectionTitle(SchoolsCopy.STEPS_HEADING)
-            flow.steps.forEach { step -> MutedText("• " + SchoolsChrome.tr(step)) }
+            flow.steps.forEach { step -> MutedText("• $step") }
             SectionTitle(SchoolsCopy.DOCS_HEADING)
             flow.docs.forEachIndexed { index, doc ->
                 val checked = ui.wizard.isChecked(flow.id, index, doc.label)
@@ -429,7 +502,7 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                     Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        SchoolsChrome.tr(doc.label),
+                        doc.label,
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         modifier = Modifier.weight(1f),
@@ -454,9 +527,9 @@ private fun PortalsBlock(ink: Color) {
                 Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(SchoolsChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(6.dp))
-                Text(SchoolsChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(TransitServicesChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -470,12 +543,12 @@ private fun PortalsBlock(ink: Color) {
 @Composable
 private fun UnverifiedSchoolRoute(row: School, onOpenMaps: (School) -> Unit) {
     var warn by remember(row.id) { mutableStateOf(false) }
-    MutedText(SchoolsChrome.tr("موقع تقريبي غير موثّق — أكّد العنوان قبل ما تروح."))
+    MutedText(TransitServicesChrome.tr("موقع تقريبي غير موثّق — أكّد العنوان قبل ما تروح."))
     if (!warn) {
-        RfButton(SchoolsChrome.tr("ابدأ المسار"), { warn = true })
+        RfButton("ابدأ المسار", { warn = true })
     } else {
-        MutedText(SchoolsChrome.tr("النقطة دي مش من مصدر منشور للمدرسة، وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك."))
-        RfButton(SchoolsChrome.tr("فهمت، افتح الاتجاهات"), { onOpenMaps(row) })
-        RfButtonSecondary(SchoolsChrome.tr("إلغاء"), { warn = false })
+        MutedText(TransitServicesChrome.tr("النقطة دي مش من مصدر منشور للمدرسة، وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك."))
+        RfButton("فهمت، افتح الاتجاهات", { onOpenMaps(row) })
+        RfButtonSecondary("إلغاء", { warn = false })
     }
 }
