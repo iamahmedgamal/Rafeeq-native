@@ -1,7 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
-import eg.rafeeq.app.i18n.TransitServicesChrome
 package eg.rafeeq.app.schools.ui
+
+import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
