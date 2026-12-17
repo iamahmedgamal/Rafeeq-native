@@ -110,7 +110,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 .dp)
                 // 64dp on the physical right: the FAB covers the Vault card's edge and the section header
                 // (60b-home-en, 18 Dec). Same lane the prayers tab and the profile screens already use.
-                .padding(eg.rafeeq.app.ui.kit.fabLanePadding())),
+                .padding(eg.rafeeq.app.ui.kit.fabLanePadding()),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
