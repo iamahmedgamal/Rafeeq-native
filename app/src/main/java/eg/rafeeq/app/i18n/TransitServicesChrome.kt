@@ -1375,6 +1375,18 @@ object TransitServicesChrome {
         "خطوات التنفيذ — المصدر بالعربية" to "Steps — Source in Arabic",
         "أنواع الرسوم وقيمها — المصدر بالعربية" to "Fee types and amounts — Source in Arabic",
         "الملاحظات — المصدر بالعربية" to "Notes — Source in Arabic",
+        // 18 Dec 2026: the microbus fare suggestion labels and refusals (MicrobusFareSuggest).
+        "سجّل دخولك الأول عشان تقترح أجرة" to "Sign in first to suggest a fare",
+        "اختار الخط الأول" to "Choose the line first",
+        "اكتب أجرة صحيحة أكبر من صفر" to "Write a valid fare above zero",
+        "الأجرة دي كبيرة قوي، اتأكد من الرقم" to "That fare is very high, check the number",
+        "{amount} جنيه" to "{amount} EGP",
+        "أجرة مقترحة من مستخدم" to "Fare suggested by a user",
+        "مش رسمية" to "Not official",
+        "اتراجعت بتاريخ {date}" to "Reviewed on {date}",
+        "اقتراحك قيد المراجعة" to "Your suggestion is under review",
+        "اقتراحك اتقبل وبيظهر للمستخدمين" to "Your suggestion was approved and is shown to users",
+        "اقتراحك ما اتقبلش" to "Your suggestion was not approved",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

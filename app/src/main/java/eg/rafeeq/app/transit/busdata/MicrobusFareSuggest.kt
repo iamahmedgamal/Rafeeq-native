@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.busdata
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 /**
  * Microbus fare suggestions (Ahmed fare rule, 2026-12-12).
  *
@@ -35,16 +37,22 @@ data class MicrobusFareSuggestion(
     fun publicLabelAr(): String? {
         if (state != FareReviewState.APPROVED) return null
         val amount = if (amountEgp % 1.0 == 0.0) amountEgp.toInt().toString() else amountEgp.toString()
-        val parts = mutableListOf("$amount جنيه", "أجرة مقترحة من مستخدم", "مش رسمية")
-        reviewedAtIso?.take(10)?.takeIf { it.isNotBlank() }?.let { parts += "اتراجعت بتاريخ $it" }
+        val parts = mutableListOf(
+            TransitServicesChrome.tr("{amount} جنيه", mapOf("amount" to amount)),
+            TransitServicesChrome.tr("أجرة مقترحة من مستخدم"),
+            TransitServicesChrome.tr("مش رسمية"),
+        )
+        reviewedAtIso?.take(10)?.takeIf { it.isNotBlank() }?.let {
+            parts += TransitServicesChrome.tr("اتراجعت بتاريخ {date}", mapOf("date" to it))
+        }
         return parts.joinToString(" · ")
     }
 
     /** What the suggester sees about their own suggestion. */
     fun ownStateLabelAr(): String = when (state) {
-        FareReviewState.PENDING -> "اقتراحك قيد المراجعة"
-        FareReviewState.APPROVED -> "اقتراحك اتقبل وبيظهر للمستخدمين"
-        FareReviewState.REJECTED -> "اقتراحك ما اتقبلش"
+        FareReviewState.PENDING -> TransitServicesChrome.tr("اقتراحك قيد المراجعة")
+        FareReviewState.APPROVED -> TransitServicesChrome.tr("اقتراحك اتقبل وبيظهر للمستخدمين")
+        FareReviewState.REJECTED -> TransitServicesChrome.tr("اقتراحك ما اتقبلش")
     }
 
     /** Document a submit writes; review fields are server/dashboard owned. */
@@ -77,14 +85,14 @@ object MicrobusFareSuggest {
         createdAtIso: String,
     ): Result {
         if (uid.isNullOrBlank()) {
-            return Result.Error("سجّل دخولك الأول عشان تقترح أجرة")
+            return Result.Error(TransitServicesChrome.tr("سجّل دخولك الأول عشان تقترح أجرة"))
         }
-        if (lineId.isNullOrBlank()) return Result.Error("اختار الخط الأول")
+        if (lineId.isNullOrBlank()) return Result.Error(TransitServicesChrome.tr("اختار الخط الأول"))
         if (amountEgp == null || amountEgp.isNaN() || amountEgp <= 0.0) {
-            return Result.Error("اكتب أجرة صحيحة أكبر من صفر")
+            return Result.Error(TransitServicesChrome.tr("اكتب أجرة صحيحة أكبر من صفر"))
         }
         if (amountEgp > MAX_AMOUNT_EGP) {
-            return Result.Error("الأجرة دي كبيرة قوي، اتأكد من الرقم")
+            return Result.Error(TransitServicesChrome.tr("الأجرة دي كبيرة قوي، اتأكد من الرقم"))
         }
         return Result.Ok(
             MicrobusFareSuggestion(
