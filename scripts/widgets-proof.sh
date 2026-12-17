@@ -683,6 +683,8 @@ probe 73-night-prayer 'مواقيت الصلاة' 20 || true
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 goto "مواصلات" || true
 goto "القطارات" || true
+# «اعرض القطارات» تحت الطية — من غير السحبة دي الضغط بيقع على الفراغ والشاشة تفضل فورم
+adb shell input swipe 585 1700 585 700 400 >/dev/null 2>&1; sleep 2
 goto "اعرض القطارات" "اعرض" || true
 sleep 12; clear_overlays || true
 probe 74-night-trains 'رحلة معروضة|مقاعد|جنيه' 20 || true
