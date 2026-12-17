@@ -857,4 +857,76 @@ sub_shot() { # sub_shot <name> <theme> <lang>
 sub_shot 88-sub-dark dark ar
 sub_shot 89-sub-light light ar
 sub_shot 90-sub-en dark en
+
+# ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
+# verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
+# confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
+# (reviewed/no)، Nutella (unknown) — مش أسماء مخترعة.
+# اللقطة بتحط شرطها على عنصر موجود في الشيت بس («حقوقك كمستهلك»)، والحكم بيتأكد من نفس الشجرة
+# في ملف جانبها — لأن الباجد نفسه مرسوم على كروت الدليل كمان، فلو كان هو الشرط اللقطة تقدر تبقى
+# الدليل مش الشيت.
+set_lang() { # set_lang <theme> <lang>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "lang=$2 theme=$1"
+}
+tapfirst() { # tapfirst <regex> [min-y]
+  local xy; xy=$(python3 - /tmp/ui.xml "$1" "${2:-0}" <<'PYTAPFIRST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+floor = int(sys.argv[3])
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not re.search(sys.argv[2], t):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < floor:
+        continue
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYTAPFIRST
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
+  if grep -qE "$2" /tmp/ui.xml; then echo "$2: موجود" > "$OUT/$1"; else echo "$2: مش موجود" > "$OUT/$1"; fi
+  log "badge $1: $(cat "$OUT/$1")"
+}
+products_sheet() { # products_sheet <name> <query> <badge-regex>
+  restart_home
+  tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+  sleep 14; clear_overlays || true
+  dump; tapclass EditText >/dev/null 2>&1 || true; sleep 1
+  adb shell input text "$2" >/dev/null 2>&1 || true; sleep 6
+  dump
+  # أول كارت نتيجة تحت الشريط — بنضغط على أول نص عربي طويل تحت y=700
+  tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || tapfirst "$2" 700 >/dev/null 2>&1 || true
+  sleep 5
+  probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
+  badge "$1-badge.txt" "$3"
+}
+set_lang dark en
+products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
+products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
+products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# 95: كارت الدليل بالإنجليزي — الباجد والهيدج تحت الكارت
+restart_home
+tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+sleep 14; clear_overlays || true
+probe 95-directory-en 'Boycott [0-9]+' 20 || true
+# 94: مسار خدمة بالإنجليزي — ليبلات المصدر العربي
+restart_home
+tapscroll "Services" "خلّص ورقك" >/dev/null 2>&1 || true
+sleep 10; clear_overlays || true
+tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || true
+sleep 6
+probe 94-service-en '— Arabic source' 20 || true
+# 96: ريجريشن عربي — نفس الشيت بالإنجليزي اللي فوق، بس بالعربي: مفيش ليبل مصدر ولا باجد إنجليزي
+set_lang dark ar
+products_sheet 96-sheet-ar "coca" 'مقاطعة'
 log "done"
