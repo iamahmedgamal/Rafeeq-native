@@ -65,26 +65,26 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
         if (nothing) Inner { Body(tr("مفيش طريق مسجل عندنا بين المكانين دول لسه. جرّب اسم مدينة أقرب أو محطة رئيسية.")) }
 
         if (asked && !nothing) {
-            Bold("${tr("القطارات")} (${plan.trains.size})", 14)
+            Bold(tr("القطارات") + " (" + plan.trains.size + ")", 14)
             if (plan.trains.isEmpty()) Inner { Body(tr("مفيش قطار مسجل بيعدي على المكانين دول بالترتيب ده.")) }
             plan.trains.forEach { t ->
                 val row = t.row
                 Inner {
                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Bold("${tr("قطار")} ${T.strOr(row["no"])} · ${T.strOr(row["type"])}", 13)
+                        Bold(tr("قطار") + " " + T.strOr(row["no"]) + " · " + T.strOr(row["type"]), 13)
                         if (t.nextAfterDesired) SoftPill(tr("أقرب قيام بعد وقتك"))
                         else if (T.truthy(row["unconfirmed"])) SoftPill(tr("غير مؤكد"))
                     }
                     Body("${t.boardAt} ← ${t.alightAt}", bold = true)
-                    Muted("${tr(if (t.boardIsOrigin) "قيام" else "قيام أول الخط")} ${T.strOr(row["dep"])} · ${tr(if (t.alightIsTerminus) "وصول" else "وصول آخر الخط")} ${T.strOr(row["arr"])}")
+                    Muted(tr(if (t.boardIsOrigin) "قيام" else "قيام أول الخط") + " " + T.strOr(row["dep"]) + " · " + tr(if (t.alightIsTerminus) "وصول" else "وصول آخر الخط") + " " + T.strOr(row["arr"]))
                     val price = T.strOr(row["price"])
                     if (price.isNotEmpty()) Body(price)
                     val sample = T.strOr(row["sampleDate"]).ifEmpty { T.strOr(row["checkedAt"]) }
-                    if (sample.isNotEmpty()) Muted("${tr("اتسجل ليوم")} $sample")
+                    if (sample.isNotEmpty()) Muted(tr("اتسجل ليوم") + " " + sample)
                 }
             }
 
-            Bold("${tr("أتوبيسات السفر")} (${plan.coaches.size})", 14)
+            Bold(tr("أتوبيسات السفر") + " (" + plan.coaches.size + ")", 14)
             if (plan.coaches.isEmpty()) Inner { Body(tr("مفيش شركة أتوبيس مسجلة على الخط ده.")) }
             plan.coaches.forEach { c ->
                 Inner {
@@ -101,7 +101,7 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                     val fare = T.strOr(c["fare"])
                     if (fare.isNotEmpty()) Body(fare)
                     val verified = T.strOr(c["scheduleVerifiedAt"])
-                    if (verified.isNotEmpty()) Muted("${tr("اتسجل ليوم")} $verified")
+                    if (verified.isNotEmpty()) Muted(tr("اتسجل ليوم") + " " + verified)
                     val url = T.strOr(c["url"])
                     if (url.startsWith("https://")) {
                         SmallButton(tr("موقع الشركة والحجز"), onClick = { runCatching { uri.openUri(url) } })
@@ -109,7 +109,7 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                 }
             }
 
-            Bold("${tr("مواقف وميكروباص")} (${plan.microbus.size})", 14)
+            Bold(tr("مواقف وميكروباص") + " (" + plan.microbus.size + ")", 14)
             if (plan.microbus.isEmpty()) Inner { Body(tr("مفيش موقف ميكروباص مسجل بيطلع للوجهة دي من هنا.")) }
             plan.microbus.forEach { h ->
                 Inner {
@@ -125,9 +125,9 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                 Inner {
                     Bold("${m.from} ← ${m.to}", 13)
                     Body(
-                        "${m.count} ${tr("محطة")} · ${m.minutes} ${tr("دقيقة تقريبًا")} · ${m.fare} ${tr("ج.م")}" +
+                        m.count.toString() + " " + tr("محطة") + " · " + m.minutes + " " + tr("دقيقة تقريبًا") + " · " + m.fare + " " + tr("ج.م") +
                             if (m.interchanges.isNotEmpty())
-                                " · ${tr("تبديل في")} ${m.interchanges.joinToString("، ") { it.station }}"
+                                " · " + tr("تبديل في") + " " + m.interchanges.joinToString("، ") { it.station }
                             else ""
                     )
                 }
