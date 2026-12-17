@@ -27,6 +27,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
@@ -136,6 +139,15 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                             }
                     ) {
                         HomeGridTileContent(c, showCheck = true)
+                        // Visible drag handle: long-press alone was undiscoverable.
+                        Box(
+                            Modifier.align(Alignment.TopStart).padding(6.dp).size(28.dp)
+                                .clip(CircleShape).background(if (dark) p.nightLine else p.mintWash)
+                                .semantics { contentDescription = HomeProfileChrome.tr("اسحب للترتيب") },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(painterResource(R.drawable.lucide_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(16.dp))
+                        }
                     }
                 }
                 repeat(g.COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
@@ -146,7 +158,15 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
 
 @Composable private fun CheckBadge() {
     val p = LocalRafeeq.current
-    Box(Modifier.size(24.dp).clip(CircleShape).background(p.brand), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.lucide_check), null, tint = Color.White, modifier = Modifier.size(14.dp))
+    // Eye + check, named: the badge means «shown on home», not «selected».
+    Row(
+        Modifier.height(24.dp).clip(RoundedCornerShape(50)).background(p.brand)
+            .semantics { contentDescription = HomeProfileChrome.tr("ظاهر في الرئيسية") }
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Icon(painterResource(R.drawable.lucide_eye), null, tint = Color.White, modifier = Modifier.size(13.dp))
+        Icon(painterResource(R.drawable.lucide_check), null, tint = Color.White, modifier = Modifier.size(12.dp))
     }
 }

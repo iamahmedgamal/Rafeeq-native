@@ -1,6 +1,7 @@
 package eg.rafeeq.app.schools.ui
 
-import eg.rafeeq.app.i18n.SchoolsChrome
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import eg.rafeeq.app.schools.SchoolsLogic
 import eg.rafeeq.app.util.HamzaFix
 
@@ -11,67 +12,69 @@ import eg.rafeeq.app.util.HamzaFix
  */
 object SchoolsCopy {
     // ---- spec table (docs/benchmark-spec.md, "Strings") --------------------
-    const val TITLE = "دليل المدارس · رفيق"
-    const val HEADING = "دليل المدارس"
-    const val RESET = "الكل"
+    val TITLE: String get() = TransitServicesChrome.tr("دليل المدارس · رفيق")
+    val HEADING: String get() = TransitServicesChrome.tr("دليل المدارس")
+    val RESET: String get() = TransitServicesChrome.tr("الكل")
 
     val TYPES = listOf("مدارس خاصة لغات", "إنترناشونال (أمريكي/بريطاني)", "مدارس التكنولوجيا التطبيقية")
     val REGIONS = SchoolsLogic.REGIONS
     val STAGES = SchoolsLogic.STAGE_ORDER
 
-    const val CARD_SECTION = "بيانات المدرسة المتاحة"
-    const val CARD_FAILED = "بطاقة المدرسة ما اتجهزتش. جرّب تاني."
-    const val PAGING_MORE = "فيه سجلات تانية، حمّل الدفعة التالية عشان تدخل في البحث."
-    const val PAGING_END = "وصلنا لنهاية القراءة دي، والتحديث يبدأ من الأول."
-    const val APPENDING = "جاري تحميل الإضافات…"
+    val CARD_SECTION: String get() = TransitServicesChrome.tr("بيانات المدرسة المتاحة")
+    val CARD_FAILED: String get() = TransitServicesChrome.tr("بطاقة المدرسة ما اتجهزتش. جرّب تاني.")
+    val PAGING_MORE: String get() = TransitServicesChrome.tr("فيه سجلات تانية، حمّل الدفعة التالية عشان تدخل في البحث.")
+    val PAGING_END: String get() = TransitServicesChrome.tr("وصلنا لنهاية القراءة دي، والتحديث يبدأ من الأول.")
+    val APPENDING: String get() = TransitServicesChrome.tr("جاري تحميل الإضافات…")
 
-    const val WIZARD_SECTIONS = "أقسام المدارس"
-    const val WIZARD_STEPS = "خطوات التقديم"
-    const val WIZARD_PORTALS = "بوابات التقديم"
+    val WIZARD_SECTIONS: String get() = TransitServicesChrome.tr("أقسام المدارس")
+    val WIZARD_STEPS: String get() = TransitServicesChrome.tr("خطوات التقديم")
+    val WIZARD_PORTALS: String get() = TransitServicesChrome.tr("بوابات التقديم")
 
-    fun heading(count: Int?): String = if (count == null) SchoolsChrome.tr(HEADING) else SchoolsChrome.tr(HEADING) + " ($count)"
-    fun cardAddress(address: String): String = SchoolsChrome.tr("العنوان: ") + address
-    fun cardFees(fees: String): String = SchoolsChrome.tr("مصروفات استرشادية: ") + fees + SchoolsChrome.tr(" · راجع المدرسة")
-    fun cardPhone(phone: String): String = SchoolsChrome.tr("التليفون: ") + "\u2066" + phone + "\u2069" + SchoolsChrome.tr(" (غير مؤكد)")
-    fun syncStamp(time: String): String = SchoolsChrome.tr("· آخر تحديث ") + time
+    fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
+    fun cardAddress(address: String): String = TransitServicesChrome.tr("العنوان: {address}", mapOf("address" to address))
+    fun cardFees(fees: String): String = TransitServicesChrome.tr("مصروفات استرشادية: {fees} · راجع المدرسة", mapOf("fees" to fees))
+    fun cardPhone(phone: String): String = TransitServicesChrome.tr("التليفون: {phone} (غير مؤكد)", mapOf("phone" to "\u2066$phone\u2069"))
+    fun syncStamp(time: String): String = TransitServicesChrome.tr("· آخر تحديث {time}", mapOf("time" to time))
 
     /** "<type> · <area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
     fun subtitle(type: String, area: String): String =
-        listOf(type, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
+        listOf(TransitServicesChrome.tr(type), HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The spec's counting forms: 1 = مدرسة, 2 = مدرستين, 3-10 = مدارس, 11+ = مدرسة. */
-    fun count(n: Int): String = "$n " + SchoolsChrome.tr(SchoolsLogic.schoolUnit(n))
+    fun count(n: Int): String = "$n ${TransitServicesChrome.tr(SchoolsLogic.schoolUnit(n))}"
 
     // ---- lines the spec does not list, legacy verbatim --------------------
     // Item 13 (2026-12-09): the directory's source name does not belong on these state lines — it lives
     // in «مصادر المعلومات».
-    const val LOADING = "جاري تحميل دليل المدارس من التطبيق."
-    const val SOURCE_FAILED = "دليل المدارس ما اتحمّلتش."
-    const val SOURCE_FAILED_HINT = "تحديث دليل المدارس ما اكتملش. المعروض من الدليل الأساسي وآخر بيانات اتحملت، وممكن ما يشملش أحدث التعديلات. ده مش تأكيد إن مفيش مدارس أو تعديلات."
-    const val SOURCE_READY = "اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مدرسة أو مصروفاتها."
-    const val NO_RESULTS = "مفيش مدارس مطابقة للبحث ده."
-    const val APPEND_FAILED = "الدفعة التالية ما اتحمّلتش. السجلات السابقة ومكان الاستكمال محفوظين، جرّب نفس الدفعة تاني."
-    const val RETRY = "جرّب تاني"
-    const val RETRY_APPEND = "إعادة محاولة الدفعة التالية"
-    const val LOAD_MORE = "عرض المزيد"
-    const val SEARCH_LABEL = "ابحث في دليل المدارس"
-    const val SEARCH_HINT = "ابحث باسم المدرسة أو المنطقة أو العنوان..."
-    const val STAGE_ALL = "كل المراحل"
-    const val TYPE_ALL = "كل أنواع المدارس"
-    const val CARD_BUTTON = "معاينة بطاقة المدرسة"
+    val LOADING: String get() = TransitServicesChrome.tr("جاري تحميل دليل المدارس من التطبيق.")
+    val SOURCE_FAILED: String get() = TransitServicesChrome.tr("دليل المدارس ما اتحمّلتش.")
+    val SOURCE_FAILED_HINT: String get() = TransitServicesChrome.tr("تحديث دليل المدارس ما اكتملش. المعروض من الدليل الأساسي وآخر بيانات اتحملت، وممكن ما يشملش أحدث التعديلات. ده مش تأكيد إن مفيش مدارس أو تعديلات.")
+    val SOURCE_READY: String get() = TransitServicesChrome.tr("اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مدرسة أو مصروفاتها.")
+    val NO_RESULTS: String get() = TransitServicesChrome.tr("مفيش مدارس مطابقة للبحث ده.")
+    fun noResultsInArea(area: String): String =
+        TransitServicesChrome.tr("مفيش مدارس مطابقة في {area}. جرّب منطقة تانية أو امسح البحث.", mapOf("area" to TransitServicesChrome.tr(area)))
+    val APPEND_FAILED: String get() = TransitServicesChrome.tr("الدفعة التالية ما اتحمّلتش. السجلات السابقة ومكان الاستكمال محفوظين، جرّب نفس الدفعة تاني.")
+    val RETRY: String get() = TransitServicesChrome.tr("جرّب تاني")
+    val RETRY_APPEND: String get() = TransitServicesChrome.tr("إعادة محاولة الدفعة التالية")
+    val LOAD_MORE: String get() = TransitServicesChrome.tr("عرض المزيد")
+    val SEARCH_LABEL: String get() = TransitServicesChrome.tr("ابحث في دليل المدارس")
+    val SEARCH_HINT: String get() = TransitServicesChrome.tr("ابحث باسم المدرسة أو المنطقة أو العنوان...")
+    val STAGE_ALL: String get() = TransitServicesChrome.tr("كل المراحل")
+    val TYPE_ALL: String get() = TransitServicesChrome.tr("كل أنواع المدارس")
+    val CARD_BUTTON: String get() = TransitServicesChrome.tr("معاينة بطاقة المدرسة")
     // Polish (2026-12-10): the card's close button reused RESET ("الكل") — the filter label,
     // not a close label. A card closes with «إغلاق».
-    const val CLOSE = "إغلاق"
-    const val NEAREST = "أقرب مدرسة لي الآن"
-    const val NEAREST_BUSY = "جاري التحديد..."
-    const val NEAREST_DENIED = "مش قادرين نحدد موقعك دلوقتي."
-    const val NEAREST_EMPTY = "الدليل مفيهوش مدارس بإحداثيات متاحة."
-    const val NEAREST_HINT = "الترتيب بالمسافة التقريبية. إحداثيات كتير من المدارس غير مؤكدة، فاتأكد من العنوان قبل ما تروح."
-    const val DOCS_HEADING = "أوراق التجهيز والتنبيهات (علّم على الأوراق فقط):"
-    const val FLOW_HEADING = "اختار حالتك:"
-    const val STEPS_HEADING = "الخطوات:"
-    const val FOOTNOTE = "المواعيد بتتغير كل سنة. راجع بوابة التقديم قبل ما تبدأ."
+    val CLOSE: String get() = TransitServicesChrome.tr("إغلاق")
+    val NEAREST: String get() = TransitServicesChrome.tr("أقرب مدرسة لي الآن")
+    val NEAREST_BUSY: String get() = TransitServicesChrome.tr("جاري التحديد...")
+    val NEAREST_DENIED: String get() = TransitServicesChrome.tr("مش قادرين نحدد موقعك دلوقتي.")
+    val NEAREST_EMPTY: String get() = TransitServicesChrome.tr("الدليل مفيهوش مدارس بإحداثيات متاحة.")
+    val NEAREST_HINT: String get() = TransitServicesChrome.tr("الترتيب بالمسافة التقريبية. إحداثيات كتير من المدارس غير مؤكدة، فاتأكد من العنوان قبل ما تروح.")
+    val DOCS_HEADING: String get() = TransitServicesChrome.tr("أوراق التجهيز والتنبيهات (علّم على الأوراق فقط):")
+    val FLOW_HEADING: String get() = TransitServicesChrome.tr("اختار حالتك:")
+    val STEPS_HEADING: String get() = TransitServicesChrome.tr("الخطوات:")
+    val FOOTNOTE: String get() = TransitServicesChrome.tr("المواعيد بتتغير كل سنة. راجع بوابة التقديم قبل ما تبدأ.")
 
-    fun nearestResult(name: String, km: String): String = "$name (" + SchoolsChrome.tr("{km} كم", mapOf("km" to km)) + ")"
-    fun nearestRemaining(remaining: Int): String = SchoolsChrome.tr(LOAD_MORE) + " ($remaining " + SchoolsChrome.tr(SchoolsLogic.schoolUnit(remaining)) + SchoolsChrome.tr(" متبقية") + ")"
+    fun nearestResult(name: String, km: String): String = TransitServicesChrome.tr("{name} ({km} كم)", mapOf("name" to name, "km" to km))
+    fun nearestRemaining(remaining: Int): String = TransitServicesChrome.tr("{label} ({count} {unit} متبقية)", mapOf("label" to LOAD_MORE, "count" to remaining, "unit" to TransitServicesChrome.tr(SchoolsLogic.schoolUnit(remaining))))
 }

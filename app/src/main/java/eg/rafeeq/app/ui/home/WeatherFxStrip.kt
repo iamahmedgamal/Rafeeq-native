@@ -17,6 +17,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.fx.ExchangeDisplay
+import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.weather.WeatherLatin
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -56,24 +58,24 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         // dropping it frees ~45dp so «القاهرة 15° سماء صافية» and the dollar
         // rate both fit whole. Ellipsis stays only as a last resort for very
         // long city names / enlarged fonts.
-        // Muse's ruling (18 Dec 2026): the English line translates the city too. The governorate table carries the
-        // English name, the chrome dictionary carries the cities it knows, and anything else stays as it came.
+        // City and condition go through the dictionary: the weather source
+        // stores Arabic («القاهرة» / «سماء صافية») and the English strip
+        // showed them raw and clipped (2026-12-17). A name outside the
+        // dictionary no longer stays as-is — WeatherLatin falls back to a
+        // known English name or Latin transliteration, so no governorate
+        // or city can print Arabic in English (2026-12-18). The dollar
+        // line is short in English ($1 = … EGP) so both ends fit whole
+        // even at 320dp.
         val cityShort = shownWeather?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
-        val cityLabel = cityShort?.let { name ->
-            if (eg.rafeeq.app.i18n.Strings.lang == "en") {
-                eg.rafeeq.app.worship.PrayerCityTables.CITIES.firstOrNull { it.second == name }?.first
-                    ?: HomeProfileChrome.tr(name)
-            } else name
-        }
+        val english = Strings.lang == "en"
         if (shownWeather != null && cityShort != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
-            Text("$cityLabel ${shownWeather.tempC}° ${shownWeather.label}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${WeatherLatin.display(cityShort, english) { HomeProfileChrome.tr(it) }} ${shownWeather.tempC}° ${WeatherLatin.display(shownWeather.label, english) { HomeProfileChrome.tr(it) }}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.weight(1f))
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
         Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = fxColor, modifier = Modifier.size(11.dp))
             Text(if (fxLabel.isNotEmpty()) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to (fxLabel))) + if (usdStale) HomeProfileChrome.tr(" · آخر سعر") else "" else HomeProfileChrome.tr("1 دولار = … جنيه"),
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = 0.55f), maxLines = 1, softWrap = false)
         }

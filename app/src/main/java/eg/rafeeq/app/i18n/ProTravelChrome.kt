@@ -7,12 +7,11 @@ package eg.rafeeq.app.i18n
  * (ticket kind, request body) and never the HamzaFix normalisation word list.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic
  * and fails the coverage test. Templates use {name} placeholders filled by [tr].
- * Entries: 269 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
+ * Entries: 276 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
         // 17 Dec 2026: the Play-only subscription note, keyed by the whole sentence.
-        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "This build subscribes through Google Play. Check that the internet works and that the Google account is signed in on this device, then try again. If you subscribed before, restore your purchases from the button below.",
         "ما قدرناش نوصل بالسيرفر. اتأكد من النت وجرّب تاني — مفيش حاجة اتسجلت." to "We could not reach the server. Check your connection and try again — nothing was saved.",
         "حصل خطأ والطلب ما اتسجلش. جرّب تاني." to "Something went wrong and nothing was saved. Try again.",
         "العملية ما تمتش. جرّب تاني." to "It did not go through. Try again.",
@@ -288,6 +287,9 @@ object ProTravelChrome {
         "صورة التحويل {v}" to "Transfer screenshot {v}",
         "{v} ك.ب" to "{v} KB",
         "صورة التحويل {v} ({kb} ك.ب)" to "Transfer screenshot {v} ({kb} KB)",
+        // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
+        "أوفر {percent}٪" to "Save {percent}%",
+        "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

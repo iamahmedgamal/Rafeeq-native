@@ -42,16 +42,17 @@ import org.json.JSONArray
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
-import eg.rafeeq.app.ui.theme.brandText
 
 @Composable
 fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
@@ -127,7 +128,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            contentPadding = PaddingValues(bottom = 102.dp),
+            contentPadding = PaddingValues(bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         // One directory header label (not per-card), EN only, and only
@@ -168,22 +169,34 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
           }
         }
         item {
+        // One primary action; the rest are secondary so the eye lands
+        // on a single next step instead of three equal buttons.
+        RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().height(48.dp))
+        }
+        item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RfButton(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
-            RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).height(48.dp))
+            RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(44.dp))
+            RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).height(44.dp))
         }
         }
-        item { RfButton(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().height(44.dp)) }
         item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RfChip(TransitServicesChrome.tr("الكل"), selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
-            RfChip(TransitServicesChrome.tr("التصنيفات"), selected = showCategories, onClick = { showCategories = !showCategories })
+            RfChip(
+                if (selectedSource == null) TransitServicesChrome.tr("التصنيفات")
+                else TransitServicesChrome.tr("التصنيفات: {source}", mapOf("source" to TransitServicesChrome.tr(selectedSource!!))),
+                selected = showCategories || selectedSource != null,
+                onClick = { showCategories = !showCategories },
+            )
+            if (selectedSource != null) {
+                RfChip(TransitServicesChrome.tr("إلغاء التصنيف"), selected = false, onClick = { selectedSource = null })
+            }
         }
         }
         if (showCategories) item {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 sources.forEach { source ->
-                    RfChip(source, selected = selectedSource == source, onClick = {
+                    RfChip(TransitServicesChrome.tr(source), selected = selectedSource == source, onClick = {
                         selectedSource = if (selectedSource == source) null else source
                     })
                 }
@@ -245,6 +258,13 @@ private fun ArabicSourceLabel(arabicKey: String) {
 private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     RfCard(onClick = onClick) {
+        // Service names/offices are Arabic source content: the card reads
+        // RTL in both languages, so text starts at the right and the
+        // forward chevron points left at the end edge — never Arabic
+        // left-aligned with a right-pointing chevron in the EN UI.
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+        ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 // No line cap: the 2-line ellipsis cut long names/descriptions
@@ -255,7 +275,8 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
             Spacer(Modifier.width(10.dp))
-            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = TransitServicesChrome.tr("فتح"), modifier = Modifier.size(24.dp), tint = p.brand)
+            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = TransitServicesChrome.tr("فتح"), modifier = Modifier.size(24.dp), tint = p.brandText)
+        }
         }
     }
 }
@@ -279,7 +300,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
     ScreenScaffold(TransitServicesChrome.tr("تفاصيل الخدمة"), nav, scroll = false, bottomClearance = false) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 102.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
                     ArabicSourceLabel("اسم الخدمة وبيانات التقديم — المصدر بالعربية")

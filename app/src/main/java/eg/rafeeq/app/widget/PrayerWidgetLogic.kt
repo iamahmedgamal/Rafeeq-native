@@ -253,13 +253,13 @@ object PrayerWidgetLogic {
         if (totalMinutes <= 0) return ""
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        val hoursPart = if (hours > 0) WorshipChrome.tr("{h}س ", mapOf("h" to (hours))) else ""
-        return ArabicDigits.of(WorshipChrome.tr("بعد {hours}{minutes}د", mapOf("hours" to (hoursPart), "minutes" to (minutes))))
+        val hoursPart = if (hours > 0) WorshipChrome.tr("{h} س ", mapOf("h" to (hours))) else ""
+        return ArabicDigits.of(WorshipChrome.tr("بعد {hours}{minutes} د", mapOf("hours" to (hoursPart), "minutes" to (minutes))))
     }
 
-    /** «الأحد 16 ديسمبر 2026» in the place's own zone, Western digits. */
+    /** «الأحد 16 ديسمبر» in the place's own zone, Western digits. No year: the widget date line already carries the Hijri year, and both dates plus the countdown crowded one row. */
     fun gregorianDate(nowMillis: Long, zone: TimeZone): String {
-        val format = SimpleDateFormat("EEEE d MMMM yyyy", Locale("ar", "EG"))
+        val format = SimpleDateFormat("EEEE d MMMM", Locale("ar", "EG"))
         format.timeZone = zone
         return ArabicDigits.of(format.format(Date(nowMillis)))
     }

@@ -30,6 +30,7 @@
 
         <TextView
             android:id="@+id/widget_clock"
+            android:textDirection="ltr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#FFFFFF"
@@ -68,6 +69,7 @@
 
     <TextView
         android:id="@+id/widget_next_time"
+            android:textDirection="ltr"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"

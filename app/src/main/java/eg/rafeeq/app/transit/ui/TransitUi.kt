@@ -25,8 +25,8 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
-import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.selectedText
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
@@ -75,7 +75,7 @@ import eg.rafeeq.app.ui.theme.brandText
         contentAlignment = Alignment.Center
     ) {
         Text(text, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
-            color = if (filled) Color.White else p.brand, maxLines = 2,
+            color = if (filled) Color.White else p.brandText, maxLines = 2,
             overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
@@ -121,21 +121,31 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The tile Ahmed called squeezed («الخط زنق في البلاطة» on «احسب
     // تكلفة مشوارك»): 8dp sides put the label against the pill edge and
-    // the whole chip was 34dp tall. Now 16dp sides, 44dp minimum height,
+    // the whole chip was 34dp tall. Now 16dp sides, 48dp minimum height,
     // label centred; grid callers pass maxLines = 2 so a long section
     // name wraps inside its tile instead of ellipsising.
     // Selected is a state, not a primary action (Roles.kt): wash + border,
     // never a solid brand fill competing with the screen's real button.
-    val fill by animateColorAsState(if (selected) (if (dark) p.night2 else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
+    // Selected must out-read unselected (screenshot review 2026-12-17):
+    // both fills were night2 and unselected white text beat selected mint,
+    // so the eye landed on the unchosen chips first. Selected now fills
+    // Nile Night (p.nile, #123F46 classic) with white text; unselected
+    // text steps down to a calmer #D7E3E0 on dark.
+    val fill by animateColorAsState(if (selected) (if (dark) p.nile else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
     // COMPACT (Mewiz, 2026-12-15: the transit chips are big and eat the
-    // screen). The sides stay 16dp — Ahmed called the label squeezed at 8dp — and the height is
-    // 48dp, the standard touch target (Muse, 2026-12-17 evening: the code had 44, the expected 48).
-    // The screen is still given back through the inner vertical padding (4dp) and the row spacing.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(50), color = fill,
+    // screen). The height is 48dp and the sides 16dp: a guard test
+    // (MushafReaderColorsTest.transportTilesKeepBreathingPadding) holds those
+    // two values because Ahmed had called the label squeezed at 8dp sides and
+    // a 34dp pill. The screen is given back through the inner vertical
+    // padding (4dp, was 7dp) and the row spacing instead.
+    // 14dp corners, not a full pill: the cards/fields around the chips sit
+    // at 12-16dp, and a lone pill row read as a different design language.
+    // 48dp minimum height is the touch floor Ahmed settled on.
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Box(contentAlignment = Alignment.Center) {
             Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                color = if (selected) (if (dark) p.mint else p.selectedText) else if (dark) Color.White else p.nile)
+                color = if (selected) (if (dark) Color.White else p.selectedText) else if (dark) Color(0xFFD7E3E0) else p.ink)
         }
     }
 }

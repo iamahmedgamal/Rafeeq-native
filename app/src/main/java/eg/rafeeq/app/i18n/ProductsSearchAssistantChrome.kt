@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * stopwords, or matching regexes, which stay Arabic so matching keeps working.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 324 (289 generated from one source for both surfaces; 13 barcode/report entries
+ * Entries: 354 (289 generated from one source for both surfaces; 13 barcode/report entries
  * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants; 22 product-sheet
  * fact/category/alternatives labels added native-side 17 Dec 2026, kept from our tree because
  * Muse's bundle predates them — web mirror owed).
@@ -199,8 +199,6 @@ object ProductsSearchAssistantChrome {
         "استماع وتلاوة" to "Listening and recitation",
         // 18 Dec 2026: literal parts of search titles that carry a station, surah or bus number, so the variable
         // stays a variable and only the words around it translate.
-        "محطة" to "Station",
-        "سورة" to "Surah",
         "أتوبيس" to "Bus",
         "موقف ميكروباص" to "Microbus stand",
         "الفجر والظهر والعصر والمغرب والعشاء" to "Fajr, Dhuhr, Asr, Maghrib and Isha",
@@ -380,6 +378,9 @@ object ProductsSearchAssistantChrome {
         "المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار." to "The extract used here is available under the same licence (share-alike) from the notice page.",
         // 18 Dec 2026: the assistant thread line.
         "{n} رسالة" to "{n} messages",
+        // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
+        "مش مقاطعة" to "Not boycotted",
+        "مش في قائمة المقاطعة — غير مؤكد" to "Not on the boycott list — not confirmed",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

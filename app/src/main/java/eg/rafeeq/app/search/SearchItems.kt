@@ -204,14 +204,15 @@ object SearchItems {
 
     /**
      * ENR's own English name for a major-station title that contains the
-     * catalogue name («محطة قطار بنها» → "banha"), or empty when the title
-     * names a station ENR does not sell (الإسماعيلية، السويس، مرسى مطروح) —
-     * those keep no Latin keyword rather than a guessed one.
+     * catalogue name («محطة قطار بنها» → "banha"). Titles ENR does not sell
+     * (الإسماعيلية، السويس، مرسى مطروح) fall back to the documented
+     * [StationLatinNames] spelling, never a guessed one.
      */
     internal fun enrLatinFor(title: String): String =
         EnrStations.ALL.firstOrNull { station ->
             title.contains(station.ar) || title.contains(EnrArabicNames.displayName(station.ar))
-        }?.en?.lowercase().orEmpty()
+        }?.en?.lowercase()?.takeIf { it.isNotEmpty() }
+            ?: SearchAliases.latinName(title)
 
     private fun stations(transitJson: String?, key: String): List<String> {
         return try {

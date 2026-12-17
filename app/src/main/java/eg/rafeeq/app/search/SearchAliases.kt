@@ -65,19 +65,20 @@ object SearchAliases {
     )
 
     /**
-     * The Latin name the app itself already holds for an Arabic proper name,
-     * or empty when it holds none. The source is the app's own English
-     * dictionary ([TransitServicesChrome.en]) — «حلوان» → "Helwan" is an
-     * existing entry, not a transliteration invented here. A name with no
-     * entry returns empty and stays Arabic-only in search; inventing a
-     * Latin spelling for it would be a guessed name on a real station.
-     * Read from the map directly, not through `tr()`, so keywords are the
-     * same whichever language the UI is in.
+     * Latin search keywords for an Arabic proper name or a compound title
+     * containing one, or empty when no documented spelling exists. Sources,
+     * in order: the app's own English dictionary ([TransitServicesChrome.en],
+     * read directly, not through `tr()`, so keywords are the same whichever
+     * language the UI is in), then [StationLatinNames] — the sourced table
+     * covering every metro/LRT/monorail/BRT station and the places named in
+     * the microbus hub titles. A name with no documented spelling returns
+     * empty and stays Arabic-only; inventing a Latin spelling for it would
+     * be a guessed name on a real station.
      */
     fun latinName(arabicName: String): String =
         TransitServicesChrome.en[arabicName.trim()]
             ?.takeIf { value -> value.any { it in 'A'..'Z' || it in 'a'..'z' } }
-            .orEmpty()
+            ?: StationLatinNames.keywordsFor(arabicName)
 
     /**
      * Searchable Latin words from a reciter's own identifiers: the id slug
