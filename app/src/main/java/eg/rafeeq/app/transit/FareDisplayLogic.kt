@@ -109,7 +109,7 @@ object FareDisplayLogic {
     /** Public-bus fare display (legacy PUBLIC_BUSES row shape). */
     fun publicFare(row: JMap): Display {
         val fare = str(row, "fare")
-        if (fare.isEmpty()) return Display(State.UNPUBLISHED, "السعر غير منشور")
+        if (fare.isEmpty()) return Display(State.UNPUBLISHED, TransitServicesChrome.tr("السعر غير منشور"))
         if (NOT_AN_AMOUNT.containsMatchIn(fare) || fare.none { it.isDigit() }) {
             return Display(State.UNVERIFIED, "الأجرة غير موثقة حالياً")
         }

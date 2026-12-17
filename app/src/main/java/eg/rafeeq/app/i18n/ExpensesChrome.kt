@@ -305,6 +305,8 @@ object ExpensesChrome {
         "قراءات العداد ما ينفعش تكون بالسالب" to "Meter readings can't be negative",
         "القراءة الحالية أقل من القراءة السابقة" to "The current reading is lower than the previous reading",
         "الخصم أكبر من قيمة الاستهلاك والرسوم" to "The discount is more than the usage and charges",
+        // 18 Dec 2026: the goals delete confirmation, the due date and the tour sheet button.
+        "فهمت" to "Got it",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

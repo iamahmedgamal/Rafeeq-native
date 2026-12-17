@@ -87,7 +87,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text(ExpensesChrome.tr("تحذف الهدف؟"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
-            text = { Text("«${doomed.title}» هيتمسح نهائي، ومفيش رجوع.", fontSize = RafeeqType.caption) },
+            text = { Text(ExpensesChrome.tr("«{title}» هيتمسح نهائي، ومفيش رجوع.", mapOf("title" to doomed.title)), fontSize = RafeeqType.caption) },
             confirmButton = {
                 TextButton(onClick = { deleteGoal(doomed); confirmDelete = null }) { Text(ExpensesChrome.tr("احذف")) }
             },
@@ -297,7 +297,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             )
                             Spacer(Modifier.height(2.dp))
                             MutedText(
-                                goal.category + if (goal.due.isNotBlank()) " · الموعد ${WorshipDateFormat.isoToDmy(goal.due)}" else ""
+                                goal.category + if (goal.due.isNotBlank()) ExpensesChrome.tr(" · الموعد {date}", mapOf("date" to WorshipDateFormat.isoToDmy(goal.due))) else ""
                             )
                         }
                         // One tap deletes a goal with no way back, so it asks first.

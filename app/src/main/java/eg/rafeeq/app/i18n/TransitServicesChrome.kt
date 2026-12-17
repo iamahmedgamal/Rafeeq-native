@@ -1437,6 +1437,14 @@ Data {date}",
         "بحث موقع الحجز الرسمي ليوم {travel} لكل وجهة لوحدها من نقطة القيام المعروفة: {parts}. النتيجة الفاضية مش دليل إن الخط موقوف، والسعر عينة يوم واحد." to "The official booking site searched for {travel} for each destination separately from the known departure point: {parts}. An empty result is not proof the line is suspended, and the price is a one-day sample.",
         "بحث موقع الحجز الرسمي ليوم {travel} رجّع نتيجة فاضية للخط ده. ده مش دليل إن الخط موقوف، راجع الموقع لتاريخ رحلتك." to "The official booking site returned an empty result for this line on {travel}. That is not proof the line is suspended; check the site for your travel date.",
         "المدينة دي مش مسجلة كمدينة رئيسية في موقع الحجز الرسمي، فمفيش سعر مؤكد من هناك." to "This city is not registered as a main city on the official booking site, so there is no confirmed price from there.",
+        // 18 Dec 2026: the tips, trains and bus screens lines.
+        "الانطلاق: {v}" to "Departure: {v}",
+        "العودة: {v}" to "Return: {v}",
+        "المدة: {v}" to "Duration: {v}",
+        "قطار {no} — " to "Train {no} — ",
+        "السعر المنشور: {v}" to "Published price: {v}",
+        " (موعد الدليل {dep}، راجع الفرق قبل السفر)" to " (guide time {dep}, check the difference before you travel)",
+        "السعر غير منشور" to "Price not published",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

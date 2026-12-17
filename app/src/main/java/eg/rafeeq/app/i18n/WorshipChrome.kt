@@ -571,6 +571,10 @@ object WorshipChrome {
         "الإذن مقفول — فعّل الإشعارات من إعدادات الموبايل." to "Permission is off — turn on notifications in your phone settings.",
         "تجربة تنبيه الصلاة — رفيق" to "Prayer alert test — Rafeeq",
         "تم جدولة تنبيه الصلاة. اقفل الشاشة وهيوصلك خلال 5 ثواني." to "The prayer alert is scheduled. Lock the screen and it arrives within 5 seconds.",
+        // 18 Dec 2026: the worship streak, the prayer count, the assistant thread count and the mushaf resume line.
+        "{x} / 5 فروض" to "{x} / 5 prayers",
+        "{n} رسالة" to "{n} messages",
+        "{surah} · صفحة {page}" to "{surah} · page {page}",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
