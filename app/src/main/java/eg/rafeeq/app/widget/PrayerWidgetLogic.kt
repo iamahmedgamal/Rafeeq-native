@@ -423,9 +423,9 @@ object PrayerWidgetLogic {
         // immediately, still labelled default. A known city never gets computed times.
         fun usable(day: WidgetDay?): WidgetDay? =
             day?.takeIf { stored -> FARD_KEYS.any { hasTime(stored.time(it)) } }
-        val today: WidgetDay = usable(snapshot.days.firstOrNull { it.dateKey == todayKey })
+        val today: WidgetDay? = usable(snapshot.days.firstOrNull { it.dateKey == todayKey })
             ?: if (snapshot.isDefaultPlace) defaultCairoDay(todayKey) else null
-            ?: return WidgetState.NoTimes(place)
+        if (today == null) return WidgetState.NoTimes(place)
         val tomorrow = usable(
             if (tomorrowKey == null) null else snapshot.days.firstOrNull { it.dateKey == tomorrowKey }
         ) ?: if (snapshot.isDefaultPlace && tomorrowKey != null) defaultCairoDay(tomorrowKey) else null
