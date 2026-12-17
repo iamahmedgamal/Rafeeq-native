@@ -575,7 +575,15 @@ tapclass EditText >/dev/null 2>&1 || true; sleep 1
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 # «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
 # ولو الخانة ما طلعتش نتايج بندوّر على «شبرا» في القايمة نفسها ونضغطها — الخانة بتتملى والنتايج تظهر.
-adb shell input text "shubra" >/dev/null 2>&1 || true; sleep 3
+# رن 50116701660: بعد ما ٤٤ فتح الشيت، اللي بعده وقع على كارت الخزنة. بنتأكد إن الشيت لسه مفتوح،
+# وبنكتب بالدالة اللي بتقرا الخانة، وبنعيد فتح الشيت لو اتقفل.
+if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
+  log "44b: الشيت مش مفتوح — بنرجعه"
+  restart_home; goto "مواصلات" || true; goto "القطارات" || true; sleep 2; dump
+  tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3
+fi
+type_text "shubra" 2 || log "44b: الكتابة ما ثبتتش"
+sleep 3
 dump
 if ! tap "شبرا"; then
   log "station search: اللاتيني ما جابش «شبرا»، بننضّف الخانة وبننزل في القايمة"
@@ -593,7 +601,14 @@ log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true
 log "shubra rows on screen: $(grep -c 'شبرا' /tmp/ui.xml || true)"
 
 # حاسبة LRT: تبويب «قطار العاصمة» ← عدلي منصور ← مدينة الفنون والثقافة، والملحوظة تحت النتيجة.
-tap "قطار العاصمة" >/dev/null 2>&1 || true; sleep 4; dump
+# ٤٥ بقت مستقلة: رن 50116701660 ورّثها شاشة الخزنة من ٤٤ب. من تطبيق جديد على تاب المواصلات.
+restart_home
+adb shell input tap 585 2291 >/dev/null 2>&1; sleep 4
+clear_overlays || true
+scroll_top
+dump
+tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
+sleep 4; dump
 probe 45-lrt-tab 'حاسبة رحلات' || true
 tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
 tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
@@ -611,9 +626,14 @@ fabcheck 46-lrt-bottom
 # «سوبر جيت» لوحدها مكتوبة على شريحة التاب، فالشرط ده كان بيقبل شاشة تانية (رن 50080984861 صوّر
 # المونوريل وسمّاها سوبر جيت). من تطبيق جديد على التاب، والشرط عنوان اللوحة نفسه.
 restart_home
-goto "مواصلات" "Transit" || true
-# الـBACK اللي كان هنا لفّ على شاشة الصلاة (رن 50106924172) — فاتشال. الترتيب: تطبيق جديد، تاب
-# المواصلات، لفّ لفوق عشان الشرايط تبان، دوس الشريحة، وبعدها القياس.
+# رن 50116701660: الشجرة كانت الرئيسية، يعني goto "مواصلات" ما وصّلش للتاب. بنضغط التاب بالإحداثيات
+# (نفس اللي بيستخدمه باقي السكربت)، وبنثبت إننا على المواصلات قبل أي حاجة تانية.
+adb shell input tap 585 2291 >/dev/null 2>&1; sleep 4
+clear_overlays || true
+if ! probe 43a-transit 'مخطط رحلة|Route planner' 20; then
+  adb shell input tap 585 2291 >/dev/null 2>&1; sleep 4; clear_overlays || true
+  probe 43a-transit 'مخطط رحلة|Route planner' 20 || true
+fi
 scroll_top
 dump
 tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1 || true
@@ -954,7 +974,25 @@ products_sheet() { # products_sheet <name> <query> <badge-regex>
   sleep 5
   dump
   # أول كارت نتيجة تحت الشريط — بنضغط على أول نص عربي طويل تحت y=700
-  tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || tapfirst "$2" 700 >/dev/null 2>&1 || true
+  # رن 50116701660: البحث رجّع «Results 16» بس قايمة النتايج مكانتش في الشجرة، فالضغط وقع على الفراغ.
+  # بنسحب لحد ما اسم منتج يبان في الشجرة، وبعدها بس بندوس عليه.
+  for _i in 1 2 3 4 5; do
+    dump
+    if python3 - /tmp/ui.xml <<'PYRES'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if t and m and int(m.group(2)) > 900 and len(t) > 5 and not re.search(r'[A-Za-z]', t):
+        raise SystemExit(0)
+raise SystemExit(1)
+PYRES
+    then break; fi
+    adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 2
+  done
+  dump
+  tapfirst '^[^A-Za-z]{6,}$' 900 >/dev/null 2>&1 || tapfirst "$2" 700 >/dev/null 2>&1 || true
   sleep 5
   probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
   badge "$1-badge.txt" "$3"
@@ -991,12 +1029,49 @@ manualpro() { # manualpro <name> <theme> <lang>
   goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
   clear_overlays || true
   goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
+  sleep 2
+  # رن 50116701660: الشجرة كانت آخر شاشة حسابي، يعني شاشة الاشتراك ما اتفتحتش. بنثبتها بشرطها.
+  probe "$1-step1" '1 · اختر الباقة|1 · Choose a plan' 20 || true
   scroll_to_end 8
   probe "$1" 'الاشتراك اليدوي|Manual Rafeeq Pro subscription' 20 || true
   fabcheck "$1"
 }
 manualpro 97-manualpro-ar dark ar
 manualpro 98-manualpro-en dark en
+
+# 99: الممر ٦٤dp — قبل/بعد في اللغتين على نفس الهاش (تعميم الإصلاح على حسابي والصلاة).
+# «قبل» هو نفس مفتاح debug اللي التطبيق بيقراه (rfq_lane_start=1 بيرجّع padding(start) القديم)،
+# فالصورتين من نفس الـAPK — مش مقارنة بين نسختين.
+lane_prefs() { # lane_prefs <theme> <lang> <start>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string><int name=\"rfq_corridor\" value=\"64\" /><int name=\"rfq_lane_start\" value=\"$3\" /></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "lane prefs: theme=$1 lang=$2 start=$3"
+}
+lane_shot() { # lane_shot <name> <theme> <lang> <start> <profile|worship>
+  lane_prefs "$2" "$3" "$4"
+  if [ "$5" = profile ]; then
+    goto "حسابي" "Account" "My account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+    sleep 3; clear_overlays || true
+    probe "$1" 'قوة الاهتزاز|Vibration strength' 20 || true
+  else
+    goto "صلاتك" "Your prayer" "Worship" || true
+    sleep 3; clear_overlays || true
+    probe "$1" 'مواقيت الصلاة|Prayer times' 20 || true
+  fi
+  fabcheck "$1"
+}
+lane_shot 99-lane-profile-ar-before  dark ar 1 profile
+lane_shot 99b-lane-profile-ar-after  dark ar 0 profile
+lane_shot 99c-lane-profile-en-before  dark en 1 profile
+lane_shot 99d-lane-profile-en-after   dark en 0 profile
+lane_shot 99e-lane-worship-ar-before  dark ar 1 worship
+lane_shot 99f-lane-worship-ar-after   dark ar 0 worship
+lane_shot 99g-lane-worship-en-before  dark en 1 worship
+lane_shot 99h-lane-worship-en-after   dark en 0 worship
 # 95: كارت الدليل بالإنجليزي — الباجد والهيدج تحت الكارت
 restart_home
 tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true

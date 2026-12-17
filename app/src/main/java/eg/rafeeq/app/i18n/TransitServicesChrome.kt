@@ -1347,14 +1347,14 @@ object TransitServicesChrome {
         // Services Arabic-source labels (2026-12-17): EN-only captions over researched
         // content that stays in its Arabic source wording; gated on Strings.lang en
         // in ServicesScreen, so these Arabic keys are never shown in Arabic mode.
-        "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service names, offices and categories — Arabic source",
-        "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and how to apply — Arabic source",
-        "تفاصيل الحالة — المصدر بالعربية" to "Case details — Arabic source",
-        "التنبيه — المصدر بالعربية" to "Notice — Arabic source",
-        "قائمة الأوراق — المصدر بالعربية" to "Document list — Arabic source",
-        "خطوات التنفيذ — المصدر بالعربية" to "Steps — Arabic source",
-        "أنواع الرسوم وقيمها — المصدر بالعربية" to "Fee types and amounts — Arabic source",
-        "الملاحظات — المصدر بالعربية" to "Notes — Arabic source",
+        "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service names, offices and categories — Source in Arabic",
+        "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and how to apply — Source in Arabic",
+        "تفاصيل الحالة — المصدر بالعربية" to "Case details — Source in Arabic",
+        "التنبيه — المصدر بالعربية" to "Notice — Source in Arabic",
+        "قائمة الأوراق — المصدر بالعربية" to "Document list — Source in Arabic",
+        "خطوات التنفيذ — المصدر بالعربية" to "Steps — Source in Arabic",
+        "أنواع الرسوم وقيمها — المصدر بالعربية" to "Fee types and amounts — Source in Arabic",
+        "الملاحظات — المصدر بالعربية" to "Notes — Source in Arabic",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
