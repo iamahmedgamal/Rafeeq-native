@@ -16,9 +16,22 @@ fun runModelParity(): Int {
     fun chk(ok: Boolean, m: () -> String) { n++; if (!ok) { fails++; if (fails < 25) println("FAIL " + m()) } }
     val trains = TransitModel.cleanTrains(data["TRAINS"] as List<JMap>)
     val enr = EnrSample(extra["ENR_SAMPLE_FARES"] as List<List<Any?>>, extra["ENR_TIME_CONFLICTS_1124"] as JMap, extra["ENR_CONFLICT_DATES"] as JMap)
-    for ((i, c) in (fx["enrFor"] as List<JMap>).withIndex()) {
-        val t = trains[i]; val g = enr.sampleFor(t, trains); val e = c["r"] as List<JMap>?
-        chk((g == null) == (e == null) && (g == null || (g.size == e!!.size && g.indices.all { k -> g[k].to == e[k]["to"] && g[k].dep == e[k]["dep"] && g[k].type == e[k]["type"] && g[k].classes == e[k]["classes"] && g[k].depKnown == e[k]["depKnown"] && g[k].depDiffers == e[k]["depDiffers"] }))) { "enrFor ${c["no"]}" }
+    // A train is identified by no|type|line|dep, never by its position: 72 of the 715 train numbers repeat
+    // (no=88 is both a VIP الإسكندرية←الأقصر and a خاص الإسكندرية←القاهرة), so the fixture carries the key and
+    // the check looks the train up. Indexing trains[i] held only while the first 248 trains happened to be the
+    // ones with ENR data in generation order; replacing transit_data.json broke that and glued one train's note
+    // onto another.
+    fun trainKey(t: JMap): String = listOf("no", "type", "line", "dep").joinToString("|") { (t[it] ?: "").toString().trim() }
+    val trainsByKey = trains.associateBy { trainKey(it) }
+    for (c in fx["enrFor"] as List<JMap>) {
+        val key = (c["key"] ?: c["id"])?.toString()
+        val t = key?.let { trainsByKey[it] }
+        if (t == null) {
+            chk(false) { "enrFor ${c["no"]}: the fixture carries no composite key (no|type|line|dep), so this train cannot be identified - regenerate fx_model with the key" }
+            continue
+        }
+        val g = enr.sampleFor(t, trains); val e = c["r"] as List<JMap>?
+        chk((g == null) == (e == null) && (g == null || (g.size == e!!.size && g.indices.all { k -> g[k].to == e[k]["to"] && g[k].dep == e[k]["dep"] && g[k].type == e[k]["type"] && g[k].classes == e[k]["classes"] && g[k].depKnown == e[k]["depKnown"] && g[k].depDiffers == e[k]["depDiffers"] }))) { "enrFor ${c["no"]} ${key ?: ""}" }
         // Legacy notes carry the read date; Ahmed's rule keeps source dates in «حسابي» only,
         // so the parity expectation drops that segment (same as LogicParityTest).
         val expNote = (c["note"] as? String)?.replace(Regex(" \\(اتراجع [0-9/]+\\)"), "")
