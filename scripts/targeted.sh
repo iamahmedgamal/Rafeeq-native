@@ -29,7 +29,7 @@ shot_superjet() { # shot_superjet <name> <title-regex>
 # ٤٤ و٤٤ب: شيت المحطة وبحثها.
 shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result-regex>
   restart_home; transit_home || true
-  chip_tap 'القطارات|Trains' || true; sleep 4; dump
+  chip_tap 'القطارات|Railways|Trains' || true; sleep 4; dump
   for _i in 1 2 3; do
     dump
     grep -qE "$3" /tmp/ui.xml && break
@@ -37,8 +37,20 @@ shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result
     sleep 3
   done
   probe "$1" "$3" 15 || true
-  tapclass EditText >/dev/null 2>&1 || true; sleep 1
-  type_text "shubra" 2 || log "$2: الكتابة ما ثبتتش"
+  # رن 50170814569: الخانة فضلت فاضية (الـplaceholder لسه ظاهر) رغم إن type_text قال "typed" —
+  # لأنه بيدوّر على النص في الشجرة، والنص كان في مكان تاني. الشرط بقى إن الـplaceholder يختفي.
+  local typed=0
+  for _t in 1 2 3; do
+    dump
+    tapclass EditText >/dev/null 2>&1 || true; sleep 1
+    adb shell input text "shubra" >/dev/null 2>&1 || true
+    sleep 2; dump
+    if ! grep -qE 'اكتب اسم المحطة|Type a station name' /tmp/ui.xml; then typed=1; break; fi
+    log "$2: الخانة لسه فاضية بعد المحاولة $_t"
+    for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    sleep 1
+  done
+  [ "$typed" = 1 ] && log "$2: الخانة استلمت shubra" || log "$2: الكتابة ما ثبتتش"
   sleep 3; dump
   if ! tapfirst 'شبرا|Shubra' 0; then
     for _i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done

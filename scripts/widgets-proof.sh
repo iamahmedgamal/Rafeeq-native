@@ -17,8 +17,11 @@ dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sd
 stamp() { # stamp <png>
   local f=$1 h=${GIT_SHA:-}
   [ -n "$h" ] || { log "stamp: مفيش GIT_SHA"; return 0; }
-  if command -v convert >/dev/null 2>&1; then
-    convert "$f" -gravity SouthWest -pointsize 26 -fill '#7CF7C4' -undercolor '#000000B0' \
+  local bin=""
+  command -v convert >/dev/null 2>&1 && bin=convert
+  [ -z "$bin" ] && command -v magick >/dev/null 2>&1 && bin=magick
+  if [ -n "$bin" ]; then
+    "$bin" "$f" -gravity SouthWest -pointsize 26 -fill '#7CF7C4' -undercolor '#000000B0' \
       -annotate +14+14 " ${h:0:12} " "$f" 2>/dev/null && { printf '%s' "$h" > "${f%.png}.hash.txt"; return 0; }
   fi
   printf '%s' "$h" > "${f%.png}.hash.txt"

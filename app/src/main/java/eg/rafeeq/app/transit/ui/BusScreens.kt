@@ -372,9 +372,11 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 // Muse (18 Dec 2026): both read as plain text, so nobody could tell they open a
                                 // picker. Each sits in its own bordered field with a chevron, like every other
                                 // tappable value on the screen.
-                                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                                // Side by side the date field had half the width and printed «يوم السفر: ...12-2026».
+                                // Stacked, each one shows its whole value; the form scrolls.
+                                Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                     Row(
-                                        Modifier.weight(1f).heightIn(min = 36.dp).clip(RoundedCornerShape(10.dp))
+                                        Modifier.fillMaxWidth().heightIn(min = 36.dp).clip(RoundedCornerShape(10.dp))
                                             .border(1.dp, p.line, RoundedCornerShape(10.dp))
                                             .clickable { showDatePicker = true }.padding(horizontal = 10.dp, vertical = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -388,7 +390,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(14.dp), tint = p.mutedText)
                                     }
                                     Row(
-                                        Modifier.weight(1f).heightIn(min = 36.dp).clip(RoundedCornerShape(10.dp))
+                                        Modifier.fillMaxWidth().heightIn(min = 36.dp).clip(RoundedCornerShape(10.dp))
                                             .border(1.dp, p.line, RoundedCornerShape(10.dp))
                                             .clickable { showTimePicker = true }.padding(horizontal = 10.dp, vertical = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -405,7 +407,10 @@ fun BusBoardScreen(vm: BusViewModel) {
                             // Muse (18 Dec 2026): the reason a disabled button does nothing belongs above it,
                             // where it is read before the tap — and under it the Ask FAB was covering it
                             // (43-superjet, run 50162683892).
-                            if (!vm.canSearch()) BusMuted(TransitServicesChrome.tr("اختار نقطة القيام والوصول (لازم يكونوا مختلفين)."))
+                            // فوق الزر عشان يتقري قبل الضغط، وبممر عشان زر R ما يقطعش آخره (43-superjet).
+                            if (!vm.canSearch()) Box(Modifier.padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
+                                BusMuted(TransitServicesChrome.tr("اختار نقطة القيام والوصول (لازم يكونوا مختلفين)."))
+                            }
                             RfButton(
                                 text = TransitServicesChrome.tr("اعرض الرحلات"),
                                 onClick = { vm.loadBoard() },
