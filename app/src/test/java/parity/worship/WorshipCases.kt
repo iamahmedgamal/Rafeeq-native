@@ -1709,4 +1709,18 @@ object WorshipCases {
     val reciters = listOf(
         listOf(),
     )
+
+    val mushafInkBox = listOf(
+        listOf("<svg><path d=\"M10,20 c1,2 3,4 5,6 z\"/></svg>"),
+        listOf("<svg><path d=\"M0,0 L100,0 L100,50 L0,50 z\"/></svg>"),
+        listOf("<svg><path d=\"M10,10 A 5,5 0 0,1 20,20\"/></svg>"),
+        listOf("<svg></svg>"),
+        listOf(""),
+    )
+    val mushafUnionBox = listOf(
+        listOf("{\"x\":0,\"y\":0,\"w\":10,\"h\":10}", "{\"x\":5,\"y\":5,\"w\":10,\"h\":10}"),
+        listOf("null", "{\"x\":1,\"y\":2,\"w\":3,\"h\":4}"),
+        listOf("{\"x\":1,\"y\":2,\"w\":3,\"h\":4}", "null"),
+        listOf("null", "null"),
+    )
 }

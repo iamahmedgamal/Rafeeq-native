@@ -1626,5 +1626,14 @@
 "ayahAudioUrls#2": "https://everyayah.com/data/Alafasy_128kbps/001001.mp3,https://mirrors.quranicaudio.com/everyayah/Alafasy_128kbps/001001.mp3",
 "ayahAudioUrls#3": "https://everyayah.com/data/Saood_ash-Shuraym_128kbps/036001.mp3,https://mirrors.quranicaudio.com/everyayah/Saood_ash-Shuraym_128kbps/036001.mp3",
 "ayahAudioUrls#4": "",
-"reciters#0": "39|ar.husary,ar.shaatree,ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net,ar.ayman-sowaid-64kbps,ar.khaalid-abdullaah-al-qahtaanee-192kbps,ar.khalefa-al-tunaiji-64kbps,ar.ghamadi-40kbps,ar.shuraym,ar.sahl-yassin-128kbps,ar.parhizgar-48kbps,ar.salah-al-budair-128kbps,ar.salaah-abdulrahman-bukhatir-128kbps,ar.abdul-basit-mujawwad-128kbps,ar.abdulbasit,ar.muhsin-al-qasim-192kbps,ar.sudais,ar.abdullah-basfar-192kbps,ar.ali-jaber-64kbps,ar.abdullaah-3awwaad-al-juhaynee-128kbps,ar.aziz-alili-128kbps,ar.hudhaify-128kbps,ar.fares-abbad-64kbps,ar.karim-mansoori-40kbps,ar.muaiqly,ar.muhammad-ayyoub-128kbps,ar.mohammad-al-tablaway-128kbps,ar.muhammad-jibreel-128kbps,ar.minshawi,ar.minshawy-teacher-128kbps,ar.minshawy-mujawwad-192kbps,ar.muhammad-abdulkareem-128kbps,ar.husary-128kbps-mujawwad,ar.husary-muallim-128kbps,ar.alafasy,ar.mustafa-ismail-48kbps,ar.nabil-rifa3i-48kbps,ar.hani-rifai-192kbps,ar.dussary,ar.yaser-salamah-128kbps"
+"reciters#0": "39|ar.husary,ar.shaatree,ar.ahmed-ibn-ali-al-ajamy-128kbps-ketaballah-net,ar.ayman-sowaid-64kbps,ar.khaalid-abdullaah-al-qahtaanee-192kbps,ar.khalefa-al-tunaiji-64kbps,ar.ghamadi-40kbps,ar.shuraym,ar.sahl-yassin-128kbps,ar.parhizgar-48kbps,ar.salah-al-budair-128kbps,ar.salaah-abdulrahman-bukhatir-128kbps,ar.abdul-basit-mujawwad-128kbps,ar.abdulbasit,ar.muhsin-al-qasim-192kbps,ar.sudais,ar.abdullah-basfar-192kbps,ar.ali-jaber-64kbps,ar.abdullaah-3awwaad-al-juhaynee-128kbps,ar.aziz-alili-128kbps,ar.hudhaify-128kbps,ar.fares-abbad-64kbps,ar.karim-mansoori-40kbps,ar.muaiqly,ar.muhammad-ayyoub-128kbps,ar.mohammad-al-tablaway-128kbps,ar.muhammad-jibreel-128kbps,ar.minshawi,ar.minshawy-teacher-128kbps,ar.minshawy-mujawwad-192kbps,ar.muhammad-abdulkareem-128kbps,ar.husary-128kbps-mujawwad,ar.husary-muallim-128kbps,ar.alafasy,ar.mustafa-ismail-48kbps,ar.nabil-rifa3i-48kbps,ar.hani-rifai-192kbps,ar.dussary,ar.yaser-salamah-128kbps",
+"mushafInkBox#0": "10|20|5|6",
+"mushafInkBox#1": "0|0|100|50",
+"mushafInkBox#2": "null",
+"mushafInkBox#3": "null",
+"mushafInkBox#4": "null",
+"mushafUnionBox#0": "0|0|15|15",
+"mushafUnionBox#1": "1|2|3|4",
+"mushafUnionBox#2": "1|2|3|4",
+"mushafUnionBox#3": "null"
 }

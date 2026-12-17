@@ -206,6 +206,22 @@ fun buildResults(): Map<String, String> {
         val r = eg.rafeeq.app.mushaf.MushafReciters.byId(c[0])
         emit("ayahAudioUrls", r?.let { eg.rafeeq.app.mushaf.MushafReciters.ayahAudioUrls(it, c[1].toInt(), c[2].toInt()) }?.joinToString(",") ?: "")
     }
+    // The two mushaf boxes the fixture carries: both are internal now, and the check goes through the same
+    // functions cropMushafSvg uses, so a change in the framing shows up here first.
+    WorshipCases.mushafInkBox.forEach { c ->
+        emit("mushafInkBox", eg.rafeeq.app.worship.MushafIndex.mushafInkBox(c[0])?.let { "${it.x}|${it.y}|${it.w}|${it.h}" } ?: "")
+    }
+    WorshipCases.mushafUnionBox.forEach { c ->
+        fun box(s: String) = eg.rafeeq.app.expenses.Json.asObject(eg.rafeeq.app.expenses.Json.parse(s))?.let { o ->
+            eg.rafeeq.app.worship.MushafIndex.MushafBox(
+                eg.rafeeq.app.expenses.Json.number(o["x"]) ?: 0.0,
+                eg.rafeeq.app.expenses.Json.number(o["y"]) ?: 0.0,
+                eg.rafeeq.app.expenses.Json.number(o["w"]) ?: 0.0,
+                eg.rafeeq.app.expenses.Json.number(o["h"]) ?: 0.0,
+            )
+        }
+        emit("mushafUnionBox", eg.rafeeq.app.worship.MushafIndex.mushafUnionBox(box(c[0]), box(c[1]))?.let { "${it.x}|${it.y}|${it.w}|${it.h}" } ?: "")
+    }
     WorshipCases.reciters.forEach {
         val all = eg.rafeeq.app.mushaf.MushafReciters.ALL
         emit("reciters", "${all.size}|" + all.joinToString(",") { r -> r.id })

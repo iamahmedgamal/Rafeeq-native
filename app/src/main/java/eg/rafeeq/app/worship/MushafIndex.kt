@@ -55,7 +55,8 @@ object MushafIndex {
         "md-non-quranic-page-number"
     )
 
-    private data class MushafBox(val x: Double, val y: Double, val w: Double, val h: Double)
+    // internal for the parity harness: the fixture compares the ink box and the union box directly.
+    internal data class MushafBox(val x: Double, val y: Double, val w: Double, val h: Double)
 
     private val VIEW_BOX = Regex("viewBox=\"([\\d.\\-]+)[\\s,]+([\\d.\\-]+)[\\s,]+([\\d.\\-]+)[\\s,]+([\\d.\\-]+)\"")
     private val PATH_TAG = Regex("<path\\b[^>]*\\sd=\"[^\"]*\"")
@@ -65,7 +66,7 @@ object MushafIndex {
 
     // Mirror of web mushafInkBox: union of move/line points and cubic control points.
     // Unsupported commands return null so the page keeps plain symmetric padding.
-    private fun mushafInkBox(svgText: String): MushafBox? {
+    internal fun mushafInkBox(svgText: String): MushafBox? {
         val tags = PATH_TAG.findAll(svgText).map { it.value }.toList()
         if (tags.isEmpty()) return null
         var minX = Double.POSITIVE_INFINITY
@@ -152,7 +153,7 @@ object MushafIndex {
         return null
     }
 
-    private fun mushafUnionBox(a: MushafBox?, b: MushafBox?): MushafBox? {
+    internal fun mushafUnionBox(a: MushafBox?, b: MushafBox?): MushafBox? {
         if (a == null) return b?.copy()
         if (b == null) return a.copy()
         val x = minOf(a.x, b.x)
