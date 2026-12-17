@@ -914,6 +914,26 @@ set_lang dark en
 products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
 products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
 products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
+# لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
+# اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
+share_clip() { # share_clip <name>
+  adb shell rm -f /sdcard/share.mp4 >/dev/null 2>&1 || true
+  adb shell screenrecord --time-limit 5 --bit-rate 4000000 /sdcard/share.mp4 >/dev/null 2>&1 &
+  local rec=$!
+  sleep 2
+  tapfirst 'Share product card|شارك بطاقة المنتج' 0 >/dev/null 2>&1 || true
+  sleep 7
+  wait "$rec" 2>/dev/null || true
+  adb pull /sdcard/share.mp4 "$OUT/$1.mp4" >/dev/null 2>&1 || true
+  if [ -s "$OUT/$1.mp4" ]; then
+    log "share clip $1: $(wc -c < "$OUT/$1.mp4") بايت"
+  else
+    log "share clip $1: الإنكودر ما كتبش ملف — بنسيب فريمات"
+    for _i in 1 2 3 4 5 6; do shot "$1-frame-$_i"; sleep 1; done
+  fi
+}
+share_clip f-share-sheet
 # 95: كارت الدليل بالإنجليزي — الباجد والهيدج تحت الكارت
 restart_home
 tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
