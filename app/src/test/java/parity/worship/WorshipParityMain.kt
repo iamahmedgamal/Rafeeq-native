@@ -186,6 +186,30 @@ fun buildResults(): Map<String, String> {
         val ok = WirdResumeReader.markWirdRead(store, c[0].toInt(), 2, "البقرة", Instant.ofEpochMilli(c[1].toLong()))
         emit("markWirdRead", "$ok|${store.get(WirdResumeReader.READ_KEY) ?: ""}")
     }
+    // The families the current web fixture carries that the harness did not compare yet. Each one is
+    // wired to the function the app actually uses, never to a copy of the expected value.
+    WorshipCases.arDate.forEach { c -> emit("arDate", WorshipDateFormat.arabicDate(c[0])) }
+    WorshipCases.arTime.forEach { c -> emit("arTime", PrayerCalendar.formatPrayerTime(c[0])) }
+    WorshipCases.todayIso.forEach { c -> emit("todayIso", PrayerCalendar.localDateKey(Instant.parse(c[0]), ZoneId.of(c[1]))) }
+    WorshipCases.wirdResumePage.forEach { c ->
+        emit("wirdResumePage", WirdResumeReader.wirdResumePage(WStore(seedMap(c[0])), Instant.ofEpochMilli(c[1].toLong())).toString())
+    }
+    WorshipCases.wirdSurahLabel.forEach { c ->
+        val store = WStore(seedMap(c[0]))
+        emit("wirdSurahLabel", WirdResumeReader.wirdResumeLabel(WirdResumeReader.readWirdResume(store, Instant.ofEpochMilli(c[1].toLong()))))
+    }
+    WorshipCases.surahAudioUrls.forEach { c ->
+        val r = eg.rafeeq.app.mushaf.MushafReciters.byId(c[0])
+        emit("surahAudioUrls", r?.let { eg.rafeeq.app.mushaf.MushafReciters.surahAudioUrls(it, c[1].toInt()) }?.joinToString(",") ?: "")
+    }
+    WorshipCases.ayahAudioUrls.forEach { c ->
+        val r = eg.rafeeq.app.mushaf.MushafReciters.byId(c[0])
+        emit("ayahAudioUrls", r?.let { eg.rafeeq.app.mushaf.MushafReciters.ayahAudioUrls(it, c[1].toInt(), c[2].toInt()) }?.joinToString(",") ?: "")
+    }
+    WorshipCases.reciters.forEach {
+        val all = eg.rafeeq.app.mushaf.MushafReciters.ALL
+        emit("reciters", "${all.size}|" + all.joinToString(",") { r -> r.id })
+    }
 
     return results
 }
