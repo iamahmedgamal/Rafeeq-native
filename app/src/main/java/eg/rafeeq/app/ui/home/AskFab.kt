@@ -120,15 +120,9 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
 }
 
 /**
- * Shell-level Ask Rafeeq entry: the same circular #123F46 R button, physical
- * bottom-right, on every screen except the assistant sheet itself, any
- * screen with the keyboard open, and the first-run permissions intro.
- */
-@Composable
-/**
  * The scroll offset of the screen on show, published by whoever owns that scroll
  * (ScreenScaffold, the trains list). The shell mounts the FAB outside every screen,
- * so it cannot read a scroll state directly — and it was mounted with a hard-coded
+ * so it cannot read a scroll state directly - and it was mounted with a hard-coded
  * 0, which meant AskFabRule never saw a scroll on any screen but home: the FAB sat
  * over the trip times, «القيام: أي وقت» and «خيارات إضافية» on five screens. Every
  * screen resets it to 0 when it mounts, so the button shows at the top as Ahmed's
@@ -136,6 +130,12 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
  */
 object FabScroll { val px = androidx.compose.runtime.mutableStateOf(0) }
 
+/**
+ * Shell-level Ask Rafeeq entry: the same circular #123F46 R button, physical
+ * bottom-right, on every screen except the assistant sheet itself, any
+ * screen with the keyboard open, and the first-run permissions intro.
+ */
+@Composable
 fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = true) {
     var askOpen by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
