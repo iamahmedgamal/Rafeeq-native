@@ -38,18 +38,21 @@ fun runModelParity(): Int {
         chk(enr.note(t) == expNote) { "enrNote ${c["no"]} '${enr.note(t)}' vs '$expNote'" }
         chk(enr.recordFlag(t) == c["flag"]) { "enrFlag ${c["no"]}" }
     }
-    for (c in fx["enrFmt"] as List<List<Any?>>) chk(enr.formatClasses(c[0] as List<List<Any?>>) == c[1]) { "enrFmt $c" }
+    // Sections under "lock" have no web implementation in any commit: they are a regression lock generated
+    // from the app, never a parity oracle. The name says so, and so does every failure message.
+    val lock = fx["lock"] as JMap
+    for (c in lock["enrFmt"] as List<List<Any?>>) chk(enr.formatClasses(c[0] as List<List<Any?>>) == c[1]) { "LOCK enrFmt $c" }
     val rail = TransitModel.railStations(trains)
     chk(rail == fx["rail"]) { "rail order: ${rail.take(6)} vs ${(fx["rail"] as List<*>).take(6)}" }
-    for (c in fx["trainFilter"] as List<JMap>) { val a = c["a"] as List<String>
+    for ((ti, c) in (fx["trainFilter"] as List<JMap>).withIndex()) { val a = c["a"] as List<String>
         val g = TransitModel.filterTrains(trains, a[0], a[1], a[2], a[3], a[4]); val e = c["r"] as List<JMap>
-        chk(g.size == e.size && g.indices.all { k -> g[k].first == (e[k]["i"] as Double).toInt() && g[k].second.dep == e[k]["dep"] && g[k].second.arr == e[k]["arr"] && g[k].second.scheduled == e[k]["sched"] }) { "trainFilter $a got ${g.size} exp ${e.size}" } }
+        chk(g.size == e.size && g.indices.all { k -> g[k].first == (e[k]["i"] as Double).toInt() && g[k].second.dep == e[k]["dep"] && g[k].second.arr == e[k]["arr"] && g[k].second.scheduled == e[k]["sched"] }) { (if (ti == 0) "PARITY" else "LOCK") + " trainFilter $a got ${g.size} exp ${e.size}" } }
     val buses = data["PUBLIC_BUSES"] as List<JMap>
-    for (c in fx["busFilter"] as List<List<Any?>>) chk(TransitModel.filterBuses(buses, c[0] as String) == (c[1] as List<Double>).map { it.toInt() }) { "busFilter '${c[0]}' ${TransitModel.filterBuses(buses, c[0] as String).size} vs ${(c[1] as List<*>).size}" }
-    val ic = data["INTERCITY_BUSES"] as List<JMap>; val o = TransitModel.intercityOptions(ic); val eo = fx["icOpts"] as JMap
+    for (c in lock["busFilter"] as List<List<Any?>>) chk(TransitModel.filterBuses(buses, c[0] as String) == (c[1] as List<Double>).map { it.toInt() }) { "LOCK busFilter '${c[0]}' ${TransitModel.filterBuses(buses, c[0] as String).size} vs ${(c[1] as List<*>).size}" }
+    val ic = data["INTERCITY_BUSES"] as List<JMap>; val o = TransitModel.intercityOptions(ic); val eo = lock["icOpts"] as JMap
     chk(o.companies == eo["comps"] && o.froms == eo["froms"] && o.tos == eo["tos"]) { "icOpts" }
-    for (c in fx["icFilter"] as List<JMap>) { val a = c["a"] as List<String>; chk(TransitModel.filterIntercity(ic, a[0], a[1], a[2], a[3]) == (c["r"] as List<Double>).map { it.toInt() }) { "icFilter $a" } }
-    val mg = fx["merge"] as JMap
+    for (c in lock["icFilter"] as List<JMap>) { val a = c["a"] as List<String>; chk(TransitModel.filterIntercity(ic, a[0], a[1], a[2], a[3]) == (c["r"] as List<Double>).map { it.toInt() }) { "LOCK icFilter $a" } }
+    val mg = lock["merge"] as JMap
     val merged = BusCatalog.merge(mg["base"] as List<JMap>, mg["remote"] as List<JMap?>, (mg["now"] as Double).toLong())
     val em = mg["r"] as List<JMap>
     chk(merged.size == em.size) { "merge size ${merged.size} vs ${em.size}" }
