@@ -62,6 +62,17 @@ data class EnrStation(
 /** Standard Arabic spelling the app shows everywhere (ENR spells some names its own way). */
 fun EnrStation.displayAr(): String = HamzaFix.fixHamza(EnrArabicNames.displayName(ar)) ?: EnrArabicNames.displayName(ar)
 
+/**
+ * Station name in the chosen language. English uses ENR's own [EnrStation.en]
+ * ("CAIRO", "EL-GIZA") title-cased for display — never a transliteration we
+ * invent. Arabic is [displayAr]. Stored labels (trip log, notifications
+ * already posted) keep the Arabic name; only display goes through here.
+ */
+fun EnrStation.displayName(): String =
+    if (eg.rafeeq.app.i18n.Strings.lang == "en" && en.isNotBlank()) en.lowercase().replace(Regex("(^|[\\s-])(\\p{L})")) { m ->
+        m.groupValues[1] + m.groupValues[2].uppercase()
+    } else displayAr()
+
 // ── Trains ────────────────────────────────────────────────────────────────────
 
 /** One class (coach type) on one train, for one segment on one date. */
