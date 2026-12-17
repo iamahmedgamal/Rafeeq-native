@@ -1398,6 +1398,13 @@ object TransitServicesChrome {
         "اعرض أكتر ({n})" to "Show more ({n})",
         "قطار " to "Train ",
         " دقيقة" to " min",
+        // 18 Dec 2026: the evidence line and the source paragraphs on the trains and metro tabs (CatalogEvidence).
+        "مراجعة مسجّلة" to "Review recorded",
+        "مراجعة قديمة · محتاجة تحديث" to "Old review · needs an update",
+        "بيانات " to "Data ",
+        "بيانات {v}" to "Data {v}",
+        "الأسعار والمواعيد في القائمة مش متراجعة كلها: القطارات اللي عليها «عينة أسعار» بس اتطابقت مع موقع الحجز يوم {observedOn} لرحلة {tripDate}، وباقي الأسعار والمواعيد محتاجة تأكيد. {note}" to "The prices and times in the list are not all reviewed: only the trains marked «price sample» were matched against the booking site on {observedOn} for a trip on {tripDate}, and the rest of the prices and times need confirming. {note}",
+        "تاريخ مذكور في الدليل: {date}. {note}" to "Date recorded in the guide: {date}. {note}",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
