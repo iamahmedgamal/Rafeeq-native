@@ -1,5 +1,6 @@
 package eg.rafeeq.app.products
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 import java.security.MessageDigest
 
 /**
@@ -130,12 +131,12 @@ object ProductSheetLogic {
 
     /** Display wording only: the data's bureaucratic listing word never reaches the screen. */
     fun cleanReason(raw: String?): String? = present(raw)
-        ?.replace(Regex("غير مدرج[ةه]? في دليل المقاطعة( الأولي)?( لحركة)?"), "مش في قائمة المقاطعة")
-        ?.replace(Regex("غير مدرج[ةه]? في دليل"), "مش في قائمة")
-        ?.replace(Regex("مدرج[ةه]? في دليل المقاطعة( الأولي)?( لحركة)?"), "في قائمة المقاطعة")
-        ?.replace(Regex("مدرج[ةه]? في دليل"), "في قائمة")
-        ?.replace("مدرجة", "في القائمة")
-        ?.replace("مدرج", "في القائمة")
+        ?.replace(Regex("غير مدرج[ةه]? في دليل المقاطعة( الأولي)?( لحركة)?"), ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة"))
+        ?.replace(Regex("غير مدرج[ةه]? في دليل"), ProductsSearchAssistantChrome.tr("مش في قائمة"))
+        ?.replace(Regex("مدرج[ةه]? في دليل المقاطعة( الأولي)?( لحركة)?"), ProductsSearchAssistantChrome.tr("في قائمة المقاطعة"))
+        ?.replace(Regex("مدرج[ةه]? في دليل"), ProductsSearchAssistantChrome.tr("في قائمة"))
+        ?.replace("مدرجة", ProductsSearchAssistantChrome.tr("في القائمة"))
+        ?.replace("مدرج", ProductsSearchAssistantChrome.tr("في القائمة"))
 
     fun campaignBlock(product: Product): CampaignBlock? {
         if (!isListed(product)) return null
@@ -165,10 +166,10 @@ object ProductSheetLogic {
 
     /** rightsChecklist() Arabic, verbatim. Checked against CPA 2026-11-28. */
     val RIGHTS_CHECKLIST: List<String> = listOf(
-        "احتفظ بفاتورة الشراء.",
-        "حاول تحل المشكلة وديًا مع مكان الشراء الأول.",
-        "لو ما اتحلتش، روح لأقرب جمعية لحماية المستهلك.",
-        "بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن $CPA_HOTLINE) وارفق صورة من الفاتورة.",
+        ProductsSearchAssistantChrome.tr("احتفظ بفاتورة الشراء."),
+        ProductsSearchAssistantChrome.tr("حاول تحل المشكلة وديًا مع مكان الشراء الأول."),
+        ProductsSearchAssistantChrome.tr("لو ما اتحلتش، روح لأقرب جمعية لحماية المستهلك."),
+        ProductsSearchAssistantChrome.tr("بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وارفق صورة من الفاتورة.", mapOf("hotline" to CPA_HOTLINE)),
     )
 
     // ---- Licence notice, legacy-verbatim (ProductsDirectory.jsx) ----
@@ -184,16 +185,16 @@ object ProductSheetLogic {
      * the sentence; the sheet prints the text whole and the three links
      * under it, so no word of the notice changes.
      */
-    const val LICENCE_NOTICE =
-        "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. " +
-            "عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " +
-            "منتجات «معندناش معلومات كفاية لتحديد موقفها» (الاسم والباركود والعلامة) فيها معلومات من " +
-            "Open Food Facts (ومعاه مشروعيه الشقيقين: Open Beauty Facts و Open Products Facts)، " +
-            "المتاحة تحت رخصة ODbL 1.0. " +
-            "المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار."
+    val LICENCE_NOTICE =
+        ProductsSearchAssistantChrome.tr("الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. ") +
+            ProductsSearchAssistantChrome.tr("عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. ") +
+            ProductsSearchAssistantChrome.tr("منتجات «معندناش معلومات كفاية لتحديد موقفها» (الاسم والباركود والعلامة) فيها معلومات من ") +
+            ProductsSearchAssistantChrome.tr("Open Food Facts (ومعاه مشروعيه الشقيقين: Open Beauty Facts و Open Products Facts)، ") +
+            ProductsSearchAssistantChrome.tr("المتاحة تحت رخصة ODbL 1.0. ") +
+            ProductsSearchAssistantChrome.tr("المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار.")
 
-    const val LICENCE_COVERAGE_NOTE =
-        "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها."
+    val LICENCE_COVERAGE_NOTE =
+        ProductsSearchAssistantChrome.tr("التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها.")
 
     // ---- Change report, legacy contract (productRights + barcodeMiss) ----
 

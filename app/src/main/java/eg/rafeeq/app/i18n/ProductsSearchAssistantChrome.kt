@@ -362,6 +362,22 @@ object ProductsSearchAssistantChrome {
         "الباركود بإيدك وهتوصل لنفس النتيجة." to "digits by hand and you get the same result.",
         "الكاميرا مش مفعّلة. اكتب أرقام الباركود بإيدك، أو فعّل إذن " to "The camera is off. Type the barcode digits by hand, or turn on camera ",
         "الكاميرا من إعدادات التطبيق لو حابب تمسح." to "permission in the app settings if you want to scan.",
+        // 18 Dec 2026: the product sheet's verdict wording, the consumer-rights checklist and the coverage note.
+        "مش في قائمة" to "Not on a list",
+        "في قائمة المقاطعة" to "On the boycott list",
+        "في قائمة" to "On a list",
+        "في القائمة" to "On the list",
+        "احتفظ بفاتورة الشراء." to "Keep the purchase receipt.",
+        "حاول تحل المشكلة وديًا مع مكان الشراء الأول." to "Try to settle the problem amicably with the place of purchase first.",
+        "لو ما اتحلتش، روح لأقرب جمعية لحماية المستهلك." to "If that does not settle it, go to the nearest consumer protection association.",
+        "بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وارفق صورة من الفاتورة." to "Then file a complaint with the Consumer Protection Agency (hotline {hotline}) and attach a photo of the receipt.",
+        "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
+        // 18 Dec 2026: the directory licence notice, kept as parts so each part is a key of its own.
+        "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. " to "The guide shows products that have sources, the date each was reviewed, and the alternatives available in every record. ",
+        "عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " to "A product not appearing as boycotted does not mean it is not boycotted. ",
+        "Open Food Facts (ومعاه مشروعيه الشقيقين: Open Beauty Facts و Open Products Facts)، " to "Open Food Facts (with its sibling projects Open Beauty Facts and Open Products Facts), ",
+        "المتاحة تحت رخصة ODbL 1.0. " to "available under the ODbL 1.0 licence. ",
+        "المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار." to "The extract used here is available under the same licence (share-alike) from the notice page.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
