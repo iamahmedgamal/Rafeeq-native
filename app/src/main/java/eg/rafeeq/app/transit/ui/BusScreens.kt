@@ -157,7 +157,7 @@ private fun openPlaceDirections(
     val destination = if (latitude != null && longitude != null) {
         "$latitude,$longitude"
     } else {
-        Uri.encode("محطة أتوبيس $name")
+        Uri.encode(TransitServicesChrome.tr("محطة أتوبيس {name}", mapOf("name" to name)))
     }
     openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=$destination")
 }
@@ -383,7 +383,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
                                         Text(
-                                            "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
+                                            TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to date)) + (if (date == LocalDate.now(CAIRO_ZONE)) TransitServicesChrome.tr(" (النهارده)") else ""),
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
                                             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                                         )

@@ -121,7 +121,7 @@ fun SupportScreen(
                 }
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 if (!TicketRules.canReply(cur.status)) {
-                    MutedText(TicketRules.CLOSED_NOTE)
+                    MutedText(LanesChrome.tr(TicketRules.CLOSED_NOTE))
                 } else {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
@@ -149,7 +149,7 @@ fun SupportScreen(
                     }
                     if (replyNote.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        MutedText(replyNote)
+                        MutedText(LanesChrome.tr(replyNote))
                     }
                 }
             }
@@ -169,7 +169,7 @@ fun SupportScreen(
                     )
                     ExposedDropdownMenu(expanded = kindMenu, onDismissRequest = { kindMenu = false }) {
                         TicketRules.KINDS.forEach { k ->
-                            DropdownMenuItem(text = { Text(k, fontSize = RafeeqType.body) }, onClick = { kindMenu = false; kind = k })
+                            DropdownMenuItem(text = { Text(LanesChrome.tr(k), fontSize = RafeeqType.body) }, onClick = { kindMenu = false; kind = k })
                         }
                     }
                 }
@@ -193,7 +193,7 @@ fun SupportScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 if (error.isNotEmpty()) {
-                    Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = scheme.error)
+                    Text(LanesChrome.tr(error), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = scheme.error)
                     Spacer(Modifier.height(6.dp))
                 }
                 Button(
@@ -229,7 +229,7 @@ fun SupportScreen(
 
         if (showList && savedNote.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
-            Text(savedNote, fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
+            Text(LanesChrome.tr(savedNote), fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
         }
 
         Spacer(Modifier.height(RafeeqSpacing.md))

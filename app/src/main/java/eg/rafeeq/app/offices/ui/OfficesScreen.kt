@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.offices.ui
 
+import eg.rafeeq.app.i18n.SchoolsChrome
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -120,7 +122,7 @@ fun OfficesScreen(
         when (phase) {
             Phase.LOADING -> LoadingState(OfficesCopy.LOADING)
             Phase.FAILED -> ErrorState(OfficesCopy.SOURCE_FAILED, { refresh() }, OfficesCopy.RETRY, OfficesCopy.SOURCE_FAILED_HINT)
-            Phase.EMPTY -> EmptyState("مفيش مكاتب مسجلة دلوقتي.")
+            Phase.EMPTY -> EmptyState(TransitServicesChrome.tr("مفيش مكاتب مسجلة دلوقتي."))
             Phase.READY -> {
                 NearestBlock(
                     nearest = nearest, nearestId = nearestId, nearestKm = nearestKm,
@@ -265,7 +267,7 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (marked && km != null) {
-                    Text("${OfficesLogic.formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(TransitServicesChrome.tr("{km} كم", mapOf("km" to OfficesLogic.formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -314,11 +316,11 @@ private fun NearestMetroLine(row: Office) {
                 val slat = (st["lat"] as? Number)?.toDouble(); val slng = (st["lng"] as? Number)?.toDouble()
                 val name = st["name"] as? String
                 if (slat == null || slng == null || name.isNullOrBlank()) null
-                else Triple(name, (st["lines"] as? List<*>)?.joinToString("، ") { when(it.toString()){"line1"->"الخط الأول";"line2"->"الخط الثاني";"line3"->"الخط الثالث";"line4"->"الخط الرابع";else->it.toString()} } ?: "", OfficesLogic.haversineKm(lat, lng, slat, slng))
+                else Triple(name, (st["lines"] as? List<*>)?.joinToString("، ") { when(it.toString()){"line1"->TransitServicesChrome.tr("الخط الأول");"line2"->TransitServicesChrome.tr("الخط الثاني");"line3"->TransitServicesChrome.tr("الخط الثالث");"line4"->TransitServicesChrome.tr("الخط الرابع");else->it.toString()} } ?: "", OfficesLogic.haversineKm(lat, lng, slat, slng))
             }.minByOrNull { it.third }
         }.getOrNull()
     }
-    if (nearest != null) MutedText("أقرب محطة مترو: ${nearest.first}" + (if (nearest.second.isNotBlank()) " · ${nearest.second}" else "") + " · ${OfficesLogic.formatKm(nearest.third)} كم")
+    if (nearest != null) MutedText(TransitServicesChrome.tr("أقرب محطة مترو: {station}", mapOf("station" to nearest.first)) + (if (nearest.second.isNotBlank()) " · ${nearest.second}" else "") + " · " + TransitServicesChrome.tr("{km} كم", mapOf("km" to OfficesLogic.formatKm(nearest.third))))
 }
 
 /** Unverified coordinates warn before directions; verified official pins open directly. */
@@ -328,8 +330,8 @@ private fun UnverifiedOfficeRoute(row: Office, onOpenMaps: (Office) -> Unit) {
     if (!warn) {
         RfButton(OfficesCopy.OPEN_MAPS, { warn = true })
     } else {
-        MutedText("النقطة دي غير موثّقة وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك.")
-        RfButton("فهمت، افتح الاتجاهات", { onOpenMaps(row) })
-        RfButtonSecondary("إلغاء", { warn = false })
+        MutedText(TransitServicesChrome.tr("النقطة دي غير موثّقة وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك."))
+        RfButton(SchoolsChrome.tr("فهمت، افتح الاتجاهات"), { onOpenMaps(row) })
+        RfButtonSecondary(TransitServicesChrome.tr("إلغاء"), { warn = false })
     }
 }

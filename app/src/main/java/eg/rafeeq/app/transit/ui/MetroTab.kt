@@ -167,7 +167,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             Bold(TransitServicesChrome.tr("مشاويرك المحفوظة:"), 12)
             saved.forEach { t -> Inner(onClick = { from = T.strOr(t["from"]); to = T.strOr(t["to"]) }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Body("${t["from"]} ← ${t["to"]} (${T.strOr(t["fare"])} ج · ${T.strOr(t["count"])} محطة)", 12, bold = true, modifier = Modifier.weight(1f))
+                    Body(TransitServicesChrome.tr("{from} ← {to} ({fare} ج · {count} محطة)", mapOf("from" to t["from"], "to" to t["to"], "fare" to T.strOr(t["fare"]), "count" to T.strOr(t["count"]))), 12, bold = true, modifier = Modifier.weight(1f))
                     // No decorative trash icon beside «حذف»: it looked
                     // tappable and did nothing.
                     Spacer(Modifier.width(6.dp))
@@ -320,6 +320,7 @@ private fun SwapGlyph(color: Color) {
                 note = if (route.interchanges.isNotEmpty())
                     TransitServicesChrome.tr("تبديل في محطة {stations}", mapOf("stations" to (route.interchanges.joinToString(" ثم ") { it.station })))
                 else TransitServicesChrome.tr("مسار مباشر على نفس الخط بدون تبديل"),
+                english = eg.rafeeq.app.i18n.Strings.lang == "en",
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -327,7 +328,7 @@ private fun SwapGlyph(color: Color) {
             if (hasInter) SmallButton(if (expanded) TransitServicesChrome.tr("طي المحطات") else TransitServicesChrome.tr("كل المحطات"), { expanded = !expanded })
         }
         legs.forEachIndexed { i, leg ->
-            if (i > 0) Amber("بدّل في ${leg.stations.firstOrNull() ?: ""} إلى ${MetroPresentation.LINE_LABEL[leg.line] ?: ""}")
+            if (i > 0) Amber(TransitServicesChrome.tr("بدّل في {station} إلى {line}", mapOf("station" to (leg.stations.firstOrNull() ?: ""), "line" to (MetroPresentation.LINE_LABEL[leg.line] ?: ""))))
             Inner {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"]}", 12, modifier = Modifier.weight(1f), maxLines = 2) }; Spacer(Modifier.width(6.dp)); Muted(if (i == 0) TransitServicesChrome.tr("ابدأ من هنا") else TransitServicesChrome.tr("بعد التبديل"), maxLines = 1) }
                 leg.stations.forEachIndexed { si, name ->

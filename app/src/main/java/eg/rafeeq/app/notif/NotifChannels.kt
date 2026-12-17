@@ -1,5 +1,6 @@
 package eg.rafeeq.app.notif
 
+import eg.rafeeq.app.i18n.WorshipChrome
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -115,33 +116,33 @@ object NotifChannels {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
         // The playing row for a recorded adhan: low importance, no sound, no vibration — the adhan is the sound.
-        nm.createNotificationChannel(NotificationChannel(ADHAN_PLAYING_CHANNEL, "الأذان قيد التشغيل", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "إشعار الأذان أثناء تشغيله، مع زر إيقاف"
+        nm.createNotificationChannel(NotificationChannel(ADHAN_PLAYING_CHANNEL, WorshipChrome.tr("الأذان قيد التشغيل"), NotificationManager.IMPORTANCE_LOW).apply {
+            description = WorshipChrome.tr("إشعار الأذان أثناء تشغيله، مع زر إيقاف")
             setSound(null, null)
             enableVibration(false)
         })
         for (vib in listOf(true, false)) {
-            val sfx = if (vib) "" else " (بدون هزاز)"
-            nm.createNotificationChannel(NotificationChannel(withVibSuffix(SILENT_CHANNEL, vib), "تنبيهات الصلاة الصامتة$sfx", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "تنبيهات مواقيت الصلاة بدون صوت"
+            val sfx = if (vib) "" else WorshipChrome.tr(" (بدون هزاز)")
+            nm.createNotificationChannel(NotificationChannel(withVibSuffix(SILENT_CHANNEL, vib), WorshipChrome.tr("تنبيهات الصلاة الصامتة{v}", mapOf("v" to sfx)), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = WorshipChrome.tr("تنبيهات مواقيت الصلاة بدون صوت")
                 setSound(null, null)
                 enableVibration(vib)
             })
-            nm.createNotificationChannel(NotificationChannel(withVibSuffix(GENERAL_SILENT_CHANNEL, vib), "تنبيهات رفيق الصامتة$sfx", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "تنبيهات عامة بدون صوت"
+            nm.createNotificationChannel(NotificationChannel(withVibSuffix(GENERAL_SILENT_CHANNEL, vib), WorshipChrome.tr("تنبيهات رفيق الصامتة{v}", mapOf("v" to sfx)), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = WorshipChrome.tr("تنبيهات عامة بدون صوت")
                 setSound(null, null)
                 enableVibration(vib)
             })
             PRAYERS.forEach { meta ->
-                nm.createNotificationChannel(NotificationChannel(withVibSuffix(meta.third, vib), "تنبيه صلاة ${meta.second}$sfx", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "تنبيه صوتي لوقت صلاة ${meta.second}"
+                nm.createNotificationChannel(NotificationChannel(withVibSuffix(meta.third, vib), WorshipChrome.tr("تنبيه صلاة {p}{v}", mapOf("p" to WorshipChrome.tr(meta.second), "v" to sfx)), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = WorshipChrome.tr("تنبيه صوتي لوقت صلاة {p}", mapOf("p" to WorshipChrome.tr(meta.second)))
                     setSound(soundUriForPrayer(ctx, meta.first), attrs)
                     enableVibration(vib)
                 })
             }
             TONES.forEach { meta ->
-                val ch = NotificationChannel(withVibSuffix(meta.third, vib), "إشعارات رفيق (افتراضي)$sfx", NotificationManager.IMPORTANCE_DEFAULT)
-                ch.description = "يستخدم نغمة النظام الافتراضية"
+                val ch = NotificationChannel(withVibSuffix(meta.third, vib), WorshipChrome.tr("إشعارات رفيق (افتراضي){v}", mapOf("v" to sfx)), NotificationManager.IMPORTANCE_DEFAULT)
+                ch.description = WorshipChrome.tr("يستخدم نغمة النظام الافتراضية")
                 ch.enableVibration(vib)
                 nm.createNotificationChannel(ch)
             }

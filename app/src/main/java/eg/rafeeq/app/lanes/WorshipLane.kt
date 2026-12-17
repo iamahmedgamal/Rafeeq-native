@@ -1,5 +1,6 @@
 package eg.rafeeq.app.lanes
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import androidx.compose.runtime.*
 import eg.rafeeq.app.worship.PrayerCities
 import eg.rafeeq.app.worship.PrayerPicker
@@ -32,7 +33,7 @@ object WorshipLane : LaneEntry {
             val cityKey = WorshipCache.cityPreference(KvWorship(store))
             val cairo = PrayerCities.coordsOf("Cairo")!!
             val (lat, lng, label) = when {
-                autoMode && fix != null -> Triple(fix!!.lat, fix!!.lng, "حسب موقعك")
+                autoMode && fix != null -> Triple(fix!!.lat, fix!!.lng, TransitServicesChrome.tr("حسب موقعك"))
                 countryKey.isNotEmpty() && countryKey != "EG" -> {
                     val place = PrayerPicker.resolve(countryKey, countryCity, cityKey, null)
                     Triple(place.latitude ?: cairo.first, place.longitude ?: cairo.second,

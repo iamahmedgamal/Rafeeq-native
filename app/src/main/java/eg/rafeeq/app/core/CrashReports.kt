@@ -1,5 +1,6 @@
 package eg.rafeeq.app.core
 
+import eg.rafeeq.app.i18n.LanesChrome
 import android.content.Context
 import eg.rafeeq.app.BuildConfig
 import android.os.Build
@@ -56,7 +57,7 @@ object CrashReports {
      * is useful in a report; «expenses:add?id=93f1...» is somebody's data.
      */
     fun sanitizeRoute(raw: String): String {
-        if (raw.isBlank()) return "غير معروفة"
+        if (raw.isBlank()) return LanesChrome.tr("غير معروفة")
         val nameOnly = raw.substringBefore('?').substringBefore(':')
         val segments = nameOnly.split('/').filter { it.isNotBlank() }.map { segment ->
             val digits = segment.count { it.isDigit() }
@@ -66,18 +67,18 @@ object CrashReports {
                 else -> segment
             }
         }
-        return segments.joinToString("/").ifEmpty { "غير معروفة" }
+        return segments.joinToString("/").ifEmpty { LanesChrome.tr("غير معروفة") }
     }
 
     private fun write(context: Context, thread: Thread, error: Throwable) {
         val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val body = buildString {
-            appendLine("رفيق — تقرير إغلاق")
-            appendLine("الإصدار: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-            appendLine("الوقت: $stamp")
-            appendLine("الشاشة: ${sanitizeRoute(ScreenTrace.route)}")
-            appendLine("الجهاز: ${Build.MANUFACTURER} ${Build.MODEL} · أندرويد ${Build.VERSION.SDK_INT}")
-            appendLine("الخيط: ${thread.name}")
+            appendLine(LanesChrome.tr("رفيق — تقرير إغلاق"))
+            appendLine(LanesChrome.tr("الإصدار: {v}", mapOf("v" to "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")))
+            appendLine(LanesChrome.tr("الوقت: {v}", mapOf("v" to stamp)))
+            appendLine(LanesChrome.tr("الشاشة: {v}", mapOf("v" to sanitizeRoute(ScreenTrace.route))))
+            appendLine(LanesChrome.tr("الجهاز: {v}", mapOf("v" to "${Build.MANUFACTURER} ${Build.MODEL} · " + LanesChrome.tr("أندرويد {v}", mapOf("v" to Build.VERSION.SDK_INT)))))
+            appendLine(LanesChrome.tr("الخيط: {v}", mapOf("v" to thread.name)))
             appendLine()
             appendLine(error.stackTraceToString())
         }.take(MAX_CHARS)

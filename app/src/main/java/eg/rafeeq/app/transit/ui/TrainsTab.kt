@@ -49,7 +49,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         rows.forEach { (i, leg) -> val t = trains[i]
             val flag = repo.enr.recordFlag(t)
             RfCard {
-                Bold("قطار ${t.s("no")} — " + (if (flag == "الدرجة غير مؤكدة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else t.s("type")), 14)
+                Bold(TransitServicesChrome.tr("قطار {no} — ", mapOf("no" to t.s("no"))) + (if (flag == "الدرجة غير مؤكدة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else t.s("type")), 14)
                 if (flag.isNotEmpty()) SoftPill(flag)
                 Muted(t.s("line"))
                 if ((t["contentEdit"] as? JMap)?.get("verification") == "unconfirmed")
@@ -78,6 +78,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                         classes = if (T.truthy(t["priceVerifiedAt"]) && t.s("price").isNotBlank())
                             listOf(t.s("type").ifBlank { TransitServicesChrome.tr("السعر المنشور") } to t.s("price"))
                         else emptyList(),
+                        english = eg.rafeeq.app.i18n.Strings.lang == "en",
                     )
                 }
                 if (open) Inner {
@@ -102,11 +103,11 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 // Instinct 2026-12-09, answer 4: the SOURCE date under the published price, plus our
                 // reading date (the row's priceVerifiedAt). No structured source date exists, so «غير مذكور».
                 if (from != "الكل" && to != "الكل") TrainFareLine(fareTable.lookupByNames(from, to))
-                if (sample == null && T.truthy(t["priceVerifiedAt"])) { Bold("السعر المنشور: ${t.s("price")}", 12) }
+                if (sample == null && T.truthy(t["priceVerifiedAt"])) { Bold(TransitServicesChrome.tr("السعر المنشور: {v}", mapOf("v" to t.s("price"))), 12) }
                 else if (sample == null) { Bold(TransitServicesChrome.tr("السعر الحالي غير موثق — راجع منصة الحجز الرسمية قبل السفر"), 12); repo.enr.note(t).takeIf { it.isNotEmpty() }?.let { Amber(it) } }
                 else Inner {
                     Bold(TransitServicesChrome.tr("عينة أسعار من موقع الحجز الرسمي"), 12)
-                    sample.forEach { l -> Body(TransitServicesChrome.tr("إلى {station}: {hint}", mapOf("station" to (l.to), "hint" to (repo.enr.formatClasses(l.classes)))) + (if (l.dep != null) TransitServicesChrome.tr(" · قيام {departure} حسب الموقع", mapOf("departure" to (l.dep))) else "") + (if (l.depDiffers) " (موعد الدليل ${t.s("dep")}، راجع الفرق قبل السفر)" else "")) }
+                    sample.forEach { l -> Body(TransitServicesChrome.tr("إلى {station}: {hint}", mapOf("station" to (l.to), "hint" to (repo.enr.formatClasses(l.classes)))) + (if (l.dep != null) TransitServicesChrome.tr(" · قيام {departure} حسب الموقع", mapOf("departure" to (l.dep))) else "") + (if (l.depDiffers) TransitServicesChrome.tr(" (موعد الدليل {dep}، راجع الفرق قبل السفر)", mapOf("dep" to t.s("dep"))) else "")) }
                 }
             }
         }

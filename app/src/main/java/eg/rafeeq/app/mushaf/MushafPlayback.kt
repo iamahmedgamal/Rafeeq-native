@@ -121,7 +121,7 @@ class MushafPlaybackController(
             Track(
                 url = urls.first(),
                 alternatives = urls.drop(1),
-                title = "${ayah.surahNameAr} — آية ${ayah.numberInSurah}",
+                title = HomeProfileChrome.tr("{surah} — آية {n}", mapOf("surah" to ayah.surahNameAr, "n" to ayah.numberInSurah)),
                 sura = ayah.sura,
                 ayah = ayah.numberInSurah,
                 page = page
@@ -142,7 +142,7 @@ class MushafPlaybackController(
             Track(
                 url = urls.first(),
                 alternatives = urls.drop(1),
-                title = "سورة ${MushafConfig.surahForPage(page)} — آية $ayah",
+                title = HomeProfileChrome.tr("صورة {surah} — آية {n}", mapOf("surah" to MushafConfig.surahForPage(page), "n" to ayah)),
                 sura = surah, ayah = ayah, page = page
             )
         }

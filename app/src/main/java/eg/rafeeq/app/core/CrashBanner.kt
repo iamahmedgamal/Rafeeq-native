@@ -1,5 +1,6 @@
 package eg.rafeeq.app.core
 
+import eg.rafeeq.app.i18n.LanesChrome
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,14 +64,14 @@ fun CrashBanner(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         androidx.compose.material3.Text(
-            "رفيق قفل آخر مرة. تشارك تفاصيل العطل عشان نصلحه؟",
+            LanesChrome.tr("رفيق قفل آخر مرة. تشارك تفاصيل العطل عشان نصلحه؟"),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             modifier = Modifier.weight(1f),
         )
         androidx.compose.material3.Text(
-            "شارك",
+            LanesChrome.tr("شارك"),
             fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold,
             color = pal.brass,
@@ -81,16 +82,16 @@ fun CrashBanner(modifier: Modifier = Modifier) {
                 runCatching {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "رفيق — تقرير إغلاق")
+                        putExtra(Intent.EXTRA_SUBJECT, LanesChrome.tr("رفيق — تقرير إغلاق"))
                         putExtra(Intent.EXTRA_TEXT, report)
                     }
-                    ctx.startActivity(Intent.createChooser(send, "مشاركة تقرير الإغلاق"))
+                    ctx.startActivity(Intent.createChooser(send, LanesChrome.tr("مشاركة تقرير الإغلاق")))
                 }
             }.padding(start = 12.dp),
         )
         androidx.compose.material3.Icon(
             androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_x),
-            contentDescription = "إغلاق",
+            contentDescription = LanesChrome.tr("إغلاق"),
             tint = Color.White.copy(alpha = 0.8f),
             modifier = Modifier.clickable {
                 // «مش عايز» is an answer too: no share sheet, and no second ask on the next launch.

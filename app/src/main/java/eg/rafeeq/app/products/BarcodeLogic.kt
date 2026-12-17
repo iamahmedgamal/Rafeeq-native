@@ -98,9 +98,9 @@ object BarcodeLogic {
 
     /** Unknown-state copy: no verdict, and what the user can do next. */
     const val UNKNOWN_TITLE = "معندناش معلومات كفاية عن المنتج ده"
-    const val UNKNOWN_BODY =
-        "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج " +
-            "مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه."
+    val UNKNOWN_BODY =
+        ProductsSearchAssistantChrome.tr("الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج ") +
+            ProductsSearchAssistantChrome.tr("مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه.")
     const val UNKNOWN_REPORT_BUTTON = "بلّغ عن الباركود ده للمراجعة"
     const val UNKNOWN_NAME_LABEL = "اسم المنتج زي ما هو مكتوب (اختياري)"
     const val SCAN_BUTTON = "امسح الباركود بالكاميرا"
@@ -112,11 +112,11 @@ object BarcodeLogic {
      * again if denied. Manual entry is always available — the camera is
      * a shortcut, never a gate.
      */
-    const val CAMERA_RATIONALE =
-        "رفيق بيستخدم الكاميرا لمسح الباركود بس. الصورة ما بتتخزنش وما " +
-            "بتطلعش من جهازك. ولو مش عايز تفعّل الكاميرا، اكتب أرقام " +
-            "الباركود بإيدك وهتوصل لنفس النتيجة."
-    const val CAMERA_DENIED =
-        "الكاميرا مش مفعّلة. اكتب أرقام الباركود بإيدك، أو فعّل إذن " +
-            "الكاميرا من إعدادات التطبيق لو حابب تمسح."
+    val CAMERA_RATIONALE =
+        ProductsSearchAssistantChrome.tr("رفيق بيستخدم الكاميرا لمسح الباركود بس. الصورة ما بتتخزنش وما ") +
+            ProductsSearchAssistantChrome.tr("بتطلعش من جهازك. ولو مش عايز تفعّل الكاميرا، اكتب أرقام ") +
+            ProductsSearchAssistantChrome.tr("الباركود بإيدك وهتوصل لنفس النتيجة.")
+    val CAMERA_DENIED =
+        ProductsSearchAssistantChrome.tr("الكاميرا مش مفعّلة. اكتب أرقام الباركود بإيدك، أو فعّل إذن ") +
+            ProductsSearchAssistantChrome.tr("الكاميرا من إعدادات التطبيق لو حابب تمسح.")
 }

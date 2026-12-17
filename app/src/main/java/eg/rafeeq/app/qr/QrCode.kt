@@ -1,5 +1,6 @@
 package eg.rafeeq.app.qr
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.aspectRatio
@@ -27,7 +28,7 @@ fun QrCode(text: String, modifier: Modifier = Modifier) {
     if (matrix == null) {
         // Legacy's failure line for a code that would not draw. With versions to 40 a medical card always fits,
         // so this is the guard rather than a path a filled card takes.
-        Text("تعذر رسم الرمز. جرّب تقصّر البيانات.", color = Color(0xFFB91C1C), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(HomeProfileChrome.tr("تعذر رسم الرمز. جرّب تقصّر البيانات."), color = Color(0xFFB91C1C), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         return
     }
     val quiet = 4 // the four-module quiet zone the standard requires around the symbol

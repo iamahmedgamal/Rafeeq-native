@@ -44,7 +44,7 @@ private fun money(v: Any?) = java.text.DecimalFormat("#,##0.###", java.text.Deci
         Muted(TransitServicesChrome.tr("عرض {shown} من {total} نتيجة لهذا الاتجاه والتاريخ.", mapOf("shown" to (minOf(visible, rows.size)), "total" to (rows.size))))
         if (rows.isEmpty()) Amber(TransitServicesChrome.tr("مفيش تطابق في العينة دي. ده مش دليل إن القطار مش بيشتغل، راجع الحجز لتاريخ سفرك."))
         rows.take(visible).forEach { row -> Inner {
-            Bold("قطار ${row.s("no")} · ${label(selected)}", 12)
+            Bold(TransitServicesChrome.tr("قطار {no} · {label}", mapOf("no" to row.s("no"), "label" to label(selected))), 12)
             val dep = row.s("dep"); val arr = row.s("arr")
             if (dep.length >= 16) Body(TransitServicesChrome.tr("قيام {time} يوم {date}", mapOf("time" to (dep.substring(11, 16)), "date" to (DateFormat.dmy(dep.substring(0, 10))))))
             if (arr.length >= 16) Body(TransitServicesChrome.tr("وصول {time} يوم {date}", mapOf("time" to (arr.substring(11, 16)), "date" to (DateFormat.dmy(arr.substring(0, 10))))))

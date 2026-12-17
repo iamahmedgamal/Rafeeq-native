@@ -33,15 +33,15 @@ object MetroFare {
 
     /** Tier name as the operator names it, e.g. «شريحة 39 محطة» for the top tier. */
     fun tierLabel(count: Int): String = when {
-        count <= 9 -> "شريحة 9 محطات"
-        count <= 16 -> "شريحة 16 محطة"
-        count <= 23 -> "شريحة 23 محطة"
-        else -> "شريحة 39 محطة"
+        count <= 9 -> TransitServicesChrome.tr("شريحة {n} محطات", mapOf("n" to 9))
+        count <= 16 -> TransitServicesChrome.tr("شريحة {n} محطة", mapOf("n" to 16))
+        count <= 23 -> TransitServicesChrome.tr("شريحة {n} محطة", mapOf("n" to 23))
+        else -> TransitServicesChrome.tr("شريحة {n} محطة", mapOf("n" to 39))
     }
 
     /** All four tiers in one line, for display under the route summary. */
-    const val TIERS_LINE: String =
-        "شرائح التذاكر: 9 محطات 10 ج · 16 محطة 12 ج · 23 محطة 15 ج · 39 محطة 20 ج"
+    val TIERS_LINE: String =
+        TransitServicesChrome.tr("شرائح التذاكر: 9 محطات 10 ج · 16 محطة 12 ج · 23 محطة 15 ج · 39 محطة 20 ج")
 
     /**
      * True when any leg of the route runs on line 1 or line 2, whose fares

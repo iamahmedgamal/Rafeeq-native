@@ -1,5 +1,6 @@
 package eg.rafeeq.app.notif
 
+import eg.rafeeq.app.i18n.WorshipChrome
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -56,7 +57,7 @@ class RafeeqAdhanService : Service() {
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() } ?: run { finish(); return }
         if (!AdhanAudioStore.isAvailable(this, rawName)) { finish(); return }
         afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
-        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: "حان الآن وقت الصلاة"
+        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن وقت الصلاة")
         val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: "الأذان"
         // Foreground first: startForegroundService gives the service only a short window to call this.
         NotifChannels.ensure(this)

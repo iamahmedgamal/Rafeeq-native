@@ -1,5 +1,6 @@
 package eg.rafeeq.app.offices.ui
 
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.offices.OfficesLogic
 import eg.rafeeq.app.util.HamzaFix
@@ -38,8 +39,11 @@ object OfficesCopy {
 
     /** Dynamic form of [VERIFIED_LINE], from the rows actually loaded. */
     fun verifiedLine(verified: Int, withCoords: Int, date: String): String =
-        if (verified <= 0) "الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح."
-        else "الإحداثيات موثّقة لـ $verified مكتب رسمي من $withCoords ${if (date.isNotBlank()) "(اتوثقت يوم $date) " else ""}— أكّد العنوان قبل ما تروح."
+        if (verified <= 0) TransitServicesChrome.tr("الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح.")
+        else TransitServicesChrome.tr(
+            "الإحداثيات موثّقة لـ {v} مكتب رسمي من {w} {date}— أكّد العنوان قبل ما تروح.",
+            mapOf("v" to verified, "w" to withCoords, "date" to (if (date.isNotBlank()) TransitServicesChrome.tr("(اتوثقت يوم {date}) ", mapOf("date" to date)) else "")),
+        )
 
     /** The line under a card whose coordinates are verified, with the verification date. */
     fun verifiedCoordsLine(date: String): String =
@@ -72,9 +76,27 @@ object OfficesCopy {
         listOf(OfficesLogic.catLabel(cat), HamzaFix.fixHamza(group) ?: group, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The counting forms: 1 = مكتب, 2 = مكتبين, 3-10 = مكاتب, 11+ = مكتب. */
-    fun count(n: Int): String = "$n ${OfficesLogic.officeUnit(n)}"
-    fun countOf(shown: Int, total: Int): String = "${count(shown)} من ${count(total)}"
+    fun count(n: Int): String {
+        val english = Strings.lang == "en"
+        return if (english) "$n ${if (n == 1) "office" else "offices"}"
+        else "$n ${OfficesLogic.officeUnit(n)}"
+    }
 
-    fun nearestResult(name: String, km: String): String = "$name ($km كم)"
-    fun nearestRemaining(remaining: Int): String = "$LOAD_MORE ($remaining ${OfficesLogic.officeUnit(remaining)} متبقية)"
+    fun countOf(shown: Int, total: Int): String {
+        val english = Strings.lang == "en"
+        return if (english) "${count(shown)} of ${count(total)}"
+        else "${count(shown)} من ${count(total)}"
+    }
+
+    fun nearestResult(name: String, km: String): String {
+        val english = Strings.lang == "en"
+        return if (english) "$name ($km km)" else "$name ($km كم)"
+    }
+
+    fun nearestRemaining(remaining: Int): String {
+        val english = Strings.lang == "en"
+        val unitEn = if (remaining == 1) "office" else "offices"
+        return if (english) TransitServicesChrome.tr("{more} ({n} left)", mapOf("more" to TransitServicesChrome.tr(LOAD_MORE), "n" to "$remaining $unitEn"))
+        else TransitServicesChrome.tr("{more} ({n} متبقية)", mapOf("more" to LOAD_MORE, "n" to "$remaining ${OfficesLogic.officeUnit(remaining)}"))
+    }
 }

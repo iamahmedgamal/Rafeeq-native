@@ -1,5 +1,6 @@
 package eg.rafeeq.app.assistant
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
 import eg.rafeeq.app.expenses.Json
@@ -72,7 +73,7 @@ object AssistantChat {
                 !r.error.isNullOrEmpty() -> r.error
                 else -> ProductsSearchAssistantChrome.tr("الرد الآلي مش متاح دلوقتي.")
             }
-            base + ChatMsg("assistant", local, mode = "local", note = "$why الإرشاد ده من دليل رفيق المحفوظ.")
+            base + ChatMsg("assistant", local, mode = "local", note = HomeProfileChrome.tr("{why} الإرشاد ده من دليل رفيق المحفوظ.", mapOf("why" to why)))
         }
     }
 

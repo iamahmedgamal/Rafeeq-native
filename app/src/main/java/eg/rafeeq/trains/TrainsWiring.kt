@@ -1,5 +1,6 @@
 package eg.rafeeq.trains
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -327,7 +328,7 @@ class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
             CHANNEL_CHANGES, "trains-changed:${route.from.id}|${route.to.id}".hashCode(),
             "تغيّر في قطارك",
             "${route.from.displayAr()} ← ${route.to.displayAr()}: " +
-                (changes.firstOrNull()?.detailAr ?: "تغيّر في المواعيد أو الأسعار"),
+                (changes.firstOrNull()?.detailAr ?: TransitServicesChrome.tr("تغيّر في المواعيد أو الأسعار")),
         )
     }
 

@@ -282,6 +282,12 @@ object ProTravelChrome {
         "حتى" to "until",
         "المجاني" to "Free",
         "الاشتراك مش متاح دلوقتي. جرّب تاني بعدين." to "Subscriptions are not available right now. Try again later.",
+        // 18 Dec 2026: the manual Pro subscription screen, its plan and route labels and the request summary.
+        "طلب تفعيل Pro" to "Pro activation request",
+        "تاريخ التحويل {date}" to "Transfer date {date}",
+        "صورة التحويل {v}" to "Transfer screenshot {v}",
+        "{v} ك.ب" to "{v} KB",
+        "صورة التحويل {v} ({kb} ك.ب)" to "Transfer screenshot {v} ({kb} KB)",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

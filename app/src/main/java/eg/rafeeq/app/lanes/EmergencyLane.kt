@@ -1,5 +1,6 @@
 package eg.rafeeq.app.lanes
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -105,7 +106,7 @@ object EmergencyLane : LaneEntry {
                         .clickable { dial(row.number) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = "اتصال بـ${row.name}، ${row.number}"
+                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to row.name, "number" to row.number))
                         }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
                     verticalAlignment = Alignment.CenterVertically,
@@ -141,7 +142,7 @@ object EmergencyLane : LaneEntry {
                         .clickable { dial(row.number) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = "اتصال بـ${row.name}، ${row.number}"
+                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to row.name, "number" to row.number))
                         }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,

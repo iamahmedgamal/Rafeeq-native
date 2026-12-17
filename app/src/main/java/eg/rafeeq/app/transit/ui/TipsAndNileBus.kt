@@ -44,9 +44,9 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
         Muted(TransitServicesChrome.tr("المراسي: ") + T.jmaps(n["landings"]).joinToString(" · ") { it.s("name") + (if (T.truthy(it["detail"])) " (${it.s("detail")})" else "") })
         T.jmaps(n["routes"]).forEach { r -> Inner {
             Bold("${r.s("from")} ← ${r.s("to")}", 12)
-            Muted("الانطلاق: ${r.s("departs")}")
-            if (T.truthy(r["returns"])) Muted("العودة: ${r.s("returns")}")
-            Muted("المدة: ${r.s("duration")}")
+            Muted(TransitServicesChrome.tr("الانطلاق: {v}", mapOf("v" to r.s("departs"))))
+            if (T.truthy(r["returns"])) Muted(TransitServicesChrome.tr("العودة: {v}", mapOf("v" to r.s("returns"))))
+            Muted(TransitServicesChrome.tr("المدة: {v}", mapOf("v" to r.s("duration"))))
             // Item 13 (2026-12-09): the per-route source buttons are gone — sources live only in
             // «مصادر المعلومات». The route, the review date and the caveats stay.
         } }

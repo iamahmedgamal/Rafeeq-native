@@ -346,7 +346,7 @@ fun BudgetPanel(
         for (item in history.mapNotNull { Json.asObject(it) }) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val total = (item["total"] as? Number)?.toDouble() ?: 0.0
-            MutedText("${item["month"] as? String ?: ""} · ${ltr(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to Math.round(total))))}")
+            MutedText((item["month"] as? String ?: "") + " · " + ltr(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to Math.round(total)))))
         }
     }
 

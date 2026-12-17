@@ -50,13 +50,14 @@ object ShareCards {
     }
 
     /** times: label to already-formatted clock ("الفجر" to "05:12 ص"), in display order. */
-    fun prayer(place: String, dateLabel: String, times: List<Pair<String, String>>): Spec = spec(
-        tag = "مواقيت الصلاة",
-        title = dateLabel.ifBlank { "مواقيت الصلاة النهاردة" },
+    fun prayer(place: String, dateLabel: String, times: List<Pair<String, String>>, english: Boolean = false): Spec = spec(
+        tag = if (english) "Prayer times" else "مواقيت الصلاة",
+        title = dateLabel.ifBlank { if (english) "Prayer times today" else "مواقيت الصلاة النهاردة" },
         subtitle = place,
         rows = times.filter { it.second.isNotBlank() && it.second != "—" }
             .map { Row(it.first, it.second) },
-        footnote = "المواعيد بتقريب الدقيقة، اتأكد من مسجد منطقتك.",
+        footnote = if (english) "Times are to the nearest minute, check with a mosque in your area." else "المواعيد بتقريب الدقيقة، اتأكد من مسجد منطقتك.",
+        english = english,
     )
 
     /** A service's papers as a numbered list; the person's own ticks never leave the device. */
@@ -79,34 +80,37 @@ object ShareCards {
         no: String, from: String, to: String, dateLabel: String,
         depart: String, arrive: String, duration: String,
         classes: List<Pair<String, String>>,
+        english: Boolean = false,
     ): Spec {
         val rows = mutableListOf<Row>()
-        if (depart.isNotBlank()) rows += Row("قيام", depart)
-        if (arrive.isNotBlank()) rows += Row("وصول", arrive)
-        if (duration.isNotBlank()) rows += Row("المدة", duration)
+        if (depart.isNotBlank()) rows += Row(if (english) "Departure" else "قيام", depart)
+        if (arrive.isNotBlank()) rows += Row(if (english) "Arrival" else "وصول", arrive)
+        if (duration.isNotBlank()) rows += Row(if (english) "Duration" else "المدة", duration)
         classes.forEach { (label, fare) -> rows += Row(label, fare) }
         return spec(
-            tag = "قطار",
-            title = listOf("قطار $no".trim(), "$from ← $to").filter { it.isNotBlank() && it != "←" }
+            tag = if (english) "Train" else "قطار",
+            title = listOf((if (english) "Train $no" else "قطار $no").trim(), "$from ← $to").filter { it.isNotBlank() && it != "←" }
                 .joinToString(" · "),
             subtitle = dateLabel,
             rows = rows,
-            footnote = "المقاعد والأسعار ممكن تتغير، اتأكد وقت الحجز من موقع سكك حديد مصر.",
+            footnote = if (english) "Seats and prices can change, confirm on the Egyptian Railways site when you book." else "المقاعد والأسعار ممكن تتغير، اتأكد وقت الحجز من موقع سكك حديد مصر.",
+            english = english,
         )
     }
 
-    fun metro(from: String, to: String, fare: String, stations: String, minutes: String, note: String): Spec {
+    fun metro(from: String, to: String, fare: String, stations: String, minutes: String, note: String, english: Boolean = false): Spec {
         val rows = mutableListOf<Row>()
-        if (fare.isNotBlank()) rows += Row("التذكرة", fare)
-        if (stations.isNotBlank()) rows += Row("محطات المسار", stations)
-        if (minutes.isNotBlank()) rows += Row("مدة تقديرية", minutes)
+        if (fare.isNotBlank()) rows += Row(if (english) "Ticket" else "التذكرة", fare)
+        if (stations.isNotBlank()) rows += Row(if (english) "Route stations" else "محطات المسار", stations)
+        if (minutes.isNotBlank()) rows += Row(if (english) "Estimated time" else "مدة تقديرية", minutes)
         if (note.isNotBlank()) rows += Row(note)
         return spec(
-            tag = "مترو",
+            tag = if (english) "Metro" else "مترو",
             title = "$from ← $to",
-            subtitle = "مترو القاهرة الكبرى",
+            subtitle = if (english) "Greater Cairo Metro" else "مترو القاهرة الكبرى",
             rows = rows,
-            footnote = "الأسعار والمواعيد استرشادية، اتأكد قبل ما تتحرك.",
+            footnote = if (english) "Prices and times are indicative, confirm before you set off." else "الأسعار والمواعيد استرشادية، اتأكد قبل ما تتحرك.",
+            english = english,
         )
     }
 

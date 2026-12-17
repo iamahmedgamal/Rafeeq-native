@@ -264,11 +264,14 @@ object ManualPaymentRules {
     /** One line a human reads in the ticket list. No dash and no zero where a value does not exist. */
     fun summary(r: ManualPaymentRequest): String {
         val amount = String.format(Locale.US, if (r.amount == kotlin.math.floor(r.amount)) "%.0f" else "%.2f", r.amount)
-        val parts = mutableListOf("طلب تفعيل Pro", r.planLabel)
-        parts += "$amount ${ManualPro.CURRENCY_AR}"
-        if (r.methodLabel.isNotBlank()) parts += r.methodLabel
-        parts += "تاريخ التحويل " + ProDateFormat.dmy(r.paidAtMs)
-        parts += "صورة التحويل " + r.screenshotSha256 + " (" + (r.screenshotBytes / 1024) + " ك.ب)"
+        val parts = mutableListOf(ProTravelChrome.tr("طلب تفعيل Pro"), ProTravelChrome.tr(r.planLabel))
+        parts += "$amount ${ProTravelChrome.tr(ManualPro.CURRENCY_AR)}"
+        if (r.methodLabel.isNotBlank()) parts += ProTravelChrome.tr(r.methodLabel)
+        parts += ProTravelChrome.tr("تاريخ التحويل {date}", mapOf("date" to ProDateFormat.dmy(r.paidAtMs)))
+        parts += ProTravelChrome.tr(
+            "صورة التحويل {v} ({kb} ك.ب)",
+            mapOf("v" to r.screenshotSha256, "kb" to (r.screenshotBytes / 1024)),
+        )
         return parts.joinToString(" · ")
     }
 

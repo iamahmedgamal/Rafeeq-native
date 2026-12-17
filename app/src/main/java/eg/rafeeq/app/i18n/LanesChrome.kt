@@ -133,6 +133,35 @@ object LanesChrome {
         "طلبك مسجل وهيتنفذ يوم {date}. تقدر تلغيه لحد يوم التنفيذ." to "Your request is recorded and runs on {date}. You can cancel it up to that day.",
         "إلغاء طلب الحذف" to "Cancel the deletion request",
         "تعذر إلغاء طلب الحذف. الطلب لسه مسجل وهيتنفذ في معاده لو ما اتلغاش. جرّب تاني أو الغيه من الموقع." to "Couldn't cancel the deletion request. It is still recorded and runs on its date unless cancelled. Try again, or cancel it from the website.",
+        // 18 Dec 2026: the support portal's status badges, kind picker and notes (TicketRules).
+        "قيد المراجعة" to "Under review",
+        "تم الرد" to "Answered",
+        "اقتراح خدمة" to "A service suggestion",
+        "مشكلة في التطبيق" to "A problem in the app",
+        "معلومة غلط" to "Wrong information",
+        "استفسار" to "A question",
+        "أخرى" to "Other",
+        "اكتب الاسم والإيميل والرسالة عشان نقدر نرد عليك" to "Write your name, email and message so we can reply.",
+        "تم إغلاق هذه التذكرة مع حفظ سجل المحادثة بالكامل." to "This ticket was closed and the whole conversation kept.",
+        "تم الإرسال، شكراً ليك. هتلاقي الرد في قسم تواصل معانا." to "Sent, thank you. The reply will be in Contact us.",
+        "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه." to "Saved on your phone. Sending to the Rafeeq team is not connected in this build yet.",
+        "سجّل دخولك بحساب Google الأول عشان تقدر تواصل مع فريق رفيق." to "Sign in with your Google account first so you can contact the Rafeeq team.",
+        // 18 Dec 2026: the crash banner and the crash report the person shares with the team.
+        "غير معروفة" to "Unknown",
+        "رفيق — تقرير إغلاق" to "Rafeeq — crash report",
+        "الإصدار: {v}" to "Version: {v}",
+        "الوقت: {v}" to "Time: {v}",
+        "الشاشة: {v}" to "Screen: {v}",
+        "الجهاز: {v}" to "Device: {v}",
+        "أندرويد {v}" to "Android {v}",
+        "الخيط: {v}" to "Thread: {v}",
+        "رفيق قفل آخر مرة. تشارك تفاصيل العطل عشان نصلحه؟" to "Rafeeq closed last time. Share the crash details so we can fix it?",
+        "شارك" to "Share",
+        "مشاركة تقرير الإغلاق" to "Share the crash report",
+        "إغلاق" to "Close",
+        // 18 Dec 2026: the two handoff reasons on the bus tabs.
+        "وايت باص ملهاش واجهة برمجية عامة للحجز أو المقاعد، فالرحلات والأسعار الحية مش متاحة هنا — احجز من موقع الشركة." to "White Bus has no public API for booking or seats, so live trips and prices are not available here — book on the company site.",
+        "شركات القطاع العام ملهاش حجز أونلاين هنا — احجز من تطبيق «سهل» أو اتصل بالخط الساخن." to "Public-sector companies have no online booking here — book from the «Sahl» app or call the hotline.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

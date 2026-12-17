@@ -1,5 +1,6 @@
 package eg.rafeeq.app.support
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.storage.KeyValueStore
 import org.json.JSONArray
 import org.json.JSONObject
@@ -125,7 +126,7 @@ class LocalTicketSource(private val store: KeyValueStore) : TicketSource {
 
 object TicketStore {
     const val KEY = "rafeeq_support_tickets"
-    const val LOAD_ERROR = "سجل المحادثات ما اتحمّلش. جرّب تاني."
+    val LOAD_ERROR = HomeProfileChrome.tr("سجل المحادثات ما اتحمّلش. جرّب تاني.")
 
     /** The seam's read: a stored list that will not parse is a failure to show, not an empty list to hide. */
     fun read(s: KeyValueStore): TicketLoad = try {

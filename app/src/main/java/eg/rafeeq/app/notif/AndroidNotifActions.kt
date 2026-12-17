@@ -1,5 +1,6 @@
 package eg.rafeeq.app.notif
 
+import eg.rafeeq.app.i18n.WorshipChrome
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -67,14 +68,14 @@ class AndroidNotifActions(
 
     override fun testNotification() {
         setMessage(NotifCopy.PREPARING)
-        if (!notificationsAllowed()) { setMessage("الإذن مقفول — فعّل الإشعارات من إعدادات الموبايل."); return }
+        if (!notificationsAllowed()) { setMessage(WorshipChrome.tr("الإذن مقفول — فعّل الإشعارات من إعدادات الموبايل.")); return }
         NotifChannels.ensure(ctx)
         val p = prefs()
         val silent = p.adhanStyle == "silent"
         val channel = NotifChannels.adhanChannelId("Fajr", silent, p.vibration)
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val title = "تجربة تنبيه الصلاة — رفيق"
-        val body = if (silent) "تنبيه صامت شغّال بنجاح!" else "حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!"
+        val title = WorshipChrome.tr("تجربة تنبيه الصلاة — رفيق")
+        val body = if (silent) WorshipChrome.tr("تنبيه صامت شغّال بنجاح!") else WorshipChrome.tr("حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!")
         Handler(Looper.getMainLooper()).postDelayed({
             try {
                 val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
@@ -85,7 +86,7 @@ class AndroidNotifActions(
                 nm.notify(9999, n)
             } catch (e: Exception) { }
         }, 5000)
-        setMessage("تم جدولة تنبيه الصلاة. اقفل الشاشة وهيوصلك خلال 5 ثواني.")
+        setMessage(WorshipChrome.tr("تم جدولة تنبيه الصلاة. اقفل الشاشة وهيوصلك خلال 5 ثواني."))
     }
 
     private fun notificationsAllowed(): Boolean {

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.nav
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
@@ -173,17 +174,17 @@ private fun DisabledSectionScreen(remote: RemoteConfig, tab: String, onHome: () 
         verticalArrangement = Arrangement.Center,
     ) {
         androidx.compose.material3.Text(
-            section.title.ifBlank { "القسم ده مش متاح دلوقتي" },
+            section.title.ifBlank { HomeProfileChrome.tr("القسم ده متاحش دلوقتي") },
             style = MaterialTheme.typography.titleLarge,
         )
         androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
         androidx.compose.material3.Text(
-            section.maintenance.ifBlank { "القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي." },
+            section.maintenance.ifBlank { HomeProfileChrome.tr("القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي.") },
             style = MaterialTheme.typography.bodyMedium,
         )
         androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
         androidx.compose.material3.Button(onClick = onHome) {
-            androidx.compose.material3.Text("ارجع للرئيسية")
+            androidx.compose.material3.Text(HomeProfileChrome.tr("ارجع للرئيسية"))
         }
     }
 }

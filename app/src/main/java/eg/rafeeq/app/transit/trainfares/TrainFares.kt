@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.trainfares
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -123,9 +124,9 @@ data class TrainFareLookup(
     fun labelAr(): String {
         val price = if (priceEgp % 1.0 == 0.0) priceEgp.toInt().toString() else priceEgp.toString()
         return if (reversed) {
-            "$price جنيه · $REVERSED_LABEL_AR\nبيانات $dataDate"
+            TransitServicesChrome.tr("{amount} جنيه · {label}\nبيانات {date}", mapOf("amount" to price, "label" to TransitServicesChrome.tr(REVERSED_LABEL_AR), "date" to dataDate))
         } else {
-            "$price جنيه\nبيانات $dataDate"
+            TransitServicesChrome.tr("{amount} جنيه\nبيانات {date}", mapOf("amount" to price, "date" to dataDate))
         }
     }
 
