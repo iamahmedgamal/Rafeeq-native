@@ -28,6 +28,12 @@ object TransitServicesChrome {
         "الخط توقف أو اتلغى" to "The line stopped or was cancelled",
         "تغيير في المحطات أو الوقفات" to "Stops or stations changed",
         "معلومات قديمة أو مشبوهة" to "Outdated or suspicious information",
+        // 17 Dec 2026: the fare source line. The source name and the date are data; these templates are chrome.
+        "مراجعة {date}" to "Reviewed {date}",
+        "الوثيقة بتاريخ {date}" to "Document dated {date}",
+        "اتقرأت {date}" to "Read {date}",
+        "المصدر: {source} · {day}" to "Source: {source} · {day}",
+        "السعر المنشور في المصدر: {source} · {day}" to "Price published at the source: {source} · {day}",
         " — {pastDayNote}" to " — {pastDayNote}",
         " — من صفحة الخدمة" to " — from the service page",
         " — من مسار الطلب" to " — from the request path",

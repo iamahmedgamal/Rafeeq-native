@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 /**
  * Fare display with source + date — port of legacy `src/utils/fareDisplay.js`
  * (`SHOW_DATED_SOURCE_FARES = true`), tightened by Instinct's decision
@@ -56,14 +58,19 @@ object FareDisplayLogic {
          */
         fun sourceLine(formatDate: (String) -> String): String {
             if (!printsAmount || sourceName.isEmpty() || date.isEmpty()) return ""
+            // The sentence is built as a dictionary key and filled after lookup, so the English screen reads English
+            // while the source name — data — stays as it is (Ahmed's content rule).
             val day = when (dateKind) {
-                DateKind.REVIEW -> "مراجعة ${formatDate(date)}"
-                DateKind.DOCUMENT -> "الوثيقة بتاريخ ${formatDate(date)}"
-                DateKind.READ -> "اتقرأت ${formatDate(date)}"
+                DateKind.REVIEW -> TransitServicesChrome.tr("مراجعة {date}", mapOf("date" to formatDate(date)))
+                DateKind.DOCUMENT -> TransitServicesChrome.tr("الوثيقة بتاريخ {date}", mapOf("date" to formatDate(date)))
+                DateKind.READ -> TransitServicesChrome.tr("اتقرأت {date}", mapOf("date" to formatDate(date)))
                 DateKind.NONE -> return ""
             }
-            return if (state == State.VERIFIED) "المصدر: $sourceName · $day"
-            else "السعر المنشور في المصدر: $sourceName · $day"
+            return if (state == State.VERIFIED) {
+                TransitServicesChrome.tr("المصدر: {source} · {day}", mapOf("source" to sourceName, "day" to day))
+            } else {
+                TransitServicesChrome.tr("السعر المنشور في المصدر: {source} · {day}", mapOf("source" to sourceName, "day" to day))
+            }
         }
     }
 
