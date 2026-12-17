@@ -78,7 +78,12 @@ object WorshipHelpers {
             return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غداً الاثنين") else WorshipChrome.tr("غداً الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
+            // Muse's bundle (17 Dec) rewrote this line as «غداً الاثنين|سُنة مستحبة — انوِ …». Reverted:
+            // the website is live with this exact wording in eight files (src/utils/worshipHelpers.js
+            // and siblings), the legacy JS is the reference for this port, and «غداً» also changes the
+            // spelling (the tanween belongs on the alif). If Muse wants the new sentence, the site
+            // changes in the same commit.
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة. انوِ الصيام قبل الفجر."))
         }
         return null
     }

@@ -133,7 +133,12 @@ class PrayerWidgetLogicTest {
         assertEquals("12:46 م", PrayerWidgetLogic.formatTime("12:46"))
         assertEquals("", PrayerWidgetLogic.formatTime(""))
         assertEquals("", PrayerWidgetLogic.formatTime("—"))
-        assertEquals("", PrayerWidgetLogic.formatTime("25:00"))
+        // 24:03..47:59 is the app-wide encoding for a prayer after midnight (a polar Maghrib at
+        // 00:03 is stored as 24:03), so 25:00 is 1:00 the next morning, not garbage. The range was
+        // widened to 0..47 on 17 Dec 2026 when those prayers were being dropped from the widget;
+        // the out-of-range case moves to 48:00.
+        assertEquals("1:00 ص", PrayerWidgetLogic.formatTime("25:00"))
+        assertEquals("", PrayerWidgetLogic.formatTime("48:00"))
         assertFalse(PrayerWidgetLogic.hasTime("abc"))
     }
 

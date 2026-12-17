@@ -60,7 +60,10 @@ class SweepDefectsGuardTest {
         assertTrue("worship scaffold must carry its title", worship.lineSequence().firstOrNull { it.contains("ScreenScaffold(") }?.contains("العبادات") == true)
         // The entry is a card with a drawn dial now; the guard protects that it sits inside
         // the scaffold and opens the compass, not the widget type.
-        val qiblaAt = worship.indexOf("RfCard(onClick = onOpenQibla)")
+        // The card takes a modifier now (Muse's full-width change, 17 Dec), so the guard looks for
+        // the click target rather than one exact call shape — what it protects is that the entry is
+        // inside the scaffold and opens the compass.
+        val qiblaAt = worship.indexOf("onClick = onOpenQibla")
         assertTrue("worship scaffold missing", scaffoldAt >= 0)
         assertTrue("qibla entry missing inside worship screen", qiblaAt > scaffoldAt)
     }
