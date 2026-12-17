@@ -158,8 +158,10 @@ object PrayerWidgetLogic {
         val hour = total / 60
         val minute = total % 60
         val clock = String.format(Locale.US, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
-        val padded = if (clock.length < 5) "0$clock" else clock
-        return ArabicDigits.of(padded) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
+        // No zero padding (Muse, 17 Dec): the widget, the app's PrayerCalendar and the web all read
+        // «5:12 ص». The header clock in PrayerWidgetProvider.clockText already had no padding, so the
+        // row and the header disagreed on the same card.
+        return ArabicDigits.of(clock) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
     }
 
     /**

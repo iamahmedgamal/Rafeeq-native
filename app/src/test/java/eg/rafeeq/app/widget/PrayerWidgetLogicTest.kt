@@ -45,7 +45,7 @@ class PrayerWidgetLogicTest {
         assertEquals("أم القرى", state.method)
         assertEquals("٢٦ جمادى الآخرة ١٤٤٨", state.hijri)
         assertEquals("العصر", state.nextLabel)
-        assertEquals("02:45 م", state.nextTime)
+        assertEquals("2:45 م", state.nextTime)
         assertEquals(5, state.rows.size)
         assertEquals(KEY_ASR, state.rows.first { it.isNext }.key)
         assertFalse(state.polar)
@@ -55,10 +55,10 @@ class PrayerWidgetLogicTest {
     fun `each row carries its own meridiem, never the same one for the whole card`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796634000000L) as WidgetState.Ready
         assertEquals(
-            listOf("05:01 ص", "11:44 ص", "02:45 م", "05:04 م", "06:34 م"),
+            listOf("5:01 ص", "11:44 ص", "2:45 م", "5:04 م", "6:34 م"),
             state.rows.map { it.time }
         )
-        assertEquals("02:45 م", state.nextTime)
+        assertEquals("2:45 م", state.nextTime)
     }
 
     // This test used to protect the opposite rule: every number in the app, widget included, was written in
@@ -71,15 +71,15 @@ class PrayerWidgetLogicTest {
         val latin = Regex("[0-9]")
         assertFalse(arabicIndic.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
         assertTrue(latin.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
-        assertEquals("05:01 ص", PrayerWidgetLogic.formatTime("05:01"))
-        assertEquals("02:45 م", PrayerWidgetLogic.formatTime("14:45"))
+        assertEquals("5:01 ص", PrayerWidgetLogic.formatTime("05:01"))
+        assertEquals("2:45 م", PrayerWidgetLogic.formatTime("14:45"))
     }
 
     @Test
     fun `after the last prayer it reaches into tomorrow, and no row of today claims to be next`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796662800000L) as WidgetState.Ready
         assertEquals("الفجر", state.nextLabel)
-        assertEquals("05:02 ص", state.nextTime)
+        assertEquals("5:02 ص", state.nextTime)
         assertEquals(5, state.rows.size)
         assertTrue(state.rows.none { it.isNext })
     }
@@ -88,7 +88,7 @@ class PrayerWidgetLogicTest {
     fun `before dawn the next prayer is today's fajr`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796605200000L) as WidgetState.Ready
         assertEquals("الفجر", state.nextLabel)
-        assertEquals("05:01 ص", state.nextTime)
+        assertEquals("5:01 ص", state.nextTime)
         assertEquals(KEY_FAJR, state.rows.first { it.isNext }.key)
     }
 
@@ -127,8 +127,8 @@ class PrayerWidgetLogicTest {
 
     @Test
     fun `a missing time prints nothing and a real one prints the app's own 12 hour form`() {
-        assertEquals("05:01 ص", PrayerWidgetLogic.formatTime("05:01"))
-        assertEquals("02:45 م", PrayerWidgetLogic.formatTime("14:45"))
+        assertEquals("5:01 ص", PrayerWidgetLogic.formatTime("05:01"))
+        assertEquals("2:45 م", PrayerWidgetLogic.formatTime("14:45"))
         assertEquals("12:46 ص", PrayerWidgetLogic.formatTime("00:46"))
         assertEquals("12:46 م", PrayerWidgetLogic.formatTime("12:46"))
         assertEquals("", PrayerWidgetLogic.formatTime(""))
@@ -186,7 +186,7 @@ class PrayerWidgetLogicTest {
         val now = java.time.Instant.parse("2026-12-16T22:41:00Z").toEpochMilli()
         val state = PrayerWidgetLogic.state(stale, now, "Africa/Cairo") as WidgetState.Ready
         assertEquals("القاهرة · افتراضي", state.place)
-        assertEquals("05:12 ص", state.nextTime)
+        assertEquals("5:12 ص", state.nextTime)
         // An Egypt place stored on the American zone heals the same way, any governorate.
         val giza = PrayerWidgetLogic.healed(
             snapshot(cairoDays, place = "الجيزة", zone = "America/Los_Angeles"), "America/Los_Angeles"
@@ -310,7 +310,7 @@ class PrayerWidgetLogicTest {
         val state = PrayerWidgetLogic.state(blankRow, now, "Asia/Riyadh") as WidgetState.Ready
         assertEquals("القاهرة · افتراضي", state.place)
         assertEquals("الفجر", state.nextLabel)
-        assertEquals("05:12 ص", state.nextTime)
+        assertEquals("5:12 ص", state.nextTime)
     }
 
     @Test
@@ -378,6 +378,6 @@ class PrayerWidgetLogicTest {
         // the widget drew NoTimes over a sound snapshot.
         assertEquals(5 * 60 + 12, PrayerWidgetLogic.minutes("05:12 (EET)"))
         assertEquals(18 * 60 + 21, PrayerWidgetLogic.minutes("18:21 (EET)"))
-        assertEquals("05:12 ص", PrayerWidgetLogic.formatTime("05:12 (EET)"))
+        assertEquals("5:12 ص", PrayerWidgetLogic.formatTime("05:12 (EET)"))
     }
 }
