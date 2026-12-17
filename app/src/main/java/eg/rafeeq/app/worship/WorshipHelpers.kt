@@ -235,7 +235,10 @@ object WorshipHelpers {
         // read as 12 minutes away at 12:26 in Instinct's screenshot), while the
         // widget clock showed the foreign zone's hour. Known foreign cities keep
         // their own zone untouched.
-        fun zoneFor(day: PrayerDay): ZoneId {
+        // Nullable on purpose: PrayerCalendar.zoneOf returns null for a blank or unparseable
+        // zone, and prayerInstant already falls back to EGYPT for null. Muse's bundle declared
+        // this non-null and did not compile (run 50151896577: WorshipHelpers.kt:242:57).
+        fun zoneFor(day: PrayerDay): ZoneId? {
             val gov = day.gov.trim()
             val egypt = gov.split("·", "-", ",", "/").map { it.trim() }
                 .any { it == "مصر" || it == "القاهرة" || it.equals("Egypt", true) || it.equals("Cairo", true) }
