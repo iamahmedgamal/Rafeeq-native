@@ -25,6 +25,25 @@ PY
 }
 tap() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+tapfirst() { # tapfirst <regex> [min-y]
+  local xy; xy=$(python3 - /tmp/ui.xml "$1" "${2:-0}" <<'PYTAPFIRST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+floor = int(sys.argv[3])
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not re.search(sys.argv[2], t):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < floor:
+        continue
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYTAPFIRST
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 # كل لقطة لازم تثبت إنها هي قبل ما تتكتب: شرط نص فريد في الشجرة. لو الشرط ما اتحققش مفيش ملف
 # بيتكتب ورسالة فشل بتطلع بالاسم — اللقطة اللي بتسمّي نفسها غلط أخطر من لقطة ناقصة، و44-station-sheet
 # طلعت نسخة بالبايت من 42-trains-result وفضلت تقول إن الدليل كامل.
@@ -514,7 +533,16 @@ fi
 restart_home
 goto "مواصلات" || true
 goto "القطارات" || true
-dump; tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+sleep 2
+# رن 50097869482: ضغطة واحدة على «القاهرة» ما فتحتش الشيت. بنعيد لحد ٣ مرات وبنجرّب عنوان الحقل
+# كمان، وبنقيس الفتح من الشجرة نفسها مش من عدد الضغطات.
+for _i in 1 2 3; do
+  dump
+  grep -q 'اكتب اسم المحطة' /tmp/ui.xml && break
+  tapx "القاهرة" >/dev/null 2>&1 || tap "محطة القيام" >/dev/null 2>&1 || true
+  sleep 3
+done
+clear_overlays || true
 probe 44-station-sheet 'android.widget.EditText|اكتب اسم المحطة' 15 || true
 tapclass EditText >/dev/null 2>&1 || true; sleep 1
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
@@ -557,8 +585,14 @@ fabcheck 46-lrt-bottom
 # المونوريل وسمّاها سوبر جيت). من تطبيق جديد على التاب، والشرط عنوان اللوحة نفسه.
 restart_home
 goto "مواصلات" || true
-goto "سوبر جيت" || true
-sleep 4
+# رن 50097869482: التطبيق رجع على شاشة مسار المونوريل (سكرين عميق)، فالضغط على شريحة «سوبر جيت»
+# ما عملش حاجة واللقطة طلعت المسار. بنرجع بـBACK لحد ما الشريحة تبقى على شاشة قابلة للضغط.
+for _i in 1 2 3 4; do
+  dump
+  if tapfirst '^سوبر جيت$' >/dev/null 2>&1 || tap "سوبر جيت" >/dev/null 2>&1; then break; fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+done
+sleep 5
 probe 43-superjet 'سوبر جيت والشركات' 20 || true
 log "done"
 
@@ -823,7 +857,12 @@ fab_pair() { # fab_pair <before|after>
   # The second pass of this pair runs with the app in English (the language key is set before it),
   # so every anchor here is language-dependent: an Arabic-only anchor failed 86-account-after in run
   # 50080984861 and left no shot (17 Dec). Each one takes the English form as an alternative.
-  probe "86-account-$1" 'سياسة الخصوصية|Privacy policy' 15 || true
+  # رن 50097869482: بعد ما القائمة وصلت آخرها الصف بقى فوق الشاشة، فالشرط ما اتحققش. بنجرّب،
+  # ولو مش موجود بنرجع سحبة لفوق ونعيد — الشرط نفسه ما اتغيّرش.
+  for _i in 1 2 3 4; do
+    probe "86-account-$1" 'سياسة الخصوصية|Privacy policy' 5 && break
+    adb shell input swipe 585 800 585 1800 300 >/dev/null 2>&1; sleep 2
+  done
   fabcheck "86-account-$1"
   restart_home
   goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
@@ -874,25 +913,6 @@ set_lang() { # set_lang <theme> <lang>
   clear_overlays || true
   log "lang=$2 theme=$1"
 }
-tapfirst() { # tapfirst <regex> [min-y]
-  local xy; xy=$(python3 - /tmp/ui.xml "$1" "${2:-0}" <<'PYTAPFIRST'
-import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot()
-floor = int(sys.argv[3])
-for n in root.iter('node'):
-    t = (n.get('text') or '').strip()
-    if not t or not re.search(sys.argv[2], t):
-        continue
-    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    if not m:
-        continue
-    x1, y1, x2, y2 = map(int, m.groups())
-    if y1 < floor:
-        continue
-    print((x1 + x2) // 2, (y1 + y2) // 2)
-    break
-PYTAPFIRST
-); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
   if grep -qE "$2" /tmp/ui.xml; then echo "$2: موجود" > "$OUT/$1"; else echo "$2: مش موجود" > "$OUT/$1"; fi
   log "badge $1: $(cat "$OUT/$1")"
