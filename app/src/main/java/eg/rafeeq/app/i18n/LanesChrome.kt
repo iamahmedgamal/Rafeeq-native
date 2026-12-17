@@ -146,6 +146,19 @@ object LanesChrome {
         "تم الإرسال، شكراً ليك. هتلاقي الرد في قسم تواصل معانا." to "Sent, thank you. The reply will be in Contact us.",
         "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه." to "Saved on your phone. Sending to the Rafeeq team is not connected in this build yet.",
         "سجّل دخولك بحساب Google الأول عشان تقدر تواصل مع فريق رفيق." to "Sign in with your Google account first so you can contact the Rafeeq team.",
+        // 18 Dec 2026: the crash banner and the crash report the person shares with the team.
+        "غير معروفة" to "Unknown",
+        "رفيق — تقرير إغلاق" to "Rafeeq — crash report",
+        "الإصدار: {v}" to "Version: {v}",
+        "الوقت: {v}" to "Time: {v}",
+        "الشاشة: {v}" to "Screen: {v}",
+        "الجهاز: {v}" to "Device: {v}",
+        "أندرويد {v}" to "Android {v}",
+        "الخيط: {v}" to "Thread: {v}",
+        "رفيق قفل آخر مرة. تشارك تفاصيل العطل عشان نصلحه؟" to "Rafeeq closed last time. Share the crash details so we can fix it?",
+        "شارك" to "Share",
+        "مشاركة تقرير الإغلاق" to "Share the crash report",
+        "إغلاق" to "Close",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
