@@ -92,6 +92,7 @@ object LanesChrome {
         "أسعار العملات والدهب الحية" to "Live currency and gold prices",
         "تحديث المواقيت والطقس والبيانات الجديدة" to "Refreshing times, weather and new data",
         "بياناتك على الموبايل: مصروفاتك والخزنة" to "Your data on the phone: expenses and the vault",
+        "جرّب تاني" to "Try again",
         "إعادة المحاولة" to "Retry",
         "أروح إزاي؟" to "How do I get there?",
         "صلاتك ومصحفك" to "Your prayer and Mushaf",

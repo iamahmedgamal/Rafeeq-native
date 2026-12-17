@@ -310,7 +310,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
             }
             if (marked && km != null) {
                 Spacer(Modifier.width(6.dp))
-                Text(SchoolsChrome.tr("{km} km", mapOf("km" to formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(SchoolsChrome.tr("{km} كم", mapOf("km" to formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Quiet outlined button at the start edge, not a full-width green

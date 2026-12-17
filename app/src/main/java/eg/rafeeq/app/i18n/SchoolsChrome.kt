@@ -66,6 +66,8 @@ object SchoolsChrome {
         "اختار حالتك:" to "Choose your case:",
         "الخطوات:" to "Steps:",
         "المواعيد بتتغير كل سنة. راجع بوابة التقديم قبل ما تبدأ." to "Dates change every year. Check the admission portal before you start.",
+        "إلغاء" to "Cancel",
+        "{km} كم" to "{km} km",
         " متبقية" to " left",
         "مدرسة" to "school",
         "مدرستين" to "schools",

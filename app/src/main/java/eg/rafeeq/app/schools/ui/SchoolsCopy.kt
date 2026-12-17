@@ -72,6 +72,6 @@ object SchoolsCopy {
     const val STEPS_HEADING = "الخطوات:"
     const val FOOTNOTE = "المواعيد بتتغير كل سنة. راجع بوابة التقديم قبل ما تبدأ."
 
-    fun nearestResult(name: String, km: String): String = "$name (" + SchoolsChrome.tr("{km} km", mapOf("km" to km)) + ")"
+    fun nearestResult(name: String, km: String): String = "$name (" + SchoolsChrome.tr("{km} كم", mapOf("km" to km)) + ")"
     fun nearestRemaining(remaining: Int): String = SchoolsChrome.tr(LOAD_MORE) + " ($remaining " + SchoolsChrome.tr(SchoolsLogic.schoolUnit(remaining)) + SchoolsChrome.tr(" متبقية") + ")"
 }
