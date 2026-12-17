@@ -64,4 +64,30 @@ class ShareCardsTest {
         assertEquals("rafeeq-etcpasswd.png", ShareCards.fileName("../etc/passwd"))
         assertEquals("rafeeq-card.png", ShareCards.fileName("///"))
     }
+
+    @Test fun productCardEnglishCarriesHedgeAndSourceLabels() {
+        val spec = ShareCards.product(
+            "لبن جهينة", "Not boycotted", "Dairy", "مصر", listOf("لبن المراعي"),
+            english = true,
+        )
+        assertEquals("Product guide", spec.tag)
+        assertTrue(spec.rows.any { it.label == "Verdict" && it.value == "Not boycotted" })
+        assertTrue(spec.rows.any { it.label == "Origin (Arabic source)" })
+        assertTrue(spec.rows.any { it.label == "Alternative (Arabic source)" })
+        assertTrue(spec.footnote.contains("doesn't mean it isn't boycotted"))
+        val text = ShareCards.shareText(spec)
+        assertTrue(text.contains("Verdict: Not boycotted"))
+        assertTrue(text.endsWith("Download Rafeeq free: https://rafeeq-eg.pages.dev/"))
+    }
+
+    @Test fun servicePapersEnglishLabelsArabicSource() {
+        val docs = (1..12).map { "ورقة $it" }
+        val spec = ShareCards.servicePapers("جواز السفر", docs, "مكتب الجوازات", english = true)
+        assertEquals("Documents (Arabic source)", spec.tag)
+        assertTrue(spec.footnote.contains("shown in Arabic as researched"))
+        val text = ShareCards.shareText(spec)
+        assertTrue(text.contains("1. ورقة 1"))
+        assertTrue(text.contains("and the rest is in the app"))
+        assertTrue(text.endsWith("Download Rafeeq free: https://rafeeq-eg.pages.dev/"))
+    }
 }

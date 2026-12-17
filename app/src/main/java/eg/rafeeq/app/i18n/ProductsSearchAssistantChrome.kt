@@ -7,8 +7,9 @@ package eg.rafeeq.app.i18n
  * stopwords, or matching regexes, which stay Arabic so matching keeps working.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 302 (289 generated from one source for both surfaces; 13 barcode/report entries
- * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants — web mirror owed).
+ * Entries: 321 (289 generated from one source for both surfaces; 13 barcode/report entries
+ * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants, plus 19
+ * product-sheet fact/category/alternatives labels added native-side 17 Dec 2026 — web mirror owed).
  * Web mirror: src/utils/productsSearchAssistantI18n.js.
  */
 object ProductsSearchAssistantChrome {
@@ -320,8 +321,20 @@ object ProductsSearchAssistantChrome {
         "المنشأ" to "Origin",
         "بلد التصنيع" to "Country of manufacture",
         "الملكية" to "Ownership",
-        "التصنيف" to "Classification",
+        "التصنيف" to "Category",
         "الباركود" to "Barcode",
+        "أكل" to "Food",
+        "مشروبات" to "Drinks",
+        "سناكس" to "Snacks",
+        "ألبان" to "Dairy",
+        "عناية شخصية" to "Personal care",
+        "تنظيف" to "Cleaning",
+        "أطفال" to "Baby",
+        "مياه" to "Water",
+        "معلبات" to "Canned food",
+        "أخرى" to "Other",
+        "بدائل مذكورة في سجل المراجعة (مش تقييم حالي)" to "Alternatives named in the review record (not a current assessment)",
+        "بدائل من نفس التصنيف" to "Alternatives in the same category",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

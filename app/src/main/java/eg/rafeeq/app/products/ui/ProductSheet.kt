@@ -88,10 +88,11 @@ fun ProductSheetContent(
         ShareResultButton(ProductsSearchAssistantChrome.tr("شارك بطاقة المنتج"), kind = "product") {
             ShareCards.product(
                 name = ProductLogic.displayName(product.name),
-                verdict = ProductSheetLogic.verdictLabel(product),
-                category = ProductLogic.categoryLabel(product.category),
+                verdict = ProductSheetLogic.verdictLabel(product, Strings.lang == "en"),
+                category = ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)),
                 origin = product.origin ?: "",
                 alternatives = product.alternatives.map { it.name },
+                english = Strings.lang == "en",
             )
         }
         FactRows(product)
@@ -120,10 +121,10 @@ private fun SheetHeader(product: Product) {
         product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
             ?.let { MutedText(it) }
         ProductVerdictBadge(product)
-        MutedText(ProductLogic.categoryLabel(product.category))
-        MutedText(ProductSheetLogic.verdictNote(product))
+        MutedText(ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)))
+        MutedText(ProductSheetLogic.verdictNote(product, Strings.lang == "en"))
         if (ProductSheetLogic.isBrandLevelRecord(product)) {
-            MutedText(ProductSheetLogic.BRAND_LEVEL_NOTE)
+            MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.BRAND_LEVEL_NOTE))
         }
     }
 }
@@ -144,7 +145,7 @@ internal fun ProductVerdictBadge(product: Product) {
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
-            if (Strings.lang == "en") ProductSheetLogic.verdictLabelEn(product) else ProductSheetLogic.verdictLabel(product),
+            ProductSheetLogic.verdictLabel(product, Strings.lang == "en"),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
             color = if (listed || reviewed) Color.White else p.calmCardAccent,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -157,6 +158,11 @@ private fun FactRows(product: Product) {
     val rows = ProductSheetLogic.rows(product)
     if (rows.isEmpty()) return
     RfCard {
+        // Labels are chrome (dictionary); values are record data and stay
+        // verbatim, labelled as Arabic source in English mode. The category
+        // value is fixed chrome vocabulary, so it translates and does not
+        // trigger the source label.
+        SourceNoteLabel(rows.filter { it.label != "التصنيف" }.map { it.value })
         rows.forEachIndexed { index, row ->
             if (index > 0) {
                 HorizontalDivider(
@@ -168,7 +174,12 @@ private fun FactRows(product: Product) {
                 MutedText(ProductsSearchAssistantChrome.tr(row.label), Modifier.weight(0.45f))
                 Spacer(Modifier.width(RafeeqSpacing.md))
                 Text(
-                    row.value, fontSize = RafeeqType.body,
+                    if (row.label == "التصنيف") {
+                        ProductsSearchAssistantChrome.tr(row.value)
+                    } else {
+                        row.value
+                    },
+                    fontSize = RafeeqType.body,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.55f),
                 )
@@ -181,6 +192,9 @@ private fun FactRows(product: Product) {
 private fun CampaignCard(block: ProductSheetLogic.CampaignBlock) {
     RfCard {
         SectionTitle(ProductsSearchAssistantChrome.tr("سبب التصنيف"))
+        // Reason/campaign are research source text: Arabic verbatim,
+        // explicitly labelled in English mode, never translated here.
+        SourceNoteLabel(listOf(block.reason, block.campaign))
         block.reason?.let { Text(it, fontSize = RafeeqType.body) }
         block.campaign?.let { MutedText(it) }
     }
@@ -190,7 +204,10 @@ private fun CampaignCard(block: ProductSheetLogic.CampaignBlock) {
 private fun AlternativesCards(product: Product) {
     ProductLogic.alternativesLayers(product).forEach { layer ->
         RfCard {
-            SectionTitle(layer.label)
+            SectionTitle(ProductsSearchAssistantChrome.tr(layer.label))
+            // Alternative names are proper names from data; their reasons
+            // are research source text, Arabic verbatim + EN source label.
+            SourceNoteLabel(layer.items.flatMap { listOf(it.name, it.reason) })
             layer.items.forEach { alternative ->
                 val url = ProductSheetLogic.httpsUrl(alternative.source)
                 if (url != null) {
@@ -213,6 +230,9 @@ private fun AlternativesCards(product: Product) {
 private fun RightsCard() {
     RfCard {
         SectionTitle(ProductsSearchAssistantChrome.tr("حقوقك كمستهلك"))
+        // Checklist is verbatim consumer-protection source wording with no
+        // dictionary entries: Arabic as-is, labelled in English mode.
+        SourceNoteLabel(ProductSheetLogic.RIGHTS_CHECKLIST)
         ProductSheetLogic.RIGHTS_CHECKLIST.forEach { item ->
             Text("• $item", fontSize = RafeeqType.body)
         }
@@ -232,14 +252,14 @@ private fun ReportCard(product: Product, reporter: ProductReporter?) {
     val scope = rememberCoroutineScope()
     RfCard {
         when {
-            reporter == null -> MutedText(ProductSheetLogic.REPORT_UNAVAILABLE)
-            state == "sending" -> MutedText(ProductSheetLogic.REPORT_SENDING)
-            state == "sent" -> MutedText(ProductSheetLogic.REPORT_SENT)
+            reporter == null -> MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_UNAVAILABLE))
+            state == "sending" -> MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_SENDING))
+            state == "sent" -> MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_SENT))
             state == "already" -> MutedText(ProductsSearchAssistantChrome.tr("المنتج ده مبلغ عنه قبل كده وهو في قائمة المراجعة."))
-            state == "limit" -> MutedText(ProductSheetLogic.REPORT_LIMIT)
-            state == "signin" -> MutedText(ProductSheetLogic.REPORT_SIGNIN)
+            state == "limit" -> MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_LIMIT))
+            state == "signin" -> MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_SIGNIN))
             state == "failed" -> {
-                MutedText(ProductSheetLogic.REPORT_FAILED)
+                MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_FAILED))
                 ReportButton {
                     state = "sending"
                     scope.launch { state = reporter.report(target).stateKey() }
@@ -256,7 +276,7 @@ private fun ReportCard(product: Product, reporter: ProductReporter?) {
 @Composable
 private fun ReportButton(onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(ProductSheetLogic.REPORT_BUTTON)
+        Text(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_BUTTON))
     }
 }
 
@@ -266,6 +286,15 @@ private fun ProductReporter.Outcome.stateKey(): String = when (this) {
     ProductReporter.Outcome.SignIn -> "signin"
     ProductReporter.Outcome.Limit -> "limit"
     ProductReporter.Outcome.Failed -> "failed"
+}
+
+/**
+ * English-only "Source note — Arabic" label above source text that stays
+ * Arabic verbatim. Arabic mode (and all-Latin source text) shows nothing.
+ */
+@Composable
+private fun SourceNoteLabel(texts: List<String?>) {
+    ProductSheetLogic.sourceLabel(Strings.lang == "en", texts)?.let { MutedText(it) }
 }
 
 @Composable

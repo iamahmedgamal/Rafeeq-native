@@ -24,6 +24,7 @@ object ShareCards {
         val rows: List<Row> = emptyList(),
         val footnote: String = "",
         val truncated: Boolean = false,
+        val english: Boolean = false,
     ) {
         /** A card with no title or no rows is never rendered or shared. */
         val renderable: Boolean get() = title.isNotBlank() && rows.isNotEmpty()
@@ -34,7 +35,7 @@ object ShareCards {
         return if (text.length <= max) text else text.take(max - 1).trimEnd() + "…"
     }
 
-    private fun spec(tag: String, title: String, subtitle: String, rows: List<Row>, footnote: String): Spec {
+    private fun spec(tag: String, title: String, subtitle: String, rows: List<Row>, footnote: String, english: Boolean = false): Spec {
         val kept = rows.map { Row(clean(it.label, 220), clean(it.value, 60), it.numbered) }
             .filter { it.label.isNotBlank() }
         return Spec(
@@ -44,6 +45,7 @@ object ShareCards {
             rows = kept.take(MAX_ROWS),
             footnote = clean(footnote, 200),
             truncated = kept.size > MAX_ROWS,
+            english = english,
         )
     }
 
@@ -58,12 +60,19 @@ object ShareCards {
     )
 
     /** A service's papers as a numbered list; the person's own ticks never leave the device. */
-    fun servicePapers(name: String, docs: List<String>, office: String = ""): Spec = spec(
-        tag = "الأوراق المطلوبة",
+    fun servicePapers(name: String, docs: List<String>, office: String = "", english: Boolean = false): Spec = spec(
+        // Researched papers stay Arabic verbatim; EN chrome labels them
+        // as Arabic source instead of inventing a translation.
+        tag = if (english) "Documents (Arabic source)" else "الأوراق المطلوبة",
         title = name,
         subtitle = office,
         rows = docs.mapIndexed { i, doc -> Row(doc, "${i + 1}", numbered = true) },
-        footnote = "راجع الجهة الرسمية قبل ما تروح، الأوراق والرسوم بتتغير.",
+        footnote = if (english) {
+            "Check with the official authority before you go; documents and fees change. List shown in Arabic as researched."
+        } else {
+            "راجع الجهة الرسمية قبل ما تروح، الأوراق والرسوم بتتغير."
+        },
+        english = english,
     )
 
     fun train(
@@ -101,25 +110,34 @@ object ShareCards {
         )
     }
 
-    fun product(name: String, verdict: String, category: String, origin: String, alternatives: List<String>): Spec {
+    fun product(name: String, verdict: String, category: String, origin: String, alternatives: List<String>, english: Boolean = false): Spec {
         val rows = mutableListOf<Row>()
-        if (verdict.isNotBlank()) rows += Row("الحكم", verdict)
-        if (category.isNotBlank()) rows += Row("التصنيف", category)
-        if (origin.isNotBlank()) rows += Row("المنشأ", origin)
-        alternatives.take(3).forEach { rows += Row("بديل", it) }
+        if (verdict.isNotBlank()) rows += Row(if (english) "Verdict" else "الحكم", verdict)
+        if (category.isNotBlank()) rows += Row(if (english) "Category" else "التصنيف", category)
+        // Origin/alternative values are Arabic record data: labelled, not translated.
+        if (origin.isNotBlank()) rows += Row(if (english) "Origin (Arabic source)" else "المنشأ", origin)
+        alternatives.take(3).forEach { rows += Row(if (english) "Alternative (Arabic source)" else "بديل", it) }
         return spec(
-            tag = "دليل المنتجات",
+            tag = if (english) "Product guide" else "دليل المنتجات",
             title = name,
             subtitle = "",
             rows = rows,
-            footnote = "الحكم حسب بيانات رفيق وقت المشاركة، وممكن يتحدث.",
+            // EN footnote carries the hedge so "Not boycotted" never
+            // travels as an unqualified clean bill.
+            footnote = if (english) {
+                "Verdict from Rafeeq data at share time; it may change. " +
+                    "Not being on the boycott list doesn't mean it isn't boycotted."
+            } else {
+                "الحكم حسب بيانات رفيق وقت المشاركة، وممكن يتحدث."
+            },
+            english = english,
         )
     }
 
     /** The text that travels with the image: the result in words, then the download link. */
     fun shareText(spec: Spec): String {
         if (!spec.renderable) return ""
-        val lines = mutableListOf("*${spec.title}* — رفيق")
+        val lines = mutableListOf("*${spec.title}* — " + if (spec.english) "Rafeeq" else "رفيق")
         if (spec.subtitle.isNotBlank()) lines += spec.subtitle
         spec.rows.forEach { row ->
             lines += when {
@@ -128,8 +146,8 @@ object ShareCards {
                 else -> row.label
             }
         }
-        if (spec.truncated) lines += "والباقي جوه التطبيق"
-        lines += "حمّل رفيق مجانًا: $DOWNLOAD_URL"
+        if (spec.truncated) lines += if (spec.english) "and the rest is in the app" else "والباقي جوه التطبيق"
+        lines += if (spec.english) "Download Rafeeq free: $DOWNLOAD_URL" else "حمّل رفيق مجانًا: $DOWNLOAD_URL"
         return lines.joinToString("\n")
     }
 

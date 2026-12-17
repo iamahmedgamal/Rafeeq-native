@@ -2,6 +2,8 @@
 package eg.rafeeq.app.products.ui
 
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.products.ProductSheetLogic
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -242,7 +244,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     }
                     items(counts, key = { it.first }) { (key, count) ->
                         RfChip(
-                            "${ProductLogic.categoryLabel(key)} $count",
+                            "${ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key))} $count",
                             category == key,
                         ) { category = key }
                     }
@@ -283,7 +285,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     item(key = "header:$key") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                ProductLogic.categoryLabel(key),
+                                ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
                                 fontSize = RafeeqType.body,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = LocalRafeeq.current.brandText,
@@ -343,13 +345,19 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                 )
                 val meta = listOfNotNull(
                     product.brand?.takeIf { it.isNotBlank() },
-                    ProductLogic.categoryLabel(product.category).takeIf { it.isNotBlank() },
+                    ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)).takeIf { it.isNotBlank() },
                     product.origin?.takeIf { it.isNotBlank() },
                 ).joinToString(" · ")
                 if (meta.isNotBlank()) {
                     MutedText(meta)
                 }
                 ProductVerdictBadge(product)
+                // EN only: "Not boycotted" / not-confirmed must never stand
+                // unhedged on a card (the sheet note does not travel here).
+                // Arabic mode emits nothing; listed needs no card note.
+                if (Strings.lang == "en" && !ProductSheetLogic.isListed(product)) {
+                    MutedText(ProductSheetLogic.verdictNote(product, english = true))
+                }
             }
         }
     }
