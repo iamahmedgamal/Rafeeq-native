@@ -578,6 +578,7 @@ object WorshipChrome {
         // 18 Dec 2026: the mushaf resume and surah lines.
         "{cached} / {total} محفوظة" to "{cached} / {total} saved",
         "{name} ({place} · ص {page})" to "{name} ({place} · p. {page})",
+        "{cached} / {total} صفحة محفوظة" to "{cached} / {total} pages saved",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

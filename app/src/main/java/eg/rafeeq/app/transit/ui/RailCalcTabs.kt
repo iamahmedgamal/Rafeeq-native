@@ -38,7 +38,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(Modifier.weight(1f)) { Bold(brt["name"]?.toString() ?: "", 14); Muted("${stations.size} محطة · طول المسار ${T.strOr(brt["lengthKm"])} كم · يومياً 6 ص – 12 م (كل 5–10 د)") }
+                Column(Modifier.weight(1f)) { Bold(brt["name"]?.toString() ?: "", 14); Muted(TransitServicesChrome.tr("{n} محطة · طول المسار {km} كم · يومياً 6 ص – 12 م (كل {freq} دقيقة)", mapOf("n" to stations.size, "km" to T.strOr(brt["lengthKm"]), "freq" to "5–10"))) }
                 }
             Inner {
                 Bold(TransitServicesChrome.tr("حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)"), 12)

@@ -95,7 +95,8 @@ object OfficesCopy {
 
     fun nearestRemaining(remaining: Int): String {
         val english = Strings.lang == "en"
-        return if (english) "${TransitServicesChrome.tr(LOAD_MORE)} ($remaining ${if (remaining == 1) "office" else "offices"} left)"
-        else "$LOAD_MORE ($remaining ${OfficesLogic.officeUnit(remaining)} متبقية)"
+        val unitEn = if (remaining == 1) "office" else "offices"
+        return if (english) TransitServicesChrome.tr("{more} ({n} left)", mapOf("more" to TransitServicesChrome.tr(LOAD_MORE), "n" to "$remaining $unitEn"))
+        else TransitServicesChrome.tr("{more} ({n} متبقية)", mapOf("more" to LOAD_MORE, "n" to "$remaining ${OfficesLogic.officeUnit(remaining)}"))
     }
 }

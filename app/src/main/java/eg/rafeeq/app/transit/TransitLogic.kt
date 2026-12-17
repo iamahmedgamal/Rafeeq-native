@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import java.net.URI
 import java.time.LocalDate
 import kotlin.math.*
@@ -55,7 +56,7 @@ object RoutePrice {
         val start = num(row["startFrom"]) ?: return ""
         // Read-date is source filler («حسابي» > «مصادر المعلومات»); the
         // not-a-fixed-price warning stays.
-        return "أرخص سعر ظاهر: من ${fmtNum(start)} ج$cls لرحلة يوم ${dmy((row["priceTravelDate"] as? String) ?: "")}. مش سعر ثابت، بيتغير حسب اليوم والدرجة."
+        return TransitServicesChrome.tr("أرخص سعر ظاهر: من {lo} ج{class} لرحلة يوم {date}", mapOf("lo" to fmtNum(start), "class" to cls, "date" to dmy((row["priceTravelDate"] as? String) ?: ""))) + TransitServicesChrome.tr(". مش سعر ثابت، بيتغير حسب اليوم والدرجة.")
     }
 }
 

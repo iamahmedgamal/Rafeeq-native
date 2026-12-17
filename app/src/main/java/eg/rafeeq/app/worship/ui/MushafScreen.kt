@@ -195,7 +195,7 @@ fun MushafScreen(
         val page = r?.page ?: 1
         // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
         // empty state, so neither do we.
-        Text("${r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: "الفاتحة"} · صفحة ${eg.rafeeq.app.core.ArabicDigits.of(page)}", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+        Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to (r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: "الفاتحة"), "page" to eg.rafeeq.app.core.ArabicDigits.of(page))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to (eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -243,7 +243,7 @@ fun MushafScreen(
         RfCard {
             Text(WorshipChrome.tr("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            Text("${ltr("${eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)} / ${eg.rafeeq.app.core.ArabicDigits.of(604)}")} صفحة محفوظة", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            Text(WorshipChrome.tr("{cached} / {total} صفحة محفوظة", mapOf("cached" to eg.rafeeq.app.core.ArabicDigits.of(effectiveCached), "total" to eg.rafeeq.app.core.ArabicDigits.of(604))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
             Spacer(Modifier.height(RafeeqSpacing.sm))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Select(
@@ -300,7 +300,7 @@ fun MushafScreen(
             value = "", placeholder = WorshipChrome.tr("اختر السورة للفتح مباشرة..."),
             items = WorshipData.SURAHS.map { s ->
                 val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
-                ltr("${s.number}") + ". ${s.name} (${s.place} · ص ${ltr("$pg")})"
+                ltr("${s.number}") + ". " + WorshipChrome.tr("{name} ({place} · ص {page})", mapOf("name" to s.name, "place" to s.place, "page" to ltr("$pg")))
             },
             modifier = Modifier.fillMaxWidth()
         ) { i -> openPage(MushafIndex.SURAH_START_PAGES.getOrNull(i) ?: 1) }

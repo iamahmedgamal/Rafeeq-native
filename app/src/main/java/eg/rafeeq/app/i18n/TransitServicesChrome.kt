@@ -1451,6 +1451,11 @@ Data {date}",
         "{n} محطة · طول المسار {km} كم · يومياً 6 ص – 12 م (كل {freq} دقيقة)" to "{n} stations · route length {km} km · daily 6 am – 12 pm (every {freq} minutes)",
         "قطار {no} · {label}" to "Train {no} · {label}",
         "أرخص سعر ظاهر: من {lo} ج{class} لرحلة يوم {date}" to "Lowest price shown: from {lo} EGP{class} for a trip on {date}",
+        // 18 Dec 2026: the remaining transit lines.
+        "{more} ({n} متبقية)" to "{more} ({n} left)",
+        ". مش سعر ثابت، بيتغير حسب اليوم والدرجة." to ". Not a fixed price, it changes with the day and the class.",
+        "الموقع ما ردّش، والتوافر مش متأكد. جرّب تاني أو احجز من موقع الشركة." to "The site did not respond and availability is not confirmed. Try again or book on the company site.",
+        "{cached} / {total} محفوظة أوفلاين" to "{cached} / {total} saved offline",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
