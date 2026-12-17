@@ -615,9 +615,12 @@ into_reader() { # يدخل القارئ من أي حالة: يشيل إشعار 
 }
 mushaf_night() { # mushaf_night <page> <name>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"rafeeq_last_mushaf_page\">$1</string><string name=\"rafeeq_mushaf_mode\">night</string></map>" > /tmp/rafeeq_local.xml
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rafeeq_last_mushaf_page\">$1</string><string name=\"rafeeq_mushaf_mode\">night</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  # مفتاح الوضع مكتوب صريح ومقروء تاني من ملف الجهاز — عشان اللقطة تتقال عليها «غامق» بالدليل
+  MST=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "mushaf_night page=$1 theme=$MST" >> "$OUT/theme-proof.txt"
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
   clear_overlays || true
   dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
