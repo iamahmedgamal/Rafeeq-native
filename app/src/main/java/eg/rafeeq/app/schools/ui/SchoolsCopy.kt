@@ -1,5 +1,6 @@
 package eg.rafeeq.app.schools.ui
 
+import eg.rafeeq.app.i18n.SchoolsChrome
 import eg.rafeeq.app.schools.SchoolsLogic
 import eg.rafeeq.app.util.HamzaFix
 
@@ -28,18 +29,18 @@ object SchoolsCopy {
     const val WIZARD_STEPS = "خطوات التقديم"
     const val WIZARD_PORTALS = "بوابات التقديم"
 
-    fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
-    fun cardAddress(address: String): String = "العنوان: $address"
-    fun cardFees(fees: String): String = "مصروفات استرشادية: $fees · راجع المدرسة"
-    fun cardPhone(phone: String): String = "التليفون: \u2066$phone\u2069 (غير مؤكد)"
-    fun syncStamp(time: String): String = "· آخر تحديث $time"
+    fun heading(count: Int?): String = if (count == null) SchoolsChrome.tr(HEADING) else SchoolsChrome.tr(HEADING) + " ($count)"
+    fun cardAddress(address: String): String = SchoolsChrome.tr("العنوان: ") + address
+    fun cardFees(fees: String): String = SchoolsChrome.tr("مصروفات استرشادية: ") + fees + SchoolsChrome.tr(" · راجع المدرسة")
+    fun cardPhone(phone: String): String = SchoolsChrome.tr("التليفون: ") + "\u2066" + phone + "\u2069" + SchoolsChrome.tr(" (غير مؤكد)")
+    fun syncStamp(time: String): String = SchoolsChrome.tr("· آخر تحديث ") + time
 
     /** "<type> · <area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
     fun subtitle(type: String, area: String): String =
         listOf(type, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The spec's counting forms: 1 = مدرسة, 2 = مدرستين, 3-10 = مدارس, 11+ = مدرسة. */
-    fun count(n: Int): String = "$n ${SchoolsLogic.schoolUnit(n)}"
+    fun count(n: Int): String = "$n " + SchoolsChrome.tr(SchoolsLogic.schoolUnit(n))
 
     // ---- lines the spec does not list, legacy verbatim --------------------
     // Item 13 (2026-12-09): the directory's source name does not belong on these state lines — it lives
@@ -71,6 +72,6 @@ object SchoolsCopy {
     const val STEPS_HEADING = "الخطوات:"
     const val FOOTNOTE = "المواعيد بتتغير كل سنة. راجع بوابة التقديم قبل ما تبدأ."
 
-    fun nearestResult(name: String, km: String): String = "$name ($km كم)"
-    fun nearestRemaining(remaining: Int): String = "$LOAD_MORE ($remaining ${SchoolsLogic.schoolUnit(remaining)} متبقية)"
+    fun nearestResult(name: String, km: String): String = "$name (" + SchoolsChrome.tr("{km} km", mapOf("km" to km)) + ")"
+    fun nearestRemaining(remaining: Int): String = SchoolsChrome.tr(LOAD_MORE) + " ($remaining " + SchoolsChrome.tr(SchoolsLogic.schoolUnit(remaining)) + SchoolsChrome.tr(" متبقية") + ")"
 }
