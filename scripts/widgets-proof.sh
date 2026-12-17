@@ -759,4 +759,40 @@ clear_overlays || true
 goto "باقات Pro" "الباقات" "Pro" || true
 probe 85-night-subscription 'الباقات|رفيق Pro|اشترك' 20 || true
 fabcheck 85-night-subscription
+
+# 86/87: قبل/بعد رفع الفاب فوق «سياسة الخصوصية» (حسابي) و«إرسال الطلب» (الاشتراك).
+# الرفع نفسه في الكود (FabLift: 106dp في حسابي و89dp في الاشتراك)؛ ومفتاح debug «rfq_fab_lift»
+# بيسمح بتصوير «قبل» (0) و«بعد» (المفتاح غايب = الرفع الحقيقي) على نفس الهاش.
+set_fab_lift() { # set_fab_lift <dp|off>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  if [ "$1" = off ]; then
+    printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string></map>" > /tmp/rafeeq_local.xml
+  else
+    printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><int name=\"rfq_fab_lift\" value=\"$1\" /></map>" > /tmp/rafeeq_local.xml
+  fi
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "fab lift=$1"
+}
+fab_pair() { # fab_pair <before|after>
+  restart_home
+  goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  clear_overlays || true
+  adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1; sleep 2; dump
+  probe "86-account-$1" 'سياسة الخصوصية' 15 || true
+  fabcheck "86-account-$1"
+  restart_home
+  goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  clear_overlays || true
+  goto "باقات Pro" "الباقات" "Pro" || true
+  scroll_to_end 6
+  probe "87-subscription-$1" 'إرسال الطلب' 15 || true
+  fabcheck "87-subscription-$1"
+}
+set_fab_lift 0
+fab_pair before
+set_fab_lift off
+fab_pair after
 log "done"

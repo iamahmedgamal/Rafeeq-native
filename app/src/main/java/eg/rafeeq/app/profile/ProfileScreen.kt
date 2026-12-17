@@ -76,6 +76,12 @@ fun ProfileScreen(
     nav: Nav? = null, lang: String = "ar", onLang: (String) -> Unit = {},
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    // Muse (2026-12-17): the Ask FAB sat on this list's «سياسة الخصوصية» row. It lifts while the
+    // account screen is on show and drops back on leave, so every other screen keeps its position.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        eg.rafeeq.app.ui.home.FabLift.dp.value = 106
+        onDispose { eg.rafeeq.app.ui.home.FabLift.dp.value = 0 }
+    }
     // The body is one lambda so both frames render exactly the same content.
     val body: @Composable ColumnScope.() -> Unit = {
         // pf-account
