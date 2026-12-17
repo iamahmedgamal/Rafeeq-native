@@ -24,6 +24,47 @@ print(" | ".join(seen))
 PY
 }
 tap() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+# كل لقطة لازم تثبت إنها هي قبل ما تتكتب: شرط نص فريد في الشجرة. لو الشرط ما اتحققش مفيش ملف
+# بيتكتب ورسالة فشل بتطلع بالاسم — اللقطة اللي بتسمّي نفسها غلط أخطر من لقطة ناقصة، و44-station-sheet
+# طلعت نسخة بالبايت من 42-trains-result وفضلت تقول إن الدليل كامل.
+probe() { # probe <name> <regex>
+  local name=$1 want=$2
+  dump
+  if ! grep -qE "$want" /tmp/ui.xml; then
+    log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب"
+    return 1
+  fi
+  shot "$name"; keep "$name"; texts > "$OUT/$name-text.txt"
+  log "probe $name ok: $(head -c 200 "$OUT/$name-text.txt")"
+}
+# زر «اسأل رفيق» عائم فوق المحتوى، فالمطلوب إن مفيش نص تحته عند آخر السكرول — بنقيسه من الشجرة.
+fabcheck() { # fabcheck <label>
+  python3 - /tmp/ui.xml "$1" <<'PYFAB' | tee -a "$OUT/fab-clearance.txt"
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+def rect(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+fab = None
+for n in root.iter('node'):
+    if 'اسأل رفيق' in (n.get('content-desc') or ''):
+        r = rect(n)
+        if r: fab = r; break
+if not fab:
+    print(sys.argv[2] + ': FAB مش على الشاشة'); raise SystemExit
+hits = []
+for n in root.iter('node'):
+    txt = (n.get('text') or '').strip()
+    r = rect(n)
+    if not txt or not r: continue
+    x1, y1, x2, y2 = r
+    if x2 > fab[0] and x1 < fab[2] and y2 > fab[1] and y1 < fab[3]: hits.append(txt)
+print(sys.argv[2] + ': FAB ' + str(fab) + ' | نصوص تحته: ' + (', '.join(hits) if hits else 'مفيش'))
+PYFAB
+}
+# عنصر ممكن يكون تحت الطية: بنجرّب، ولو مش موجود بنسحب ونعيد، ٣ مرات.
+tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
 clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "فهمت" || tap "إغلاق"; then sleep 2; else return 1; fi; done; }
 widget_box() { # اطبع حدود ودجت الصلاة على الشاشة الرئيسية (أوسع عقدة فيها الوقت/الصلاة)
   python3 - /tmp/ui.xml <<'PY'
@@ -372,24 +413,20 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 adb shell input tap 585 2291 >/dev/null 2>&1; sleep 3
 clear_overlays || true
-dump; shot 40-transit; keep 40-transit; texts > "$OUT/40-transit-text.txt"
-log "transit: $(head -c 200 "$OUT/40-transit-text.txt")"
+probe 40-transit 'مخطط رحلة' || true
 if tap "القطارات"; then
-  sleep 3; dump; shot 41-trains-top; keep 41-trains-top; texts > "$OUT/41-trains-top-text.txt"
-  log "trains top: $(head -c 200 "$OUT/41-trains-top-text.txt")"
+  sleep 3; probe 41-trains-top 'يوم السفر' || true
   adb shell input swipe 585 1700 585 700 400; sleep 2
-  dump; shot 41b-trains-scrolled; keep 41b-trains-scrolled; texts > "$OUT/41b-trains-scrolled-text.txt"
-  log "trains scrolled: $(head -c 250 "$OUT/41b-trains-scrolled-text.txt")"
+  probe 41b-trains-scrolled 'يوم السفر' || true
   # الزرار اسمه «اعرض القطارات» بالظبط، وبيبان بعد الطية — بنضغطه بالاسم الكامل ونستنى 12 ثانية
   if tap "اعرض القطارات" "اعرض"; then
-    sleep 12; dump; shot 42-trains-result; keep 42-trains-result; texts > "$OUT/42-trains-result-text.txt"
-    log "trains result: $(head -c 400 "$OUT/42-trains-result-text.txt")"
+    sleep 12; probe 42-trains-result 'رحلة معروضة|مقاعد|جنيه' || true
+    fabcheck 42-trains-result
     if ! grep -qE "قطار [0-9]|رحلة|مقاعد|جنيه" /tmp/ui.xml; then
       log "no trips yet; scrolling and tapping again"
       adb shell input swipe 585 1800 585 900 400; sleep 3; dump
       tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 12
-      dump; shot 42b-trains-result; keep 42b-trains-result; texts > "$OUT/42b-trains-result-text.txt"
-      log "trains result 2: $(head -c 400 "$OUT/42b-trains-result-text.txt")"
+      probe 42b-trains-result 'رحلة معروضة|مقاعد|جنيه' || true
     fi
   else
     log "SKIPPED 42-trains-result (no search button)"
@@ -402,9 +439,8 @@ fi
 # نرجع لتاب القطارات الأول، وبعدين نضغط خانة «محطة القيام» (القاهرة) — الضغط على «محطة القيام»
 # لوحده مش بيفتح الشيت لأنها عنوان مش حقل.
 tap "القطارات" >/dev/null 2>&1 || true; sleep 4; dump
-tap "القاهرة" >/dev/null 2>&1 || true; sleep 4; dump
-shot 44-station-sheet; keep 44-station-sheet; texts > "$OUT/44-station-sheet-text.txt"
-log "station sheet: $(head -c 300 "$OUT/44-station-sheet-text.txt")"
+tapx "القاهرة" >/dev/null 2>&1 || true; sleep 4
+probe 44-station-sheet 'اكتب اسم المحطة' || true
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 # «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
 # ولو الخانة ما طلعتش نتايج بندوّر على «شبرا» في القايمة نفسها ونضغطها — الخانة بتتملى والنتايج تظهر.
@@ -421,30 +457,26 @@ if ! tap "شبرا"; then
   done
 fi
 sleep 4
-dump; shot 44b-station-search; keep 44b-station-search; texts > "$OUT/44b-station-search-text.txt"
-log "station search: $(head -c 300 "$OUT/44b-station-search-text.txt")"
+probe 44b-station-search 'شبرا' || true
 log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 log "shubra rows on screen: $(grep -c 'شبرا' /tmp/ui.xml || true)"
 
 # حاسبة LRT: تبويب «قطار العاصمة» ← عدلي منصور ← مدينة الفنون والثقافة، والملحوظة تحت النتيجة.
 tap "قطار العاصمة" >/dev/null 2>&1 || true; sleep 4; dump
-shot 45-lrt-tab; keep 45-lrt-tab; texts > "$OUT/45-lrt-tab-text.txt"
-log "lrt tab: $(head -c 300 "$OUT/45-lrt-tab-text.txt")"
+probe 45-lrt-tab 'حاسبة رحلات' || true
 tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
 tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
-shot 45-lrt-route; keep 45-lrt-route; texts > "$OUT/45-lrt-route-text.txt"
-log "lrt route: $(head -c 400 "$OUT/45-lrt-route-text.txt")"
+probe 45-lrt-route 'المونوريل|جنيه' || true
 
 # آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
 # الإثبات من اللقطة مش من الكود: بنسحب ٣ مرات ونصوّر.
 for i in 1 2 3; do adb shell input swipe 585 1900 585 700 300 >/dev/null 2>&1; sleep 2; done
-dump; shot 46-lrt-bottom; keep 46-lrt-bottom; texts > "$OUT/46-lrt-bottom-text.txt"
-log "lrt bottom: $(head -c 400 "$OUT/46-lrt-bottom-text.txt")"
+probe 46-lrt-bottom 'قطار العاصمة|المونوريل' || true
+fabcheck 46-lrt-bottom
 
 tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
-dump; shot 43-superjet; keep 43-superjet; texts > "$OUT/43-superjet-text.txt"
-log "superjet: $(head -c 200 "$OUT/43-superjet-text.txt")"
+probe 43-superjet 'سوبر جيت' || true
 log "done"
 
 # ============ ٥) شاشة الاشتراك: الباقات التلاتة والربع سنوية ============
@@ -453,16 +485,61 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4
 clear_overlays || true
-dump; shot 50-account; keep 50-account; texts > "$OUT/50-account-text.txt"
-log "account: $(head -c 250 "$OUT/50-account-text.txt")"
+probe 50-account 'حسابي|الاشتراك' || true
 if tap "رفيق Pro" "Pro" "الباقات" "اشترك" "ترقية"; then
   sleep 4; clear_overlays || true
-  dump; shot 51-subscription; keep 51-subscription; texts > "$OUT/51-subscription-text.txt"
-  log "subscription: $(head -c 400 "$OUT/51-subscription-text.txt")"
+  probe 51-subscription 'الباقات|رفيق Pro|اشترك' || true
   adb shell input swipe 585 1700 585 900 400; sleep 2
-  dump; shot 51b-subscription-scrolled; keep 51b-subscription-scrolled; texts > "$OUT/51b-subscription-text.txt"
-  log "subscription scrolled: $(head -c 400 "$OUT/51b-subscription-text.txt")"
+  probe 51b-subscription-scrolled 'الباقات|رفيق Pro|اشترك' || true
 else
   log "NOT FOUND: the Pro row on the account screen"
 fi
+log "done"
+
+# ============ ٦) شاشات العيوب الخمسة، كل واحدة بشرط وصول ============
+# المصحف والرئيسية ودليل المنتجات مكانوش في السكربت أصلًا، فالعيوب ١ و٢ و٤ كان مالهمش دليل.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+
+# 60: الرئيسية — كارت المجتمع والخزنة والفراغات تحتهما (العيب ٤)
+tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
+probe 60-home 'الخزنة' || true
+
+# 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
+if tapscroll "دليل المنتجات"; then
+  sleep 6
+  if probe 62-products 'مش في قائمة المقاطعة [0-9]+'; then
+    python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+texts = [(n.get('text') or '').strip() for n in root.iter('node')]
+def num(pat):
+    for t in texts:
+        m = re.search(pat, t)
+        if m: return int(m.group(1))
+    return None
+total = num(r'^الكل (\d+)$')
+boycott = num(r'^مقاطعة (\d+)$')
+reviewed = num(r'^مش في قائمة المقاطعة (\d+)$')
+unclassified = num(r'^لسه ما اتصنّفوش\s*(\d+)$')
+line = 'الكل=%s مقاطعة=%s مش في القائمة=%s لسه ما اتصنّفوش=%s' % (total, boycott, reviewed, unclassified)
+if None in (total, boycott, reviewed, unclassified):
+    line += ' | أرقام ناقصة على الشاشة'
+else:
+    s = boycott + reviewed + unclassified
+    line += ' | المجموع=%d ' % s + ('يساوي الكل ✓' if s == total else 'مش بيساوي الكل (فرق %d) ✗' % (total - s))
+print(line)
+open(sys.argv[2], 'w', encoding='utf-8').write(line + '\n')
+PYPROD
+    log "products counts: $(cat "$OUT/62-products-counts.txt")"
+  fi
+else
+  log "PROBE FAILED 62-products: مفيش كارت «دليل المنتجات» على الرئيسية"
+fi
+
+# 61: المصحف — الصفحة ٦٠٤ (العيب ١)
+tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
+tapscroll "المصحف" >/dev/null 2>&1 || true; sleep 6
+probe 61-mushaf 'صفحة [0-9]+ من المصحف' || true
 log "done"
