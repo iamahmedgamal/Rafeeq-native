@@ -280,11 +280,9 @@ fun ProPaywallScreen(
                 SectionTitle(ProTravelChrome.tr("مش قادرين نوصل لجوجل بلاي دلوقتي"))
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 MutedText(
-                    ProTravelChrome.tr(
-                        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل " +
-                            "مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك " +
-                            "من الزرار اللي تحت."
-                    ),
+                    // One literal, not three: the dictionary is keyed by the whole sentence, and a lookup on the
+                    // fragments found nothing.
+                    ProTravelChrome.tr("الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت."),
                     size = 13
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
