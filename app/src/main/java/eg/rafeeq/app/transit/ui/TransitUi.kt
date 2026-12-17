@@ -61,7 +61,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 }
 @Composable internal fun SoftPill(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brand, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
     val p = LocalRafeeq.current
@@ -121,7 +121,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The tile Ahmed called squeezed («الخط زنق في البلاطة» on «احسب
     // تكلفة مشوارك»): 8dp sides put the label against the pill edge and
-    // the whole chip was 34dp tall. Now 16dp sides, 44dp minimum height,
+    // the whole chip was 34dp tall. Now 16dp sides, 48dp minimum height,
     // label centred; grid callers pass maxLines = 2 so a long section
     // name wraps inside its tile instead of ellipsising.
     // Selected is a state, not a primary action (Roles.kt): wash + border,
@@ -133,7 +133,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // text steps down to a calmer #D7E3E0 on dark.
     val fill by animateColorAsState(if (selected) (if (dark) p.nile else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
     // COMPACT (Mewiz, 2026-12-15: the transit chips are big and eat the
-    // screen). The height stays 44dp and the sides 16dp: a guard test
+    // screen). The height is 48dp and the sides 16dp: a guard test
     // (MushafReaderColorsTest.transportTilesKeepBreathingPadding) holds those
     // two values because Ahmed had called the label squeezed at 8dp sides and
     // a 34dp pill. The screen is given back through the inner vertical

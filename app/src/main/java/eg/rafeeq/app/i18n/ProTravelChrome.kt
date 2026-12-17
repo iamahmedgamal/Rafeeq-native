@@ -7,12 +7,11 @@ package eg.rafeeq.app.i18n
  * (ticket kind, request body) and never the HamzaFix normalisation word list.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic
  * and fails the coverage test. Templates use {name} placeholders filled by [tr].
- * Entries: 269 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
+ * Entries: 276 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
-        "أوفر {percent}٪" to "Save {percent}%",
-        "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
+        // 17 Dec 2026: the Play-only subscription note, keyed by the whole sentence.
         "ما قدرناش نوصل بالسيرفر. اتأكد من النت وجرّب تاني — مفيش حاجة اتسجلت." to "We could not reach the server. Check your connection and try again — nothing was saved.",
         "حصل خطأ والطلب ما اتسجلش. جرّب تاني." to "Something went wrong and nothing was saved. Try again.",
         "العملية ما تمتش. جرّب تاني." to "It did not go through. Try again.",
@@ -282,11 +281,15 @@ object ProTravelChrome {
         "حتى" to "until",
         "المجاني" to "Free",
         "الاشتراك مش متاح دلوقتي. جرّب تاني بعدين." to "Subscriptions are not available right now. Try again later.",
+        // 18 Dec 2026: the manual Pro subscription screen, its plan and route labels and the request summary.
         "طلب تفعيل Pro" to "Pro activation request",
         "تاريخ التحويل {date}" to "Transfer date {date}",
         "صورة التحويل {v}" to "Transfer screenshot {v}",
         "{v} ك.ب" to "{v} KB",
         "صورة التحويل {v} ({kb} ك.ب)" to "Transfer screenshot {v} ({kb} KB)",
+        // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
+        "أوفر {percent}٪" to "Save {percent}%",
+        "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

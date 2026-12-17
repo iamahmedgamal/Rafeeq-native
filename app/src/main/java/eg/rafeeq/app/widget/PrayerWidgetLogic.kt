@@ -1,5 +1,7 @@
 package eg.rafeeq.app.widget
 
+import eg.rafeeq.app.i18n.Strings
+
 import eg.rafeeq.app.core.ArabicDigits
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -259,7 +261,11 @@ object PrayerWidgetLogic {
 
     /** «الأحد 16 ديسمبر» in the place's own zone, Western digits. No year: the widget date line already carries the Hijri year, and both dates plus the countdown crowded one row. */
     fun gregorianDate(nowMillis: Long, zone: TimeZone): String {
-        val format = SimpleDateFormat("EEEE d MMMM", Locale("ar", "EG"))
+        // The widget draws in the chosen language: an English widget used to print «الأحد 16 ديسمبر 2026»
+        // under English prayer labels (Muse's evening audit, 17 Dec). Entry points load rfq_lang first,
+        // and applySavedLang() in the provider sets Strings.lang before every render.
+        val locale = if (Strings.lang == "en") Locale.UK else Locale("ar", "EG")
+        val format = SimpleDateFormat("EEEE d MMMM", locale)
         format.timeZone = zone
         return ArabicDigits.of(format.format(Date(nowMillis)))
     }

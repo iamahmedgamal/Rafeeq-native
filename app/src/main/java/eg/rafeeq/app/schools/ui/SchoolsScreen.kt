@@ -1,9 +1,5 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-
 package eg.rafeeq.app.schools.ui
-
-import eg.rafeeq.app.i18n.TransitServicesChrome
-
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -44,6 +40,8 @@ import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.ui.theme.brandText
 
 /**
  * دليل المدارس, built to docs/benchmark-spec.md (lane F). Strings live in SchoolsCopy, state in
@@ -314,7 +312,7 @@ private fun ChipRow(allLabel: String, selected: String, options: List<String>, o
     ) {
         options.forEach { option ->
             val label = if (option == SchoolsLogic.ALL) allLabel else option
-            RfChip(TransitServicesChrome.tr(label), selected == option, { onPick(option) })
+            RfChip(if (option == SchoolsLogic.ALL) label else TransitServicesChrome.tr(option), selected == option, { onPick(option) })
         }
     }
 }
@@ -387,7 +385,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
             }
             if (marked && km != null) {
                 Spacer(Modifier.width(6.dp))
-                Text("${formatKm(km)} ${TransitServicesChrome.tr("كم")}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(TransitServicesChrome.tr("{km} كم", mapOf("km" to formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Quiet outlined button at the start edge, not a full-width green
@@ -531,7 +529,7 @@ private fun PortalsBlock(ink: Color) {
             ) {
                 Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(6.dp))
-                Text(TransitServicesChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(TransitServicesChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

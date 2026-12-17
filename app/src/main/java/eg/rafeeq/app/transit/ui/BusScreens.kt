@@ -162,7 +162,7 @@ private fun openPlaceDirections(
     val destination = if (latitude != null && longitude != null) {
         "$latitude,$longitude"
     } else {
-        Uri.encode("محطة أتوبيس $name")
+        Uri.encode(TransitServicesChrome.tr("محطة أتوبيس {name}", mapOf("name" to name)))
     }
     openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=$destination")
 }
@@ -412,7 +412,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            "يوم السفر: $date${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
+                                            TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to date)) + (if (date == LocalDate.now(CAIRO_ZONE)) TransitServicesChrome.tr(" (النهارده)") else ""),
                                             color = p.actionSoftText,
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
                                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -794,7 +794,7 @@ private fun BusOperatorGroupSection(
                     RfCard {
                         BusAmber(
                             TransitServicesChrome.tr("الموقع ما ردّش، فدي عينة محفوظة مش رحلات حية: أسعار يوم ") +
-                                DateFormat.dmy(state.travelDate) +
+                                DateFormat.ar(state.travelDate) +
                                 TransitServicesChrome.tr(". التوافر غير مؤكد، والمواعيد مش مذكورة في العينة."),
                         )
                     }

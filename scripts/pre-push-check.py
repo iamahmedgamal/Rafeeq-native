@@ -98,23 +98,36 @@ for rel, chrome in MAPS.items():
         if target not in CHROME.get(chrome, set()):
             problems.append(f"{rel}: \"{target[:50]}\" — مفيش ترجمة في {chrome}")
 
-# 4) A Kotlin file whose `package` line comes after an `import` does not parse at all: the whole
-# module stops at "Expecting a top level declaration" (run 50178012150, SchoolsScreen.kt:4:1 —
-# a @file:OptIn block and one import landed above package). Only @file: annotations may sit
-# above the package line; imports never may.
-imports_before_package = 0
-for path in list(SRC.rglob("*.kt")):
-    lines = path.read_text(encoding="utf-8").split("\n")
+
+# 4) Kotlin file order: @file: annotations first, then package, then imports.
+#    An import above package does not parse at all (SchoolsScreen.kt, twice).
+for path in SRC.rglob("*.kt"):
+    lines = path.read_text(encoding="utf-8").splitlines()
     pkg = next((i for i, l in enumerate(lines) if l.startswith("package ")), None)
     if pkg is None:
+        problems.append(f"{path.relative_to(ROOT)}: مفيش package")
         continue
     for l in lines[:pkg]:
-        if l.startswith("import "):
-            imports_before_package += 1
-            problems.append(f"{path.relative_to(ROOT)}: import فوق سطر package — الملف ما بيتفسّرش")
-            break
+        s = l.strip()
+        if s.startswith("import "):
+            problems.append(f"{path.relative_to(ROOT)}: import فوق package — الملف مش هيتفسّر")
+        elif s and not s.startswith(("//", "/*", "*", "@file:")):
+            problems.append(f"{path.relative_to(ROOT)}: سطر قبل package مش @file: {s[:50]}")
 
-print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked} | files with import above package: {imports_before_package}")
+# 5) const val cannot call tr(); a when branch that lost its condition after
+#    tr() wrapping leaves a dangling expression (SuperJetText.kt).
+for path in SRC.rglob("*.kt"):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, l in enumerate(lines):
+        if re.search(r"\bconst\s+val\b.*\.tr\(", l):
+            problems.append(f"{path.relative_to(ROOT)}:{i+1}: const val ملفوف في tr()")
+        # branch condition alone on a line, arrow never comes
+        if re.match(r'^\s*"(?:[^"\\]|\\.)*"\s*$', l) and i + 1 < len(lines) and "->" not in lines[i+1]:
+            prev = lines[i-1].strip() if i else ""
+            if "when" in prev and prev.endswith("{"):
+                problems.append(f"{path.relative_to(ROOT)}:{i+1}: فرع when فقد شرطه/سهمه")
+
+print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked}")
 if problems:
     print(f"FAILED: {len(problems)} مشكلة")
     for p in problems:
