@@ -1,5 +1,7 @@
 package eg.rafeeq.app.search
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 /**
  * The words people actually type, mapped to the corpus rows they mean.
  *
@@ -32,6 +34,72 @@ object SearchAliases {
         "الرخص" to listOf("service:lost-driving-license"),
         "بطاقة" to listOf("service:id-card", "service:id-lost"),
         "تجديد" to listOf("service:id-card", "service:passport", "service:lost-driving-license"),
-        "جديد" to listOf("service:id-card", "service:passport")
+        "جديد" to listOf("service:id-card", "service:passport"),
+        // English words for the same rows: an English user types the concept,
+        // not the Arabic title. Proper names (stations, reciters) carry their
+        // own Latin keywords on their rows — see [latinName] and SearchItems.
+        "passport" to listOf("service:passport"),
+        "national id" to listOf("service:id-card", "service:id-lost"),
+        "id card" to listOf("service:id-card", "service:id-lost"),
+        "driving license" to listOf("service:lost-driving-license"),
+        "driving licence" to listOf("service:lost-driving-license"),
+        "criminal record" to listOf("service:criminal-record"),
+        "ration card" to listOf("service:ration-card", "service:ration-card-service"),
+        "tax card" to listOf("service:tax-card", "service:tax-card-extract"),
+        "notary" to listOf("service:notary"),
+        "metro" to listOf("transit"),
+        "train" to listOf("transit"),
+        "bus" to listOf("transit:buses"),
+        "microbus" to listOf("transit:stands"),
+        "emergency" to listOf("emergency"),
+        "reciter" to listOf("worship"),
+        "reader" to listOf("worship"),
+        "quran" to listOf("worship"),
+        "surah" to listOf("worship"),
+        "prayer times" to listOf("worship"),
+        "qibla" to listOf("worship"),
+        "adhkar" to listOf("worship"),
+        "school" to listOf("schools"),
+        "product" to listOf("products"),
+        "boycott" to listOf("products")
     )
+
+    /**
+     * The Latin name the app itself already holds for an Arabic proper name,
+     * or empty when it holds none. The source is the app's own English
+     * dictionary ([TransitServicesChrome.en]) — «حلوان» → "Helwan" is an
+     * existing entry, not a transliteration invented here. A name with no
+     * entry returns empty and stays Arabic-only in search; inventing a
+     * Latin spelling for it would be a guessed name on a real station.
+     * Read from the map directly, not through `tr()`, so keywords are the
+     * same whichever language the UI is in.
+     */
+    fun latinName(arabicName: String): String =
+        TransitServicesChrome.en[arabicName.trim()]
+            ?.takeIf { value -> value.any { it in 'A'..'Z' || it in 'a'..'z' } }
+            .orEmpty()
+
+    /**
+     * Searchable Latin words from a reciter's own identifiers: the id slug
+     * («ar.sudais» → "sudais") and the audio base path the app already
+     * ships («…/audio/abdulrahman-sudais/r1» → "abdulrahman sudais").
+     * Both are the source's own spellings (mp3quran / EveryAyah), so
+     * "Sudais", "Alafasy" and "Husary" find their reciter without a
+     * hand-written name table that could drift from the registry.
+     */
+    fun reciterKeywords(id: String, audioBase: String?): String {
+        val slug = id.removePrefix("ar.")
+            .replace(Regex("-?\\d+kbps"), "")
+            .replace(Regex("-(ketaballah-net|studio)$"), "")
+        val baseSlug = audioBase
+            ?.substringAfter("/audio/", "")
+            ?.substringBefore("/")
+            ?.takeIf { it.isNotEmpty() }
+            .orEmpty()
+        return listOf(slug, baseSlug)
+            .flatMap { it.split('-', '_') }
+            .filter { it.length > 1 && it.any { ch -> ch in 'a'..'z' } }
+            .distinct()
+            .joinToString(" ")
+    }
 }

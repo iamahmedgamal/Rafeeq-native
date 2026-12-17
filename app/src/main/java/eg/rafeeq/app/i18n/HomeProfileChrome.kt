@@ -7,9 +7,9 @@ package eg.rafeeq.app.i18n
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         // 17 Dec 2026: the home weather line. WMO code to label, shown beside the temperature and the city.
-        "سماء صافية" to "Clear sky",
+        "سماء صافية" to "Clear",
         "غائم جزئياً" to "Partly cloudy",
-        "شبورة / ضباب" to "Mist or fog",
+        "شبورة / ضباب" to "Fog",
         "أمطار خفيفة" to "Light rain",
         "ثلج" to "Snow",
         "زخات مطر" to "Rain showers",
@@ -657,6 +657,28 @@ object HomeProfileChrome {
         // 18 Dec 2026: the first-run location note and the assistant offline note.
         "عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط." to "So prayer times and the weather line up with your exact place.",
         "{why} الإرشاد ده من دليل رفيق المحفوظ." to "{why} This guidance comes from the saved Rafeeq guide.",
+        // 18 Dec 2026: Muse's package — the profile save messages the server now identifies by code, plus the
+        // home-order labels and the first-run prayer-times note. Keys merged, none replaced.
+        "ظاهر في الرئيسية" to "Shown on home",
+        "اسحب للترتيب" to "Drag to reorder",
+        "متبقي على {next_label}" to "{next_label} in",
+        "المواقيت محتاجة نت أول مرة، وبعدها من المحفوظ." to "Prayer times need internet the first time; after that they work from saved data.",
+        "تعذر تأكيد البروفايل الحالي. مفيش تغيير اتحفظ." to "Couldn't confirm your current profile. Nothing was saved.",
+        "الاسم الجديد لازم يكون من {min} إلى 20 حرف أو رقم. الاسم الحالي المخصص من الإدارة ممكن يفضل زي ما هو." to "The new username must be {min} to 20 letters or numbers. Your current admin-assigned name can stay as it is.",
+        "اكتب اسم عرض من 1 إلى 40 حرف. اسم واحد يكفي، ومش لازم الاسم الرسمي." to "Enter a display name of 1 to 40 characters. One name is enough; it doesn't have to be your official name.",
+        "الخلفية غير صالحة." to "That background isn't valid.",
+        "الأصل مش منشور أو محتاج اشتراك ساري." to "That asset isn't published or needs an active subscription.",
+        "مقدرناش نتأكد إن مكافأة الأصل ده سارية. مفيش تغيير اتحفظ، جرّب تاني." to "We couldn't confirm this asset's reward is active. Nothing was saved; try again.",
+        "الصورة الرمزية مش منشورة." to "That avatar isn't published.",
+        "الصورة الرمزية محتاجة صلاحية أو مكافأة سارية." to "That avatar needs permission or an active reward.",
+        "الإطار محتاج صلاحية أو مكافأة سارية." to "That frame needs permission or an active reward.",
+        "الاسم أو اليوزرنيم يحتوي على كلمات غير مسموحة" to "The name or username contains words that aren't allowed",
+        "اسم المستخدم محجوز للإدارة أو من الأسماء المميزة المحمية." to "That username is reserved for the team or protected names.",
+        "اسم المستخدم غير صالح. مسح الاسم الحالي مش متاح من هنا." to "That username isn't valid. Clearing your current name isn't available here.",
+        "اسم المستخدم مستخدم بالفعل أو ملكيته محتاجة مراجعة." to "That username is already taken or its ownership needs review.",
+        "تعذر تأكيد توافر اسم المستخدم. مفيش تغيير اتحفظ." to "Couldn't confirm the username is available. Nothing was saved.",
+        "تعذر تأكيد حجز الاسم السابق. مفيش تغيير اتحفظ." to "Couldn't confirm your previous username claim. Nothing was saved.",
+        "الاسم أو بيانات الحساب اتغيرت أثناء الحفظ. مفيش تغيير جزئي اتحفظ، حاول تاني." to "Your name or account details changed while saving. Nothing partial was saved; try again.",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

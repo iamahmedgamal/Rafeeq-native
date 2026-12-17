@@ -5,6 +5,8 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.assistant.AssistantDataLoader
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 import eg.rafeeq.app.worship.WorshipData
+import eg.rafeeq.trains.EnrArabicNames
+import eg.rafeeq.trains.EnrStations
 import org.json.JSONObject
 
 /**
@@ -41,23 +43,56 @@ object SearchItems {
             items += SearchItem("الخدمات", s.name, "دليل الخدمات الحكومية", "service:${s.id}")
         }
         for (name in stations(transitJson, "METRO_STATIONS")) {
-            items += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", "مترو الأنفاق", "transit")
+            // Latin keyword only where the app's own dictionary holds the
+            // station's Latin name («حلوان» → Helwan); the rest stay
+            // Arabic-only rather than carrying a guessed spelling.
+            items += SearchItem(
+                "المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", "مترو الأنفاق", "transit",
+                "metro station محطة مترو ${SearchAliases.latinName(name)}",
+            )
         }
         for (name in stations(transitJson, "TRAIN_STATIONS")) {
-            items += SearchItem("المواصلات", name, "محطة قطار", "transit")
+            items += SearchItem(
+                "المواصلات", name, "محطة قطار", "transit",
+                "train station محطة قطار ${enrLatinFor(name)}",
+            )
+        }
+        // Every bookable ENR station under ENR's own English name, so an
+        // English user typing "Aswan" or "Luxor" reaches the station even
+        // though its title is Arabic. The 22 major stations above keep
+        // their fuller Arabic titles; these rows are the catalogue itself.
+        for (station in EnrStations.ALL) {
+            items += SearchItem(
+                "المواصلات", EnrArabicNames.displayName(station.ar), "محطة قطار", "transit",
+                "train station محطة قطار ${station.en.lowercase()}",
+            )
         }
         for (name in AssistantDataLoader.schoolNames(schoolsJson)) {
             items += SearchItem("المدارس", name, "دليل المدارس", "schools")
         }
         for (surah in WorshipData.SURAHS) {
-            items += SearchItem("المصحف", "${ProductsSearchAssistantChrome.tr("سورة")} ${surah.name}", "مصحف رفيق", "worship")
+            items += SearchItem(
+                "المصحف", "${ProductsSearchAssistantChrome.tr("سورة")} ${surah.name}", "مصحف رفيق", "worship",
+                "surah chapter quran سورة ${surah.number}",
+            )
+        }
+        // Reciters are proper names and stay Arabic as titles; the Latin
+        // words an English user types come from each reciter's own id and
+        // audio-base slug, plus the concept words themselves, so "Reciter",
+        // "Reader" and "Sudais" all land here.
+        for (reciter in WorshipData.RECITERS) {
+            items += SearchItem(
+                "المصحف", reciter.name, "القارئ", "worship",
+                "reciter reader quran recitation tilawa قارئ تلاوة " +
+                    SearchAliases.reciterKeywords(reciter.id, WorshipData.RECITER_URLS[reciter.id]),
+            )
         }
         // A screen's own name opens the screen: «مواقيت الصلاة» and «القبلة» found nothing
         // while the worship lane held every one of these screens.
-        items += SearchItem("المصحف", "مواقيت الصلاة", ProductsSearchAssistantChrome.tr("الفجر والظهر والعصر والمغرب والعشاء"), "worship", "وقت الاذان اذان صلاة اليوم")
-        items += SearchItem("المصحف", "اتجاه القبلة", "بوصلة القبلة والكعبة", "worship", "قبلة بوصلة الكعبة مكة")
-        items += SearchItem("المصحف", "الأذكار", "حصن المسلم", "worship", "اذكار أذكار الصباح المساء")
-        items += SearchItem("المصحف", ProductsSearchAssistantChrome.tr("راديو القرآن"), "استماع وتلاوة", "worship", "راديو اذاعة استماع تلاوة قران")
+        items += SearchItem("المصحف", "مواقيت الصلاة", ProductsSearchAssistantChrome.tr("الفجر والظهر والعصر والمغرب والعشاء"), "worship", "وقت الاذان اذان صلاة اليوم prayer times adhan salah")
+        items += SearchItem("المصحف", "اتجاه القبلة", "بوصلة القبلة والكعبة", "worship", "قبلة بوصلة الكعبة مكة qibla compass kaaba mecca")
+        items += SearchItem("المصحف", "الأذكار", "حصن المسلم", "worship", "اذكار أذكار الصباح المساء adhkar morning evening")
+        items += SearchItem("المصحف", ProductsSearchAssistantChrome.tr("راديو القرآن"), "استماع وتلاوة", "worship", "راديو اذاعة استماع تلاوة قران radio quran recitation listen")
         for (row in products(asset(ctx, "data/products.json"))) {
             items += SearchItem("المنتجات", row.first, "دليل المنتجات", "products", row.second)
         }
@@ -84,10 +119,10 @@ object SearchItems {
     internal fun transitItems(transitJson: String?): List<SearchItem> {
         val root = try { JSONObject(transitJson ?: "{}") } catch (e: Exception) { return emptyList() }
         val out = ArrayList<SearchItem>(700)
-        out += SearchItem("المواصلات", "أتوبيسات النقل العام", "خطوط الأتوبيس والمسارات", "transit:buses", "اتوبيس نقل عام خطوط")
-        out += SearchItem("المواصلات", "مواقف وميكروباص", "المواقف وخطوط الميكروباص", "transit:stands", "ميكروباص موقف مواقف")
-        out += SearchItem("المواصلات", "قطار العاصمة LRT", "القطار الكهربائي الخفيف", "transit:lrt", "قطار العاصمة lrt كهربائي خفيف")
-        out += SearchItem("المواصلات", "الأتوبيس الترددي BRT", "الطريق الدائري", "transit:brt", "ترددي brt دائري")
+        out += SearchItem("المواصلات", "أتوبيسات النقل العام", "خطوط الأتوبيس والمسارات", "transit:buses", "اتوبيس نقل عام خطوط bus public transport routes")
+        out += SearchItem("المواصلات", "مواقف وميكروباص", "المواقف وخطوط الميكروباص", "transit:stands", "ميكروباص موقف مواقف microbus stand terminal")
+        out += SearchItem("المواصلات", "قطار العاصمة LRT", "القطار الكهربائي الخفيف", "transit:lrt", "قطار العاصمة lrt كهربائي خفيف light rail capital train")
+        out += SearchItem("المواصلات", "الأتوبيس الترددي BRT", "الطريق الدائري", "transit:brt", "ترددي brt دائري bus rapid transit ring road")
         root.optJSONArray("PUBLIC_BUSES")?.let { arr ->
             for (i in 0 until arr.length()) {
                 val row = arr.optJSONObject(i) ?: continue
@@ -112,7 +147,7 @@ object SearchItems {
                     "المواصلات", hub,
                     ProductsSearchAssistantChrome.tr("موقف ميكروباص") + row.optString("city").trim().takeIf { it.isNotEmpty() }?.let { " — $it" }.orEmpty(),
                     "transit:stands",
-                    "ميكروباص موقف " + routes.joinToString(" "),
+                    "microbus stand terminal ميكروباص موقف ${SearchAliases.latinName(hub)} " + routes.joinToString(" "),
                 )
             }
         }
@@ -131,14 +166,14 @@ object SearchItems {
                 for (j in 0 until stations.length()) {
                     val name = stations.optJSONObject(j)?.optString("name")?.trim()
                         ?.takeIf { it.isNotEmpty() } ?: continue
-                    out += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", label, target, "$label $name محطة")
+                    out += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", label, target, "$label $name محطة station ${SearchAliases.latinName(name)}")
                 }
             }
         }
         root.optJSONObject("BRT_ROUTE")?.optJSONArray("stations")?.let { arr ->
             for (i in 0 until arr.length()) {
                 val name = arr.optString(i).trim().takeIf { it.isNotEmpty() } ?: continue
-                out += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", "الأتوبيس الترددي BRT", "transit:brt", "ترددي brt $name محطة")
+                out += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", "الأتوبيس الترددي BRT", "transit:brt", "ترددي brt $name محطة station ${SearchAliases.latinName(name)}")
             }
         }
         return out
@@ -166,6 +201,17 @@ object SearchItems {
             }
         } catch (e: Exception) { emptyList() }
     }
+
+    /**
+     * ENR's own English name for a major-station title that contains the
+     * catalogue name («محطة قطار بنها» → "banha"), or empty when the title
+     * names a station ENR does not sell (الإسماعيلية، السويس، مرسى مطروح) —
+     * those keep no Latin keyword rather than a guessed one.
+     */
+    internal fun enrLatinFor(title: String): String =
+        EnrStations.ALL.firstOrNull { station ->
+            title.contains(station.ar) || title.contains(EnrArabicNames.displayName(station.ar))
+        }?.en?.lowercase().orEmpty()
 
     private fun stations(transitJson: String?, key: String): List<String> {
         return try {
