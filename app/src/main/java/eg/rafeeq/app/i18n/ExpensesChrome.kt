@@ -8,7 +8,7 @@ package eg.rafeeq.app.i18n
  * names stay Arabic keys — only their display translates through this dictionary; user
  * notes/custom categories are never looked up as chrome. Currency ج.م shows as EGP.
  * Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 230 (web mirror: src/utils/expensesI18n.js, generated from the same source).
+ * Entries: 254 (web mirror: src/utils/expensesI18n.js, generated from the same source).
  */
 object ExpensesChrome {
     val en: Map<String, String> = mapOf(
@@ -242,6 +242,30 @@ object ExpensesChrome {
         "النهارده {amount} ج.م" to "Today {amount} EGP",
         "مصروفات النهارده · لسه مفيش مصروفات" to "Today's expenses · No expenses yet",
         "مصروفات النهارده" to "Today's expenses",
+        "أهدافك" to "Your goals",
+        "تحذف الهدف؟" to "Delete this goal?",
+        "«{title}» هيتمسح نهائي، ومفيش رجوع." to "“{title}” will be deleted permanently, with no undo.",
+        "احذف" to "Delete",
+        "اختار" to "Choose",
+        "إلغاء" to "Cancel",
+        "لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق." to "You haven't set any goals yet. Start with one small goal below — every step counts.",
+        "الموعد المستهدف (اختياري)" to "Target date (optional)",
+        "اختار الموعد المستهدف من التقويم" to "Choose the target date from the calendar",
+        "اكتب اسم الهدف الأول عشان «إضافة الهدف» يتفعّل." to "Write the goal name first to enable “Add goal”.",
+        "اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 20/12/2026)." to "Write the date like this: day/month/year (example: 20/12/2026).",
+        "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف." to "Your saved goals on this device could not be read. That does not mean you have no goals.",
+        "جرّب فلتر تاني، أو أضف هدف جديد من الفورم فوق." to "Try another filter, or add a new goal from the form above.",
+        "منجز" to "Done",
+        "مش منجز" to "Not done",
+        "الموعد {date}" to "Due {date}",
+        "مصروفاتك" to "Your expenses",
+        "افتح رفيق عشان تبدأ" to "Open Rafeeq to get started",
+        "تعذر قراءة المصروفات" to "Couldn't read your expenses",
+        "امبارح" to "Yesterday",
+        "حفظ" to "Save",
+        "سجّل مصروف" to "Log an expense",
+        "اكتب مبلغ صح أكبر من صفر" to "Enter a valid amount above zero",
+        "ما اتحفظش، جرّب تاني" to "Couldn't save — try again",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

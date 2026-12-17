@@ -7,7 +7,8 @@ package eg.rafeeq.app.i18n
  * stopwords, or matching regexes, which stay Arabic so matching keeps working.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 289 (generated from one source for both surfaces).
+ * Entries: 302 (289 generated from one source for both surfaces; 13 barcode/report entries
+ * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants — web mirror owed).
  * Web mirror: src/utils/productsSearchAssistantI18n.js.
  */
 object ProductsSearchAssistantChrome {
@@ -301,6 +302,19 @@ object ProductsSearchAssistantChrome {
         "وصلت للحد اليومي للأسئلة." to "You have reached the daily question limit.",
         "وصلنا الحد اليومي للبلاغات من الجهاز ده. جرّب تاني بكرة." to "The daily report limit for this device is reached. Try again tomorrow.",
         "يمكن تقصد" to "Did you mean",
+        "معندناش معلومات كفاية عن المنتج ده" to "We don't have enough information about this product",
+        "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه." to "This barcode is not in the directory yet. Not appearing does not mean the product is not boycotted, and does not mean it is — it means we have no documented record of it.",
+        "بلّغ عن الباركود ده للمراجعة" to "Report this barcode for review",
+        "اسم المنتج زي ما هو مكتوب (اختياري)" to "Product name as printed (optional)",
+        "امسح الباركود بالكاميرا" to "Scan the barcode with the camera",
+        "أو اكتب أرقام الباركود" to "Or type the barcode numbers",
+        "ابحث بالباركود" to "Search by barcode",
+        "رفيق بيستخدم الكاميرا لمسح الباركود بس. الصورة ما بتتخزنش وما بتطلعش من جهازك. ولو مش عايز تفعّل الكاميرا، اكتب أرقام الباركود بإيدك وهتوصل لنفس النتيجة." to "Rafeeq uses the camera only to scan barcodes. The image is not stored and never leaves your device. If you would rather not enable the camera, type the barcode numbers yourself and you will get the same result.",
+        "الكاميرا مش مفعّلة. اكتب أرقام الباركود بإيدك، أو فعّل إذن الكاميرا من إعدادات التطبيق لو حابب تمسح." to "The camera is not enabled. Type the barcode numbers yourself, or enable the camera permission in the app settings if you want to scan.",
+        "بادئة الباركود 622 مسجلة لمصر — دي بلد تسجيل الباركود، مش بالضرورة بلد التصنيع." to "Barcode prefix 622 is registered to Egypt — that is where the barcode was registered, not necessarily where the product was made.",
+        "الباركود لازم يكون 8 أو 12 أو 13 أو 14 رقم." to "A barcode must be 8, 12, 13 or 14 digits.",
+        "البلاغ محتاج تسجيل دخول بحسابك الأول عشان يوصل لفريق المراجعة." to "Reporting needs you signed in first so it reaches the review team.",
+        "التبليغ مش متاح دلوقتي من التطبيق." to "Reporting is not available from the app right now.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

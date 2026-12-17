@@ -51,7 +51,8 @@ private data class SourceRow(
 }
 
 /** Web `feeState.js` badges/lines: five-plus states, each its own truth; verdictText wins. */
-private val FEE_STATES = mapOf(
+/** Getter, not a frozen val: tr() must re-run after a language switch. */
+private val FEE_STATES get() = mapOf(
     "current" to (HomeProfileChrome.tr("سعر منشور") to HomeProfileChrome.tr("السعر ده منشور على صفحة الجهة نفسها، ومفيش تاريخ مسجل عندنا نعرضه معاه.")),
     "stale_read" to (HomeProfileChrome.tr("آخر قراءة") to HomeProfileChrome.tr("مقروء من صفحة الجهة، والتاريخ مش مسجل عندنا، فمش بنقدر نقول إنه سعره النهارده.")),
     "archived" to (HomeProfileChrome.tr("نسخة محفوظة") to HomeProfileChrome.tr("الرقم من نسخة محفوظة من صفحة الجهة، مش من الصفحة الحية.")),

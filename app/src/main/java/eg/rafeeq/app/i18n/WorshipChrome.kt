@@ -6,7 +6,7 @@ package eg.rafeeq.app.i18n
  * tasbih and khatma — never the Quran/adhkar/dua text itself, and never surah/reciter/city proper
  * names. Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails
  * the coverage test. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 539 (web mirror: src/utils/worshipI18n.js, generated from the same source).
+ * Entries: 542 (web mirror: src/utils/worshipI18n.js, generated from the same source).
  */
 object WorshipChrome {
     val en: Map<String, String> = mapOf(
@@ -551,6 +551,7 @@ object WorshipChrome {
         "{done} من {total} {unit}" to "Page {done} of {total}",
         "القبلة على {degrees}° {north}، يعني ناحية {dir}.{tail}" to "The qibla is at {degrees}° {north}, towards the {dir}.{tail}",
         "بعد {hours}{minutes}د" to "in {hours}{minutes}",
+        "جارٍ تحميل المصحف…" to "Loading the Mushaf…",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
