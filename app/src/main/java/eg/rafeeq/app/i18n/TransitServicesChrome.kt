@@ -1423,6 +1423,12 @@ Data {date}",
         "الحجز من موقع الشركة؛ مفيش واجهة عامة للمقاعد والأسعار" to "Booking is on the company's site; there is no public seat or price interface",
         "شركات القطاع العام — الحجز" to "Public-sector companies — booking",
         "الحجز من تطبيق «سهل» أو الخط الساخن 5900؛ مفيش حجز أونلاين هنا" to "Book from the «Sahl» app or the 5900 hotline; there is no online booking here",
+        // 18 Dec 2026: the offices directory counting lines, station lines and the two verification lines.
+        "مفيش مكاتب مسجلة دلوقتي." to "No offices recorded right now.",
+        "{km} كم" to "{km} km",
+        "الخط الرابع" to "Line 4",
+        "أقرب محطة مترو: {station}" to "Nearest metro station: {station}",
+        "الإحداثيات موثّقة لـ {v} مكتب رسمي من {w} {date}— أكّد العنوان قبل ما تروح." to "Coordinates verified for {v} official offices of {w} {date}— confirm the address before you go.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

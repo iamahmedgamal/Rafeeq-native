@@ -1,5 +1,6 @@
 package eg.rafeeq.app.offices.ui
 
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.offices.OfficesLogic
 import eg.rafeeq.app.util.HamzaFix
@@ -38,8 +39,11 @@ object OfficesCopy {
 
     /** Dynamic form of [VERIFIED_LINE], from the rows actually loaded. */
     fun verifiedLine(verified: Int, withCoords: Int, date: String): String =
-        if (verified <= 0) "الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح."
-        else "الإحداثيات موثّقة لـ $verified مكتب رسمي من $withCoords ${if (date.isNotBlank()) "(اتوثقت يوم $date) " else ""}— أكّد العنوان قبل ما تروح."
+        if (verified <= 0) TransitServicesChrome.tr("الإحداثيات غير موثّقة (0 موثّق) — أكّد العنوان قبل ما تروح.")
+        else TransitServicesChrome.tr(
+            "الإحداثيات موثّقة لـ {v} مكتب رسمي من {w} {date}— أكّد العنوان قبل ما تروح.",
+            mapOf("v" to verified, "w" to withCoords, "date" to (if (date.isNotBlank()) "(اتوثقت يوم $date) " else "")),
+        )
 
     /** The line under a card whose coordinates are verified, with the verification date. */
     fun verifiedCoordsLine(date: String): String =
@@ -72,9 +76,16 @@ object OfficesCopy {
         listOf(OfficesLogic.catLabel(cat), HamzaFix.fixHamza(group) ?: group, HamzaFix.fixHamza(area) ?: area).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The counting forms: 1 = مكتب, 2 = مكتبين, 3-10 = مكاتب, 11+ = مكتب. */
-    fun count(n: Int): String = "$n ${OfficesLogic.officeUnit(n)}"
-    fun countOf(shown: Int, total: Int): String = "${count(shown)} من ${count(total)}"
+    fun count(n: Int): String =
+        if (Strings.lang == "en") "$n ${if (n == 1) "office" else "offices"}"
+        else "$n ${OfficesLogic.officeUnit(n)}"
+    fun countOf(shown: Int, total: Int): String =
+        if (Strings.lang == "en") "${count(shown)} of ${count(total)}"
+        else "${count(shown)} من ${count(total)}"
 
-    fun nearestResult(name: String, km: String): String = "$name ($km كم)"
-    fun nearestRemaining(remaining: Int): String = "$LOAD_MORE ($remaining ${OfficesLogic.officeUnit(remaining)} متبقية)"
+    fun nearestResult(name: String, km: String): String =
+        if (Strings.lang == "en") "$name ($km km)" else "$name ($km كم)"
+    fun nearestRemaining(remaining: Int): String =
+        if (Strings.lang == "en") "${TransitServicesChrome.tr(LOAD_MORE)} ($remaining ${if (remaining == 1) "office" else "offices"} left)"
+        else "$LOAD_MORE ($remaining ${OfficesLogic.officeUnit(remaining)} متبقية)"
 }
