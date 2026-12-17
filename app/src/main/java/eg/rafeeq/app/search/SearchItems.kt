@@ -3,6 +3,7 @@ package eg.rafeeq.app.search
 import android.content.Context
 import eg.rafeeq.app.R
 import eg.rafeeq.app.assistant.AssistantDataLoader
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 import eg.rafeeq.app.worship.WorshipData
 import org.json.JSONObject
 
@@ -40,7 +41,7 @@ object SearchItems {
             items += SearchItem("الخدمات", s.name, "دليل الخدمات الحكومية", "service:${s.id}")
         }
         for (name in stations(transitJson, "METRO_STATIONS")) {
-            items += SearchItem("المواصلات", "محطة $name", "مترو الأنفاق", "transit")
+            items += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", "مترو الأنفاق", "transit")
         }
         for (name in stations(transitJson, "TRAIN_STATIONS")) {
             items += SearchItem("المواصلات", name, "محطة قطار", "transit")
@@ -49,14 +50,14 @@ object SearchItems {
             items += SearchItem("المدارس", name, "دليل المدارس", "schools")
         }
         for (surah in WorshipData.SURAHS) {
-            items += SearchItem("المصحف", "سورة ${surah.name}", "مصحف رفيق", "worship")
+            items += SearchItem("المصحف", "${ProductsSearchAssistantChrome.tr("سورة")} ${surah.name}", "مصحف رفيق", "worship")
         }
         // A screen's own name opens the screen: «مواقيت الصلاة» and «القبلة» found nothing
         // while the worship lane held every one of these screens.
-        items += SearchItem("المصحف", "مواقيت الصلاة", "الفجر والظهر والعصر والمغرب والعشاء", "worship", "وقت الاذان اذان صلاة اليوم")
+        items += SearchItem("المصحف", "مواقيت الصلاة", ProductsSearchAssistantChrome.tr("الفجر والظهر والعصر والمغرب والعشاء"), "worship", "وقت الاذان اذان صلاة اليوم")
         items += SearchItem("المصحف", "اتجاه القبلة", "بوصلة القبلة والكعبة", "worship", "قبلة بوصلة الكعبة مكة")
         items += SearchItem("المصحف", "الأذكار", "حصن المسلم", "worship", "اذكار أذكار الصباح المساء")
-        items += SearchItem("المصحف", "راديو القرآن", "استماع وتلاوة", "worship", "راديو اذاعة استماع تلاوة قران")
+        items += SearchItem("المصحف", ProductsSearchAssistantChrome.tr("راديو القرآن"), "استماع وتلاوة", "worship", "راديو اذاعة استماع تلاوة قران")
         for (row in products(asset(ctx, "data/products.json"))) {
             items += SearchItem("المنتجات", row.first, "دليل المنتجات", "products", row.second)
         }
@@ -93,7 +94,7 @@ object SearchItems {
                 val no = row.optString("no").trim().takeIf { it.isNotEmpty() } ?: continue
                 val from = row.optString("from").trim(); val to = row.optString("to").trim()
                 out += SearchItem(
-                    "المواصلات", "أتوبيس $no",
+                    "المواصلات", "${ProductsSearchAssistantChrome.tr("أتوبيس")} $no",
                     if (from.isNotEmpty() && to.isNotEmpty()) "$from ← $to" else "النقل العام",
                     "transit:buses",
                     "اتوبيس نقل عام $no $from $to ${row.optString("route")}",
@@ -109,7 +110,7 @@ object SearchItems {
                 } ?: emptyList()
                 out += SearchItem(
                     "المواصلات", hub,
-                    "موقف ميكروباص" + row.optString("city").trim().takeIf { it.isNotEmpty() }?.let { " — $it" }.orEmpty(),
+                    ProductsSearchAssistantChrome.tr("موقف ميكروباص") + row.optString("city").trim().takeIf { it.isNotEmpty() }?.let { " — $it" }.orEmpty(),
                     "transit:stands",
                     "ميكروباص موقف " + routes.joinToString(" "),
                 )
@@ -130,14 +131,14 @@ object SearchItems {
                 for (j in 0 until stations.length()) {
                     val name = stations.optJSONObject(j)?.optString("name")?.trim()
                         ?.takeIf { it.isNotEmpty() } ?: continue
-                    out += SearchItem("المواصلات", "محطة $name", label, target, "$label $name محطة")
+                    out += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", label, target, "$label $name محطة")
                 }
             }
         }
         root.optJSONObject("BRT_ROUTE")?.optJSONArray("stations")?.let { arr ->
             for (i in 0 until arr.length()) {
                 val name = arr.optString(i).trim().takeIf { it.isNotEmpty() } ?: continue
-                out += SearchItem("المواصلات", "محطة $name", "الأتوبيس الترددي BRT", "transit:brt", "ترددي brt $name محطة")
+                out += SearchItem("المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", "الأتوبيس الترددي BRT", "transit:brt", "ترددي brt $name محطة")
             }
         }
         return out

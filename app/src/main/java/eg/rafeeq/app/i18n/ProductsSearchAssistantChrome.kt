@@ -193,6 +193,18 @@ object ProductsSearchAssistantChrome {
         "دليل الخدمات الحكومية" to "Government services directory",
         "دليل المدارس" to "Schools directory",
         "دليل المنتجات" to "Products directory",
+        // 18 Dec 2026: the two search subtitles that were the only display text missing from this dictionary. The
+        // fifth argument of a SearchItem is its keyword line, which stays Arabic because it matches Arabic queries.
+        "بوصلة القبلة والكعبة" to "Qibla compass and the Kaaba",
+        "استماع وتلاوة" to "Listening and recitation",
+        // 18 Dec 2026: literal parts of search titles that carry a station, surah or bus number, so the variable
+        // stays a variable and only the words around it translate.
+        "محطة" to "Station",
+        "سورة" to "Surah",
+        "أتوبيس" to "Bus",
+        "موقف ميكروباص" to "Microbus stand",
+        "الفجر والظهر والعصر والمغرب والعشاء" to "Fajr, Dhuhr, Asr, Maghrib and Isha",
+        "راديو القرآن" to "Quran radio",
         "ده سجل على مستوى العلامة، مش منتج بعينه." to "This is a brand-level record, not one specific product.",
         "ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق." to "This doesn’t mean there are no products. Try opening the section again, and if the problem continues, update the app.",
         "ده مش معناه إنه مش مقاطعة." to "This does not mean it is not boycotted.",
