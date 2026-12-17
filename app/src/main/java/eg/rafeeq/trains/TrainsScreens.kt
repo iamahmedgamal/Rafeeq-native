@@ -1,5 +1,7 @@
 package eg.rafeeq.trains
 
+import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.ui.ltr
 
 import android.content.Context
@@ -170,7 +172,7 @@ private fun openStationDirections(context: Context, station: EnrStation) {
     ) {
         "${station.latitude},${station.longitude}"
     } else {
-        Uri.encode("محطة قطار ${station.displayAr()}")
+        Uri.encode(TransitServicesChrome.tr("محطة قطار {station}", mapOf("station" to station.displayName())))
     }
     openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=$destination")
 }
@@ -210,26 +212,28 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     var departAfter by rememberSaveable { mutableStateOf(-1) }
     val afterMinutes = departAfter.takeIf { it >= 0 }
 
-    // Hosted inside the transit scaffold, which already pads 16dp — an own
-    // horizontal lg here double-padded and clipped the right edge.
-    // The trains list is its own scroller (the transit scaffold hands it the whole
-    // area), so it reports its own offset to the Ask FAB — otherwise the button
-    // keeps covering the first card's arrival time.
+    // The trains list is its own scroller (the transit scaffold hands it the whole area), so it
+    // reports its own offset to the Ask FAB — otherwise the button keeps covering the first card's
+    // arrival time. The bundle's rewrite dropped this; it is an approved fix, so it stays.
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     androidx.compose.runtime.LaunchedEffect(listState) {
         androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex * 2000 + listState.firstVisibleItemScrollOffset }
             .collect { eg.rafeeq.app.ui.home.FabScroll.px.value = it }
     }
+    // Hosted inside the transit scaffold, which already pads 16dp — an own
+    // horizontal lg here double-padded and clipped the right edge.
     LazyColumn(
-        state = listState,
         modifier = Modifier.fillMaxSize(),
+        state = listState,
         // 16dp left the last row under the bottom tab bar (its chip was cut
         // in half, Mewiz 2026-12-15). 110dp clears the bar plus the system
         // navigation inset.
-        // The Ask FAB floats at the physical right, over the arrival time of the first
-        // card. A 64dp start corridor (start = right in RTL) keeps every row out of
-        // its way at every scroll position - Muse's fix for the covered 01:05.
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 64.dp, bottom = 110.dp),
+        // No start lane: a 64dp start pad here narrowed the whole list
+        // (search card, header and every train card) and left an empty
+        // gutter on the start side in Ahmed's 2026-12-17 screenshot.
+        // The floating Ask button hides on scroll and the 110dp bottom
+        // pad lets the last row scroll clear of it and the tab bar.
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
         item {
@@ -250,10 +254,10 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             }
         }
         when (val s = state) {
-            TrainsUiState.Idle -> item { EmptyState(title = "دور على قطار", hint = "اختار محطة القيام ومحطة النزول ويوم السفر.") }
-            TrainsUiState.Loading -> item { LoadingState(label = "بنجيب رحلات اليوم من جدول السكة الحديد…") }
+            TrainsUiState.Idle -> item { EmptyState(title = TransitServicesChrome.tr("دور على قطار"), hint = TransitServicesChrome.tr("اختار محطة القيام ومحطة النزول ويوم السفر.")) }
+            TrainsUiState.Loading -> item { LoadingState(label = TransitServicesChrome.tr("بنجيب رحلات اليوم من جدول السكة الحديد…")) }
             is TrainsUiState.Live -> {
-                if (s.cachedNote != null) item { RfCard { MutedText(s.cachedNote) } }
+                if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
                 // The header counts the rows actually shown below it, after
                 // the rider's own filters — never the whole board. It used
                 // to print the board totals (157 in the day, 31 on sale)
@@ -267,8 +271,8 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 val timetableShown = filterByDepartAfter(s.board.timetableOnly, afterMinutes)
                 item {
                     DayBoardHeader(
-                        fromName = s.board.from.displayAr(),
-                        toName = s.board.to.displayAr(),
+                        fromName = s.board.from.displayName(),
+                        toName = s.board.to.displayName(),
                         date = s.board.date,
                         onSaleShown = shown.size,
                         timetableShown = timetableShown.size,
@@ -281,13 +285,13 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         RfChip(
-                            text = "المتاح بس",
+                            text = TransitServicesChrome.tr("المتاح بس"),
                             selected = availableOnly,
                             onClick = { viewModel.setAvailableOnly(!availableOnly) },
                         )
                         if (afterMinutes != null) {
                             RfChip(
-                                text = "القيام بعد ${ltr(formatMinutesOfDay(afterMinutes))}",
+                                text = TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes)))),
                                 selected = true,
                                 onClick = { departAfter = -1 },
                             )
@@ -305,18 +309,18 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                     // that can be bought.
                     item {
                         EmptyState(
-                            title = "مفيش رحلات معروضة للبيع بالاختيارات دي",
-                            hint = "اللي تحت ده مواعيد من جدول اليوم بس، مش معروضة للبيع دلوقتي.",
+                            title = TransitServicesChrome.tr("مفيش رحلات معروضة للبيع بالاختيارات دي"),
+                            hint = TransitServicesChrome.tr("اللي تحت ده مواعيد من جدول اليوم بس، مش معروضة للبيع دلوقتي."),
                         )
                     }
                 } else if (shown.isEmpty() && s.board.onSale.isNotEmpty()) {
                     item {
                         EmptyState(
-                            title = "مفيش قطار بالاختيارات دي",
+                            title = TransitServicesChrome.tr("مفيش قطار بالاختيارات دي"),
                             hint = if (afterMinutes != null) {
-                                "مفيش قيام بعد ${ltr(formatMinutesOfDay(afterMinutes))} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر."
+                                TransitServicesChrome.tr("مفيش قيام بعد {time} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر.", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes))))
                             } else {
-                                "جرّب تشيل الفلتر أو تغيّر الدرجة."
+                                TransitServicesChrome.tr("جرّب تشيل الفلتر أو تغيّر الدرجة.")
                             },
                         )
                     }
@@ -333,13 +337,13 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 if (s.board.skippedUnreconciled > 0) {
                     item {
                         RfCard {
-                            MutedText("${s.board.skippedUnreconciled} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.")
+                            MutedText(TransitServicesChrome.tr("{count} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.", mapOf("count" to s.board.skippedUnreconciled)))
                         }
                     }
                 }
                 item {
                     RfButtonSecondary(
-                        text = "الحجز الرسمي للخط والتاريخ ده",
+                        text = TransitServicesChrome.tr("الحجز الرسمي للخط والتاريخ ده"),
                         onClick = {
                             openUrl(context, EnrEndpoints.bookingLink(s.board.from, s.board.to, s.board.date))
                         },
@@ -349,11 +353,11 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             }
             is TrainsUiState.Empty -> item {
                 EmptyState(
-                    title = "مفيش قطارات معروضة للبيع",
-                    hint = s.messageAr,
+                    title = TransitServicesChrome.tr("مفيش قطارات معروضة للبيع"),
+                    hint = TransitServicesChrome.tr(s.messageAr),
                     action = {
                         RfButtonSecondary(
-                            text = "افتح الحجز الرسمي",
+                            text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
                             onClick = { openUrl(context, s.bookingUrl) },
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -363,21 +367,21 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             is TrainsUiState.Failed -> {
                 item {
                     ErrorState(
-                        message = "التوافر مش متأكد",
-                        description = s.messageAr,
+                        message = TransitServicesChrome.tr("التوافر مش متأكد"),
+                        description = TransitServicesChrome.tr(s.messageAr),
                         onRetry = { viewModel.loadBoard() },
-                        retryLabel = "جرّب تاني",
+                        retryLabel = TransitServicesChrome.tr("جرّب تاني"),
                     )
                 }
                 item {
                     RfButtonSecondary(
-                        text = "افتح الحجز الرسمي",
+                        text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
                         onClick = { openUrl(context, s.bookingUrl) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 s.cachedBoard?.let { board ->
-                    item { RfCard { MutedText("دي آخر نسخة محفوظة من جدول اليوم — قد تكون قديمة.") } }
+                    item { RfCard { MutedText(TransitServicesChrome.tr("دي آخر نسخة محفوظة من جدول اليوم — قد تكون قديمة.")) } }
                     items(filterByDepartAfter(board.onSale, afterMinutes), key = { "${it.number}|${it.departIso}" }) { train ->
                         TrainCard(train = train, viewModel = viewModel)
                     }
@@ -386,7 +390,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
         }
         // Last scrolling item, not a fixed footer under the list: the fixed
         // line sat over the second card and cut it (video 2026-12-14).
-        item { MutedText("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.") }
+        item { MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")) }
     }
 }
 
@@ -414,21 +418,21 @@ fun TrainsSearchCard(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Text(
-                        "القطارات",
+                        TransitServicesChrome.tr("القطارات"),
                         color = Color.White,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = RafeeqType.title,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                     )
                     Text(
-                        "اختار محطتين وميعاد القيام، وهنعرض قطارات اليوم.",
+                        TransitServicesChrome.tr("اختار محطتين وميعاد القيام، وهنعرض قطارات اليوم."),
                         color = p.mint,
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
                 }
             }
-            StationPickerRow(label = "محطة القيام", station = from, onPick = { onRouteChange(it, to, date) }, onDirections = from?.let { { openStationDirections(context, it) } })
+            StationPickerRow(label = TransitServicesChrome.tr("محطة القيام"), station = from, onPick = { onRouteChange(it, to, date) }, onDirections = from?.let { { openStationDirections(context, it) } })
             // Directions belong to the field above them and are named with
             // the station — floating text buttons read as stray lines. The
             // departure directions share one row with swap: as two stacked
@@ -446,10 +450,10 @@ fun TrainsSearchCard(
                 TextButton(onClick = onSwap, modifier = Modifier.heightIn(min = 48.dp)) {
                     SwapGlyph(color = p.brand)
                     Spacer(Modifier.size(RafeeqSpacing.sm))
-                    Text("بدّل المحطتين", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
+                    Text(TransitServicesChrome.tr("بدّل المحطتين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
                 }
             }
-            StationPickerRow(label = "محطة النزول", station = to, onPick = { onRouteChange(from, it, date) }, onDirections = to?.let { { openStationDirections(context, it) } })
+            StationPickerRow(label = TransitServicesChrome.tr("محطة النزول"), station = to, onPick = { onRouteChange(from, it, date) }, onDirections = to?.let { { openStationDirections(context, it) } })
             // The travel date is a real picker, not display-only text:
             // Material 3 DatePickerDialog, past dates rejected (the
             // repository refuses them too, but the picker must never offer
@@ -458,19 +462,19 @@ fun TrainsSearchCard(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 TextButton(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
-                        "يوم السفر: ${ltr(date.toString())}${if (date == LocalDate.now(CAIRO_ZONE)) " (النهارده)" else ""}",
+                        TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to ltr(date.toString()))) + (if (date == LocalDate.now(CAIRO_ZONE)) TransitServicesChrome.tr(" (النهارده)") else ""),
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     )
                 }
                 TextButton(onClick = { showTimePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
-                        if (departAfter != null) "القيام بعد ${ltr(formatMinutesOfDay(departAfter))}" else "القيام: أي وقت",
+                        if (departAfter != null) TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(departAfter)))) else TransitServicesChrome.tr("القيام: أي وقت"),
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     )
                 }
             }
             RfButton(
-                text = "اعرض القطارات",
+                text = TransitServicesChrome.tr("اعرض القطارات"),
                 onClick = { onRouteChange(from, to, date) },
                 enabled = from != null && to != null && from.id != to?.id,
                 modifier = Modifier.fillMaxWidth(),
@@ -495,10 +499,10 @@ fun TrainsSearchCard(
                         onRouteChange(from, to, Instant.ofEpochMilli(ms).atZone(CAIRO_ZONE).toLocalDate())
                     }
                     showDatePicker = false
-                }) { Text("اختار", fontWeight = FontWeight.Bold) }
+                }) { Text(TransitServicesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("إلغاء", fontWeight = FontWeight.Bold) }
+                TextButton(onClick = { showDatePicker = false }) { Text(TransitServicesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold) }
             },
         ) { DatePicker(state = pickerState) }
     }
@@ -510,22 +514,22 @@ fun TrainsSearchCard(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text("القيام بعد", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title) },
+            title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title) },
             text = { TimePicker(state = timeState) },
             confirmButton = {
                 TextButton(onClick = {
                     onDepartAfterChange(timeState.hour * 60 + timeState.minute)
                     showTimePicker = false
-                }) { Text("اختار", fontWeight = FontWeight.Bold) }
+                }) { Text(TransitServicesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 Row {
                     TextButton(onClick = {
                         onDepartAfterChange(null)
                         showTimePicker = false
-                    }) { Text("أي وقت", fontWeight = FontWeight.Bold) }
+                    }) { Text(TransitServicesChrome.tr("أي وقت"), fontWeight = FontWeight.Bold) }
                     TextButton(onClick = { showTimePicker = false }) {
-                        Text("إلغاء", fontWeight = FontWeight.Bold)
+                        Text(TransitServicesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold)
                     }
                 }
             },
@@ -567,12 +571,12 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
             // on one of them.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(station?.displayAr() ?: "اختار محطة", color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (onDirections != null) {
                     // Inside the field, not a row of its own: two direction rows pushed
                     // «اعرض القطارات» below the fold (Muse review, 16 Dec).
                     Text(
-                        "الخريطة",
+                        TransitServicesChrome.tr("الخريطة"),
                         color = p.brandText, fontWeight = FontWeight.Bold,
                         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         maxLines = 1,
@@ -587,13 +591,13 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("اكتب اسم المحطة...", fontSize = RafeeqType.body) },
+                    placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة..."), fontSize = RafeeqType.body) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 shown.forEach { candidate ->
                     Text(
-                        candidate.displayAr(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        candidate.displayName(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .clickable { onPick(candidate); expanded = false; query = "" }
@@ -602,13 +606,13 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 }
                 if (matches.isEmpty()) {
                     Text(
-                        "مفيش محطة بالاسم ده في الحجز الرسمي.",
+                        TransitServicesChrome.tr("مفيش محطة بالاسم ده في الحجز الرسمي."),
                         fontSize = RafeeqType.caption, color = p.mutedText,
                         modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                     )
                 } else if (matches.size > shown.size) {
                     Text(
-                        "${matches.size - shown.size} محطة كمان — كمّل الكتابة عشان تضيّق النتيجة.",
+                        TransitServicesChrome.tr("{n} محطة كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size))),
                         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
                         modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                     )
@@ -624,9 +628,9 @@ fun ClassChips(classes: List<String>, selected: String, onSelect: (String) -> Un
     // A wrapping row: the old non-wrapping Row clipped on a 320dp screen
     // despite the file's own "nothing clips at 320dp" claim.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        RfChip(text = "الكل", selected = selected.isEmpty(), onClick = { onSelect("") })
+        RfChip(text = TransitServicesChrome.tr("الكل"), selected = selected.isEmpty(), onClick = { onSelect("") })
         classes.forEach { code ->
-            RfChip(text = EnrStations.classAr(code), selected = selected == code, onClick = { onSelect(code) })
+            RfChip(text = TransitServicesChrome.tr(EnrStations.classAr(code)), selected = selected == code, onClick = { onSelect(code) })
         }
     }
 }
@@ -638,31 +642,25 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
     // not on sale. Anything a filter hid is stated, not silently dropped
     // from the arithmetic.
     val parts = buildList {
-        if (onSaleShown > 0) add(ltr("$onSaleShown رحلة معروضة للبيع"))
-        // Ahmed (2026-12-17): the source answers with the day's *remaining* timetable, so this
-        // number falls through the day (22 -> 21 -> 20). A count that shrinks with no word for
-        // it reads as lost data. «متبقية النهاردة» says why it moves.
-        if (timetableShown > 0) add(ltr("$timetableShown رحلة متبقية النهاردة (مش معروضة للبيع)"))
-        if (hiddenByFilter > 0) add(ltr("$hiddenByFilter مخفيين بالفلتر"))
+        if (onSaleShown > 0) add(ltr(TransitServicesChrome.tr("{count} للبيع", mapOf("count" to onSaleShown))))
+        // The source answers with the day's *remaining* timetable, so this number falls through the
+        // day (22 -> 21 -> 20). A count that shrinks with no word for it reads as lost data
+        // (Ahmed, 2026-12-17): «متبقية النهاردة» says why it moves.
+        if (timetableShown > 0) add(ltr(TransitServicesChrome.tr("{count} رحلة متبقية النهاردة (مش معروضة للبيع)", mapOf("count" to timetableShown))))
+        if (hiddenByFilter > 0) add(ltr(TransitServicesChrome.tr("{count} مخفيين بالفلتر", mapOf("count" to hiddenByFilter))))
     }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
         // The result names its own route and day: counts alone left the reader
         // to scroll back to the search card to know what these trains are for.
         Text(
-            "قطارات $fromName ← $toName",
+            TransitServicesChrome.tr("قطارات {from} ← {to}", mapOf("from" to fromName, "to" to toName)),
             fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
-        // The date on its own line (Muse, 16 Dec): inside the title it wrapped
-        // the route over three lines and pushed the counts down.
+        Text(ltr(date.toString()), fontSize = RafeeqType.caption, color = androidx.compose.ui.graphics.Color.Unspecified)
         Text(
-            ltr(date.toString()),
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-        )
-        Text(
-            if (parts.isEmpty()) "مفيش رحلات معروضة" else parts.joinToString(" · "),
+            if (parts.isEmpty()) TransitServicesChrome.tr("مفيش رحلات معروضة") else parts.joinToString(" · "),
             fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
         )
@@ -673,9 +671,9 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
 fun TimetableOnlyHeader(count: Int) {
     val p = LocalRafeeq.current
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-        Text("في جدول اليوم بس — ${ltr("$count قطار")} مش معروضين للبيع", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+        Text(TransitServicesChrome.tr("في جدول اليوم بس — {count} قطار مش معروضين للبيع", mapOf("count" to ltr(count.toString()))), fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
         Text(
-            "مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه.",
+            TransitServicesChrome.tr("مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه."),
             fontSize = RafeeqType.caption, color = p.mutedText,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
@@ -710,12 +708,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
-                            Text("قيام", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                            Text(TransitServicesChrome.tr("قيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                         Text(" → ", fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), color = p.mutedText)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
-                            Text("وصول", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                            Text(TransitServicesChrome.tr("وصول"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                     }
                 }
@@ -726,22 +724,22 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 ) {
                     Text(
-                        "قطار ${ltr(train.number)}",
+                        TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))),
                         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.statusBadgeText,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
             Text(
-                "${train.from.displayAr()} ← ${train.to.displayAr()}" +
-                    (if (isNextDay(train)) " (وصول اليوم التالي)" else "") +
+                TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to train.from.displayName(), "to" to train.to.displayName())) +
+                    (if (isNextDay(train)) TransitServicesChrome.tr(" (وصول اليوم التالي)") else "") +
                     " · ${durationAr(train.durationMin)}",
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             )
             badge?.let {
                 Text(
-                    "الزحام (تقرير ركاب مؤكد): ${crowdLevelAr(it)}",
+                    TransitServicesChrome.tr("الزحام (تقرير ركاب مؤكد): {level}", mapOf("level" to TransitServicesChrome.tr(crowdLevelAr(it)))),
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
                 )
             }
@@ -751,10 +749,10 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(EnrStations.classAr(row.code), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(TransitServicesChrome.tr(EnrStations.classAr(row.code)), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.size(RafeeqSpacing.sm))
                         Text(
-                            (if (row.fareEgp != null) "${ltr("${row.fareEgp.toInt()} ج.م")}" else "السعر على الموقع") +
+                            (if (row.fareEgp != null) ltr(TransitServicesChrome.tr("{fare} ج.م", mapOf("fare" to row.fareEgp.toInt()))) else TransitServicesChrome.tr("السعر على الموقع")) +
                                 " · " + classSeatAr(row),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                             maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -766,7 +764,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             // plus our reading date. The live booking API states no fare date,
             // so the source date renders "غير مذكور" — never guessed.
             RfButtonSecondary(
-                text = if (stopsOpen) "اقفل المحطات" else "محطات القطار ومواعيدها",
+                text = if (stopsOpen) TransitServicesChrome.tr("اقفل المحطات") else TransitServicesChrome.tr("محطات القطار ومواعيدها"),
                 onClick = { stopsOpen = !stopsOpen; if (stopsOpen) viewModel.loadStops(train) },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -777,9 +775,9 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             ) {
                 val stops = stopsMap[key]
                 when {
-                    stops == null -> Text("بنجيب مواعيد المحطات من الجدول الرسمي…", fontSize = RafeeqType.caption)
+                    stops == null -> Text(TransitServicesChrome.tr("بنجيب مواعيد المحطات من الجدول الرسمي…"), fontSize = RafeeqType.caption)
                     stops.isEmpty() -> Text(
-                        "مش لاقيين مواعيد محطات القطار ده في جدول اليوم الرسمي، فمش بنعرضها.",
+                        TransitServicesChrome.tr("مش لاقيين مواعيد محطات القطار ده في جدول اليوم الرسمي، فمش بنعرضها."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
@@ -791,16 +789,16 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    stop.station?.displayAr() ?: "محطة",
+                                    stop.station?.displayName() ?: TransitServicesChrome.tr("محطة"),
                                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                                     modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 )
                                 Spacer(Modifier.size(RafeeqSpacing.xs))
                                 Text(
                                     listOfNotNull(
-                                        stop.arriveIso?.let { "وصول ${ltr(timeOf(it))}" },
-                                        stop.departIso?.let { "قيام ${ltr(timeOf(it))}" },
-                                        if (stop.standMin > 0) "وقوف ${stop.standMin} دقيقة" else null,
+                                        stop.arriveIso?.let { TransitServicesChrome.tr("وصول {arrival}", mapOf("arrival" to ltr(timeOf(it)))) },
+                                        stop.departIso?.let { TransitServicesChrome.tr("قيام {departure}", mapOf("departure" to ltr(timeOf(it)))) },
+                                        if (stop.standMin > 0) TransitServicesChrome.tr("وقوف {minutes} دقيقة", mapOf("minutes" to stop.standMin)) else null,
                                     ).joinToString(" · "),
                                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                                     maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -813,7 +811,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                         modifier = Modifier.height(48.dp),
                                     ) {
                                         Text(
-                                            "الخريطة",
+                                            TransitServicesChrome.tr("الخريطة"),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = RafeeqType.caption,
                                         )
@@ -825,7 +823,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 }
             }
             RfButtonSecondary(
-                text = if (seatBusy.contains(key)) "بنسأل الحجز الرسمي…" else "اتأكد من المقاعد دلوقتي",
+                text = if (seatBusy.contains(key)) TransitServicesChrome.tr("بنسأل الحجز الرسمي…") else TransitServicesChrome.tr("اتأكد من المقاعد دلوقتي"),
                 onClick = { viewModel.checkSeats(train) },
                 enabled = !seatBusy.contains(key),
                 modifier = Modifier.fillMaxWidth(),
@@ -838,26 +836,26 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     is SeatAvailability.Known -> Column {
                         if (answer.classes.all { it.seatsRemaining == 0 }) {
                             Text(
-                                "نفدت — مفيش مقاعد في الدرجات دي للقطار ده على الخط والتاريخ ده.",
+                                TransitServicesChrome.tr("نفدت — مفيش مقاعد في الدرجات دي للقطار ده على الخط والتاريخ ده."),
                                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                             )
                         }
                         answer.classes.forEach { row ->
                             Text(
-                                "${EnrStations.classAr(row.code)}: ${classSeatAr(row)}",
+                                "${TransitServicesChrome.tr(EnrStations.classAr(row.code))}: ${classSeatAr(row)}",
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                             )
                         }
-                        Text("المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        Text(TransitServicesChrome.tr("المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                     is SeatAvailability.NotFound -> Text(
-                        "غير مؤكد — القطار ده مش موجود في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت. راجع الحجز الرسمي.",
+                        TransitServicesChrome.tr("غير مؤكد — القطار ده مش موجود في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت. راجع الحجز الرسمي."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
                     is SeatAvailability.UnlinkedStation -> Text(
-                        "غير مؤكد — المحطة دي مش من المحطات المربوطة بالحجز الرسمي، فمش بنقدر نسأل عن مقاعد القطار ده.",
+                        TransitServicesChrome.tr("غير مؤكد — المحطة دي مش من المحطات المربوطة بالحجز الرسمي، فمش بنقدر نسأل عن مقاعد القطار ده."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
@@ -866,7 +864,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         // "bad json") — failureText turns it into the Arabic
                         // sentence the user can act on, or keeps an Arabic
                         // server message as it is.
-                        "غير مؤكد — ${FailureText.failureText(answer.reason, "ar", "معرفناش نقرا التوافر دلوقتي.")} مفيش رقم بنعرضه — راجع الحجز الرسمي.",
+                        TransitServicesChrome.tr("غير مؤكد — {reason} مفيش رقم بنعرضه — راجع الحجز الرسمي.", mapOf("reason" to FailureText.failureText(answer.reason, Strings.lang, TransitServicesChrome.tr("معرفناش نقرا التوافر دلوقتي.")))),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
@@ -874,12 +872,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 RfButtonSecondary(
-                    text = "تتبّع رحلتي",
+                    text = TransitServicesChrome.tr("تتبّع رحلتي"),
                     onClick = { viewModel.followTrip(train, context) },
                     modifier = Modifier.weight(1f),
                 )
                 RfButtonSecondary(
-                    text = "بلّغ عن الزحام",
+                    text = TransitServicesChrome.tr("بلّغ عن الزحام"),
                     onClick = { viewModel.loadCrowd(train) },
                     modifier = Modifier.weight(1f),
                 )
@@ -901,17 +899,17 @@ fun TimetableOnlyCard(train: Train) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
-                            Text("قيام", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                            Text(TransitServicesChrome.tr("قيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                         Text(" → ", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.mutedText)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
-                            Text("وصول", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                            Text(TransitServicesChrome.tr("وصول"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("قطار ${ltr(train.number)}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             // A badge, not a muted line: a timetable train must never be
             // mistaken for a bookable result at a glance.
@@ -921,13 +919,13 @@ fun TimetableOnlyCard(train: Train) {
                     .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
                     .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
             ) {
-                Text("مش معروض للبيع دلوقتي", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.statusBadgeText)
+                Text(TransitServicesChrome.tr("مش معروض للبيع دلوقتي"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.statusBadgeText)
             }
             // One short line (the section header carries the detail), but
             // explicit that absence is not sold out. «مش معروض للبيع» is
             // already the badge above — not repeated here.
             Text(
-                "التوافر غير مؤكد — مش معناه إن التذاكر نفدت",
+                TransitServicesChrome.tr("التوافر غير مؤكد — مش معناه إن التذاكر نفدت"),
                 fontSize = RafeeqType.caption, color = p.mutedText,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             )
@@ -941,14 +939,14 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
     val p = LocalRafeeq.current
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text("الأجرة", fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+            Text(TransitServicesChrome.tr("الأجرة"), fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
             val band = bandSet?.bands?.firstOrNull { stationCount <= it.maxStations }
             when {
-                bandSet == null -> Text("الأجرة غير متاحة حاليًا.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
-                band == null -> Text("مفيش تذكرة منشورة لعدد المحطات ده.", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                bandSet == null -> Text(TransitServicesChrome.tr("الأجرة غير متاحة حاليًا."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                band == null -> Text(TransitServicesChrome.tr("مفيش تذكرة منشورة لعدد المحطات ده."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 else -> {
-                    Text("$stationCount محطة — ${ltr("${band.priceEgp.toInt()} ج.م")}", fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
-                    band.ticketLabelAr?.let { Text(it, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }
+                    Text(TransitServicesChrome.tr("{count} محطة — {fare} ج.م", mapOf("count" to stationCount, "fare" to ltr(band.priceEgp.toInt().toString()))), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
+                    band.ticketLabelAr?.let { Text(TransitServicesChrome.tr(it), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }
                     // Instinct 2026-12-09, answer 4: source date + our reading
                     // date under the price. datasetCheckedAt is the fare page's
                     // own stated update (e.g. "يونيو 2026"); "غير مذكور" when absent.
@@ -962,14 +960,18 @@ private fun durationAr(minutes: Int): String {
     if (minutes <= 0) return ""
     val h = minutes / 60
     val m = minutes % 60
-    return if (h == 0) "$m دقيقة" else if (m == 0) "$h ساعة" else "$h س $m د"
+    return when {
+        h == 0 -> TransitServicesChrome.tr("{minutes} دقيقة", mapOf("minutes" to m))
+        m == 0 -> TransitServicesChrome.tr("{hours} ساعة", mapOf("hours" to h))
+        else -> TransitServicesChrome.tr("{hours} س {minutes} د", mapOf("hours" to h, "minutes" to m))
+    }
 }
 
 private fun seatCountAr(seats: Int): String = when (seats) {
-    0 -> "نفدت"
-    1 -> "مقعد واحد"
-    2 -> "مقعدان"
-    else -> "$seats مقعد"
+    0 -> TransitServicesChrome.tr("نفدت")
+    1 -> TransitServicesChrome.tr("مقعد واحد")
+    2 -> TransitServicesChrome.tr("مقعدان")
+    else -> TransitServicesChrome.tr("{seats} مقعد", mapOf("seats" to seats))
 }
 
 /**
@@ -979,8 +981,8 @@ private fun seatCountAr(seats: Int): String = when (seats) {
  */
 private fun classSeatAr(row: TrainClassAvailability): String = when (row.availability()) {
     ClassAvailability.AVAILABLE -> seatCountAr(row.seatsRemaining)
-    ClassAvailability.SOLD_OUT -> "نفدت"
+    ClassAvailability.SOLD_OUT -> TransitServicesChrome.tr("نفدت")
     // Unreachable for a row the API returned (availability() only returns
     // AVAILABLE / SOLD_OUT); kept so the three states stay exhaustive.
-    ClassAvailability.UNCERTAIN -> "غير مؤكد"
+    ClassAvailability.UNCERTAIN -> TransitServicesChrome.tr("غير مؤكد")
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -40,6 +41,14 @@ fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     add(Tab("worship", HomeProfileChrome.tr("صلاتك"), R.drawable.lucide_book_open))
     add(Tab("profile", HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
+
+/** Tab-bar names: the short English form, so nothing is cut. Arabic is untouched. */
+private fun tabLabel(label: String): String = when (label) {
+    "Get your paperwork done" -> "Papers"
+    "Your prayer" -> "Prayer"
+    "My account" -> "Account"
+    else -> label
+}
 
 /** Same structure as the legacy nav: equal-width tabs, 3dp top indicator on the active one, border-top hairline. */
 @Composable
@@ -78,7 +87,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             modifier = Modifier.size(19.dp)
                         )
                         Spacer(Modifier.height(4.dp))
-                        Text(t.label, color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                        // The English names are longer than the Arabic ones and were clipped mid-word
+                        // at 390dp («My account» cut at the edge, «Get your» alone). The bar gets short
+                        // names; the full ones stay in the dictionary for every other screen.
+                        Text(tabLabel(t.label), color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(8.dp))
                     }
                 }

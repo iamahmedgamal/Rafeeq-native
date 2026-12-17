@@ -43,6 +43,14 @@ import kotlinx.coroutines.launch
  * dashboard and the app reads that back through Entitlements.
  */
 
+/**
+ * Which brand mark a payment route gets. «إنستاباي» contains «باي», so a bare substring test gave
+ * InstaPay PayPal's mark — one company's logo on another company's row, on a payment screen
+ * (Ahmed, 2026-12-17). Match the id, or the full word «باي بال», never the fragment.
+ */
+private fun isPaypalRoute(id: String, label: String): Boolean =
+    id.contains("paypal", true) || label.contains("PayPal", true) || label.contains("باي بال", true)
+
 @Composable private fun mpInk() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
 @Composable private fun mpMuted() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
 @Composable private fun mpPaper() = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White
@@ -144,7 +152,7 @@ fun ManualProBlock(
                             // screen — the brand marks are drawn for white and go muddy on night2.
                             Surface(shape = RoundedCornerShape(10.dp), color = Color.White, modifier = Modifier.size(42.dp)) {
                                 Image(
-                                    painterResource(if (r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي", true)) R.drawable.paypal_logo else R.drawable.instapay_logo),
+                                    painterResource(if (isPaypalRoute(r.id, r.label)) R.drawable.paypal_logo else R.drawable.instapay_logo),
                                     contentDescription = r.label,
                                     modifier = Modifier.fillMaxSize().padding(6.dp)
                                 )

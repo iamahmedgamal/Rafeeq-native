@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * (ticket kind, request body) and never the HamzaFix normalisation word list.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic
  * and fails the coverage test. Templates use {name} placeholders filled by [tr].
- * Entries: 266 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
+ * Entries: 269 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
@@ -66,6 +66,13 @@ object ProTravelChrome {
         "سجّل الدخول بحساب جوجل الأول عشان تفعّل الكود" to "Sign in with your Google account first to activate the code",
         "الاشتراك مش متاح دلوقتي — جرّب بعدين." to "Subscriptions are not available right now — try again later.",
         "مش قادرين نوصل لمتجر جوجل بلاي دلوقتي — اتأكد من النت وجرّب تاني." to "We cannot reach the Google Play store right now — check your connection and try again.",
+        "مش قادرين نوصل لجوجل بلاي دلوقتي" to "We can't reach Google Play right now",
+        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "Subscriptions in this version go through Google Play. Make sure you're online and signed in to your Google account on this device, then try again. If you subscribed before, restore your purchases with the button below.",
+        "1 · اختر الباقة" to "1 · Choose a plan",
+        "2 · ادفع بالطريقة اللي تناسبك" to "2 · Pay your way",
+        "3 · ارفع صورة التحويل" to "3 · Upload the transfer screenshot",
+        "مختارة" to "Selected",
+        "اضغط للاختيار" to "Tap to select",
         "حوّلت على إيه؟" to "Where did you transfer?",
         "حوّل على {route}" to "Transfer via {route}",
         "افتح الرابط ↗" to "Open the link ↗",
@@ -273,11 +280,6 @@ object ProTravelChrome {
         "حتى" to "until",
         "المجاني" to "Free",
         "الاشتراك مش متاح دلوقتي. جرّب تاني بعدين." to "Subscriptions are not available right now. Try again later.",
-        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل " to "Subscriptions in this version go through Google Play. Make sure you're online and signed in to your Google account ",
-        "مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك " to "on this device, then try again. If you subscribed before, restore your purchases ",
-        "من الزرار اللي تحت." to "with the button below.",
-        "مش قادرين نوصل لجوجل بلاي دلوقتي" to "We can't reach Google Play right now",
-        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "This version's subscription goes through Google Play. Make sure the internet works and a Google account is signed in on the device, then try again. If you subscribed before, restore your purchase from the button below.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

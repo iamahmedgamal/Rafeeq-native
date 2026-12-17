@@ -17,6 +17,7 @@ object TransitServicesChrome {
         " — من مسار الطلب" to " — from the request path",
         " · {lastRead} {readAt}" to " · {lastRead} {readAt}",
         " · {unknown} غير مؤكد" to " · {unknown} unconfirmed",
+        "{count} رحلة متبقية النهاردة (مش معروضة للبيع)" to "{count} trips left today (not for sale)",
         " · آخر مراجعة " to " · Last reviewed ",
         " · المكان: " to " · Place: ",
         " · قيام {departure} حسب الموقع" to " · Departs {departure} according to the website",
