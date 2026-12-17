@@ -55,7 +55,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          gradle :app:testWebsiteDebugUnitTest --stacktrace -PrequireGoogleServices=true 2>&1 | tail -40
+          gradle :app:testWebsiteDebugUnitTest --stacktrace -PrequireGoogleServices=true 2>&1 | tail -400
           echo "gradle_exit=$?" | tee test-summary.txt
           python3 - <<'EOF' | tee -a test-summary.txt
           import glob, xml.etree.ElementTree as ET
