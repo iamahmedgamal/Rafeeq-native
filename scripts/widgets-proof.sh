@@ -435,6 +435,13 @@ tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4;
 shot 45-lrt-route; keep 45-lrt-route; texts > "$OUT/45-lrt-route-text.txt"
 log "lrt route: $(head -c 400 "$OUT/45-lrt-route-text.txt")"
 
+# آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
+# كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
+# الإثبات من اللقطة مش من الكود: بنسحب ٣ مرات ونصوّر.
+for i in 1 2 3; do adb shell input swipe 585 1900 585 700 300 >/dev/null 2>&1; sleep 2; done
+dump; shot 46-lrt-bottom; keep 46-lrt-bottom; texts > "$OUT/46-lrt-bottom-text.txt"
+log "lrt bottom: $(head -c 400 "$OUT/46-lrt-bottom-text.txt")"
+
 tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
 dump; shot 43-superjet; keep 43-superjet; texts > "$OUT/43-superjet-text.txt"
 log "superjet: $(head -c 200 "$OUT/43-superjet-text.txt")"
