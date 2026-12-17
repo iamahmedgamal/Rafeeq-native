@@ -3,7 +3,7 @@ package eg.rafeeq.app.transit
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 val ROUTE_AR = mapOf("Alexandria" to "الإسكندرية", "Sohag" to "سوهاج", "Minya" to "المنيا", "Port Said" to "بورسعيد", "Asyut" to "أسيوط", "Hurghada" to "الغردقة", "Sharm El-Sheikh" to "شرم الشيخ")
-fun egp(lo: Any?, hi: Any?) = if (T.str(lo) == T.str(hi)) "${T.str(lo)} ${TransitServicesChrome.tr("ج.م")}" else "${T.str(lo)} إلى ${T.str(hi)} ${TransitServicesChrome.tr("ج.م")}"
+fun egp(lo: Any?, hi: Any?) = if (T.str(lo) == T.str(hi)) T.str(lo) + " " + TransitServicesChrome.tr("ج.م") else T.str(lo) + " " + TransitServicesChrome.tr("إلى") + " " + T.str(hi) + " " + TransitServicesChrome.tr("ج.م")
 
 /** Pure text of the per-line SuperJet note (legacy SUPERJET_APP_NOTES rendering). Null when no note exists for this line. */
 fun superJetNoteText(n: JMap?, meta: JMap): String? {

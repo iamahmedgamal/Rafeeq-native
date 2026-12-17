@@ -575,6 +575,9 @@ object WorshipChrome {
         "{x} / 5 فروض" to "{x} / 5 prayers",
         "{n} رسالة" to "{n} messages",
         "{surah} · صفحة {page}" to "{surah} · page {page}",
+        // 18 Dec 2026: the mushaf resume and surah lines.
+        "{cached} / {total} محفوظة" to "{cached} / {total} saved",
+        "{name} ({place} · ص {page})" to "{name} ({place} · p. {page})",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

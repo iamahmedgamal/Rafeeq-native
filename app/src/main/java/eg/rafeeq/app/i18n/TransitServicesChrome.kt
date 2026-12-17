@@ -1445,6 +1445,12 @@ Data {date}",
         "السعر المنشور: {v}" to "Published price: {v}",
         " (موعد الدليل {dep}، راجع الفرق قبل السفر)" to " (guide time {dep}, check the difference before you travel)",
         "السعر غير منشور" to "Price not published",
+        // 18 Dec 2026: the metro, BRT, ENR sample and cheapest-price lines.
+        "{from} ← {to} ({fare} ج · {count} محطة)" to "{from} ← {to} ({fare} EGP · {count} stations)",
+        "بدّل في {station} إلى {line}" to "Change at {station} to {line}",
+        "{n} محطة · طول المسار {km} كم · يومياً 6 ص – 12 م (كل {freq} دقيقة)" to "{n} stations · route length {km} km · daily 6 am – 12 pm (every {freq} minutes)",
+        "قطار {no} · {label}" to "Train {no} · {label}",
+        "أرخص سعر ظاهر: من {lo} ج{class} لرحلة يوم {date}" to "Lowest price shown: from {lo} EGP{class} for a trip on {date}",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

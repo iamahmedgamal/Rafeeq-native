@@ -378,6 +378,8 @@ object ProductsSearchAssistantChrome {
         "Open Food Facts (ومعاه مشروعيه الشقيقين: Open Beauty Facts و Open Products Facts)، " to "Open Food Facts (with its sibling projects Open Beauty Facts and Open Products Facts), ",
         "المتاحة تحت رخصة ODbL 1.0. " to "available under the ODbL 1.0 licence. ",
         "المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار." to "The extract used here is available under the same licence (share-alike) from the notice page.",
+        // 18 Dec 2026: the assistant thread line.
+        "{n} رسالة" to "{n} messages",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
