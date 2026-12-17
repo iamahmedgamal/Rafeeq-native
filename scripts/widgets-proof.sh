@@ -28,6 +28,9 @@ tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/nul
 # كل لقطة لازم تثبت إنها هي قبل ما تتكتب: شرط نص فريد في الشجرة. لو الشرط ما اتحققش مفيش ملف
 # بيتكتب ورسالة فشل بتطلع بالاسم — اللقطة اللي بتسمّي نفسها غلط أخطر من لقطة ناقصة، و44-station-sheet
 # طلعت نسخة بالبايت من 42-trains-result وفضلت تقول إن الدليل كامل.
+# وقت/عدّاد بس: تسلسل أرقام فيه نقطتين على الأقل (6:21 م، 1:10:07، ⁦22:30⁩). أرقام البيانات
+# (عدد المنتجات، عدد الرحلات) مش متجاهلة — دي محتوى الشاشة، والفرق فيها فرق حقيقي.
+clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
 probe() { # probe <name> <regex> [<wait-seconds>]
   local name=$1 want=$2 wait=${3:-0} i=0
   while :; do
@@ -45,6 +48,17 @@ probe() { # probe <name> <regex> [<wait-seconds>]
       if cmp -s /tmp/texts-a.txt /tmp/texts-b.txt; then
         cp /tmp/texts-b.txt "$OUT/$name-text.txt"
         log "probe $name ok (stable): $(head -c 200 "$OUT/$name-text.txt")"
+        return 0
+      fi
+      # الساعة والعدّاد التنازلي بيتغيّروا لوحدهم بين الشجرتين والشاشة هي هي، فالشاشات اللي فيها
+      # عدّاد (الرئيسية 60/70/71) كانت بتترفض كل مرة وهي صح (رن 50080984861). المقارنة التانية
+      # بتتم على نسخة الأرقام اللي على شكل ساعة/عدّاد متجاهلة **بس**: أي فرق في الكلام نفسه لسه
+      # بيرفض اللقطة. والشجرتين بيتحفظوا في الأرتيفاكت، فاللي اتجاهل يبقى مقروء مش مظنون.
+      if cmp -s <(clockmask /tmp/texts-a.txt) <(clockmask /tmp/texts-b.txt); then
+        cp /tmp/texts-a.txt "$OUT/$name-tree-at-shot.txt"
+        cp /tmp/texts-b.txt "$OUT/$name-tree-after.txt"
+        cp /tmp/texts-a.txt "$OUT/$name-text.txt"
+        log "probe $name ok (the clock/countdown moved, the screen did not): $(head -c 200 "$OUT/$name-text.txt")"
         return 0
       fi
       log "probe $name: الشاشة اتغيّرت بين اللقطة والشجرة — إعادة"
@@ -475,13 +489,15 @@ if tap "القطارات"; then
   probe 41b-trains-scrolled 'يوم السفر' || true
   # الزرار اسمه «اعرض القطارات» بالظبط، وبيبان بعد الطية — بنضغطه بالاسم الكامل ونستنى 12 ثانية
   if tap "اعرض القطارات" "اعرض"; then
-    sleep 12; probe 42-trains-result 'رحلة معروضة|مقاعد|جنيه' || true
+    # بعد العصر مفيش رحلات معروضة للبيع والشاشة بتقول «مفيش رحلات معروضة» — الحالة دي هي نتيجة
+    # البحث الصح، وكانت بتتسجّل فشل (رن 50080984861). نفس الحالة اللي 74-night-trains قبلها.
+    sleep 12; probe 42-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس' || true
     fabcheck 42-trains-result
     if ! grep -qE "قطار [0-9]|رحلة|مقاعد|جنيه" /tmp/ui.xml; then
       log "no trips yet; scrolling and tapping again"
       adb shell input swipe 585 1800 585 900 400; sleep 3; dump
       tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 12
-      probe 42b-trains-result 'رحلة معروضة|مقاعد|جنيه' || true
+      probe 42b-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس' || true
     fi
   else
     log "SKIPPED 42-trains-result (no search button)"
@@ -493,9 +509,13 @@ fi
 # والاشتراكات المفروض مش ظاهرة، والاستثناء (محطة مستخدمة في رحلة) بيفضل.
 # نرجع لتاب القطارات الأول، وبعدين نضغط خانة «محطة القيام» (القاهرة) — الضغط على «محطة القيام»
 # لوحده مش بيفتح الشيت لأنها عنوان مش حقل.
-tap "القطارات" >/dev/null 2>&1 || true; sleep 4; dump
-tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3
-probe 44-station-sheet 'android.widget.EditText|اكتب اسم المحطة' 10 || true
+# رن 50080984861: الضغط على «القطارات» من شاشة النتيجة ما رجّعش للفورم، فالشيت ما فتحش واللقطة
+# طلعت نسخة من 42. من تطبيق جديد الطريق واحد ومحدد — نفس طريق 84 اللي نجح في نفس الرن.
+restart_home
+goto "مواصلات" || true
+goto "القطارات" || true
+dump; tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+probe 44-station-sheet 'android.widget.EditText|اكتب اسم المحطة' 15 || true
 tapclass EditText >/dev/null 2>&1 || true; sleep 1
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 # «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
@@ -528,12 +548,18 @@ probe 45-lrt-route 'المونوريل|جنيه' || true
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
 # الإثبات من اللقطة مش من الكود: بنسحب ٣ مرات ونصوّر.
 scroll_to_end 30
-probe 46-lrt-bottom 'محطة|التعريفة' || true
+# «محطة|التعريفة» مكانوش على الشاشة عند آخر السكرول؛ اللي بيبان هو الملحوظة السفلية نفسها،
+# وهي اللي بتحتاج تطلع كاملة فوق زر «اسأل رفيق» — فده هو الشرط (رن 50080984861).
+probe 46-lrt-bottom 'الأسعار والمواعيد قد تتغير' || true
 fabcheck 46-lrt-bottom
 
-scroll_top
-tapscroll "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
-probe 43-superjet 'سوبر جيت' 12 || true
+# «سوبر جيت» لوحدها مكتوبة على شريحة التاب، فالشرط ده كان بيقبل شاشة تانية (رن 50080984861 صوّر
+# المونوريل وسمّاها سوبر جيت). من تطبيق جديد على التاب، والشرط عنوان اللوحة نفسه.
+restart_home
+goto "مواصلات" || true
+goto "سوبر جيت" || true
+sleep 4
+probe 43-superjet 'سوبر جيت والشركات' 20 || true
 log "done"
 
 # ============ ٥) شاشة الاشتراك: الباقات التلاتة والربع سنوية ============
@@ -790,8 +816,9 @@ fab_pair() { # fab_pair <before|after>
   restart_home
   goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
   clear_overlays || true
-  # «سياسة الخصوصية» آخر القائمة — سحبة واحدة ما بتوصلهاش (رن 50061321935)
-  for _i in 1 2 3; do adb shell input swipe 585 1700 585 800 300 >/dev/null 2>&1; sleep 2; done
+  # «سياسة الخصوصية» آخر القائمة — سحبة واحدة ما بتوصلهاش (رن 50061321935)، وتلات سحبات وصلوها
+  # في «قبل» وما وصلوهاش في «بعد» (رن 50080984861). بنسحب لحد ما المحتوى يقف، مش عدد ثابت.
+  scroll_to_end 10
   dump
   # The second pass of this pair runs with the app in English (the language key is set before it),
   # so every anchor here is language-dependent: an Arabic-only anchor failed 86-account-after in run
