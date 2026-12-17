@@ -96,7 +96,7 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
     MushafSettings.ReaderMode.SEPIA ->
         ReaderColors(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFF0E7C66))
     MushafSettings.ReaderMode.NIGHT ->
-        ReaderColors(Color(0xFF091A1D), Color(0xFFE8F0EE), Color(0xFF9BE8C9))
+        ReaderColors(Color(0xFF102425), Color(0xFFE8F0EE), Color(0xFF9BE8C9))
 }
 
 /**
@@ -261,7 +261,17 @@ fun MushafReaderScreen(
     // had this button; the new screen dropped it, so the night default
     // could never be changed from inside the reader).
     var mode by remember { mutableStateOf(settings.mode) }
-    val colors = readerColors(mode)
+    // Night background = the page's own transformed white, so the sheet edge
+    // never shows as an empty frame around the enlarged page in dark mode
+    // (Ahmed, 2026-12-17). Recomputed with brightness, like the page.
+    val colors = readerColors(mode).let { base ->
+        if (mode == MushafSettings.ReaderMode.NIGHT) base.copy(
+            bg = transformArgbWithMatrix(
+                settings.pageColorMatrix(brightnessOverride = brightness.toInt()).array,
+                0xFFFFFFFF.toInt()
+            )
+        ) else base
+    }
     // Disabled outlined buttons (page 1's «الصفحة السابقة») keep a readable
     // label: the Material default disabled content colour is near-invisible
     // on the night page (dark on dark in Ahmed's video).
@@ -390,8 +400,23 @@ fun MushafReaderScreen(
                     if (file != null && state.format == MushafPageFormat.PNG) {
                         // Item 18 (2026-12-09): the matrix takes the live slider value, so the page dims
                         // while dragging — the persisted value only lands on release.
-                        val bitmap = remember(file, mode) {
+                        val fullBitmap = remember(file, mode) {
                             BitmapFactory.decodeFile(file.path)
+                        }
+                        // Page 1 (Al-Fatiha) is printed in the top half of the
+                        // sheet; fitting the whole sheet left the text small
+                        // at the top over a huge void (Ahmed's video,
+                        // 2026-12-17). Crop the empty lower sheet for page 1
+                        // only, so Fit enlarges and centres the text. Page
+                        // 604 and every other page keep the full sheet.
+                        val bitmap = remember(fullBitmap, state.page) {
+                            if (fullBitmap != null && state.page == 1) {
+                                val cropH = (fullBitmap.height * 0.54f).toInt()
+                                    .coerceIn(1, fullBitmap.height)
+                                android.graphics.Bitmap.createBitmap(
+                                    fullBitmap, 0, 0, fullBitmap.width, cropH
+                                )
+                            } else fullBitmap
                         }
                         if (bitmap != null) {
                             Image(
@@ -443,6 +468,7 @@ fun MushafReaderScreen(
                                                     layoutSize = pageImageSize,
                                                     bitmapWidth = bitmap.width,
                                                     bitmapHeight = bitmap.height,
+                                                    fullBitmapHeight = fullBitmap?.height ?: bitmap.height,
                                                     reader = reader,
                                                     ayahs = state.meta?.ayahs.orEmpty()
                                                 )
@@ -484,6 +510,7 @@ fun MushafReaderScreen(
                                                     layoutSize = pageImageSize,
                                                     bitmapWidth = bitmap.width,
                                                     bitmapHeight = bitmap.height,
+                                                    fullBitmapHeight = fullBitmap?.height ?: bitmap.height,
                                                     reader = reader,
                                                     ayahs = state.meta?.ayahs.orEmpty()
                                                 )
@@ -1067,6 +1094,7 @@ private fun hitTestPageImage(
     layoutSize: IntSize,
     bitmapWidth: Int,
     bitmapHeight: Int,
+    fullBitmapHeight: Int = bitmapHeight,
     reader: MushafReader,
     ayahs: List<MushafAyahinfo.PageAyah>
 ): Int? {
@@ -1078,7 +1106,7 @@ private fun hitTestPageImage(
         bitmapHeight = bitmapHeight
     ) ?: return null
     val xDb = bitmapPx.x * (MushafConfig.ARCHIVE_IMAGE_WIDTH.toFloat() / bitmapWidth)
-    val yDb = bitmapPx.y * (MushafConfig.ARCHIVE_IMAGE_HEIGHT.toFloat() / bitmapHeight)
+    val yDb = bitmapPx.y * (MushafConfig.ARCHIVE_IMAGE_HEIGHT.toFloat() / fullBitmapHeight)
     val hit = reader.tapImageAt(xDb, yDb) ?: return null
     return ayahs.indexOfFirst { it.sura == hit.sura && it.numberInSurah == hit.ayah }
         .takeIf { it >= 0 }

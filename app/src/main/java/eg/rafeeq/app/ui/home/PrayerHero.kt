@@ -116,7 +116,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         // later than today's row on the worship screen (05:11 vs
                         // 05:10 in the sweep) — say «بكرة» so the two never read
                         // as a disagreement about the same prayer.
-                        val nextTime = PrayerCalendar.formatPrayerTime(next.time).let {
+                        val nextTime = PrayerCalendar.formatPrayerTime(next.time).let { raw ->
+                            // Muse, 16 Dec: الظهر reads «ظهرًا», not «ص» — 11:51 is before noon but the
+                            // prayer is named, and «11:51 ص» reads as a different time of day.
+                            val it = if (next.label.contains("ظهر")) raw.replace(" ص", " ظهرًا") else raw
                             if (it != "—" && state != null && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to (it))) else it
                         }
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,

@@ -226,7 +226,10 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
         // 16dp left the last row under the bottom tab bar (its chip was cut
         // in half, Mewiz 2026-12-15). 110dp clears the bar plus the system
         // navigation inset.
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
+        // The Ask FAB floats at the physical right, over the arrival time of the first
+        // card. A 64dp start corridor (start = right in RTL) keeps every row out of
+        // its way at every scroll position - Muse's fix for the covered 01:05.
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 64.dp, bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
         item {
@@ -643,10 +646,17 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
         // The result names its own route and day: counts alone left the reader
         // to scroll back to the search card to know what these trains are for.
         Text(
-            "قطارات $fromName ← $toName · ${ltr(date.toString())}",
+            "قطارات $fromName ← $toName",
             fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        // The date on its own line (Muse, 16 Dec): inside the title it wrapped
+        // the route over three lines and pushed the counts down.
+        Text(
+            ltr(date.toString()),
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
         Text(
             if (parts.isEmpty()) "مفيش رحلات معروضة" else parts.joinToString(" · "),

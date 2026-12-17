@@ -5,9 +5,9 @@ import org.junit.Test
 
 class HomeTimeTest {
     @Test fun countdownRoundsUpAndStops() {
-        assertEquals("01:23:00", HomeTime.countdown(0L, 4980000L))
-        assertEquals("00:00:01", HomeTime.countdown(999L, 1000L))
-        assertEquals("00:00:00", HomeTime.countdown(1100L, 1000L))
+        assertEquals("1:23:00", HomeTime.countdown(0L, 4980000L))
+        assertEquals("0:00:01", HomeTime.countdown(999L, 1000L))
+        assertEquals("0:00:00", HomeTime.countdown(1100L, 1000L))
     }
     @Test fun remainingCountsDown() {
         assertEquals(1f, HomeTime.remaining(0, 0, 100))

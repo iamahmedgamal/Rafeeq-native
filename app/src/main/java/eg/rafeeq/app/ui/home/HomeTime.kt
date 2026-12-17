@@ -7,7 +7,7 @@ import java.util.Locale
 object HomeTime {
     fun countdown(now: Long, target: Long): String {
         val seconds = ((target - now).coerceAtLeast(0L) + 999L) / 1000L
-        return "%02d:%02d:%02d".format(Locale.US, seconds / 3600, seconds / 60 % 60, seconds % 60)
+        return "%d:%02d:%02d".format(Locale.US, seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 
     fun remaining(now: Long, start: Long?, target: Long): Float? {

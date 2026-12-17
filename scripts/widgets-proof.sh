@@ -595,4 +595,19 @@ if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
   dump; tapx "المصحف" >/dev/null 2>&1 || tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
   probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || true
 fi
+
+# 63/64: المصحف في الوضع الليلي — صفحة ١ وصفحة ٦٠٤ على نفس الهاش (طلب ميوز، ١٧ ديسمبر).
+mushaf_night() { # mushaf_night <page> <name>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"rafeeq_last_mushaf_page\">$1</string><string name=\"rafeeq_mushaf_mode\">night</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+  tapx "المصحف" >/dev/null 2>&1 || true; sleep 8
+  probe "$2" "صفحة $1 من المصحف" 20 || true
+}
+mushaf_night 1 63-mushaf-night-1
+mushaf_night 604 64-mushaf-night-604
 log "done"
