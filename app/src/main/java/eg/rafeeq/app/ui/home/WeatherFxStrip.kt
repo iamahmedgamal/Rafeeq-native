@@ -61,14 +61,17 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         // dropping it frees ~45dp so «القاهرة 15° سماء صافية» and the dollar
         // rate both fit whole. Ellipsis stays only as a last resort for very
         // long city names / enlarged fonts.
+        // Muse's ruling (18 Dec 2026): the English line translates the city too. The governorate table carries the
+        // English name, the chrome dictionary carries the cities it knows, and anything else stays as it came.
         val cityShort = shownWeather?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
         // The city is stored in Arabic (PrayerCityTables), so English mode printed «القاهرة 12°» in an
-        // otherwise English strip. The table already carries both names; read the English one back out
-        // of it rather than inventing a second dictionary.
-        val cityLabel = when {
-            cityShort == null -> null
-            eg.rafeeq.app.i18n.Strings.lang != "en" -> cityShort
-            else -> eg.rafeeq.app.worship.PrayerCityTables.CITIES.firstOrNull { it.second == cityShort }?.first ?: cityShort
+        // otherwise English strip. Two sources, in order: the governorate table's own English name,
+        // then the chrome dictionary (HomeProfileChrome.tr) for cities it knows. Merge of both branches.
+        val cityLabel = cityShort?.let { name ->
+            if (eg.rafeeq.app.i18n.Strings.lang == "en") {
+                eg.rafeeq.app.worship.PrayerCityTables.CITIES.firstOrNull { it.second == name }?.first
+                    ?: HomeProfileChrome.tr(name)
+            } else name
         }
         if (shownWeather != null && cityLabel != null) Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -298,7 +298,7 @@ fun CommunityTransitCard(
                                 if (suggester.isNotEmpty()) " · " + TransitCommunity.SUGGESTER_PREFIX + suggester else ""
                         )
                     }
-                    StatusPill(statusLabel, tone)
+                    StatusPill(TransitServicesChrome.tr(statusLabel), tone)
                 }
                 @Suppress("UNCHECKED_CAST")
                 val stops = ((route["stops"] as? List<Any?>) ?: emptyList()).filterIsInstance<String>()
@@ -325,7 +325,8 @@ fun CommunityTransitCard(
                 if (reportId == id) Inner {
                     SelectField(
                         Moderation.REPORT_REASONS.map { it.first }, reportReason, { reportReason = it },
-                        { chosen -> Moderation.REPORT_REASONS.firstOrNull { it.first == chosen }?.second ?: chosen }
+                        // The stored value stays the reason code; only the label the user reads is translated.
+                        { chosen -> Moderation.REPORT_REASONS.firstOrNull { it.first == chosen }?.second?.let { TransitServicesChrome.tr(it) } ?: chosen }
                     )
                     if (reportReason == "fare_change" || reportReason == "stops_changed") Field(
                         reportProposed, { reportProposed = it },

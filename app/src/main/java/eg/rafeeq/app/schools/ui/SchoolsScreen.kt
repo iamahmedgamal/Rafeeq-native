@@ -235,7 +235,9 @@ private fun DirectoryBlock(
         // typeKey(s.type) against the stored value, so passing the label made every type chip match nothing.
         ChipRow(
             ui.filters.type,
-            (listOf(SchoolsLogic.ALL to SchoolsCopy.TYPE_ALL) + SchoolsLogic.typeChips(SchoolsCopy.TYPES)).distinct()
+            // The label is translated for the chip; the value stays the Arabic key the filter compares against.
+            (listOf(SchoolsLogic.ALL to SchoolsCopy.TYPE_ALL) + SchoolsLogic.typeChips(SchoolsCopy.TYPES))
+                .distinct().map { (key, label) -> key to SchoolsChrome.tr(label) }
         ) { onFilters(ui.filters.copy(type = it)) }
 
         // State 4.

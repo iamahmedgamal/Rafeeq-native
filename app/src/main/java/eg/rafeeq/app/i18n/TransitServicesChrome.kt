@@ -15,6 +15,30 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        // 17 Dec 2026: the community route-status pills. The status key stays the data value; only the pill label
+        // is translated here (Ahmed: a control the user reads must speak the interface language).
+        "مؤكد مجتمعياً" to "Community-confirmed",
+        "يحتاج مراجعة" to "Needs review",
+        "راجعه فريق رفيق" to "Reviewed by the Rafeeq team",
+        "بيانات قديمة" to "Outdated data",
+        "مرفوض" to "Rejected",
+        // The five report reasons on the community transit screen: the code is the stored value, these are the labels.
+        "معلومات المسار غير دقيقة" to "Route information is inaccurate",
+        "تغيير في الأجرة / التعريفة" to "Fare or tariff changed",
+        "الخط توقف أو اتلغى" to "The line stopped or was cancelled",
+        "تغيير في المحطات أو الوقفات" to "Stops or stations changed",
+        "معلومات قديمة أو مشبوهة" to "Outdated or suspicious information",
+        // 17 Dec 2026: the fare source line. The source name and the date are data; these templates are chrome.
+        "مراجعة {date}" to "Reviewed {date}",
+        "الوثيقة بتاريخ {date}" to "Document dated {date}",
+        "اتقرأت {date}" to "Read {date}",
+        "المصدر: {source} · {day}" to "Source: {source} · {day}",
+        "السعر المنشور في المصدر: {source} · {day}" to "Price published at the source: {source} · {day}",
+        // The offices card labels: the value is data, the label is chrome.
+        "العنوان: {address}" to "Address: {address}",
+        "المواعيد: {hours}" to "Hours: {hours}",
+        "تليفون: {phone}" to "Phone: {phone}",
+        "ملاحظة: {note}" to "Note: {note}",
         " — {pastDayNote}" to " — {pastDayNote}",
         " — من صفحة الخدمة" to " — from the service page",
         " — من مسار الطلب" to " — from the request path",
@@ -1286,10 +1310,6 @@ object TransitServicesChrome {
         "اختار حالتك:" to "Choose your situation:",
         "الخطوات:" to "Steps:",
         "المواعيد بتتغير كل سنة. راجع بوابة التقديم قبل ما تبدأ." to "Dates change every year. Check the application portal before you start.",
-        "العنوان: {address}" to "Address: {address}",
-        "المواعيد: {hours}" to "Hours: {hours}",
-        "تليفون: {phone}" to "Phone: {phone}",
-        "ملاحظة: {note}" to "Note: {note}",
         "مصروفات استرشادية: {fees} · راجع المدرسة" to "Indicative fees: {fees} · check with the school",
         "التليفون: {phone} (غير مؤكد)" to "Phone: {phone} (unconfirmed)",
         "· آخر تحديث {time}" to "· Last updated {time}",

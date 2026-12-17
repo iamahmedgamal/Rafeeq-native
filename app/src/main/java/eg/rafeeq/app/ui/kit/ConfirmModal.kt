@@ -1,5 +1,6 @@
 package eg.rafeeq.app.ui.kit
 
+import eg.rafeeq.app.i18n.UiKitChrome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,7 +22,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 /** Port of components/ui/ConfirmModal.jsx. The panel is separate so screenshot tests can render it (Paparazzi does not draw dialogs). */
 @Composable
 fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier,
-    confirmText: String = "تأكيد", cancelText: String = "إلغاء", danger: Boolean = false, error: String = "",
+    confirmText: String = UiKitChrome.tr("تأكيد"), cancelText: String = "إلغاء", danger: Boolean = false, error: String = "",
     /** A question that belongs to this confirm and has to be answered before it, such as what happens to a
      *  folder in the person's own Drive. Rendered between the message and the buttons. */
     extra: (@Composable () -> Unit)? = null) {
@@ -41,8 +42,8 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
 }
 
 @Composable
-fun ConfirmModal(open: Boolean, title: String = "تأكيد الإجراء", message: String, onConfirm: () -> Unit, onCancel: () -> Unit,
-    confirmText: String = "تأكيد", cancelText: String = "إلغاء", danger: Boolean = false, error: String = "",
+fun ConfirmModal(open: Boolean, title: String = UiKitChrome.tr("تأكيد الإجراء"), message: String, onConfirm: () -> Unit, onCancel: () -> Unit,
+    confirmText: String = UiKitChrome.tr("تأكيد"), cancelText: String = "إلغاء", danger: Boolean = false, error: String = "",
     extra: (@Composable () -> Unit)? = null) {
     if (!open) return
     Dialog(onDismissRequest = onCancel) { ConfirmPanel(title, message, onConfirm, onCancel, confirmText = confirmText, cancelText = cancelText, danger = danger, error = error, extra = extra) }

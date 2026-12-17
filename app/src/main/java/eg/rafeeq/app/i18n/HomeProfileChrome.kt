@@ -6,6 +6,16 @@ package eg.rafeeq.app.i18n
  * Entries: 585. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
+        // 17 Dec 2026: the home weather line. WMO code to label, shown beside the temperature and the city.
+        "سماء صافية" to "Clear sky",
+        "غائم جزئياً" to "Partly cloudy",
+        "شبورة / ضباب" to "Mist or fog",
+        "أمطار خفيفة" to "Light rain",
+        "ثلج" to "Snow",
+        "زخات مطر" to "Rain showers",
+        "زخات ثلج" to "Snow showers",
+        "عواصف رعدية" to "Thunderstorms",
+        "تقلبات جوية" to "Changeable weather",
         "الرئيسية" to "Home",
         "شعار رفيق" to "Rafeeq logo",
         "رفيق" to "Rafeeq",
@@ -148,9 +158,10 @@ object HomeProfileChrome {
         "صلاتك" to "Your prayer",
         "حسابي" to "My account",
         " · آخر قراءة" to " · last reading",
-        "1 دولار = {fxLabel} جنيه" to "1 US dollar = {fxLabel} Egyptian pounds",
+        // Muse, 18 Dec 2026: the English line has to be shorter than the Arabic one, so it is the compact form.
+        "1 دولار = {fxLabel} جنيه" to "\$1 = {fxLabel} EGP",
         " · آخر سعر" to " · last price",
-        "1 دولار = … جنيه" to "1 US dollar = … Egyptian pounds",
+        "1 دولار = … جنيه" to "\$1 = … EGP",
         "طلب حذف حساب رفيق" to "Rafeeq account deletion request",
         "طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من هنا أو من الموقع." to "Your request is registered and will be carried out in 7 days. You can cancel it any time before then, here or on the website.",
         "الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب." to "The request was not registered and your account is unchanged. Try again or continue on the account deletion page.",

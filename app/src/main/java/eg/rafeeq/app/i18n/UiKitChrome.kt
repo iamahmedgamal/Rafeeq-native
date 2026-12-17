@@ -1,0 +1,15 @@
+package eg.rafeeq.app.i18n
+
+/**
+ * Shared UI-kit chrome English dictionary (Ahmed, 17 Dec 2026): the labels the kit's own components
+ * carry as defaults, so a dialog opened from any screen speaks the interface language. Keyed by the
+ * Arabic source string; anything missing stays visibly Arabic.
+ */
+object UiKitChrome {
+    val en: Map<String, String> = mapOf(
+        "تأكيد" to "Confirm",
+        "تأكيد الإجراء" to "Confirm the action",
+    )
+
+    fun tr(source: String): String = if (Strings.lang == "en") en[source] ?: source else source
+}

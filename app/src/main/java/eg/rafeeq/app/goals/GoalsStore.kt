@@ -1,5 +1,6 @@
 package eg.rafeeq.app.goals
 
+import eg.rafeeq.app.i18n.ExpensesChrome
 import eg.rafeeq.app.expenses.Json
 
 /**
@@ -162,10 +163,13 @@ object GoalsStore {
     }
 
     /** Goals.jsx:50 */
+    // The Arabic sentence is built exactly as before and handed to ExpensesChrome.tr as its key: the dictionary
+    // carries both the singular and the plural template, so Arabic output is unchanged and English reads English.
+    // parity/goals/GoalsParityTest compares the Arabic text, so the wording here must not move.
     fun activeLine(active: Int): String = if (active > 0) {
-        val noun = if (active == 1) "هدف" else "أهداف"
-        "فاضلك $active $noun على قائمتك"
+        val key = if (active == 1) "فاضلك {active} هدف على قائمتك" else "فاضلك {active} أهداف على قائمتك"
+        ExpensesChrome.tr(key, mapOf("active" to active))
     } else {
-        "كل أهدافك الحالية خلصت — برافو عليك"
+        ExpensesChrome.tr("كل أهدافك الحالية خلصت — برافو عليك")
     }
 }
