@@ -381,9 +381,25 @@ sleep 4
 dump; shot 44-station-sheet; keep 44-station-sheet; texts > "$OUT/44-station-sheet-text.txt"
 log "station sheet: $(head -c 300 "$OUT/44-station-sheet-text.txt")"
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
+# «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
+# ولو الخانة ما طلعتش نتايج بندوّر على «شبرا» في القايمة نفسها ونضغطها — الخانة بتتملى والنتايج تظهر.
 adb shell input text "shubra" >/dev/null 2>&1 || true; sleep 3
+dump
+if ! tap "شبرا"; then
+  log "station search: اللاتيني ما جابش «شبرا»، بننضّف الخانة وبننزل في القايمة"
+  adb shell input keyevent KEYCODE_MOVE_END >/dev/null 2>&1 || true
+  for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+  sleep 2; dump
+  for _i in 1 2 3 4 5 6; do
+    if tap "شبرا"; then break; fi
+    adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1 || true; sleep 2; dump
+  done
+fi
+sleep 4
 dump; shot 44b-station-search; keep 44b-station-search; texts > "$OUT/44b-station-search-text.txt"
 log "station search: $(head -c 300 "$OUT/44b-station-search-text.txt")"
+log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
+log "shubra rows on screen: $(grep -c 'شبرا' /tmp/ui.xml || true)"
 
 tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 4
 dump; shot 43-superjet; keep 43-superjet; texts > "$OUT/43-superjet-text.txt"
