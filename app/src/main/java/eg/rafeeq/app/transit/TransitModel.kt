@@ -181,11 +181,14 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
             val pf = row[0]; val pt = row[1] as? String ?: continue; val pno = row[2]; val pdep = row[3]; val ptype = row[4]; val classes = (row[5] as? List<*>)?.filterIsInstance<List<Any?>>() ?: continue
             if (pno != no || pf != from) continue
             if (!stops.withIndex().any { (i, s) -> i > 0 && cityOf(s) == pt }) continue
-            val depKnown = T.truthy(pdep)
-            if (!depKnown && allTrains.any { o -> o !== train && trainNumber(o["no"]) == no && cityOf(stopsOf(o).firstOrNull()) == from && stopsOf(o).withIndex().any { (i, s) -> i > 0 && cityOf(s) == pt } }) continue
-            val gap = if (depKnown && appDep != null) abs((toMinutes(pdep) ?: 0) - appDep) else 0
-            if (depKnown && (appDep == null || gap > 15)) continue
-            legs.add(Leg(pt, pdep as? String, ptype as? String, classes, depKnown, depKnown && gap > 0))
+            // Both sides or nothing (enrSample.js:36-38): a row with no recorded departure is dropped, not
+            // matched on number and route alone. 25 of the 219 sample rows carry no departure and 20 of the 21
+            // Cairo-Aswan rows are among them, so guessing there would print a real fare against a train that
+            // may not be running that day. The app keeps saying the price is not confirmed instead.
+            if (!T.truthy(pdep) || appDep == null) continue
+            val gap = abs((toMinutes(pdep) ?: 0) - appDep)
+            if (gap > 15) continue
+            legs.add(Leg(pt, pdep as? String, ptype as? String, classes, true, gap > 0))
         }
         return legs.ifEmpty { null }
     }
