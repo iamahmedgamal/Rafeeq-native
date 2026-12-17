@@ -370,7 +370,9 @@ class PrayerWidgetLogicTest {
         assertEquals(312, PrayerWidgetLogic.minutes("05:12"))
         assertEquals(-1, PrayerWidgetLogic.minutes(""))
         assertEquals(-1, PrayerWidgetLogic.minutes("غير متاح"))
+    }
 
+    @Test
     fun `a stored time with the AlAdhan zone suffix still parses`() {
         // Instinct's device snapshot: "05:12 (EET)" made minutes() return -1 and
         // the widget drew NoTimes over a sound snapshot.
