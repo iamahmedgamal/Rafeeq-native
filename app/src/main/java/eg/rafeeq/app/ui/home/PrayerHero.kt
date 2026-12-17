@@ -211,7 +211,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
                     append(rest.second.first)
                     rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Normal, color = sub)); append("· $extra"); pop() }
                 }, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = sub, modifier = Modifier.size(13.dp))
+                Icon(painterResource(R.drawable.lucide_chevron_forward), null, tint = sub, modifier = Modifier.size(13.dp))
             }
         }
     }

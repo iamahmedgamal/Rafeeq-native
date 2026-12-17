@@ -749,7 +749,7 @@ fun MushafReaderScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StripButton(WorshipChrome.tr("السابق"), eg.rafeeq.app.R.drawable.lucide_chevron_right,
                         enabled = state.page > 1, tint = colors.ink) { reader.previousPage() }
-                    StripButton(WorshipChrome.tr("التالي"), eg.rafeeq.app.R.drawable.lucide_chevron_left,
+                    StripButton(WorshipChrome.tr("التالي"), eg.rafeeq.app.R.drawable.lucide_chevron_forward,
                         enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink) { reader.nextPage() }
                     StripButton(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),

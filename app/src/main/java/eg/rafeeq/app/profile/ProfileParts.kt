@@ -53,7 +53,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
                 if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_left), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF40565B) else Color(0xFFC4D6D2))
+            if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_forward), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF40565B) else Color(0xFFC4D6D2))
         }
         if (!last) HorizontalDivider(color = pfLine())
     }

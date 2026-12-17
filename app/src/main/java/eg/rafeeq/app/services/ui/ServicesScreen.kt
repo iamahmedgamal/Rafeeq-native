@@ -255,7 +255,7 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
             Spacer(Modifier.width(10.dp))
-            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = TransitServicesChrome.tr("فتح"), modifier = Modifier.size(24.dp), tint = p.brand)
+            Icon(painterResource(R.drawable.lucide_chevron_forward), contentDescription = TransitServicesChrome.tr("فتح"), modifier = Modifier.size(24.dp), tint = p.brand)
         }
     }
 }

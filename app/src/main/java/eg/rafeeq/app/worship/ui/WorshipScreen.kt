@@ -803,7 +803,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                     Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onAccent(), modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.lucide_chevron_forward), null, tint = onAccent(), modifier = Modifier.size(16.dp))
             }
         }
     }

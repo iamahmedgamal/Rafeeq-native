@@ -141,7 +141,7 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
                             if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub)
                         }
-                        if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brand)
+                        if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_forward), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brand)
                     }
                 }
             } else {

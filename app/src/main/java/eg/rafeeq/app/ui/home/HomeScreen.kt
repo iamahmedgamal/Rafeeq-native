@@ -246,7 +246,7 @@ fun AskMojarrabCard(onClick: () -> Unit) {
             Text(HomeProfileChrome.tr("اسأل مجرب"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(HomeProfileChrome.tr("اسأل ناس جرّبت الخدمة قبلك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
-        Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.lucide_chevron_forward), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -290,6 +290,6 @@ fun VaultHomeCard(onClick: () -> Unit) {
             Text(HomeProfileChrome.tr("الخزنة"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(HomeProfileChrome.tr("مستنداتك بأمان على جهازك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
-        Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = p.mutedText, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.lucide_chevron_forward), null, tint = p.mutedText, modifier = Modifier.size(18.dp))
     }
 }
