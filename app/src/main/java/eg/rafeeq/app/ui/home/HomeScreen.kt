@@ -142,19 +142,23 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // The Ask FAB floats over this band at the right edge, and it was cutting the
-                // heading («الأقسام الرئيسية») and the long-press hint in half at the top scroll
-                // position. The heading keeps a lane clear of it (2026-12-15) — on the *start*
-                // side, which is the right one in this RTL app: the lane was written as `end`,
-                // which resolves to the left here, so at rest the FAB still covered the heading
-                // and the hint (2026-12-16, frame 01-home).
-                Column(Modifier.padding(start = 76.dp)) {
+                // The Ask FAB floats over this band at the physical right edge in both
+                // languages, and it was cutting the heading («الأقسام الرئيسية») and the
+                // long-press hint in half at the top scroll position. The lane is physical
+                // (Absolute right), never `start`: start is right in Arabic but LEFT in
+                // English, which put the empty lane on the wrong side and shifted the
+                // heading in LTR (2026-12-17 screenshot review). 48dp is the exact lane:
+                // FAB 44dp + 14dp edge margin + 6dp gap = 64dp from the screen edge,
+                // minus the column's own 16dp screen padding. The old 76dp overshot by
+                // 28dp and squeezed the heading band for nothing. Only this band carries
+                // the lane; the rest of the screen keeps its full width.
+                Column(Modifier.padding(PaddingValues.Absolute(left = 0.dp, right = 48.dp))) {
                     Text(HomeProfileChrome.tr("الأقسام الرئيسية"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
                         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { edit = true; onOrderHintSeen() }))
                 }
                 // Same lane as the heading: in edit mode these two pills wrap onto the next line and
                 // «تم» landed under the Ask button (2026-12-16, frame 43-edit-open).
-                Row(Modifier.padding(start = 76.dp), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(PaddingValues.Absolute(left = 0.dp, right = 48.dp)), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     val pill = Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50))
                     val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
                     if (edit) Box(pill.background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash).clickable { edit = false }.padding(horizontal = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
@@ -170,7 +174,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // The hint lives on its own full-width line: inside the heading column it was
             // squeezed to 214px by the Ask FAB's lane and came out truncated
             // («اضغط مطولًا للترتيب» cut at the button), which reads as a broken string.
-            if (!orderHintSeen && !edit) Text(HomeProfileChrome.tr("اضغط مطولًا للترتيب"), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(start = 76.dp, end = 2.dp))
+            if (!orderHintSeen && !edit) Text(HomeProfileChrome.tr("اضغط مطولًا للترتيب"), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(PaddingValues.Absolute(left = 2.dp, right = 48.dp)))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (edit) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
@@ -258,7 +262,7 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr("مصروفات النهارده"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(total ?: HomeProfileChrome.tr("لسه مفيش مصروفات"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 } ?: HomeProfileChrome.tr("لسه مفيش مصروفات"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(p.brand)
             .clickable(onClick = onAdd).semantics { contentDescription = HomeProfileChrome.tr("سجّل مصروف") }, contentAlignment = Alignment.Center) {

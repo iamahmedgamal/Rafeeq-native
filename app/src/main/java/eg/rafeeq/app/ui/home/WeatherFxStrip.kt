@@ -49,16 +49,21 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         // not a place to print next to a degree figure. The local val also
         // smart-casts for the row below (a delegated state prop would not).
         val shownWeather = weather?.takeIf { it.city.isNotBlank() && it.label.isNotBlank() }
-        // The weather and the rate used to size themselves intrinsically and split the row, so a normal
-        // reading lost its tail to an ellipsis («سماء صافـ..» on the home screen, 17 Dec). The weather now
-        // takes the width left after the rate, which is the side that can afford to be short.
-        if (shownWeather != null) Row(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The strip shows the city alone, not «مصر · القاهرة»: with the country
+        // prefix the weather end ran out of room on a 390dp screen and the
+        // condition ellipsised («سماء صافـ..», 2026-12-17 screenshot). The
+        // country is already known to the person reading their own city, and
+        // dropping it frees ~45dp so «القاهرة 15° سماء صافية» and the dollar
+        // rate both fit whole. Ellipsis stays only as a last resort for very
+        // long city names / enlarged fonts.
+        val cityShort = shownWeather?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
+        if (shownWeather != null && cityShort != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
-            Text("${shownWeather.city} ${shownWeather.tempC}° ${shownWeather.label}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("$cityShort ${shownWeather.tempC}° ${shownWeather.label}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.weight(1f))
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
-        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.sm, vertical = 2.dp),
+        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = fxColor, modifier = Modifier.size(11.dp))
             Text(if (fxLabel.isNotEmpty()) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to (fxLabel))) + if (usdStale) HomeProfileChrome.tr(" · آخر سعر") else "" else HomeProfileChrome.tr("1 دولار = … جنيه"),

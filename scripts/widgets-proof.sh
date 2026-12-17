@@ -1182,4 +1182,13 @@ probe 94-service-en '— Arabic source' 20 || true
 # 96: ريجريشن عربي — نفس الشيت بالإنجليزي اللي فوق، بس بالعربي: مفيش ليبل مصدر ولا باجد إنجليزي
 set_lang dark ar
 products_sheet 96-sheet-ar "coca" 'مقاطعة'
+# الرئيسية بالإنجليزي (ميوز، ١٧ ديسمبر): لقطة مطلوبة على نفس الهاش، وهي كمان الإثبات الوحيد إن ممر
+# الـFAB فيزيائي — الصورتين ar و en لازم يبانوا بنفس ناحية الفراغ. آخر السكربت عن قصد: تغيير اللغة
+# هنا مش بيقلب لغة أي لقطة بعدها.
+set_lang dark en
+restart_home
+sleep 3
+clear_overlays || true
+probe 60b-home-en 'Main sections' 20 'Home' || true
+fabcheck 60b-home-en
 log "done"

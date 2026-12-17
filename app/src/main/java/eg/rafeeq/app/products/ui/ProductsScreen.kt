@@ -2,26 +2,30 @@
 package eg.rafeeq.app.products.ui
 
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
-import eg.rafeeq.app.i18n.Strings
-import eg.rafeeq.app.products.ProductSheetLogic
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +39,10 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,6 +66,15 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
+
+/**
+ * Filter value for every product that is neither listed nor reviewed.
+ * Deliberately not a data classification: the chip count is the remainder
+ * (total − listed − reviewed), so the filter must select that same remainder
+ * whatever classification strings future packs carry, or count and results
+ * would disagree.
+ */
+private const val CLASS_UNCLASSIFIED = "unclassified"
 
 /**
  * «دليل المنتجات» directory — batch 1 data/directory, batch 2 sheet.
@@ -138,8 +154,17 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     }
 
     val results = remember(products, query, classification, category) {
-        ProductLogic.filter(products, query, classification, category)
+        if (classification == CLASS_UNCLASSIFIED) {
+            ProductLogic.filter(products, query, ProductLogic.CLASS_ALL, category)
+                .filter {
+                    it.classification != ProductLogic.CLASS_LISTED &&
+                        it.classification != ProductLogic.CLASS_REVIEWED
+                }
+        } else {
+            ProductLogic.filter(products, query, classification, category)
+        }
     }
+    val categoryListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
     val verdictCounts = remember(products) { ProductLogic.classificationCounts(products) }
 
@@ -154,9 +179,14 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         }
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
+            // No horizontal padding here: ScreenScaffold already insets its
+            // content by RafeeqSpacing.lg (16dp) on both sides, like every
+            // other screen. Adding lg again made this directory 32dp each
+            // side — visibly narrower than the rest of the app (screenshot
+            // 95-directory-en, measured 96px margins vs 48px elsewhere).
             contentPadding = PaddingValues(
-                start = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-                end = RafeeqSpacing.lg, bottom = 96.dp, // clear of the floating R button
+                top = RafeeqSpacing.md,
+                bottom = 96.dp, // clear of the floating R button
             ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
@@ -180,29 +210,35 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             onClose = { scanning = false },
                         )
                     } else {
-                        RfChip(BarcodeLogic.SCAN_BUTTON, selected = false) {
+                        RfChip(ProductsSearchAssistantChrome.tr(BarcodeLogic.SCAN_BUTTON), selected = false) {
                             scanning = true
                         }
                     }
+                    // Field and button share one 56dp height: the field's
+                    // natural height next to a 38dp chip read as two
+                    // mismatched controls (screenshot 95-directory-en).
                     Row(
+                        modifier = Modifier.height(56.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                     ) {
                         OutlinedTextField(
                             value = manualCode,
                             onValueChange = { manualCode = it },
-                            modifier = Modifier.weight(1f), singleLine = true,
-                            label = { Text(BarcodeLogic.MANUAL_LABEL) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(), singleLine = true,
+                            label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL)) },
                             shape = RoundedCornerShape(12.dp),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Number,
                             ),
                         )
-                        RfChip(BarcodeLogic.MANUAL_BUTTON, selected = false) {
-                            handleCode(manualCode)
-                        }
+                        RfButton(
+                            text = ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_BUTTON),
+                            modifier = Modifier.fillMaxHeight(),
+                            onClick = { handleCode(manualCode) },
+                        )
                     }
-                    lookupNote?.let { note -> MutedText(note) }
+                    lookupNote?.let { note -> MutedText(ProductsSearchAssistantChrome.tr(note)) }
                     unknownCode?.let { code ->
                         UnknownBarcodeCard(code, reporter)
                     }
@@ -214,6 +250,15 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 ProductSuggestCard(services)
             }
             item {
+                // All three verdict states are chips in the same visual
+                // language, so the counts add up in the open:
+                // listed + reviewed + remainder = total (211 + 164 + 6189
+                // = 6564 in the 2026-12-17 screenshot). The remainder used
+                // to be a muted text line under the chips, which read as a
+                // footnote instead of the third state it is. Its wording
+                // must never sound like a clean bill: not on the list is
+                // not the same as not boycotted.
+                val unclassified = (products.size - verdictCounts.first - verdictCounts.second).coerceAtLeast(0)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     RfChip(ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to products.size)), classification == ProductLogic.CLASS_ALL) {
                         classification = ProductLogic.CLASS_ALL
@@ -221,32 +266,72 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     RfChip(ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to verdictCounts.first)), classification == ProductLogic.CLASS_LISTED) {
                         classification = ProductLogic.CLASS_LISTED
                     }
-                    RfChip(ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة {count}", mapOf("count" to verdictCounts.second)), classification == ProductLogic.CLASS_REVIEWED) {
+                    RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to verdictCounts.second)), classification == ProductLogic.CLASS_REVIEWED) {
                         classification = ProductLogic.CLASS_REVIEWED
                     }
+                    RfChip(
+                        ProductsSearchAssistantChrome.tr(
+                            "مش في قائمة المقاطعة — غير مؤكد {count}",
+                            mapOf("count" to unclassified),
+                        ),
+                        classification == CLASS_UNCLASSIFIED,
+                    ) {
+                        classification = CLASS_UNCLASSIFIED
+                    }
                 }
-                // The chips are filters, not a breakdown: most products carry
-                // no verdict at all, so the three counts read as broken
-                // arithmetic. The remainder is named here so the numbers add
-                // up in the open (Mewiz, 2026-12-15).
-                // Mewiz (2026-12-15): the three chips already carry the
-                // breakdown, so the line says only what they do not: how many
-                // products still have no verdict. 6189 + 211 + 164 = 6564.
-                val unclassified = (products.size - verdictCounts.first - verdictCounts.second).coerceAtLeast(0)
-                MutedText(ProductsSearchAssistantChrome.tr("لسه ما اتصنّفوش ") + unclassified)
             }
             item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    item {
-                        RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
-                            category = ProductLogic.CATEGORY_ALL
+                // End padding lets the last chip scroll fully into view
+                // with a margin instead of stopping flush against the edge,
+                // and while more chips are off-screen a fade + chevron at
+                // the end edge says so — a chip cut mid-word («Drinks 8…»,
+                // count invisible) is the only scroll cue otherwise.
+                Box {
+                    LazyRow(
+                        state = categoryListState,
+                        contentPadding = PaddingValues(end = RafeeqSpacing.xl),
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    ) {
+                        item {
+                            RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
+                                category = ProductLogic.CATEGORY_ALL
+                            }
+                        }
+                        items(counts, key = { it.first }) { (key, count) ->
+                            RfChip(
+                                "${ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key))} $count",
+                                category == key,
+                            ) { category = key }
                         }
                     }
-                    items(counts, key = { it.first }) { (key, count) ->
-                        RfChip(
-                            "${ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key))} $count",
-                            category == key,
-                        ) { category = key }
+                    if (categoryListState.canScrollForward) {
+                        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                        val fade = MaterialTheme.colorScheme.background
+                        Box(
+                            // Fixed height, not fillMaxHeight: inside a
+                            // LazyColumn item the height constraint is the
+                            // whole viewport, so filling it would blow the
+                            // item up to screen height. 44dp covers the chip.
+                            Modifier.align(Alignment.CenterEnd)
+                                .width(40.dp).height(44.dp)
+                                .background(
+                                    Brush.horizontalGradient(
+                                        if (rtl) listOf(fade, fade.copy(alpha = 0f))
+                                        else listOf(fade.copy(alpha = 0f), fade),
+                                    ),
+                                ),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) {
+                            Icon(
+                                painterResource(
+                                    if (rtl) R.drawable.lucide_chevron_left
+                                    else R.drawable.lucide_chevron_right,
+                                ),
+                                contentDescription = null,
+                                tint = LocalRafeeq.current.brandText,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -345,19 +430,14 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                 )
                 val meta = listOfNotNull(
                     product.brand?.takeIf { it.isNotBlank() },
-                    ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)).takeIf { it.isNotBlank() },
+                    ProductLogic.categoryLabel(product.category).takeIf { it.isNotBlank() }
+                        ?.let { ProductsSearchAssistantChrome.tr(it) },
                     product.origin?.takeIf { it.isNotBlank() },
                 ).joinToString(" · ")
                 if (meta.isNotBlank()) {
                     MutedText(meta)
                 }
                 ProductVerdictBadge(product)
-                // EN only: "Not boycotted" / not-confirmed must never stand
-                // unhedged on a card (the sheet note does not travel here).
-                // Arabic mode emits nothing; listed needs no card note.
-                if (Strings.lang == "en" && !ProductSheetLogic.isListed(product)) {
-                    MutedText(ProductSheetLogic.verdictNote(product, english = true))
-                }
             }
         }
     }
@@ -391,21 +471,21 @@ private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
     val scope = rememberCoroutineScope()
     RfCard {
         Text(
-            BarcodeLogic.UNKNOWN_TITLE, fontSize = RafeeqType.body,
+            ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_TITLE), fontSize = RafeeqType.body,
             fontWeight = FontWeight.Bold,
         )
         MutedText(ProductsSearchAssistantChrome.tr("باركود: {code}", mapOf("code" to code)))
-        MutedText(BarcodeLogic.UNKNOWN_BODY)
+        MutedText(ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_BODY))
         OutlinedTextField(
             value = name, onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(BarcodeLogic.UNKNOWN_NAME_LABEL) },
+            label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_NAME_LABEL)) },
             shape = RoundedCornerShape(12.dp),
         )
         if (reporter == null) {
-            MutedText(eg.rafeeq.app.products.ProductSheetLogic.REPORT_UNAVAILABLE)
+            MutedText(ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_UNAVAILABLE))
         } else {
-            RfChip(BarcodeLogic.UNKNOWN_REPORT_BUTTON, selected = false) {
+            RfChip(ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_REPORT_BUTTON), selected = false) {
                 if (state == "sending") return@RfChip // one report per tap, not one per double-tap
                 state = "sending"
                 scope.launch {
@@ -426,12 +506,12 @@ private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
             }
         }
         val message = when (state) {
-            "sending" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING
+            "sending" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING)
             "sent" -> ProductsSearchAssistantChrome.tr("وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكراً إنك نبهتنا.")
             "already" -> ProductsSearchAssistantChrome.tr("الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة.")
-            "signin" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN
-            "limit" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT
-            "failed" -> eg.rafeeq.app.products.ProductSheetLogic.REPORT_FAILED
+            "signin" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN)
+            "limit" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT)
+            "failed" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_FAILED)
             else -> null
         }
         message?.let { MutedText(it) }

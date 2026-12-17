@@ -35,7 +35,15 @@ object WorshipHelpers {
 
     data class FastingReminder(val kind: String, val title: String, val detail: String)
 
-    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false): FastingReminder? {
+    /**
+     * [afterMaghrib]: today's fast has ended at sunset, so a reminder naming
+     * today's fast («صيام الخميس» on Thursday evening) must not show. Eve
+     * reminders for tomorrow («غداً الاثنين/الخميس», white-days eve) stay, and
+     * a white day rolls to tomorrow's Hijri day number, which is what the
+     * Hijri date already reads after Maghrib. Callers that cannot know the
+     * Maghrib time leave it false and keep the old all-day behaviour.
+     */
+    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false, afterMaghrib: Boolean = false): FastingReminder? {
         val parts = (hijriDateStr.ifBlank { "" }).split("-").map { it.toIntOrNull() ?: 0 }
         val hDay = parts.getOrElse(0) { 0 }
         val hMonth = parts.getOrElse(1) { 0 }
@@ -50,19 +58,27 @@ object WorshipHelpers {
         if (unresolved && (HijriEgypt.isUnsettledBoundary(hijriDateStr) || hDay <= 2 || hDay >= 28))
             return FastingReminder("boundary", WorshipChrome.tr("قد يكون اليوم أول الشهر أو آخره، راجع إعلان دار الإفتاء المصرية."), "")
         if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("نسأل الله أن يتقبل صيامكم وقيامكم."))
-        if (hMonth == 12 && hDay == 9 && !unresolved) return FastingReminder("arafah", WorshipChrome.tr("صيام يوم عرفة"), WorshipChrome.tr("يكفّر السنة الماضية والباقية بإذن الله."))
+        if (hMonth == 12 && hDay == 9 && !unresolved && !afterMaghrib) return FastingReminder("arafah", WorshipChrome.tr("صيام يوم عرفة"), WorshipChrome.tr("يكفّر السنة الماضية والباقية بإذن الله."))
         if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay >= 1 && (hDay <= 2 || (unresolved && hDay <= 3)))) return null
-        if (hMonth == 1 && hDay == 10) return FastingReminder("ashura", WorshipChrome.tr("صيام يوم عاشوراء"), WorshipChrome.tr("يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه."))
-        if (hMonth == 1 && hDay == 9) return FastingReminder("ashura", WorshipChrome.tr("تاسوعاء (وغداً عاشوراء)"), WorshipChrome.tr("فرصة لصيام يومي تاسوعاء وعاشوراء."))
+        if (hMonth == 1 && hDay == 10 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("صيام يوم عاشوراء"), WorshipChrome.tr("يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه."))
+        // After Maghrib on Tasua the fast named first has ended; dropping it
+        // lets the home line name tomorrow's Ashura instead.
+        if (hMonth == 1 && hDay == 9 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("تاسوعاء (وغداً عاشوراء)"), WorshipChrome.tr("فرصة لصيام يومي تاسوعاء وعاشوراء."))
         if (hDay == 13 || hDay == 14 || hDay == 15) {
-            return FastingReminder("white", WorshipChrome.tr("الأيام البيض ({day} هجرياً)", mapOf("day" to (hDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
+            // 13/14 evening: tomorrow is still a white day and the Hijri date
+            // has already rolled, so name tomorrow's day. 15 evening: the
+            // white days are over — fall through, an eve reminder may apply.
+            if (!afterMaghrib || hDay < 15) {
+                val shownDay = if (afterMaghrib) hDay + 1 else hDay
+                return FastingReminder("white", WorshipChrome.tr("الأيام البيض ({day} هجرياً)", mapOf("day" to (shownDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
+            }
         }
         if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غداً بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
-        if (wd == 1 || wd == 4) {
+        if ((wd == 1 || wd == 4) && !afterMaghrib) {
             return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة. انوِ الصيام قبل الفجر."))
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غداً الاثنين") else WorshipChrome.tr("غداً الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }
@@ -214,10 +230,21 @@ object WorshipHelpers {
                 if (day.timings.isNotEmpty() && day.dateKey in nearbyKeys) days[day.dateKey] = day
             }
         }
+        // An Egypt place always reckons in Africa/Cairo: a stale/foreign zone stamped
+        // on its days shifted the home countdown by the zone difference (Asr 2:39
+        // read as 12 minutes away at 12:26 in Instinct's screenshot), while the
+        // widget clock showed the foreign zone's hour. Known foreign cities keep
+        // their own zone untouched.
+        fun zoneFor(day: PrayerDay): ZoneId {
+            val gov = day.gov.trim()
+            val egypt = gov.split("·", "-", ",", "/").map { it.trim() }
+                .any { it == "مصر" || it == "القاهرة" || it.equals("Egypt", true) || it.equals("Cairo", true) }
+            return if (egypt) PrayerCalendar.EGYPT else PrayerCalendar.zoneOf(day.timezone ?: timezone)
+        }
         val prayers = days.values.filter { HighLatitude.dayUsable(it) }.flatMap { day ->
             PrayerCalendar.PRAYER_LIST.mapNotNull { (key, label) ->
                 val time = day.timings[key]
-                val at = PrayerCalendar.prayerInstant(day.dateKey, time, PrayerCalendar.zoneOf(day.timezone ?: timezone))
+                val at = PrayerCalendar.prayerInstant(day.dateKey, time, zoneFor(day))
                 if (time == null || at == null) null else DatedPrayer(key, label, day.dateKey, time, at)
             }
         }.sortedBy { it.at }

@@ -67,25 +67,30 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // verticalScroll, and a swipe on the page background moved nothing (runner, 2026-12-16: five swipes, identical
     // bounds), so anything below the fold was unreachable.
     ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = (sub != "trains")) {
-        // Flexible section grid: 2 columns on narrow screens, 3 otherwise —
-        // long labels («مواقف وميكروباص») never clip at 320dp.
+        // All eight sections stay visible in exactly three rows. The
+        // stands/microbuses label is the only long one, so its row gives it
+        // 1.85x the width of «النقل العام» instead of squeezing it into a
+        // third of the screen and wrapping it onto two lines. Row weights
+        // mirror with layout direction, and no start/end padding is added
+        // here, so the outer margins stay symmetric in Arabic and English.
         val sectionGrid: @Composable () -> Unit = {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val columns = if (maxWidth < 340.dp) 2 else 3
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    // Main sections first, then the secondary three starting
-                    // their own row underneath — never mixed into the main
-                    // grid, never hidden behind «المزيد».
-                    listOf(TRANSIT_MAIN_SUBS, TRANSIT_SECONDARY_SUBS).forEach { group ->
-                    group.chunked(columns).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            // maxLines = 2: «مواقف وميكروباص» in a third of
-                            // 393dp cannot fit one line with breathing
-                            // padding — it wraps inside its tile, never clips.
-                            row.forEach { (k, l) -> Box(Modifier.weight(1f)) { TChip(l, sub == k, Modifier.fillMaxWidth(), maxLines = 2) { sub = k } } }
-                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    TRANSIT_MAIN_SUBS.take(3),
+                    TRANSIT_MAIN_SUBS.drop(3),
+                    TRANSIT_SECONDARY_SUBS
+                ).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (k, l) ->
+                            Box(Modifier.weight(if (k == "stands") 1.85f else 1f)) {
+                                TChip(
+                                    TransitServicesChrome.tr(l),
+                                    sub == k,
+                                    Modifier.fillMaxWidth().height(48.dp),
+                                    maxLines = if (k == "stands") 1 else 2
+                                ) { sub = k }
+                            }
                         }
-                    }
                     }
                 }
             }

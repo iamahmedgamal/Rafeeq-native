@@ -53,7 +53,20 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     val tomorrowHijri = prayerCalendar.orEmpty()
         .firstOrNull { it.dateKey == cairoDate.plusDays(1).toString() && it.hijri.isNotBlank() }?.hijri
         ?: DateText.hijriKey(java.util.Date.from(now.plusSeconds(86_400L)))
-    val fastingTitle = remember(hijri, tomorrowHijri, cairoDate) {
+    // Today's fast ends at Maghrib: after it, the line must not still say
+    // «صيام الخميس» on Thursday evening. Maghrib comes from the same dated
+    // prayer day the card renders; with no timings, the next prayer still
+    // tells us — Isha next, or tomorrow's Fajr next, means Maghrib passed.
+    val nextPrayer = prayerState.next
+    val afterMaghrib = prayerState.today
+        ?.let { eg.rafeeq.app.worship.PrayerCalendar.prayerInstant(it.dateKey, it.timings["Maghrib"], eg.rafeeq.app.worship.PrayerCalendar.EGYPT) }
+        ?.let { !now.isBefore(it) }
+        ?: (nextPrayer?.key == "Isha" ||
+            (nextPrayer?.key == "Fajr" && nextPrayer.dateKey != prayerState.todayKey))
+    // Minute key: `now` already ticks every minute (homeClock above), and
+    // keying on it re-runs this block as Maghrib passes, so the line clears
+    // on the open screen instead of waiting for a reopen.
+    val fastingTitle = remember(hijri, tomorrowHijri, cairoDate, afterMaghrib, now.epochSecond / 60) {
         // Dar al-Ifta gate: Egypt's announced month settles the day, not the calculated calendar.
         val egyptToday = eg.rafeeq.app.worship.HijriEgypt.dayFor(cairoDate.toString())
         val egyptTomorrow = eg.rafeeq.app.worship.HijriEgypt.dayFor(cairoDate.plusDays(1).toString())
@@ -62,6 +75,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         val reminder = eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(
             resolvedHijri, now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT,
             unresolved = egyptToday?.resolved != true,
+            afterMaghrib = afterMaghrib,
         )
         val title = reminder?.let { HomePrayerText.fastingLine(it.kind, it.title) }
         HomeTime.occasion(
@@ -167,15 +181,8 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     }
     // A store that will not parse is not «0.00 ج.م». The read seam keeps "nothing recorded" and "cannot read it"
     // apart, and on the second the card states no total at all rather than a false one.
-    // Three states, kept apart: a store that will not parse, a day with nothing recorded, and a day with
-    // a total. The middle one used to reach the card as «0.00 ج.م» (home screen, 17 Dec), which reads as a
-    // real zero; the card already knows how to say «لسه مفيش مصروفات» when it gets null.
     val expenses = if (ExpensesLog.loadExpensesState(KvExpenses(services.store), now) is eg.rafeeq.app.storage.Stored.Broken) null
-    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now).let { d ->
-        val today = d["expTodayNum"]?.toDoubleOrNull()
-        // substringAfter(' ') drops the leading day word in whichever language it was built in.
-        if (today == null || today == 0.0) null else d["expToday"]?.substringAfter(' ')
-    }
+    else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expToday"]?.removePrefix("النهارده ")
     // Delay reading and parsing bundled directories until the assistant is requested.
     var askOpen by remember { mutableStateOf(false) }
     var cachedGuide by remember(ctx) { mutableStateOf<eg.rafeeq.app.assistant.AssistantData?>(null) }

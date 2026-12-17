@@ -7,9 +7,10 @@ package eg.rafeeq.app.i18n
  * stopwords, or matching regexes, which stay Arabic so matching keeps working.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 321 (289 generated from one source for both surfaces; 13 barcode/report entries
- * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants, plus 19
- * product-sheet fact/category/alternatives labels added native-side 17 Dec 2026 — web mirror owed).
+ * Entries: 324 (289 generated from one source for both surfaces; 13 barcode/report entries
+ * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants; 22 product-sheet
+ * fact/category/alternatives labels added native-side 17 Dec 2026, kept from our tree because
+ * Muse's bundle predates them — web mirror owed).
  * Web mirror: src/utils/productsSearchAssistantI18n.js.
  */
 object ProductsSearchAssistantChrome {
@@ -262,14 +263,16 @@ object ProductsSearchAssistantChrome {
         "مراجعة قديمة (مش حكم)" to "Old review (not a verdict)",
         "مسح" to "Clear",
         "مسح الكل" to "Delete all",
-        "مش في قائمة المقاطعة {count}" to "Not on the boycott list {count}",
+        "مش في قائمة المقاطعة" to "Not boycotted",
+        "مش مقاطعة {count}" to "Not boycotted {count}",
+        "مش في قائمة المقاطعة — غير مؤكد {count}" to "Not on the boycott list — not confirmed {count}",
         "مصحف رفيق" to "Rafeeq Mushaf",
         "مصدر الحملة" to "Campaign source",
         "مصدر القرار القديم" to "Earlier decision source",
         "مفيش لينك؟ ارفع صورة المنتج تحت أو اكتب وصف قصير، والاقتراح بيروح للمراجعة زي أي اقتراح تاني." to "No link? Add a product photo below or a short description; the suggestion goes to review like any other.",
         "مفيش نتايج، ودليل المدارس ما اتحمّلش." to "No results, and the school directory could not be loaded.",
-        "مقاطعة" to "Boycott",
-        "مقاطعة {count}" to "Boycott {count}",
+        "مقاطعة" to "Boycotted",
+        "مقاطعة {count}" to "Boycotted {count}",
         "مقاطعة حسب سياسة رفيق" to "Rafeeq policy boycott",
         "مقدرتش أوصل للسيرفر." to "Couldn’t reach the server.",
         "مقدرتش أوصل للسيرفر. اتأكد من النت." to "Couldn’t reach the server. Check your connection.",
@@ -316,13 +319,9 @@ object ProductsSearchAssistantChrome {
         "الباركود لازم يكون 8 أو 12 أو 13 أو 14 رقم." to "A barcode must be 8, 12, 13 or 14 digits.",
         "البلاغ محتاج تسجيل دخول بحسابك الأول عشان يوصل لفريق المراجعة." to "Reporting needs you signed in first so it reaches the review team.",
         "التبليغ مش متاح دلوقتي من التطبيق." to "Reporting is not available from the app right now.",
-        "العلامة" to "Brand",
-        "الشركة الأم" to "Parent company",
-        "المنشأ" to "Origin",
-        "بلد التصنيع" to "Country of manufacture",
-        "الملكية" to "Ownership",
-        "التصنيف" to "Category",
-        "الباركود" to "Barcode",
+        // Category labels (ProductLogic.CATEGORIES values + its fallback):
+        // the chips, section headers and card meta lines pass them through
+        // tr(), so English mode never shows the Arabic label.
         "أكل" to "Food",
         "مشروبات" to "Drinks",
         "سناكس" to "Snacks",
@@ -331,8 +330,16 @@ object ProductsSearchAssistantChrome {
         "تنظيف" to "Cleaning",
         "أطفال" to "Baby",
         "مياه" to "Water",
-        "معلبات" to "Canned food",
+        "معلبات" to "Canned",
         "أخرى" to "Other",
+        "مش في قائمة المقاطعة {count}" to "Not on the boycott list {count}",
+        "العلامة" to "Brand",
+        "الشركة الأم" to "Parent company",
+        "المنشأ" to "Origin",
+        "بلد التصنيع" to "Country of manufacture",
+        "الملكية" to "Ownership",
+        "التصنيف" to "Category",
+        "الباركود" to "Barcode",
         "بدائل مذكورة في سجل المراجعة (مش تقييم حالي)" to "Alternatives named in the review record (not a current assessment)",
         "بدائل من نفس التصنيف" to "Alternatives in the same category",
     )

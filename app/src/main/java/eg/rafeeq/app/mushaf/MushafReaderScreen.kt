@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
@@ -96,7 +97,9 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
     MushafSettings.ReaderMode.SEPIA ->
         ReaderColors(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFF0E7C66))
     MushafSettings.ReaderMode.NIGHT ->
-        ReaderColors(Color(0xFF102425), Color(0xFFE8F0EE), Color(0xFF9BE8C9))
+        // #091D20 = the app dark surface and the night page ground after
+        // MushafSettings' floor lift (Ahmed, 2026-12-17) — never pure black.
+        ReaderColors(Color(0xFF091D20), Color(0xFFE8F0EE), Color(0xFF9BE8C9))
 }
 
 /**
@@ -228,6 +231,7 @@ fun MushafReaderScreen(
         }
     }
     var brightnessOpen by rememberSaveable { mutableStateOf(false) }
+    var moreControlsOpen by rememberSaveable { mutableStateOf(false) }
     var markedPages by remember {
         mutableStateOf(eg.rafeeq.app.worship.WirdResumeReader.readBookmarks(bookmarkStore))
     }
@@ -261,9 +265,9 @@ fun MushafReaderScreen(
     // had this button; the new screen dropped it, so the night default
     // could never be changed from inside the reader).
     var mode by remember { mutableStateOf(settings.mode) }
-    // Night background = the page's own transformed white, so the sheet edge
-    // never shows as an empty frame around the enlarged page in dark mode
-    // (Ahmed, 2026-12-17). Recomputed with brightness, like the page.
+    // Night background = the page's own transformed white, so the sheet
+    // edge never shows as an empty frame around the enlarged page in dark
+    // mode (Ahmed, 2026-12-17). Recomputed with brightness, like the page.
     val colors = readerColors(mode).let { base ->
         if (mode == MushafSettings.ReaderMode.NIGHT) base.copy(
             bg = transformArgbWithMatrix(
@@ -293,7 +297,7 @@ fun MushafReaderScreen(
         color = colors.bg,
         contentColor = colors.ink
     ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(colors.bg)) {
         // Top bar: where am I. One line, no clutter. Hidden with the
         // chrome (tap the page to bring it back).
         if (chromeVisible) {
@@ -313,10 +317,19 @@ fun MushafReaderScreen(
                         Text(WorshipChrome.tr("رجوع"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
                     }
                 }
-                // The page image prints its own cartouche (سورة · جزء · صفحة), so the app's copy of
-                // the same three facts was a second header sitting on top of the first. Mewiz,
-                // 2026-12-15: the reader header keeps only «رجوع» and the reading mode.
-                Spacer(Modifier.weight(1f))
+                // The printed cartouche can sit under this opaque bar, so the
+                // current page number stays visible in the chrome itself.
+                Text(
+                    WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to state.page)),
+                    modifier = Modifier.weight(1f),
+                    fontSize = RafeeqType.body,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    fontWeight = FontWeight.Bold,
+                    color = colors.ink,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                )
                 TextButton(
                     onClick = {
                         val next = when (mode) {
@@ -371,7 +384,10 @@ fun MushafReaderScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(1f)
+                // Letterbox shares the page ground; at night this is #091D20,
+                // never a separate pure-black band above/below the page.
+                .background(colors.bg),
             contentAlignment = Alignment.Center
         ) {
             when (state.pageState) {
@@ -654,7 +670,7 @@ fun MushafReaderScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp),
                 // Bottom clearance inside the list (report39): the last
                 // ayah row can scroll clear of the bottom chrome instead
-                // of sitting flush against it. The Ask pill itself
+                // of sitting flush against it. The Ask circle itself
                 // does not move — Ahmed, 2026-12-14; it hides only while
                 // this reader is open (AppHost).
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 78.dp),
@@ -714,7 +730,7 @@ fun MushafReaderScreen(
         if (chromeVisible) {
             Column(
                 // 78dp of bottom padding used to lift the last control row
-                // clear of the Ask pill — but AppHost does not compose the
+                // clear of the Ask circle — but AppHost does not compose the
                 // circle at all while this reader is open, so that space was
                 // dead: it held the page 234px short of the screen bottom and
                 // the page had to be fitted ~15% smaller to stay whole above
@@ -746,7 +762,22 @@ fun MushafReaderScreen(
                         tafsirOpen = true
                     }
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Secondary tools stay one tap away instead of making every
+                // reading session start under two full rows of eight buttons.
+                TextButton(
+                    onClick = { moreControlsOpen = !moreControlsOpen },
+                    modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 40.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText),
+                ) {
+                    Text(
+                        if (moreControlsOpen) WorshipChrome.tr("أقل") else WorshipChrome.tr("المزيد"),
+                        fontSize = RafeeqType.body,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+                if (moreControlsOpen) Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StripButton(if (ayahsVisible) WorshipChrome.tr("إخفاء") else WorshipChrome.tr("آيات"), eg.rafeeq.app.R.drawable.lucide_eye,
                         enabled = ayahs.isNotEmpty(), tint = colors.ink) { ayahsVisible = !ayahsVisible }
                     StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.lucide_refresh_cw,
@@ -762,7 +793,7 @@ fun MushafReaderScreen(
                         tint = if (brightnessOpen) colors.accentText else colors.ink) { brightnessOpen = !brightnessOpen }
                 }
                 // Brightness: 50–100, step 5, % shown. Behind «سطوع», so the strip stays two rows.
-                if (brightnessOpen) {
+                if (moreControlsOpen && brightnessOpen) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,

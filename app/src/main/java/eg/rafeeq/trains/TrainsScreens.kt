@@ -308,10 +308,27 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                     // timetable rows, so they are never read as results
                     // that can be bought.
                     item {
-                        EmptyState(
-                            title = TransitServicesChrome.tr("مفيش رحلات معروضة للبيع بالاختيارات دي"),
-                            hint = TransitServicesChrome.tr("اللي تحت ده مواعيد من جدول اليوم بس، مش معروضة للبيع دلوقتي."),
-                        )
+                        // Explain the count in the card itself: an icon-only
+                        // empty card under «13 رحلة متبقية» read as a broken
+                        // result. These are timetable-only trains, with no
+                        // fare/seat answer, and their rows follow below.
+                        RfCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                TransitServicesChrome.tr(
+                                    "في جدول اليوم بس — {count} قطار مش معروضين للبيع",
+                                    mapOf("count" to ltr(timetableShown.size.toString())),
+                                ),
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            )
+                            MutedText(
+                                TransitServicesChrome.tr("مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه.")
+                            )
+                            MutedText(
+                                TransitServicesChrome.tr("اللي تحت ده مواعيد من جدول اليوم بس، مش معروضة للبيع دلوقتي.")
+                            )
+                        }
                     }
                 } else if (shown.isEmpty() && s.board.onSale.isNotEmpty()) {
                     item {
@@ -643,10 +660,7 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
     // from the arithmetic.
     val parts = buildList {
         if (onSaleShown > 0) add(ltr(TransitServicesChrome.tr("{count} للبيع", mapOf("count" to onSaleShown))))
-        // The source answers with the day's *remaining* timetable, so this number falls through the
-        // day (22 -> 21 -> 20). A count that shrinks with no word for it reads as lost data
-        // (Ahmed, 2026-12-17): «متبقية النهاردة» says why it moves.
-        if (timetableShown > 0) add(ltr(TransitServicesChrome.tr("{count} رحلة متبقية النهاردة (مش معروضة للبيع)", mapOf("count" to timetableShown))))
+        if (timetableShown > 0) add(ltr(TransitServicesChrome.tr("{count} في الجدول بس", mapOf("count" to timetableShown))))
         if (hiddenByFilter > 0) add(ltr(TransitServicesChrome.tr("{count} مخفيين بالفلتر", mapOf("count" to hiddenByFilter))))
     }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {

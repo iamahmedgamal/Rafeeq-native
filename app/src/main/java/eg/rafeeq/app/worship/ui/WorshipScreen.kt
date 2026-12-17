@@ -102,10 +102,9 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             }
         }
         when (tab) {
-            // Ahmed (2026-12-17): the Ask FAB floated over «العصر» and «المغرب» on this tab. The FAB
-            // never moves (his 44dp / right / low decision), so the content keeps a corridor clear of
-            // it — the same 64dp the trains list already uses. Bottom padding alone cannot fix it: the
-            // covered rows are mid-list at rest, and a bottom pad only clears the last one.
+            // Ahmed (2026-12-17): the Ask FAB floated over «العصر» and «المغرب» on this tab, and
+            // the corridor is the fix he asked for and saw (99e/99f, same APK, before/after).
+            // Muse's bundle drops it; it stays until Ahmed says otherwise.
             "prayers" -> Column(Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
                 PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
             }
@@ -136,7 +135,8 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
 @Composable
 private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
     val p = LocalRafeeq.current
-    RfCard(onClick = onOpenQibla) {
+    // Full symmetric width: the Ask FAB lane must never shift worship cards.
+    RfCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenQibla) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Canvas(Modifier.size(44.dp)) {
                 val c = Offset(size.width / 2, size.height / 2)
@@ -563,13 +563,26 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         MutedText(warning + WorshipChrome.tr(" مش هيتعرض وقت ولا هيتبعت تنبيه ولا أذان على اليوم ده."))
     }
 
-    // 1.12 the prayer rows, six of them: sunrise is listed with the prayers but is not one of the five fard
-    RfCard {
+    // 1.12 the prayer rows, six of them: sunrise is listed with the prayers but is not one of the five fard.
+    // Full symmetric width, with no FAB lane: clearance belongs below the
+    // scrolling content, never as a one-sided shift of every worship card.
+    RfCard(modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
             Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         }
-        for ((key, label) in PrayerCalendar.TIMES_LIST) {
+        val anyShownTime = timesUsable && PrayerCalendar.TIMES_LIST.any { (key, _) ->
+            PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key)) != "\u2014"
+        }
+        if (!anyShownTime) {
+            // One explained empty state instead of six prayer names facing a
+            // large blank half-card when no usable day has arrived.
+            MutedText(WorshipChrome.tr("المواقيت لسه ما وصلتش."))
+            MutedText(
+                if (refreshing) WorshipChrome.tr("جاري تحديث المواقيت...")
+                else WorshipChrome.tr("المواقيت ما اتحدثتش.")
+            )
+        } else for ((key, label) in PrayerCalendar.TIMES_LIST) {
             val time = if (timesUsable) state.today?.timings?.get(key) else null
             val isNext = state.next?.key == key
             Row(
@@ -640,9 +653,21 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     val egyptDay = eg.rafeeq.app.worship.HijriEgypt.dayFor(
         java.time.Instant.ofEpochMilli(now.toEpochMilli()).atZone(PrayerCalendar.EGYPT).toLocalDate().toString()
     )
+    // Today's fast ends at Maghrib (same rule as HomeRoute): after it the
+    // card must not still say «صيام الخميس» on Thursday evening. Maghrib
+    // comes from today's dated prayer day; with no timings, the next
+    // prayer still tells us — Isha next, or tomorrow's Fajr next, means
+    // Maghrib has passed.
+    val nextPrayer = state.next
+    val afterMaghrib = state.today
+        ?.let { PrayerCalendar.prayerInstant(it.dateKey, it.timings["Maghrib"], PrayerCalendar.EGYPT) }
+        ?.let { !now.isBefore(it) }
+        ?: (nextPrayer?.key == "Isha" ||
+            (nextPrayer?.key == "Fajr" && nextPrayer.dateKey != state.todayKey))
     val fasting = WorshipHelpers.getFastingReminder(
         if (egyptDay?.resolved == true) egyptDay.key() else snapshot?.hijri ?: "",
         now, PrayerCalendar.EGYPT, unresolved = egyptDay?.resolved != true,
+        afterMaghrib = afterMaghrib,
     )
     if (fasting != null) {
         RfCard {

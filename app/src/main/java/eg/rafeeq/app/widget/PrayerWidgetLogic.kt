@@ -6,10 +6,10 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.worship.PrayerCityTables
 import eg.rafeeq.app.worship.PrayerSolar
+import eg.rafeeq.app.worship.WorshipDateFormat
 
 const val KEY_FAJR = "fajr"
 const val KEY_SUNRISE = "sunrise"
@@ -21,7 +21,7 @@ const val KEY_ISHA = "isha"
 /** The five prayers the widget draws, in order. Sunrise is not a prayer and is never a row. */
 val FARD_KEYS = listOf(KEY_FAJR, KEY_DHUHR, KEY_ASR, KEY_MAGHRIB, KEY_ISHA)
 
-val PRAYER_LABELS = mapOf(
+val PRAYER_LABELS get() = mapOf(
     KEY_FAJR to WorshipChrome.tr("الفجر"),
     KEY_DHUHR to WorshipChrome.tr("الظهر"),
     KEY_ASR to WorshipChrome.tr("العصر"),
@@ -116,13 +116,16 @@ object PrayerWidgetLogic {
 
     /** Minutes after local midnight, or -1 when the value is not a time. */
     fun minutes(value: String): Int {
-        // The stored times carry their zone in the same string («05:12 (EET)»), so the clock is the
-        // token before the first space. A value without a suffix is read exactly as before.
-        val parts = value.trim().substringBefore(' ').trim().split(":")
+        // AlAdhan writes "05:12 (EET)": a stored snapshot in that shape must still
+        // draw, so any suffix after the first space is dropped before parsing.
+        val parts = value.trim().substringBefore(' ').split(":")
         if (parts.size < 2) return -1
         val hour = parts[0].toIntOrNull() ?: return -1
         val minute = parts[1].toIntOrNull() ?: return -1
-        if (hour !in 0..23 || minute !in 0..59) return -1
+        // 24:03..47:59 is the app-wide encoding for a prayer after midnight
+        // (HighLatitude.normalizeDayTimes / PrayerCalendar.prayerInstant):
+        // rejecting it dropped Maghrib/Isha from the widget in the far north.
+        if (hour !in 0..47 || minute !in 0..59) return -1
         return hour * 60 + minute
     }
 
@@ -152,16 +155,13 @@ object PrayerWidgetLogic {
         return out
     }
 
-    /** "17:04" becomes "05:04 م"; a missing time becomes "", never a placeholder. */
+    /** "17:04" becomes "5:04 م" (no leading zero, Ahmed 2026-12-17); a missing time becomes "", never a placeholder. */
     fun formatTime(value: String): String {
         val total = minutes(value)
         if (total < 0) return ""
-        val hour = total / 60
+        val hour = (total / 60) % 24
         val minute = total % 60
         val clock = String.format(Locale.US, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
-        // No zero padding (Muse, 17 Dec): the widget, the app's PrayerCalendar and the web all read
-        // «5:12 ص». The header clock in PrayerWidgetProvider.clockText already had no padding, so the
-        // row and the header disagreed on the same card.
         return ArabicDigits.of(clock) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
     }
 
@@ -195,8 +195,8 @@ object PrayerWidgetLogic {
         val parsed = parseDateKey(day.dateKey) ?: return null
         val calendar = Calendar.getInstance(zone, Locale.US)
         calendar.clear()
-        calendar.set(parsed.first, parsed.second - 1, parsed.third, total / 60, total % 60, 0)
-        var millis = calendar.timeInMillis
+        calendar.set(parsed.first, parsed.second - 1, parsed.third, (total / 60) % 24, total % 60, 0)
+        var millis = calendar.timeInMillis + (total / 1440) * 24L * 60L * 60L * 1000L
         val sunrise = minutes(day.sunrise)
         if ((key == KEY_MAGHRIB || key == KEY_ISHA) && sunrise >= 0 && total < sunrise) {
             millis += 24L * 60L * 60L * 1000L
@@ -259,12 +259,32 @@ object PrayerWidgetLogic {
 
     /** «الأحد 16 ديسمبر 2026» in the place's own zone, Western digits. */
     fun gregorianDate(nowMillis: Long, zone: TimeZone): String {
-        // The widget draws in the chosen language: an English widget used to print «الأحد 16 ديسمبر 2026»
-        // under English prayer labels (Muse's evening audit, 17 Dec). Entry points load rfq_lang first.
-        val locale = if (Strings.lang == "en") Locale.UK else Locale("ar", "EG")
-        val format = SimpleDateFormat("EEEE d MMMM yyyy", locale)
+        val format = SimpleDateFormat("EEEE d MMMM yyyy", Locale("ar", "EG"))
         format.timeZone = zone
         return ArabicDigits.of(format.format(Date(nowMillis)))
+    }
+
+    /**
+     * The stored Hijri date with its month named: AlAdhan writes «08-07-1448», and digits alone
+     * on the home screen read as a code, not a date (Ahmed 2026-12-17). «8 رجب 1448» in Arabic,
+     * «8 Rajab 1448» in English (the month names translate through WorshipChrome). An ISO-shaped
+     * Hijri value is named too; anything already written out passes through untouched.
+     */
+    fun formatHijri(raw: String): String {
+        val value = raw.trim()
+        if (value.isEmpty()) return ""
+        val iso = Regex("^(\\d{4})-(\\d{1,2})-(\\d{1,2})$").find(value)
+        if (iso != null) {
+            val month = iso.groupValues[2].toInt()
+            val day = iso.groupValues[3].toInt()
+            if (month in 1..12 && day in 1..30) {
+                return WorshipDateFormat.hijriApiToWords(
+                    String.format(Locale.US, "%02d-%02d-%s", day, month, iso.groupValues[1])
+                )
+            }
+            return value
+        }
+        return WorshipDateFormat.hijriApiToWords(value)
     }
 
     /** 0..1: how much of the gap between the last prayer and the next one has passed. */
@@ -489,7 +509,7 @@ object PrayerWidgetLogic {
         return WidgetState.Ready(
             place = place,
             method = snapshot.method.trim(),
-            hijri = today.hijri.trim(),
+            hijri = formatHijri(today.hijri),
             polar = isPolar(today),
             rows = rows,
             nextLabel = PRAYER_LABELS[bestKey] ?: "",

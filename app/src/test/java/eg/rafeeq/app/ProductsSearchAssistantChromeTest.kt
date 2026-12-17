@@ -24,7 +24,35 @@ class ProductsSearchAssistantChromeTest {
         val before = Strings.lang
         try {
             Strings.lang = "en"
-            assertEquals("Boycott", ProductsSearchAssistantChrome.tr("مقاطعة"))
+            assertEquals("Boycotted", ProductsSearchAssistantChrome.tr("مقاطعة"))
+            assertEquals(
+                "Boycotted 211",
+                ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to "211")),
+            )
+            assertEquals("Not boycotted", ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة"))
+            assertEquals(
+                "Not boycotted 164",
+                ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to "164")),
+            )
+            assertEquals(
+                "Not on the boycott list — not confirmed 6189",
+                ProductsSearchAssistantChrome.tr(
+                    "مش في قائمة المقاطعة — غير مؤكد {count}",
+                    mapOf("count" to "6189"),
+                ),
+            )
+            assertEquals(
+                "Scan the barcode with the camera",
+                ProductsSearchAssistantChrome.tr("امسح الباركود بالكاميرا"),
+            )
+            assertEquals(
+                "Or type the barcode numbers",
+                ProductsSearchAssistantChrome.tr("أو اكتب أرقام الباركود"),
+            )
+            assertEquals(
+                "Search by barcode",
+                ProductsSearchAssistantChrome.tr("ابحث بالباركود"),
+            )
             assertEquals("Barcode: 6223", ProductsSearchAssistantChrome.tr("باركود: {code}", mapOf("code" to "6223")))
             Strings.lang = "ar"
             assertEquals("مقاطعة", ProductsSearchAssistantChrome.tr("مقاطعة"))

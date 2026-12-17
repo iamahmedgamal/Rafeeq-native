@@ -30,6 +30,8 @@ import eg.rafeeq.app.pro.ScreenshotPick
 import eg.rafeeq.app.pro.rememberPaymentScreenshotPicker
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.selectedBorder
 import kotlinx.coroutines.launch
 
 /*
@@ -108,7 +110,7 @@ fun ManualProBlock(
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
-                    border = BorderStroke(1.dp, if (selected) p.brand else mpLine()),
+                    border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -116,7 +118,11 @@ fun ManualProBlock(
                         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(ProTravelChrome.tr(pl.label), Modifier.weight(1f).padding(end = 8.dp), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
-                        Text(pl.priceText, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) p.brand else mpInk())
+                        // brandText, not brand: brand on the selected wash measured 2.69:1 in the
+                        // classic dark theme (2.28–2.92 across all 13). brandText is mint on dark
+                        // (10.63–12.01:1 on that wash) and brand on light (4.76–6.70:1) — every
+                        // theme clears 4.5:1 for this 13sp price.
+                        Text(pl.priceText, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) p.brandText else mpInk())
                     }
                 }
             }
@@ -131,25 +137,28 @@ fun ManualProBlock(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
-                        border = BorderStroke(1.dp, if (selected) p.brand else mpLine()),
+                        border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
                             Modifier.fillMaxWidth().clickable(enabled = !busy) { methodId = r.id }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(shape = RoundedCornerShape(10.dp), color = Color.White, modifier = Modifier.size(42.dp)) {
+                            // Both routes sit on the same white plate. The plate carries the card
+                            // line as its border: on the light theme a borderless white plate on a
+                            // white card is invisible, so PayPal (a transparent vector) looked
+                            // plateless and smaller than InstaPay (a white-backed PNG) in the
+                            // light screenshot. Same 42dp box, same 6dp inset, both themes.
+                            // PayPal is matched by its full name only: contains("باي") also matches
+                            // «إنستاباي» and put the PayPal mark on the InstaPay row.
+                            val isPaypal = r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي بال")
+                            Surface(
+                                shape = RoundedCornerShape(10.dp), color = Color.White,
+                                border = BorderStroke(1.dp, mpLine()),
+                                modifier = Modifier.size(42.dp)
+                            ) {
                                 Image(
-                                    // InstaPay first and exact: «إنستاباي» contains «باي», so a bare
-                                    // contains("باي") check dressed the InstaPay row in PayPal's logo
-                                    // (Instinct screenshot, 17 Dec 2026). Only «باي بال» means PayPal.
-                                    painterResource(
-                                        when {
-                                            r.id.contains("instapay", true) || r.label.contains("InstaPay", true) || r.label.contains("إنستاباي") -> R.drawable.instapay_logo
-                                            r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي بال") -> R.drawable.paypal_logo
-                                            else -> R.drawable.instapay_logo
-                                        }
-                                    ),
+                                    painterResource(if (isPaypal) R.drawable.paypal_logo else R.drawable.instapay_logo),
                                     contentDescription = r.label,
                                     modifier = Modifier.fillMaxSize().padding(6.dp)
                                 )
@@ -161,7 +170,9 @@ fun ManualProBlock(
                             }
                             // Opening the link is separate from choosing the method: a person can look at the
                             // address before they pay, and choosing the row is what the request records.
-                            Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                            // brandText for the same reason as the price: this link sits on the
+                            // selected wash, where brand alone is under 4.5:1 in every dark theme.
+                            Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
                         }
                     }
                 }
@@ -187,12 +198,17 @@ fun ManualProBlock(
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // The step title above already says «3 · ارفع صورة التحويل», so the card
+                    // itself carries only the action (or the ready state) — the same sentence
+                    // printed three times (intro, step, card) read as filler in the screenshot.
                     Text(
-                        shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
+                        shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("اختار صورة ↑"),
                         Modifier.weight(1f).padding(end = 8.dp),
-                        fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk()
+                        fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
                     )
-                    Text(if (shot == null) ProTravelChrome.tr("اختار صورة ↑") else ProTravelChrome.tr("غيّر"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                    if (shot != null) {
+                        Text(ProTravelChrome.tr("غيّر"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                    }
                 }
             }
             if (shotMsg.isNotEmpty()) Text(shotMsg, fontSize = 12.sp, lineHeight = 20.sp, color = p.danger)
@@ -215,12 +231,12 @@ fun ManualProBlock(
             Button(
                 onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
-                // The floating R is physical bottom-right in both languages (AskFab forces LTR), so
-                // the 64dp lane beside it must be physical right too: padding(start) was right in RTL
-                // and put the lane on the left in English, under the R (Muse, 17 Dec 2026).
-                // Still read through the kit helper: it is the same 64dp in a release build, and a
-                // debug build can photograph the lane at 0 for a before/after on one hash (9 Dec rule).
-                modifier = Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding()).heightIn(min = 44.dp),
+                // Full content width, no permanent 64dp lane: the lane left the button at
+                // ~80% width with a dead column beside it even when the floating R was far
+                // below it (measured x=48–929 against cards at 48–1121 in the screenshot).
+                // FAB clearance belongs to the scroll container's bottom padding — the
+                // dedicated screen already ends with a 96dp spacer — not to this button.
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {
@@ -267,7 +283,7 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
                 ProTravelChrome.tr("رجوع"),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = LocalRafeeq.current.brand,
+                color = LocalRafeeq.current.brandText,
                 modifier = Modifier.clickable { onBack() }.padding(horizontal = 8.dp, vertical = 10.dp),
             )
             // No weighted spacer: it squeezed the title into half the row

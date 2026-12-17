@@ -13,6 +13,7 @@
 51-subscription
 51b-subscription-scrolled
 60-home
+60b-home-en
 61-mushaf
 62-products
 63-mushaf-night-1

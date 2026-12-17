@@ -80,4 +80,38 @@ class HomeTimeTest {
         // Friday line still shows on an unsettled Friday.
         assertEquals("جمعة مباركة · لا تنسَ سورة الكهف", HomeTime.occasion("01-10-1448", true, null))
     }
+
+    @Test fun fastingReminderEndsAtMaghrib() {
+        // 2026-12-17 is a Thursday, 14th Monday, 16th Wednesday, 13th Sunday.
+        val cairo = java.time.ZoneId.of("Africa/Cairo")
+        fun at(day: String, hour: Int) =
+            java.time.LocalDateTime.parse("${day}T${hour.toString().padStart(2, '0')}:00").atZone(cairo).toInstant()
+        fun reminder(hijri: String, day: String, hour: Int, afterMaghrib: Boolean) =
+            eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(
+                hijri, at(day, hour), cairo, afterMaghrib = afterMaghrib,
+            )?.title
+        // Today's sunnah fast: named before Maghrib, gone after it.
+        assertEquals("صيام الخميس", reminder("01-06-1448", "2026-12-17", 16, false))
+        assertNull(reminder("01-06-1448", "2026-12-17", 19, true))
+        assertEquals("صيام الاثنين", reminder("01-06-1448", "2026-12-14", 16, false))
+        assertNull(reminder("01-06-1448", "2026-12-14", 19, true))
+        // Tomorrow's fast is still named on its eve, before and after Maghrib.
+        assertEquals("غداً الخميس", reminder("01-06-1448", "2026-12-16", 16, false))
+        assertEquals("غداً الخميس", reminder("01-06-1448", "2026-12-16", 19, true))
+        assertEquals("غداً الاثنين", reminder("01-06-1448", "2026-12-13", 19, true))
+        // Dated fasts end at Maghrib too; Ramadan's month line does not.
+        assertEquals("صيام يوم عرفة", reminder("09-12-1448", "2026-12-17", 16, false))
+        assertNull(reminder("09-12-1448", "2026-12-17", 19, true))
+        assertNull(reminder("10-01-1448", "2026-12-17", 19, true))
+        assertNull(reminder("09-01-1448", "2026-12-17", 19, true))
+        assertEquals("شهر رمضان المبارك", reminder("05-09-1448", "2026-12-17", 19, true))
+        // White days roll to tomorrow's Hijri day after Maghrib; the 15th ends.
+        assertTrue(reminder("13-06-1448", "2026-12-17", 16, false)!!.contains("13"))
+        assertTrue(reminder("13-06-1448", "2026-12-17", 19, true)!!.contains("14"))
+        assertNull(reminder("15-06-1448", "2026-12-17", 19, true))
+        assertTrue(reminder("12-06-1448", "2026-12-17", 19, true)!!.contains("13"))
+        // A caller that cannot know Maghrib keeps the old all-day behaviour.
+        assertEquals("صيام الخميس",
+            eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder("01-06-1448", at("2026-12-17", 19), cairo)?.title)
+    }
 }

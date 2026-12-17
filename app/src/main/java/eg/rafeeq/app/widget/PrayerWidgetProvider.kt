@@ -44,21 +44,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         for (id in ids) render(context, manager, id)
     }
 
-    /**
-     * Muse (2026-12-17): the tall widget showed a big empty bottom. The 4x3 layout already carries
-     * six prayer rows, but the widget had no resize hook, so a resize only stretched the old 4x2
-     * RemoteViews and the rows never appeared until the next scheduled update. Redraw on resize.
-     */
-    override fun onAppWidgetOptionsChanged(
-        context: Context,
-        manager: AppWidgetManager,
-        appWidgetId: Int,
-        newOptions: android.os.Bundle
-    ) {
-        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions)
-        render(context, manager, appWidgetId)
-    }
-
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
@@ -97,10 +82,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * five in the evening. No view is added, so a launcher that drops the spans still draws a correct
          * row rather than a broken one.
          */
-        private fun rowText(label: String, time: String): CharSequence {
+        private fun rowTimeText(time: String): CharSequence {
             val parts = PrayerWidgetLogic.timeParts(time)
-            if (parts.second.isEmpty()) return "$label · \u200E${parts.first}"
-            val text = SpannableString("$label · \u200E${parts.first}$THIN_SPACE${parts.second}")
+            if (parts.second.isEmpty()) return "\u200E${parts.first}"
+            val text = SpannableString("\u200E${parts.first}$THIN_SPACE${parts.second}")
             val start = text.length - parts.second.length
             text.setSpan(RelativeSizeSpan(1.15f), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text.setSpan(StyleSpan(Typeface.BOLD), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -184,6 +169,14 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private val TALL_ROW_IDS = intArrayOf(
             R.id.widget_row_0, R.id.widget_row_1, R.id.widget_row_2,
             R.id.widget_row_3, R.id.widget_row_4, R.id.widget_row_5
+        )
+        private val TALL_ROW_LABEL_IDS = intArrayOf(
+            R.id.widget_row_label_0, R.id.widget_row_label_1, R.id.widget_row_label_2,
+            R.id.widget_row_label_3, R.id.widget_row_label_4, R.id.widget_row_label_5
+        )
+        private val TALL_ROW_TIME_IDS = intArrayOf(
+            R.id.widget_row_time_0, R.id.widget_row_time_1, R.id.widget_row_time_2,
+            R.id.widget_row_time_3, R.id.widget_row_time_4, R.id.widget_row_time_5
         )
 
         /**
@@ -291,6 +284,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         }
 
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            applySavedLang(context)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             // Heal a snapshot an older writer stored (blank place / Egypt place on a device
             // zone) before anything draws: clock, state and alarm all read the healed zone,
@@ -308,7 +302,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, layoutOf(size))
 
             val zone = zoneOf(snapshot)
-            views.setTextViewText(R.id.widget_clock, clockText(now, zone))
+            // The clock is the user's own wall clock (device zone), matching the
+            // status bar; prayer times keep the place's zone. A Cairo widget on a
+            // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
+            views.setTextViewText(R.id.widget_clock, clockText(now, TimeZone.getDefault()))
             if (size == WidgetSize.TALL) {
                 val hero = backgroundBitmap(context)
                 if (hero != null) views.setImageViewBitmap(R.id.widget_hero, hero)
@@ -423,14 +420,19 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     continue
                 }
                 views.setViewVisibility(TALL_ROW_IDS[index], View.VISIBLE)
-                views.setTextViewText(TALL_ROW_IDS[index], rowText(row.label, row.time))
+                // Label at the start edge (right in Arabic), time at the end edge: the row
+                // spans the widget instead of cramming «label · time» into the right third
+                // with the left side empty (Ahmed 2026-12-17).
+                views.setTextViewText(TALL_ROW_LABEL_IDS[index], row.label)
+                views.setTextViewText(TALL_ROW_TIME_IDS[index], rowTimeText(row.time))
                 val color = when {
                     row.isEvent -> EVENT_ROW_COLOR
                     row.isNext -> NEXT_ROW_COLOR
                     row.isPast -> PAST_ROW_COLOR
                     else -> ROW_COLOR
                 }
-                views.setTextColor(TALL_ROW_IDS[index], color)
+                views.setTextColor(TALL_ROW_LABEL_IDS[index], color)
+                views.setTextColor(TALL_ROW_TIME_IDS[index], color)
             }
         }
 
