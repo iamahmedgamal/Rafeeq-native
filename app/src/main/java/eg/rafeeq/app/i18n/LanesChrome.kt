@@ -108,6 +108,19 @@ object LanesChrome {
         "قسم لسه ما اتبنيش" to "A section not built yet",
         "قيد البناء" to "Under construction",
         "هذه الشاشة لم تُبنَ بعد" to "This screen has not been built yet",
+        "التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة." to "Notifications arrive close to the time, not exactly on it. Tap here and allow exact alarms.",
+        "مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت." to "No upcoming prayer times are saved on this device, so reminders aren't set. Open Home and refresh the times.",
+        "المواقيت مش محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت." to "The prayer times aren't saved on this device, so reminders aren't set. Open Home and refresh the times.",
+        "تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني." to "Couldn't download the adhan audio. Check your connection and try again.",
+        "الدخول بجوجل ما تمش. جرّب تاني." to "Google sign-in didn't work. Try again.",
+        "تم حفظ ملفك وتحديث منشوراتك بنجاح." to "Your profile was saved and your posts were updated.",
+        "تعذر الحفظ" to "Couldn't save",
+        "ثيمات الألوان" to "Colour themes",
+        "الثيمات الحصرية ضمن رفيق Pro." to "Exclusive themes are part of Rafeeq Pro.",
+        "طلب حذف الحساب" to "Account deletion request",
+        "طلبك مسجل وهيتنفذ يوم {date}. تقدر تلغيه لحد يوم التنفيذ." to "Your request is recorded and runs on {date}. You can cancel it up to that day.",
+        "إلغاء طلب الحذف" to "Cancel the deletion request",
+        "تعذر إلغاء طلب الحذف. الطلب لسه مسجل وهيتنفذ في معاده لو ما اتلغاش. جرّب تاني أو الغيه من الموقع." to "Couldn't cancel the deletion request. It is still recorded and runs on its date unless cancelled. Try again, or cancel it from the website.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

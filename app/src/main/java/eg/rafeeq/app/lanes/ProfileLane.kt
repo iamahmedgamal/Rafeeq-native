@@ -11,6 +11,7 @@ import eg.rafeeq.app.pro.billing.PlayBillingGateway
 import eg.rafeeq.app.pro.billing.ServerSubscription
 import eg.rafeeq.app.pro.ui.ProPaywallScreen
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.i18n.LanesChrome
 
 /**
  * Lane H. Profile page with its sheets, over the real settings and the real
@@ -46,11 +47,11 @@ object ProfileLane : LaneEntry {
         val alarmNote = remember(prefs) {
             when {
                 !eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) ->
-                    "التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة."
+                    LanesChrome.tr("التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة.")
                 eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_FUTURE ->
-                    "مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت."
+                    LanesChrome.tr("مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت.")
                 eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_DAYS ->
-                    "المواقيت مش محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت."
+                    LanesChrome.tr("المواقيت مش محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت.")
                 else -> ""
             }
         }
@@ -91,7 +92,7 @@ object ProfileLane : LaneEntry {
                         if (adhanPreviewId != id) return@launch
                         if (!ready || !sounds.recorded(sound.rawName) { adhanPreviewId = null }) {
                             adhanPreviewId = null
-                            if (!ready) notifMsg = "تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني."
+                            if (!ready) notifMsg = LanesChrome.tr("تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني.")
                         }
                     }
                 }
@@ -157,7 +158,7 @@ object ProfileLane : LaneEntry {
                                 )
                             }
                         }
-                        else gErr = "الدخول بجوجل ما تمش. جرّب تاني."
+                        else gErr = LanesChrome.tr("الدخول بجوجل ما تمش. جرّب تاني.")
                     }
                     gBusy = false
                 }
@@ -237,7 +238,7 @@ object ProfileLane : LaneEntry {
                     val r = try {
                         services.http.postJson("/api/community", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
                     } catch (e: Exception) { null }
-                    editMsg = if (r?.optBoolean("ok") == true) "تم حفظ ملفك وتحديث منشوراتك بنجاح." else (r?.optString("error")?.ifEmpty { null } ?: "تعذر الحفظ")
+                    editMsg = if (r?.optBoolean("ok") == true) LanesChrome.tr("تم حفظ ملفك وتحديث منشوراتك بنجاح.") else (r?.optString("error")?.ifEmpty { null } ?: LanesChrome.tr("تعذر الحفظ"))
                     editBusy = false
                 }
             },
@@ -291,7 +292,7 @@ object ProfileLane : LaneEntry {
                     if (ok) {
                         adhanChoice = choice; AdhanSounds.saveChoice(services.store, choice); reschedule(ctx, services, prefs)
                     } else {
-                        notifMsg = "تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني."
+                        notifMsg = LanesChrome.tr("تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني.")
                     }
                 }
             },
@@ -303,14 +304,14 @@ object ProfileLane : LaneEntry {
             onOpenSupport = { supportOpen = true },
             onSubscribe = { nav.push("pro") },
             themeProWall = {
-                eg.rafeeq.app.pro.ui.ProWall(services, "ثيمات الألوان", "الثيمات الحصرية ضمن رفيق Pro.")
+                eg.rafeeq.app.pro.ui.ProWall(services, LanesChrome.tr("ثيمات الألوان"), LanesChrome.tr("الثيمات الحصرية ضمن رفيق Pro."))
             },
             accountTools = {
                 if (delState == "requested") {
                     eg.rafeeq.app.ui.kit.RfCard {
-                        eg.rafeeq.app.ui.kit.SectionTitle("طلب حذف الحساب")
-                        eg.rafeeq.app.ui.kit.MutedText("طلبك مسجل وهيتنفذ يوم $delScheduled. تقدر تلغيه لحد يوم التنفيذ.")
-                        eg.rafeeq.app.ui.kit.RfButtonSecondary("إلغاء طلب الحذف", onClick = {
+                        eg.rafeeq.app.ui.kit.SectionTitle(LanesChrome.tr("طلب حذف الحساب"))
+                        eg.rafeeq.app.ui.kit.MutedText(LanesChrome.tr("طلبك مسجل وهيتنفذ يوم {date}. تقدر تلغيه لحد يوم التنفيذ.", mapOf("date" to delScheduled)))
+                        eg.rafeeq.app.ui.kit.RfButtonSecondary(LanesChrome.tr("إلغاء طلب الحذف"), onClick = {
                             scope.launch {
                                 delCancelMsg = ""
                                 val tok = services.auth.idToken()
@@ -318,7 +319,7 @@ object ProfileLane : LaneEntry {
                                 // A failed cancel must say so: silence here reads as success
                                 // while the 7-day clock keeps running.
                                 if (r?.optBoolean("ok") == true) delState = "cancelled"
-                                else delCancelMsg = "تعذر إلغاء طلب الحذف. الطلب لسه مسجل وهيتنفذ في معاده لو ما اتلغاش. جرّب تاني أو الغيه من الموقع."
+                                else delCancelMsg = LanesChrome.tr("تعذر إلغاء طلب الحذف. الطلب لسه مسجل وهيتنفذ في معاده لو ما اتلغاش. جرّب تاني أو الغيه من الموقع.")
                             }
                         })
                         if (delCancelMsg.isNotEmpty()) eg.rafeeq.app.ui.kit.MutedText(delCancelMsg)

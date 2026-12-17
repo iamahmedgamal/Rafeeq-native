@@ -29,7 +29,7 @@ class LanesSchoolsChromeTest {
     }
 
     @Test fun bothDictionariesAreCompleteAndClean() {
-        check(LanesChrome.en, 82, "lanes")
+        check(LanesChrome.en, 110, "lanes")
         check(SchoolsChrome.en, 110, "schools")
     }
 
