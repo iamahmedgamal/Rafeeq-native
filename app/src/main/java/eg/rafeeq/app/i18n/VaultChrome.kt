@@ -245,7 +245,7 @@ object VaultChrome {
         "ملف مستندات الخزنة مش قابل للقراءة" to "The vault documents file cannot be read",
         "الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع." to "The file saved on this device is damaged or not in the expected shape, so we will not treat the vault as empty. Nothing was deleted and nothing was written over the file. Keep your backup or Drive copy, and do not add or import documents until the file is reviewed.",
         "احفظ صور مستنداتك المهمة هنا: بطاقة، جواز سفر، رخصة، أو أي ورقة. عيّن الرقم السري الأول، وبعدها اضغط «إضافة مستند» واختار نوعه وصوره." to "Keep photos of your important documents here: an ID card, passport, licence, or any paper. Set the PIN first, then tap “Add Document” and choose its type and photos.",
-        "المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق. من غير الرقم السري مفيش مستند بيتحفظ في الخزنة." to "The document is saved on your device encrypted with this PIN, and it is not uploaded to Rafeeq servers. Without the PIN, no document is saved in the vault.",
+        "المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق إلا لو فعّلت النسخة السحابية المشفّرة بنفسك. من غير الرقم السري مفيش مستند بيتحفظ في الخزنة." to "The document is saved on your device encrypted with this PIN, and it is not uploaded to Rafeeq servers unless you turn on the encrypted cloud copy yourself. Without the PIN, no document is saved in the vault.",
         "عيّن رقم سري للخزنة" to "Set a vault PIN",
         "6 أرقام على الأقل" to "At least 6 digits",
         "فعّل القفل" to "Turn the lock on",
