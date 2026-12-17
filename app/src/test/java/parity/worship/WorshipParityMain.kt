@@ -30,6 +30,13 @@ private fun emit(family: String, value: String?) {
     counters[family] = index + 1
 }
 
+/**
+ * The fixture stores a whole number as `15`, not `15.0`. Printing the Double raw turned four correct
+ * boxes into four red checks that said nothing about the app, so the number is printed the way the
+ * legacy value is written.
+ */
+private fun boxNum(v: Double): String { val l = v.toLong(); return if (l.toDouble() == v) l.toString() else v.toString() }
+
 private val TIMINGS = linkedMapOf(
     "Fajr" to "04:52", "Sunrise" to "06:15", "Dhuhr" to "11:58",
     "Asr" to "15:05", "Maghrib" to "16:58", "Isha" to "18:35"
@@ -209,7 +216,7 @@ fun buildResults(): Map<String, String> {
     // The two mushaf boxes the fixture carries: both are internal now, and the check goes through the same
     // functions cropMushafSvg uses, so a change in the framing shows up here first.
     WorshipCases.mushafInkBox.forEach { c ->
-        emit("mushafInkBox", eg.rafeeq.app.worship.MushafIndex.mushafInkBox(c[0])?.let { "${it.x}|${it.y}|${it.w}|${it.h}" } ?: "")
+        emit("mushafInkBox", eg.rafeeq.app.worship.MushafIndex.mushafInkBox(c[0])?.let { "${boxNum(it.x)}|${boxNum(it.y)}|${boxNum(it.w)}|${boxNum(it.h)}" })
     }
     WorshipCases.mushafUnionBox.forEach { c ->
         fun box(s: String) = eg.rafeeq.app.expenses.Json.asObject(eg.rafeeq.app.expenses.Json.parse(s))?.let { o ->
@@ -220,7 +227,7 @@ fun buildResults(): Map<String, String> {
                 eg.rafeeq.app.expenses.Json.number(o["h"]) ?: 0.0,
             )
         }
-        emit("mushafUnionBox", eg.rafeeq.app.worship.MushafIndex.mushafUnionBox(box(c[0]), box(c[1]))?.let { "${it.x}|${it.y}|${it.w}|${it.h}" } ?: "")
+        emit("mushafUnionBox", eg.rafeeq.app.worship.MushafIndex.mushafUnionBox(box(c[0]), box(c[1]))?.let { "${boxNum(it.x)}|${boxNum(it.y)}|${boxNum(it.w)}|${boxNum(it.h)}" })
     }
     WorshipCases.reciters.forEach {
         val all = eg.rafeeq.app.mushaf.MushafReciters.ALL
