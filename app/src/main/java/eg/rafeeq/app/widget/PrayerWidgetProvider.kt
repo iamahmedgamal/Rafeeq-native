@@ -44,6 +44,21 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         for (id in ids) render(context, manager, id)
     }
 
+    /**
+     * Muse (2026-12-17): the tall widget showed a big empty bottom. The 4x3 layout already carries
+     * six prayer rows, but the widget had no resize hook, so a resize only stretched the old 4x2
+     * RemoteViews and the rows never appeared until the next scheduled update. Redraw on resize.
+     */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions)
+        render(context, manager, appWidgetId)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
