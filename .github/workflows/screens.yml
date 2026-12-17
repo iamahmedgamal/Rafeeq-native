@@ -123,11 +123,10 @@ jobs:
             cp -r app/build/test-results shots/test-results 2>/dev/null || true
             # The model lock is generated from the app; the test writes it here so a data change can be regenerated from the run instead of guessed.
             cp app/build/lock-actual.json shots/lock-actual.json 2>/dev/null || true
-            if [ "${{ inputs.shots }}" = "targeted" ]; then
-              bash scripts/targeted.sh
-            else
-              bash scripts/widgets-proof.sh
-            fi
+            # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
+            # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
+            # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
+            bash scripts/$( [ "${{ inputs.shots }}" = "targeted" ] && echo targeted.sh || echo widgets-proof.sh )
       # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
       # nine PNGs absent, and the report then said "success" for work that had no evidence. The
       # expected names are a file in the repo; one absent or empty name fails the job and says which.
