@@ -2,7 +2,24 @@ package eg.rafeeq.app.transit.ui
 
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.actionSoft
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -95,6 +112,14 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                 }
             }
         }
+        // Trip-planner banner above the grid in EVERY tab, trains included,
+        // at a fixed 48dp: it used to exist only outside trains, so switching
+        // tabs jumped the whole chip grid by its height (56dp measured).
+        val plannerBanner: @Composable () -> Unit = {
+            TripPlannerBanner(selected = sub == "planner") {
+                sub = if (sub == "planner") "metro" else "planner"
+            }
+        }
         if (sub == "trains") {
             // CRASH FIX (sweep 07-trains, process died): TrainsScreen is a
             // LazyColumn with fillMaxSize. Mounting it inside this screen's
@@ -106,10 +131,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // LazyColumn is the one scroller. Do not move it back inside
             // the verticalScroll branch below.
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Muse (18 Dec 2026): the planner banner is not drawn on this tab, so the section chips
-                // started 56dp higher here than on every other tab and jumped when you switched. The
-                // banner's height is reserved, so the grid sits at the same place on all eight sections.
-                Spacer(Modifier.height(56.dp))
+                plannerBanner()
                 sectionGrid()
                 Box(Modifier.weight(1f)) {
                     SectionGuard(sub) { eg.rafeeq.trains.TrainsScreenHost() }
@@ -124,14 +146,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
         // clearance for the floating R button; a second 102dp here doubled the
         // blank tail at the end of every transit section (Muse review, 16 Dec).
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Trip planner entry (Ahmed, 17 Dec 2026): one destination, every
-            // recorded way there. It sits above the section grid without
-            // joining it, so the locked section order stays exactly as it was.
-            SmallButton(
-                TransitServicesChrome.tr("مخطط رحلة — عايز تروح فين؟"),
-                onClick = { sub = if (sub == "planner") "metro" else "planner" },
-                modifier = Modifier.fillMaxWidth(), filled = sub == "planner"
-            )
+            plannerBanner()
             sectionGrid()
             // Each section fails alone: a broken source shows its own
             // honest fallback, the section (and screen) never goes empty.
@@ -202,5 +217,47 @@ private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
                 TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
             )
         }
+    }
+}
+
+/**
+ * Trip-planner entry (Ahmed, 17 Dec 2026): one destination, every recorded
+ * way there, above the section grid without joining it. Fixed 48dp in every
+ * tab so the grid never jumps. The old SmallButton wore brand teal text on a
+ * 10% brand wash — 2.9:1 on dark, reading as disabled; now mint on Nile
+ * Night (dark) / nile on the mint wash (light), both above 4.5:1, with a
+ * direction chevron so it reads as an entry, not a heading.
+ */
+@Composable
+private fun TripPlannerBanner(selected: Boolean, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val fill = when {
+        selected -> p.brand
+        dark -> p.nile
+        else -> p.actionSoft
+    }
+    val ink = when {
+        selected -> Color.White
+        dark -> p.mint
+        else -> p.nile
+    }
+    Row(
+        Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+            .background(fill).clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            TransitServicesChrome.tr("مخطط رحلة — عايز تروح فين؟"),
+            color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+            lineHeight = 19.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+        Icon(
+            painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+            contentDescription = null, tint = ink, modifier = Modifier.size(18.dp),
+        )
     }
 }

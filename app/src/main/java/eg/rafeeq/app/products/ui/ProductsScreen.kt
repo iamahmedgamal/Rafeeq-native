@@ -4,10 +4,10 @@ package eg.rafeeq.app.products.ui
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -166,7 +166,6 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     }
     val categoryListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
-    val verdictCounts = remember(products) { ProductLogic.classificationCounts(products) }
 
     ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false) {
         if (productsState == null) {
@@ -185,16 +184,16 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             // side — visibly narrower than the rest of the app (screenshot
             // 95-directory-en, measured 96px margins vs 48px elsewhere).
             contentPadding = PaddingValues(
-                top = RafeeqSpacing.md,
+                top = RafeeqSpacing.sm,
                 bottom = 96.dp, // clear of the floating R button
             ),
-            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         ) {
             item {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود")) },
+                    placeholder = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                     leadingIcon = {
                         Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
                     },
@@ -218,7 +217,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     // natural height next to a 38dp chip read as two
                     // mismatched controls (screenshot 95-directory-en).
                     Row(
-                        modifier = Modifier.height(56.dp),
+                        modifier = Modifier.height(48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                     ) {
@@ -258,25 +257,34 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // footnote instead of the third state it is. Its wording
                 // must never sound like a clean bill: not on the list is
                 // not the same as not boycotted.
-                val unclassified = (products.size - verdictCounts.first - verdictCounts.second).coerceAtLeast(0)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    RfChip(ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to products.size)), classification == ProductLogic.CLASS_ALL) {
-                        classification = ProductLogic.CLASS_ALL
+                // Filters occupy at most two rows total: this verdict row
+                // and the category row below, both single-row LazyRows.
+                // Counts live in exactly one place — the results header —
+                // so chips carry labels only (the third state keeps its
+                // full wording; not listed is not a clean bill).
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    item {
+                        RfChip(ProductsSearchAssistantChrome.tr("الكل"), classification == ProductLogic.CLASS_ALL) {
+                            classification = ProductLogic.CLASS_ALL
+                        }
                     }
-                    RfChip(ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to verdictCounts.first)), classification == ProductLogic.CLASS_LISTED) {
-                        classification = ProductLogic.CLASS_LISTED
+                    item {
+                        RfChip(ProductsSearchAssistantChrome.tr("مقاطعة"), classification == ProductLogic.CLASS_LISTED) {
+                            classification = ProductLogic.CLASS_LISTED
+                        }
                     }
-                    RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to verdictCounts.second)), classification == ProductLogic.CLASS_REVIEWED) {
-                        classification = ProductLogic.CLASS_REVIEWED
+                    item {
+                        RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة"), classification == ProductLogic.CLASS_REVIEWED) {
+                            classification = ProductLogic.CLASS_REVIEWED
+                        }
                     }
-                    RfChip(
-                        ProductsSearchAssistantChrome.tr(
-                            "مش في قائمة المقاطعة — غير مؤكد {count}",
-                            mapOf("count" to unclassified),
-                        ),
-                        classification == CLASS_UNCLASSIFIED,
-                    ) {
-                        classification = CLASS_UNCLASSIFIED
+                    item {
+                        RfChip(
+                            ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد"),
+                            classification == CLASS_UNCLASSIFIED,
+                        ) {
+                            classification = CLASS_UNCLASSIFIED
+                        }
                     }
                 }
             }
@@ -299,7 +307,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         }
                         items(counts, key = { it.first }) { (key, count) ->
                             RfChip(
-                                "${ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key))} $count",
+                                ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
                                 category == key,
                             ) { category = key }
                         }
@@ -535,7 +543,14 @@ private fun ProductSuggestCard(services: AppServices) {
         eg.rafeeq.app.products.HttpProductSuggester(services.http, services.auth)
     }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        RfChip(ProductsSearchAssistantChrome.tr("اقترح منتج أو تصحيح"), selected = open) { open = !open }
+        Text(
+            ProductsSearchAssistantChrome.tr("اقترح منتج أو تصحيح"),
+            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
+            color = LocalRafeeq.current.brandText,
+            modifier = Modifier
+                .clickable { open = !open }
+                .padding(vertical = 4.dp),
+        )
         if (open) {
             RfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {

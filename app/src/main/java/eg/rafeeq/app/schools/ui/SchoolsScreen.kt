@@ -1,8 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
-package eg.rafeeq.app.schools.ui
-
 import eg.rafeeq.app.i18n.TransitServicesChrome
+package eg.rafeeq.app.schools.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -214,7 +213,7 @@ private fun DirectoryBlock(
                 EmptyState(SchoolsCopy.SOURCE_FAILED, SchoolsCopy.SOURCE_FAILED_HINT)
                 RfButton(SchoolsCopy.RETRY, onRetryCache)
             }
-            DirectoryPhase.SOURCE_EMPTY -> EmptyState("مفيش مدارس مسجلة دلوقتي.")
+            DirectoryPhase.SOURCE_EMPTY -> EmptyState(TransitServicesChrome.tr("مفيش مدارس مسجلة دلوقتي."))
             else -> {
                 if (ui.cached && ui.syncedAt != null) MutedText(SchoolsCopy.syncStamp(ui.syncedAt))
                 else MutedText(SchoolsCopy.SOURCE_READY)
@@ -386,7 +385,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
             }
             if (marked && km != null) {
                 Spacer(Modifier.width(6.dp))
-                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${formatKm(km)} ${TransitServicesChrome.tr("كم")}", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Quiet outlined button at the start edge, not a full-width green
@@ -483,16 +482,16 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-                SchoolsFlows.all.forEach { f -> RfChip(f.label, f.id == flow?.id, { onFlow(f.id) }) }
+                SchoolsFlows.all.forEach { f -> RfChip(TransitServicesChrome.tr(f.label), f.id == flow?.id, { onFlow(f.id) }) }
             }
             // Item 19 (2026-12-09): no case picked yet — the steps and papers stay hidden behind the hint.
             if (flow == null) MutedText(TransitServicesChrome.tr("اختار حالتك من فوق الأول، وبعدها تظهر الخطوات والأوراق المطلوبة لحالتك."))
         }
         if (flow != null) RfCard(Modifier.fillMaxWidth()) {
-            Text(flow.label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
-            MutedText(flow.age)
+            Text(TransitServicesChrome.tr(flow.label), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
+            MutedText(TransitServicesChrome.tr(flow.age))
             SectionTitle(SchoolsCopy.STEPS_HEADING)
-            flow.steps.forEach { step -> MutedText("• $step") }
+            flow.steps.forEach { step -> MutedText("• " + TransitServicesChrome.tr(step)) }
             SectionTitle(SchoolsCopy.DOCS_HEADING)
             flow.docs.forEachIndexed { index, doc ->
                 val checked = ui.wizard.isChecked(flow.id, index, doc.label)
@@ -503,7 +502,7 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                     Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        doc.label,
+                        TransitServicesChrome.tr(doc.label),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         modifier = Modifier.weight(1f),
@@ -528,7 +527,7 @@ private fun PortalsBlock(ink: Color) {
                 Modifier.fillMaxWidth().clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(6.dp))
                 Text(TransitServicesChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -546,10 +545,10 @@ private fun UnverifiedSchoolRoute(row: School, onOpenMaps: (School) -> Unit) {
     var warn by remember(row.id) { mutableStateOf(false) }
     MutedText(TransitServicesChrome.tr("موقع تقريبي غير موثّق — أكّد العنوان قبل ما تروح."))
     if (!warn) {
-        RfButton("ابدأ المسار", { warn = true })
+        RfButton(TransitServicesChrome.tr("ابدأ المسار"), { warn = true })
     } else {
         MutedText(TransitServicesChrome.tr("النقطة دي مش من مصدر منشور للمدرسة، وممكن تكون في مكان تاني. راجع العنوان قبل ما تتحرك."))
-        RfButton("فهمت، افتح الاتجاهات", { onOpenMaps(row) })
-        RfButtonSecondary("إلغاء", { warn = false })
+        RfButton(TransitServicesChrome.tr("فهمت، افتح الاتجاهات"), { onOpenMaps(row) })
+        RfButtonSecondary(TransitServicesChrome.tr("إلغاء"), { warn = false })
     }
 }

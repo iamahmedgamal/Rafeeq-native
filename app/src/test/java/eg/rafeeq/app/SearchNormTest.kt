@@ -37,4 +37,22 @@ class SearchNormTest {
         assertTrue("عبدالرحمن السديس" in titles("reader"))
         assertTrue("عبدالرحمن السديس" in titles("Sudais"))
     }
+
+    @Test fun documentedLatinNamesCoverTransitProperNames() {
+        val aliases = eg.rafeeq.app.search.SearchAliases
+        // Metro, LRT/monorail/BRT and the three non-ENR train cities.
+        assertTrue(aliases.latinName("عين حلوان").contains("Ain Helwan"))
+        assertTrue(aliases.latinName("المتحف المصري الكبير").contains("Grand Egyptian Museum"))
+        assertTrue(aliases.latinName("مدينة الفنون والثقافة").contains("Arts and Culture City"))
+        assertTrue(aliases.latinName("صن كابيتال").contains("Sun Capital"))
+        assertTrue(aliases.latinName("الإسماعيلية").contains("Ismailia"))
+        assertTrue(aliases.latinName("مرسى مطروح").contains("Marsa Matrouh"))
+        // Compound hub title: every documented place inside it contributes,
+        // longest name first («زهراء المعادي» is not split into «المعادي»).
+        val hub = aliases.latinName("موقف رمسيس (أحمد حلمي والسبتية)")
+        assertTrue(hub.contains("Ramses"))
+        assertTrue(hub.contains("Ahmed Helmy"))
+        // Undocumented small place stays Arabic-only, never invented.
+        assertEquals("", aliases.latinName("سبرباي"))
+    }
 }

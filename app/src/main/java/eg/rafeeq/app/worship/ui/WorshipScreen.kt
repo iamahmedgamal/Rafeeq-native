@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -102,9 +104,8 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             }
         }
         when (tab) {
-            // Ahmed (2026-12-17): the Ask FAB floated over «العصر» and «المغرب» on this tab, and
-            // the corridor is the fix he asked for and saw (99e/99f, same APK, before/after).
-            // Muse's bundle drops it; it stays until Ahmed says otherwise.
+            // محمي (نص الأب، ١٨ ديسمبر): ممر FAB تاب الصلاة ما يرجعش. حزمة ميوز بتشيله كل مرة،
+            // وأحمد شاف الفرق بنفسه في 99e/99f على نفس الـAPK.
             "prayers" -> Column(Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
                 PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
             }
@@ -135,7 +136,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
 @Composable
 private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
     val p = LocalRafeeq.current
-    // Full symmetric width: the Ask FAB lane must never shift worship cards.
+    // Width as the scaffold gives it: Ahmed's prayer-tab FAB lane stays.
     RfCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenQibla) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Canvas(Modifier.size(44.dp)) {
@@ -149,7 +150,8 @@ private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
                 Text(WorshipChrome.tr("اتجاه القبلة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold, color = onInk())
                 MutedText(WorshipChrome.tr("افتح البوصلة واعرف اتجاه الكعبة من مكانك."))
             }
-            Text("‹", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = onAccent())
+            // AutoMirrored forward chevron: left in Arabic, right in English.
+            Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -305,32 +307,42 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 elapsedFraction = progress.pct.coerceIn(0, 100) / 100f,
                 description = WorshipChrome.tr("الوقت المتبقي حتى صلاة {label}", mapOf("label" to (next.label))),
             )
-        } else {
-            MutedText(WorshipChrome.tr("المواقيت لسه ما وصلتش."))
         }
+        // No second copy of the failure here: the single ErrorStateCompact
+        // below (message + «جرّب تاني») is the one place that says it.
 
         var controlsOpen by rememberSaveable { mutableStateOf(false) }
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { controlsOpen = !controlsOpen }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                // The chosen place and its method, not a hardcoded Cairo: with
-                // another city or country picked this line used to lie.
+                // Short place line on one line: «القاهرة · هيئة المساحة» —
+                // the full authority name wrapped with «العامة للمساحة» as an
+                // orphan second line. The full method stays in the note
+                // under the prayer rows.
                 listOf(
                     displayGov.ifBlank { WorshipChrome.tr("القاهرة") },
                     methodLabel(state.today?.methodId).ifBlank { WorshipChrome.tr("الهيئة المصرية العامة للمساحة") }
+                        .replace(WorshipChrome.tr("الهيئة المصرية العامة للمساحة"), WorshipChrome.tr("هيئة المساحة"))
                 ).joinToString(" · "),
-                // Weight, not intrinsic width, and wrap to a second line: the
-                // one-line ellipsis clipped «الهيئة المصرية العامة للمساحة»
-                // mid-name («للمس..») while «غيّر المكان» kept its space.
                 modifier = Modifier.weight(1f),
                 fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
-                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
-            // The chevron sits beside the place it expands, with its job named:
-            // alone at the far edge it read as a stray glyph (sweep 04-worship).
-            Spacer(Modifier.width(6.dp))
-            Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.body, color = onAccent())
-            Spacer(Modifier.width(4.dp))
-            MutedText(if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"))
+            Spacer(Modifier.width(8.dp))
+            // «غيّر المكان» is a real 40dp bordered button, not bare text
+            // inside a whole-row tap target.
+            Box(
+                Modifier.height(40.dp).clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(12.dp))
+                    .clickable { controlsOpen = !controlsOpen }
+                    .semantics { contentDescription = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان") }
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent(), maxLines = 1, softWrap = false)
+                    Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.caption, color = onAccent())
+                }
+            }
         }
         if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
@@ -538,7 +550,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // One sentence per state, never both: with nothing on screen the card's own line is the whole message;
     // a failed refresh only gets the compact row when there are times already showing that it failed to replace.
     val hasTimes = !state.today?.timings.isNullOrEmpty()
-    if (refreshing && hasTimes) {
+    if (refreshing) {
         LoadingState(WorshipChrome.tr("جاري تحديث المواقيت..."))
     } else if (failed && hasTimes) {
         ErrorStateCompact(WorshipChrome.tr("المواقيت ما اتحدثتش."), onRetry = { scope.launch { refresh() } }, retryLabel = WorshipChrome.tr("جرّب تاني"))
@@ -564,25 +576,19 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     }
 
     // 1.12 the prayer rows, six of them: sunrise is listed with the prayers but is not one of the five fard.
-    // Full symmetric width, with no FAB lane: clearance belongs below the
-    // scrolling content, never as a one-sided shift of every worship card.
-    RfCard(modifier = Modifier.fillMaxWidth()) {
+    // Ahmed's prayer-tab FAB lane (his own request) is preserved as-is;
+    // nothing here removes or widens it.
+    val anyShownTime = timesUsable && PrayerCalendar.TIMES_LIST.any { (key, _) ->
+        PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key)) != "\u2014"
+    }
+    // With no usable day the single error/loading line above is the whole
+    // message; an empty rows card would repeat it a second and third time.
+    if (anyShownTime) RfCard(modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
             Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         }
-        val anyShownTime = timesUsable && PrayerCalendar.TIMES_LIST.any { (key, _) ->
-            PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key)) != "\u2014"
-        }
-        if (!anyShownTime) {
-            // One explained empty state instead of six prayer names facing a
-            // large blank half-card when no usable day has arrived.
-            MutedText(WorshipChrome.tr("المواقيت لسه ما وصلتش."))
-            MutedText(
-                if (refreshing) WorshipChrome.tr("جاري تحديث المواقيت...")
-                else WorshipChrome.tr("المواقيت ما اتحدثتش.")
-            )
-        } else for ((key, label) in PrayerCalendar.TIMES_LIST) {
+        for ((key, label) in PrayerCalendar.TIMES_LIST) {
             val time = if (timesUsable) state.today?.timings?.get(key) else null
             val isNext = state.next?.key == key
             Row(
@@ -623,7 +629,6 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 times = PrayerCalendar.TIMES_LIST.map { (key, label) ->
                     label to PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key))
                 },
-                english = eg.rafeeq.app.i18n.Strings.lang == "en",
             )
         }
     }
@@ -711,7 +716,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             }
         )
         val streak = Khatma.streak(khatmaDays, LocalDate.parse(todayKey))
-        if (streak > 0) MutedText(if (streak == 1) WorshipChrome.tr("{n} يوم ورا بعض", mapOf("n" to streak)) else WorshipChrome.tr("{n} أيام ورا بعض", mapOf("n" to streak)))
+        if (streak > 0) MutedText("$streak ${if (streak == 1) "يوم" else "أيام"} ورا بعض")
         // Worship.jsx:1316 - an optional daily reminder: the time field, «إلغاء» once one is set, and a note
         // when the notification could not be scheduled.
         FlowRow(
@@ -804,7 +809,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                     Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Icon(painterResource(R.drawable.lucide_chevron_forward), null, tint = onAccent(), modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onAccent(), modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -814,7 +819,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     RfCard {
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
-        Text(WorshipChrome.tr("{x} / 5 فروض", mapOf("x" to ltr("$doneCount / 5"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
+        Text("${ltr("$doneCount / 5")} فروض", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {
                 val on = todayLog[key] == true

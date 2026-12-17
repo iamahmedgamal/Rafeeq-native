@@ -5,7 +5,10 @@ import eg.rafeeq.app.i18n.ProTravelChrome
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -114,10 +117,43 @@ fun ManualProBlock(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().clickable(enabled = !busy) { planId = pl.id }.padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+                        Modifier.fillMaxWidth()
+                            .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { planId = pl.id }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(ProTravelChrome.tr(pl.label), Modifier.weight(1f).padding(end = 8.dp), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                        RadioMark(selected)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(ProTravelChrome.tr(pl.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                // Savings badge only when the arithmetic is
+                                // true against the monthly plan, same
+                                // currency — prices themselves never change.
+                                val monthly = plans.firstOrNull { it.months == 1 && it.currency == pl.currency }
+                                val saving = if (monthly != null && pl.months > 1 && monthly.amount > 0) {
+                                    ((monthly.amount * pl.months - pl.amount) / (monthly.amount * pl.months) * 100).toInt()
+                                } else 0
+                                if (saving > 0) {
+                                    Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
+                                        Text(
+                                            ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
+                                            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                                        )
+                                    }
+                                }
+                            }
+                            if (pl.months > 1) {
+                                Text(
+                                    ProTravelChrome.tr(
+                                        "يعادل {amount} ج.م شهريًا",
+                                        mapOf("amount" to String.format(java.util.Locale.US, "%.2f", pl.amount / pl.months)),
+                                    ),
+                                    fontSize = 11.sp, color = mpMuted(),
+                                )
+                            }
+                        }
                         // brandText, not brand: brand on the selected wash measured 2.69:1 in the
                         // classic dark theme (2.28–2.92 across all 13). brandText is mint on dark
                         // (10.63–12.01:1 on that wash) and brand on light (4.76–6.70:1) — every
@@ -141,9 +177,13 @@ fun ManualProBlock(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().clickable(enabled = !busy) { methodId = r.id }.padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { methodId = r.id }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            RadioMark(selected)
+                            Spacer(Modifier.width(10.dp))
                             // Both routes sit on the same white plate. The plate carries the card
                             // line as its border: on the light theme a borderless white plate on a
                             // white card is invisible, so PayPal (a transparent vector) looked
@@ -172,7 +212,12 @@ fun ManualProBlock(
                             // address before they pay, and choosing the row is what the request records.
                             // brandText for the same reason as the price: this link sits on the
                             // selected wash, where brand alone is under 4.5:1 in every dark theme.
-                            Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                            // The link belongs to the chosen route only:
+                            // two identical links invited opening the
+                            // wrong one; selecting a row reveals its link.
+                            if (selected) {
+                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                            }
                         }
                     }
                 }
@@ -304,5 +349,19 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             showTitle = false,
         )
         Spacer(Modifier.height(96.dp)) // clear of the floating R button
+    }
+}
+
+/** Radio mark for plan/route rows: ring always, filled centre + check when chosen. */
+@Composable
+private fun RadioMark(selected: Boolean) {
+    val p = LocalRafeeq.current
+    Box(
+        Modifier.size(22.dp)
+            .background(if (selected) p.brand else Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+            .border(2.dp, if (selected) p.brand else Color(0xFF8AA5A0), androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Text("✓", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }

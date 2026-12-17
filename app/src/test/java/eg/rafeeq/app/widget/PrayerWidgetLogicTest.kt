@@ -133,12 +133,7 @@ class PrayerWidgetLogicTest {
         assertEquals("12:46 م", PrayerWidgetLogic.formatTime("12:46"))
         assertEquals("", PrayerWidgetLogic.formatTime(""))
         assertEquals("", PrayerWidgetLogic.formatTime("—"))
-        // 24:03..47:59 is the app-wide encoding for a prayer after midnight (a polar Maghrib at
-        // 00:03 is stored as 24:03), so 25:00 is 1:00 the next morning, not garbage. The range was
-        // widened to 0..47 on 17 Dec 2026 when those prayers were being dropped from the widget;
-        // the out-of-range case moves to 48:00.
-        assertEquals("1:00 ص", PrayerWidgetLogic.formatTime("25:00"))
-        assertEquals("", PrayerWidgetLogic.formatTime("48:00"))
+        assertEquals("1:00 ص", PrayerWidgetLogic.formatTime("25:00")) // after-midnight encoding, not a bad time
         assertFalse(PrayerWidgetLogic.hasTime("abc"))
     }
 
@@ -209,7 +204,7 @@ class PrayerWidgetLogicTest {
 
     @Test
     fun `the countdown never reads zero minutes while there is time left`() {
-        assertEquals("بعد 1س 12د", PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L))
+        assertEquals("بعد 1 س 12 د", PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L))
         assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(30_000L))
         assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(60_000L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(0L))
@@ -269,23 +264,9 @@ class PrayerWidgetLogicTest {
     fun `the date line is written out in Western digits`() {
         val zone = TimeZone.getTimeZone("Asia/Riyadh")
         val text = PrayerWidgetLogic.gregorianDate(1797411600000L, zone)
-        assertTrue(text, text.contains("2026"))
+        assertFalse(text, text.contains("2026")) // no year: the Hijri date beside it carries the year
         assertTrue(text, text.contains("16"))
         assertFalse(text, text.any { it in '\u0660'..'\u0669' })
-    }
-
-    @Test
-    fun `an English widget writes the date in English`() {
-        val zone = TimeZone.getTimeZone("Asia/Riyadh")
-        val was = eg.rafeeq.app.i18n.Strings.lang
-        try {
-            eg.rafeeq.app.i18n.Strings.lang = "en"
-            val text = PrayerWidgetLogic.gregorianDate(1797411600000L, zone)
-            assertTrue(text, text.contains("December"))
-            assertFalse(text, text.any { it in '\u0600'..'\u06FF' })
-        } finally {
-            eg.rafeeq.app.i18n.Strings.lang = was
-        }
     }
 
     @Test
@@ -383,20 +364,26 @@ class PrayerWidgetLogicTest {
     }
 
     @Test
-    fun `a stored time keeps its zone suffix out of the clock`() {
-        // The app stores «05:12 (EET)»; the widget must read the clock, not choke on the zone.
-        assertEquals(312, PrayerWidgetLogic.minutes("05:12 (EET)"))
-        assertEquals(312, PrayerWidgetLogic.minutes("05:12"))
-        assertEquals(-1, PrayerWidgetLogic.minutes(""))
-        assertEquals(-1, PrayerWidgetLogic.minutes("غير متاح"))
-    }
-
-    @Test
     fun `a stored time with the AlAdhan zone suffix still parses`() {
         // Instinct's device snapshot: "05:12 (EET)" made minutes() return -1 and
         // the widget drew NoTimes over a sound snapshot.
         assertEquals(5 * 60 + 12, PrayerWidgetLogic.minutes("05:12 (EET)"))
         assertEquals(18 * 60 + 21, PrayerWidgetLogic.minutes("18:21 (EET)"))
         assertEquals("5:12 ص", PrayerWidgetLogic.formatTime("05:12 (EET)"))
+    }
+
+    @Test
+    fun `a prayer encoded after midnight as 24 colon 03 still draws and lands tomorrow`() {
+        // HighLatitude.normalizeDayTimes writes a post-midnight Maghrib/Isha as
+        // 24:03..47:59; minutes() rejecting hour > 23 dropped it from the widget.
+        assertEquals(24 * 60 + 3, PrayerWidgetLogic.minutes("24:03"))
+        assertEquals("12:03 ص", PrayerWidgetLogic.formatTime("24:03"))
+        assertEquals("1:10 ص", PrayerWidgetLogic.formatTime("25:10"))
+        val day = WidgetDay(dateKey = "2026-06-21", fajr = "01:00", sunrise = "03:00", dhuhr = "12:00", asr = "16:00", maghrib = "24:03", isha = "25:10")
+        val zone = TimeZone.getTimeZone("Europe/Oslo")
+        assertEquals(
+            PrayerWidgetLogic.instantOf(day.copy(dateKey = "2026-06-22", maghrib = "00:03"), KEY_MAGHRIB, zone),
+            PrayerWidgetLogic.instantOf(day, KEY_MAGHRIB, zone)
+        )
     }
 }

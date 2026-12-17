@@ -117,8 +117,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         // 05:10 in the sweep) — say «بكرة» so the two never read
                         // as a disagreement about the same prayer.
                         val nextTime = PrayerCalendar.formatPrayerTime(next.time).let { raw ->
-                            // Muse, 16 Dec: الظهر reads «ظهرًا», not «ص» — 11:51 is before noon but the
-                            // prayer is named, and «11:51 ص» reads as a different time of day.
                             val it = if (next.label.contains("ظهر")) raw.replace(" ص", " ظهرًا") else raw
                             if (it != "—" && state != null && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to (it))) else it
                         }
@@ -128,9 +126,19 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     }
                 }
                 val clock: @Composable () -> Unit = {
-                    Text(timer, fontSize = 32.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
-                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-                        modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
+                    // The bare digits read as a clock, not a countdown:
+                    // name what they count down to, above the timer. The
+                    // timer itself never carries a leading zero (HomeTime).
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            HomeProfileChrome.tr("متبقي على {next_label}", mapOf("next_label" to (next.label))),
+                            fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
+                            color = Color(0xFFBDE5D9), maxLines = 1,
+                        )
+                        Text(timer, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                            modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
+                    }
                 }
                 if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     title()
@@ -169,9 +177,22 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             // picked) with no location permission, so the card says that instead of asking for a city.
             Text(HomeProfileChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
             Text(
-                if (noTimesFailed) HomeProfileChrome.tr("المواقيت محتاجة نت أول مرة عشان تنزل، وبعدها هتشتغل من المحفوظ. دوس هنا وحاول تاني.")
+                if (noTimesFailed) HomeProfileChrome.tr("المواقيت محتاجة نت أول مرة، وبعدها من المحفوظ.")
                 else HomeProfileChrome.tr("بنجهّز مواقيت {place}…", mapOf("place" to (place?.takeIf { it.isNotBlank() } ?: HomeProfileChrome.tr("القاهرة")))),
                 color = Color.White, fontSize = 15.sp)
+            // Explicit retry, not a whole-card tap the text has to explain:
+            // a 40dp button with its own label, separate from the fasting
+            // line below it.
+            if (noTimesFailed) Box(
+                Modifier.padding(top = 10.dp).height(40.dp).clip(RoundedCornerShape(12.dp))
+                    .background(Color.White.copy(alpha = .16f))
+                    .clickable(onClick = onClick)
+                    .semantics { contentDescription = HomeProfileChrome.tr("حاول تاني") }
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(HomeProfileChrome.tr("حاول تاني"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
             val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
             val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine
             if (line != null) {
@@ -179,9 +200,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                // «Blessed Friday · don't forget Surah Al-K…» was cut with an ellipsis on the English card
-                // (60b-home-en, 18 Dec): the Arabic line is shorter and fitted. Two lines, and the card grows.
-                }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             Spacer(Modifier.height(20.dp))
@@ -213,7 +232,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
                     append(rest.second.first)
                     rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Normal, color = sub)); append("· $extra"); pop() }
                 }, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Icon(painterResource(R.drawable.lucide_chevron_forward), null, tint = sub, modifier = Modifier.size(13.dp))
+                Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = sub, modifier = Modifier.size(13.dp))
             }
         }
     }

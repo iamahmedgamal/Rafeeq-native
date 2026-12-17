@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -29,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import eg.rafeeq.app.storage.KeyValueStore
@@ -96,12 +97,17 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     Muted(TransitServicesChrome.tr("محطات المترو مش متاحة في النسخة دي لسه، فاختيار المحطة مش ظاهر. المسار والأجرة هيشتغلوا أول ما المحطات تتضاف."))
                 } else {
                 StationButton(TransitServicesChrome.tr("محطة الركوب"), from) { picker = "from" }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { val t = from; from = to; to = t }, modifier = Modifier.height(48.dp)) {
-                        SwapGlyph(color = p.brand)
-                        Spacer(Modifier.size(RafeeqSpacing.sm))
-                        Text(TransitServicesChrome.tr("بدّل المحطتين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
-                    }
+                // Independent round swap between the fields, same pattern
+                // as SuperJet: a text row read as a third field action.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Box(
+                        Modifier.size(44.dp).clip(RoundedCornerShape(999.dp))
+                            .background(p.selectedFill)
+                            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
+                            .clickable { val t = from; from = to; to = t }
+                            .semantics { contentDescription = TransitServicesChrome.tr("بدّل المحطتين") },
+                        contentAlignment = Alignment.Center,
+                    ) { SwapGlyph(color = p.selectedText) }
                 }
                 StationButton(TransitServicesChrome.tr("محطة النزول"), to) { picker = "to" }
                 }
@@ -110,7 +116,17 @@ private const val RECENT_KEY = "rfq_metro_recent"
         if (route != null) RouteSummary(route, repo, onExpense = { logExpense(store, TransitServicesChrome.tr("مترو: {from} ← {to}", mapOf("from" to (from), "to" to (to))), route.fare.toDouble()) }, onSave = { saved = TransitModel.saveTrip(saved, route); store.set(SAVED_KEY, MiniJson.write(saved)) }, uri = { uri.openUri(it) })
         if (route == null && from.isNotEmpty() && from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
         RfCard {
-            SmallButton(if (options) TransitServicesChrome.tr("خيارات إضافية ▴") else TransitServicesChrome.tr("خيارات إضافية ▾"), { options = !options })
+            // Full-width 52dp disclosure row: a small button left most of
+            // the card dead and did not read as expanding the card.
+            Row(
+                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+                    .clickable { options = !options }
+                    .padding(horizontal = RafeeqSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(TransitServicesChrome.tr("خيارات إضافية"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), modifier = Modifier.weight(1f))
+                Text(if (options) "▴" else "▾", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+            }
             if (options) Row(Modifier.fillMaxWidth().clickable { includeLine4 = !includeLine4 }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.Checkbox(includeLine4, { includeLine4 = it }); Body(TransitServicesChrome.tr("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"), modifier = Modifier.weight(1f))
             }
@@ -167,13 +183,16 @@ private const val RECENT_KEY = "rfq_metro_recent"
             Bold(TransitServicesChrome.tr("مشاويرك المحفوظة:"), 12)
             saved.forEach { t -> Inner(onClick = { from = T.strOr(t["from"]); to = T.strOr(t["to"]) }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Body(TransitServicesChrome.tr("{from} ← {to} ({fare} ج · {count} محطة)", mapOf("from" to t["from"], "to" to t["to"], "fare" to T.strOr(t["fare"]), "count" to T.strOr(t["count"]))), 12, bold = true, modifier = Modifier.weight(1f))
+                    Body("${t["from"]} ← ${t["to"]} (${T.strOr(t["fare"])} ج · ${T.strOr(t["count"])} محطة)", 12, bold = true, modifier = Modifier.weight(1f))
                     // No decorative trash icon beside «حذف»: it looked
                     // tappable and did nothing.
                     Spacer(Modifier.width(6.dp))
                     SmallButton(TransitServicesChrome.tr("حذف"), { saved = saved.filter { x -> x["id"] != t["id"] }; store.set(SAVED_KEY, MiniJson.write(saved)) })
                 } } }
         }
+        // 96dp bottom clearance: last result rows scroll clear of the
+        // floating R and the tab bar instead of ending under them.
+        Spacer(Modifier.height(96.dp))
         // Polish (2026-12-10): the «التحقق والتفاصيل» disclosure lived here — sources live
         // only in «مصادر المعلومات» in «حسابي», where the metro fares and subscription guide
         // are listed. The freshness warning stays on the transit screen's own footer.
@@ -204,14 +223,19 @@ private const val RECENT_KEY = "rfq_metro_recent"
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
-        Text(
-            value.ifEmpty { TransitServicesChrome.tr("اختر محطة") },
-            color = tx(),
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = RafeeqType.body,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                value.ifEmpty { TransitServicesChrome.tr("اختر محطة") },
+                color = tx(),
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = RafeeqType.body,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            // Selection chevron: the field opens a picker and says so.
+            Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+        }
     }
 }
 
@@ -308,7 +332,7 @@ private fun SwapGlyph(color: Color) {
         }
         Muted(TransitServicesChrome.tr("التكلفة حسب التعريفة المسجلة بالتطبيق، راجع التعريفة المعلنة بالمحطة. المدة تقريبية ولا تشمل الانتظار. العدد يشمل محطتي الركوب والنزول."))
         if (planned) Amber(TransitServicesChrome.tr("مسار تخطيطي يشمل الخط الرابع قيد التنفيذ، مش رحلة تشغيل حالية على الخط الرابع."))
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { SmallButton(TransitServicesChrome.tr("حفظ المشوار"), onSave); SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), onExpense) }
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { SmallButton(TransitServicesChrome.tr("حفظ المشوار"), onSave, filled = true); SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), onExpense) }
         // Share this route as a clean card with the download link.
         ShareResultButton(TransitServicesChrome.tr("شارك المسار"), kind = "metro") {
             ShareCards.metro(
@@ -320,7 +344,6 @@ private fun SwapGlyph(color: Color) {
                 note = if (route.interchanges.isNotEmpty())
                     TransitServicesChrome.tr("تبديل في محطة {stations}", mapOf("stations" to (route.interchanges.joinToString(" ثم ") { it.station })))
                 else TransitServicesChrome.tr("مسار مباشر على نفس الخط بدون تبديل"),
-                english = eg.rafeeq.app.i18n.Strings.lang == "en",
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -328,7 +351,7 @@ private fun SwapGlyph(color: Color) {
             if (hasInter) SmallButton(if (expanded) TransitServicesChrome.tr("طي المحطات") else TransitServicesChrome.tr("كل المحطات"), { expanded = !expanded })
         }
         legs.forEachIndexed { i, leg ->
-            if (i > 0) Amber(TransitServicesChrome.tr("بدّل في {station} إلى {line}", mapOf("station" to (leg.stations.firstOrNull() ?: ""), "line" to (MetroPresentation.LINE_LABEL[leg.line] ?: ""))))
+            if (i > 0) Amber("بدّل في ${leg.stations.firstOrNull() ?: ""} إلى ${MetroPresentation.LINE_LABEL[leg.line] ?: ""}")
             Inner {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"]}", 12, modifier = Modifier.weight(1f), maxLines = 2) }; Spacer(Modifier.width(6.dp)); Muted(if (i == 0) TransitServicesChrome.tr("ابدأ من هنا") else TransitServicesChrome.tr("بعد التبديل"), maxLines = 1) }
                 leg.stations.forEachIndexed { si, name ->

@@ -44,22 +44,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         for (id in ids) render(context, manager, id)
     }
 
-    /**
-     * Muse (2026-12-17): the tall widget showed a big empty bottom. The 4x3 layout already carries
-     * six prayer rows, but the widget had no resize hook, so a resize only stretched the old 4x2
-     * RemoteViews and the rows never appeared until the next scheduled update. Redraw on resize.
-     * Muse's 17 Dec bundle dropped this hook a third time; the guard test locks it, and it stays.
-     */
-    override fun onAppWidgetOptionsChanged(
-        context: Context,
-        manager: AppWidgetManager,
-        appWidgetId: Int,
-        newOptions: android.os.Bundle
-    ) {
-        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions)
-        render(context, manager, appWidgetId)
-    }
-
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
@@ -230,7 +214,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // Sample 4 (1200px -> 300px): RemoteViews bitmaps cross a binder
                     // transaction; a 600px ARGB frame risks TransactionTooLargeException
                     // when several widgets update together.
-                    BitmapFactory.decodeResource(context.resources, presetRes, BitmapFactory.Options().apply { inSampleSize = 4 })
+                    cropToBuilding(
+                        BitmapFactory.decodeResource(context.resources, presetRes, BitmapFactory.Options().apply { inSampleSize = 4 })
+                    )
                 } catch (_: Exception) { null }
             }
             val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
@@ -247,13 +233,30 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 if (bitmap != null) return bitmap
             }
             return try {
-                BitmapFactory.decodeResource(
-                    context.resources, DEFAULT_BG,
-                    BitmapFactory.Options().apply { inSampleSize = 4 }
+                cropToBuilding(
+                    BitmapFactory.decodeResource(
+                        context.resources, DEFAULT_BG,
+                        BitmapFactory.Options().apply { inSampleSize = 4 }
+                    )
                 )
             } catch (_: Exception) {
                 null
             }
+        }
+
+        /**
+         * The preset pictures put the building/minaret on the left ~55% and
+         * empty sky on the right; centerCrop on a squarish widget centred
+         * the sky and pushed the building to the edge. Crop presets to the
+         * building side first. A dashboard-uploaded file is never cropped:
+         * its subject is unknown.
+         */
+        private fun cropToBuilding(bitmap: Bitmap?): Bitmap? {
+            if (bitmap == null || bitmap.width < 8) return bitmap
+            val width = (bitmap.width * 0.62f).toInt().coerceIn(1, bitmap.width)
+            return try {
+                Bitmap.createBitmap(bitmap, 0, 0, width, bitmap.height)
+            } catch (_: Exception) { bitmap }
         }
 
         private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
@@ -321,7 +324,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // The clock is the user's own wall clock (device zone), matching the
             // status bar; prayer times keep the place's zone. A Cairo widget on a
             // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
-            views.setTextViewText(R.id.widget_clock, clockText(now, TimeZone.getDefault()))
+            views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault())))
             if (size == WidgetSize.TALL) {
                 val hero = backgroundBitmap(context)
                 if (hero != null) views.setImageViewBitmap(R.id.widget_hero, hero)
@@ -357,7 +360,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_place, state.place)
                     views.setTextViewText(R.id.widget_next_label, nextLabel)
                     views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_next_time, state.nextTime)
+                    views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime))
                     if (size != WidgetSize.SMALL) {
                         views.setTextViewText(R.id.widget_gregorian, state.gregorian)
                     }

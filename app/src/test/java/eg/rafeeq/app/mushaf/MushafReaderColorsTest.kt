@@ -30,6 +30,20 @@ class MushafReaderColorsTest {
         val night = readerColors(MushafSettings.ReaderMode.NIGHT)
         assertTrue(luminance(night.bg) < 0.2f)
         assertTrue(luminance(night.ink) > 0.7f)
+        // Ahmed, 2026-12-17: night ground is the app dark surface
+        // #091D20, never pure black (that was the invert+contrast clamp,
+        // measured #000000 on device screenshots in the dark theme).
+        assertTrue(
+            "night bg must be #091D20, not pure black",
+            night.bg == androidx.compose.ui.graphics.Color(0xFF091D20)
+        )
+        val settings = source("eg/rafeeq/app/mushaf/MushafSettings.kt")
+        assertTrue(
+            "night matrix must lift the floor to #091D20",
+            settings.contains("nightFloorMatrix") &&
+                settings.contains("0x09f") && settings.contains("0x1Df") &&
+                settings.contains("0x20f")
+        )
     }
 
     private fun source(path: String): String {
@@ -55,7 +69,6 @@ class MushafReaderColorsTest {
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
         // Grid tiles wrap to two lines and take 6dp sides; single-line chips keep 16dp.
         assertTrue("TChip sides must stay 16dp", ui.contains("horizontal = if (maxLines > 1) 6.dp else 16.dp"))
-        // Muse, 2026-12-17: the chip is a 48dp touch target; it was 44. The 16dp sides stay.
         assertTrue("TChip must keep a 48dp minimum height", ui.contains("heightIn(min = 48.dp)"))
         val metro = source("eg/rafeeq/app/transit/ui/MetroTab.kt")
         assertTrue(

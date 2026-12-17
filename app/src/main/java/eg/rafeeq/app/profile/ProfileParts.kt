@@ -15,12 +15,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.selectedOnFill
 import eg.rafeeq.app.ui.theme.selectedText
 
@@ -53,7 +56,14 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
                 if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            if (showChevron) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_chevron_forward), null, Modifier.size(17.dp), tint = if (dark) Color(0xFF40565B) else Color(0xFFC4D6D2))
+            if (showChevron) Icon(
+                painterResource(
+                    if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+                        eg.rafeeq.app.R.drawable.lucide_chevron_left
+                    else eg.rafeeq.app.R.drawable.lucide_chevron_right
+                ),
+                null, Modifier.size(17.dp), tint = p.mutedText
+            )
         }
         if (!last) HorizontalDivider(color = pfLine())
     }
@@ -87,17 +97,42 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
 @Composable
 fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifier, scrollable: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp).let { if (scrollable) it.verticalScroll(androidx.compose.foundation.rememberScrollState()) else it }) {
+    val scrollState = androidx.compose.foundation.rememberScrollState()
+    Surface(modifier.fillMaxWidth().heightIn(max = 640.dp), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFDFE9E6)))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), HomeProfileChrome.tr("إغلاق"), Modifier.size(17.dp), tint = if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))
+                Box(
+                    Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (dark) p.night else p.paper)
+                        .semantics { contentDescription = HomeProfileChrome.tr("إغلاق") }
+                        .clickable(onClick = onClose),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), null, Modifier.size(17.dp), tint = p.mutedText)
                 }
             }
             Spacer(Modifier.height(4.dp))
-            content()
+            Box {
+                Column(
+                    Modifier.let { if (scrollable) it.verticalScroll(scrollState) else it }
+                        .padding(bottom = 96.dp),
+                    content = content
+                )
+                // Bottom fade while more content sits below, so the last
+                // visible row never looks like the end of the sheet.
+                if (scrollable && scrollState.canScrollForward) {
+                    Box(
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(40.dp)
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(Color.Transparent, pfCard())
+                                )
+                            )
+                    )
+                }
+            }
         }
     }
 }

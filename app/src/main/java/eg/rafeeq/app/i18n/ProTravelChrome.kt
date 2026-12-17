@@ -11,8 +11,8 @@ package eg.rafeeq.app.i18n
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
-        // 17 Dec 2026: the Play-only subscription note, keyed by the whole sentence.
-        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "This build subscribes through Google Play. Check that the internet works and that the Google account is signed in on this device, then try again. If you subscribed before, restore your purchases from the button below.",
+        "أوفر {percent}٪" to "Save {percent}%",
+        "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
         "ما قدرناش نوصل بالسيرفر. اتأكد من النت وجرّب تاني — مفيش حاجة اتسجلت." to "We could not reach the server. Check your connection and try again — nothing was saved.",
         "حصل خطأ والطلب ما اتسجلش. جرّب تاني." to "Something went wrong and nothing was saved. Try again.",
         "العملية ما تمتش. جرّب تاني." to "It did not go through. Try again.",
@@ -282,7 +282,6 @@ object ProTravelChrome {
         "حتى" to "until",
         "المجاني" to "Free",
         "الاشتراك مش متاح دلوقتي. جرّب تاني بعدين." to "Subscriptions are not available right now. Try again later.",
-        // 18 Dec 2026: the manual Pro subscription screen, its plan and route labels and the request summary.
         "طلب تفعيل Pro" to "Pro activation request",
         "تاريخ التحويل {date}" to "Transfer date {date}",
         "صورة التحويل {v}" to "Transfer screenshot {v}",

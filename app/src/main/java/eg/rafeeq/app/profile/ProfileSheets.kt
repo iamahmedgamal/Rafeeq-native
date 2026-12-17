@@ -69,11 +69,19 @@ fun SourcesSheetBody(
     LaunchedEffect(trainsSources) {
         trainsEntries = trainsSources?.let { runCatching { it.collectSourceEntries() }.getOrNull() }
     }
-    @Composable fun L(t: String, u: String) = Text(t, Modifier.clickable { openUrl(u) }.padding(vertical = 4.dp), fontSize = 12.sp, lineHeight = 28.sp, color = link, textDecoration = TextDecoration.Underline)
+    @Composable fun L(t: String, u: String) = Row(
+        Modifier.clickable { openUrl(u) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text("\u2066" + t + "\u2069", Modifier.weight(1f, fill = false), fontSize = 12.sp, lineHeight = 28.sp, color = link, textDecoration = TextDecoration.Underline, style = TextStyle(textDirection = TextDirection.ContentOrLtr))
+        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = link)
+    }
     @Composable fun S(title: String, body: String, linkText: String? = null, url: String? = null) = Column {
         Text(title, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
         Text(body, fontSize = 12.sp, lineHeight = 28.sp, color = c)
         if (linkText != null && url != null) L(linkText, url)
+        HorizontalDivider(color = pfLine(), modifier = Modifier.padding(top = 12.dp))
     }
     // Item 13 (2026-12-09): this page is the ONLY place sources live in the app. No screen, card or row
     // anywhere else carries a source line — every section below is the full attribution for its area.
@@ -191,7 +199,7 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(if (eg.rafeeq.app.i18n.Strings.lang == "en") enName else ar, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link)
-                        Text(d, fontSize = 12.sp, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text("\u2066" + d + "\u2069", fontSize = 12.sp, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
                     Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(14.dp), tint = link)
                 }
@@ -212,7 +220,10 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
                 s.paragraphs.forEach { Text(HomeProfileChrome.tr(it.replace(AccountDeletion.EMAIL, "{AccountDeletion_EMAIL}"), mapOf("AccountDeletion_EMAIL" to AccountDeletion.EMAIL)), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
             }
         }
-        Text(HomeProfileChrome.tr("سياسة الخصوصية في المتصفح"), Modifier.clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
+        Row(Modifier.clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(HomeProfileChrome.tr("سياسة الخصوصية في المتصفح"), fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
+            Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = link)
+        }
         BackButton(onClose, Modifier.padding(top = 8.dp))
     }
 }

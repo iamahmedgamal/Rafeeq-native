@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -28,6 +27,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -53,6 +54,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     val all = repo.intercity
     val opts = remember(all) { TransitModel.intercityOptions(all) }
     var company by remember { mutableStateOf("الكل") }; var from by remember { mutableStateOf("الكل") }; var to by remember { mutableStateOf("الكل") }; var q by remember { mutableStateOf("") }
+    var catalogueOpen by rememberSaveable { mutableStateOf(false) }
     val idx = TransitModel.filterIntercity(all, company, from, to, q)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -60,17 +62,33 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // station fields and «اعرض الرحلات» are on screen together when the tab opens, instead of
         // the start-station field sitting above the fold behind the catalogue card.
         BusBoardHost()
-        RfCard { Column(Modifier.fillMaxWidth()) { Bold(TransitServicesChrome.tr("سوبر جيت"), 14); Muted(TransitServicesChrome.tr("اختر من وإلى أو ابحث بالشركة")) }
+        // ONE form on screen: the live board above is the form. The
+        // catalogue search used to stack a second from/to/company form
+        // directly under it; it now sits behind one 52dp disclosure row.
+        RfCard {
+            val p = LocalRafeeq.current
+            Row(
+                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+                    .clickable { catalogueOpen = !catalogueOpen }
+                    .padding(horizontal = RafeeqSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(TransitServicesChrome.tr("ابحث في كتالوج الشركات"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), modifier = Modifier.weight(1f))
+                Text(if (catalogueOpen) "▴" else "▾", color = p.selectedText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+            }
+            if (catalogueOpen) {
+            Column(Modifier.fillMaxWidth()) { Bold(TransitServicesChrome.tr("سوبر جيت"), 14); Muted(TransitServicesChrome.tr("اختر من وإلى أو ابحث بالشركة")) }
             SelectField(opts.froms, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to (it))) })
             SelectField(opts.tos, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to (it))) })
             SelectField(opts.companies, company, { company = it }, { if (it == "الكل") TransitServicesChrome.tr("الشركة: الكل") else it })
             SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم مدينة أو شركة..."))
+            }
         }
         // The live board now leads the tab (above); the catalogue card, the directory and the
         // dated price panel stay below it as they were.
         // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
         // the emptiest thing on this screen. The live board above it is the real answer.
-        idx.forEach { i -> val it = all[i]
+        if (catalogueOpen) idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(it.s("badge")) }
                 Body(it.s("route"), 12, bold = true)
                 val manualEdit = (it["contentEdit"] as? JMap)?.get("verification") == "unconfirmed"
@@ -148,9 +166,13 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     ) {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = if (chosen) p.selectedText else mutedColor())
-        Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = RafeeqType.body,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
-            color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = RafeeqType.body,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
+                color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
+            Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+        }
     }
 }
 
@@ -210,12 +232,15 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 TransitBand(TransitServicesChrome.tr("النقل العام"), TransitServicesChrome.tr("ميني باص وأتوبيسات بأرقام خطوطها."))
                 PlaceField(TransitServicesChrome.tr("هتركب من"), from) { picker = "from" }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { val t = from; from = to; to = t }, modifier = Modifier.height(48.dp)) {
-                        PublicSwapGlyph(color = p.brand)
-                        Spacer(Modifier.size(RafeeqSpacing.sm))
-                        Text(TransitServicesChrome.tr("بدّل المكانين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
-                    }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Box(
+                        Modifier.size(44.dp).clip(RoundedCornerShape(999.dp))
+                            .background(p.selectedFill)
+                            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
+                            .clickable { val t = from; from = to; to = t }
+                            .semantics { contentDescription = TransitServicesChrome.tr("بدّل المكانين") },
+                        contentAlignment = Alignment.Center,
+                    ) { PublicSwapGlyph(color = p.selectedText) }
                 }
                 PlaceField(TransitServicesChrome.tr("هتنزل في"), to) { picker = "to" }
                 // FlowRow, not LazyRow: a lazy row inside this scrolling
@@ -270,6 +295,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             }
         }
         if (idx.size > shownCount) SmallButton(TransitServicesChrome.tr("عرض خطوط أكتر ({remaining} باقي)", mapOf("remaining" to (idx.size - shownCount))), { shownCount += 60 })
+        Spacer(Modifier.height(96.dp))
     }
     // Local val copy before the null check: delegated state cannot smart-cast.
     val openPicker = picker

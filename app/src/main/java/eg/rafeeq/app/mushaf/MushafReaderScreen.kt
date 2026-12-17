@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -313,8 +316,27 @@ fun MushafReaderScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onClose != null) {
-                    TextButton(onClick = onClose, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
-                        Text(WorshipChrome.tr("رجوع"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                    // 40dp bordered chip with a clear chevron: a bare text
+                    // label read as a caption, not a button (2026-12-18).
+                    Row(
+                        modifier = Modifier.height(40.dp)
+                            .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                            .combinedClickable(onClick = onClose)
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            painterResource(
+                                if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+                                    eg.rafeeq.app.R.drawable.lucide_chevron_right
+                                else eg.rafeeq.app.R.drawable.lucide_chevron_left
+                            ),
+                            contentDescription = null,
+                            tint = colors.accentText,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(WorshipChrome.tr("رجوع"), color = colors.accentText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
                     }
                 }
                 // The printed cartouche can sit under this opaque bar, so the
@@ -330,8 +352,10 @@ fun MushafReaderScreen(
                     maxLines = 1,
                     softWrap = false,
                 )
-                TextButton(
-                    onClick = {
+                Row(
+                    modifier = Modifier.height(40.dp)
+                        .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                        .combinedClickable(onClick = {
                         val next = when (mode) {
                             MushafSettings.ReaderMode.DAY -> MushafSettings.ReaderMode.SEPIA
                             MushafSettings.ReaderMode.SEPIA -> MushafSettings.ReaderMode.NIGHT
@@ -339,15 +363,30 @@ fun MushafReaderScreen(
                         }
                         mode = next
                         settings.mode = next
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)
+                        })
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    Icon(
+                        painterResource(
+                            when (mode) {
+                                MushafSettings.ReaderMode.DAY -> eg.rafeeq.app.R.drawable.lucide_sun
+                                MushafSettings.ReaderMode.SEPIA -> eg.rafeeq.app.R.drawable.lucide_book_open
+                                MushafSettings.ReaderMode.NIGHT -> eg.rafeeq.app.R.drawable.lucide_moon
+                            }
+                        ),
+                        contentDescription = null,
+                        tint = colors.accentText,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Text(
                         when (mode) {
                             MushafSettings.ReaderMode.DAY -> WorshipChrome.tr("نهاري")
                             MushafSettings.ReaderMode.SEPIA -> WorshipChrome.tr("ورقي")
                             MushafSettings.ReaderMode.NIGHT -> WorshipChrome.tr("ليلي")
                         },
+                        color = colors.accentText,
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                         maxLines = 1, softWrap = false
                     )
@@ -425,15 +464,20 @@ fun MushafReaderScreen(
                         // 2026-12-17). Crop the empty lower sheet for page 1
                         // only, so Fit enlarges and centres the text. Page
                         // 604 and every other page keep the full sheet.
-                        val bitmap = remember(fullBitmap, state.page) {
-                            if (fullBitmap != null && state.page == 1) {
-                                val cropH = (fullBitmap.height * 0.54f).toInt()
-                                    .coerceIn(1, fullBitmap.height)
-                                android.graphics.Bitmap.createBitmap(
-                                    fullBitmap, 0, 0, fullBitmap.width, cropH
-                                )
-                            } else fullBitmap
+                        // Page 1: trim to the printed content itself (ink
+                        // bounding box + a safety margin), not a fixed 54%
+                        // of the sheet. The fixed crop kept the blank sheet
+                        // margin above the gilded cartouche, so the text sat
+                        // small between two voids. Trimming to the ink keeps
+                        // the whole frame (margin included), fills the width,
+                        // and the offsets below keep tap-to-ayah exact.
+                        val trimmed = remember(fullBitmap, state.page) {
+                            if (fullBitmap != null && state.page == 1) trimToInk(fullBitmap)
+                            else null
                         }
+                        val bitmap = trimmed?.bitmap ?: fullBitmap
+                        val cropLeft = trimmed?.left ?: 0
+                        val cropTop = trimmed?.top ?: 0
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
@@ -453,7 +497,13 @@ fun MushafReaderScreen(
                                 // through, so drawing and hit-testing agree.
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
-                                    .fillMaxSize()
+                                    .then(
+                                        if (state.page == 1) Modifier.align(Alignment.TopCenter)
+                                            .fillMaxWidth()
+                                            .aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat())
+                                            .padding(top = 8.dp)
+                                        else Modifier.fillMaxSize()
+                                    )
                                     .onSizeChanged { pageImageSize = it }
                                     .pointerInput(bitmap, state.meta, state.isPlaying) {
                                         // Quran-app gestures (2026-12-10,
@@ -485,6 +535,9 @@ fun MushafReaderScreen(
                                                     bitmapWidth = bitmap.width,
                                                     bitmapHeight = bitmap.height,
                                                     fullBitmapHeight = fullBitmap?.height ?: bitmap.height,
+                                                    fullBitmapWidth = fullBitmap?.width ?: bitmap.width,
+                                                    cropLeft = cropLeft,
+                                                    cropTop = cropTop,
                                                     reader = reader,
                                                     ayahs = state.meta?.ayahs.orEmpty()
                                                 )
@@ -527,6 +580,9 @@ fun MushafReaderScreen(
                                                     bitmapWidth = bitmap.width,
                                                     bitmapHeight = bitmap.height,
                                                     fullBitmapHeight = fullBitmap?.height ?: bitmap.height,
+                                                    fullBitmapWidth = fullBitmap?.width ?: bitmap.width,
+                                                    cropLeft = cropLeft,
+                                                    cropTop = cropTop,
                                                     reader = reader,
                                                     ayahs = state.meta?.ayahs.orEmpty()
                                                 )
@@ -749,7 +805,7 @@ fun MushafReaderScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StripButton(WorshipChrome.tr("السابق"), eg.rafeeq.app.R.drawable.lucide_chevron_right,
                         enabled = state.page > 1, tint = colors.ink) { reader.previousPage() }
-                    StripButton(WorshipChrome.tr("التالي"), eg.rafeeq.app.R.drawable.lucide_chevron_forward,
+                    StripButton(WorshipChrome.tr("التالي"), eg.rafeeq.app.R.drawable.lucide_chevron_left,
                         enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink) { reader.nextPage() }
                     StripButton(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
@@ -1066,6 +1122,56 @@ private fun android.graphics.ColorMatrix.toComposeColorMatrix(): ColorMatrix {
     return ColorMatrix(values)
 }
 
+
+/** A page-1 bitmap trimmed to its printed ink, with where the trim started. */
+private class TrimmedPage(val bitmap: android.graphics.Bitmap, val left: Int, val top: Int)
+
+/**
+ * Crops [source] to the bounding box of its dark ink plus a 1.5% safety
+ * margin, so the gilded frame is never cut. Falls back to the old top-54%
+ * crop when no ink is found or the ink spans nearly the whole sheet (the
+ * trim would gain nothing). Scans every 4th pixel: the frame and text are
+ * thick enough that nothing printed is missed.
+ */
+private fun trimToInk(source: android.graphics.Bitmap): TrimmedPage {
+    val step = 4
+    var minX = source.width; var minY = source.height; var maxX = -1; var maxY = -1
+    var y = 0
+    while (y < source.height) {
+        var x = 0
+        while (x < source.width) {
+            val px = source.getPixel(x, y)
+            val lum = (android.graphics.Color.red(px) * 299 +
+                android.graphics.Color.green(px) * 587 +
+                android.graphics.Color.blue(px) * 114) / 1000
+            if (lum < 190) {
+                if (x < minX) minX = x
+                if (x > maxX) maxX = x
+                if (y < minY) minY = y
+                if (y > maxY) maxY = y
+            }
+            x += step
+        }
+        y += step
+    }
+    if (maxX < 0 || maxY - minY > source.height * 0.92f) {
+        val cropH = (source.height * 0.54f).toInt().coerceIn(1, source.height)
+        return TrimmedPage(
+            android.graphics.Bitmap.createBitmap(source, 0, 0, source.width, cropH), 0, 0
+        )
+    }
+    val marginX = (source.width * 0.015f).toInt()
+    val marginY = (source.height * 0.015f).toInt()
+    val left = (minX - marginX).coerceAtLeast(0)
+    val top = (minY - marginY).coerceAtLeast(0)
+    val right = (maxX + step + marginX).coerceAtMost(source.width)
+    val bottom = (maxY + step + marginY).coerceAtMost(source.height)
+    return TrimmedPage(
+        android.graphics.Bitmap.createBitmap(source, left, top, right - left, bottom - top),
+        left, top
+    )
+}
+
 /**
  * Pure ContentScale.Fit mapping: a tap offset in the image composable's
  * layout coordinates → the tapped point in bitmap-pixel coordinates.
@@ -1126,6 +1232,9 @@ private fun hitTestPageImage(
     bitmapWidth: Int,
     bitmapHeight: Int,
     fullBitmapHeight: Int = bitmapHeight,
+    fullBitmapWidth: Int = bitmapWidth,
+    cropLeft: Int = 0,
+    cropTop: Int = 0,
     reader: MushafReader,
     ayahs: List<MushafAyahinfo.PageAyah>
 ): Int? {
@@ -1136,8 +1245,8 @@ private fun hitTestPageImage(
         bitmapWidth = bitmapWidth,
         bitmapHeight = bitmapHeight
     ) ?: return null
-    val xDb = bitmapPx.x * (MushafConfig.ARCHIVE_IMAGE_WIDTH.toFloat() / bitmapWidth)
-    val yDb = bitmapPx.y * (MushafConfig.ARCHIVE_IMAGE_HEIGHT.toFloat() / fullBitmapHeight)
+    val xDb = (cropLeft + bitmapPx.x) * (MushafConfig.ARCHIVE_IMAGE_WIDTH.toFloat() / fullBitmapWidth)
+    val yDb = (cropTop + bitmapPx.y) * (MushafConfig.ARCHIVE_IMAGE_HEIGHT.toFloat() / fullBitmapHeight)
     val hit = reader.tapImageAt(xDb, yDb) ?: return null
     return ayahs.indexOfFirst { it.sura == hit.sura && it.numberInSurah == hit.ayah }
         .takeIf { it >= 0 }

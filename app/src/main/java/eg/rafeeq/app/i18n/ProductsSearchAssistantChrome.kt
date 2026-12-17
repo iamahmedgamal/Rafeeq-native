@@ -7,10 +7,8 @@ package eg.rafeeq.app.i18n
  * stopwords, or matching regexes, which stay Arabic so matching keeps working.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 324 (289 generated from one source for both surfaces; 13 barcode/report entries
- * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants; 22 product-sheet
- * fact/category/alternatives labels added native-side 17 Dec 2026, kept from our tree because
- * Muse's bundle predates them — web mirror owed).
+ * Entries: 302 (289 generated from one source for both surfaces; 13 barcode/report entries
+ * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants — web mirror owed).
  * Web mirror: src/utils/productsSearchAssistantI18n.js.
  */
 object ProductsSearchAssistantChrome {
@@ -193,18 +191,6 @@ object ProductsSearchAssistantChrome {
         "دليل الخدمات الحكومية" to "Government services directory",
         "دليل المدارس" to "Schools directory",
         "دليل المنتجات" to "Products directory",
-        // 18 Dec 2026: the two search subtitles that were the only display text missing from this dictionary. The
-        // fifth argument of a SearchItem is its keyword line, which stays Arabic because it matches Arabic queries.
-        "بوصلة القبلة والكعبة" to "Qibla compass and the Kaaba",
-        "استماع وتلاوة" to "Listening and recitation",
-        // 18 Dec 2026: literal parts of search titles that carry a station, surah or bus number, so the variable
-        // stays a variable and only the words around it translate.
-        "محطة" to "Station",
-        "سورة" to "Surah",
-        "أتوبيس" to "Bus",
-        "موقف ميكروباص" to "Microbus stand",
-        "الفجر والظهر والعصر والمغرب والعشاء" to "Fajr, Dhuhr, Asr, Maghrib and Isha",
-        "راديو القرآن" to "Quran radio",
         "ده سجل على مستوى العلامة، مش منتج بعينه." to "This is a brand-level record, not one specific product.",
         "ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق." to "This doesn’t mean there are no products. Try opening the section again, and if the problem continues, update the app.",
         "ده مش معناه إنه مش مقاطعة." to "This does not mean it is not boycotted.",
@@ -277,6 +263,8 @@ object ProductsSearchAssistantChrome {
         "مسح الكل" to "Delete all",
         "مش في قائمة المقاطعة" to "Not boycotted",
         "مش مقاطعة {count}" to "Not boycotted {count}",
+        "مش مقاطعة" to "Not boycotted",
+        "مش في قائمة المقاطعة — غير مؤكد" to "Not on the boycott list — not confirmed",
         "مش في قائمة المقاطعة — غير مؤكد {count}" to "Not on the boycott list — not confirmed {count}",
         "مصحف رفيق" to "Rafeeq Mushaf",
         "مصدر الحملة" to "Campaign source",
@@ -344,6 +332,12 @@ object ProductsSearchAssistantChrome {
         "مياه" to "Water",
         "معلبات" to "Canned",
         "أخرى" to "Other",
+        "بوصلة القبلة والكعبة" to "Qibla compass and the Kaaba",
+        "استماع وتلاوة" to "Listening and recitation",
+        "أتوبيس" to "Bus",
+        "موقف ميكروباص" to "Microbus stand",
+        "الفجر والظهر والعصر والمغرب والعشاء" to "Fajr, Dhuhr, Asr, Maghrib and Isha",
+        "راديو القرآن" to "Quran radio",
         "مش في قائمة المقاطعة {count}" to "Not on the boycott list {count}",
         "العلامة" to "Brand",
         "الشركة الأم" to "Parent company",
@@ -354,7 +348,6 @@ object ProductsSearchAssistantChrome {
         "الباركود" to "Barcode",
         "بدائل مذكورة في سجل المراجعة (مش تقييم حالي)" to "Alternatives named in the review record (not a current assessment)",
         "بدائل من نفس التصنيف" to "Alternatives in the same category",
-        // 18 Dec 2026: the barcode screen notes, kept as parts so each part is a key of its own.
         "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج " to "This barcode is not in the guide yet. Not appearing does not mean the product ",
         "مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه." to "is not boycotted, and does not mean it is boycotted — it means we have no verified record of it.",
         "رفيق بيستخدم الكاميرا لمسح الباركود بس. الصورة ما بتتخزنش وما " to "Rafeeq uses the camera only to scan the barcode. The image is not stored and does not ",
@@ -362,7 +355,6 @@ object ProductsSearchAssistantChrome {
         "الباركود بإيدك وهتوصل لنفس النتيجة." to "digits by hand and you get the same result.",
         "الكاميرا مش مفعّلة. اكتب أرقام الباركود بإيدك، أو فعّل إذن " to "The camera is off. Type the barcode digits by hand, or turn on camera ",
         "الكاميرا من إعدادات التطبيق لو حابب تمسح." to "permission in the app settings if you want to scan.",
-        // 18 Dec 2026: the product sheet's verdict wording, the consumer-rights checklist and the coverage note.
         "مش في قائمة" to "Not on a list",
         "في قائمة المقاطعة" to "On the boycott list",
         "في قائمة" to "On a list",
@@ -372,13 +364,11 @@ object ProductsSearchAssistantChrome {
         "لو ما اتحلتش، روح لأقرب جمعية لحماية المستهلك." to "If that does not settle it, go to the nearest consumer protection association.",
         "بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وارفق صورة من الفاتورة." to "Then file a complaint with the Consumer Protection Agency (hotline {hotline}) and attach a photo of the receipt.",
         "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
-        // 18 Dec 2026: the directory licence notice, kept as parts so each part is a key of its own.
         "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. " to "The guide shows products that have sources, the date each was reviewed, and the alternatives available in every record. ",
         "عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " to "A product not appearing as boycotted does not mean it is not boycotted. ",
         "Open Food Facts (ومعاه مشروعيه الشقيقين: Open Beauty Facts و Open Products Facts)، " to "Open Food Facts (with its sibling projects Open Beauty Facts and Open Products Facts), ",
         "المتاحة تحت رخصة ODbL 1.0. " to "available under the ODbL 1.0 licence. ",
         "المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار." to "The extract used here is available under the same licence (share-alike) from the notice page.",
-        // 18 Dec 2026: the assistant thread line.
         "{n} رسالة" to "{n} messages",
     )
 

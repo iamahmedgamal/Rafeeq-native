@@ -17,8 +17,8 @@ object PrayerCountdown {
         if (totalMinutes <= 0) return ""
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        val hoursPart = if (hours > 0) WorshipChrome.tr("{h}س ", mapOf("h" to (hours))) else ""
-        return WorshipChrome.tr("بعد {hours}{minutes}د", mapOf("hours" to (hoursPart), "minutes" to (minutes)))
+        val hoursPart = if (hours > 0) WorshipChrome.tr("{h} س ", mapOf("h" to (hours))) else ""
+        return WorshipChrome.tr("بعد {hours}{minutes} د", mapOf("hours" to (hoursPart), "minutes" to (minutes)))
     }
 
     /** Next wall-clock minute boundary strictly after [nowMillis], for widget refresh alarms. */
