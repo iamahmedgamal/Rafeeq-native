@@ -1387,6 +1387,17 @@ object TransitServicesChrome {
         "اقتراحك قيد المراجعة" to "Your suggestion is under review",
         "اقتراحك اتقبل وبيظهر للمستخدمين" to "Your suggestion was approved and is shown to users",
         "اقتراحك ما اتقبلش" to "Your suggestion was not approved",
+        // 18 Dec 2026: the travel-price summary, coverage notes and source links (TransportPrices).
+        "أسعار قطارات ليوم " to "Train prices for ",
+        "أسعار أتوبيسات جو باص وسوبر جيت ليوم " to "Go Bus and Superjet bus prices for ",
+        "أقل سعر ظاهر لرحلات يوم " to "Lowest price shown for trips on ",
+        " فقط" to " only",
+        ". مش سعر ثابت، وأيام تانية ممكن تفرق. " to ". Not a fixed price, and other days can differ. ",
+        "مش كل خطوط جو باص وسوبر جيت ولا باقي الشركات. أسماء محطات سوبر جيت من الشركة إنجليزي فقط، والعربي المعروض هو اسم المدينة." to "Not every Go Bus and Superjet line, nor every other company. Superjet station names come from the company in English only, and the Arabic shown is the city name.",
+        "مفيش رحلات مقروءة للخط ده يوم العينة. ده مش معناه إن مفيش رحلات." to "No readable trips for this line on the sample day. That does not mean there are no trips.",
+        "اعرض أكتر ({n})" to "Show more ({n})",
+        "قطار " to "Train ",
+        " دقيقة" to " min",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

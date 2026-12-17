@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 /**
  * Port of components/TransportPrices.jsx: the dated "starting price" panel legacy mounts at the bottom of the trains
  * and intercity tabs.
@@ -140,8 +142,8 @@ object TransportPrices {
      * port reads the same day from the index instead, so a new snapshot can never sit under an old date line.
      */
     fun title(kind: String, travelDate: String): String =
-        (if (kind == "train") "أسعار قطارات ليوم " else "أسعار أتوبيسات جو باص وسوبر جيت ليوم ") +
-            DateFormat.dmy(travelDate) + " (عينة)"
+        (if (kind == "train") TransitServicesChrome.tr("أسعار قطارات ليوم ") else TransitServicesChrome.tr("أسعار أتوبيسات جو باص وسوبر جيت ليوم ")) +
+            DateFormat.dmy(travelDate) + TransitServicesChrome.tr(" (عينة)")
 
     /**
      * The amber line: the day the sample covers and what it does not cover.
@@ -150,31 +152,31 @@ object TransportPrices {
      * day only, not a fixed price, partial coverage.
      */
     fun sampleNote(kind: String, dates: Dates): String =
-        "أقل سعر ظاهر لرحلات يوم " + DateFormat.dmy(dates.travelDate) + " فقط" +
-            ". مش سعر ثابت، وأيام تانية ممكن تفرق. " + coverage(kind)
+        TransitServicesChrome.tr("أقل سعر ظاهر لرحلات يوم ") + DateFormat.dmy(dates.travelDate) + TransitServicesChrome.tr(" فقط") +
+            TransitServicesChrome.tr(". مش سعر ثابت، وأيام تانية ممكن تفرق. ") + coverage(kind)
 
     fun sampleNote(kind: String, travelDate: String, fetchedAt: String): String =
-        "أقل سعر ظاهر لرحلات يوم " + DateFormat.dmy(travelDate) + " فقط" +
-            ". مش سعر ثابت، وأيام تانية ممكن تفرق. " + coverage(kind)
+        TransitServicesChrome.tr("أقل سعر ظاهر لرحلات يوم ") + DateFormat.dmy(travelDate) + TransitServicesChrome.tr(" فقط") +
+            TransitServicesChrome.tr(". مش سعر ثابت، وأيام تانية ممكن تفرق. ") + coverage(kind)
 
     fun coverage(kind: String): String = if (kind == "train")
-        "التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها."
+        TransitServicesChrome.tr("التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها.")
     else
-        "مش كل خطوط جو باص وسوبر جيت ولا باقي الشركات. أسماء محطات سوبر جيت من الشركة إنجليزي فقط، والعربي المعروض هو اسم المدينة."
+        TransitServicesChrome.tr("مش كل خطوط جو باص وسوبر جيت ولا باقي الشركات. أسماء محطات سوبر جيت من الشركة إنجليزي فقط، والعربي المعروض هو اسم المدينة.")
 
-    val TRAIN_SOURCE = "حجز تذاكر السكة الحديد (ENR)" to "https://obs.enr.gov.eg/"
+    val TRAIN_SOURCE = TransitServicesChrome.tr("حجز تذاكر السكة الحديد (ENR)") to "https://obs.enr.gov.eg/"
     val BUS_SOURCES = listOf("جو باص" to "https://go-bus.com/", "سوبر جيت" to "https://www.superjet.com.eg/")
     fun sources(kind: String): List<Pair<String, String>> = if (kind == "train") listOf(TRAIN_SOURCE) else BUS_SOURCES
 
     /** Legacy prints this right after the source links: the data is the operator's, not Rafeeq's. */
-    const val SOURCES_TAIL = "(مواقع الشركات نفسها، مش رفيق)"
+    val SOURCES_TAIL = TransitServicesChrome.tr("(مواقع الشركات نفسها، مش رفيق)")
 
-    const val INDEX_FAILED = "القائمة ما اتحمّلتش. جرّب تاني."
-    const val ROWS_FAILED = "أسعار الخط ده ما اتحمّلتش. جرّب تاني."
-    const val EMPTY = "مفيش رحلات مقروءة للخط ده يوم العينة. ده مش معناه إن مفيش رحلات."
-    const val FROM = "من"
-    const val TO = "إلى"
-    fun more(n: Int) = "اعرض أكتر ($n)"
+    val INDEX_FAILED = TransitServicesChrome.tr("القائمة ما اتحمّلتش. جرّب تاني.")
+    val ROWS_FAILED = TransitServicesChrome.tr("أسعار الخط ده ما اتحمّلتش. جرّب تاني.")
+    val EMPTY = TransitServicesChrome.tr("مفيش رحلات مقروءة للخط ده يوم العينة. ده مش معناه إن مفيش رحلات.")
+    val FROM = TransitServicesChrome.tr("من")
+    val TO = TransitServicesChrome.tr("إلى")
+    fun more(n: Int) = TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to n))
 
     /**
      * Legacy `shown`: the rows for the picked destination, trains ordered by departure time and buses by starting
@@ -200,7 +202,7 @@ object TransportPrices {
 
     /** Row heading: the train number with its type and class, or the operator with its class for a bus. */
     fun headLine(mode: String, r: JMap): String = if (mode == "train") {
-        "قطار " + T.strOr(r["trainNumber"]) +
+        TransitServicesChrome.tr("قطار ") + T.strOr(r["trainNumber"]) +
             T.strOr(r["trainTypeAr"]).takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty() +
             classText(r["serviceClassAr"]).takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
     } else listOf(T.strOr(r["operator"]).trim(), classText(r["serviceClass"]))
@@ -220,7 +222,7 @@ object TransportPrices {
             if (dep.isNotEmpty() && arr.isNotEmpty()) line += " · $dep ← $arr"
         }
         val dur = r["durationMinutes"] as? Double
-        if (dur != null && dur != 0.0) line += " · " + T.str(dur) + " دقيقة"
+        if (dur != null && dur != 0.0) line += " · " + T.str(dur) + TransitServicesChrome.tr(" دقيقة")
         return line
     }
 
