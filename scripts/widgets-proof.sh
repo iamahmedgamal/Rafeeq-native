@@ -376,9 +376,11 @@ else
 fi
 # بحث المحطات بعد فلتر ميوز: بنفتح شيت محطة القيام وبنشوف القايمة كلها — مكاتب الصرف
 # والاشتراكات المفروض مش ظاهرة، والاستثناء (محطة مستخدمة في رحلة) بيفضل.
-tap "محطة القيام" >/dev/null 2>&1 || tap "القاهرة" >/dev/null 2>&1 || true
-sleep 4
-dump; shot 44-station-sheet; keep 44-station-sheet; texts > "$OUT/44-station-sheet-text.txt"
+# نرجع لتاب القطارات الأول، وبعدين نضغط خانة «محطة القيام» (القاهرة) — الضغط على «محطة القيام»
+# لوحده مش بيفتح الشيت لأنها عنوان مش حقل.
+tap "القطارات" >/dev/null 2>&1 || true; sleep 4; dump
+tap "القاهرة" >/dev/null 2>&1 || true; sleep 4; dump
+shot 44-station-sheet; keep 44-station-sheet; texts > "$OUT/44-station-sheet-text.txt"
 log "station sheet: $(head -c 300 "$OUT/44-station-sheet-text.txt")"
 log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 # «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
