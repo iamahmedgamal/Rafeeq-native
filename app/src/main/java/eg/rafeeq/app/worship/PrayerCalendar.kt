@@ -75,7 +75,9 @@ object PrayerCalendar {
         val h12 = hour % 12
         val clock = "${if (h12 == 0) 12 else h12}:$minute"
         if (lang == "en") return "$clock ${if (hour < 12) "AM" else "PM"}"
-        return clock.padStart(5, '0') + " " + (if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م"))
+        // No zero padding (prayerCalendar.js:132, Muse 17 Dec): «4:52 ص», not «04:52 ص». The widget
+        // pads in its own formatTime, where Ahmed saw «05:12 ص» and asked for it.
+        return clock + " " + (if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م"))
     }
 
     val PRAYER_METHODS_AR get() = mapOf(
