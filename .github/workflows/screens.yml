@@ -93,6 +93,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           OUT: shots
+          # كل لقطة بتطبع أول ١٢ حرف من الهاش في ركنها (Muse, 18 Dec): الصورة تبقى دليل قايم بذاته.
+          GIT_SHA: ${{ github.sha }}
         with:
           api-level: 34
           target: default

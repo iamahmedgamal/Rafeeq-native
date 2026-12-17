@@ -9,7 +9,20 @@ OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
 log() { echo "[wproof] $*"; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
-shot() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; }
+# كل لقطة بتطبع الهاش اللي اتبنت منه في ركنها، من السكربت نفسه — عشان الصورة تبقى دليل قايم
+# بذاته مش محتاجة تقرير جنبها (ميوز، ١٨ ديسمبر). لو مفيش ImageMagick على الماكينة بنكتب ملف
+# الهاش جنب الصورة وبنقول في اللوج إن الطباعة ما حصلتش، بدل ما ندّعي إنها حصلت.
+stamp() { # stamp <png>
+  local f=$1 h=${GIT_SHA:-}
+  [ -n "$h" ] || { log "stamp: مفيش GIT_SHA"; return 0; }
+  if command -v convert >/dev/null 2>&1; then
+    convert "$f" -gravity SouthWest -pointsize 26 -fill '#7CF7C4' -undercolor '#000000B0' \
+      -annotate +14+14 " ${h:0:12} " "$f" 2>/dev/null && { printf '%s' "$h" > "${f%.png}.hash.txt"; return 0; }
+  fi
+  printf '%s' "$h" > "${f%.png}.hash.txt"
+  log "stamp: ImageMagick مش موجود — الهاش مكتوب في ${f%.png}.hash.txt"
+}
+shot() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; stamp "$OUT/$1.png"; }
 keep() { cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; }
 texts() { python3 - /tmp/ui.xml <<'PY'
 import sys, xml.etree.ElementTree as ET
