@@ -220,7 +220,7 @@ fun ManualProBlock(
                 // and put the lane on the left in English, under the R (Muse, 17 Dec 2026).
                 // Still read through the kit helper: it is the same 64dp in a release build, and a
                 // debug build can photograph the lane at 0 for a before/after on one hash (9 Dec rule).
-                modifier = Modifier.fillMaxWidth().padding(PaddingValues.Absolute(right = eg.rafeeq.app.ui.kit.fabLaneDp().dp)).heightIn(min = 44.dp),
+                modifier = Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding()).heightIn(min = 44.dp),
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {
