@@ -12,6 +12,12 @@ object SchoolsChrome {
         "دليل المدارس · رفيق" to "Schools directory · Rafeeq",
         "دليل المدارس" to "Schools directory",
         "الكل" to "All",
+        // 17 Dec 2026: the school-type filter chips. The values are data keys compared against the records, so only
+        // the label shown on the chip is translated here (Ahmed: a chip the user presses must speak their language).
+        "التكنولوجيا التطبيقية" to "Applied Technology",
+        "إنترناشونال" to "International",
+        "لغات / خاص" to "Languages / Private",
+
         "مدارس خاصة لغات" to "Private language schools",
         "إنترناشونال (أمريكي/بريطاني)" to "International (American/British)",
         "مدارس التكنولوجيا التطبيقية" to "Applied technology schools",
