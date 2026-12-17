@@ -112,6 +112,8 @@ jobs:
             adb shell run-as eg.rafeeq.app cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
             adb shell run-as eg.rafeeq.app cat shared_prefs/rafeeq_local.xml | tee shots/prefs-written.txt
             cp -r app/build/test-results shots/test-results 2>/dev/null || true
+            # The model lock is generated from the app; the test writes it here so a data change can be regenerated from the run instead of guessed.
+            cp app/build/lock-actual.json shots/lock-actual.json 2>/dev/null || true
             bash scripts/widgets-proof.sh
       - uses: actions/upload-artifact@v4
         if: always()

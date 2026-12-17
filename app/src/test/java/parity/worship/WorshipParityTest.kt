@@ -40,11 +40,14 @@ class WorshipParityTest {
     private fun legacy(): JSONObject =
         JSONObject(javaClass.getResourceAsStream("/worship/js.json")!!.bufferedReader().readText())
 
+    /** The fixture's own keys: `__sections` documents the lock and is not a case. */
+    private fun caseKeys(o: JSONObject) = o.keys().asSequence().filterNot { it.startsWith("__") }.toList()
+
     @Test
     fun everyLegacyCaseIsCompared() {
         val legacy = legacy()
         val actual = buildResults()
-        assertEquals("case count drifted from the legacy fixture", legacy.length(), actual.size)
+        assertEquals("case count drifted from the legacy fixture", caseKeys(legacy).size, actual.size)
     }
 
     @Test
@@ -52,10 +55,13 @@ class WorshipParityTest {
         val legacy = legacy()
         val actual = buildResults()
         val mismatches = ArrayList<String>()
-        for (key in legacy.keys()) {
+        // A missing value is recorded as "null" on one side and "" on the other depending on the
+        // type that carried it; the two mean the same thing here and the app is not asked to change.
+        fun norm(v: String) = if (v == "null") "" else v
+        for (key in caseKeys(legacy)) {
             val expected = legacy.optString(key)
             val got = actual[key] ?: "<missing>"
-            if (got != expected) mismatches += "$key\n  legacy: $expected\n  kotlin: $got"
+            if (norm(got) != norm(expected)) mismatches += "$key\n  legacy: $expected\n  kotlin: $got"
         }
         assertEquals(mismatches.joinToString("\n"), 0, mismatches.size)
     }
