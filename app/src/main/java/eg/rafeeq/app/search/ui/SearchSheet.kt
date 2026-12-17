@@ -91,10 +91,10 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                     OutlinedTextField(
                         value = q, onValueChange = { q = it.take(120) }, singleLine = true,
                         placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = 13.sp) },
-                        trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text(ProductsSearchAssistantChrome.tr("مسح"), color = p.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
+                        trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text(ProductsSearchAssistantChrome.tr("مسح"), color = p.brandText, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
                         modifier = Modifier.weight(1f).focusRequester(focus)
                     )
-                    TextButton(onClick = onClose) { Text(ProductsSearchAssistantChrome.tr("إغلاق"), color = p.brand, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = onClose) { Text(ProductsSearchAssistantChrome.tr("إغلاق"), color = p.brandText, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(10.dp))
                 when {
@@ -108,7 +108,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("بطاقة", "ميكروباص", "طوارئ", "سورة الكهف").forEach { chip ->
                                 TextButton(onClick = { q = chip }) {
-                                    Text(ProductsSearchAssistantChrome.tr(chip), color = p.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text(ProductsSearchAssistantChrome.tr(chip), color = p.brandText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }

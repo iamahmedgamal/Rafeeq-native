@@ -186,7 +186,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(if (query.isBlank() && selectedSource == null) TransitServicesChrome.tr("دليل الخدمات") else TransitServicesChrome.tr("نتائج البحث"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text(TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brand, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         }
         if (catalog.isEmpty()) item {
@@ -385,7 +385,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         steps.forEachIndexed { index, step ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
                                 Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-                                    Text("${index + 1}", color = p.brand, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                                    Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(Modifier.width(9.dp))
                                 Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
@@ -438,7 +438,7 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Text(fee.label, modifier = Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            fee.price?.let { price -> Text(price, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            fee.price?.let { price -> Text(price, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         when (fee.state) {
             "undated" -> Text(TransitServicesChrome.tr("صفحة بلا تاريخ"), fontSize = RafeeqType.caption, color = p.goldText)

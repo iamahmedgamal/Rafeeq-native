@@ -105,7 +105,7 @@ fun ProfileScreen(
             }
             Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (notifOn) HomeProfileChrome.tr("الإشعارات مفعّلة") else HomeProfileChrome.tr("الإشعارات مش مفعّلة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                if (!notifOn) Text(HomeProfileChrome.tr("اسمح"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brand,
+                if (!notifOn) Text(HomeProfileChrome.tr("اسمح"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.brandText,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpenPermissions).padding(horizontal = 16.dp, vertical = 10.dp))
             }
             PfRow(R.drawable.lucide_shield_check, HomeProfileChrome.tr("أذونات التطبيق"), onOpenPermissions, hint = HomeProfileChrome.tr("الموقع والإشعارات والبطارية"), last = true)
@@ -270,7 +270,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                             )
                         }
                         Row(Modifier.clip(RoundedCornerShape(12.dp)).background(rafeeqCard()).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(code, fontSize = RafeeqType.body, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, color = p.brand, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
+                            Text(code, fontSize = RafeeqType.body, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, color = p.brandText, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
                             Icon(painterResource(R.drawable.lucide_copy), HomeProfileChrome.tr("نسخ كود الدعوة"), Modifier.size(13.dp), tint = p.brand)
                         }
                     }

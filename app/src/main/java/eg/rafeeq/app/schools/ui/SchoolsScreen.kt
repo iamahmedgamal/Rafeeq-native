@@ -308,7 +308,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
             }
             if (marked && km != null) {
                 Spacer(Modifier.width(6.dp))
-                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Quiet outlined button at the start edge, not a full-width green
@@ -452,7 +452,7 @@ private fun PortalsBlock(ink: Color) {
             ) {
                 Text(HamzaFix.fixHamza(portal.name) ?: portal.name, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(6.dp))
-                Text("افتح ↗", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("افتح ↗", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

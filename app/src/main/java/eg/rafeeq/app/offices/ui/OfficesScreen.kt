@@ -264,7 +264,7 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (marked && km != null) {
-                    Text("${OfficesLogic.formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${OfficesLogic.formatKm(km)} كم", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

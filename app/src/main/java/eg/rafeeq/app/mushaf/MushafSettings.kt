@@ -398,16 +398,24 @@ class MushafSettings(
             ?.takeIf { it in 1..MushafConfig.TOTAL_PAGES } ?: 1
 
     // ---- Bookmarks ----------------------------------------------------------
-    fun bookmarks(): List<Int> =
-        store.get(KEY_BOOKMARKS)
-            // The Mushaf section stores bookmarks as a JSON array
-            // (WirdResumeReader), this class as a comma list — read both,
-            // so the resume card's bookmarked flag agrees with the section.
+    fun bookmarks(): List<Int> {
+        val raw = store.get(KEY_BOOKMARKS)
+        // The Mushaf section stores bookmarks as a JSON array (WirdResumeReader); this class used
+        // to write a comma list. Reading tolerates both, but WirdResumeReader parses JSON only, so a
+        // bookmark written here vanished from the section (Muse's evening notes, 17 Dec). One format
+        // now: a JSON array. A legacy comma value is healed on read.
+        val parsed = raw
             ?.trim('[', ']')
             ?.split(",")
             ?.mapNotNull { it.toIntOrNull() }
             ?.filter { it in 1..MushafConfig.TOTAL_PAGES }
             ?.sorted() ?: emptyList()
+        if (raw != null && !raw.trimStart().startsWith("[")) store.set(KEY_BOOKMARKS, jsonArray(parsed))
+        return parsed
+    }
+
+    /** The one bookmark format: a JSON array of page numbers, what WirdResumeReader parses. */
+    private fun jsonArray(pages: List<Int>): String = pages.joinToString(",", prefix = "[", postfix = "]")
 
     fun toggleBookmark(page: Int): Boolean {
         if (page !in 1..MushafConfig.TOTAL_PAGES) return false
@@ -419,7 +427,7 @@ class MushafSettings(
             next.add(page)
             true
         }
-        store.set(KEY_BOOKMARKS, next.sorted().joinToString(","))
+        store.set(KEY_BOOKMARKS, jsonArray(next.sorted()))
         return added
     }
 }
