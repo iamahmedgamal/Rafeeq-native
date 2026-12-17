@@ -633,6 +633,11 @@ object HomeProfileChrome {
         "الإشعارات المحفوظة على الجهاز مش قابلة للقراءة. مش معناها إن مفيش رسائل، معناها إننا مش قادرين نقراها." to "The notifications saved on your phone cannot be read. That does not mean there are no messages, it means we cannot read them.",
         "مفيش رسائل أو إشعارات دلوقتي." to "No messages or notifications right now.",
         "هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك." to "Prayer-time alerts, updates and Rafeeq's replies to your messages will be here.",
+        // 18 Dec 2026: the privacy sheet paragraphs the render site already wraps.
+        "الخزنة بتتحفظ على جهازك. مستندات الخزنة لا تُرفع لخوادمنا، وتُشفّر على الجهاز عند تفعيل قفلها. لا يمكن استرجاعها لو نسيت الرقم السري. ومفيش نسخة منها في النسخة الاحتياطية التلقائية بتاعة جوجل؛ النسخة الاحتياطية المشفرة على درايف بتتعمل بس لو طلبتها بنفسك من الخزنة." to "The vault is saved on your phone. Vault documents are not uploaded to our servers, and are encrypted on the device when its lock is on. They cannot be recovered if you forget the PIN. They are not in Google's automatic backup either; the encrypted Drive backup runs only if you ask for it from the vault.",
+        "لو مسحت باركود مش موجود في دليل المنتجات، التطبيق بيقولك إنه مش في الدليل وخلاص. مفيش رقم باركود بيتبعت لينا، ومفيش أي حاجة بتتحفظ عن المسح. ولو ضغطت «ابلغني لما يتضاف»، التنبيه ده بيتحفظ على جهازك وبيوصلك من التطبيق نفسه، مش من سيرفر ومش برمز إشعارات." to "If you scan a barcode that is not in the product guide, the app tells you it is not there and nothing more. No barcode number is sent to us and nothing about the scan is stored. If you tap «tell me when it is added», that alert is saved on your phone and arrives from the app itself, not from a server and not by a push token.",
+        "رفيق Pro في نسخة Google Play بيتدفع من خلال Google Play بس، وبيانات الدفع بتفضل عند جوجل ومش بتوصلنا." to "Rafeeq Pro in the Google Play build is paid through Google Play only, and the payment details stay with Google and never reach us.",
+        "التطبيق مابيقرأش أي كود دعوة من Google Play، ومابيتتبعش من أي رابط أو حملة تثبيت." to "The app does not read any referral code from Google Play, and is not tracked from any link or install campaign.",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {
