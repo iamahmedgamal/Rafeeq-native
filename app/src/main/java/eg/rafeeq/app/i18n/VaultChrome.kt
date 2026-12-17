@@ -9,7 +9,7 @@ package eg.rafeeq.app.i18n
  * {name} placeholders filled by [tr] after lookup. Stored values are never translated: a
  * document type stays its Arabic key in storage and only its display goes through here, and
  * user document titles/content pass through.
- * Entries: 281 (web mirror: src/utils/vaultI18n.js, generated from the same source).
+ * Entries: 285 (web mirror: src/utils/vaultI18n.js, generated from the same source).
  */
 object VaultChrome {
     val en: Map<String, String> = mapOf(
@@ -294,6 +294,10 @@ object VaultChrome {
         "ابدأ بصورة بطاقتك أو أي ورقة مهمة: اضغط «إضافة مستند» واختار الصورة. المستند بيتحفظ على جهازك مشفّر بالرقم السري بتاع الخزنة." to "Start with a photo of your ID card or any important paper: tap “Add Document” and choose the photo. The document is saved on your device encrypted with the vault PIN.",
         "مستنداتك" to "Your documents",
         "حذف المستند من الجهاز؟ اضغط تاني للحذف" to "Delete this document from the device? Tap again to delete",
+        "صلاحية مستندك بتخلص" to "Your document is expiring",
+        "«{title}» النهاردة. جدّده قبل ما يقف." to "“{title}” expires today. Renew it before it stops.",
+        "«{title}» بكرة. جدّده قبل ما يقف." to "“{title}” expires tomorrow. Renew it before it stops.",
+        "«{title}» خلال {days} يوم. جدّده قبل ما يقف." to "“{title}” expires in {days} days. Renew it before it stops.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
