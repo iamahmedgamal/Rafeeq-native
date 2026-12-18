@@ -732,6 +732,15 @@ if ! grep -q 'بنها' /tmp/ui.xml; then
   type_text "banha" 1 || true
   sleep 3; dump
 fi
+# الكيبورد بيغطي نتيجة البحث: اللقطة كانت بتطلّع الخانة والكيبورد بس (رن 50201443388). بنقفل
+# لوحة المفاتيح الأول عشان الصف «بنها» يبان في الصورة نفسها.
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 2; dump
+if ! grep -q 'بنها' /tmp/ui.xml; then
+  log "44b: القايمة اتقفلت مع الكيبورد — بنعيد المسار"
+  tapclass EditText >/dev/null 2>&1 || true; sleep 1
+  type_text "banha" 1 || true
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 2; dump
+fi
 probe 44b-station-search 'بنها' || true
 log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 log "banha rows on screen: $(grep -c 'بنها' /tmp/ui.xml || true)"
