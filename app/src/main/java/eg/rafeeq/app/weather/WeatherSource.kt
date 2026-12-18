@@ -18,7 +18,7 @@ object Weather {
     // English build reads English (Ahmed, 17 Dec 2026). The function keeps its name so callers do not move.
     fun wmoToArabic(code: Int) = HomeProfileChrome.tr(when {
         code == 0 -> "سماء صافية"
-        code in 1..3 -> "غائم جزئياً"
+        code in 1..3 || code < 0 -> "غائم جزئياً"   // unknown/negative codes keep the neutral reading
         code <= 48 -> "شبورة / ضباب"
         code <= 67 -> "أمطار خفيفة"
         code <= 77 -> "ثلج"

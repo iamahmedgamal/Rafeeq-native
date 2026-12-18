@@ -347,10 +347,13 @@ private fun ChipRow(allLabel: String, selected: String, options: List<String>, o
 private fun AreaChipRow(selected: String, options: List<String>, onPick: (String) -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    // FlowRow, not a scrolling Row: at 320dp a horizontal strip runs off the frame and cuts a
+    // word in half (frame-edge gate, SweepDefectsGuard/FrameEdgeGateTest). Chips wrap instead.
+    FlowRow(
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
         options.forEach { option ->
             val isSelected = selected == option
