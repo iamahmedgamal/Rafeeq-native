@@ -74,6 +74,9 @@ fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
         }
         return
     }
+    // The one checklist (Ahmed, 19 Dec): the papers and steps of every service gathered
+    // on one screen. It reads the same bundled catalogue, so it needs no new data.
+    if (route == "checklist") { ServiceChecklistScreen(catalog, services, nav); return }
     val selectedId = route?.takeIf { it.startsWith("service:") }?.removePrefix("service:")
     val selected = remember(catalog, selectedId) { catalog.firstOrNull { it.id == selectedId } }
     if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, services, nav)
@@ -145,6 +148,20 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
+        }
+        item {
+          // One door to the checklist, above the service list: the papers of every service
+          // in one place, which is what Ahmed asked for on 19 Dec.
+          RfCard(Modifier.fillMaxWidth(), onClick = { nav.push("checklist") }) {
+            Column(Modifier.fillMaxWidth()) {
+              Text(TransitServicesChrome.tr("تشيك ليست"), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold)
+              Spacer(Modifier.height(2.dp))
+              Text(
+                TransitServicesChrome.tr("أوراق كل خدمة وخطواتها في مكان واحد — علّم اللي خلّصته."),
+                fontSize = RafeeqType.caption, color = mutedText,
+              )
+            }
+          }
         }
         if (recent.isNotEmpty() && query.isBlank()) item {
           Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
@@ -526,12 +543,12 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
 }
 
 private const val DOC_HAVE_KEY = "rfq_svc_have"
-private fun docKey(serviceId: String, caseId: String?, doc: String) = "$serviceId|${caseId ?: ""}|${doc.hashCode()}"
-private fun loadDocHave(services: AppServices): Map<String, Boolean> = runCatching {
+internal fun docKey(serviceId: String, caseId: String?, doc: String) = "$serviceId|${caseId ?: ""}|${doc.hashCode()}"
+internal fun loadDocHave(services: AppServices): Map<String, Boolean> = runCatching {
     val o = JSONObject(services.store.get(DOC_HAVE_KEY) ?: "{}")
     o.keys().asSequence().associateWith { o.optBoolean(it) }
 }.getOrDefault(emptyMap())
-private fun saveDocHave(services: AppServices, have: Map<String, Boolean>) {
+internal fun saveDocHave(services: AppServices, have: Map<String, Boolean>) {
     val o = JSONObject()
     have.forEach { (k, v) -> if (v) o.put(k, true) }
     services.store.set(DOC_HAVE_KEY, o.toString())

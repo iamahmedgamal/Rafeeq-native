@@ -1550,6 +1550,14 @@ object TransitServicesChrome {
         "زود {label}" to "Increase {label}",
         "{from} {arrow} {to} ({fare} ج · {count} محطة)" to "{from} {arrow} {to} ({fare} EGP · {count} stations)",
         "مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية." to "No company matches this search. Try another city or company.",
+        // The one checklist (Ahmed, 19 Dec): search, categories, and a counter per service.
+        "تشيك ليست" to "Checklist",
+        "أوراق كل خدمة وخطواتها في مكان واحد — علّم اللي خلّصته." to "Every service's papers and steps in one place — tick off what you have done.",
+        "أوراق كل خدمة في مكان واحد. علّم اللي جهّزته، والباقي يفضل قدامك." to "Every service's papers in one place. Tick what you have ready; the rest stays in front of you.",
+        "{done} من {total} خدمة ورقها كامل" to "{done} of {total} services fully prepared",
+        "دوّر على خدمة" to "Search for a service",
+        "مرجع — مفيش أوراق مطلوبة" to "Reference — no papers needed",
+        "جهّزت {done} من {total} · الورق كله متعلّم عليه" to "{done} of {total} ready · all papers ticked",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
