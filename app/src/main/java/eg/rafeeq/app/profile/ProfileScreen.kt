@@ -168,8 +168,12 @@ fun ProfileScreen(
         // last rows scroll clear of the floating R.
         Spacer(Modifier.height(96.dp))
     }
-    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable) { body() }
-    else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { body() }
+    // ممر الـFAB اللي ميوز حطته ١٧ ديسمبر لصف «سياسة الخصوصية» — كان ضايع عندنا في دمج سابق
+    // (كان موجود في 3 ملفات عند ميوز و2 عندنا). الزر مكانه واحد في كل الشاشات، والمحتوى بيبعد عنه.
+    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable) {
+        Column(Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding())) { body() }
+    }
+    else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md).padding(eg.rafeeq.app.ui.kit.fabLanePadding())) { body() }
 }
 
 @Composable

@@ -55,7 +55,7 @@ class PrayerWidgetLogicTest {
     fun `each row carries its own meridiem, never the same one for the whole card`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796634000000L) as WidgetState.Ready
         assertEquals(
-            listOf("5:01 ص", "11:44 ص", "2:45 م", "5:04 م", "6:34 م"),
+            listOf("5:01 ص", "11:44 ظهرًا", "2:45 م", "5:04 م", "6:34 م"),
             state.rows.map { it.time }
         )
         assertEquals("2:45 م", state.nextTime)
@@ -99,7 +99,7 @@ class PrayerWidgetLogicTest {
         assertTrue(state.polar)
         assertEquals(listOf(KEY_DHUHR, KEY_ASR), state.rows.map { it.key })
         assertEquals("الظهر", state.nextLabel)
-        assertEquals("12:46 م", state.nextTime)
+        assertEquals("12:46 ظهرًا", state.nextTime)
     }
 
     @Test
@@ -115,7 +115,7 @@ class PrayerWidgetLogicTest {
         assertTrue(state.polar)
         assertEquals(listOf(KEY_FAJR, KEY_DHUHR, KEY_ASR, KEY_ISHA), state.rows.map { it.key })
         assertEquals("الظهر", state.nextLabel)
-        assertEquals("11:42 ص", state.nextTime)
+        assertEquals("11:42 ظهرًا", state.nextTime)
     }
 
     @Test
