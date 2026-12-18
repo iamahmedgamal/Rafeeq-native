@@ -118,8 +118,11 @@ object ManualPro {
     const val SEND_FAILED = "الطلب ما اتبعتش. جرّب تاني."
     const val ROUTES_MISSING = "الدفع مش متاح دلوقتي، جرّب بعد شوية."
     const val TITLE = "الاشتراك اليدوي في رفيق Pro"
-    const val HOW = "اختار الباقة، حوّل المبلغ على إنستاباي أو باي بال، وارفع صورة التحويل. بنفعّل حسابك بعد ما نتأكد."
-    const val DEFAULT_NOTE = "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل."
+    // The upload instruction lives once, at step 3 in ManualProBlock;
+    // HOW and DEFAULT_NOTE used to repeat it, so the screen said
+    // «ارفع صورة التحويل» three times before the picker itself.
+    const val HOW = "اختار الباقة وحوّل المبلغ على إنستاباي أو باي بال. بنفعّل حسابك بعد ما نتأكد من التحويل."
+    const val DEFAULT_NOTE = "حوّل المبلغ بالظبط زي ما هو مكتوب."
 
     /** Fallback for the manual-payment flow only, not a Google Play price. */
     val DEFAULT_PLANS: List<ManualPlan> = listOf(

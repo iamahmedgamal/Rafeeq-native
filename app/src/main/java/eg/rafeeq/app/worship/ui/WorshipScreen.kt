@@ -116,10 +116,11 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             // gone. The FAB itself is unchanged (44dp visual in a 48dp
             // target, bottom-right) and the scaffold's bottom clearance
             // still lets the last row scroll clear of it.
-            // NOTE (Fusion review, 2026-12-18): that lane was Ahmed's own
-            // earlier request, so removing it here needs his explicit
-            // confirmation — left exactly as deb93d9a until he confirms;
-            // do not restore or extend the removal without his word.
+            // Ahmed confirmed the removal on 2026-12-18 14:42 after
+            // seeing the before/after: «مش عايز زحزحة والعرض يكون
+            // كامل» — no whole-screen FAB lane anywhere, full width
+            // with 16dp on both sides, bottom clearance only. Do not
+            // restore a side lane here.
             "prayers" -> Column(
                 Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),

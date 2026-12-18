@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -216,10 +217,18 @@ fun ProPaywallScreen(
     val state = PaywallModel.state(entitlement, availability, products)
 
     ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack, bottomClearance = false) {
-        // Designed band, old identity: Nile -> teal.
+        // Designed band, old identity: teal -> Nile, physical left to
+        // right, so the dark Nile end sits at the Arabic start (right)
+        // and the visible teal end at the left edge. The old order put
+        // Nile at the left, where it melts into the night background
+        // and the card read as faded/clipped on that side (screenshots
+        // 85-90). The 1dp brand border defines the edge in both themes;
+        // the colour pair is unchanged, so the paper-text contrast
+        // measured below still holds at both ends.
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius))
-                .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
+                .background(Brush.horizontalGradient(listOf(p.brand, p.nile)))
+                .border(1.dp, p.brand.copy(alpha = 0.55f), RoundedCornerShape(FusionTokens.panelRadius))
                 .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
