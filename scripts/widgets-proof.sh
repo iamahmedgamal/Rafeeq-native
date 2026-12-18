@@ -20,9 +20,15 @@ stamp() { # stamp <png>
   local bin=""
   command -v convert >/dev/null 2>&1 && bin=convert
   [ -z "$bin" ] && command -v magick >/dev/null 2>&1 && bin=magick
+  # الهاش اللي يهم هو هاش كود التطبيق؛ كوميتات الهارنس بتحرّك github.sha من غير ما تلمس Kotlin،
+  # فبنطبع الاتنين (ميوز، ١٨ ديسمبر): app <الكود> · harness <الهارنس>.
+  local label=" ${h:0:12} "
+  if [ -n "${APP_SHA:-}" ] && [ "${APP_SHA:0:12}" != "${h:0:12}" ]; then
+    label=" app ${APP_SHA:0:12} · harness ${h:0:12} "
+  fi
   if [ -n "$bin" ]; then
     "$bin" "$f" -gravity SouthWest -pointsize 26 -fill '#7CF7C4' -undercolor '#000000B0' \
-      -annotate +14+14 " ${h:0:12} " "$f" 2>/dev/null && { printf '%s' "$h" > "${f%.png}.hash.txt"; return 0; }
+      -annotate +14+14 "$label" "$f" 2>/dev/null && { printf '%s' "$h" > "${f%.png}.hash.txt"; [ -n "${APP_SHA:-}" ] && printf '%s' "$APP_SHA" > "${f%.png}.apphash.txt"; return 0; }
   fi
   printf '%s' "$h" > "${f%.png}.hash.txt"
   log "stamp: ImageMagick مش موجود — الهاش مكتوب في ${f%.png}.hash.txt"

@@ -28,9 +28,13 @@ on:
         required: false
         default: ""
       shots:
-        description: "all | targeted | day | mushaf | night | english | sheets"
+        description: "all | targeted | day | mushaf | night | english | sheets | delta"
         required: false
         default: "all"
+      app_sha:
+        description: "هاش كود التطبيق (آخر كوميت لمس app/)، بيطبع على الصورة جنب هاش الهارنس"
+        required: false
+        default: ""
 
 concurrency:
   group: screens-${{ github.ref }}
@@ -109,6 +113,8 @@ jobs:
           PHASE: ${{ inputs.shots }}
           # كل لقطة بتطبع أول ١٢ حرف من الهاش في ركنها (Muse, 18 Dec): الصورة تبقى دليل قايم بذاته.
           GIT_SHA: ${{ github.sha }}
+          # هاش كود التطبيق آخر كوميت لمس app/ أو src/ — كوميتات الهارنس ما بتحرّكهوش (ميوز، ١٨ ديسمبر).
+          APP_SHA: ${{ inputs.app_sha }}
         with:
           api-level: 34
           target: default
