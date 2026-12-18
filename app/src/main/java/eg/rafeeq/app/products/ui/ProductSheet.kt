@@ -45,6 +45,8 @@ import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.products.ProductSheetLogic
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.SourceEntry
+import eg.rafeeq.app.ui.kit.SourcesIconButton
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -98,9 +100,25 @@ fun ProductSheetContent(
         FactRows(product)
         ProductSheetLogic.campaignBlock(product)?.let { CampaignCard(it) }
         AlternativesCards(product)
-        // Ahmed 2026-12-14: product source + licence in «حسابي» > «مصادر المعلومات», not on the sheet.
+        // Muse 2026-12-18: sources behind one icon in the header (SourcesSheet),
+        // never a link beside every row; licence stays in «حسابي» > «مصادر المعلومات».
         RightsCard()
         ReportCard(product, reporter)
+    }
+}
+
+/** Every source behind this sheet, labelled for the sources sheet. */
+private fun productSources(product: Product): List<SourceEntry> = buildList {
+    ProductSheetLogic.sourceUrl(product)?.let {
+        add(SourceEntry(ProductsSearchAssistantChrome.tr("المصدر"), it))
+    }
+    ProductSheetLogic.httpsUrl(product.campaignSource)?.let {
+        add(SourceEntry(ProductsSearchAssistantChrome.tr("سبب التصنيف"), it))
+    }
+    product.alternatives.forEach { alternative ->
+        ProductSheetLogic.httpsUrl(alternative.source)?.let {
+            add(SourceEntry(alternative.name, it))
+        }
     }
 }
 
@@ -116,6 +134,13 @@ private fun SheetHeader(product: Product) {
                 ProductLogic.displayName(product.name), fontSize = RafeeqType.title,
                 fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f),
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+            )
+            // One icon for every source behind this sheet (product, campaign,
+            // alternatives) — seven sourced alternatives are one tap, not
+            // seven external links down the page.
+            SourcesIconButton(
+                title = ProductLogic.displayName(product.name),
+                sources = productSources(product),
             )
         }
         product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
@@ -209,15 +234,12 @@ private fun AlternativesCards(product: Product) {
             // are research source text, Arabic verbatim + EN source label.
             SourceNoteLabel(layer.items.flatMap { listOf(it.name, it.reason) })
             layer.items.forEach { alternative ->
-                val url = ProductSheetLogic.httpsUrl(alternative.source)
-                if (url != null) {
-                    SheetLink(alternative.name, url)
-                } else {
-                    Text(
-                        alternative.name, fontSize = RafeeqType.body,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                // The alternative's source lives behind the header icon's
+                // sheet, labelled with this name — not as a link on the row.
+                Text(
+                    alternative.name, fontSize = RafeeqType.body,
+                    fontWeight = FontWeight.Bold,
+                )
                 ProductSheetLogic.cleanReason(alternative.reason)
                     ?.let { MutedText(it) }
             }
