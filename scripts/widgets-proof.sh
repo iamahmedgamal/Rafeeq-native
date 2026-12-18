@@ -1011,12 +1011,22 @@ fi
 dump
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
 tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+# القارئ بيرسم الصفحة على canvas، فالبحث عن نص في الشجرة مش دليل على إن الصفحة فاضية (قرار الوالد،
+# ١٨ ديسمبر). لو الشجرة بتقول «Viewing full screen» يبقى القارئ مفتوح وملء الشاشة — بنصوّر وبنسجّل إن
+# الدليل بصري: اللي بيحكم بعد كده هو الصورة نفسها.
+mushaf_canvas_shot() { # mushaf_canvas_shot <name>
+  [ -s "$OUT/$1.png" ] && return 0
+  dump
+  grep -q 'Viewing full screen' /tmp/ui.xml 2>/dev/null || return 1
+  shot "$1"; keep "$1"
+  log "$1: القارئ في ملء الشاشة (canvas) — اللقطة اتاخدت، والدليل بصري مش من الشجرة"
+}
 if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
   dump; tapx "المصحف" >/dev/null 2>&1 || tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
   # صفحة «أقسام العبادات» بتوقف هنا بدل القارئ — «كمّل من هنا» هي اللي بتفتح القارئ
   if grep -q 'كمّل من هنا' /tmp/ui.xml; then tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6; dump; fi
   tap "فهمت" >/dev/null 2>&1 || true; sleep 2
-  probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || true
+  probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || mushaf_canvas_shot 61-mushaf || true
 fi
 
 # 63/64: المصحف في الوضع الليلي — صفحة ١ وصفحة ٦٠٤ على نفس الهاش (طلب ميوز، ١٧ ديسمبر).
@@ -1059,7 +1069,7 @@ mushaf_night() { # mushaf_night <page> <name>
     into_reader
   fi
   log "$2 state: $(grep -o "صفحة $1 من المصحف" /tmp/ui.xml | head -1) | night: $(grep -c 'ليلي' /tmp/ui.xml || true)"
-  probe "$2" "صفحة $1 من المصحف" 20 || true
+  probe "$2" "صفحة $1 من المصحف" 20 || mushaf_canvas_shot "$2" || true
 }
 mushaf_night 1 63-mushaf-night-1
 mushaf_night 604 64-mushaf-night-604
