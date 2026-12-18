@@ -105,6 +105,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           OUT: shots
+          HAVE: ${{ inputs.have }}
           PHASE: ${{ inputs.shots == 'night' && 'night' || (inputs.shots == 'day' && 'day' || (inputs.shots == 'mushaf' && 'mushaf' || (inputs.shots == 'english' && 'english' || (inputs.shots == 'sheets' && 'sheets' || 'all')))) }}
           # كل لقطة بتطبع أول ١٢ حرف من الهاش في ركنها (Muse, 18 Dec): الصورة تبقى دليل قايم بذاته.
           GIT_SHA: ${{ github.sha }}

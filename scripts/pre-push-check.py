@@ -4,7 +4,8 @@
 The two things a screenshot run has already failed on, caught here in a second instead of a
 thirty-five minute build:
 
-  1. `p.brandText` used in a file that never imported it -> compile error (run 50089306513).
+  1. A Roles.kt extension property (`p.brandText`, `p.goldText`, ...) used in a file
+     that never imported it -> compile error (run 50089306513, and twice since).
   2. `Chrome.tr("...")` with a key that is missing from that Chrome's `en` map, or a key written
      in Latin words instead of the Arabic source string -> the English screen falls back to Arabic.
   3. ProfileSaveErrors keyed by anything but a stable server code, matching/showing raw server
@@ -38,15 +39,36 @@ for path in (SRC / "eg" / "rafeeq" / "app" / "i18n").glob("*.kt"):
 
 problems = []
 
-# 1) brandText: used without its import. The definition itself and KDoc mentions do not count.
+# 1) Roles.kt extension properties: used without their explicit import. They do NOT
+# arrive via LocalRafeeq; this broke compile three times (brandText, goldText in
+# WorshipScreen, MemberAvatarChip). The definition itself and KDoc mentions do not
+# count, and neither do same-named members of other types (intent.action,
+# Result.failure, FailureText.failureText).
+ROLE_PROPS = re.findall(
+    r"val RafeeqPalette\.(\w+)",
+    (THEME / "Roles.kt").read_text(encoding="utf-8"),
+)
+ROLE_FALSE_FRIENDS = ("intent?.action", "intent.action", "Result.failure", "FailureText.failureText")
 for path in SRC.rglob("*.kt"):
+    if THEME in path.parents:
+        continue
     text = path.read_text(encoding="utf-8")
-    used = [
-        line for line in text.splitlines()
-        if re.search(r"\.brandText\b", line) and not line.strip().startswith(("//", "*", "/*"))
+    if "import eg.rafeeq.app.ui.theme.*" in text:
+        continue
+    # String literals do not count either ("...notif.action.PLAY_ADHAN").
+    lines = [
+        re.sub(r'"(?:[^"\\]|\\.)*"', '""', line)
+        for line in text.splitlines()
+        if not line.strip().startswith(("//", "*", "/*"))
     ]
-    if used and "import eg.rafeeq.app.ui.theme.brandText" not in text and THEME not in path.parents:
-        problems.append(f"{path.relative_to(ROOT)}: p.brandText بلا import")
+    for prop in ROLE_PROPS:
+        used = [
+            line for line in lines
+            if re.search(r"\." + prop + r"\b", line)
+            and not any(friend in line for friend in ROLE_FALSE_FRIENDS)
+        ]
+        if used and f"import eg.rafeeq.app.ui.theme.{prop}" not in text:
+            problems.append(f"{path.relative_to(ROOT)}: p.{prop} بلا import")
 
 # 2) tr() keys: present in that Chrome's map, and written as the Arabic source (placeholders such
 # as "{from} ← {to}" are not Latin words).

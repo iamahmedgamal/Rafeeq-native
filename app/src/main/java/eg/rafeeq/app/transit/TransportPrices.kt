@@ -194,6 +194,18 @@ object TransportPrices {
     }
 
     /**
+     * Live seats the source published for this row (`seatsAvailable`).
+     * Absent / null / negative means the source carried no count: the
+     * chip hides, never a guessed zero. A real 0 stays 0 («مفيش مقاعد»).
+     */
+    fun seatsAvailable(r: JMap): Int? = when (val v = r["seatsAvailable"]) {
+        is Double -> v.toInt().takeIf { it >= 0 && v == it.toDouble() }
+        is Int -> v.takeIf { it >= 0 }
+        is String -> v.trim().toIntOrNull()?.takeIf { it >= 0 }
+        else -> null
+    }
+
+    /**
      * A stored service class is drawn only when it names a real class. The "unspecified" sentinel and a blank are not
      * classes, so neither is printed, and the separator is never left dangling when the class is the missing part.
      */

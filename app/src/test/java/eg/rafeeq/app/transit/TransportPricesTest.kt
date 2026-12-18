@@ -151,6 +151,14 @@ class TransportPricesTest {
         }
     }
 
+    @Test fun seatsAvailableReadsThePublishedFieldAndHidesWhenAbsent() {
+        assertEquals(12, TransportPrices.seatsAvailable(mapOf("seatsAvailable" to 12.0)))
+        assertEquals(0, TransportPrices.seatsAvailable(mapOf("seatsAvailable" to 0.0)))
+        assertNull(TransportPrices.seatsAvailable(mapOf("seatsAvailable" to null)))
+        assertNull(TransportPrices.seatsAvailable(emptyMap()))
+        assertNull(TransportPrices.seatsAvailable(mapOf("seatsAvailable" to -1.0)))
+    }
+
     @Test fun theEnglishStationLineOnlyExistsForBusRowsThatCarryEnglishNames() {
         assertNull(TransportPrices.stationEnLine("train", rows("train", "train-01.json").first()))
         assertNull(TransportPrices.stationEnLine("bus", mapOf("origin" to "Cairo", "destination" to "Sohag")))

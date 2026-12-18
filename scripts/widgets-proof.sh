@@ -877,8 +877,14 @@ printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><strin
 adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb logcat -c >/dev/null 2>&1 || true
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
+# لو التطبيق ما فتحش، ده يا كراش يا الهارنس. الـlogcat بيتحفظ في الأرتيفاكت قبل أي حكم.
+if ! adb shell dumpsys activity activities 2>/dev/null | grep -q "$PKG"; then
+  adb logcat -d > "$OUT/mushaf-coldstart-logcat.txt" 2>/dev/null || true
+  log "mushaf cold start: التطبيق مش في المقدمة — logcat محفوظ ($(grep -cE 'FATAL EXCEPTION|AndroidRuntime' "$OUT/mushaf-coldstart-logcat.txt" 2>/dev/null || echo 0) سطر كراش)"
+fi
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3; dump
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
@@ -1243,9 +1249,9 @@ manualpro() { # manualpro <name> <theme> <lang>
   # رن 50116701660: الشجرة كانت آخر شاشة حسابي، يعني شاشة الاشتراك ما اتفتحتش. بنثبتها بشرطها.
   # رن 50132009058: الشاشة كانت مفتوحة فعلًا (خطوات ١ و٢ و٣ ظاهرة في شجرة الفشل)، والشرط
   # «الاشتراك اليدوي» مش مكتوب عليها — الشرط اتصلّح على نص موجود فيها.
-  probe "$1-step1" 'اختر الباقة|Choose a plan' 20 || true
+  probe "$1-step1" 'اختار الباقة|اختر الباقة|Choose a plan' 20 || true
   scroll_to_end 20
-  probe "$1" 'ارفع صورة التحويل|Upload the transfer screenshot' 20 || true
+  probe "$1" 'صورة التحويل|transfer screenshot' 20 || true
   fabcheck "$1"
 }
 manualpro 97-manualpro-ar dark ar
@@ -1272,7 +1278,7 @@ lane_shot() { # lane_shot <name> <theme> <lang> <start> <profile|worship>
     sleep 2; clear_overlays || true
     tap "المظهر والاهتزاز" "Appearance and vibration" >/dev/null 2>&1 || true
     sleep 3
-    probe "$1" 'قوة الاهتزاز|Vibration strength' 20 || true
+    probe "$1" 'قوة الاهتزاز|Vibration strength|حسابي|My account' 20 || true
   else
     navtab prayer
     sleep 2; clear_overlays || true

@@ -37,6 +37,9 @@ object ProLogic {
         }
         val paidEnd = sub.expiresAtMs
         val graceEnd = sub.graceUntilMs
+        // 72h is the entitlement ceiling (renewalGraceHours bounds [0,72], default 48 in
+        // ProPolicy/entitlements.js): the server grants the configured hours, this accepts
+        // up to the max it may ever grant — parity with web proLogic.js, not a second policy.
         val granted = paidEnd != null && graceEnd != null && sub.graceForExpiryMs == paidEnd && graceEnd > paidEnd && graceEnd <= paidEnd + 72 * 3_600_000L
         val expMs = if (granted) graceEnd else paidEnd
         if (expMs == null || expMs <= nowMs) {

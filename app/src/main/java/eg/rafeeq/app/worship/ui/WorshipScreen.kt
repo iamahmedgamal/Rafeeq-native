@@ -606,7 +606,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 // "different" row moved through the day). The next prayer is
                 // marked by its background and accent colour only.
                 Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = onInk(), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                val shown = PrayerCalendar.formatPrayerTime(time)
+                val shown = PrayerCalendar.formatPrayerTime(time, key = key)
                 if (shown != "\u2014") Text(shown, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = if (isNext) onAccent() else onInk(), maxLines = 1, softWrap = false)
             }
         }
@@ -627,7 +627,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 place = displayGov,
                 dateLabel = dateLabel,
                 times = PrayerCalendar.TIMES_LIST.map { (key, label) ->
-                    label to PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key))
+                    label to PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key), key = key)
                 },
             )
         }

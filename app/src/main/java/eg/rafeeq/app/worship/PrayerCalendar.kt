@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
@@ -67,7 +68,7 @@ object PrayerCalendar {
             end != null && end.isAfter(now)
         }.sortedBy { it.dateKey }.take(7)
 
-    fun formatPrayerTime(value: String?, lang: String = "ar"): String {
+    fun formatPrayerTime(value: String?, lang: String = "ar", key: String? = null): String {
         val match = Regex("^(\\d{1,2}):(\\d{2})").find(value ?: "") ?: return "—"
         val hour = match.groupValues[1].toInt() % 24
         val minute = match.groupValues[2]
@@ -75,9 +76,15 @@ object PrayerCalendar {
         val h12 = hour % 12
         val clock = "${if (h12 == 0) 12 else h12}:$minute"
         if (lang == "en") return "$clock ${if (hour < 12) "AM" else "PM"}"
-        // No zero padding (prayerCalendar.js:132, Muse 17 Dec): «4:52 ص», not «04:52 ص». The widget
-        // pads in its own formatTime, where Ahmed saw «05:12 ص» and asked for it.
-        return clock + " " + (if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م"))
+        // No zero padding (prayerCalendar.js:132, Muse 17 Dec): «4:52 ص», not «04:52 ص».
+        // Dhuhr reads «ظهرًا» on every surface (card, widget, worship rows, share):
+        // 11:52 is before noon, so «ص» is technically right and reads wrong.
+        val meridiem = when {
+            key == "Dhuhr" && Strings.lang != "en" -> "ظهرًا"
+            hour < 12 -> WorshipChrome.tr("ص")
+            else -> WorshipChrome.tr("م")
+        }
+        return clock + " " + meridiem
     }
 
     val PRAYER_METHODS_AR get() = mapOf(
