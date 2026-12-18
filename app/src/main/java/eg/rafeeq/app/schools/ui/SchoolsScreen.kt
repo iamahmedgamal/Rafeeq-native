@@ -88,9 +88,9 @@ fun SchoolsScreen(
             if (ui.cardId == id) ui = ui.copy(card = r.card, cardId = r.cardId, cardRow = r.cardRow) }
     }
 
-    fun openCard(row: School) { openCardById(row.id) }
 
     /** The card's own retry: the same id again, nothing else on the screen moves. */
+    fun openCard(row: School) { openCardById(row.id) }
     fun retryCard() { ui.cardId?.let { id -> openCardById(id) } }
 
     /** The offline retry: re-read the device cache and never call the source. */
@@ -347,10 +347,12 @@ private fun ChipRow(allLabel: String, selected: String, options: List<String>, o
 private fun AreaChipRow(selected: String, options: List<String>, onPick: (String) -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    // FlowRow, not a scrolling Row: at 320dp a horizontal strip runs off the frame and cuts a
+    // word in half (frame-edge gate, SweepDefectsGuard/FrameEdgeGateTest). Chips wrap instead.
+    FlowRow(
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         options.forEach { option ->
             val isSelected = selected == option

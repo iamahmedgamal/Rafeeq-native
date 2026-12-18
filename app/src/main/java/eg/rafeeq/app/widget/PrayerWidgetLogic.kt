@@ -218,6 +218,9 @@ object PrayerWidgetLogic {
         // Calendar days, not fixed 24h spans: a wall-clock prayer time on the
         // next day stays at that wall time across a DST change.
         calendar.add(Calendar.DAY_OF_MONTH, total / 1440)
+        // A Maghrib or Isha earlier than sunrise was written without its day (00:46 for a sunset after
+        // midnight); it belongs to the next day, and without this the widget lost it entirely
+        // (WidgetState.NoTimes in the Reykjavik June case).
         val sunrise = minutes(day.sunrise)
         if ((key == KEY_MAGHRIB || key == KEY_ISHA) && sunrise >= 0 && total < sunrise) {
             calendar.add(Calendar.DAY_OF_MONTH, 1)

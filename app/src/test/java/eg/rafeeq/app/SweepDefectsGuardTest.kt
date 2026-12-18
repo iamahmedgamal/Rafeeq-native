@@ -60,7 +60,10 @@ class SweepDefectsGuardTest {
         assertTrue("worship scaffold must carry its title", worship.lineSequence().firstOrNull { it.contains("ScreenScaffold(") }?.contains("العبادات") == true)
         // The entry is a card with a drawn dial now; the guard protects that it sits inside
         // the scaffold and opens the compass, not the widget type.
-        val qiblaAt = worship.indexOf("RfCard(onClick = onOpenQibla)")
+        // The card takes a modifier now (Muse's full-width change, 17 Dec), so the guard looks for
+        // the click target rather than one exact call shape — what it protects is that the entry is
+        // inside the scaffold and opens the compass.
+        val qiblaAt = worship.indexOf("onClick = onOpenQibla")
         assertTrue("worship scaffold missing", scaffoldAt >= 0)
         assertTrue("qibla entry missing inside worship screen", qiblaAt > scaffoldAt)
     }
@@ -70,10 +73,14 @@ class SweepDefectsGuardTest {
         // 01-home: the fasting live line sat stuck to the prayer-card
         // image edge over the lit minaret.
         val hero = source("eg/rafeeq/app/ui/home/PrayerHero.kt")
+        // The inset this guard is about is the card's own content column. Checking the whole file
+        // for any 16dp also flagged the inner padding of the «حاول تاني» button, which has nothing
+        // to do with the card edge.
+        val cardLine = hero.lines().first { it.contains("heightIn(min = 140.dp)") || it.contains("heightIn(min = 154.dp)") }
         assertTrue(
             "prayer card content inset must be 20dp, not 16dp",
-            hero.contains(".padding(horizontal = 20.dp)"),
+            cardLine.contains("padding(horizontal = 20.dp)"),
         )
-        assertFalse(hero.contains(".padding(horizontal = 16.dp)"))
+        assertFalse("prayer card content inset must not be 16dp", cardLine.contains("padding(horizontal = 16.dp)"))
     }
 }

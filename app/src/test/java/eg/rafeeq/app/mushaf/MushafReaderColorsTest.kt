@@ -87,7 +87,6 @@ class MushafReaderColorsTest {
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
         // Grid tiles wrap to two lines and take 6dp sides; single-line chips keep 16dp.
         assertTrue("TChip sides must stay 16dp", ui.contains("horizontal = if (maxLines > 1) 6.dp else 16.dp"))
-        // Muse, 2026-12-17: the chip is a 48dp touch target; it was 44. The 16dp sides stay.
         assertTrue("TChip must keep a 48dp minimum height", ui.contains("heightIn(min = 48.dp)"))
         val metro = source("eg/rafeeq/app/transit/ui/MetroTab.kt")
         assertTrue(

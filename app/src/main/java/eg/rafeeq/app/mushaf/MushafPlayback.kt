@@ -1,5 +1,7 @@
 package eg.rafeeq.app.mushaf
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 /**
  * One recitation player for the Mushaf (and the listening screen): a single
  * state machine with one rule that overrides everything else.

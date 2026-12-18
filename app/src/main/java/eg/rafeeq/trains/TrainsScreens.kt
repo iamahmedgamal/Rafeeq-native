@@ -217,9 +217,8 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     var departAfter by rememberSaveable { mutableStateOf(-1) }
     val afterMinutes = departAfter.takeIf { it >= 0 }
 
-    // The trains list is its own scroller (the transit scaffold hands it the whole area), so it
-    // reports its own offset to the Ask FAB — otherwise the button keeps covering the first card's
-    // arrival time. The bundle's rewrite dropped this; it is an approved fix, so it stays.
+    // محمي (نص الأب، ١٨ ديسمبر): القايمة بتبلّغ الـFAB بسكرولها، وإلا الزر بيغطي أول كارت.
+    // حزمة ميوز شالتها تاني، فبترجع هنا.
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     androidx.compose.runtime.LaunchedEffect(listState) {
         androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex * 2000 + listState.firstVisibleItemScrollOffset }

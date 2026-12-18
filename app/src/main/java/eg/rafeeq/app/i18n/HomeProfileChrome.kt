@@ -86,7 +86,7 @@ object HomeProfileChrome {
         "موقعك الحالي" to "Your current location",
         "GPS|موقعك الحالي" to "GPS|Your current location",
         "حسب موقع الجهاز" to "Based on your device location",
-        "غداً" to "Tomorrow",
+        "غدًا" to "Tomorrow",
         "صيام {title_replace}" to "Fasting {title_replace}",
         ")} · سُنة مستحبة" to ")} · a recommended Sunnah",
         "{title} · سُنة مستحبة" to "{title} · a recommended Sunnah",

@@ -30,7 +30,9 @@ object KhatmaReminder {
         val t = parse(time) ?: return null
         val today = now.atZone(zone).toLocalDate()
         var at = ZonedDateTime.of(today, t, zone)
-        if (at.toInstant().isBefore(now)) at = ZonedDateTime.of(today.plusDays(1), t, zone)
+        // «exactly now» counts as passed: a reminder due at this very minute belongs to the next
+        // occurrence, not to a slot that has already started (KhatmaReminderTest.exactlyNowCountsAsPassed).
+        if (!at.toInstant().isAfter(now)) at = ZonedDateTime.of(today.plusDays(1), t, zone)
         return at.toInstant()
     }
 

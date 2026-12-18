@@ -160,9 +160,16 @@ export function parseSmartExpenseText(rawText = '') {
   if (amount === null) return null
 
   const lower = normalizedDigits.toLowerCase()
+  // Word boundaries, not raw substrings: «تحويل» contains the bills keyword «وي», so a plain
+  // includes() filed every transfer under «فواتير وبيت وإنترنت». A keyword now only matches as a
+  // whole word (Arabic has no \b, so «not a letter» on both sides is the boundary).
+  const hasKeyword = (text, kw) => {
+    const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return new RegExp('(^|[^\\p{L}\\p{N}])' + esc + '($|[^\\p{L}\\p{N}])', 'u').test(text)
+  }
   let matchedCat = EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1]
   for (const cat of EXPENSE_CATEGORIES) {
-    if (cat.keywords.some(kw => lower.includes(kw))) {
+    if (cat.keywords.some(kw => hasKeyword(lower, kw))) {
       matchedCat = cat
       break
     }

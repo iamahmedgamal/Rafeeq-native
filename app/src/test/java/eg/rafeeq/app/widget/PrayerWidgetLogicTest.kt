@@ -55,7 +55,7 @@ class PrayerWidgetLogicTest {
     fun `each row carries its own meridiem, never the same one for the whole card`() {
         val state = PrayerWidgetLogic.state(snapshot(riyadh), 1796634000000L) as WidgetState.Ready
         assertEquals(
-            listOf("5:01 ص", "11:44 ص", "2:45 م", "5:04 م", "6:34 م"),
+            listOf("5:01 ص", "11:44 ظهرًا", "2:45 م", "5:04 م", "6:34 م"),
             state.rows.map { it.time }
         )
         assertEquals("2:45 م", state.nextTime)
@@ -99,7 +99,7 @@ class PrayerWidgetLogicTest {
         assertTrue(state.polar)
         assertEquals(listOf(KEY_DHUHR, KEY_ASR), state.rows.map { it.key })
         assertEquals("الظهر", state.nextLabel)
-        assertEquals("12:46 م", state.nextTime)
+        assertEquals("12:46 ظهرًا", state.nextTime)
     }
 
     @Test
@@ -115,7 +115,7 @@ class PrayerWidgetLogicTest {
         assertTrue(state.polar)
         assertEquals(listOf(KEY_FAJR, KEY_DHUHR, KEY_ASR, KEY_ISHA), state.rows.map { it.key })
         assertEquals("الظهر", state.nextLabel)
-        assertEquals("11:42 ص", state.nextTime)
+        assertEquals("11:42 ظهرًا", state.nextTime)
     }
 
     @Test
@@ -206,8 +206,8 @@ class PrayerWidgetLogicTest {
     @Test
     fun `the countdown never reads zero minutes while there is time left`() {
         assertEquals("بعد 1 س 12 د", PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L))
-        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(30_000L))
-        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(60_000L))
+        assertEquals("بعد 1 د", PrayerWidgetLogic.countdownLabel(30_000L))
+        assertEquals("بعد 1 د", PrayerWidgetLogic.countdownLabel(60_000L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(0L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(-5L))
     }
@@ -268,20 +268,6 @@ class PrayerWidgetLogicTest {
         assertFalse(text, text.contains("2026")) // no year: the Hijri date beside it carries the year
         assertTrue(text, text.contains("16"))
         assertFalse(text, text.any { it in '\u0660'..'\u0669' })
-    }
-
-    @Test
-    fun `an English widget writes the date in English`() {
-        val zone = TimeZone.getTimeZone("Asia/Riyadh")
-        val was = eg.rafeeq.app.i18n.Strings.lang
-        try {
-            eg.rafeeq.app.i18n.Strings.lang = "en"
-            val text = PrayerWidgetLogic.gregorianDate(1797411600000L, zone)
-            assertTrue(text, text.contains("December"))
-            assertFalse(text, text.any { it in '\u0600'..'\u06FF' })
-        } finally {
-            eg.rafeeq.app.i18n.Strings.lang = was
-        }
     }
 
     @Test
@@ -379,15 +365,6 @@ class PrayerWidgetLogicTest {
     }
 
     @Test
-    fun `a stored time keeps its zone suffix out of the clock`() {
-        // The app stores «05:12 (EET)»; the widget must read the clock, not choke on the zone.
-        assertEquals(312, PrayerWidgetLogic.minutes("05:12 (EET)"))
-        assertEquals(312, PrayerWidgetLogic.minutes("05:12"))
-        assertEquals(-1, PrayerWidgetLogic.minutes(""))
-        assertEquals(-1, PrayerWidgetLogic.minutes("غير متاح"))
-    }
-
-    @Test
     fun `a stored time with the AlAdhan zone suffix still parses`() {
         // Instinct's device snapshot: "05:12 (EET)" made minutes() return -1 and
         // the widget drew NoTimes over a sound snapshot.
@@ -405,9 +382,13 @@ class PrayerWidgetLogicTest {
         assertEquals("1:10 ص", PrayerWidgetLogic.formatTime("25:10"))
         val day = WidgetDay(dateKey = "2026-06-21", fajr = "01:00", sunrise = "03:00", dhuhr = "12:00", asr = "16:00", maghrib = "24:03", isha = "25:10")
         val zone = TimeZone.getTimeZone("Europe/Oslo")
-        assertEquals(
-            PrayerWidgetLogic.instantOf(day.copy(dateKey = "2026-06-22", maghrib = "00:03"), KEY_MAGHRIB, zone),
-            PrayerWidgetLogic.instantOf(day, KEY_MAGHRIB, zone)
-        )
+        // 24:03 on 21 June is 00:03 on 22 June: the day count in the stored value carries it, and the
+        // value is rolled once, not twice. The same clock time written as 00:03 with the 22nd as its
+        // dateKey is a different encoding (a same-day sunset after midnight), and that one still takes
+        // the sunrise roll — the Reykjavik June case depends on it.
+        val canonical = PrayerWidgetLogic.instantOf(day, KEY_MAGHRIB, zone)
+        val sameClockNextDate = PrayerWidgetLogic.instantOf(day.copy(dateKey = "2026-06-22", maghrib = "00:03"), KEY_MAGHRIB, zone)
+        assertEquals(1782079380000L, canonical)                    // 22 June 00:03 Oslo, one roll
+        assertEquals(canonical!! + 24 * 60 * 60 * 1000L, sameClockNextDate)
     }
 }

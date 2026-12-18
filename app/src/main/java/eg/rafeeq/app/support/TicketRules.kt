@@ -1,5 +1,7 @@
 package eg.rafeeq.app.support
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 /**
  * The server-free half of the support portal: legacy `utils/tickets.js` ported as it stands, plus the
  * validation and the field vocabulary the new-ticket form uses (App.jsx:837-852, :886).

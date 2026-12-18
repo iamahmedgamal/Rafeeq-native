@@ -29,7 +29,7 @@ class PrayerWidgetResizeTest {
         val hook = source.substringAfter("override fun onAppWidgetOptionsChanged(").substringBefore("override fun onReceive")
         assertTrue(
             "the resize hook must redraw that widget",
-            hook.contains("render(context, manager, appWidgetId)")
+            hook.contains("render(context, manager, ")
         )
     }
 }

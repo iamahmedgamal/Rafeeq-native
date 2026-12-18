@@ -172,6 +172,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     }
     val categoryListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
+    // Counts sit on the chips themselves, in the open: listed + reviewed + the
+    // remainder = the total (Ahmed's defect ٢: the numbers must add up). The
+    // remainder keeps its hedged wording — not listed is not a clean bill —
+    // and its count is the leftover, never a fourth figure to reconcile.
+
 
     // bottomClearance = false: the LazyColumn's own 96dp contentPadding
     // below is the one FAB clearance. With the scaffold's ~102dp stacked

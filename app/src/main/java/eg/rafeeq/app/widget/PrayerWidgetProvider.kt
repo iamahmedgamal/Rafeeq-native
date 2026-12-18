@@ -59,6 +59,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         widgetId: Int,
         newOptions: android.os.Bundle
     ) {
+        super.onAppWidgetOptionsChanged(context, manager, widgetId, newOptions)
         render(context, manager, widgetId)
     }
 

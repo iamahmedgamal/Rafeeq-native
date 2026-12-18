@@ -256,8 +256,8 @@
    "amount": 12345678,
    "parsed": {
     "amount": 12345678,
-    "category": "bills",
-    "categoryLabel": "فواتير وبيت وإنترنت",
+    "category": "other",
+    "categoryLabel": "مصروفات متنوعة وتحويلات",
     "note": "12.345.678 تحويل",
     "raw": "12.345.678 تحويل"
    }
