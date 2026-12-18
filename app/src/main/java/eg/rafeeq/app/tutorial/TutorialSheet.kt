@@ -1,6 +1,9 @@
 package eg.rafeeq.app.tutorial
 
 import eg.rafeeq.app.i18n.ExpensesChrome
+import eg.rafeeq.app.i18n.HomeProfileChrome
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -54,8 +57,10 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                     Text(t.title, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = ink)
                     Text(t.subtitle, Modifier.padding(top = 4.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = sub)
                 }
-                Box(Modifier.size(40.dp).clip(CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.lucide_x), "إغلاق", Modifier.size(16.dp), tint = p.mutedText)
+                Box(Modifier.size(48.dp).clickable(onClick = onDismiss).semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.lucide_x), null, Modifier.size(16.dp), tint = p.mutedText)
+                    }
                 }
             }
             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

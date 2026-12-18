@@ -486,11 +486,10 @@ fun TrainsSearchCard(
             // repository refuses them too, but the picker must never offer
             // a date the board cannot answer for). Beside it the departure
             // time (Ahmed 2026-12-11): «القيام بعد» filters the board.
-            // Physical-right lane: the floating Ask button sits bottom-right
-            // in both languages and covered the start of the travel-date
-            // line when the card bottom reached it (73651db3).
+            // Full width, no side lane for the FAB (Ahmed, 2026-12-18):
+            // bottom clearance at the end of the scroll is the only
+            // clearance; the date/time row keeps the card's full width.
             FlowRow(
-                modifier = Modifier.padding(androidx.compose.foundation.layout.PaddingValues.Absolute(right = 64.dp)),
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {

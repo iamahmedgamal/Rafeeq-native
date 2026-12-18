@@ -31,7 +31,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
-/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 40dp round button. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
+/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 48dp round touch target. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
 @Composable
 fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onHome: () -> Unit = {}) {
     val p = LocalRafeeq.current
@@ -43,11 +43,11 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
             Text(HomeProfileChrome.tr("رفيق"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         // App.jsx header: the support icon only appears while there are unread support messages.
-        if (unreadSupport > 0) Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم") }, contentAlignment = Alignment.Center) {
+        if (unreadSupport > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم") }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_message_square), null, tint = iconTint, modifier = Modifier.size(18.dp))
             Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(8.dp).clip(CircleShape).background(Color(0xFFF43F5E)))
         }
-        if (showInbox) Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
+        if (showInbox) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_bell), null, tint = iconTint, modifier = Modifier.size(19.dp))
             if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(Color(0xFFE11D48)).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                 Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)

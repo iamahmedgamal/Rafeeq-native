@@ -147,24 +147,19 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
 
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // The Ask FAB floats over this band at the physical right edge in both
-                // languages, and it was cutting the heading («الأقسام الرئيسية») and the
-                // long-press hint in half at the top scroll position. The lane is physical
-                // (Absolute right), never `start`: start is right in Arabic but LEFT in
-                // English, which put the empty lane on the wrong side and shifted the
-                // heading in LTR (2026-12-17 screenshot review). 54dp lane: FAB 44dp + 14dp edge margin + 12dp minimum gap = 70dp
-                // from the screen edge, minus the column's own 16dp screen padding,
-                // so the heading never sits closer than 12dp to the button. Only this band carries
-                // the lane; the rest of the screen keeps its full width.
-                Column(Modifier.padding(PaddingValues.Absolute(left = 0.dp, right = 54.dp))) {
+                // Full width, no side lane for the FAB (Ahmed, 2026-12-18:
+                // «مش عايز زحزحة والعرض يكون كامل»): heading, edit pills and
+                // hint keep the screen's full width; the only FAB clearance
+                // is the bottom clearance at the end of the scroll, and the
+                // FAB already hides in edit mode.
+                Column {
                     Text(HomeProfileChrome.tr("الأقسام الرئيسية"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
                         // Heading hugs the start edge (right in Arabic), never floats mid-row.
                         textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                         modifier = Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { edit = true; onOrderHintSeen() }))
                 }
-                // Same lane as the heading: in edit mode these two pills wrap onto the next line and
-                // «تم» landed under the Ask button (2026-12-16, frame 43-edit-open).
-                Row(Modifier.padding(PaddingValues.Absolute(left = 0.dp, right = 54.dp)), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                // In edit mode the FAB hides, so these pills need no lane.
+                Row( horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     val pill = Modifier.height(48.dp).clip(RoundedCornerShape(50))
                     val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
                     if (edit) Box(pill.background(p.brand).clickable { edit = false }.padding(horizontal = RafeeqSpacing.lg), contentAlignment = Alignment.Center) {
@@ -177,10 +172,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     }
                 }
             }
-            // The hint lives on its own full-width line: inside the heading column it was
-            // squeezed to 214px by the Ask FAB's lane and came out truncated
-            // («اضغط مطولًا للترتيب» cut at the button), which reads as a broken string.
-            if (!edit) Text(HomeProfileChrome.tr("اضغط مطولًا للترتيب"), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(PaddingValues.Absolute(left = 2.dp, right = 54.dp)))
+            if (!edit) Text(HomeProfileChrome.tr("اضغط مطولًا للترتيب"), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (edit) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
@@ -283,9 +275,6 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
     }
 }
 
-/** Physical-right lane (dp) keeping the vault card's lock/chevron clear of the Ask FAB. Guarded by VaultFabLaneTest. */
-const val VAULT_FAB_LANE_DP = 64
-
 /** Vault entry on Home, above the sections grid, so it is reachable without scrolling the grid. */
 @Composable
 fun VaultHomeCard(onClick: () -> Unit) {
@@ -294,20 +283,11 @@ fun VaultHomeCard(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
-        // Physical-right lane for the Ask FAB (screenshots 7089cae9 and
-        // 60-home on 73651db3): at the top scroll position the FAB sat
-        // exactly over this card's lock icon. The first lane (54dp, in
-        // 87d82ee1) was on muse/working but did not show in the merged
-        // screenshot tree, so it is strengthened and guarded by
-        // VaultFabLaneTest: a merge that drops it now fails a test
-        // instead of silently covering the lock again.
-        // 64dp lane inside the card + 16dp screen padding puts the lock's
-        // right edge 80dp from the screen edge; the FAB touch target
-        // (48dp, 12dp from the edge) ends 60dp from the edge, so the lock
-        // clears even the touch target by 20dp in Arabic, and the chevron
-        // clears it the same way in English. Never `start`, which flips
-        // to the left in English while the FAB stays physical right.
-        .padding(PaddingValues.Absolute(left = RafeeqSpacing.lg, right = VAULT_FAB_LANE_DP.dp, top = RafeeqSpacing.sm, bottom = RafeeqSpacing.sm)),
+        // Full width, 16dp both sides, no side lane for the FAB (Ahmed,
+        // 2026-12-18: «مش عايز زحزحة والعرض يكون كامل»): the only FAB
+        // clearance anywhere is the bottom clearance at the end of the
+        // scroll. Guarded by VaultFabLaneTest.
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))

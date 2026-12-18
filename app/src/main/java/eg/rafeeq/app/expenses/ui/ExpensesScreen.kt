@@ -22,6 +22,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -446,24 +448,24 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         }
                         Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                         Spacer(Modifier.width(2.dp))
-                        Box(Modifier.size(40.dp).clickable { startEdit(r) }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(48.dp).clickable { startEdit(r) }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("عدّل المصروف") }, contentAlignment = Alignment.Center) {
                             Icon(
                                 painterResource(R.drawable.lucide_pencil),
-                                contentDescription = ExpensesChrome.tr("عدّل المصروف"),
+                                contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
                         val asking = confirmId == r.id
                         Box(
-                            Modifier.size(40.dp).clickable {
+                            Modifier.size(48.dp).clickable {
                                 if (asking) { confirmId = ""; deleteRow(r.id) } else confirmId = r.id
-                            },
+                            }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr(if (asking) "اضغط تاني للحذف" else "حذف المصروف") },
                             contentAlignment = Alignment.Center
                         ) {
                             // Legacy swaps the aria-label to "اضغط تاني للحذف" and shows no extra text.
                             Icon(
                                 painterResource(R.drawable.lucide_trash_2),
-                                contentDescription = ExpensesChrome.tr(if (asking) "اضغط تاني للحذف" else "حذف المصروف"),
+                                contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                                 tint = if (asking) p.dangerSoft else onInk()
                             )

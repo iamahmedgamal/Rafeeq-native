@@ -48,7 +48,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
             Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(15.dp), tint = GOLD)
             Text(text, Modifier.weight(1f), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink())
         }
-        Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             colors = ButtonDefaults.buttonColors(containerColor = p.brand, contentColor = Color.White)) {
             Text(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
@@ -88,18 +88,18 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
                     Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
                     Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
                 }
-                IconButton(onClick = onDismiss, Modifier.size(44.dp)) { Icon(painterResource(R.drawable.lucide_x), ProTravelChrome.tr("إغلاق"), Modifier.size(16.dp)) }
+                IconButton(onClick = onDismiss, Modifier.size(48.dp)) { Icon(painterResource(R.drawable.lucide_x), ProTravelChrome.tr("إغلاق"), Modifier.size(16.dp)) }
             }
             Text(ProTravelChrome.tr("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate600()) }
             }
-            Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                     Text(ProTravelChrome.tr("شوف الباقات"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
-            TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp),
+            TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.textButtonColors(containerColor = if (dark) p.night else p.paper, contentColor = slate600())) {
                 Text(ProTravelChrome.tr("مش دلوقتي"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }

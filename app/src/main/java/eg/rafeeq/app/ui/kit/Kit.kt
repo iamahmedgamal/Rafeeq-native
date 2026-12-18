@@ -262,36 +262,6 @@ import eg.rafeeq.app.i18n.LanesChrome
  * same frame with no back arrow at all — only the title and the home logo. Existing callers passing a
  * non-null Nav are unaffected.
  */
-/**
- * The lane the content keeps clear of the Ask FAB — 64dp at the start (the physical right in RTL).
- * Muse (2026-12-17): the FAB keeps one place on every screen; the content moves, never the button.
- * A DEBUG build can pin the lane to 0 through the store (`rfq_corridor`) so one hash can be
- * photographed before and after (Ahmed's 9 Dec rule); release is always 64dp.
- */
-@Composable fun fabLaneDp(): Int {
-    if (!eg.rafeeq.app.BuildConfig.DEBUG) return 64
-    val prefs = androidx.compose.ui.platform.LocalContext.current
-        .getSharedPreferences("rafeeq_local", android.content.Context.MODE_PRIVATE)
-    return prefs.getInt("rfq_corridor", 64).coerceIn(0, 120)
-}
-
-/**
- * The lane beside the floating R. The R is pinned to the physical bottom-right in both languages
- * (AskFab forces LTR), so the lane has to be physical right too: `start` was right in Arabic and
- * put the lane on the left in English, under the button (Muse, 17 Dec 2026).
- *
- * A debug build can also photograph the old side (rfq_lane_start=1) so a design change is shown as
- * before/after on one hash instead of asking anyone to trust a sentence (Ahmed's 9 Dec rule).
- */
-@Composable fun fabLanePadding(): PaddingValues {
-    val dp = fabLaneDp().dp
-    if (!eg.rafeeq.app.BuildConfig.DEBUG) return PaddingValues.Absolute(right = dp)
-    val old = androidx.compose.ui.platform.LocalContext.current
-        .getSharedPreferences("rafeeq_local", android.content.Context.MODE_PRIVATE)
-        .getInt("rfq_lane_start", 0) == 1
-    return if (old) PaddingValues.Absolute(left = dp) else PaddingValues.Absolute(right = dp)
-}
-
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     // The screen owns its scroll; the shell's Ask FAB reads it through FabScroll.
     val scaffoldScroll = rememberScrollState()

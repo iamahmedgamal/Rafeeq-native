@@ -273,7 +273,7 @@ fun ShareResultButton(
     Box(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(p.brand.copy(alpha = 0.10f))
             .clickable(enabled = !busy) {
