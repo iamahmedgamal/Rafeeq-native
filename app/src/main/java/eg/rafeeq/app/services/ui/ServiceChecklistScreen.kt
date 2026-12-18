@@ -49,6 +49,7 @@ import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
 
 /**
@@ -61,6 +62,7 @@ import eg.rafeeq.app.ui.theme.mutedText
  */
 @Composable
 fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: AppServices, nav: Nav) {
+    val p = LocalRafeeq.current
     var have by remember { mutableStateOf(loadDocHave(services)) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -90,7 +92,7 @@ fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: AppServic
                     Text(
                         TransitServicesChrome.tr("أوراق كل خدمة في مكان واحد. علّم اللي جهّزته، والباقي يفضل قدامك."),
                         fontSize = RafeeqType.caption,
-                        color = mutedText,
+                        color = p.mutedText,
                     )
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     Text(
@@ -142,7 +144,7 @@ fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: AppServic
                                         else -> TransitServicesChrome.tr("جهّزت {done} من {total}", mapOf("done" to done, "total" to total))
                                     },
                                     fontSize = RafeeqType.caption,
-                                    color = mutedText,
+                                    color = p.mutedText,
                                 )
                             }
                             if (total > 0) Text(
@@ -175,7 +177,7 @@ fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: AppServic
                                             fontSize = RafeeqType.caption,
                                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                                             textDecoration = if (checked) TextDecoration.LineThrough else null,
-                                            color = if (checked) mutedText else MaterialTheme.colorScheme.onSurface,
+                                            color = if (checked) p.mutedText else MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.weight(1f),
                                         )
                                     }
@@ -210,14 +212,14 @@ fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: AppServic
                                 Text(
                                     service.noDocsLine,
                                     fontSize = RafeeqType.caption,
-                                    color = mutedText,
+                                    color = p.mutedText,
                                 )
                             }
                             Spacer(Modifier.height(RafeeqSpacing.sm))
                             Text(
                                 TransitServicesChrome.tr("المصدر") + ": " + (service.sourceTitle.ifBlank { service.source }),
                                 fontSize = RafeeqType.caption,
-                                color = mutedText,
+                                color = p.mutedText,
                             )
                         }
                     }

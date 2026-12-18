@@ -158,7 +158,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
               Spacer(Modifier.height(2.dp))
               Text(
                 TransitServicesChrome.tr("أوراق كل خدمة وخطواتها في مكان واحد — علّم اللي خلّصته."),
-                fontSize = RafeeqType.caption, color = mutedText,
+                fontSize = RafeeqType.caption, color = p.mutedText,
               )
             }
           }

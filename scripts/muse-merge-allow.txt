@@ -38,3 +38,8 @@ app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # قرار أحم
 app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # نفس القرار: البادج مش بيترسم لما الليبل فاضي
 app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # التستات بتاعتنا اتحدّثت على نفس القرار
 app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # إصلاح شريط الحالة: الأونبوردنغ ما بيرجّعش لون الجهاز الفاتح (c0d1bf12، متحقّق بالقياس 12,32,35)
+app/src/main/java/eg/rafeeq/app/services/ServiceChecklist.kt  # جديد: منطق شاشة التشيك ليست الواحدة (طلب أحمد ١٩ ديسمبر) — ميوز مالهاش نسخة منه
+app/src/main/java/eg/rafeeq/app/services/ui/ServiceChecklistScreen.kt  # جديد: الشاشة بشكل ميوز (بحث + تصنيفات + كارت مطوي بعدّاد) على نفس مخزن علامات شاشة الخدمة
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # كارت «تشيك ليست» فوق القائمة + مسار checklist، والـdocKey/loadDocHave/saveDocHave بقوا internal عشان الشاشة التانية تشترك في نفس العلامات
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٧ مفاتيح إنجليزية للشاشة الجديدة (تشيك ليست، عدّاد جهّزت، بحث، مرجع، إلخ)
+app/src/test/java/eg/rafeeq/app/services/ServiceChecklistTest.kt  # جديد: تستات الحساب (النسبة، مفتاح التخزين، العدّاد، «ورقها كامل»)
