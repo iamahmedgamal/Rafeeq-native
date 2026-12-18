@@ -352,8 +352,7 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        itemVerticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         options.forEach { option ->
             val isSelected = selected == option
