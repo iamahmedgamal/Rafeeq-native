@@ -103,8 +103,16 @@ PYTAPFIRST
 # وقت/عدّاد بس: تسلسل أرقام فيه نقطتين على الأقل (6:21 م، 1:10:07، ⁦22:30⁩). أرقام البيانات
 # (عدد المنتجات، عدد الرحلات) مش متجاهلة — دي محتوى الشاشة، والفرق فيها فرق حقيقي.
 clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
+have_shot() { # have_shot <name> — already captured on this hash (HAVE, space separated)
+  [ -n "${HAVE:-}" ] || return 1
+  case " ${HAVE} " in *" $1 "*) return 0 ;; esac
+  return 1
+}
 probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
   local name=$1 want=$2 wait=${3:-0} tabre=${4:-} i=0
+  # Resumable: a shot the previous run already wrote on this hash is not redone, so a run that
+  # hits the step cap continues from where it stopped instead of starting over.
+  if have_shot "$name"; then log "probe $name: موجودة على الهاش — اتخطّت"; return 0; fi
   while :; do
     dump
     if grep -qE "$want" /tmp/ui.xml && { [ -z "$tabre" ] || tabsel "$tabre" >/dev/null; }; then
@@ -119,6 +127,11 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
       texts > /tmp/texts-b.txt
       if cmp -s /tmp/texts-a.txt /tmp/texts-b.txt; then
         cp /tmp/texts-b.txt "$OUT/$name-text.txt"
+        # اللقطة = ملف. شرط اتطابق من غير PNG على القرص يبقى فشل، مش نجاح.
+        if [ ! -s "$OUT/$name.png" ]; then
+          log "PROBE PASSED BUT NO PNG $name: الملف مش مكتوب على القرص"
+          return 1
+        fi
         log "probe $name ok (stable): $(head -c 200 "$OUT/$name-text.txt")"
         return 0
       fi
@@ -1292,6 +1305,16 @@ log "done"
 }
 
 # phase: day | mushaf | night | english (all = one script, needs > 15 min on the emulator)
+report_remaining() { # report_remaining <list> — what this phase still owes, by name
+  local list=$1 miss=""
+  [ -f "$list" ] || return 0
+  while read -r n; do
+    [ -n "$n" ] || continue
+    have_shot "$n" && continue
+    [ -s "$OUT/$n.png" ] || miss="$miss $n"
+  done < "$list"
+  log "remaining on this phase:$miss"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1300,3 +1323,4 @@ case "${PHASE:-all}" in
   sheets) sheets_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
+report_remaining "scripts/expected-${PHASE:-day}.txt"

@@ -21,6 +21,12 @@ on:
       # A full sweep is 69 shots and does not fit the 15-minute step cap Ahmed set (run 50184026717
       # was killed at 15:00 with 42 names missing). day + night are the same sweep split in two runs
       # on ONE hash, each under the cap; the expected list follows the phase.
+      # Shots already captured on this hash (space separated). The harness skips them, so a run
+      # that hit the step cap continues instead of starting over.
+      have:
+        description: "shot names already on the hash, space separated"
+        required: false
+        default: ""
       shots:
         description: "all | targeted | day | mushaf | night | english | sheets"
         required: false
@@ -144,6 +150,11 @@ jobs:
         run: |
           set -uo pipefail
           LIST=scripts/expected-shots.txt
+          if [ -n "${{ inputs.have }}" ]; then
+            printf '%s\n' ${{ inputs.have }} > /tmp/have.txt
+            grep -vxF -f /tmp/have.txt "$LIST" > /tmp/rem.txt || true
+            LIST=/tmp/rem.txt
+          fi
           case "${{ inputs.shots }}" in
             targeted) LIST=scripts/expected-targeted.txt ;;
             day) LIST=scripts/expected-day.txt ;;
