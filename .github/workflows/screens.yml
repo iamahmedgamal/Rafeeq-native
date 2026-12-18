@@ -22,7 +22,7 @@ on:
       # was killed at 15:00 with 42 names missing). day + night are the same sweep split in two runs
       # on ONE hash, each under the cap; the expected list follows the phase.
       shots:
-        description: "all | targeted | day | night"
+        description: "all | targeted | day | mushaf | night | english"
         required: false
         default: "all"
 
@@ -99,7 +99,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           OUT: shots
-          PHASE: ${{ inputs.shots == 'night' && 'night' || (inputs.shots == 'day' && 'day' || 'all') }}
+          PHASE: ${{ inputs.shots == 'night' && 'night' || (inputs.shots == 'day' && 'day' || (inputs.shots == 'mushaf' && 'mushaf' || (inputs.shots == 'english' && 'english' || 'all'))) }}
           # كل لقطة بتطبع أول ١٢ حرف من الهاش في ركنها (Muse, 18 Dec): الصورة تبقى دليل قايم بذاته.
           GIT_SHA: ${{ github.sha }}
         with:
@@ -147,7 +147,9 @@ jobs:
           case "${{ inputs.shots }}" in
             targeted) LIST=scripts/expected-targeted.txt ;;
             day) LIST=scripts/expected-day.txt ;;
+            mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;
+            english) LIST=scripts/expected-english.txt ;;
           esac
           test -f "$LIST" || { echo "::error::$LIST is missing"; exit 1; }
           missing=0

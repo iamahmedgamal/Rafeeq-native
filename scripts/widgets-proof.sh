@@ -849,8 +849,7 @@ else
 fi
 }
 
-night_phase() {
-
+mushaf_phase() {
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3; dump
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
@@ -908,6 +907,9 @@ mushaf_night() { # mushaf_night <page> <name>
 mushaf_night 1 63-mushaf-night-1
 mushaf_night 604 64-mushaf-night-604
 
+}
+
+night_phase() {
 # ============ ٧) الوضع الليلي: خمس شاشات على هاش واحد (طلب أحمد، ١٧ ديسمبر) ============
 # الوضع الليلي إعداد جوه التطبيق نفسه، مش وضع النظام: المفتاح «theme» في rafeeq_local.xml،
 # وقيمه light / dark / amoled / system (NightModes.kt). الافتراضي أول تشغيل dark.
@@ -979,7 +981,7 @@ fabcheck 74-night-trains
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
-if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; probe 75-night-products 'مش في قائمة المقاطعة [0-9]+' 20 || true
+if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; probe 75-night-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20 || true
 else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المنتجات»"; fi
 
 # ============ ٨) ست شاشات لميوز في الوضع الغامق (طلب أحمد، ١٧ ديسمبر) ============
@@ -1092,6 +1094,9 @@ sub_shot 88-sub-dark dark ar
 sub_shot 89-sub-light light ar
 sub_shot 90-sub-en dark en
 
+}
+
+english_phase() {
 # ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
 # verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
 # confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
@@ -1263,9 +1268,11 @@ log "done"
 
 }
 
-# phase: day | night | all (all = one script, needs > 15 min on the emulator)
+# phase: day | mushaf | night | english (all = one script, needs > 15 min on the emulator)
 case "${PHASE:-all}" in
   day) day_phase ;;
+  mushaf) mushaf_phase ;;
   night) night_phase ;;
-  *) day_phase; night_phase ;;
+  english) english_phase ;;
+  *) day_phase; mushaf_phase; night_phase; english_phase ;;
 esac
