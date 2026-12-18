@@ -38,6 +38,8 @@ class PrayerCountdownTest {
         assertFalse(NightModes.isDark("light", systemDark = true))
         assertTrue(NightModes.isDark("system", systemDark = true))
         assertFalse(NightModes.isDark(null, systemDark = false))
-        assertEquals("system", NightModes.normalise("bogus"))
+        // First install opens dark (Muse's decision for Ahmed, 2026-12-16, after the pale trial he
+        // rejected), so an unknown stored value resolves to dark, not to the system theme.
+        assertEquals("dark", NightModes.normalise("bogus"))
     }
 }

@@ -205,8 +205,8 @@ class PrayerWidgetLogicTest {
     @Test
     fun `the countdown never reads zero minutes while there is time left`() {
         assertEquals("بعد 1 س 12 د", PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L))
-        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(30_000L))
-        assertEquals("بعد 1د", PrayerWidgetLogic.countdownLabel(60_000L))
+        assertEquals("بعد 1 د", PrayerWidgetLogic.countdownLabel(30_000L))
+        assertEquals("بعد 1 د", PrayerWidgetLogic.countdownLabel(60_000L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(0L))
         assertEquals("", PrayerWidgetLogic.countdownLabel(-5L))
     }

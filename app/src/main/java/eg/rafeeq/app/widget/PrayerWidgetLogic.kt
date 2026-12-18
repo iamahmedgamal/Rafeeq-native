@@ -208,11 +208,11 @@ object PrayerWidgetLogic {
         calendar.set(parsed.first, parsed.second - 1, parsed.third, (total / 60) % 24, total % 60, 0)
         // Calendar days, not fixed 24h spans: a wall-clock prayer time on the
         // next day stays at that wall time across a DST change.
+        // A post-midnight prayer is written 24:03..47:59 by HighLatitude.normalizeDayTimes, and the
+        // day count above already carries it. A second «before sunrise, so it must be tomorrow» roll
+        // pushed the same instant a day further and made «24:03» and «00:03 on the next dateKey»
+        // disagree (PrayerWidgetLogicTest, 24 colon 03). One roll, not two.
         calendar.add(Calendar.DAY_OF_MONTH, total / 1440)
-        val sunrise = minutes(day.sunrise)
-        if ((key == KEY_MAGHRIB || key == KEY_ISHA) && sunrise >= 0 && total < sunrise) {
-            calendar.add(Calendar.DAY_OF_MONTH, 1)
-        }
         return calendar.timeInMillis
     }
 
