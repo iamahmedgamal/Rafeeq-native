@@ -43,6 +43,20 @@ class PrayerTodayTest {
     }
 
     @Test
+    fun `dhuhr reads zahran on every surface, never AM in Arabic`() {
+        val before = eg.rafeeq.app.i18n.Strings.lang
+        try {
+            eg.rafeeq.app.i18n.Strings.lang = "ar"
+            assertEquals("11:52 ظهرًا", PrayerCalendar.formatPrayerTime("11:52", key = "Dhuhr"))
+            assertEquals("11:52 AM", PrayerCalendar.formatPrayerTime("11:52", lang = "en", key = "Dhuhr"))
+            assertEquals("5:13 ص", PrayerCalendar.formatPrayerTime("05:13", key = "Fajr"))
+            assertEquals("11:52 ص", PrayerCalendar.formatPrayerTime("11:52"))
+        } finally {
+            eg.rafeeq.app.i18n.Strings.lang = before
+        }
+    }
+
+    @Test
     fun `a stored timezone that is not a zone id is ignored`() {
         val place = PrayerPicker.resolve("GB", "لندن", "", null)
         assertEquals(LocalDate.of(2026, 12, 31), PrayerToday.today(boundary, place, "not/a-zone", ZoneId.of("Europe/London")))
