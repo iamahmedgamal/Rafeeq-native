@@ -166,9 +166,11 @@ jobs:
             adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
             printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
             adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null
-            adb shell run-as eg.rafeeq.app mkdir -p shared_prefs
-            adb shell run-as eg.rafeeq.app cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
-            adb shell run-as eg.rafeeq.app cat shared_prefs/rafeeq_local.xml | tee shots/prefs-written.txt
+            # build الموقّع مش debuggable، فـrun-as بيرجع 1 وبيوقف خطوة الإيميوليتور كلها (رن 50347187944:
+            # التثبيت نجح والـrun.log فضل فاضي). الحقن ده مش مطلوب في الـsmoke — بيمشي زي المستخدم.
+            adb shell run-as eg.rafeeq.app mkdir -p shared_prefs || true
+            adb shell run-as eg.rafeeq.app cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml || true
+            adb shell run-as eg.rafeeq.app cat shared_prefs/rafeeq_local.xml | tee shots/prefs-written.txt || true
             cp -r app/build/test-results shots/test-results 2>/dev/null || true
             # The model lock is generated from the app; the test writes it here so a data change can be regenerated from the run instead of guessed.
             cp app/build/lock-actual.json shots/lock-actual.json 2>/dev/null || true
