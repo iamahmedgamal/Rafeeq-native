@@ -58,6 +58,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(24.dp)
     val next = state?.next
+    val ramadanLine = RamadanCountdown.labelFor(
+        java.time.LocalDate.now(PrayerCalendar.EGYPT),
+        eg.rafeeq.app.i18n.Strings.lang == "en",
+    )
     if (!showPrayer && !rows.any) return
     Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
       // The dashboard-chosen background, from the same stored choice the widget
@@ -175,11 +179,9 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 }
             }
             // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within
-            // 60 days of 1 Ramadan, hides in the month, returns yearly.
-            RamadanCountdown.labelFor(
-                java.time.LocalDate.now(PrayerCalendar.EGYPT),
-                eg.rafeeq.app.i18n.Strings.lang == "en",
-            )?.let { ramadan ->
+            // 60 days of 1 Ramadan, hides in the month, returns yearly. The
+            // card grows by this one line instead of squeezing the live line.
+            ramadanLine?.let { ramadan ->
                 Text(ramadan, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
                     color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
@@ -215,6 +217,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                 }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+            }
+            ramadanLine?.let { ramadan ->
+                Text(ramadan, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+                    color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
             Spacer(Modifier.height(20.dp))
         }

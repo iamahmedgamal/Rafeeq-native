@@ -31,8 +31,8 @@ import java.util.Date
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
-import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.worship.RamadanCountdown
 
 /**
@@ -457,14 +457,22 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        /** Ramadan run-up beside the Hijri date (Ahmed, 2026-12-18). */
+        /**
+         * Ramadan run-up beside the Hijri date (Ahmed, 2026-12-18). Egypt's
+         * date, like the prayer card — Dar al-Ifta's announcement is an
+         * Egypt date, so a device in another zone must not flip the count
+         * a day early or late. The countdown comes first: the hijri line
+         * ellipsises at its end on the small layouts, and the tail it may
+         * lose is the date, never the reminder.
+         */
         private fun ramadanLabel(): String? = RamadanCountdown.labelFor(
-            java.time.LocalDate.now(), Strings.lang == "en",
+            java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")),
+            Strings.lang == "en",
         )
 
         private fun hijriWithRamadan(hijri: String): String {
             val ramadan = ramadanLabel() ?: return hijri
-            return if (hijri.isEmpty()) ramadan else "$hijri · $ramadan"
+            return if (hijri.isEmpty()) ramadan else "$ramadan · $hijri"
         }
 
         private fun hideSecondary(views: RemoteViews, size: WidgetSize) {
