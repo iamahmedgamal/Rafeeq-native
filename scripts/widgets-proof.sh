@@ -134,6 +134,11 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
     # شجرة من غير eg.rafeeq.app معناها التطبيق مش في المقدمة (لانشر/درج تطبيقات)، وأي شرط بيتطابق
     # عليها يبقى نجاح كاذب: رن 50334323232 قبل 94e-account-en-light لأن شرطها فيه Settings والدرج
     # فيه Settings كمان. اللقطة دي كانت هتتبعت كدليل على «حسابي» وهي درج التطبيقات.
+    # ضغطة على رقم تليفون جوه شاشة بتفتح الـdialer بره التطبيق (رن 50342831600: 97/98 وقعوا على
+    # «key pad | Favorites | Recents»). بنرجع بالـBACK بدل ما الشاشة تفضل بره التطبيق.
+    if grep -qE 'ADD A FAVORITE|key pad' /tmp/ui.xml 2>/dev/null; then
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
     if ! grep -q "$PKG" /tmp/ui.xml 2>/dev/null; then
       i=$((i+3)); [ "$i" -le "$wait" ] || break; sleep 3; continue
     fi
@@ -335,7 +340,9 @@ PYEND
 }
 # عنصر ممكن يكون تحت الطية: بنجرّب، ولو مش موجود بنسحب ونعيد، ٣ مرات.
 tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
-clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "فهمت" || tap "إغلاق"; then sleep 2; else return 1; fi; done; }
+# رن 50342831600 (شيتات): أوفرلاي أول تشغيل «المصحب بيتحمّل أول مرة» أزراره Close / Got it بالإنجليزي،
+# والقايمة كانت GOT IT / فهمت / إغلاق، فالأوفرلاي فضل واقف وقفل ٦ لقطات. الحروف الكبيرة/الصغيرة بتفرق.
+clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close"; then sleep 2; else return 1; fi; done; }
 widget_box() { # اطبع حدود ودجت الصلاة على الشاشة الرئيسية (أوسع عقدة فيها الوقت/الصلاة)
   python3 - /tmp/ui.xml <<'PY'
 import sys, re, xml.etree.ElementTree as ET
