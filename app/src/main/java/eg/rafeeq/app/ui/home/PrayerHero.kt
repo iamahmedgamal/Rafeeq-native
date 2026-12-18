@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.PrayerProgressBar
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -56,7 +57,7 @@ import eg.rafeeq.app.worship.WorshipHelpers
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
     val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(FusionTokens.panelRadius)
     val next = state?.next
     val ramadanLine = RamadanCountdown.labelFor(
         java.time.LocalDate.now(PrayerCalendar.EGYPT),
@@ -194,10 +195,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 else HomeProfileChrome.tr("بنجهّز مواقيت {place}…", mapOf("place" to (place?.takeIf { it.isNotBlank() } ?: HomeProfileChrome.tr("القاهرة")))),
                 color = Color.White, fontSize = 15.sp)
             // Explicit retry, not a whole-card tap the text has to explain:
-            // a 40dp button with its own label, separate from the fasting
+            // a 48dp-minimum button with its own label, separate from the fasting
             // line below it.
             if (noTimesFailed) Box(
-                Modifier.padding(top = 10.dp).height(48.dp).clip(RoundedCornerShape(12.dp))
+                Modifier.padding(top = 10.dp).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
                     .background(Color.White.copy(alpha = .16f))
                     .clickable(onClick = onClick)
                     .semantics { contentDescription = HomeProfileChrome.tr("حاول تاني") }
@@ -243,7 +244,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(if (onBand) p.mint.copy(alpha = .25f) else if (dark) p.nightLine else p.line))
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
+            Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(painterResource(icon), null, tint = rest.first, modifier = Modifier.size(14.dp))
                 Text(androidx.compose.ui.text.buildAnnotatedString {

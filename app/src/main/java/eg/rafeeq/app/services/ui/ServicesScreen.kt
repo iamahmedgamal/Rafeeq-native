@@ -47,6 +47,8 @@ import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
@@ -139,17 +141,17 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         item {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, shape = RoundedCornerShape(16.dp),
+            singleLine = true, shape = RoundedCornerShape(FusionTokens.ticketRadius),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
         if (recent.isNotEmpty() && query.isBlank()) item {
-          Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
             SectionTitle(TransitServicesChrome.tr("خدماتي"))
             recent.forEach { service ->
               key(service.id) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { ServiceListCard(service) { nav.push("service:${service.id}") } }
                     // Toggle, not a one-way arm: an armed reminder shows its
                     // state and tapping again cancels it. The id comes from
@@ -171,16 +173,16 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         item {
         // One primary action; the rest are secondary so the eye lands
         // on a single next step instead of three equal buttons.
-        RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().height(48.dp))
+        RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight))
         }
         item {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).height(48.dp))
-            RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).height(48.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
+            RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
+            RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
         }
         }
         item {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
             RfChip(TransitServicesChrome.tr("الكل"), selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
             RfChip(
                 if (selectedSource == null) TransitServicesChrome.tr("التصنيفات")
@@ -194,7 +196,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         }
         }
         if (showCategories) item {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap), verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                 sources.forEach { source ->
                     RfChip(TransitServicesChrome.tr(source), selected = selectedSource == source, onClick = {
                         selectedSource = if (selectedSource == source) null else source
@@ -257,7 +259,9 @@ private fun ArabicSourceLabel(arabicKey: String) {
 @Composable
 private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
     val p = LocalRafeeq.current
-    RfCard(onClick = onClick) {
+    // Fusion panel (radius 18, 16dp sides); the row keeps its uncapped text
+    // instead of FusionLineRow's 2-line ellipsis, which would cut long names.
+    FusionPanel(onClick = onClick, contentDescription = service.name) {
         // Service names/offices are Arabic source content: the card reads
         // RTL in both languages, so text starts at the right and the
         // forward chevron points left at the end edge — never Arabic
@@ -265,7 +269,12 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
         ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            // Panel + row together reach the Fusion 65dp row: the panel already
+            // pads md top and bottom, so the row itself needs the remainder.
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight - RafeeqSpacing.md * 2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 // No line cap: the 2-line ellipsis cut long names/descriptions
                 // mid-word. The card grows instead — a lazy list item can.
@@ -307,14 +316,14 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     Text((variant?.online?.takeIf { it.isNotBlank() } ?: service.online).ifBlank { TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.") }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                         if (service.phone.isNotBlank()) RfButton(TransitServicesChrome.tr("اتصل"), onClick = {
                             runCatching {
                                 context2.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + service.phone.filter { it.isDigit() || it == '+' })))
                             }
-                        }, modifier = Modifier.weight(1f).height(48.dp))
+                        }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
                         val official = service.link.ifBlank { service.sourceUrl }
-                        if (official.startsWith("http")) RfButton(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).height(48.dp))
+                        if (official.startsWith("http")) RfButton(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
                     }
                     val officeText = variant?.office?.takeIf { it.isNotBlank() } ?: service.office
                     if (officeText.isNotBlank()) {
@@ -326,7 +335,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // (web officeCats.js): a traffic service's nearest is a traffic unit, never
                     // whatever office happens to be closest. No category = whole directory.
                     Spacer(Modifier.height(RafeeqSpacing.sm))
-                    RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices", eg.rafeeq.app.offices.OfficeCats.routeFor(service.id)) }, modifier = Modifier.fillMaxWidth().height(48.dp))
+                    RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices", eg.rafeeq.app.offices.OfficeCats.routeFor(service.id)) }, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight))
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     var reminderArmed by remember(service.id) { mutableStateOf(ServiceReminders.isArmed(services, service.id)) }
                     RfButton(
@@ -339,7 +348,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 reminderArmed = ServiceReminders.arm(services, service)
                             }
                         },
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                     )
                 }
             }
@@ -393,7 +402,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                             val key = docKey(service.id, caseId, doc)
                             val checked = have[key] == true
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
                                     .toggleable(value = checked, role = Role.Checkbox) {
                                         have = have + (key to !checked)
                                         saveDocHave(services, have)

@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.cards.DailyCardTile
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -77,7 +78,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // Item 19: the logo sat at the far end of this bar (the LEFT in Arabic) while every other screen put
                 // it at the start, so it jumped across the phone between screens. It opens the bar here too, and the
                 // word «رفيق» follows it, so the header reads the same everywhere.
-                Box(Modifier.size(44.dp).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(FusionTokens.logoSize).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }, contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.ic_rafeeq_logo), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
                 }
                 Text(
@@ -130,7 +131,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
             if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") }, onAdd = { onOpen("expenses:add") })
             if ("vault" !in disabledTabs) VaultHomeCard(onClick = { onOpen("vault") })
-            if (today.any && !edit) Surface(shape = RoundedCornerShape(20.dp), color = p.cardSurface,
+            if (today.any && !edit) Surface(shape = RoundedCornerShape(FusionTokens.panelRadius), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text(HomeProfileChrome.tr("النهارده"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = nileText,
@@ -189,7 +190,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it); onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
 
             dailyCard?.let { if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(it, onClick = { onOpen("cards") }) }
-            if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),
+            if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(painterResource(R.drawable.lucide_help_circle), null, tint = brandText, modifier = Modifier.size(14.dp))
                 Text(HomeProfileChrome.tr("جولة سريعة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = brandText)
@@ -201,14 +202,14 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     }
 }
 
-/** Live banner: with a usable target the text is a 44dp button. */
+/** Live banner: with a usable target the text is a 48dp-minimum button. */
 @Composable
 fun LiveBannerCard(text: String, target: String?, onOpen: (String) -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(FusionTokens.panelRadius)
     Column(Modifier.fillMaxWidth().clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(RafeeqSpacing.md)) {
-        if (target != null) Text(text, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onOpen(target) }.wrapContentHeight(Alignment.CenterVertically))
+        if (target != null) Text(text, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clickable { onOpen(target) }.wrapContentHeight(Alignment.CenterVertically))
         else Text(text, fontSize = RafeeqType.body, color = if (dark) Color.White else p.ink)
     }
 }
@@ -237,7 +238,7 @@ private fun androidx.compose.foundation.layout.BoxScope.UnreadBadge(count: Int, 
 fun AskMojarrabCard(onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("اسأل مجرب، تجارب المجتمع") }
         // Tightened (Mewiz, 2026-12-15: a wide empty band under the community
         // card): the 48dp icon forced the row taller than its two lines, and
@@ -245,7 +246,7 @@ fun AskMojarrabCard(onClick: () -> Unit) {
         // and removes the band.
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(p.brand), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(p.brand), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -261,8 +262,8 @@ fun AskMojarrabCard(onClick: () -> Unit) {
 fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
-        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
+        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("المصروفات") }
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -290,8 +291,8 @@ const val VAULT_FAB_LANE_DP = 64
 fun VaultHomeCard(onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
-        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
+        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
         // Physical-right lane for the Ask FAB (screenshots 7089cae9 and
         // 60-home on 73651db3): at the top scroll position the FAB sat
@@ -308,7 +309,7 @@ fun VaultHomeCard(onClick: () -> Unit) {
         // to the left in English while the FAB stays physical right.
         .padding(PaddingValues.Absolute(left = RafeeqSpacing.lg, right = VAULT_FAB_LANE_DP.dp, top = RafeeqSpacing.sm, bottom = RafeeqSpacing.sm)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f)) {

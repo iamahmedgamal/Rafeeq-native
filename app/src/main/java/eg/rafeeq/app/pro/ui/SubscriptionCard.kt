@@ -29,6 +29,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.subtleText
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import kotlinx.coroutines.launch
 
 /**
@@ -102,12 +103,12 @@ fun SubscriptionCard(
     val slate = p.subtleText // role, not raw subtle: raw is 4.37–4.44:1 on light paper in 11 themes
     val paper = if (dark) p.night else p.paper
     val lineC = p.divider.copy(alpha = 0.7f)
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(FusionTokens.panelRadius)
     val grad = Brush.horizontalGradient(listOf(p.brand, p.brandLight))
     Surface(modifier.fillMaxWidth(), shape = shape, color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, lineC), shadowElevation = 1.dp) {
         Column {
-            Row(Modifier.fillMaxWidth().clickable2 { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight).clickable2 { expanded = !expanded }.padding(horizontal = FusionTokens.pageMargin, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                     Box(Modifier.size(32.dp).clip(CircleShape).background(if (isPro) p.brass.copy(alpha = 0.18f) else p.brand.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
                         Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(15.dp), tint = if (isPro) p.goldDeep else p.brand)
                     }
@@ -133,10 +134,10 @@ fun SubscriptionCard(
             }
             if (expanded) {
                 HorizontalDivider(color = lineC)
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.padding(FusionTokens.pageMargin), verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                     // R48: a Pro user is shown the status and the dates, never the benefits list or the plan
                     // comparison. Those exist to sell a subscription he already has.
-                    if (!isPro) Surface(shape = RoundedCornerShape(16.dp), color = paper) {
+                    if (!isPro) Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = paper) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text(ProTravelChrome.tr("مزايا رفيق Pro:"), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = slate) }
@@ -171,7 +172,7 @@ fun SubscriptionCard(
                     }
                     if (grace) Surface(shape = RoundedCornerShape(8.dp), color = paper) { Text(ProTravelChrome.tr("مهلة التجديد المؤقتة بتنتهي {date}", mapOf("date" to eg.rafeeq.app.assistant.DmyTime.format(renewalGraceExpiresMs))), Modifier.fillMaxWidth().padding(8.dp), fontSize = RafeeqType.caption, color = ink) }
                     if (isPro) {
-                        Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
+                        Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 status?.startsAt?.takeIf { it.isNotEmpty() }?.let { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(ProTravelChrome.tr("تاريخ البداية"), Modifier.weight(1f), fontSize = RafeeqType.caption, color = muted); Text("\u2066${SubscriptionLogic.fmtDate(it)}\u2069", Modifier.padding(start = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink) } }
                                 // A date and a countdown are only stated when they are known. A Pro user whose
@@ -183,7 +184,7 @@ fun SubscriptionCard(
                                     Text(ProTravelChrome.tr("المدة المتبقية"), fontSize = RafeeqType.caption, color = muted)
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text(daysLeftAr(status?.daysRemaining ?: 0), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand) }
                                 }
-                                if (status?.isExpiringSoon == true) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(12.dp), color = p.brass.copy(alpha = 0.15f)) {
+                                if (status?.isExpiringSoon == true) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(FusionTokens.actionRadius), color = p.brass.copy(alpha = 0.15f)) {
                                     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = p.goldDeep)
                                         Text(ProTravelChrome.tr("اشتراكك قرب ينتهي خلال {days}. جدّد أو مدّد من الباقات اللي تحت.", mapOf("days" to daysLeftAr(status?.daysRemaining ?: 0))), Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.goldDeep)
@@ -193,7 +194,7 @@ fun SubscriptionCard(
                         }
                     }
                     if (showPayment) {
-                        Surface(shape = RoundedCornerShape(16.dp), color = paper, border = BorderStroke(1.dp, lineC)) {
+                        Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
                                     if (playEnabled) { if (isPro) ProTravelChrome.tr("جدّد أو مدّد رفيق Pro عبر جوجل بلاي") else ProTravelChrome.tr("اشترك في رفيق Pro عبر جوجل بلاي") }
@@ -224,7 +225,7 @@ fun SubscriptionCard(
                                     plans.chunked(2).forEach { planRow ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         planRow.forEach { plan ->
-                                            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(grad).clickable2(!playBusy) {
+                                            Box(Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(grad).clickable2(!playBusy) {
                                                 if (!playGuard.compareAndSet(false, true)) return@clickable2
                                                 playBusy = true; playMsg = ""
                                                 scope.launch {
@@ -241,7 +242,7 @@ fun SubscriptionCard(
                                         if (planRow.size == 1) Spacer(Modifier.weight(1f))
                                     }
                                     }
-                                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).clickable2(!playBusy) {
+                                    Box(Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).clickable2(!playBusy) {
                                         if (!playGuard.compareAndSet(false, true)) return@clickable2
                                         playBusy = true; playMsg = ""
                                         scope.launch {
@@ -254,7 +255,7 @@ fun SubscriptionCard(
                                     }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(ProTravelChrome.tr("استرجاع اشتراكي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = slate) }
                                     Text(ProTravelChrome.tr("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play."), fontSize = RafeeqType.caption, lineHeight = 20.sp, color = muted)
                                 } else if (playEnabled) {
-                                    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = p.paper)
                                         Text(ProTravelChrome.tr("الاشتراك من تطبيق رفيق على جوجل بلاي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                                     }
@@ -266,14 +267,14 @@ fun SubscriptionCard(
                     if (showPayment && promo !== eg.rafeeq.app.pro.NoPromoRedeemer) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(ProTravelChrome.tr("تفعيل كود برومو"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(paper).padding(start = 36.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
+                            Box(Modifier.weight(1f).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(paper).padding(start = 36.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
                                 if (code.isEmpty()) Text(ProTravelChrome.tr("مثال: RAFEEQ-PRO-30"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted, modifier = Modifier.fillMaxWidth(), style = TextStyle(textDirection = TextDirection.Ltr), textAlign = androidx.compose.ui.text.style.TextAlign.Left)
                                 BasicTextField(code, { code = it.uppercase() }, Modifier.fillMaxWidth(), singleLine = true,
                                     textStyle = TextStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, textDirection = TextDirection.Ltr))
                                 Icon(painterResource(R.drawable.lucide_ticket), null, Modifier.align(Alignment.CenterStart).offset(x = 24.dp).size(15.dp), tint = p.muted)
                             }
                             val can = SubscriptionLogic.canRedeem(code, busy)
-                            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(grad).clickable2(can) {
+                            Box(Modifier.heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(grad).clickable2(can) {
                                 if (!promoGuard.compareAndSet(false, true)) return@clickable2
                                 busy = true; msg = "" to ""
                                 scope.launch {

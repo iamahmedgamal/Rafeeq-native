@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -40,12 +41,14 @@ import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
-import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.onCardText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -215,9 +218,9 @@ fun ProPaywallScreen(
     ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack) {
         // Designed band, old identity: Nile -> teal.
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius))
                 .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
-                .padding(RafeeqSpacing.md),
+                .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 Text(
@@ -232,9 +235,8 @@ fun ProPaywallScreen(
         when (state) {
             PaywallState.Loading -> LoadingState(ProTravelChrome.tr("بنجيب الأسعار من جوجل بلاي…"))
 
-            PaywallState.AlreadyPro -> RfCard {
+            PaywallState.AlreadyPro -> FusionPanel {
                 SectionTitle(ProTravelChrome.tr("Pro شغال على حسابك"))
-                Spacer(Modifier.height(RafeeqSpacing.sm))
                 entitlement.sources.forEach { source ->
                     MutedText(ProPaywallCopy.sourceLabelAr(source), size = 13)
                 }
@@ -242,7 +244,7 @@ fun ProPaywallScreen(
 
             is PaywallState.Products -> {
                 state.products.forEach { product ->
-                    RfCard {
+                    FusionPanel {
                         Row(Modifier.fillMaxWidth()) {
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -250,7 +252,7 @@ fun ProPaywallScreen(
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                                    color = p.nile,
+                                    color = p.onCardText,
                                 )
                                 ProPaywallCopy.periodLabelAr(product.billingPeriodIso)?.let { period ->
                                     MutedText(period)
@@ -266,11 +268,10 @@ fun ProPaywallScreen(
                                 color = p.brand,
                             )
                         }
-                        Spacer(Modifier.height(RafeeqSpacing.sm))
                         RfButton(
                             text = ProTravelChrome.tr("اشترك"),
                             enabled = !busy,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                             onClick = {
                                 val activity = context.findActivity()
                                 if (activity == null) {
@@ -288,22 +289,20 @@ fun ProPaywallScreen(
                 }
             }
 
-            is PaywallState.Unavailable -> RfCard {
+            is PaywallState.Unavailable -> FusionPanel {
                 // Muse's copy (17 Dec), verbatim: the store path says what to check and where
                 // restore lives, instead of a dead end. Two buttons only - retry and restore.
                 SectionTitle(ProTravelChrome.tr("مش قادرين نوصل لجوجل بلاي دلوقتي"))
-                Spacer(Modifier.height(RafeeqSpacing.sm))
                 MutedText(
                     // One literal, not three: the dictionary is keyed by the whole sentence, and a lookup on the
                     // fragments found nothing.
                     ProTravelChrome.tr("الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت."),
                     size = 13
                 )
-                Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButtonSecondary(
                     text = ProTravelChrome.tr("جرّب تاني"),
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                     onClick = { scope.launch { controller.load() } },
                 )
             }
@@ -319,7 +318,7 @@ fun ProPaywallScreen(
             RfButtonSecondary(
                 text = ProTravelChrome.tr("استرجاع المشتريات"),
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                 onClick = { scope.launch { controller.restore() } },
             )
         }
