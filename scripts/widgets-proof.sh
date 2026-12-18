@@ -1304,6 +1304,21 @@ probe 94a-service-directory-en 'Services directory|دليل الخدمات' 20 |
 tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || true
 sleep 6
 probe 94-service-en '— Arabic source' 20 || true
+# 88-offices-unofficial: صف مكتب مصدره غير رسمي — وسم «غير رسمي» لازم يبان جنب الاسم (ميوز، ١٨ ديسمبر).
+# بنفتح دليل المكاتب من الرئيسية وبنسحب لحد ما الوسم يظهر في الشجرة، والشرط نص الوسم نفسه.
+set_lang dark ar
+restart_home
+tapscroll "دليل المكاتب" >/dev/null 2>&1 || tapscroll "ورقك" >/dev/null 2>&1 || true
+sleep 8; clear_overlays || true
+dump
+if ! grep -q 'غير رسمي' /tmp/ui.xml; then
+  for _i in 1 2 3 4 5 6 7 8; do
+    grep -q 'غير رسمي' /tmp/ui.xml && break
+    adb shell input swipe 585 1700 585 900 400 >/dev/null 2>&1 || true; sleep 2; dump
+  done
+fi
+probe 88-offices-unofficial 'غير رسمي' 20 || true
+
 # 96: ريجريشن عربي — نفس الشيت بالإنجليزي اللي فوق، بس بالعربي: مفيش ليبل مصدر ولا باجد إنجليزي
 set_lang dark ar
 products_sheet 96-sheet-ar "coca" 'مقاطعة'
