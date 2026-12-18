@@ -1102,6 +1102,7 @@ sub_shot 90-sub-en dark en
 }
 
 english_phase() {
+
 # ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
 # verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
 # confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
@@ -1198,6 +1199,9 @@ share_clip() { # share_clip <name>
   fi
 }
 share_clip f-share-sheet
+}
+
+sheets_phase() {
 # 97/98: كتلة الاشتراك اليدوي — الممر بقى physical right في اللغتين (ميوز، ١٧ ديسمبر).
 # التغيير تصميم مش إصلاح، فمطلوب لقطة إنجليزي ولقطة عربي على نفس الهاش.
 manualpro() { # manualpro <name> <theme> <lang>
@@ -1293,5 +1297,6 @@ case "${PHASE:-all}" in
   mushaf) mushaf_phase ;;
   night) night_phase ;;
   english) english_phase ;;
-  *) day_phase; mushaf_phase; night_phase; english_phase ;;
+  sheets) sheets_phase ;;
+  *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
