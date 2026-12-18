@@ -190,7 +190,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
         }
     }
     // FAB hides while reordering so it never covers a tile or «تم».
-    if ("ask" !in disabledTabs && !edit) AskFab(scroll.value, onClick = onAsk, forceVisible = askFabForceVisible)
+    // scrollable: a home that fits the viewport shows the R at once, in
+    // the 96dp clearance void under the last row; a scrolling home starts
+    // with it hidden so the reorder hint is read uncovered.
+    if ("ask" !in disabledTabs && !edit) AskFab(scroll.value, onClick = onAsk, forceVisible = askFabForceVisible, scrollable = scroll.maxValue > 0)
     }
 }
 

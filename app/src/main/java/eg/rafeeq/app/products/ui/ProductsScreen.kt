@@ -5,6 +5,7 @@ import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 import eg.rafeeq.app.ui.theme.mutedText
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +23,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -118,6 +122,10 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var manualCode by rememberSaveable { mutableStateOf("") }
+    // Manual barcode entry starts collapsed behind its labelled chip in
+    // the filter row (see the header below); a restored half-typed code
+    // reopens it so the typed digits are never hidden from their owner.
+    var manualOpen by rememberSaveable { mutableStateOf(manualCode.isNotEmpty()) }
     var lookupNote by rememberSaveable { mutableStateOf<String?>(null) }
     var unknownCode by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = remember(products, selectedKey) {
@@ -170,7 +178,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             ProductLogic.filter(products, query, classification, category)
         }
     }
-    val categoryListState = rememberLazyListState()
+    val filterListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
 
     // bottomClearance = false: the LazyColumn's own 96dp contentPadding
@@ -200,13 +208,25 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
         ) {
             item {
-                // Search and barcode are ONE control block (screenshot 62:
-                // search field, scan chip and manual-code row stacked as
-                // three separate controls pushed the first product below
-                // the fold). The scan chip now sits beside the search
-                // field on the same row; the manual-code row stays
-                // directly under it, and the scanner still opens
-                // full-width below the row. No function is removed.
+                // Compact header (screenshot review 2026-12-18: the first
+                // product sat at the fold even after scan moved beside
+                // search). Search + scan share one row, the counter is
+                // ONE line, and the verdict chips and category chips
+                // share ONE scrolling row (ChipScrollRow: fade + chevron
+                // at the end edge while more chips are off-screen, so a
+                // chip cut mid-word is never the only scroll cue). The
+                // verdict counts ride on the chips themselves
+                // (listed + reviewed + remainder = the «الكل» chip), so
+                // the three states still add up in the open and the
+                // remainder wording still never sounds like a clean
+                // bill. Manual barcode entry is its labelled chip in
+                // the same row: tapping it expands the same field +
+                // button under the row, so no function is removed — it
+                // just stops costing ~64dp before the first product for
+                // everyone who never types a code (search itself
+                // already matches barcode digits).
+                val listedCount = products.count { it.classification == ProductLogic.CLASS_LISTED }
+                val reviewedCount = products.count { it.classification == ProductLogic.CLASS_REVIEWED }
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -234,116 +254,52 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             onClose = { scanning = false },
                         )
                     }
-                    // Field and button share one height, at least the
-                    // field's natural 56dp: the field's natural height
-                    // next to a 38dp chip read as two mismatched controls
-                    // (screenshot 95-directory-en). A fixed 48dp squeezed
-                    // the field under its floating label and the button
-                    // under its 50dp action height, and neither could
-                    // grow with the system font size; IntrinsicSize.Min
-                    // lets the taller child set the row, both fill it.
-                    Row(
-                        modifier = Modifier.heightIn(min = 56.dp).height(IntrinsicSize.Min),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                    ) {
-                        OutlinedTextField(
-                            value = manualCode,
-                            onValueChange = { manualCode = it },
-                            modifier = Modifier.weight(1f).fillMaxHeight(), singleLine = true,
-                            label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL)) },
-                            shape = RoundedCornerShape(12.dp),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                            ),
-                        )
-                        RfButton(
-                            text = ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_BUTTON),
-                            modifier = Modifier.fillMaxHeight(),
-                            onClick = { handleCode(manualCode) },
-                        )
-                    }
-                    lookupNote?.let { note -> MutedText(ProductsSearchAssistantChrome.tr(note)) }
-                    unknownCode?.let { code ->
-                        UnknownBarcodeCard(code, reporter)
-                    }
-                }
-            }
-            item {
-                // All three verdict states are chips in the same visual
-                // language, so the counts add up in the open:
-                // listed + reviewed + remainder = total (211 + 164 + 6189
-                // = 6564 in the 2026-12-17 screenshot). The remainder used
-                // to be a muted text line under the chips, which read as a
-                // footnote instead of the third state it is. Its wording
-                // must never sound like a clean bill: not on the list is
-                // not the same as not boycotted.
-                // Filters occupy at most two rows total: this verdict row
-                // and the category row below, both single-row LazyRows.
-                // Count line under the verdict chips: all + listed +
-                // reviewed + remainder, computed from the same rows the
-                // filter reads, so the three states add up in the open.
-                val listedCount = products.count { it.classification == ProductLogic.CLASS_LISTED }
-                val reviewedCount = products.count { it.classification == ProductLogic.CLASS_REVIEWED }
-                // ONE counter line for the whole screen (screenshot 62
-                // showed this line, a separate «النتائج» header with its
-                // own count, and a count on every category header): the
-                // results count leads this line, the verdict counts
-                // follow, and no other counter is drawn.
-                Text(
-                    ProductsSearchAssistantChrome.tr("النتائج") + " " + results.size +
-                        " · " + ProductsSearchAssistantChrome.tr("الكل") + " " + products.size +
-                        " · " + ProductsSearchAssistantChrome.tr("مقاطعة") + " " + listedCount +
-                        " · " + ProductsSearchAssistantChrome.tr("مش مقاطعة") + " " + reviewedCount +
-                        " · " + ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد") + " " +
-                        (products.size - listedCount - reviewedCount),
-                    fontSize = RafeeqType.caption,
-                    color = LocalRafeeq.current.mutedText,
-                )
-                // End padding like the category row below: the last
-                // verdict chip scrolls fully into view with a margin
-                // instead of stopping flush against the edge.
-                LazyRow(
-                    contentPadding = PaddingValues(end = RafeeqSpacing.xl),
-                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                ) {
-                    item {
-                        RfChip(ProductsSearchAssistantChrome.tr("الكل"), classification == ProductLogic.CLASS_ALL) {
-                            classification = ProductLogic.CLASS_ALL
+                    // The one counter line: results only, one line, never
+                    // wrapped — the verdict totals are on the chips below.
+                    Text(
+                        ProductsSearchAssistantChrome.tr("{n} نتيجة", mapOf("n" to results.size)),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = LocalRafeeq.current.mutedText,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    ChipScrollRow(filterListState) {
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to products.size)),
+                                classification == ProductLogic.CLASS_ALL,
+                            ) { classification = ProductLogic.CLASS_ALL }
                         }
-                    }
-                    item {
-                        RfChip(ProductsSearchAssistantChrome.tr("مقاطعة"), classification == ProductLogic.CLASS_LISTED) {
-                            classification = ProductLogic.CLASS_LISTED
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to listedCount)),
+                                classification == ProductLogic.CLASS_LISTED,
+                            ) { classification = ProductLogic.CLASS_LISTED }
                         }
-                    }
-                    item {
-                        RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة"), classification == ProductLogic.CLASS_REVIEWED) {
-                            classification = ProductLogic.CLASS_REVIEWED
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to reviewedCount)),
+                                classification == ProductLogic.CLASS_REVIEWED,
+                            ) { classification = ProductLogic.CLASS_REVIEWED }
                         }
-                    }
-                    item {
-                        RfChip(
-                            ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد"),
-                            classification == CLASS_UNCLASSIFIED,
-                        ) {
-                            classification = CLASS_UNCLASSIFIED
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr(
+                                    "مش في قائمة المقاطعة — غير مؤكد {count}",
+                                    mapOf("count" to (products.size - listedCount - reviewedCount)),
+                                ),
+                                classification == CLASS_UNCLASSIFIED,
+                            ) { classification = CLASS_UNCLASSIFIED }
                         }
-                    }
-                }
-            }
-            item {
-                // End padding lets the last chip scroll fully into view
-                // with a margin instead of stopping flush against the edge,
-                // and while more chips are off-screen a fade + chevron at
-                // the end edge says so — a chip cut mid-word («Drinks 8…»,
-                // count invisible) is the only scroll cue otherwise.
-                Box {
-                    LazyRow(
-                        state = categoryListState,
-                        contentPadding = PaddingValues(end = RafeeqSpacing.xl),
-                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                    ) {
+                        item { ChipDivider() }
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL),
+                                selected = manualOpen,
+                            ) { manualOpen = !manualOpen }
+                        }
+                        item { ChipDivider() }
                         item {
                             RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
                                 category = ProductLogic.CATEGORY_ALL
@@ -356,36 +312,36 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             ) { category = key }
                         }
                     }
-                    if (categoryListState.canScrollForward) {
-                        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-                        val fade = MaterialTheme.colorScheme.background
-                        Box(
-                            // Fixed height, not fillMaxHeight: inside a
-                            // LazyColumn item the height constraint is the
-                            // whole viewport, so filling it would blow the
-                            // item up to screen height. 48dp matches the
-                            // chip's own minimum height, so the fade covers
-                            // the whole chip edge, not a band across it.
-                            Modifier.align(Alignment.CenterEnd)
-                                .width(40.dp).height(48.dp)
-                                .background(
-                                    Brush.horizontalGradient(
-                                        if (rtl) listOf(fade, fade.copy(alpha = 0f))
-                                        else listOf(fade.copy(alpha = 0f), fade),
-                                    ),
-                                ),
-                            contentAlignment = Alignment.CenterEnd,
+                    if (manualOpen) {
+                        // Field and button share one height, at least the
+                        // field's natural 56dp (IntrinsicSize.Min lets the
+                        // taller child set the row, both fill it), exactly
+                        // as when this row was always visible.
+                        Row(
+                            modifier = Modifier.heightIn(min = 56.dp).height(IntrinsicSize.Min),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                         ) {
-                            Icon(
-                                painterResource(
-                                    if (rtl) R.drawable.lucide_chevron_left
-                                    else R.drawable.lucide_chevron_right,
+                            OutlinedTextField(
+                                value = manualCode,
+                                onValueChange = { manualCode = it },
+                                modifier = Modifier.weight(1f).fillMaxHeight(), singleLine = true,
+                                label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL)) },
+                                shape = RoundedCornerShape(12.dp),
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
                                 ),
-                                contentDescription = null,
-                                tint = LocalRafeeq.current.brandText,
-                                modifier = Modifier.size(20.dp),
+                            )
+                            RfButton(
+                                text = ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_BUTTON),
+                                modifier = Modifier.fillMaxHeight(),
+                                onClick = { handleCode(manualCode) },
                             )
                         }
+                    }
+                    lookupNote?.let { note -> MutedText(ProductsSearchAssistantChrome.tr(note)) }
+                    unknownCode?.let { code ->
+                        UnknownBarcodeCard(code, reporter)
                     }
                 }
             }
@@ -413,8 +369,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             Text(
                                 ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
                                 fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                                 fontWeight = FontWeight.ExtraBold,
                                 color = LocalRafeeq.current.brandText,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -448,6 +407,91 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         }
     }
 
+}
+
+/** Hairline between chip groups inside [ChipScrollRow]. */
+@Composable
+private fun ChipDivider() {
+    Box(
+        Modifier.width(1.dp).height(24.dp)
+            .background(LocalRafeeq.current.mutedText.copy(alpha = 0.4f)),
+    )
+}
+
+/**
+ * One scrolling chip row that says so: while more chips are off-screen
+ * at the end edge, a fade into the page background plus a chevron in
+ * its own opaque circle sit at that edge; once scrolled, a plain fade
+ * marks the start edge too. The chevron used to be drawn bare over the
+ * cut chip's own letters («سناكس» with an arrow through it, screenshot
+ * review 2026-12-18) — the opaque circle hides the letters behind it
+ * and the gradient fades the chip out before it, so the arrow reads as
+ * "more this way", never as part of the word. End padding lets the
+ * last chip scroll fully into view with a margin instead of stopping
+ * flush against the edge. Fixed 48dp overlay height, not
+ * fillMaxHeight: inside a LazyColumn item the height constraint is the
+ * whole viewport, so filling it would blow the item up to screen
+ * height; 48dp matches the chip's own minimum height.
+ */
+@Composable
+private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Unit) {
+    Box {
+        LazyRow(
+            state = state,
+            contentPadding = PaddingValues(end = RafeeqSpacing.xl),
+            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val fade = MaterialTheme.colorScheme.background
+        if (state.canScrollBackward) {
+            Box(
+                Modifier.align(Alignment.CenterStart)
+                    .width(32.dp).height(48.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            if (rtl) listOf(fade.copy(alpha = 0f), fade)
+                            else listOf(fade, fade.copy(alpha = 0f)),
+                        ),
+                    ),
+            )
+        }
+        if (state.canScrollForward) {
+            Box(
+                Modifier.align(Alignment.CenterEnd)
+                    .width(48.dp).height(48.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            if (rtl) listOf(fade, fade.copy(alpha = 0f))
+                            else listOf(fade.copy(alpha = 0f), fade),
+                        ),
+                    ),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Box(
+                    Modifier.size(28.dp)
+                        .background(fade, CircleShape)
+                        .border(
+                            1.dp,
+                            LocalRafeeq.current.mutedText.copy(alpha = 0.4f),
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painterResource(
+                            if (rtl) R.drawable.lucide_chevron_left
+                            else R.drawable.lucide_chevron_right,
+                        ),
+                        contentDescription = null,
+                        tint = LocalRafeeq.current.brandText,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** Stable selection key across rotation/process death. */

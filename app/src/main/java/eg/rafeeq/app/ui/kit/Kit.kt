@@ -263,11 +263,36 @@ import eg.rafeeq.app.i18n.LanesChrome
  * non-null Nav are unaffected.
  */
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
-    // The screen owns its scroll; the shell's Ask FAB reads it through FabScroll.
+    // The screen owns its scroll; the shell's Ask FAB reads it through
+    // FabScroll. Only a plain scrolling column publishes a range: with
+    // scroll = false the content is a LazyColumn that owns its own
+    // scrolling, and this column's zero range would falsely claim the
+    // screen fits, showing the FAB over its first card on arrival.
     val scaffoldScroll = rememberScrollState()
-    androidx.compose.runtime.LaunchedEffect(scaffoldScroll) {
-        androidx.compose.runtime.snapshotFlow { scaffoldScroll.value }
-            .collect { eg.rafeeq.app.ui.home.FabScroll.px.value = it }
+    androidx.compose.runtime.LaunchedEffect(scaffoldScroll, scroll) {
+        if (!scroll) {
+            eg.rafeeq.app.ui.home.FabScroll.known.value = false
+        } else {
+            androidx.compose.runtime.snapshotFlow { scaffoldScroll.value to scaffoldScroll.maxValue }
+                .collect { (value, max) ->
+                    eg.rafeeq.app.ui.home.FabScroll.px.value = value
+                    // maxValue is Int.MAX_VALUE until first layout; only a
+                    // measured range may claim the screen fits.
+                    if (max != Int.MAX_VALUE) {
+                        eg.rafeeq.app.ui.home.FabScroll.maxPx.value = max
+                        eg.rafeeq.app.ui.home.FabScroll.owner.value = scaffoldScroll
+                        eg.rafeeq.app.ui.home.FabScroll.known.value = true
+                    }
+                }
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(scroll) {
+        onDispose {
+            if (eg.rafeeq.app.ui.home.FabScroll.owner.value === scaffoldScroll) {
+                eg.rafeeq.app.ui.home.FabScroll.known.value = false
+                eg.rafeeq.app.ui.home.FabScroll.owner.value = null
+            }
+        }
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
@@ -349,8 +374,11 @@ import eg.rafeeq.app.i18n.LanesChrome
                     // the list ended 102dp early, a card cut mid-line above a
                     // blank band that swallows the scroll gesture (sweep
                     // 02-vault, services still not scrolling).
-                    bottom = if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance
-                        .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value)
+                    // At least the unified 96dp inside the scroll, so the
+                    // last row can always scroll clear of the FAB even if
+                    // the EdgeClearance formula ever shrinks.
+                    bottom = if (bottomClearance) maxOf(96f, eg.rafeeq.app.ui.EdgeClearance
+                        .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value))
                         .dp else 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content

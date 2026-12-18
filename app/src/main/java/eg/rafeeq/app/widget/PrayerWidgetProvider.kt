@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import android.graphics.Bitmap
@@ -177,17 +178,26 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         enum class WidgetSize { ROW, DEFAULT, SMALL, TALL }
 
         /**
-         * Thresholds on the placed size in the current orientation (see render):
-         * one row tall is the compact strip; three rows tall (or a narrow widget
-         * stretched to three rows) carries the hero plus all six times; two rows
-         * wide-and-tall is the small card; everything else wide is the default
-         * card, which now carries the six times as a compact strip too.
+         * Thresholds on the placed size in the current orientation (see render),
+         * for launchers older than Android 12 only - newer ones pick the layout
+         * from the size map in render and never reach this.
+         *
+         * The old TALL threshold (180dp) sat inside a real 4x2's height range
+         * (two launcher rows measure roughly 160-200dp), so a placed 4x2 drew
+         * the 4x3 hero-plus-rows layout and a placed 4x3 drew the same layout
+         * stretched: the two sizes were visually identical, with none of the
+         * 4x2 six-time strip (Ahmed, 2026-12-18 screenshots). Three rows
+         * measure roughly 240-290dp, so TALL starts at 230dp. A narrow widget
+         * is SMALL however tall it is stretched: the old height>=240 rule put
+         * the wide 4x3 layout into a 2-column bound, where the next-time
+         * capsule was squeezed into a tall empty yellow bar, the Ramadan line
+         * clipped at the edge and no prayer time stayed readable.
          */
         private fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
+            widthDp <= 0 || heightDp <= 0 -> WidgetSize.DEFAULT
             heightDp < 110 -> WidgetSize.ROW
-            heightDp >= 180 && widthDp >= 250 -> WidgetSize.TALL
-            heightDp >= 240 -> WidgetSize.TALL
             widthDp < 250 -> WidgetSize.SMALL
+            heightDp >= 230 -> WidgetSize.TALL
             else -> WidgetSize.DEFAULT
         }
 
@@ -304,8 +314,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             } catch (_: Exception) { bitmap }
         }
 
-        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
-            val bitmap = backgroundBitmap(context)
+        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int, bitmap: Bitmap?) {
             if (bitmap != null) views.setImageViewBitmap(imageId, bitmap)
             else views.setImageViewResource(imageId, DEFAULT_BG)
         }
@@ -376,7 +385,47 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
                 else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0
             )
-            val size = sizeOf(widthDp, heightDp)
+            // One decode shared by every size variant below: the picture is the
+            // same, only the layout around it changes.
+            val bgBitmap = backgroundBitmap(context)
+            if (Build.VERSION.SDK_INT >= 31) {
+                // Android 12+: hand the system one RemoteViews per shape and let
+                // it pick by the widget's real placed size, on placement and on
+                // every resize. The options bundle alone is not trustworthy for
+                // this: some launchers report the resize bounds from the
+                // provider info (110x60 .. 480x380) instead of the placed size,
+                // which measured every shape as TALL - 4x2 and 4x3 identical,
+                // and the 4x3 layout squeezed into a 2x2 bound (Ahmed,
+                // 2026-12-18 screenshots). Keys are the smallest size each
+                // shape answers to; the system takes the largest that fits.
+                val sized = RemoteViews(
+                    mapOf(
+                        SizeF(110f, 60f) to buildViews(context, WidgetSize.ROW, snapshot, state, now, bgBitmap),
+                        SizeF(110f, 110f) to buildViews(context, WidgetSize.SMALL, snapshot, state, now, bgBitmap),
+                        SizeF(250f, 110f) to buildViews(context, WidgetSize.DEFAULT, snapshot, state, now, bgBitmap),
+                        SizeF(250f, 230f) to buildViews(context, WidgetSize.TALL, snapshot, state, now, bgBitmap)
+                    )
+                )
+                manager.updateAppWidget(widgetId, sized)
+            } else {
+                val size = sizeOf(widthDp, heightDp)
+                manager.updateAppWidget(
+                    widgetId,
+                    buildViews(context, size, snapshot, state, now, bgBitmap)
+                )
+            }
+            scheduleNext(context, snapshot, state, now)
+        }
+
+        /** One shape's RemoteViews, fully filled from the same snapshot and state. */
+        private fun buildViews(
+            context: Context,
+            size: WidgetSize,
+            snapshot: WidgetSnapshot,
+            state: WidgetState,
+            now: Long,
+            bgBitmap: Bitmap?
+        ): RemoteViews {
             val views = RemoteViews(context.packageName, layoutOf(size))
 
             val zone = zoneOf(snapshot)
@@ -385,12 +434,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
             views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault())))
             if (size == WidgetSize.TALL) {
-                val hero = backgroundBitmap(context)
-                if (hero != null) views.setImageViewBitmap(R.id.widget_hero, hero)
+                if (bgBitmap != null) views.setImageViewBitmap(R.id.widget_hero, bgBitmap)
                 else views.setImageViewResource(R.id.widget_hero, DEFAULT_BG)
-                applyTallGradient(context, views, hero)
+                applyTallGradient(context, views, bgBitmap)
             } else {
-                applyBackground(context, views, R.id.widget_bg)
+                applyBackground(context, views, R.id.widget_bg, bgBitmap)
             }
 
             when (state) {
@@ -422,6 +470,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, NEXT_TIME_MERIDIEM_COLOR))
                     if (size != WidgetSize.SMALL) {
                         views.setTextViewText(R.id.widget_gregorian, state.gregorian)
+                        // On the 4x3 the countdown, the Ramadan/Hijri line and
+                        // the Gregorian date share one row; in Ramadan season
+                        // the three together overflowed it and «16 د» ran
+                        // straight into «فاضل» with no gap (Ahmed, 2026-12-18).
+                        // The Ramadan line carries the Hijri date already, so
+                        // the Gregorian date steps aside for the season.
+                        views.setViewVisibility(
+                            R.id.widget_gregorian,
+                            if (size == WidgetSize.TALL && ramadanLabel() != null) View.GONE else View.VISIBLE
+                        )
                     }
                     if (size == WidgetSize.TALL) {
                         renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
@@ -497,8 +555,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(R.id.widget_root, tap)
             }
-            manager.updateAppWidget(widgetId, views)
-            scheduleNext(context, snapshot, state, now)
+            return views
         }
 
         /**

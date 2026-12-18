@@ -24,16 +24,20 @@ class HomeRulesTest {
         assertFalse(HomeRules.showTour(isNewUser = true, edit = true))
     }
 
-    @Test fun fabShowsAtTopHidesDownShowsUp() {
-        // At top: always visible, whatever the delta.
-        assertTrue(AskFabRule.nextVisible(previous = false, scrollDp = 0f, deltaDp = 40f))
-        assertTrue(AskFabRule.nextVisible(previous = true, scrollDp = 10f, deltaDp = 0f))
-        // Scroll down past threshold: hide. Scroll up: show.
-        assertFalse(AskFabRule.nextVisible(previous = true, scrollDp = 300f, deltaDp = 20f))
-        assertTrue(AskFabRule.nextVisible(previous = false, scrollDp = 300f, deltaDp = -20f))
-        // Small jitter / stop: state holds (no show-on-stop).
-        assertEquals(false, AskFabRule.nextVisible(previous = false, scrollDp = 300f, deltaDp = 0f))
-        assertEquals(true, AskFabRule.nextVisible(previous = true, scrollDp = 300f, deltaDp = 3f))
-        assertEquals(false, AskFabRule.nextVisible(previous = false, scrollDp = 300f, deltaDp = -3f))
+    @Test fun fabHiddenOnArrivalHidesDownShowsUp() {
+        // Arrival at the top: hidden, so the first viewport (the reorder
+        // hint under «الأقسام الرئيسية») is read uncovered.
+        val s = AskFabRule.State()
+        assertFalse(s.onScroll(scrollDp = 0f, deltaDp = 0f))
+        // Scroll down past the accumulated threshold: still hidden.
+        assertFalse(s.onScroll(scrollDp = 300f, deltaDp = 300f))
+        // Scroll up past the threshold: show.
+        assertTrue(s.onScroll(scrollDp = 260f, deltaDp = -40f))
+        // Small jitter / stop: state holds (no show-on-stop, no timed return).
+        assertEquals(true, s.onScroll(scrollDp = 260f, deltaDp = 0f))
+        assertEquals(true, s.onScroll(scrollDp = 263f, deltaDp = 3f))
+        // Down again hides; returning to the top shows.
+        assertFalse(s.onScroll(scrollDp = 320f, deltaDp = 57f))
+        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = -320f))
     }
 }

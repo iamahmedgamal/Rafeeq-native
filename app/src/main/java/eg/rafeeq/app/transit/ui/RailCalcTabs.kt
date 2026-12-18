@@ -4,11 +4,13 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import eg.rafeeq.app.ui.ltr
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.storage.KeyValueStore
@@ -76,8 +78,24 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
             Bold(TransitServicesChrome.tr("حاسبة رحلات قطار العاصمة (LRT) والمونوريل"), 12)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(nets) { n -> val id = n.s("id")
-                TChip(when (id) { "lrt" -> TransitServicesChrome.tr("قطار العاصمة LRT"); "monorail_east" -> TransitServicesChrome.tr("مونوريل شرق النيل"); else -> TransitServicesChrome.tr("مونوريل غرب النيل") }, net == id) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l.getOrElse(minOf(5, l.size - 1)) { "" } } } }
+            // All three line chips fit the card's full width at once
+            // (equal weights, 48dp tall, label may wrap to two lines):
+            // in a scrolling row the third chip was cut at the edge
+            // with only «ه» of «مونوريل غرب النيل» showing and no
+            // scroll cue at all (screenshot review 2026-12-18). Three
+            // known lines never need a scroll row to hide one of them.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                nets.forEach { n -> val id = n.s("id")
+                    Box(Modifier.weight(1f)) {
+                        TChip(
+                            when (id) { "lrt" -> TransitServicesChrome.tr("قطار العاصمة LRT"); "monorail_east" -> TransitServicesChrome.tr("مونوريل شرق النيل"); else -> TransitServicesChrome.tr("مونوريل غرب النيل") },
+                            net == id,
+                            Modifier.fillMaxWidth().height(48.dp),
+                            maxLines = 2,
+                        ) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l.getOrElse(minOf(5, l.size - 1)) { "" } }
+                    }
+                }
+            }
             SelectField(names(net), from, { from = it }, { TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
             SelectField(names(net), to, { to = it }, { TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
             if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
@@ -90,25 +108,78 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
         }
         nets.forEach { n -> RfCard {
             val st = T.jmaps(n["stations"])
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(TransitServicesChrome.tr("{n} محطة", mapOf("n" to (st.size)))) }
-            if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية.")) else if (n.s("fares").isNotEmpty()) SoftPill(n.s("fares"))
+            // The line's own name gets the card's full width on its own
+            // line(s) — beside the count pill it was clipped mid-name
+            // (screenshot review 2026-12-18) — and the route endpoints
+            // under it say which line these stations belong to, so the
+            // list below never floats without a line name or a route.
+            // Endpoints come from the station data itself, never typed
+            // here, so a data update cannot leave a stale route behind.
+            Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14, modifier = Modifier.fillMaxWidth(), maxLines = 3)
+            val firstStation = st.firstOrNull()?.s("name")?.takeIf { it.isNotEmpty() }
+            val lastStation = st.lastOrNull()?.s("name")?.takeIf { it.isNotEmpty() }
+            if (firstStation != null && lastStation != null && firstStation != lastStation) {
+                Muted(
+                    TransitServicesChrome.tr(HamzaFix.fixHamza(firstStation) ?: firstStation) +
+                        " " + routeArrow() + " " +
+                        TransitServicesChrome.tr(HamzaFix.fixHamza(lastStation) ?: lastStation),
+                    maxLines = 2,
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SoftPill(TransitServicesChrome.tr("{n} محطة", mapOf("n" to (st.size))))
+                // weight(1f): a long fares label wraps inside its own
+                // pill instead of pushing the count pill off the card.
+                if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية."), Modifier.weight(1f))
+                else if (n.s("fares").isNotEmpty()) SoftPill(n.s("fares"), Modifier.weight(1f))
+            }
             if (T.truthy(n["hours"])) Muted(n.s("hours"))
-            // Stations span the card's full width (the scaffold already pads
-            // the screen 16dp on both sides): a wrap-content button hugs the
-            // start edge — the right in Arabic — and leaves a huge void on
-            // the left (46-lrt-bottom, Ahmed 2026-12-18: no shift anywhere,
-            // full-width content, bottom clearance only).
-            st.forEach { s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])
-                val stationName = TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name"))
-                // The ↗ says the tap leaves the app for Maps (the same mark
-                // every other external link here carries); a bare station
-                // name read as a label, not as a directions button. A
-                // station with no verified coordinates keeps the same
-                // 48dp centred row, minus the tile and the tap, so the
-                // list never alternates centred buttons with start-aligned
-                // text of half the height (monorail west: 7 of 13 plain).
-                if (has) SmallButton("$stationName ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }, modifier = Modifier.fillMaxWidth())
-                else Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { Body(stationName, 12, bold = true) } }
+            // Compact station rows: one Column child, so the card's own
+            // 8dp child gap does not reappear between every station —
+            // each row is exactly the 48dp touch floor, hairline
+            // included inside it, numbered and start-aligned like a
+            // route list instead of centred floating buttons with
+            // voids between them (46-lrt-bottom, Ahmed 2026-12-18: no
+            // shift anywhere, full-width content, bottom clearance
+            // only). The ↗ says the tap leaves the app for Maps (the
+            // same mark every other external link here carries); a
+            // station with no verified coordinates keeps the same 48dp
+            // row, minus the arrow and the tap, so the list never
+            // alternates tappable rows with plain text of half the
+            // height (monorail west: 7 of 13 plain).
+            Column(Modifier.fillMaxWidth()) {
+                st.forEachIndexed { idx, s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])
+                    val stationName = TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name"))
+                    Box(Modifier.fillMaxWidth().height(48.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth().height(48.dp)
+                                .then(
+                                    if (has) Modifier.clickable(role = Role.Button) {
+                                        uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}")
+                                    } else Modifier
+                                )
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Muted("${idx + 1}", Modifier.width(24.dp), maxLines = 1)
+                            Body(stationName, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 1)
+                            if (has) Muted("↗", maxLines = 1)
+                        }
+                        if (idx < st.lastIndex) {
+                            Box(
+                                Modifier.align(Alignment.BottomCenter)
+                                    .fillMaxWidth().height(1.dp)
+                                    .background(lineColor()),
+                            )
+                        }
+                    }
+                }
+            }
         } }
     }
 }

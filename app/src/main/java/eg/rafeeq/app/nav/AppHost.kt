@@ -61,25 +61,40 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     // While the first-visit guide is open the Ask pill hides: it floats over the
     // Scaffold content, and the guide's «فهمت» row is exactly where it sits.
     var tutorialOpen by remember { mutableStateOf(false) }
-    // Same scroll rule outside home as on it (Ahmed 17 Dec): hide while
-    // scrolling down, back on scroll up or 600ms after the scroll stops.
-    // The shell observes nested-scroll deltas without consuming any, so
-    // every screen's own scroller drives the one pill.
-    var askScrollVisible by remember { mutableStateOf(true) }
-    var askScrollStamp by remember { mutableLongStateOf(0L) }
-    val askScrollConnection = remember {
+    // Same scroll rule outside home as on it (AskFabRule): hidden on
+    // arrival so the first viewport is read uncovered, hide on scroll
+    // down, back on scroll up or on returning to the top. The shell
+    // observes nested-scroll deltas without consuming any, so every
+    // screen's own scroller (plain column or LazyColumn) drives the one
+    // button. Deltas accumulate in dp inside the rule — the old per-event
+    // 8px test never fired on a slow scroll — and there is NO timed
+    // auto-return: the old 600ms return re-covered the exact text the
+    // user had stopped to read (4bba0ded review: subscription upload
+    // paragraph, LRT fare, account permissions card, products card).
+    var askScrollVisible by remember { mutableStateOf(false) }
+    val askFabRule = remember { eg.rafeeq.app.ui.home.AskFabRule.State() }
+    val fabDensity = androidx.compose.ui.platform.LocalDensity.current.density
+    val askScrollConnection = remember(fabDensity) {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (consumed.y < -8f) { askScrollVisible = false; askScrollStamp = System.nanoTime() }
-                else if (consumed.y > 8f) { askScrollVisible = true; askScrollStamp = System.nanoTime() }
+                // consumed.y < 0 is scrolling down through the content;
+                // the rule's delta is positive in that direction.
+                val atTop = eg.rafeeq.app.ui.home.FabScroll.known.value &&
+                    eg.rafeeq.app.ui.home.FabScroll.px.value <= eg.rafeeq.app.ui.home.AskFabRule.NEAR_TOP_DP * fabDensity
+                askScrollVisible = askFabRule.onDelta(-consumed.y / fabDensity, atTop = atTop)
                 return Offset.Zero
             }
         }
     }
-    LaunchedEffect(askScrollStamp) {
-        if (askScrollStamp != 0L) { kotlinx.coroutines.delay(600); askScrollVisible = true }
-    }
-    LaunchedEffect(cur.tab) { askScrollVisible = true }
+    // Every arrival starts hidden, tab or pushed route alike.
+    LaunchedEffect(cur.tab, cur.route) { askFabRule.reset(); askScrollVisible = false }
+    // A screen whose content fits without scrolling shows the button at
+    // once: its 96dp bottom clearance leaves it floating under the last
+    // row, over nothing. Only a measured, currently-composed plain-scroll
+    // screen may claim that (FabScroll.known); LazyColumn screens stay
+    // hidden until the first scroll up.
+    val fabFitsScreen = eg.rafeeq.app.ui.home.FabScroll.known.value &&
+        eg.rafeeq.app.ui.home.FabScroll.maxPx.value == 0
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
     // The crash report needs to know where the person was; the shell is the one place that always knows.
@@ -158,7 +173,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
         if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(
             services,
             hidden = tutorialOpen || !remote.isEnabled("ask", health) || cur.tab == "home",
-            scrollVisible = askScrollVisible,
+            scrollVisible = askScrollVisible || fabFitsScreen,
         )
     }
     }
