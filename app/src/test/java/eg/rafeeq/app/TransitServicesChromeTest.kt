@@ -2,6 +2,7 @@ package eg.rafeeq.app
 
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.search.SearchAliases
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,7 +10,7 @@ import org.junit.Test
 /** Transit & government-services chrome dictionary: complete, clean English, same count as the web mirror. */
 class TransitServicesChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        assertTrue("entries ${TransitServicesChrome.en.size}", TransitServicesChrome.en.size >= 1037)
+        assertEquals(1507, TransitServicesChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))
@@ -26,8 +27,18 @@ class TransitServicesChromeTest {
             Strings.lang = "en"
             assertEquals("Metro", TransitServicesChrome.tr("المترو"))
             assertEquals("Unofficial", TransitServicesChrome.tr("غير رسمي"))
+            // Latin search names (18 Dec 2026): the dictionary is latinName's
+            // first source, so tr() and search keywords must agree.
+            assertEquals("Ain Helwan", TransitServicesChrome.tr("عين حلوان"))
+            assertEquals("Grand Egyptian Museum", TransitServicesChrome.tr("المتحف المصري الكبير"))
+            assertEquals("Sun Capital", TransitServicesChrome.tr("صن كابيتال"))
+            assertEquals("Ain Helwan", SearchAliases.latinName("عين حلوان"))
+            assertEquals("Grand Egyptian Museum", SearchAliases.latinName("المتحف المصري الكبير"))
+            assertEquals("Sun Capital", SearchAliases.latinName("صن كابيتال"))
             Strings.lang = "ar"
             assertEquals("المترو", TransitServicesChrome.tr("المترو"))
+            assertEquals("عين حلوان", TransitServicesChrome.tr("عين حلوان"))
+            assertEquals("Ain Helwan", SearchAliases.latinName("عين حلوان"))
         } finally {
             Strings.lang = before
         }

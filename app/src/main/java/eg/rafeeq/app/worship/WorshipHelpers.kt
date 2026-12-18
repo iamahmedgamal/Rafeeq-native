@@ -41,7 +41,7 @@ object WorshipHelpers {
     /**
      * [afterMaghrib]: today's fast has ended at sunset, so a reminder naming
      * today's fast («صيام الخميس» on Thursday evening) must not show. Eve
-     * reminders for tomorrow («غداً الاثنين/الخميس», white-days eve) stay, and
+     * reminders for tomorrow («صيام غدًا الاثنين/الخميس», white-days eve) stay, and
      * a white day rolls to tomorrow's Hijri day number, which is what the
      * Hijri date already reads after Maghrib. Callers that cannot know the
      * Maghrib time leave it false and keep the old all-day behaviour.
@@ -81,12 +81,7 @@ object WorshipHelpers {
             return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            // Muse's bundle (17 Dec) rewrote this line as «غداً الاثنين|سُنة مستحبة — انوِ …». Reverted:
-            // the website is live with this exact wording in eight files (src/utils/worshipHelpers.js
-            // and siblings), the legacy JS is the reference for this port, and «غداً» also changes the
-            // spelling (the tanween belongs on the alif). If Muse wants the new sentence, the site
-            // changes in the same commit.
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة. انوِ الصيام قبل الفجر."))
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }

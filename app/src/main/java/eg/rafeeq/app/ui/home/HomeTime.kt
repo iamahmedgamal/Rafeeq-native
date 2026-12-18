@@ -72,7 +72,11 @@ object HomeTime {
         // Dar al-Ifta gate (web liveLine.js): an unsettled day never names an occasion.
         if (resolved) occasionOn(hijri)?.let { return it.card }
         nationalOccasions[dateKey]?.let { return HomeProfileChrome.tr("{it} · الإجازة بقرار", mapOf("it" to (it))) }
-        reminder?.takeIf { it.isNotBlank() }?.let { return it }
+        // Defensive, same rule as HomePrayerText.fastingLine: a raw or stale
+        // Monday/Thursday title («غداً الاثنين» from an older build, or the
+        // current «صيام غدًا الاثنين» without its suffix) reads as the one
+        // canonical line; every other reminder passes through as composed.
+        reminder?.takeIf { it.isNotBlank() }?.let { return HomePrayerText.sunnahFastLine(it) ?: it }
         if (tomorrowResolved) occasionOn(tomorrowHijri)?.let { return it.tomorrow }
         if (friday) return HomeProfileChrome.tr("جمعة مباركة · لا تنسَ سورة الكهف")
         return null

@@ -20,9 +20,34 @@ object HomePrayerText {
      * Every other reminder keeps its own title.
      */
     fun fastingLine(kind: String, title: String): String =
-        if (kind == "sunnah" && title.startsWith("غداً")) HomeProfileChrome.tr("صيام {title} · سُنة مستحبة", mapOf("title" to (title.replace("غداً", "غدًا"))))
-        else if (kind == "sunnah") HomeProfileChrome.tr("{title} · سُنة مستحبة", mapOf("title" to (title)))
+        if (kind == "sunnah") sunnahFastLine(title)
+            ?: HomeProfileChrome.tr("{title} · سُنة مستحبة", mapOf("title" to (title)))
         else title
+
+    /**
+     * The canonical Monday/Thursday line for every title shape that has ever
+     * named that fast — «غداً الاثنين» (the old eve title), «صيام غدًا الاثنين»
+     * (the current one), either tanwin spelling, with or without the
+     * «· سُنة مستحبة» suffix a composed line already carries — or null when
+     * [title] names neither day. One rule, shared by [fastingLine] and by
+     * HomeTime.occasion, so a stale or raw reminder can never read
+     * differently on the card depending on which path composed it.
+     */
+    fun sunnahFastLine(title: String): String? {
+        val clean = title.trim().removeSuffix("· سُنة مستحبة").trim()
+        val dayName = when {
+            clean.endsWith("الاثنين") -> "الاثنين"
+            clean.endsWith("الخميس") -> "الخميس"
+            else -> return null
+        }
+        return when (clean) {
+            "غداً $dayName", "غدًا $dayName", "صيام غداً $dayName", "صيام غدًا $dayName" ->
+                HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            "صيام $dayName" ->
+                HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
+            else -> null
+        }
+    }
 
     /**
      * The same line checked against the actual weekday (Ahmed, 2026-12-14: on Monday
