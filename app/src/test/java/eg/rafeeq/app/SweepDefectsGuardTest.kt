@@ -76,7 +76,7 @@ class SweepDefectsGuardTest {
         // The inset this guard is about is the card's own content column. Checking the whole file
         // for any 16dp also flagged the inner padding of the «حاول تاني» button, which has nothing
         // to do with the card edge.
-        val cardLine = hero.lines().first { it.contains("heightIn(min = 154.dp)") }
+        val cardLine = hero.lines().first { it.contains("heightIn(min = 140.dp)") || it.contains("heightIn(min = 154.dp)") }
         assertTrue(
             "prayer card content inset must be 20dp, not 16dp",
             cardLine.contains("padding(horizontal = 20.dp)"),
