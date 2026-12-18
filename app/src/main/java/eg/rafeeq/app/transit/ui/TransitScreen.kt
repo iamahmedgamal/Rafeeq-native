@@ -1,11 +1,27 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.actionSoft
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -13,29 +29,235 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.transit.TransitCommunityRepository
 import eg.rafeeq.app.transit.TransitRepo
+import eg.rafeeq.app.transit.TransitWiringLogic
 import eg.rafeeq.app.ui.kit.*
 
-private val SUBS = listOf("metro" to "المترو", "community" to "المواقف", "buses" to "النقل العام", "brt" to "الترددي BRT", "lrt" to "قطار العاصمة", "monorail" to "المونوريل", "trains" to "القطارات", "intercity" to "سوبر جيت")
+/**
+ * Section order (Ahmed, 2026-12-15, superseding 2026-12-11/12): «الأفضل» is
+ * gone for good — it was only the metro under another name. The main
+ * sections keep their stable order, metro first and stands/microbuses last
+ * of them; BRT (الترددي), the capital train (قطار العاصمة) and the monorail
+ * sit below them in their own row, always visible rather than behind a
+ * «المزيد» tap, so no section hides and navigation does not change shape.
+ * Stands and microbuses are one section, never two chips for the same
+ * thing. Naming: «وايت باص» never «أبيض باص»; «قطارات مصر» /
+ * «سكك حديد مصر» never «السكة الحديدية».
+ */
+internal val TRANSIT_MAIN_SUBS = listOf(
+    "metro" to "المترو",
+    "trains" to "القطارات",
+    "intercity" to "سوبر جيت",
+    "buses" to "النقل العام",
+    "stands" to "مواقف وميكروباص"
+)
+internal val TRANSIT_SECONDARY_SUBS = listOf(
+    "brt" to "الترددي BRT",
+    "lrt" to "قطار العاصمة",
+    "monorail" to "المونوريل"
+)
+internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
 
 @Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null,
                               transitCommunity: TransitCommunityRepository? = null) {
     val ctx = LocalContext.current
-    val repo = remember { TransitRepo.load(ctx) }
-    var sub by remember { mutableStateOf(initialSub?.takeIf { s -> SUBS.any { it.first == s } } ?: "metro") }
-    ScreenScaffold("المواصلات", nav, scroll = false) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(SUBS) { (k, l) -> TChip(l, sub == k) { sub = k } } }
-            when (sub) {
+    // First entry reads/parses both bundled transit JSON files: on IO,
+    // never on Main. Null = still loading; the section grid (and the
+    // trains tab, which needs no repo) stay usable meanwhile, and
+    // re-entry hits the process cache inside load().
+    val repoState by produceState<TransitRepo?>(initialValue = null, ctx) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            TransitRepo.load(ctx.applicationContext)
+        }
+    }
+    var sub by rememberSaveable {
+        // "best" was the metro's old name: an old route still lands on the
+        // metro, it just never shows a chip of its own again.
+        mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; "best" -> "metro"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "metro")
+    }
+    // Scroll ownership, one owner per screen. Trains keeps the bounded layout it needs (its LazyColumn is the
+    // scroller, see the note below); every other section hands scrolling to the scaffold, which already knows how
+    // to scroll its content. Before this the scaffold got scroll = false and the sections carried their own
+    // verticalScroll, and a swipe on the page background moved nothing (runner, 2026-12-16: five swipes, identical
+    // bounds), so anything below the fold was unreachable.
+    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = false) {
+        // All eight sections stay visible in exactly three rows. The
+        // stands/microbuses label is the only long one, so its row gives it
+        // 1.85x the width of «النقل العام» instead of squeezing it into a
+        // third of the screen and wrapping it onto two lines. Row weights
+        // mirror with layout direction, and no start/end padding is added
+        // here, so the outer margins stay symmetric in Arabic and English.
+        val sectionGrid: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    TRANSIT_MAIN_SUBS.take(3),
+                    TRANSIT_MAIN_SUBS.drop(3),
+                    TRANSIT_SECONDARY_SUBS
+                ).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (k, l) ->
+                            Box(Modifier.weight(if (k == "stands") 1.85f else 1f)) {
+                                TChip(
+                                    TransitServicesChrome.tr(l),
+                                    sub == k,
+                                    Modifier.fillMaxWidth().height(48.dp),
+                                    maxLines = if (k == "stands") 1 else 2
+                                ) { sub = k }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Trip-planner banner above the grid in EVERY tab, trains included,
+        // at a fixed 48dp: it used to exist only outside trains, so switching
+        // tabs jumped the whole chip grid by its height (56dp measured).
+        val plannerBanner: @Composable () -> Unit = {
+            TripPlannerBanner(selected = sub == "planner") {
+                sub = if (sub == "planner") "metro" else "planner"
+            }
+        }
+        if (sub == "trains") {
+            // CRASH FIX (sweep 07-trains, process died): TrainsScreen is a
+            // LazyColumn with fillMaxSize. Mounting it inside this screen's
+            // verticalScroll Column measured it with infinite max height —
+            // IllegalStateException at layout time, which SectionGuard's
+            // composition-time runCatching cannot catch, so the whole app
+            // died to the launcher. The trains section therefore gets a
+            // bounded height (weight in a non-scrolling Column) and its
+            // LazyColumn is the one scroller. Do not move it back inside
+            // the verticalScroll branch below.
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                plannerBanner()
+                sectionGrid()
+                Box(Modifier.weight(1f)) {
+                    SectionGuard(sub) { eg.rafeeq.trains.TrainsScreenHost() }
+                }
+                // No fixed footer here: it sat over the second train card
+                // and cut it (video 2026-12-14). The «الأسعار والمواعيد قد
+                // تتغير» line is now the last item inside the trains list,
+                // so it scrolls with the cards instead of covering them.
+            }
+        } else {
+        // Full width: the scaffold's 16dp on both sides, no side lane and no
+        // sideways shift for the floating R. Its bottom clearance is off for
+        // this screen; the one clearance is the spacer at the end of this
+        // scroll column below (84dp + this column's 12dp gap = the unified
+        // 96dp total), so the last line (LRT included) can always scroll
+        // clear of the button.
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            plannerBanner()
+            sectionGrid()
+            // Each section fails alone: a broken source shows its own
+            // honest fallback, the section (and screen) never goes empty.
+            SectionGuard(sub) {
+            val repo = repoState
+            if (repo == null) {
+                LoadingState(TransitServicesChrome.tr("بنجهّز المواصلات…"))
+            } else when (sub) {
+                "planner" -> TripPlannerTab(repo)
                 "metro" -> MetroTab(repo, services.store)
-                "trains" -> TrainsTab(repo)
                 "buses" -> BusesTab(repo)
-                "community" -> HubsTab(repo, transitCommunity)
+                "stands" -> {
+                    HubsTab(repo, standsMode = true)
+                    // Own section, guarded on a real repository: with no Firebase
+                    // config the lane passes null and the section says so plainly
+                    // instead of carrying add/confirm/report controls that cannot save.
+                    val community = transitCommunity
+                    if (community != null) {
+                        val user = services.auth.user
+                        CommunityTransitCard(
+                            repo, community,
+                            canWrite = TransitWiringLogic.canWrite(user?.uid, user?.email)
+                        )
+                    } else {
+                        EmptyState(
+                            TransitServicesChrome.tr("افحص خط"),
+                            TransitServicesChrome.tr("اقتراح الخطوط مش متاح في النسخة دي لإن إعدادات الخادم مش موجودة فيها.")
+                        )
+                    }
+                }
                 "brt" -> BrtTab(repo, services.store)
                 "lrt", "monorail" -> key(sub) { LrtTab(repo, services.store, if (sub == "lrt") "lrt" else "monorail_east") }
                 "intercity" -> IntercityTab(repo)
-                else -> EmptyState("قيد البناء", "هذا القسم لم يُبنَ بعد")
+                else -> MetroTab(repo, services.store) // unknown sub-route lands on metro, never a stub
             }
-            MutedText("مصادر البيانات: الهيئة القومية للأنفاق وسكك حديد مصر. الأسعار والمواعيد قد تتغير، راجع الجهة الرسمية.")
+            }
+            // Polish (2026-12-10): the source names lived here — sources live only in
+            // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
+            MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
+            Spacer(Modifier.height(84.dp)) // + the 12dp gap above = 96dp clear of the floating R
         }
+        }
+    }
+}
+
+/**
+ * Per-section failure isolation: if a section's source throws while
+ * composing, that section alone degrades to an honest fallback card;
+ * the tab row, other sections and the sources pointer stay alive, so
+ * the transport section is never empty. Keyed by section so switching
+ * tabs retries cleanly.
+ */
+@Composable
+private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
+    var failed by rememberSaveable(sectionKey) { mutableStateOf(false) }
+    if (failed) {
+        EmptyState(
+            TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
+            TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
+        )
+    } else {
+        // Composition-time guard: catches synchronous source failures
+        // (bad pack, missing asset) at first compose of the section.
+        val result = runCatching { content() }
+        if (result.isFailure) {
+            LaunchedEffect(sectionKey) { failed = true }
+            EmptyState(
+                TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
+                TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
+            )
+        }
+    }
+}
+
+/**
+ * Trip-planner entry (Ahmed, 17 Dec 2026): one destination, every recorded
+ * way there, above the section grid without joining it. Fixed 48dp in every
+ * tab so the grid never jumps. The old SmallButton wore brand teal text on a
+ * 10% brand wash — 2.9:1 on dark, reading as disabled; now mint on Nile
+ * Night (dark) / nile on the mint wash (light), both above 4.5:1, with a
+ * direction chevron so it reads as an entry, not a heading.
+ */
+@Composable
+private fun TripPlannerBanner(selected: Boolean, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val fill = when {
+        selected -> p.brand
+        dark -> p.nile
+        else -> p.actionSoft
+    }
+    val ink = when {
+        selected -> Color.White
+        dark -> p.mint
+        else -> p.nile
+    }
+    Row(
+        Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+            .background(fill).clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            TransitServicesChrome.tr("مخطط رحلة — عايز تروح فين؟"),
+            color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+            lineHeight = 19.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+        Icon(
+            painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+            contentDescription = null, tint = ink, modifier = Modifier.size(18.dp),
+        )
     }
 }

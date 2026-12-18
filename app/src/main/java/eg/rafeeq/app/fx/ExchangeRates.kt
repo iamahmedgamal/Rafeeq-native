@@ -20,7 +20,11 @@ object ExchangeRates {
         val rates = v.optJSONObject("rates"); val eff = v.optJSONObject("effectiveAt")
         if (!CODES.all { positive(rates?.opt(it)) && validTime(eff?.opt(it), now) }) return false
         val br = v.opt("bankRates")
-        if (br != null && br != JSONObject.NULL && br != false && br != 0 && br != "") {
+        // JSON 0 can arrive as Integer, Long or Double depending on the parser;
+        // `br != 0` alone let 0.0 through to the cast and rejected a valid snapshot.
+        val brEmpty = br == null || br == JSONObject.NULL || br == false || br == "" ||
+            (br is Number && br.toDouble() == 0.0)
+        if (!brEmpty) {
             val b = br as? JSONObject
             if (b == null) return false
             if (!CODES.all { c ->
@@ -59,18 +63,19 @@ data class FxResult(val snapshot: JSONObject, val fromCache: Boolean, val stale:
     val usd: Double? get() = snapshot.optJSONObject("rates")?.optDouble("USD")?.takeIf { it > 0 }
 }
 interface FxCache { fun read(): JSONObject?; fun write(snapshotWithTs: JSONObject) }
-/** Token comes from Firebase Auth in the live build (not wired: no google-services.json). Null = signed out / failure. */
-interface FxBackend { suspend fun token(): String?; suspend fun get(token: String): JSONObject? }
+/** The rate is public information: a signed-in token is sent when there is one, and a guest asks without one — the home strip must show the dollar beside the weather for everyone. */
+interface FxBackend { suspend fun token(): String?; suspend fun get(token: String?): JSONObject? }
 
 object FxLoader {
     suspend fun load(now: Long, cache: FxCache, backend: FxBackend): FxResult? {
         val cached = ExchangeRates.cacheState(cache.read(), now)
         if (cached?.fresh == true) return FxResult(cached.snapshot, true, false)
         return try {
-            val token = backend.token() ?: throw IllegalStateException("no token")
-            val payload = ExchangeRates.normalizeResponse(backend.get(token), now) ?: throw IllegalStateException("fx_invalid_or_old_source")
+            val payload = ExchangeRates.normalizeResponse(backend.get(backend.token()), now) ?: throw IllegalStateException("fx_invalid_or_old_source")
             cache.write(JSONObject(payload.toString()).put("ts", now))
             FxResult(payload, false, payload.opt("stale") == true)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             cached?.let { FxResult(it.snapshot, true, true) }
         }

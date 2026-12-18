@@ -1,0 +1,270 @@
+package eg.rafeeq.app.transit.ui
+
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.transit.MetroFare
+import eg.rafeeq.app.transit.liveseats.LiveFreshness
+import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
+import eg.rafeeq.app.transit.liveseats.LiveTrip
+import eg.rafeeq.app.transit.liveseats.SeatsState
+import eg.rafeeq.app.transit.trainfares.TrainFareLookup
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.fusion.FusionTripCard
+import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
+import java.time.Instant
+
+/**
+ * Shared live-seats / fare display for transport batch 1
+ * (metro / trains / SuperJet). Identity colours come from the kit;
+ * digits are Western everywhere; no count or price is invented:
+ * 0 = sold out, missing = uncertain, stale is labelled with its age,
+ * unavailable degrades to the booking link alone.
+ */
+
+@Composable
+internal fun rememberBookingAction(handler: UriHandler): (String) -> Unit {
+    val context = LocalContext.current
+    return { url ->
+        try {
+            handler.openUri(url)
+        } catch (_: Exception) {
+            Toast.makeText(context, TransitServicesChrome.tr("مش قادر أفتح الحجز. اتأكد إن فيه متصفح متاح."), Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
+    if (freshness == LiveFreshness.LIVE) seatsLineAr(trip)
+    else TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+
+/**
+ * The board's chip label at display time: a count only while the read
+ * is still inside its live window. An aged board — labelled stale at
+ * fetch, or fetched live and left open past the window — shows no
+ * count at all; the row falls back to [boardSeatsLine]'s honest
+ * «غير مؤكدة» instead of an old number dressed as live.
+ */
+internal fun boardChipLabel(trip: LiveTrip, result: LiveSeatsResult, now: Instant): String? =
+    if (result.effectiveFreshness(now) == LiveFreshness.LIVE) seatsChipLabel(trip.seatsLeft) else null
+
+/** Arabic seats line for one live trip; Western digits. */
+fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
+    SeatsState.SOLD_OUT -> TransitServicesChrome.tr("نفدت المقاعد")
+    SeatsState.UNCERTAIN -> TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+    SeatsState.KNOWN -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to (trip.seatsLeft)))
+}
+
+/**
+ * Seat-count chip label beside the price (Muse, 2026-12-18): the count
+ * itself at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0, and
+ * null — chip hidden — when the source carried no count. Missing is
+ * never dressed as zero.
+ */
+fun seatsChipLabel(seats: Int?): String? = when {
+    seats == null || seats < 0 -> null
+    seats == 0 -> TransitServicesChrome.tr("مفيش مقاعد")
+    seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n} مقعد", mapOf("n" to seats))
+    else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
+}
+
+/** The chip itself; renders nothing when [seats] is null. */
+@Composable
+fun SeatsChip(seats: Int?) {
+    val label = seatsChipLabel(seats) ?: return
+    val p = LocalRafeeq.current
+    val low = (seats ?: 0) < 10
+    Box(
+        Modifier.clip(RoundedCornerShape(999.dp))
+            .background(if (low) p.goldSurface else p.statusBadgeFill)
+            .border(1.dp, if (low) p.goldText else p.statusBadgeBorder, RoundedCornerShape(999.dp))
+            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+    ) {
+        Text(
+            label,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontWeight = FontWeight.Bold,
+            color = if (low) p.goldText else p.statusBadgeText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * Trip clock from an ISO wall-clock string, 12-hour with no leading zero
+ * and the app's meridiem («8:00 ص», «12:30 ظهرًا», «7:45 م»; AM/PM in
+ * English) — never the source's raw 24h «08:00» / «19:45». When
+ * [referenceIso] (the departure) falls on an earlier date than this
+ * clock, «(اليوم التالي)» is appended so an overnight arrival never
+ * reads as earlier than its departure. Null when the source carried no
+ * parseable clock.
+ */
+fun tripClockAr(iso: String?, referenceIso: String? = null): String? {
+    val raw = iso ?: return null
+    val time = raw.substringAfter('T', "").take(5)
+    if (time.length != 5 || time[2] != ':' || !time.all { c -> c.isDigit() || c == ':' }) return null
+    val hour = time.substring(0, 2).toInt()
+    val minute = time.substring(3, 5).toInt()
+    if (hour > 23 || minute > 59) return null
+    val h12 = if (hour % 12 == 0) 12 else hour % 12
+    val meridiem = when {
+        hour == 12 -> TransitServicesChrome.tr("ظهرًا")
+        hour < 12 -> TransitServicesChrome.tr("ص")
+        else -> TransitServicesChrome.tr("م")
+    }
+    val clock = "$h12:${time.substring(3, 5)} $meridiem"
+    val date = raw.substringBefore('T', "")
+    val refDate = referenceIso?.substringBefore('T', "").orEmpty()
+    val nextDay = date.length == 10 && refDate.length == 10 && date > refDate
+    return if (nextDay) clock + " " + TransitServicesChrome.tr("(اليوم التالي)") else clock
+}
+
+/** Departure clock, 12-hour (see [tripClockAr]), or null. */
+fun departClockAr(departAt: String?): String? = tripClockAr(departAt)
+
+/** The operator's exact fare in EGP, Western digits, no invented decimals (390, not 390.00). Null when absent. */
+fun fareEgpAr(fare: Double?): String? {
+    if (fare == null || !fare.isFinite() || fare <= 0) return null
+    val rounded = Math.round(fare * 100) / 100.0
+    val text = if (rounded == Math.floor(rounded)) rounded.toLong().toString() else rounded.toString()
+    return TransitServicesChrome.tr("{fare} ج.م", mapOf("fare" to (text)))
+}
+
+/**
+ * One operator's live board (trains / SuperJet): trips with seats,
+ * stale age label, and the booking link always present. An empty live
+ * answer says so plainly — it never claims the route does not run
+ * (asymmetric station pairs, past dates).
+ *
+ * Fusion: each trip is a [FusionTripCard] ticket (radius 16, 16dp inside,
+ * 12dp between tickets) instead of a muted line inside one big card.
+ * Every value is the source's own: a missing clock prints «؟», a missing
+ * fare prints «السعر غير مذكور» — never an example price — and the seat
+ * status is [boardSeatsLine], so a count appears only when the source
+ * carried one and a stale board says «غير مؤكدة» instead of dressing an
+ * old number as live. Tapping a ticket opens the same operator booking
+ * link as the explicit button under the board; with no booking link the
+ * ticket is not clickable at all rather than a dead button.
+ */
+@Composable
+fun LiveSeatsBoardCard(
+    titleAr: String,
+    result: LiveSeatsResult,
+    now: Instant = Instant.now(),
+) {
+    val openBooking = rememberBookingAction(LocalUriHandler.current)
+    val p = LocalRafeeq.current
+    var shownNow by remember(now) { mutableStateOf(now) }
+    LaunchedEffect(now) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            shownNow = Instant.now()
+        }
+    }
+    val effective = result.effectiveFreshness(shownNow)
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+    ) {
+        MutedText(titleAr, size = 14)
+        if (effective == LiveFreshness.STALE) {
+            result.staleLabelAr(shownNow)?.let { label ->
+                Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText)
+            }
+        }
+        when {
+            effective == LiveFreshness.UNAVAILABLE -> FusionPanel {
+                MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
+            }
+            result.trips.isEmpty() -> FusionPanel {
+                MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
+            }
+            else -> result.trips.forEach { trip ->
+                val booking = trip.bookingUrl?.takeIf { it.isNotBlank() }
+                    ?: result.bookingUrl?.takeIf { it.isNotBlank() }
+                FusionTripCard(
+                    title = trip.className?.takeIf { it.isNotBlank() } ?: titleAr,
+                    startTime = tripClockAr(trip.departAt)
+                        ?: TransitServicesChrome.tr("؟"),
+                    endTime = tripClockAr(trip.arriveAt, referenceIso = trip.departAt)
+                        ?: TransitServicesChrome.tr("؟"),
+                    fromPlace = trip.fromName,
+                    toPlace = trip.toName,
+                    priceLabel = fareEgpAr(trip.fareEgp)
+                        ?: TransitServicesChrome.tr("السعر غير مذكور"),
+                    statusLabel = boardSeatsLine(trip, effective),
+                    onClick = booking?.let { url -> { openBooking(url) } },
+                )
+            }
+        }
+        val booking = result.bookingUrl
+        if (!booking.isNullOrBlank()) {
+            RfButtonSecondary(
+                TransitServicesChrome.tr("الحجز من موقع المشغل"),
+                onClick = { openBooking(booking) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/**
+ * Verified train fare beside its data date; a reversed-direction fare
+ * carries «أجرة الاتجاه العكسي» beside the price itself. A null
+ * lookup renders nothing — no row, no price, never computed.
+ */
+@Composable
+fun TrainFareLine(lookup: TrainFareLookup?) {
+    if (lookup == null) return
+    MutedText(lookup.labelAr(), size = 13)
+}
+
+/**
+ * Metro published tiers line, with the confirm-at-the-station caution
+ * whenever the route touches line 1 or 2 (no operator document behind
+ * those tiers; line 3 tiers are the documented ones).
+ */
+@Composable
+fun MetroFareTiersLine(legLines: List<String?>) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        MutedText(TransitServicesChrome.tr(MetroFare.TIERS_LINE))
+        if (MetroFare.needsFareCaution(legLines)) {
+            MutedText(TransitServicesChrome.tr("الأجرة دي بالشرائح المنشورة — اتأكد من المحطة قبل الركوب."))
+        }
+    }
+}

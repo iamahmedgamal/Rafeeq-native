@@ -8,31 +8,91 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
 
 /**
- * HomeHub.jsx:310-325 edit-mode grid: 2 columns, first 4 are big (min 96dp, icon tile 44/28), the rest small rows (min 56dp, tile 32/15).
- * Every card has a brand border + ring and a check badge. Long press then drag; drop at the nearest card centre (OrderEditor).
- * The drag gesture is NOT verified on a device yet (no emulator here); the layout and the reorder logic are tested.
+ * The home's one grid system: ALL tiles equal size, 3 columns, icon + title,
+ * no description (Instinct: 2-col with desc = 7 rows; description lives on
+ * the section screen). View mode and edit mode render the same tiles from
+ * the same sizes in HomeModel.HomeGrid; edit mode only adds the check badge
+ * and dragging. Identity tints only; icon never overlaps the label.
+ */
+
+/** View-mode grid: equal tiles, tappable, no badge, no drag. */
+@Composable
+fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
+    val g = HomeModel.HomeGrid
+    Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
+        cards.chunked(g.COLUMNS).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
+                row.forEach { c -> HomeGridTile(c, onOpen, Modifier.weight(1f).fillMaxHeight()) }
+                repeat(g.COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Surface(
+        onClick = { onOpen(c.id) }, shape = RoundedCornerShape(HomeModel.HomeGrid.radius),
+        color = eg.rafeeq.app.ui.theme.rafeeqCard(),
+        border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = modifier
+    ) {
+        HomeGridTileContent(c, showCheck = false)
+    }
+}
+
+/** One tile body, shared by view and edit mode: icon tile on top, title under, centred. */
+@Composable
+fun HomeGridTileContent(c: HomeCard, showCheck: Boolean) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val g = HomeModel.HomeGrid
+    Box(Modifier.fillMaxWidth().heightIn(min = g.minHeight).padding(RafeeqSpacing.sm)) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+            Box(Modifier.size(g.iconTile).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
+                Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(g.icon))
+            }
+            Text(c.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (showCheck) Box(Modifier.align(Alignment.TopEnd)) { CheckBadge() }
+    }
+}
+
+/**
+ * Edit-mode grid: same equal tiles, brand border, check badge.
+ * Long press then drag; drop at the nearest card centre (OrderEditor).
  */
 @Composable
 fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDragId: String? = null) {
@@ -41,26 +101,34 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     val haptic = LocalHapticFeedback.current
     val centers = remember { mutableStateMapOf<String, Offset>() }
     var dragId by remember { mutableStateOf(previewDragId) }
-    var to by remember { mutableStateOf<Int?>(null) }
+    var to by rememberSaveable { mutableStateOf<Int?>(null) }
     var pointer by remember { mutableStateOf(Offset.Zero) }
     val ids = cards.map { it.id }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        cards.chunked(2).forEachIndexed { rowIdx, row ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val g = HomeModel.HomeGrid
+    Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
+        cards.chunked(g.COLUMNS).forEachIndexed { rowIdx, row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
                 row.forEachIndexed { colIdx, c ->
-                    val idx = rowIdx * 2 + colIdx
-                    val big = idx < 4
+                    val idx = rowIdx * g.COLUMNS + colIdx
                     val isTarget = dragId != null && to == idx && dragId != c.id
-                    val shape = RoundedCornerShape(18.dp)
+                    val shape = RoundedCornerShape(g.radius)
                     Box(
                         Modifier.weight(1f).fillMaxHeight()
                             .onGloballyPositioned { val b = it.boundsInRoot(); centers[c.id] = Offset((b.left + b.right) / 2, (b.top + b.bottom) / 2) }
                             .alpha(if (dragId == c.id) .4f else 1f)
-                            .clip(shape).background(if (dark) p.night2 else Color.White)
-                            .border(BorderStroke(if (isTarget) 2.dp else 1.dp, if (isTarget) p.brand else p.brand), shape)
+                            .clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
+                            .border(BorderStroke(if (isTarget) 2.dp else 1.dp, p.brand), shape)
                             .pointerInput(ids) {
                                 detectDragGesturesAfterLongPress(
-                                    onDragStart = { off -> dragId = c.id; to = idx; haptic.performHapticFeedback(HapticFeedbackType.LongPress); pointer = centers[c.id]!! + off - Offset(size.width / 2f, size.height / 2f) },
+                                    onDragStart = { off ->
+                                        dragId = c.id; to = idx
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        // The centre is recorded on layout; if a drag somehow starts
+                                        // before that, fall back to the tile's own centre instead
+                                        // of crashing on a missing map entry.
+                                        val centre = centers[c.id] ?: Offset(size.width / 2f, size.height / 2f)
+                                        pointer = centre + off - Offset(size.width / 2f, size.height / 2f)
+                                    },
                                     onDrag = { change, delta ->
                                         change.consume(); pointer += delta
                                         to = OrderEditor.nearest(ids.map { centers[it]?.let { o -> o.x to o.y } }, pointer.x, pointer.y, to ?: idx)
@@ -70,26 +138,19 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                 )
                             }
                     ) {
-                        if (big) Column(Modifier.padding(12.dp).heightIn(min = 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
-                                    Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(28.dp))
-                                }
-                                CheckBadge()
-                            }
-                            CardText(c)
-                        } else Row(Modifier.padding(10.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(verticalAlignment = Alignment.Top) { // legacy: icon and badge share one shrink-0 span, so the badge sits next to the icon
-                                Box(Modifier.size(32.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                                    Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(15.dp))
-                                }
-                                CheckBadge()
-                            }
-                            Box(Modifier.weight(1f)) { CardText(c) }
+                        HomeGridTileContent(c, showCheck = true)
+                        // Visible drag handle: long-press alone was undiscoverable.
+                        Box(
+                            Modifier.align(Alignment.TopStart).padding(6.dp).size(28.dp)
+                                .clip(CircleShape).background(if (dark) p.nightLine else p.mintWash)
+                                .semantics { contentDescription = HomeProfileChrome.tr("اسحب للترتيب") },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(painterResource(R.drawable.lucide_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                repeat(g.COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -97,16 +158,15 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
 
 @Composable private fun CheckBadge() {
     val p = LocalRafeeq.current
-    Box(Modifier.size(28.dp).clip(CircleShape).background(p.brand), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.lucide_check), null, tint = Color.White, modifier = Modifier.size(16.dp))
-    }
-}
-
-@Composable private fun CardText(c: HomeCard) {
-    val dark = LocalIsDark.current
-    val p = LocalRafeeq.current
-    Column {
-        Text(c.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, lineHeight = 19.sp)
-        if (c.desc.isNotEmpty()) Text(c.desc, fontSize = 12.sp, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569), lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
+    // Eye + check, named: the badge means «shown on home», not «selected».
+    Row(
+        Modifier.height(24.dp).clip(RoundedCornerShape(50)).background(p.brand)
+            .semantics { contentDescription = HomeProfileChrome.tr("ظاهر في الرئيسية") }
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Icon(painterResource(R.drawable.lucide_eye), null, tint = Color.White, modifier = Modifier.size(13.dp))
+        Icon(painterResource(R.drawable.lucide_check), null, tint = Color.White, modifier = Modifier.size(12.dp))
     }
 }

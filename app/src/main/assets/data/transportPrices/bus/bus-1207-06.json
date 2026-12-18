@@ -1,0 +1,58 @@
+[
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-6d668e",
+  "operator": "On Time Bus",
+  "origin": "اسيوط (المعلمين) / اسيوط",
+  "originAr": "اسيوط (المعلمين)",
+  "destination": "الخارجة البساتين / الخارجة",
+  "destinationAr": "الخارجة البساتين",
+  "startFrom": 150.0,
+  "departureCount": 1,
+  "earliestDeparture": "18:00 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=121&stTo=161&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-ef3e69",
+  "operator": "On Time Bus",
+  "origin": "اسيوط (المعلمين) / اسيوط",
+  "originAr": "اسيوط (المعلمين)",
+  "destination": "العتبة / القاهرة",
+  "destinationAr": "العتبة",
+  "startFrom": 250.0,
+  "departureCount": 1,
+  "earliestDeparture": "13:30 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=121&stTo=101&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-ad2f52",
+  "operator": "On Time Bus",
+  "origin": "اسيوط (المعلمين) / اسيوط",
+  "originAr": "اسيوط (المعلمين)",
+  "destination": "رمسيس (المجمع الخدمي) / القاهرة",
+  "destinationAr": "رمسيس (المجمع الخدمي)",
+  "startFrom": 250.0,
+  "departureCount": 1,
+  "earliestDeparture": "13:30 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=121&stTo=108&findDate=07-12-2026&radio=one"
+ },
+ {
+  "id": "on-time-bus-x-x-noclass-2026-12-07-039ef5",
+  "operator": "On Time Bus",
+  "origin": "اسيوط (المعلمين) / اسيوط",
+  "originAr": "اسيوط (المعلمين)",
+  "destination": "مدينة نصر / القاهرة",
+  "destinationAr": "مدينة نصر",
+  "startFrom": 250.0,
+  "departureCount": 1,
+  "earliestDeparture": "13:30 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://ontime-bus.com/search?stFrom=121&stTo=102&findDate=07-12-2026&radio=one"
+ }
+]

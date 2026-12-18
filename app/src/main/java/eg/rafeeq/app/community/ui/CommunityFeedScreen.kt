@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
@@ -13,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,17 +25,26 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.*
+import eg.rafeeq.app.i18n.CommunityChrome
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.MiniJson
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.subtleText
 
 private const val BLOCKED_KEY = "rfq_blocked_uids"
 private fun readBlocked(store: KeyValueStore): Set<String> =
@@ -42,15 +54,28 @@ private fun writeBlocked(store: KeyValueStore, ids: Set<String>) { store.set(BLO
 private fun JMap.s(k: String) = Js.str(this[k]).let { if (this[k] == null) "" else it }
 private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 else it }
 
+/** Arabic count word: 1 -> the singular alone, 2 -> the dual, 3-10 -> the plural with the number,
+ *  11+ -> the singular with the number. Numbers are Western digits (Locale.ENGLISH below does the same
+ *  for the date). So 5 minutes is «منذ 5 دقائق», never «من 5 دقيقة». */
+private fun arabicCount(n: Int, one: String, two: String, few: String): String = when (n) {
+    1 -> one
+    2 -> two
+    in 3..10 -> "$n $few"
+    else -> "$n $one"
+}
+
 /** Relative time, port of CommunityTime (Arabic). `nowMs` is injected for tests; created/edited are epoch millis or null. */
 fun communityRelTime(thenMs: Double, nowMs: Double): String {
-    val mins = maxOf(0.0, Math.round((nowMs - thenMs) / 60000.0).toDouble()).toInt()
+    val mins = maxOf(0, Math.round((nowMs - thenMs) / 60000.0).toInt())
+    val en = Strings.lang == "en"
     return when {
-        mins < 1 -> "دلوقتي"
-        mins < 60 -> "من $mins دقيقة"
-        mins < 1440 -> "من ${mins / 60} ساعة"
-        mins < 10080 -> "من ${mins / 1440} يوم"
-        else -> java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong()))
+        mins < 1 -> CommunityChrome.tr("دلوقتي")
+        mins < 60 -> CommunityChrome.tr("منذ {count}", mapOf("count" to if (en) "${mins}m" else arabicCount(mins, CommunityChrome.tr("دقيقة"), CommunityChrome.tr("دقيقتين"), CommunityChrome.tr("دقائق"))))
+        mins < 1440 -> CommunityChrome.tr("منذ {count}", mapOf("count" to if (en) "${mins / 60}h" else arabicCount(mins / 60, CommunityChrome.tr("ساعة"), CommunityChrome.tr("ساعتين"), CommunityChrome.tr("ساعات"))))
+        mins < 10080 -> CommunityChrome.tr("منذ {count}", mapOf("count" to if (en) "${mins / 1440}d" else arabicCount(mins / 1440, CommunityChrome.tr("يوم"), CommunityChrome.tr("يومين"), CommunityChrome.tr("أيام"))))
+        // Date isolated LTR: inside an Arabic sentence the bidi algorithm
+        // reversed its parts (Ahmed's video, 2026-12-14).
+        else -> ltr(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong())))
     }
 }
 
@@ -61,55 +86,66 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
  * The author row opens the profile sheet through [CommunityRepository.loadProfile].
  * Still not ported: bookmarks and the saved view, edit post, delete confirm prompt, search, badges.
  */
-@Composable fun CommunityFeedScreen(nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double = { System.currentTimeMillis().toDouble() }, initialOpenPostId: String? = null) {
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable fun CommunityFeedScreen(nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double = { System.currentTimeMillis().toDouble() }, initialOpenPostId: String? = null, initialHighlightCommentId: String? = null) {
     val health = services.flags.healthFeatures
+    // A Pro member may edit a post at any time; a free one has the first 15 minutes. The composer needs the real
+    // answer, and it was being handed a literal false.
+    val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
+    // Community is account-only: the rules let only a signed-in account with
+    // an email read posts/comments. A guest gets the sign-in state below and
+    // no load is ever attempted for them (no loading, no permission error).
+    var canRead by remember { mutableStateOf(CommunityGate.canRead(services.auth.user?.email)) }
+    var signInBusy by rememberSaveable { mutableStateOf(false) }
     var posts by remember { mutableStateOf<List<JMap>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }; var more by remember { mutableStateOf(false) }; var error by remember { mutableStateOf("") }
-    var room by remember { mutableStateOf("all") }; var sort by remember { mutableStateOf("latest") }
-    var showNew by remember { mutableStateOf(false) }; var msg by remember { mutableStateOf("") }
-    var reload by remember { mutableStateOf(0) }; var afterId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(reload) {
+    var loading by rememberSaveable { mutableStateOf(false) }; var more by rememberSaveable { mutableStateOf(false) }; var error by rememberSaveable { mutableStateOf("") }
+    var room by rememberSaveable { mutableStateOf("all") }; var sort by rememberSaveable { mutableStateOf("latest") }
+    var showNew by rememberSaveable { mutableStateOf(false) }; var msg by rememberSaveable { mutableStateOf("") }
+    var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable { mutableStateOf<String?>(null) }
+    var feedLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(reload, canRead) {
+        if (!canRead) return@LaunchedEffect
         loading = true; error = ""
         val page = repo.loadFeed(afterId)
-        if (page.errorCode != null) error = FeedError.text(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
-        loading = false
+        if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
+        loading = false; feedLoaded = true
     }
     var blockedUids by remember { mutableStateOf(readBlocked(services.store)) }
-    val visible = Rooms.filter(posts, room).filterNotNull().filter { it.s("uid") !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
+    val visible = Rooms.filter(posts, room).filterNotNull().filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
 
     val scope = rememberCoroutineScope()
-    var openPostId by remember { mutableStateOf(initialOpenPostId) }
+    var openPostId by remember(initialOpenPostId) { mutableStateOf(initialOpenPostId) }
     var commentsByPost by remember { mutableStateOf<Map<String, List<JMap>>>(emptyMap()) }
-    var commentsLoading by remember { mutableStateOf(false) }
-    var commentsError by remember { mutableStateOf("") }
+    var commentsLoading by rememberSaveable { mutableStateOf(false) }
+    var commentsError by rememberSaveable { mutableStateOf("") }
     var commentVotes by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
-    var profileUid by remember { mutableStateOf<String?>(null) }
-    var profile by remember { mutableStateOf<JMap?>(null) }
-    var reportTarget by remember { mutableStateOf<ReportTarget?>(null) }
+    var profileUid by rememberSaveable { mutableStateOf<String?>(null) }
+    var profile by rememberSaveable { mutableStateOf<JMap?>(null) }
+    var reportTarget by rememberSaveable { mutableStateOf<ReportTarget?>(null) }
     var reportReason by remember { mutableStateOf(REPORT_REASONS.first().first) }
-    var reportSending by remember { mutableStateOf(false) }
-    var reportError by remember { mutableStateOf("") }
-    var editingId by remember { mutableStateOf<String?>(null) }
-    var editTitle by remember { mutableStateOf("") }
-    var editBody by remember { mutableStateOf("") }
-    var editBusy by remember { mutableStateOf(false) }
-    var editError by remember { mutableStateOf("") }
-    var deleteTarget by remember { mutableStateOf<DeleteTarget?>(null) }
-    var deleting by remember { mutableStateOf(false) }
-    var deleteError by remember { mutableStateOf("") }
-    var savedMode by remember { mutableStateOf(false) }
+    var reportSending by rememberSaveable { mutableStateOf(false) }
+    var reportError by rememberSaveable { mutableStateOf("") }
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editTitle by rememberSaveable { mutableStateOf("") }
+    var editBody by rememberSaveable { mutableStateOf("") }
+    var editBusy by rememberSaveable { mutableStateOf(false) }
+    var editError by rememberSaveable { mutableStateOf("") }
+    var deleteTarget by rememberSaveable { mutableStateOf<DeleteTarget?>(null) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    var deleteError by rememberSaveable { mutableStateOf("") }
+    var savedMode by rememberSaveable { mutableStateOf(false) }
     var savedPosts by remember { mutableStateOf<List<JMap>>(emptyList()) }
-    var savedLoading by remember { mutableStateOf(false) }
-    var savedError by remember { mutableStateOf("") }
-    var savedMore by remember { mutableStateOf(false) }
-    var savedAfterId by remember { mutableStateOf<String?>(null) }
+    var savedLoading by rememberSaveable { mutableStateOf(false) }
+    var savedError by rememberSaveable { mutableStateOf("") }
+    var savedMore by rememberSaveable { mutableStateOf(false) }
+    var savedAfterId by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarks by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     fun loadComments(postId: String) {
         commentsLoading = true; commentsError = ""
         scope.launch {
             val page = repo.loadComments(postId)
-            if (page.errorCode != null) commentsError = FeedError.text(page.errorCode) else commentsByPost = commentsByPost + (postId to page.comments)
+            if (page.errorCode != null) commentsError = CommunityGate.errorText(page.errorCode) else commentsByPost = commentsByPost + (postId to page.comments)
             commentsLoading = false
         }
     }
@@ -118,11 +154,40 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         openPostId = postId; commentsError = ""
         if (commentsByPost[postId] == null) loadComments(postId)
     }
-    fun submitComment(postId: String, parentId: String?, body: String) {
-        val text = body.trim(); if (text.isEmpty()) return
+    // The draft belongs to the thread until this reports success: onResult
+    // (false) leaves the typed reply in place instead of eating it.
+    fun submitComment(postId: String, parentId: String?, body: String, onResult: (Boolean) -> Unit) {
+        val text = body.trim()
+        if (text.isEmpty()) { onResult(false); return }
         scope.launch {
             val err = repo.addComment(postId, parentId, text)
-            if (err != null) msg = err else loadComments(postId)
+            if (err != null) { msg = err; onResult(false) }
+            else {
+                val patch: (List<JMap>) -> List<JMap> = { list ->
+                    list.map { if (it.s("id") == postId) CommunityDoc.withCommentDelta(it, 1) else it }
+                }
+                posts = patch(posts); savedPosts = patch(savedPosts)
+                loadComments(postId); onResult(true)
+            }
+        }
+    }
+    var likingIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    fun toggleLike(p: JMap) {
+        val uid = services.auth.user?.uid
+        if (uid.isNullOrBlank()) { msg = CommunityChrome.tr("سجّل الدخول أولاً لاستخدام المجتمع."); return }
+        val id = p.s("id")
+        if (id.isEmpty() || id in likingIds) return
+        likingIds = likingIds + id
+        // Optimistic patch through the same arithmetic the transaction
+        // uses; a failure toggles it back, so the count never lies.
+        val patch: (List<JMap>) -> List<JMap> = { list ->
+            list.map { if (it.s("id") == id) CommunityDoc.applyLikeToggle(it, uid) else it }
+        }
+        posts = patch(posts); savedPosts = patch(savedPosts)
+        scope.launch {
+            val err = repo.toggleLike(id)
+            likingIds = likingIds - id
+            if (err != null) { posts = patch(posts); savedPosts = patch(savedPosts); msg = err }
         }
     }
     fun voteComment(postId: String, commentId: String, vote: Int) {
@@ -139,7 +204,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     }
     fun saveEdit() {
         val id = editingId ?: return
-        if (editBody.trim().isEmpty()) { editError = "نص المشاركة فاضي. اكتب حاجة قبل الحفظ."; return }
+        if (editBody.trim().isEmpty()) { editError = CommunityChrome.tr("نص المشاركة فاضي. اكتب حاجة قبل الحفظ."); return }
         editBusy = true; editError = ""
         scope.launch {
             val err = repo.editPost(id, editTitle.trim(), editBody.trim())
@@ -157,17 +222,23 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             if (err != null) deleteError = err
             else {
                 deleteTarget = null
-                if (target.commentId != null) loadComments(target.postId) else { afterId = null; reload++ }
+                if (target.commentId != null) {
+                    val patch: (List<JMap>) -> List<JMap> = { list ->
+                        list.map { if (it.s("id") == target.postId) CommunityDoc.withCommentDelta(it, -1) else it }
+                    }
+                    posts = patch(posts); savedPosts = patch(savedPosts)
+                    loadComments(target.postId)
+                } else { afterId = null; reload++ }
             }
         }
     }
 
-    LaunchedEffect(Unit) { bookmarks = repo.loadBookmarkIds() }
-    LaunchedEffect(savedMode, savedAfterId) {
-        if (!savedMode) return@LaunchedEffect
+    LaunchedEffect(canRead) { if (canRead) bookmarks = repo.loadBookmarkIds() }
+    LaunchedEffect(savedMode, savedAfterId, canRead) {
+        if (!savedMode || !canRead) return@LaunchedEffect
         savedLoading = true; savedError = ""
         val page = repo.loadSaved(savedAfterId)
-        if (page.errorCode != null) savedError = FeedError.text(page.errorCode)
+        if (page.errorCode != null) savedError = CommunityGate.errorText(page.errorCode)
         else { savedPosts = if (savedAfterId == null) page.posts else SavedPosts.merge(savedPosts, page.posts); savedMore = page.hasMore }
         savedLoading = false
     }
@@ -178,12 +249,29 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
     }
 
+    fun toggleBest(post: JMap, commentId: String) {
+        // Firestore stores bestAnswerId; older maps may carry acceptedCommentId. Read both,
+        // write both locally so the badge/button flip without a feed reload.
+        val cur = post.s("bestAnswerId").ifEmpty { post.s("acceptedCommentId") }
+        val next: String? = if (cur == commentId) null else commentId
+        scope.launch {
+            val err = repo.markBestAnswer(post.s("id"), next)
+            if (err != null) msg = err else {
+                val patch: (List<JMap>) -> List<JMap> = { list ->
+                    list.map { if (it.s("id") == post.s("id")) it + mapOf<String, Any?>("bestAnswerId" to next, "acceptedCommentId" to next) else it }
+                }
+                posts = patch(posts); savedPosts = patch(savedPosts)
+                msg = CommunityChrome.tr(if (next == null) "اتشال اختيار أفضل إجابة." else "اتعلّمت كأفضل إجابة.")
+            }
+        }
+    }
+
     fun openProfile(uid: String) {
         if (uid.isEmpty()) return
         profileUid = uid; profile = null
         scope.launch {
             val r = repo.loadProfile(uid)
-            if (r.errorCode != null) { msg = FeedError.text(r.errorCode); profileUid = null } else profile = r.profile
+            if (r.errorCode != null) { msg = CommunityGate.errorText(r.errorCode); profileUid = null } else profile = r.profile
         }
     }
 
@@ -196,10 +284,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         scope.launch {
             val out = repo.report(target.postId, target.commentId, reportReason)
             reportSending = false
-            if (!out.accepted) reportError = out.message ?: FeedError.text(null)
+            if (!out.accepted) reportError = out.message ?: CommunityGate.errorText(null)
             else {
                 reportTarget = null
-                msg = if (out.autoHidden) "تم إرسال البلاغ وتعليق المحتوى للمراجعة." else "تم إرسال البلاغ للإدارة بنجاح."
+                msg = CommunityChrome.tr(if (out.autoHidden) "تم إرسال البلاغ وتعليق المحتوى للمراجعة." else "تم إرسال البلاغ للإدارة بنجاح.")
             }
         }
     }
@@ -209,36 +297,97 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         blockedUids = next; writeBlocked(services.store, next); reportTarget = null
     }
 
-    // Legacy opens a post from a deep link (rfq_focus_post); the same entry point lets a render show the thread in context.
-    LaunchedEffect(initialOpenPostId) {
-        if (initialOpenPostId != null && commentsByPost[initialOpenPostId] == null) loadComments(initialOpenPostId)
+    // Notification deep link: open the target post's thread, fetch the post
+    // itself when the first feed page does not hold it, then scroll to it
+    // (the comment, when named, scrolls/highlights inside the thread).
+    val focusRequester = remember { BringIntoViewRequester() }
+    var focusTried by remember(initialOpenPostId) { mutableStateOf(false) }
+    LaunchedEffect(initialOpenPostId, canRead) {
+        if (canRead && initialOpenPostId != null) {
+            // The target must be in the shown list: a leftover room filter
+            // or saved view would hide the very post the tap pointed at.
+            room = "all"; savedMode = false
+            openPostId = initialOpenPostId
+            if (commentsByPost[initialOpenPostId] == null) loadComments(initialOpenPostId)
+        }
+    }
+    LaunchedEffect(initialOpenPostId, canRead, feedLoaded, posts) {
+        val target = initialOpenPostId ?: return@LaunchedEffect
+        if (!canRead || !feedLoaded || focusTried) return@LaunchedEffect
+        if (CommunityDeepLink.indexOfPost(posts, target) >= 0) { focusTried = true; return@LaunchedEffect }
+        focusTried = true
+        val post = repo.loadPost(target)
+        if (post != null) posts = listOf(post) + posts
+        else msg = CommunityChrome.tr("المشاركة اللي جالك إشعار عنها مش متاحة أو اتحذفت.")
+    }
+    LaunchedEffect(initialOpenPostId, posts, openPostId) {
+        val target = initialOpenPostId ?: return@LaunchedEffect
+        if (CommunityDeepLink.indexOfPost(posts, target) >= 0) {
+            runCatching { focusRequester.bringIntoView() }
+        }
     }
 
+    if (!repo.available) {
+        // No Firebase in this build: an honest unavailable state, not an empty feed
+        // with a composer that can never publish.
+        ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
+            EmptyState(CommunityChrome.tr("المجتمع غير متاح حاليًا"), CommunityChrome.tr("المشاركات والتعليقات محتاجة اتصال بخادم رفيق، وهو مش متاح في النسخة دي."))
+        }
+        return
+    }
+    if (!canRead) {
+        // Guest (or an account without an email): the rules would refuse the
+        // read, so say what is needed and offer the sign-in, nothing else.
+        ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
+            EmptyState(CommunityGate.SIGN_IN_TITLE, CommunityGate.SIGN_IN_HINT) {
+                RfButton(CommunityGate.SIGN_IN_BUTTON, {
+                    if (!signInBusy) {
+                        signInBusy = true
+                        scope.launch {
+                            val token = runCatching { services.googlePicker.idToken() }.getOrNull()
+                            val signedIn = token != null && runCatching { services.auth.signInWithGoogle(token) }.getOrDefault(false)
+                            signInBusy = false
+                            canRead = CommunityGate.canRead(services.auth.user?.email)
+                            // No picker / refused: the account screen owns the full sign-in.
+                            if (!signedIn || !canRead) nav.open("profile")
+                        }
+                    }
+                }, enabled = !signInBusy)
+            }
+        }
+        return
+    }
     Box(Modifier.fillMaxSize()) {
-    ScreenScaffold("المجتمع", nav) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                item { CChip("الكل", room == "all") { room = "all" } }
-                items(CommunityData.ROOMS) { r -> CChip(r.label, room == r.id) { room = r.id } }
+    ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
+        // ScreenScaffold already pads horizontally (lg) and spaces children (md):
+        // no second padding/arrangement here, or the cards sit in a double frame.
+        Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                item { CChip(CommunityChrome.tr("الكل"), room == "all") { room = "all" } }
+                items(CommunityData.ROOMS.filter { it.id != "family" }) { r -> CChip(CommunityChrome.tr(r.label), room == r.id) { room = r.id } }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                CChip("الأحدث", sort == "latest") { sort = "latest" }; CChip("الأكثر فائدة", sort == "helpful") { sort = "helpful" }
-                CChip("المحفوظات", savedMode) { savedMode = !savedMode; savedAfterId = null }
-                Spacer(Modifier.weight(1f)); CChip("تحديث", false) { afterId = null; reload++ }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                CChip(CommunityChrome.tr("الأحدث"), sort == "latest") { sort = "latest" }; CChip(CommunityChrome.tr("الأكثر فائدة"), sort == "helpful") { sort = "helpful" }
+                CChip(CommunityChrome.tr("المحفوظات"), savedMode) { savedMode = !savedMode; savedAfterId = null }
+                CChip(CommunityChrome.tr("تحديث"), false) { afterId = null; reload++ }
             }
-            RfButton(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك...", { showNew = !showNew })
-            if (msg.isNotEmpty()) Text(msg, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF78350F))
-            if (showNew) PostComposer(repo, health, false, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msg = it })
-            val shown = if (savedMode) savedPosts.filter { it.s("uid") !in blockedUids } else visible
+            RfButton(CommunityChrome.tr(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك..."), { showNew = !showNew })
+            if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = LocalRafeeq.current.goldText)
+            if (showNew) PostComposer(repo, health, proNow, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msg = it })
+            val shown = if (savedMode) savedPosts.filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids } else visible
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
-            if (shownLoading && shown.isEmpty()) LoadingState()
+            if (shownLoading && shown.isEmpty()) LoadingState(if (savedMode) CommunityGate.LOADING_SAVED else CommunityGate.LOADING_POSTS)
             if (shownError.isNotEmpty()) ErrorState(shownError, onRetry = { if (savedMode) savedAfterId = null else reload++ })
-            if (!shownLoading && shownError.isEmpty() && shown.isEmpty()) EmptyState(if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات", null)
+            if (!shownLoading && shownError.isEmpty() && shown.isEmpty()) EmptyState(CommunityChrome.tr(if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات"), null)
             shown.forEach { p ->
                 val id = p.s("id")
                 PostCard(
                     p, health, nowMs(),
+                    highlighted = id == initialOpenPostId,
+                    highlightCommentId = if (id == initialOpenPostId) initialHighlightCommentId else null,
+                    focusModifier = if (id == initialOpenPostId) Modifier.bringIntoViewRequester(focusRequester) else Modifier,
+                    onToggleLike = { toggleLike(p) },
                     expanded = openPostId == id,
                     comments = commentsByPost[id].orEmpty(),
                     commentsLoading = commentsLoading && openPostId == id,
@@ -247,42 +396,43 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     myUid = services.auth.user?.uid,
                     onToggleComments = { toggleComments(id) },
                     onRetryComments = { loadComments(id) },
-                    onSubmitComment = { parentId, body -> submitComment(id, parentId, body) },
+                    onSubmitComment = { parentId, body, onResult -> submitComment(id, parentId, body, onResult) },
                     onVoteComment = { commentId, v -> voteComment(id, commentId, v) },
                     onDeleteComment = { commentId ->
                         val c = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }
                         openDelete(DeleteTarget(postId = id, commentId = commentId, targetType = "comment", preview = c?.s("body").orEmpty()))
                     },
-                    onOpenProfile = { openProfile(p.s("uid")) },
+                    onOpenProfile = { openProfile(CommunityDoc.authorUid(p)) },
                     bookmarked = id in bookmarks, onToggleBookmark = { toggleBookmark(id) },
-                    canEdit = services.auth.user?.uid != null && p.s("uid") == services.auth.user?.uid && PostEdit.allowed(p["createdAtMs"], services.flags.pro, nowMs()),
-                    canDelete = services.auth.user?.uid != null && p.s("uid") == services.auth.user?.uid,
+                    canEdit = CommunityDoc.isMine(p, services.auth.user?.uid) && PostEdit.allowed(p["createdAtMs"], proNow, nowMs()),
+                    canDelete = CommunityDoc.isMine(p, services.auth.user?.uid),
                     editing = editingId == id, editTitle = editTitle, editBody = editBody, editBusy = editBusy, editError = editError,
                     onStartEdit = { startEdit(p) }, onEditTitle = { editTitle = it }, onEditBody = { editBody = it },
                     onSaveEdit = { saveEdit() }, onCancelEdit = { editingId = null; editError = "" },
                     onDeletePost = { openDelete(DeleteTarget(postId = id, targetType = "post", preview = p.s("title").ifEmpty { p.s("body") })) },
-                    onReportPost = { openReport(ReportTarget(postId = id, targetUid = p.s("uid").takeIf { it.isNotEmpty() })) },
+                    onReportPost = { openReport(ReportTarget(postId = id, targetUid = CommunityDoc.authorUid(p).takeIf { it.isNotEmpty() })) },
+                    onBestComment = { commentId -> toggleBest(p, commentId) },
                     onReportComment = { commentId ->
-                        val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.s("uid")?.takeIf { it.isNotEmpty() }
+                        val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.let { CommunityDoc.authorUid(it) }?.takeIf { it.isNotEmpty() }
                         openReport(ReportTarget(postId = id, commentId = commentId, targetUid = uid))
                     }
                 )
             }
-            if (savedMode) { if (savedMore && !savedLoading) RfButton("تحميل المزيد", { savedAfterId = savedPosts.lastOrNull()?.s("id") }) }
-            else if (more && !loading) RfButton("تحميل المزيد", { afterId = posts.lastOrNull()?.s("id"); reload++ })
+            if (savedMode) { if (savedMore && !savedLoading) RfButton(CommunityChrome.tr("تحميل المزيد"), { savedAfterId = savedPosts.lastOrNull()?.s("id") }) }
+            else if (more && !loading) RfButton(CommunityChrome.tr("تحميل المزيد"), { afterId = posts.lastOrNull()?.s("id"); reload++ })
         }
     }
         if (deleteTarget != null) {
             val prompt = DeletePrompt.build(deleteTarget!!.targetType, deleteTarget!!.preview)
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { if (!deleting) deleteTarget = null }, contentAlignment = Alignment.Center) {
-                Box(Modifier.padding(24.dp)) {
+                Box(Modifier.padding(RafeeqSpacing.xl)) {
                     ConfirmSheet(prompt, deleting, deleteError, onConfirm = { confirmDelete() }, onCancel = { if (!deleting) deleteTarget = null })
                 }
             }
         }
         if (reportTarget != null) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { if (!reportSending) reportTarget = null }, contentAlignment = Alignment.Center) {
-                Box(Modifier.padding(24.dp)) {
+                Box(Modifier.padding(RafeeqSpacing.xl)) {
                     ReportSheet(
                         reason = reportReason, sending = reportSending, error = reportError,
                         canBlock = reportTarget?.targetUid != null,
@@ -294,19 +444,23 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
         if (profileUid != null) {
             Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { profileUid = null; profile = null }, contentAlignment = Alignment.Center) {
-                Box(Modifier.padding(24.dp)) { ProfileSheet(profile, health) { profileUid = null; profile = null } }
+                Box(Modifier.padding(RafeeqSpacing.xl)) { ProfileSheet(profile, health) { profileUid = null; profile = null } }
             }
         }
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun PostCard(
     p: JMap, health: Boolean, now: Double,
+    highlighted: Boolean = false, highlightCommentId: String? = null,
+    focusModifier: Modifier = Modifier, onToggleLike: () -> Unit = {},
     expanded: Boolean, comments: List<JMap>, commentsLoading: Boolean, commentsError: String,
     commentVotes: Map<String, Int>, myUid: String?,
     onToggleComments: () -> Unit, onRetryComments: () -> Unit,
-    onSubmitComment: (String?, String) -> Unit, onVoteComment: (String, Int) -> Unit,
+    onSubmitComment: (String?, String, (Boolean) -> Unit) -> Unit, onVoteComment: (String, Int) -> Unit,
     onDeleteComment: (String) -> Unit, onReportComment: (String) -> Unit, onOpenProfile: () -> Unit,
+    onBestComment: (String) -> Unit,
     onReportPost: () -> Unit,
     canEdit: Boolean, canDelete: Boolean,
     editing: Boolean, editTitle: String, editBody: String, editBusy: Boolean, editError: String,
@@ -318,68 +472,88 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     val tier = CommunityProfile.tierForPoints(p["authorPoints"] ?: 0.0)
     val official = p["isOfficialRafeeq"] == true
     val tag = CommunityData.POST_TAGS.firstOrNull { it.id == (p.s("tag").ifEmpty { "question" }) } ?: CommunityData.POST_TAGS[0]
-    val border = if (p["pinned"] == true) pal.brass else if (dark) pal.nightLine else pal.line
-    RfCard(Modifier.border(1.dp, border, RoundedCornerShape(24.dp))) {
+    // A deep-linked post is ringed in brass so the eye lands on it after
+    // the scroll; pinned keeps its ring, everything else the hairline.
+    val border = if (highlighted || p["pinned"] == true) pal.brass else if (dark) pal.nightLine else pal.line
+    RfCard(focusModifier.border(if (highlighted) 2.dp else 1.dp, border, RoundedCornerShape(24.dp))) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
-                Text(p.s("authorName"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (p.s("authorUsername").isNotEmpty()) Text("@${p.s("authorUsername")}", fontSize = 12.sp, color = Color(0xFF94A3B8))
-                    if (!official) { RankInsignia(tier.id, 18.dp); Text("${tier.label} · ${CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)} نقطة", Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
-                    if (p["pinned"] == true) Text("مثبت", fontSize = 12.sp, color = Color(0xFF92400E))
-                    if (p["locked"] == true) Text("مغلق", fontSize = 12.sp, color = Color(0xFF334155))
+                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    // Never show an email on the card: accounts whose
+                    // username is their email rendered «@ahmed@…» clipped
+                    // (video 2026-12-14). The name above is enough.
+                    // Points bidi-isolated with ltr() so the number/word
+                    // order cannot flip inside the Arabic meta line.
+                    if (p.s("authorUsername").isNotEmpty() && "@" !in p.s("authorUsername")) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    if (!official) { RankInsignia(tier.id, 18.dp); Text(CommunityChrome.tr(tier.label) + " · " + ltr(CommunityChrome.tr("{n} نقطة", mapOf("n" to CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF475569)) }
-                    p["editedAtMs"]?.let { Text("اتعدّل " + communityRelTime(Js.number(it), now), fontSize = 12.sp, color = Color(0xFF475569)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
+                    p["editedAtMs"]?.let { Text(CommunityChrome.tr("اتعدّل {time}", mapOf("time" to communityRelTime(Js.number(it), now))), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
                 }
             }
         }
-        Text("#${tag.label}", Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand)
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        // Tag + one combined status pill on their own row: «مثبت مغلق»
+        // squeezed into the author meta line crowded it (video 2026-12-14).
+        Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            Text("#" + CommunityChrome.tr(tag.label), Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            val status = listOfNotNull(if (p["pinned"] == true) CommunityChrome.tr("مثبت") else null, if (p["locked"] == true) CommunityChrome.tr("مغلق") else null).joinToString(" · ")
+            if (status.isNotEmpty()) Text(status, Modifier.clip(RoundedCornerShape(6.dp)).background(pal.goldSurface).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
+        }
+        Spacer(Modifier.height(RafeeqSpacing.sm))
         if (editing) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(editTitle, onEditTitle, Modifier.fillMaxWidth(), singleLine = true, enabled = !editBusy,
-                    placeholder = { Text("العنوان (اختياري)", fontSize = 12.sp) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp))
+                    placeholder = { Text(CommunityChrome.tr("العنوان (اختياري)"), fontSize = RafeeqType.caption) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption))
                 OutlinedTextField(editBody, onEditBody, Modifier.fillMaxWidth(), enabled = !editBusy, minLines = 3,
-                    placeholder = { Text("اكتب المشاركة", fontSize = 12.sp) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp))
-                if (editError.isNotEmpty()) Text(editError, fontSize = 12.sp, color = Color(0xFFB91C1C))
+                    placeholder = { Text(CommunityChrome.tr("اكتب المشاركة"), fontSize = RafeeqType.caption) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption))
+                if (editError.isNotEmpty()) Text(editError, fontSize = RafeeqType.caption, color = pal.failure)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("حفظ", Modifier.clip(RoundedCornerShape(12.dp)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text("إلغاء", Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else pal.nile)
+                    Text(CommunityChrome.tr("حفظ"), Modifier.clip(RoundedCornerShape(12.dp)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.paper)
+                    Text(CommunityChrome.tr("إلغاء"), Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile)
                 }
             }
         } else {
-            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else pal.nile)
+            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val parts = Usernames.mentions(p.s("body")).parts
             Text(buildAnnotatedString { parts.forEach { part -> if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brand, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) } else append(part.text) } },
-                fontSize = 12.sp, lineHeight = 24.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("👍 ${p.n("likesCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF475569))
-            Row(Modifier.clickable(onClick = onToggleComments), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("💬 ${p.n("commentsCount").toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF475569))
-                Text(if (expanded) "إخفاء التعليقات" else "التعليقات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand)
-            }
-            Spacer(Modifier.weight(1f))
-            Text(if (bookmarked) "🔖 محفوظة" else "🔖 احفظ", Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else Color(0xFF94A3B8))
-            if (canEdit) Text("تعديل", Modifier.clickable(onClick = onStartEdit).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand)
-            if (canDelete) Text("حذف", Modifier.clickable(onClick = onDeletePost).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFBE123C))
-            Text("إبلاغ", Modifier.clickable(onClick = onReportPost).padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94A3B8))
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        // One compact action line (video 2026-12-14: the old FlowRow wrapped
+        // and left «إبلاغ» alone on a second line). The comments count IS the
+        // toggle label — no second «التعليقات» word beside it — and spacing
+        // is tight, so likes/comments/save/report share one line. Still a
+        // FlowRow so at large font scales actions wrap instead of squeezing
+        // each label into vertical letters, and counts are bidi-isolated
+        // with ltr() so number/word order cannot flip.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            val likedByMe = p["likedByMe"] == true || (myUid != null && myUid in CommunityDoc.stringList(p["likedBy"]))
+            Text(ltr(CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt()))) + if (likedByMe) " ✓" else "", Modifier.clickable(onClick = onToggleLike).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
+            Text(if (expanded) CommunityChrome.tr("إخفاء التعليقات") else ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt()))), Modifier.clickable(onClick = onToggleComments).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            Text(CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
+            if (canEdit) Text(CommunityChrome.tr("تعديل"), Modifier.clickable(onClick = onStartEdit).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            if (canDelete) Text(CommunityChrome.tr("حذف"), Modifier.clickable(onClick = onDeletePost).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
+            Text(CommunityChrome.tr("إبلاغ"), Modifier.clickable(onClick = onReportPost).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
         }
         if (expanded) {
-            if (commentsLoading) LoadingState()
+            Spacer(Modifier.height(RafeeqSpacing.sm))
+            if (commentsLoading) LoadingState(CommunityGate.LOADING_COMMENTS)
             else if (commentsError.isNotEmpty()) ErrorState(commentsError, onRetry = onRetryComments)
-            else if (comments.isEmpty()) MutedText("لسه مفيش تعليقات على المشاركة دي. ابدأ إنت.")
+            else if (comments.isEmpty()) MutedText(CommunityChrome.tr("لسه مفيش تعليقات على المشاركة دي. ابدأ إنت."))
             else CommentThread(
                 post = p, comments = comments, myVotes = commentVotes, isAdmin = false, myUid = myUid,
+                highlightCommentId = highlightCommentId,
                 onVote = { commentId, v -> onVoteComment(commentId, v) },
-                onSubmit = { parentId, body -> onSubmitComment(parentId, body) },
+                onSubmit = { parentId, body, onResult -> onSubmitComment(parentId, body, onResult) },
                 onDelete = { commentId -> onDeleteComment(commentId) },
                 onReport = { commentId -> onReportComment(commentId) },
-                onBest = {}
+                onBest = { commentId -> onBestComment(commentId) }
             )
         }
     }
@@ -389,9 +563,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
 /** Single-line pill chip (kit RfChip wraps in tight rows). */
 @Composable private fun CChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (if (dark) p.night2 else Color.White),
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (selected) p.brand else (eg.rafeeq.app.ui.theme.rafeeqCard()),
         border = BorderStroke(1.dp, if (selected) p.brand else if (dark) p.nightLine else p.line)) {
-        Text(text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-            color = if (selected || dark) Color.White else p.nile)
+        Text(text, Modifier.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            color = if (selected || dark) p.paper else p.nile)
     }
 }

@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -22,32 +24,30 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
-/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, optional pro badge, bell in a 40dp round button. */
+/** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 48dp round touch target. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
 @Composable
-fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}) {
+fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Unit = {}, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onHome: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val iconTint = if (dark) Color(0xFFE4ECEA) else p.nile
     Row(Modifier.fillMaxWidth().background(if (dark) p.night else p.paper).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = "شعار رفيق", modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
-            Column {
-                Text("رفيق", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
-                if (proBadge != null) Text(proBadge, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) p.brass else Color(0xFF8A6A2B))
-            }
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClick = onHome).semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = HomeProfileChrome.tr("شعار رفيق"), modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
+            Text(HomeProfileChrome.tr("رفيق"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         // App.jsx header: the support icon only appears while there are unread support messages.
-        if (unreadSupport > 0) Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = "الرسائل والدعم" }, contentAlignment = Alignment.Center) {
+        if (unreadSupport > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم") }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_message_square), null, tint = iconTint, modifier = Modifier.size(18.dp))
             Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(8.dp).clip(CircleShape).background(Color(0xFFF43F5E)))
         }
-        if (showInbox) Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = "الإشعارات والأخبار" }, contentAlignment = Alignment.Center) {
+        if (showInbox) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_bell), null, tint = iconTint, modifier = Modifier.size(19.dp))
             if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(Color(0xFFE11D48)).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                 Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
@@ -58,18 +58,20 @@ fun HomeAppBar(proBadge: String? = null, unreadInbox: Int = 0, showInbox: Boolea
 
 /** GlobalSearch.jsx:91-103: rounded-2xl, 1px border, px-3, gap-2, 18dp brand/mint icon, min-h-12, 14sp medium input, 13sp placeholder. */
 @Composable
-fun SearchField(value: String = "", onChange: (String) -> Unit = {}) {
+fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(16.dp)
     Row(
-        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(if (dark) p.night2 else Color.White).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp),
+        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp)
+            // With a search screen behind it the box is a tap target, not a field that swallows typing and does nothing.
+            .then(if (onOpen != null) Modifier.clickable { onOpen() } else Modifier),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(painterResource(R.drawable.lucide_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
-            BasicTextField(value, onChange, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = "البحث في رفيق" })
-            if (value.isEmpty()) Text("خدمة، منتج، محطة، سورة…", fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+            BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
+            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، منتج، محطة، سورة…"), fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B))
         }
     }
 }

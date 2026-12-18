@@ -1,0 +1,613 @@
+package eg.rafeeq.app.widget
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
+import android.view.View
+import android.widget.RemoteViews
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import eg.rafeeq.app.R
+import eg.rafeeq.app.core.ArabicDigits
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.worship.RamadanCountdown
+
+/**
+ * The home-screen prayer widget. It draws the snapshot the app writes; with no known place it
+ * shows Cairo explicitly labelled «القاهرة · افتراضي» with real Cairo times (Ahmed 2026-12-17),
+ * and a known city anywhere keeps its own place, zone and clock.
+ */
+class PrayerWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        for (id in ids) render(context, manager, id)
+    }
+
+    /**
+     * A resize must redraw in the new shape at once. Without this the old layout
+     * stayed stretched into the new bounds until the next minute alarm - a 4x3
+     * placed over a 4x2 kept the 4x2 hero with a void under it and none of the
+     * six rows (Ahmed, 2026-12-18).
+     */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        widgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        render(context, manager, widgetId)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_REFRESH,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_TIME_CHANGED -> refreshAll(context)
+        }
+    }
+
+    companion object {
+        const val PREFS = "rafeeq_widget"
+        const val KEY_SNAPSHOT = "snapshot"
+        /** "file:<path>" for a picture the dashboard pushed, empty for the default preset. */
+        const val KEY_BG = "bg"
+        const val ACTION_REFRESH = "eg.rafeeq.app.widget.REFRESH"
+        private const val REQUEST_REFRESH = 9911
+        private const val STALE_RECHECK_MILLIS = 15L * 60L * 1000L
+
+        private val MERIDIEM_COLOR = 0xFF7FE3C4.toInt()
+        /**
+         * The next-time pill is Afternoon Sun #F4B942 in every layout, so its
+         * meridiem («ظهرًا»/«ص»/«م») cannot take the mint above: #7FE3C4 on
+         * #F4B942 is 1.15:1 and «ظهرًا» washed out in the 73651db3 widget
+         * screenshots. Nile Night on the same pill is 6.50:1.
+         */
+        private val NEXT_TIME_MERIDIEM_COLOR = 0xFF123F46.toInt()
+        /** The 4x3 rows: the next prayer in the app's brass, the ones that passed dimmed. */
+        /** The default picture: the same Azhar night image the prayer card uses. */
+        private val DEFAULT_BG = R.drawable.al_azhar_night
+        private val NEXT_ROW_COLOR = 0xFFE8C36A.toInt()
+        private val PAST_ROW_COLOR = 0x99E5EFE9.toInt()
+        private val ROW_COLOR = 0xFFE5EFE9.toInt()
+        /** Shuruq is a time of day, not a prayer: always neutral, never the next-prayer gold. */
+        private val EVENT_ROW_COLOR = 0xFFA9C6BD.toInt()
+        private const val THIN_SPACE = "\u2009"
+
+        /**
+         * The row's time with its meridiem set apart: bold, in the card's accent colour, a touch larger
+         * and behind a thin space, while the digits keep the row's own size and colour. At 12sp «ص» and
+         * «م» are the same smudge, and the letter is the whole difference between five in the morning and
+         * five in the evening. No view is added, so a launcher that drops the spans still draws a correct
+         * row rather than a broken one.
+         */
+        private fun rowTimeText(time: String, meridiemColor: Int = MERIDIEM_COLOR): CharSequence {
+            val parts = PrayerWidgetLogic.timeParts(time)
+            if (parts.second.isEmpty()) return "\u200E${parts.first}"
+            val text = SpannableString("\u200E${parts.first}$THIN_SPACE${parts.second}")
+            val start = text.length - parts.second.length
+            text.setSpan(RelativeSizeSpan(1.15f), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(StyleSpan(Typeface.BOLD), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(ForegroundColorSpan(meridiemColor), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            return text
+        }
+
+        fun refreshAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context) ?: return
+            val ids = manager.getAppWidgetIds(ComponentName(context, PrayerWidgetProvider::class.java))
+            if (ids == null) return
+            for (id in ids) render(context, manager, id)
+        }
+
+        /** Parses the stored snapshot. Anything unreadable is treated as no snapshot, never as a default. */
+        fun parse(raw: String?): WidgetSnapshot {
+            if (raw.isNullOrEmpty()) return WidgetSnapshot()
+            val json = try {
+                JSONObject(raw)
+            } catch (error: Exception) {
+                return WidgetSnapshot()
+            }
+            if (json.optInt("version", 0) != 1) return WidgetSnapshot()
+            val dhikr = ArrayList<String>()
+            val dhikrArray = json.optJSONArray("dhikr")
+            if (dhikrArray != null) {
+                for (index in 0 until dhikrArray.length()) {
+                    val text = dhikrArray.optString(index, "").trim()
+                    if (text.isNotEmpty()) dhikr.add(text)
+                }
+            }
+            val days = ArrayList<WidgetDay>()
+            val dayArray = json.optJSONArray("days")
+            if (dayArray != null) {
+                for (index in 0 until dayArray.length()) {
+                    val day = dayArray.optJSONObject(index) ?: continue
+                    val dateKey = day.optString("dateKey", "")
+                    if (dateKey.length != 10) continue
+                    days.add(
+                        WidgetDay(
+                            dateKey = dateKey,
+                            hijri = day.optString("hijri", ""),
+                            fajr = day.optString(KEY_FAJR, ""),
+                            sunrise = day.optString(KEY_SUNRISE, ""),
+                            dhuhr = day.optString(KEY_DHUHR, ""),
+                            asr = day.optString(KEY_ASR, ""),
+                            maghrib = day.optString(KEY_MAGHRIB, ""),
+                            isha = day.optString(KEY_ISHA, "")
+                        )
+                    )
+                }
+            }
+            return WidgetSnapshot(
+                place = json.optString("place", ""),
+                method = json.optString("method", ""),
+                timezone = json.optString("timezone", ""),
+                dhikr = dhikr,
+                days = days,
+                isDefaultPlace = json.optBoolean("placeIsDefault", false)
+            )
+        }
+
+        /** The four shapes the widget answers to. One widget, resized, not four providers. */
+        enum class WidgetSize { ROW, DEFAULT, SMALL, TALL }
+
+        /**
+         * Thresholds on the placed size in the current orientation (see render):
+         * one row tall is the compact strip; three rows tall (or a narrow widget
+         * stretched to three rows) carries the hero plus all six times; two rows
+         * wide-and-tall is the small card; everything else wide is the default
+         * card, which now carries the six times as a compact strip too.
+         */
+        private fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
+            heightDp < 110 -> WidgetSize.ROW
+            heightDp >= 180 && widthDp >= 250 -> WidgetSize.TALL
+            heightDp >= 240 -> WidgetSize.TALL
+            widthDp < 250 -> WidgetSize.SMALL
+            else -> WidgetSize.DEFAULT
+        }
+
+        private fun layoutOf(size: WidgetSize): Int = when (size) {
+            WidgetSize.ROW -> R.layout.rafeeq_widget_prayer_4x1
+            WidgetSize.DEFAULT -> R.layout.rafeeq_widget_prayer_4x2
+            WidgetSize.SMALL -> R.layout.rafeeq_widget_prayer_2x2
+            WidgetSize.TALL -> R.layout.rafeeq_widget_prayer_4x3
+        }
+
+        private const val TALL_ROWS = 6
+        private val TALL_ROW_IDS = intArrayOf(
+            R.id.widget_row_0, R.id.widget_row_1, R.id.widget_row_2,
+            R.id.widget_row_3, R.id.widget_row_4, R.id.widget_row_5
+        )
+        private val TALL_ROW_LABEL_IDS = intArrayOf(
+            R.id.widget_row_label_0, R.id.widget_row_label_1, R.id.widget_row_label_2,
+            R.id.widget_row_label_3, R.id.widget_row_label_4, R.id.widget_row_label_5
+        )
+        private val TALL_ROW_TIME_IDS = intArrayOf(
+            R.id.widget_row_time_0, R.id.widget_row_time_1, R.id.widget_row_time_2,
+            R.id.widget_row_time_3, R.id.widget_row_time_4, R.id.widget_row_time_5
+        )
+        private val STRIP_IDS = intArrayOf(
+            R.id.widget_strip_0, R.id.widget_strip_1, R.id.widget_strip_2,
+            R.id.widget_strip_3, R.id.widget_strip_4, R.id.widget_strip_5
+        )
+        private val STRIP_LABEL_IDS = intArrayOf(
+            R.id.widget_strip_label_0, R.id.widget_strip_label_1, R.id.widget_strip_label_2,
+            R.id.widget_strip_label_3, R.id.widget_strip_label_4, R.id.widget_strip_label_5
+        )
+        private val STRIP_TIME_IDS = intArrayOf(
+            R.id.widget_strip_time_0, R.id.widget_strip_time_1, R.id.widget_strip_time_2,
+            R.id.widget_strip_time_3, R.id.widget_strip_time_4, R.id.widget_strip_time_5
+        )
+
+        /**
+         * The zone the clock and the midnight alarm draw in: the healed snapshot's own zone,
+         * or the device's when the snapshot carries none or an id nobody knows - getTimeZone
+         * answers GMT for an unknown id, and a GMT clock under a known city's name is a lie.
+         */
+        private fun zoneOf(snapshot: WidgetSnapshot): TimeZone {
+            val zoneId = PrayerWidgetLogic.validZoneId(snapshot.timezone)
+            return if (zoneId.isEmpty()) TimeZone.getDefault() else TimeZone.getTimeZone(zoneId)
+        }
+
+        /** «4:48 م» in the place's own zone, Western digits, no seconds. */
+        private fun clockText(now: Long, zone: TimeZone): String {
+            val format = SimpleDateFormat("h:mm", Locale.US)
+            format.timeZone = zone
+            val hour = SimpleDateFormat("H", Locale.US).apply { timeZone = zone }.format(Date(now)).toIntOrNull() ?: 0
+            return ArabicDigits.of(format.format(Date(now))) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
+        }
+
+
+        /**
+         * The picture behind the rows. The dashboard decides it (preset or an upload) and the app
+         * writes it here; with nothing written the widget uses the card's own default picture, so it
+         * is never a blank panel. A pushed file is decoded small enough for RemoteViews' binder
+         * limit, and a file that will not decode falls back to the default rather than a hole.
+         */
+        /** The selected picture itself (dashboard file, else the default preset), decoded small. */
+        private fun backgroundBitmap(context: Context): Bitmap? {
+            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_BG, "").orEmpty().trim()
+            val presetRes = PrayerCardBackground.presetDrawable(raw)
+            if (presetRes != null) {
+                return try {
+                    // Sample 4 (1200px -> 300px): RemoteViews bitmaps cross a binder
+                    // transaction; a 600px ARGB frame risks TransactionTooLargeException
+                    // when several widgets update together.
+                    cropToBuilding(
+                        BitmapFactory.decodeResource(context.resources, presetRes, BitmapFactory.Options().apply { inSampleSize = 4 })
+                    )
+                } catch (_: Exception) { null }
+            }
+            val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
+            if (file.isNotEmpty()) {
+                val bitmap = try {
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(file, bounds)
+                    var sample = 1
+                    while (bounds.outWidth / sample > 480 || bounds.outHeight / sample > 480) sample *= 2
+                    BitmapFactory.decodeFile(file, BitmapFactory.Options().apply { inSampleSize = sample })
+                } catch (_: Exception) {
+                    null
+                }
+                if (bitmap != null) return bitmap
+            }
+            return try {
+                cropToBuilding(
+                    BitmapFactory.decodeResource(
+                        context.resources, DEFAULT_BG,
+                        BitmapFactory.Options().apply { inSampleSize = 4 }
+                    )
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        /**
+         * The preset pictures put the building/minaret on the left ~55% and
+         * empty sky on the right; centerCrop on a squarish widget centred
+         * the sky and pushed the building to the edge. Crop presets to the
+         * building side first. A dashboard-uploaded file is never cropped:
+         * its subject is unknown.
+         */
+        private fun cropToBuilding(bitmap: Bitmap?): Bitmap? {
+            if (bitmap == null || bitmap.width < 8) return bitmap
+            val width = (bitmap.width * 0.62f).toInt().coerceIn(1, bitmap.width)
+            return try {
+                Bitmap.createBitmap(bitmap, 0, 0, width, bitmap.height)
+            } catch (_: Exception) { bitmap }
+        }
+
+        private fun applyBackground(context: Context, views: RemoteViews, imageId: Int) {
+            val bitmap = backgroundBitmap(context)
+            if (bitmap != null) views.setImageViewBitmap(imageId, bitmap)
+            else views.setImageViewResource(imageId, DEFAULT_BG)
+        }
+
+        /**
+         * The 4x3 lower ground, generated from the selected picture itself (Ahmed, 16 Dec): the
+         * sky tone sampled from the picture's empty upper corner, darkened for legibility, running
+         * down into Nile Night. Changing the dashboard picture changes this gradient with it; it
+         * is never a fixed panel and never plain green.
+         */
+        private fun applyTallGradient(context: Context, views: RemoteViews, source: Bitmap? = backgroundBitmap(context)) {
+            var start = 0xFF101820.toInt()
+            if (source != null && source.width > 8 && source.height > 8) {
+                var r = 0L; var g = 0L; var b = 0L; var count = 0L
+                val x0 = (source.width * 0.70f).toInt(); val x1 = (source.width * 0.97f).toInt()
+                val y0 = (source.height * 0.04f).toInt(); val y1 = (source.height * 0.26f).toInt()
+                var y = y0
+                while (y < y1) {
+                    var x = x0
+                    while (x < x1) {
+                        val pixel = source.getPixel(x, y)
+                        r += Color.red(pixel); g += Color.green(pixel); b += Color.blue(pixel); count++
+                        x += 7
+                    }
+                    y += 7
+                }
+                if (count > 0) {
+                    // Blend 65% toward the deep ground so white/gold rows stay legible on any picture.
+                    fun mix(channel: Long, deep: Int): Int =
+                        (((channel / count) * 0.35) + deep * 0.65).toInt().coerceIn(0, 255)
+                    start = Color.rgb(mix(r, 0x10), mix(g, 0x18), mix(b, 0x20))
+                }
+            }
+            val gradient = Bitmap.createBitmap(2, 256, Bitmap.Config.ARGB_8888)
+            val paint = Paint().apply {
+                shader = LinearGradient(0f, 0f, 0f, 256f, start, 0xFF123F46.toInt(), Shader.TileMode.CLAMP)
+            }
+            Canvas(gradient).drawRect(0f, 0f, 2f, 256f, paint)
+            views.setImageViewBitmap(R.id.widget_gradient_bg, gradient)
+        }
+
+        private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            applySavedLang(context)
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            // Heal a snapshot an older writer stored (blank place / Egypt place on a device
+            // zone) before anything draws: clock, state and alarm all read the healed zone,
+            // so a Cairo device never draws American time from a stale America/Los_Angeles.
+            val snapshot = PrayerWidgetLogic.healed(
+                parse(prefs.getString(KEY_SNAPSHOT, null)), TimeZone.getDefault().id
+            )
+            val now = System.currentTimeMillis()
+            val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
+
+            val options = manager.getAppWidgetOptions(widgetId)
+            // The options bundle carries both orientations: portrait is
+            // (MIN_WIDTH, MAX_HEIGHT), landscape is (MAX_WIDTH, MIN_HEIGHT).
+            // Reading MIN_HEIGHT in portrait gave the compressed landscape
+            // height, so a placed 4x3 measured under the TALL threshold and
+            // drew the 4x2 hero stretched over a void, with none of the six
+            // rows the 4x3 layout exists for (Ahmed, 2026-12-18).
+            val landscape = context.resources.configuration.orientation ==
+                Configuration.ORIENTATION_LANDSCAPE
+            val widthDp = if (options == null) 0 else options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0
+            )
+            val heightDp = if (options == null) 0 else options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+                else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0
+            )
+            val size = sizeOf(widthDp, heightDp)
+            val views = RemoteViews(context.packageName, layoutOf(size))
+
+            val zone = zoneOf(snapshot)
+            // The clock is the user's own wall clock (device zone), matching the
+            // status bar; prayer times keep the place's zone. A Cairo widget on a
+            // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
+            views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault())))
+            if (size == WidgetSize.TALL) {
+                val hero = backgroundBitmap(context)
+                if (hero != null) views.setImageViewBitmap(R.id.widget_hero, hero)
+                else views.setImageViewResource(R.id.widget_hero, DEFAULT_BG)
+                applyTallGradient(context, views, hero)
+            } else {
+                applyBackground(context, views, R.id.widget_bg)
+            }
+
+            when (state) {
+                WidgetState.NoPlace -> {
+                    views.setTextViewText(R.id.widget_place, WorshipChrome.tr("رفيق · مواقيت الصلاة"))
+                    views.setTextViewText(R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"))
+                    views.setViewVisibility(R.id.widget_next_time, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                    views.setViewVisibility(R.id.widget_progress, View.GONE)
+                    views.setViewVisibility(R.id.widget_note, View.GONE)
+                    hideSecondary(views, size)
+                }
+                is WidgetState.NoTimes -> {
+                    views.setTextViewText(R.id.widget_place, state.place)
+                    views.setTextViewText(R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"))
+                    views.setViewVisibility(R.id.widget_next_time, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                    views.setViewVisibility(R.id.widget_progress, View.GONE)
+                    views.setViewVisibility(R.id.widget_note, View.GONE)
+                    hideSecondary(views, size)
+                }
+                is WidgetState.Ready -> {
+                    val nextLabel = if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to (state.nextLabel))) else state.nextLabel
+                    views.setTextViewText(R.id.widget_place, state.place)
+                    views.setTextViewText(R.id.widget_next_label, nextLabel)
+                    views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, NEXT_TIME_MERIDIEM_COLOR))
+                    if (size != WidgetSize.SMALL) {
+                        views.setTextViewText(R.id.widget_gregorian, state.gregorian)
+                    }
+                    if (size == WidgetSize.TALL) {
+                        renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
+                    } else {
+                        if (size == WidgetSize.DEFAULT) {
+                            renderRows(views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
+                        }
+                        // The small card is ~150dp wide: «فاضل 52 يوم على رمضان ·
+                        // 9 رجب 1448» ellipsised there. It carries the Ramadan
+                        // countdown alone in season, the Hijri date alone out of
+                        // it - never a truncated line (Ahmed, 2026-12-18).
+                        val dateLine = if (size == WidgetSize.SMALL) {
+                            ramadanLabel() ?: state.hijri
+                        } else {
+                            hijriWithRamadan(state.hijri)
+                        }
+                        if (dateLine.isEmpty()) {
+                            views.setViewVisibility(R.id.widget_hijri, View.GONE)
+                        } else {
+                            views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
+                            views.setTextViewText(R.id.widget_hijri, dateLine)
+                        }
+                    }
+                    val remaining = state.nextAtMillis - now
+                    // Inside the last hour the countdown ticks by itself (a Chronometer counts down
+                    // from its base with no alarm and no app process); before that it is a minute
+                    // label, so a placed widget costs one wake-up a minute, not sixty.
+                    if (remaining in 1..3_600_000L) {
+                        views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                        views.setViewVisibility(R.id.widget_countdown_tick, View.VISIBLE)
+                        views.setChronometerCountDown(R.id.widget_countdown_tick, true)
+                        views.setChronometer(
+                            R.id.widget_countdown_tick,
+                            android.os.SystemClock.elapsedRealtime() + remaining,
+                            null,
+                            true
+                        )
+                    } else {
+                        views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                        views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+                        views.setTextViewText(
+                            R.id.widget_countdown,
+                            PrayerCountdown.label(remaining)
+                        )
+                    }
+                    val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
+                    views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
+                    views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
+                    if (state.polar) {
+                        views.setViewVisibility(R.id.widget_note, View.VISIBLE)
+                        views.setTextViewText(R.id.widget_note, WorshipChrome.tr("الشمس مش بتشرق ولا بتغيب النهارده"))
+                    } else {
+                        views.setViewVisibility(R.id.widget_note, View.GONE)
+                    }
+                    if (size == WidgetSize.TALL) {
+                        if (state.hijri.isEmpty() && ramadanLabel() == null) {
+                            views.setViewVisibility(R.id.widget_hijri, View.GONE)
+                        } else {
+                            views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
+                            views.setTextViewText(R.id.widget_hijri, hijriWithRamadan(state.hijri))
+                        }
+                    }
+                }
+            }
+
+            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+                ?.putExtra("rafeeq_route", "worship")
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (launch != null) {
+                val tap = PendingIntent.getActivity(
+                    context, REQUEST_REFRESH, launch,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                views.setOnClickPendingIntent(R.id.widget_root, tap)
+            }
+            manager.updateAppWidget(widgetId, views)
+            scheduleNext(context, snapshot, state, now)
+        }
+
+        /**
+         * The six times - Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha - as full rows
+         * on the 4x3 and as a compact six-column strip on the 4x2: past ones
+         * dimmed, the next one in gold, Shuruq always the neutral event colour,
+         * never the next prayer and never gold.
+         */
+        private fun renderRows(
+            views: RemoteViews,
+            state: WidgetState.Ready,
+            rowIds: IntArray,
+            labelIds: IntArray,
+            timeIds: IntArray
+        ) {
+            for (index in 0 until TALL_ROWS) {
+                val row = state.allRows.getOrNull(index)
+                if (row == null) {
+                    views.setViewVisibility(rowIds[index], View.GONE)
+                    continue
+                }
+                views.setViewVisibility(rowIds[index], View.VISIBLE)
+                // Label at the start edge (right in Arabic), time at the end edge: the row
+                // spans the widget instead of cramming «label · time» into the right third
+                // with the left side empty (Ahmed 2026-12-17).
+                views.setTextViewText(labelIds[index], row.label)
+                views.setTextViewText(timeIds[index], rowTimeText(row.time))
+                val color = when {
+                    row.isEvent -> EVENT_ROW_COLOR
+                    row.isNext -> NEXT_ROW_COLOR
+                    row.isPast -> PAST_ROW_COLOR
+                    else -> ROW_COLOR
+                }
+                views.setTextColor(labelIds[index], color)
+                views.setTextColor(timeIds[index], color)
+            }
+        }
+
+        /**
+         * Ramadan run-up beside the Hijri date (Ahmed, 2026-12-18). Egypt's
+         * date, like the prayer card — Dar al-Ifta's announcement is an
+         * Egypt date, so a device in another zone must not flip the count
+         * a day early or late. The countdown comes first: the hijri line
+         * ellipsises at its end on the small layouts, and the tail it may
+         * lose is the date, never the reminder.
+         */
+        private fun ramadanLabel(): String? = RamadanCountdown.labelFor(
+            java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")),
+            Strings.lang == "en",
+        )
+
+        private fun hijriWithRamadan(hijri: String): String {
+            val ramadan = ramadanLabel() ?: return hijri
+            return if (hijri.isEmpty()) ramadan else "$ramadan · $hijri"
+        }
+
+        private fun hideSecondary(views: RemoteViews, size: WidgetSize) {
+            if (size == WidgetSize.TALL) {
+                for (id in TALL_ROW_IDS) views.setViewVisibility(id, View.GONE)
+            }
+            if (size == WidgetSize.DEFAULT) {
+                for (id in STRIP_IDS) views.setViewVisibility(id, View.GONE)
+            }
+            views.setViewVisibility(R.id.widget_hijri, View.GONE)
+            if (size != WidgetSize.SMALL) views.setViewVisibility(R.id.widget_gregorian, View.GONE)
+        }
+
+        /**
+         * One alarm: next minute boundary (countdown label), next prayer, or next local midnight
+         * in the place's own zone, whichever is first.
+         */
+        private fun scheduleNext(context: Context, snapshot: WidgetSnapshot, state: WidgetState, now: Long) {
+            val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val intent = Intent(context, PrayerWidgetProvider::class.java).setAction(ACTION_REFRESH)
+            val pending = PendingIntent.getBroadcast(
+                context, REQUEST_REFRESH, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val zone = zoneOf(snapshot)
+            val midnight = nextMidnight(zone, now)
+            val at = when (state) {
+                // Minute boundary: the static countdown label changes once a minute.
+                is WidgetState.Ready -> minOf(
+                    state.nextAtMillis + 1_000L,
+                    midnight,
+                    PrayerCountdown.nextMinuteBoundary(now)
+                )
+                else -> minOf(now + STALE_RECHECK_MILLIS, midnight)
+            }
+            try {
+                if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) {
+                    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                } else {
+                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                }
+            } catch (error: SecurityException) {
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            }
+        }
+
+        private fun nextMidnight(zone: TimeZone, now: Long): Long {
+            val calendar = Calendar.getInstance(zone, Locale.US)
+            calendar.timeInMillis = now
+            calendar.set(Calendar.HOUR_OF_DAY, 0)
+            calendar.set(Calendar.MINUTE, 0)
+            calendar.set(Calendar.SECOND, 2)
+            calendar.set(Calendar.MILLISECOND, 0)
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
+            return calendar.timeInMillis
+        }
+    }
+}

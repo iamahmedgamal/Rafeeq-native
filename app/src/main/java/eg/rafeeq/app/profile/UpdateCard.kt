@@ -1,0 +1,465 @@
+package eg.rafeeq.app.profile
+
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import eg.rafeeq.app.BuildConfig
+import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.core.Http
+import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.SectionTitle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
+
+/**
+ * The one release the phone is allowed to install: `android-release.json`, served by the deployment at
+ * `/api/account?action=android_release` (the same manifest the web updater reads, notes/update-chain.md).
+ */
+data class UpdateManifest(val version: String, val build: Int, val apkUrl: String, val apkSha256: String, val size: Long)
+
+/**
+ * Decides whether a newer build exists. The rules are the web updater's, copied rather than loosened: the
+ * manifest must name this package, carry a semver version, an integer build above the installed one, a 64-hex
+ * fingerprint, and an APK URL pinned to the release that version names. Anything else is not an update.
+ *
+ * The Play build asks nothing: the store owns updates there, and a sideloaded APK from inside a Play install
+ * is exactly the path that breaks a Play-signed app.
+ */
+/** How the dashboard wants an available update presented (settings/app, read through the same API). */
+data class UpdatePolicy(val mode: String, val minSupportedBuild: Int) {
+    val mandatory: Boolean get() = mode == "mandatory"
+    val silent: Boolean get() = mode == "silent"
+    companion object { val DEFAULT = UpdatePolicy("optional", 0) }
+}
+
+object UpdateCheck {
+    const val PATH = "/api/account?action=android_release"
+    const val POLICY_PATH = "/api/account?action=app_update"
+    const val PACKAGE = "eg.rafeeq.app"
+    private val SEMVER = Regex("^\\d+\\.\\d+\\.\\d+$")
+    private val SHA = Regex("^[0-9a-f]{64}$")
+
+    fun apkUrlFor(version: String) = "https://github.com/iamahmedgamal/Rafeeq-eg/releases/download/v$version/rafeeq.apk"
+
+    suspend fun newer(http: Http, currentBuild: Int = BuildConfig.VERSION_CODE): UpdateManifest? {
+        if (BuildConfig.PLAY_BUILD) return null
+        val o = http.getJson(PATH) ?: return null
+        return parse(o, currentBuild)
+    }
+
+    /**
+     * The dashboard's decision, or the default when it cannot be read. A policy that cannot be read never turns a
+     * screen into a wall: it falls back to the optional banner, which is the behaviour the app shipped with.
+     */
+    suspend fun policy(http: Http): UpdatePolicy {
+        if (BuildConfig.PLAY_BUILD) return UpdatePolicy.DEFAULT
+        val o = try { http.getJson(POLICY_PATH) } catch (e: Exception) { null } ?: return UpdatePolicy.DEFAULT
+        return parsePolicy(o)
+    }
+
+    fun parsePolicy(o: JSONObject): UpdatePolicy {
+        val mode = o.optString("updateMode")
+        if (mode !in setOf("optional", "mandatory", "silent")) return UpdatePolicy.DEFAULT
+        val min = if (o.opt("minSupportedBuild") is Number) o.optInt("minSupportedBuild", 0) else 0
+        return UpdatePolicy(mode, if (min > 0) min else 0)
+    }
+
+    /** Whether this build is below the floor the dashboard published: the one case that blocks the app. */
+    fun mustUpdate(policy: UpdatePolicy, currentBuild: Int = BuildConfig.VERSION_CODE): Boolean =
+        policy.minSupportedBuild > 0 && currentBuild < policy.minSupportedBuild
+
+    /**
+     * Whether the blocking screen owns the app. The published floor always blocks; `updateMode=mandatory`
+     * blocks only when a newer installable manifest actually exists, so a mandatory flag published ahead of
+     * its release cannot wall a build with nothing to install. Before this, mandatory without a floor fell
+     * through to the dismissible home banner, which is the opposite of what the dashboard asked for.
+     */
+    fun blocksApp(policy: UpdatePolicy, currentBuild: Int, hasNewerManifest: Boolean): Boolean =
+        mustUpdate(policy, currentBuild) || (policy.mandatory && hasNewerManifest)
+
+    fun parse(o: JSONObject, currentBuild: Int): UpdateManifest? {
+        if (o.optString("packageName") != PACKAGE) return null
+        val version = o.optString("version")
+        if (!SEMVER.matches(version)) return null
+        if (o.opt("build") !is Number) return null
+        val build = o.optInt("build", -1)
+        if (build <= currentBuild) return null
+        val sha = o.optString("apkSha256").lowercase()
+        if (!SHA.matches(sha)) return null
+        val url = apkUrlFor(version)
+        if (o.optString("apkUrl") != url) return null
+        return UpdateManifest(version, build, url, sha, o.optLong("size", 0L))
+    }
+}
+
+/** Download, fingerprint check, and the hand-off to the system installer. Nothing here installs silently. */
+object UpdateInstall {
+    /** Which manifest build was already downloaded and handed over, so the card goes quiet afterwards. */
+    const val KEY_DOWNLOADED = "rfq_update_downloaded_build"
+    /** «بعدين» — the build the person said not to offer again (the old app's rfq_upd_dismissed). */
+    const val KEY_DISMISSED = "rfq_update_dismissed_build"
+
+    fun file(ctx: Context): File {
+        val dir = File(ctx.cacheDir, "shared")
+        if (!dir.exists()) dir.mkdirs()
+        return File(dir, "rafeeq-update.apk")
+    }
+
+    fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /** The one fingerprint rule: a manifest and an APK that do not match install nothing. */
+    fun verify(target: File, expected: String): Boolean {
+        // Streamed, never readBytes(): the APK is tens of megabytes and the floor device is Android 7
+        // with little heap to spare, so holding the whole file to hash it is the one allocation that
+        // can kill the update on exactly the phones that need it most.
+        val got = try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            target.inputStream().use { input ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    digest.update(buf, 0, n)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (e: Exception) { return false }
+        if (got == expected) return true
+        target.delete()
+        return false
+    }
+
+    /**
+     * The download the banner drives, with the percentage the old app showed on its button. Same fingerprint
+     * rule as [download]; it streams so the person sees movement on an 18 MB file over a phone connection.
+     */
+    suspend fun downloadStreaming(m: UpdateManifest, target: File, onProgress: (Int) -> Unit = {}): Result<File> =
+        withContext(Dispatchers.IO) {
+            try {
+                val conn = (java.net.URL(m.apkUrl).openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 60_000
+                    instanceFollowRedirects = true
+                }
+                try {
+                    if (conn.responseCode !in 200..299) {
+                        return@withContext Result.failure(IllegalStateException("الخادم رد ${conn.responseCode}"))
+                    }
+                    val total = conn.contentLengthLong.takeIf { it > 0 } ?: m.size
+                    // The manifest names the size, so anything past it is not the published APK: stop
+                    // there instead of filling the cache until the fingerprint fails at the end. With no
+                    // published size, a generous ceiling still bounds a runaway response.
+                    val cap = if (m.size > 0) m.size else 256L * 1024 * 1024
+                    var read = 0L
+                    conn.inputStream.use { input ->
+                        target.outputStream().use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n <= 0) break
+                                read += n
+                                if (read > cap) throw IllegalStateException("الملف أكبر من الإصدار المنشور — التثبيت اتوقف")
+                                out.write(buf, 0, n)
+                                if (total > 0) onProgress(((read * 100) / total).toInt().coerceIn(0, 100))
+                            }
+                        }
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+                if (!verify(target, m.apkSha256)) {
+                    return@withContext Result.failure(IllegalStateException("البصمة مش مطابقة — التثبيت اتوقف"))
+                }
+                Result.success(target)
+            } catch (e: Exception) {
+                target.delete()
+                Result.failure(e)
+            }
+        }
+
+    /**
+     * The fingerprint is checked before a single byte reaches the installer: a manifest and an APK that do not
+     * match is the one failure that would otherwise install something nobody vouched for.
+     */
+    suspend fun download(http: Http, m: UpdateManifest, target: File): Result<File> = withContext(Dispatchers.IO) {
+        try {
+            val bytes = http.getBytes(m.apkUrl) ?: return@withContext Result.failure(IllegalStateException("التحميل ما رجعش حاجة"))
+            val got = sha256(bytes)
+            if (got != m.apkSha256) {
+                target.delete()
+                return@withContext Result.failure(IllegalStateException("البصمة مش مطابقة — التثبيت اتوقف"))
+            }
+            target.writeBytes(bytes)
+            Result.success(target)
+        } catch (e: Exception) {
+            target.delete()
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Android refuses an install intent from an app that is not allowed to install unknown apps, and it refuses
+     * it with a system dialog the app cannot see the answer to. So the permission is checked first and the person
+     * is sent to the one switch that fixes it; coming back and tapping again is the whole flow, which is what the
+     * published build did with its `needs_permission` result.
+     */
+    enum class Outcome { STARTED, NEEDS_PERMISSION, FAILED }
+
+    fun install(ctx: Context, f: File): Outcome = try {
+        if (!ctx.packageManager.canRequestPackageInstalls()) {
+            ctx.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            Outcome.NEEDS_PERMISSION
+        } else {
+            val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
+            ctx.startActivity(
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            Outcome.STARTED
+        }
+    } catch (e: Exception) {
+        Outcome.FAILED
+    }
+}
+
+/**
+ * «تحديث جاهز» on «حسابي». Checks once per screen open, and only speaks when a newer build is published and
+ * this one has not already been downloaded: after the hand-off it stays quiet until a newer manifest appears.
+ * The Play build renders nothing at all.
+ */
+@Composable
+fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CODE) {
+    if (BuildConfig.PLAY_BUILD) return
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var found by remember { mutableStateOf<UpdateManifest?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        val m = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull() ?: return@LaunchedEffect
+        if (services.store.get(UpdateInstall.KEY_DOWNLOADED) != m.build.toString()) found = m
+    }
+
+    val m = found
+    if (m == null && msg.isEmpty()) return
+
+    RfCard {
+        SectionTitle(HomeProfileChrome.tr("تحديث جاهز"))
+        if (m != null) {
+            val mb = if (m.size > 0) " · ${"%.1f".format(m.size / 1048576.0)} ${HomeProfileChrome.tr("ميجا")}" else ""
+            MutedText(HomeProfileChrome.tr("نسخة {m_version} نزلت على الموقع{mb}. التنزيل من جوه التطبيق والتثبيت بموافقتك.", mapOf("m_version" to (m.version), "mb" to (mb))))
+            RfButton(if (busy) HomeProfileChrome.tr("بنزّل…") else HomeProfileChrome.tr("نزّل وثبّت"), enabled = !busy, onClick = {
+                busy = true
+                msg = HomeProfileChrome.tr("بنزّل النسخة… استنى شوية.")
+                scope.launch {
+                    // Streaming like the banner and the gate: download() holds the whole APK in memory,
+                    // which is the allocation a low-heap Android 7 phone cannot spare.
+                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx))
+                    r.onSuccess { f ->
+                        val outcome = UpdateInstall.install(ctx, f)
+                        msg = when (outcome) {
+                            UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("المثبت فتح. كمّل التثبيت من شاشة أندرويد.")
+                            UpdateInstall.Outcome.NEEDS_PERMISSION ->
+                                HomeProfileChrome.tr("اسمح لرفيق بالتثبيت من الإعدادات اللي فتحت، وبعدين اضغط «نزّل وثبّت» تاني.")
+                            UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
+                        }
+                        // Only a real hand-off quiets the card. Clearing it on NEEDS_PERMISSION/FAILED removed
+                        // the very button the message tells the person to press again (the banner already
+                        // keeps its button for the same reason).
+                        if (outcome == UpdateInstall.Outcome.STARTED) {
+                            services.store.set(UpdateInstall.KEY_DOWNLOADED, m.build.toString())
+                            found = null
+                        }
+                    }
+                    r.onFailure { e ->
+                        msg = e.message ?: HomeProfileChrome.tr("التنزيل ما كمّلش. جرّب تاني.")
+                    }
+                    busy = false
+                }
+            })
+        }
+        if (msg.isNotEmpty()) MutedText(msg)
+    }
+}
+
+/**
+ * The home-screen banner, taken from the build people are running today (App.jsx: the optional update card):
+ * the same words, the same two choices, and the percentage on the button while the file comes down. Tapping
+ * «حدّث» downloads inside the app and hands the file to Android's own installer; nothing here installs anything
+ * by itself. «بعدين» remembers that build, so the same version is never offered twice.
+ */
+@Composable
+fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CODE) {
+    if (BuildConfig.PLAY_BUILD) return
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var found by remember { mutableStateOf<UpdateManifest?>(null) }
+    var pct by remember { mutableStateOf<Int?>(null) }
+    var notice by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        val m = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull() ?: return@LaunchedEffect
+        val policy = UpdateCheck.policy(services.http)
+        // Mandatory is a wall, not a banner, and silent means the dashboard does not want a banner at all.
+        if (policy.silent || policy.mandatory || UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        val dismissed = services.store.get(UpdateInstall.KEY_DISMISSED)?.toIntOrNull() ?: 0
+        if (dismissed >= m.build) return@LaunchedEffect
+        found = m
+    }
+
+    val m = found
+    if (m == null && notice.isEmpty()) return
+    RfCard {
+        if (m == null) {
+            MutedText(notice)
+            return@RfCard
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(HomeProfileChrome.tr("فيه تحديث جديد"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("  v${m.version}", fontSize = 12.sp)
+                }
+                MutedText(HomeProfileChrome.tr("اختياري، نزّله وقت ما تحب."))
+            }
+            Text(
+                HomeProfileChrome.tr("بعدين"),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable {
+                    services.store.set(UpdateInstall.KEY_DISMISSED, m.build.toString())
+                    found = null
+                }.padding(horizontal = 10.dp, vertical = 8.dp),
+            )
+            RfButton(if (pct != null) "${pct}%" else HomeProfileChrome.tr("حدّث"), enabled = pct == null, onClick = {
+                pct = 0
+                notice = ""
+                scope.launch {
+                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
+                    r.onSuccess { f ->
+                        val outcome = UpdateInstall.install(ctx, f)
+                        notice = when (outcome) {
+                            UpdateInstall.Outcome.STARTED ->
+                                HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني.")
+                            UpdateInstall.Outcome.NEEDS_PERMISSION ->
+                                HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث» مرة أخرى.")
+                            UpdateInstall.Outcome.FAILED ->
+                                HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
+                        }
+                        pct = null
+                        // Only a real hand-off to the installer hides the banner. When Android sent the person to
+                        // grant the permission, the notice tells them to press «حدّث» again - and a banner that
+                        // vanished would leave them with nothing to press.
+                        if (outcome == UpdateInstall.Outcome.STARTED) found = null
+                    }
+                    r.onFailure { e ->
+                        pct = null
+                        notice = if (e.message?.contains("البصمة") == true) {
+                            HomeProfileChrome.tr("بيانات التحديث المنشور مش متطابقة، ما بدأش التنزيل. جرّب لاحقاً أو تواصل مع الدعم.")
+                        } else {
+                            HomeProfileChrome.tr("تعذر تحميل التحديث داخل التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
+                        }
+                    }
+                }
+            })
+        }
+        if (notice.isNotEmpty()) MutedText(notice)
+    }
+}
+
+/**
+ * The blocking screen, for a build the dashboard has marked as no longer supported: the same words the published
+ * build shows, and the only way past it is the update. It cannot be dismissed, but it can fail: if the manifest
+ * does not hold together there is nothing to install, and a wall with no door is worse than no wall - so a build
+ * with no installable release shows the reason instead of pretending to update.
+ */
+@Composable
+fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CODE) {
+    if (BuildConfig.PLAY_BUILD) return
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var blocking by remember { mutableStateOf(false) }
+    var manifest by remember { mutableStateOf<UpdateManifest?>(null) }
+    var pct by remember { mutableStateOf<Int?>(null) }
+    var notice by remember { mutableStateOf("") }
+    var retry by remember { mutableStateOf(0) }
+
+    LaunchedEffect(retry) {
+        val policy = UpdateCheck.policy(services.http)
+        if (!policy.mandatory && !UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        val found = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
+        if (!UpdateCheck.blocksApp(policy, currentBuild, found != null)) return@LaunchedEffect
+        blocking = true
+        manifest = found
+        if (manifest == null) notice = HomeProfileChrome.tr("التحديث مش متاح دلوقتي. جرّب تفتح التطبيق تاني بعد شوية.")
+    }
+
+    if (!blocking) return
+    Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
+        RfCard(Modifier.padding(24.dp)) {
+            SectionTitle(HomeProfileChrome.tr("محتاج تحدّث رفيق"))
+            MutedText(HomeProfileChrome.tr("النسخة دي مبقتش مدعومة. التحديث بيحافظ على بياناتك كلها."))
+            val m = manifest
+            if (m != null) {
+                MutedText(HomeProfileChrome.tr("النسخة الجديدة: v{m_version}", mapOf("m_version" to (m.version))))
+                RfButton(if (pct != null) HomeProfileChrome.tr("جاري التحميل {pct}%", mapOf("pct" to (pct))) else HomeProfileChrome.tr("حدّث دلوقتي"), enabled = pct == null, onClick = {
+                    pct = 0
+                    notice = ""
+                    scope.launch {
+                        val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
+                        r.onSuccess { f ->
+                            pct = null
+                            notice = when (UpdateInstall.install(ctx, f)) {
+                                UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد.")
+                                UpdateInstall.Outcome.NEEDS_PERMISSION ->
+                                    HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى.")
+                                UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
+                            }
+                        }
+                        r.onFailure { e ->
+                            pct = null
+                            notice = HomeProfileChrome.tr("تعذر تحميل التحديث داخل التطبيق: {error}", mapOf("error" to (e.message ?: HomeProfileChrome.tr("الشبكة فصلت"))))
+                        }
+                    }
+                })
+            }
+            if (notice.isNotEmpty()) MutedText(notice)
+            if (m == null) RfButton(HomeProfileChrome.tr("حاول تاني"), onClick = { notice = ""; retry++ })
+        }
+    }
+}

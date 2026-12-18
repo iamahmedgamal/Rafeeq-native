@@ -1,6 +1,10 @@
 package eg.rafeeq.app.worship.ui
 
 import eg.rafeeq.app.core.Http
+import eg.rafeeq.app.worship.AsrSchool
+import eg.rafeeq.app.worship.HighLatitude
+import eg.rafeeq.app.worship.HighLatitudeRule
+import eg.rafeeq.app.worship.PrayerCities
 import eg.rafeeq.app.worship.PrayerCalendar
 import eg.rafeeq.app.worship.PrayerDay
 import eg.rafeeq.app.worship.PrayerTimesUrl
@@ -10,7 +14,7 @@ import org.json.JSONObject
  * Live AlAdhan fetch over the shared Http seam (core/Services.kt). Same two months the legacy requests,
  * and the same rejections: a non-Egypt timezone in manual mode, or a calendar that mixes zones, is a failure.
  */
-class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean = false, private val lat: Double? = null, private val lng: Double? = null) : PrayerTimesSource {
+class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean = false, private val lat: Double? = null, private val lng: Double? = null, private val method: Int? = null, private val asrSchool: AsrSchool = AsrSchool.SHAFI, private val hlRule: HighLatitudeRule = HighLatitudeRule.SEVENTH) : PrayerTimesSource {
 
     override suspend fun month(city: String?, year: Int, month: Int): List<PrayerDay>? {
         val first = fetch(city, year, month) ?: return null
@@ -21,11 +25,18 @@ class HttpPrayerTimesSource(private val http: Http, private val byGps: Boolean =
         if (days.isEmpty()) return null
         val zones = days.mapNotNull { it.timezone?.takeIf { z -> z.isNotBlank() } }.toSet()
         if (zones.size > 1) return null
-        return days.sortedBy { it.dateKey }
+        // Above the polar circle the provider's Fajr/Isha can be a placeholder on the same minute
+        // as another prayer. The chosen rule fills them; a day it cannot fill carries a warning
+        // and is never scheduled (HighLatitude.kt). Asr's shadow factor rides along so the
+        // nearest-latitude day recomputes Asr on the person's own school.
+        val coords = if (lat != null && lng != null) lat to lng else PrayerCities.coordsOf(city ?: "Cairo")
+        return HighLatitude.applyToDays(
+            days.sortedBy { it.dateKey }, coords?.first, coords?.second, hlRule, asrSchool.shadowFactor
+        )
     }
 
     private suspend fun fetch(city: String?, year: Int, month: Int): List<PrayerDay>? {
-        val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month) ?: return null
+        val url = PrayerTimesUrl.calendarUrl(city, byGps, lat, lng, year, month, method, asrSchool) ?: return null
         // No signal, a dropped connection or a timeout is a missing month, not a crash: the screen already treats a
         // null month as "could not load" and keeps the cached times it has.
         val payload = try { http.getJson(url) } catch (e: Exception) { null } ?: return null

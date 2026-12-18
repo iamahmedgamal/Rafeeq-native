@@ -1,7 +1,7 @@
 package eg.rafeeq.app.transit
 
 import android.content.Context
-import java.util.zip.GZIPInputStream
+import eg.rafeeq.app.core.ArabicDigits.latinDigits
 
 /**
  * Where the dated-price panel reads its snapshot from. Production reads the bundled assets; the shot test reads the
@@ -16,8 +16,12 @@ interface TransportPriceSource {
 }
 
 /**
- * The bundled snapshot: the index (~4 kB gzipped) and one chunk per origin, stored gzipped under assets. The JSON is
- * 16.8 MB uncompressed and 0.62 MB gzipped, which is why it ships compressed rather than as raw assets.
+ * The bundled snapshot: the index and one chunk per origin, stored as plain JSON under assets (binaries cannot go
+ * through the snapshot-push route, so the snapshot ships uncompressed; the stale .gz twins were
+ * deleted 2026-12-17 and this reader never opened them).
+ * Sizes from the React release-candidate snapshot (2026-12-09): index 52,281 B; bus 2,506,841 B in 305 files;
+ * train 17,375,706 B in 39 files; 19,934,828 B in total. Chunk file names are unique across the four bus date sets,
+ * so the "$mode/$file" memory key below cannot serve one set's rows under another set's date line.
  *
  * Chunks are parsed once and kept in memory. Legacy also persisted the last four chunks to localStorage so a repeat
  * lookup worked offline; a bundled asset is already offline and instant, so the port keeps only the memory cache and
@@ -29,28 +33,46 @@ class TransportPriceAssets private constructor(private val ctx: Context) : Trans
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<JMap>>): Boolean = size > MAX_CACHED_CHUNKS
     }
 
+    @Volatile private var cachedIndex: TransportPrices.Index? = null
+
     override fun index(): TransportPrices.Index {
+        cachedIndex?.let { return it }
         val root = MiniJson.parse(text(TransportPrices.INDEX_ASSET))
-        return TransportPrices.index(root)
+        val parsed = TransportPrices.index(root)
             ?: throw IllegalStateException("transportPrices index is not the snapshot shape")
+        cachedIndex = parsed
+        return parsed
     }
 
     override fun rows(mode: String, file: String): List<JMap> {
         val key = "$mode/$file"
         synchronized(memory) { memory[key] }?.let { return it }
         val raw = MiniJson.parse(text(TransportPrices.chunkAsset(mode, file)))
-        val parsed = (raw as? List<*>)?.mapNotNull { it as? JMap } ?: emptyList()
+        val parsed = (raw as? List<*>)?.mapNotNull { it as? JMap }
+            ?.map { row -> row.mapValues { (k, v) -> latinDigitsDeep(v, k) } } ?: emptyList()
         synchronized(memory) { memory[key] = parsed }
         return parsed
     }
 
-    private fun text(asset: String): String = ctx.assets.open(asset).use { raw ->
-        GZIPInputStream(raw).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    // Display conversion only: the bundled chunk keeps its source digits.
+    // Identity/link values are never rewritten.
+    private fun latinDigitsDeep(value: Any?, key: String): Any? = when (value) {
+        is String ->
+            if (key in NON_DISPLAY_KEYS || value.startsWith("http")) value else latinDigits(value)
+        is List<*> -> value.map { latinDigitsDeep(it, key) }
+        is Map<*, *> -> value.entries.associate { (k, v) ->
+            k to latinDigitsDeep(v, k as? String ?: "")
+        }
+        else -> value
     }
+
+    private fun text(asset: String): String =
+        ctx.assets.open(asset).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
     companion object {
         /** Legacy kept its own unbounded Map plus four localStorage entries; six is enough for a session's lookups. */
         private const val MAX_CACHED_CHUNKS = 6
+        private val NON_DISPLAY_KEYS = setOf("id", "url", "link", "href", "file", "gtin")
 
         @Volatile private var cached: TransportPriceAssets? = null
 

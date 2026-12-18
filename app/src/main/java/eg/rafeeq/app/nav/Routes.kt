@@ -11,8 +11,32 @@ interface LaneEntry {
     val tabId: String
     /** `route` is null for the lane root, otherwise a lane-defined sub-route. */
     @Composable fun Content(services: AppServices, nav: Nav, route: String?)
-    /** Ask FAB hidden on these lane routes (worship, vault, emergency per legacy). */
-    fun hidesAskFab(route: String?): Boolean = false
+}
+
+/**
+ * The only tab ids navigation may land on. Targets that arrive as data — a
+ * dashboard live-banner target, an inbox row's targetTab, a widget route —
+ * are checked against this list before they can open anything, so a stale or
+ * invented id («suggest», «ask», the removed «family») can never
+ * strand the user on a stub screen. «cards» is present: its lane is the real
+ * «بطاقة اليوم» screen now. Lane-internal sub-routes go through [Nav.push] and are not
+ * tab ids, so they are not listed here.
+ */
+object NavTargets {
+    /** Every destination [Nav.open] may land on: the tabs, the lane roots, the inbox. */
+    val allowed: Set<String> = setOf(
+        "home", "services", "transit", "worship", "profile",
+        "community", "vault", "expenses", "products", "schools",
+        "offices", "bills", "goals", "abroad", "inbox", "perms", "cards", "emergency",
+    )
+
+    /** Dashboard banner targets: real sections only, never the inbox or the permissions intro. */
+    val banner: Set<String> = allowed - setOf("home", "inbox", "perms")
+
+    /** Inbox/notification targets: a section or the account, never the permissions intro. */
+    val inbox: Set<String> = allowed - setOf("perms")
+
+    fun isAllowed(tab: String): Boolean = tab in allowed
 }
 
 object Routes {
@@ -20,11 +44,11 @@ object Routes {
     val entries: Map<String, LaneEntry> by lazy {
         listOf<LaneEntry>(
             eg.rafeeq.app.lanes.ServicesLane, eg.rafeeq.app.lanes.TransitLane, eg.rafeeq.app.lanes.WorshipLane,
-            eg.rafeeq.app.lanes.FamilyLane, eg.rafeeq.app.lanes.ProfileLane,
+            eg.rafeeq.app.lanes.ProfileLane,
             eg.rafeeq.app.lanes.CommunityLane, eg.rafeeq.app.lanes.VaultLane, eg.rafeeq.app.lanes.ExpensesLane,
-            eg.rafeeq.app.lanes.ProductsLane, eg.rafeeq.app.lanes.SchoolsLane, eg.rafeeq.app.lanes.BillsLane,
-            eg.rafeeq.app.lanes.GoalsLane, eg.rafeeq.app.lanes.AbroadLane, eg.rafeeq.app.lanes.EmergencyLane,
-            eg.rafeeq.app.lanes.CardsLane, eg.rafeeq.app.lanes.PermsLane,
+            eg.rafeeq.app.lanes.ProductsLane, eg.rafeeq.app.lanes.SchoolsLane, eg.rafeeq.app.lanes.OfficesLane, eg.rafeeq.app.lanes.BillsLane,
+            eg.rafeeq.app.lanes.GoalsLane, eg.rafeeq.app.lanes.AbroadLane,
+            eg.rafeeq.app.lanes.CardsLane, eg.rafeeq.app.lanes.PermsLane, eg.rafeeq.app.lanes.EmergencyLane,
         ).associateBy { it.tabId }
     }
 }

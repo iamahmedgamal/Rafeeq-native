@@ -1,0 +1,157 @@
+name: screens
+
+# Nine screens at 390dp. The first-run sheet is not tapped: the flag the app reads before it starts is
+# written into its own shared preferences, so the first frame is the real home screen. Each frame is
+# captured only after the hierarchy holds the text that screen is known by; a screen that does not
+# prove itself is reported as skipped with the hierarchy kept, never sent as if it were the screen.
+on:
+  push:
+    branches:
+      - "screens/**"
+  # Same head, second flavor: the Play build proves the store paywall on the hash the website
+  # build proved, instead of on an older one.
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "website or play"
+        required: false
+        default: "website"
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frame:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The Firebase client config is gitignored (it carries the project's client config), so the
+      # runner writes it from the repo secret just before the build. It is never committed and the
+      # step prints only the package name, never the file.
+      - name: write google-services.json from the repo secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "${GOOGLE_SERVICES_JSON:-}" || { echo "::error::GOOGLE_SERVICES_JSON secret is missing"; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          python3 -c "import json;c=json.load(open('app/google-services.json'));print('google-services.json written for', c['client'][0]['client_info']['android_client_info']['package_name'])"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: assemble ${{ inputs.flavor || 'website' }} debug
+        env:
+          FLAVOR: ${{ inputs.flavor || 'website' }}
+        run: gradle ":app:assemble${FLAVOR^}Debug" --stacktrace -PrequireGoogleServices=true
+      # Unit tests run here so the build that ships to a phone carries a number:
+      # how many tests passed. They never block the screenshots (continue-on-error),
+      # because a red test is reported, not hidden by a missing artifact.
+      - name: unit tests
+        continue-on-error: true
+        run: |
+          set +e
+          gradle :app:testWebsiteDebugUnitTest --stacktrace -PrequireGoogleServices=true 2>&1 | tail -400
+          echo "gradle_exit=$?" | tee test-summary.txt
+          python3 - <<'EOF' | tee -a test-summary.txt
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=sk=0
+          for path in glob.glob('app/build/test-results/testWebsiteDebugUnitTest/*.xml'):
+              r=ET.parse(path).getroot()
+              t+=int(r.get('tests',0)); f+=int(r.get('failures',0)); e+=int(r.get('errors',0)); sk+=int(r.get('skipped',0))
+          print(f"tests={t} failures={f} errors={e} skipped={sk} passed={t-f-e-sk}")
+          # Name every red test: a count without names costs another whole run to identify.
+          for path in glob.glob('app/build/test-results/testWebsiteDebugUnitTest/*.xml'):
+              r=ET.parse(path).getroot()
+              for tc in r.iter('testcase'):
+                  if tc.find('failure') is not None or tc.find('error') is not None:
+                      print(f"FAILED {tc.get('classname')}.{tc.get('name')}")
+          EOF
+      - name: apk path and size
+        run: |
+          ls -l app/build/outputs/apk/*/debug/*.apk | tee apk-info.txt
+          sha256sum app/build/outputs/apk/*/debug/*.apk | tee -a apk-info.txt
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: nine screens at 390dp
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OUT: shots
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p shots
+            adb shell wm size 1170x2532
+            adb shell wm density 480
+            adb shell wm size | tee shots/size.txt
+            adb shell wm density | tee -a shots/size.txt
+            adb install -r app/build/outputs/apk/*/debug/*.apk
+            adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
+            for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do adb shell pm grant eg.rafeeq.app "$perm" >/dev/null 2>&1 || true; done
+            # The first-run sheet is the screen 0b1d11e2 changes, so it is captured before the flag is written.
+            adb shell monkey -p eg.rafeeq.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+            sleep 5
+            adb shell screencap -p /sdcard/first.png && adb pull /sdcard/first.png shots/00-first-run.png >/dev/null
+            adb shell uiautomator dump /sdcard/ui-first.xml >/dev/null 2>&1; adb pull /sdcard/ui-first.xml shots/ui-first.xml >/dev/null 2>&1
+            adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
+            printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
+            adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null
+            adb shell run-as eg.rafeeq.app mkdir -p shared_prefs
+            adb shell run-as eg.rafeeq.app cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
+            adb shell run-as eg.rafeeq.app cat shared_prefs/rafeeq_local.xml | tee shots/prefs-written.txt
+            cp -r app/build/test-results shots/test-results 2>/dev/null || true
+            # The model lock is generated from the app; the test writes it here so a data change can be regenerated from the run instead of guessed.
+            cp app/build/lock-actual.json shots/lock-actual.json 2>/dev/null || true
+            bash scripts/widgets-proof.sh
+      # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
+      # nine PNGs absent, and the report then said "success" for work that had no evidence. The
+      # expected names are a file in the repo; one absent or empty name fails the job and says which.
+      - name: every expected shot exists, or the job is red
+        if: always()
+        run: |
+          set -uo pipefail
+          test -f scripts/expected-shots.txt || { echo "::error::scripts/expected-shots.txt is missing"; exit 1; }
+          missing=0
+          while read -r name; do
+            [ -n "$name" ] || continue
+            if [ ! -s "shots/$name.png" ]; then
+              echo "::error::MISSING SHOT $name"
+              missing=$((missing + 1))
+            fi
+          done < scripts/expected-shots.txt
+          total=$(grep -c . scripts/expected-shots.txt)
+          echo "shots expected=$total missing=$missing"
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::$missing of $total screenshots are missing — see the MISSING SHOT lines above"
+            exit 1
+          fi
+          # Two shots with the same bytes are one screenshot wearing two names: wproof-home-placed and
+          # wproof-size-4x2 came out identical in run 50116701660, and the "4x2 size" shot was not a
+          # different size at all. A duplicate pair fails the job and names both files.
+          dups=$(cd shots && sha256sum *.png 2>/dev/null | sort | awk '{print $1}' | uniq -d)
+          if [ -n "$dups" ]; then
+            for h in $dups; do
+              pair=$(cd shots && sha256sum *.png | awk -v h="$h" '$1==h{print $2}' | tr '\n' ' ')
+              echo "::error::IDENTICAL SHOTS $pair (same sha256)"
+            done
+            exit 1
+          fi
+          echo "no two shots share bytes"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots/
+          if-no-files-found: error

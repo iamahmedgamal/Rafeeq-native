@@ -1,0 +1,344 @@
+package eg.rafeeq.app.mushaf
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * 2026-12-15 Mushaf fixes:
+ * 1) the reciter select actually drives ayah recitation,
+ * 2) the download card updates while downloading and hides on completion,
+ * 3) last-read page/ayah is saved offline and restored without network.
+ */
+class MushafReciterResumePackCardTest {
+
+    private class MapStore : MushafKeyValue {
+        val map = mutableMapOf<String, String>()
+        override fun get(key: String): String? = map[key]
+        override fun set(key: String, value: String) { map[key] = value }
+        override fun remove(key: String) { map.remove(key) }
+    }
+
+    private fun settings(store: MapStore) =
+        MushafSettings(store, object : MushafClock {
+            override fun nowMillis(): Long = 1_700_000_000_000L
+        })
+
+    // ---- 1) Reciter selection -------------------------------------------
+
+    @Test fun savedReciterIsWhatSettingsReturns() {
+        val store = MapStore()
+        store.set("rafeeq_reciter", "ar.sudais")
+        assertEquals("ar.sudais", settings(store).reciterId)
+    }
+
+    @Test fun unsetOrUnknownReciterFallsBackToDefault() {
+        val store = MapStore()
+        assertEquals(MushafReciters.default().id, settings(store).reciterId)
+        store.set("rafeeq_reciter", "ar.not-a-reciter")
+        assertEquals(MushafReciters.default().id, settings(store).reciterId)
+    }
+
+    @Test fun legacyReciterIdResolvesToCanonical() {
+        val store = MapStore()
+        store.set("rafeeq_reciter", "ar.husary-muallim")
+        assertEquals("ar.husary-muallim-128kbps", settings(store).reciterId)
+    }
+
+    @Test fun settingReciterPersistsCanonicalIdUnderSelectKey() {
+        val store = MapStore()
+        settings(store).reciterId = "ar.ghamdi"
+        assertEquals("ar.ghamadi-40kbps", store.get("rafeeq_reciter"))
+    }
+
+    @Test fun selectedReciterChangesAyahAudioUrl() {
+        val store = MapStore()
+        val settings = settings(store)
+        val engine = object : MushafAudioEngine {
+            var queue: List<MushafPlaybackController.Track> = emptyList()
+            var artist: String = ""
+            override fun play(queue: List<MushafPlaybackController.Track>, artist: String): Boolean {
+                this.queue = queue; this.artist = artist; return true
+            }
+            override fun pause() {}
+            override fun resume() {}
+            override fun stop() {}
+            override fun appendQueue(tracks: List<MushafPlaybackController.Track>) {}
+        }
+        val playback = MushafPlaybackController(engine)
+        val ayahs = listOf(
+            MushafAyahinfo.PageAyah(255, 2, "البقرة", 262, "…"),
+            MushafAyahinfo.PageAyah(256, 2, "البقرة", 263, "…"),
+        )
+        store.set("rafeeq_reciter", "ar.sudais")
+        assertTrue(playback.playFromAyah(settings.reciterId, 42, ayahs, 0))
+        val sudaisUrl = engine.queue.first().url
+        assertTrue(sudaisUrl, sudaisUrl.contains("Abdurrahmaan_As-Sudais"))
+        assertTrue(sudaisUrl.endsWith("002255.mp3"))
+
+        store.set("rafeeq_reciter", "ar.alafasy")
+        assertTrue(playback.playFromAyah(settings.reciterId, 42, ayahs, 0))
+        val alafasyUrl = engine.queue.first().url
+        assertTrue(alafasyUrl, alafasyUrl.contains("Alafasy"))
+        assertFalse(sudaisUrl == alafasyUrl)
+    }
+
+    // ---- 2) Download card ------------------------------------------------
+
+    @Test fun cardHidesOnCompleteEvenWithStaleSnapshot() {
+        // The bug: snapshot taken at composition (0 cached), download
+        // completes behind it, card stayed up offering a retry.
+        assertFalse(
+            MushafPackLogic.showDownloadCard(
+                snapshotCached = 0, statePages = 604,
+                downloading = false, complete = true,
+            )
+        )
+        assertFalse(
+            MushafPackLogic.showDownloadCard(
+                snapshotCached = 604, statePages = null,
+                downloading = false, complete = false,
+            )
+        )
+    }
+
+    @Test fun cardShowsWhileDownloadingAndWhenIncomplete() {
+        assertTrue(
+            MushafPackLogic.showDownloadCard(
+                snapshotCached = 0, statePages = 300,
+                downloading = true, complete = false,
+            )
+        )
+        assertTrue(
+            MushafPackLogic.showDownloadCard(
+                snapshotCached = 300, statePages = 300,
+                downloading = false, complete = false,
+            )
+        )
+        assertTrue(
+            MushafPackLogic.showDownloadCard(
+                snapshotCached = 0, statePages = null,
+                downloading = false, complete = false,
+            )
+        )
+    }
+
+    @Test fun effectiveCachedTakesFresherLiveCount() {
+        assertEquals(300, MushafPackLogic.effectiveCachedPages(0, 300))
+        assertEquals(604, MushafPackLogic.effectiveCachedPages(12, 604))
+        assertEquals(12, MushafPackLogic.effectiveCachedPages(12, null))
+        assertEquals(604, MushafPackLogic.effectiveCachedPages(999, null))
+        assertEquals(0, MushafPackLogic.effectiveCachedPages(-5, null))
+    }
+
+    // ---- 3) Last-read page/ayah, offline --------------------------------
+
+    @Test fun markReadWritesEveryKeySurfacesRead() {
+        val store = MapStore()
+        settings(store).markRead(page = 42, surahNum = 2, surahNameAr = "البقرة", ayah = 255)
+        assertEquals("42", store.get("rafeeq_last_mushaf_page"))
+        val wird = store.get("rfq_wird_last_read")!!
+        assertTrue(wird, wird.contains("\"page\":42"))
+        assertTrue(wird, wird.contains("\"surahNum\":2"))
+        assertTrue(wird, wird.contains("\"ayah\":255"))
+        val resume = settings(store).readResume()!!
+        assertEquals(42, resume.page)
+        assertEquals(2, resume.surahNum)
+        assertEquals("البقرة", resume.surahNameAr)
+        assertEquals(255, resume.ayah)
+    }
+
+    @Test fun offlinePageTurnKeepsAyahOnSamePageAndDropsItOnNewPage() {
+        val store = MapStore()
+        val s = settings(store)
+        s.markRead(42, 2, "البقرة", 255)
+        // Reopening the same page offline (no name, no ayah) keeps both.
+        s.markRead(42, 2, "")
+        assertEquals(255, s.readResume()!!.ayah)
+        assertEquals("البقرة", s.readResume()!!.surahNameAr)
+        // Turning to a new page must not carry the old page's ayah.
+        s.markRead(43, 2, "")
+        assertEquals(43, s.readResume()!!.page)
+        assertEquals(0, s.readResume()!!.ayah)
+        assertEquals("البقرة", s.readResume()!!.surahNameAr)
+    }
+
+    @Test fun resumeReadsSectionWrittenWirdJson() {
+        // Exactly what MushafScreen/WirdResumeReader writes on open.
+        val store = MapStore()
+        store.set(
+            "rfq_wird_last_read",
+            "{\"page\":100,\"surahNum\":4,\"surahName\":\"النساء\",\"at\":1700000000000}"
+        )
+        val resume = settings(store).readResume()!!
+        assertEquals(100, resume.page)
+        assertEquals(4, resume.surahNum)
+        assertEquals("النساء", resume.surahNameAr)
+        assertEquals(100, settings(store).resumePage())
+    }
+
+    @Test fun resumeStillReadsLegacyPipeRecord() {
+        val store = MapStore()
+        store.set("rafeeq_wird_read", "50|3|آل عمران|1700000000000")
+        val resume = settings(store).readResume()!!
+        assertEquals(50, resume.page)
+        assertEquals(3, resume.surahNum)
+        assertEquals(0, resume.ayah)
+    }
+
+    @Test fun freshInstallHasNoResume() {
+        assertNull(settings(MapStore()).readResume())
+        assertEquals(0, settings(MapStore()).resumePage())
+    }
+
+    @Test fun bookmarksReadBothCommaAndJsonFormats() {
+        val store = MapStore()
+        store.set("rafeeq_mushaf_bookmarks", "[42,100]")
+        assertEquals(listOf(42, 100), settings(store).bookmarks())
+        store.set("rafeeq_mushaf_bookmarks", "42,100")
+        assertEquals(listOf(42, 100), settings(store).bookmarks())
+    }
+
+    // ---- Reader-level: offline open saves, reopen restores ---------------
+
+    private class TempStore(private val root: File) : MushafFileStore {
+        override fun pageFile(page: Int, format: MushafPageFormat): File =
+            File(root, "page-$page.${format.extension}").apply { parentFile?.mkdirs() }
+        override fun ayahinfoFile(width: Int): File = File(root, "ayahinfo-$width.db")
+        override fun listPageFiles(): List<File> = root.listFiles()?.toList() ?: emptyList()
+        override fun clearAll(): Boolean = root.deleteRecursively()
+    }
+
+    private fun readerWith(
+        store: MapStore,
+        root: File,
+        meta: (Int) -> MushafAyahinfo.PageMeta?,
+    ): MushafReader {
+        val http = object : MushafHttp {
+            override fun head(url: String, timeoutMs: Int) = HttpHeadResult(-1, null, null)
+            override fun get(url: String, rangeStart: Long?, rangeEnd: Long?, timeoutMs: Int) =
+                HttpGetResult(-1, null, null)
+        }
+        val fileStore = TempStore(root)
+        val cache = MushafCache(fileStore)
+        val source = MushafPageSource(http, fileStore, 1080, null)
+        val downloader = MushafDownloader(http, source, cache, fileStore)
+        val ayahinfo = object : MushafAyahinfo.AyahinfoStore {
+            override fun isAvailable() = false
+            override fun highlightsForPage(page: Int) = emptyList<MushafAyahinfo.AyahHighlight>()
+            override fun glyphsForPage(page: Int) = emptyList<MushafAyahinfo.AyahGlyph>()
+            override fun hitTest(page: Int, xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? = null
+        }
+        val engine = object : MushafAudioEngine {
+            override fun play(queue: List<MushafPlaybackController.Track>, artist: String) = true
+            override fun pause() {}
+            override fun resume() {}
+            override fun stop() {}
+            override fun appendQueue(tracks: List<MushafPlaybackController.Track>) {}
+        }
+        return MushafReader(
+            downloader, source, cache, settings(store), ayahinfo,
+            MushafPlaybackController(engine), meta,
+        )
+    }
+
+    private fun seedCachedPage(root: File, page: Int) {
+        val file = TempStore(root).pageFile(page, MushafPageFormat.PNG)
+        val pngMagic = byteArrayOf(
+            0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+        )
+        file.writeBytes(pngMagic + ByteArray(4_000))
+    }
+
+    private fun await(description: String, condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return
+            Thread.sleep(20)
+        }
+        throw AssertionError("timed out waiting for: $description")
+    }
+
+    @Test fun openingCachedPageOfflineSavesLastReadPage() {
+        val root = Files.createTempDirectory("mushaf-test").toFile()
+        try {
+            seedCachedPage(root, 42)
+            val store = MapStore()
+            // Meta fetch fails (offline): the page must still be saved.
+            val reader = readerWith(store, root) { null }
+            reader.openPage(42)
+            await("last-read page saved offline") {
+                settings(store).readResume()?.page == 42
+            }
+            assertEquals("42", store.get("rafeeq_last_mushaf_page"))
+            // A fresh reader (app reopened, still offline) starts there.
+            val reopened = readerWith(store, root) { null }
+            assertEquals(42, reopened.page)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun failedPageOpenDoesNotSavePosition() {
+        val root = Files.createTempDirectory("mushaf-test").toFile()
+        try {
+            val store = MapStore()
+            val reader = readerWith(store, root) { null }
+            reader.openPage(42) // nothing cached, no network: never displayed
+            Thread.sleep(400)
+            assertNull(settings(store).readResume())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun savedAyahIsRestoredAsActiveIndexWhenMetaArrives() {
+        val root = Files.createTempDirectory("mushaf-test").toFile()
+        try {
+            seedCachedPage(root, 42)
+            val store = MapStore()
+            settings(store).markRead(42, 2, "البقرة", 255)
+            val meta = MushafAyahinfo.PageMeta(
+                page = 42, juz = 3, firstSurah = 2, firstSurahNameAr = "البقرة",
+                ayahs = listOf(
+                    MushafAyahinfo.PageAyah(254, 2, "البقرة", 261, "…"),
+                    MushafAyahinfo.PageAyah(255, 2, "البقرة", 262, "…"),
+                    MushafAyahinfo.PageAyah(256, 2, "البقرة", 263, "…"),
+                ),
+            )
+            val reader = readerWith(store, root) { meta }
+            val latest = AtomicReference<MushafReader.ReaderState?>(null)
+            reader.addListener(object : MushafReader.Listener {
+                override fun onReaderChanged(state: MushafReader.ReaderState) { latest.set(state) }
+            })
+            reader.openPage(42)
+            await("active ayah restored") { latest.get()?.activeAyahIndex == 1 }
+            // And the saved ayah survives the reopen's own markRead calls.
+            await("ayah still saved") { settings(store).readResume()?.ayah == 255 }
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun readerCurrentReciterIdIsBackedBySelectKey() {
+        val root = Files.createTempDirectory("mushaf-test").toFile()
+        try {
+            val store = MapStore()
+            store.set("rafeeq_reciter", "ar.sudais")
+            val reader = readerWith(store, root) { null }
+            assertEquals("ar.sudais", reader.currentReciterId)
+            // Changing the select after the reader exists takes effect.
+            store.set("rafeeq_reciter", "ar.alafasy")
+            assertEquals("ar.alafasy", reader.currentReciterId)
+            reader.currentReciterId = "ar.dussary"
+            assertEquals("ar.dussary", store.get("rafeeq_reciter"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+}

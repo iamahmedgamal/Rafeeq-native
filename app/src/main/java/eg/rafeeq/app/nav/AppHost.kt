@@ -1,51 +1,190 @@
 package eg.rafeeq.app.nav
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.dp
 import androidx.activity.compose.BackHandler
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.ui.home.RafeeqTabBar
 import eg.rafeeq.app.ui.home.HomeScreen
 import eg.rafeeq.app.ui.home.homeCards
 import eg.rafeeq.app.ui.home.legacyTabs
+import eg.rafeeq.app.ui.home.AskFabHost
 import eg.rafeeq.app.ui.kit.StubScreen
+import eg.rafeeq.app.config.RemoteConfig
+import eg.rafeeq.app.config.RemoteConfigStore
 
 /** One back stack of (tab, route). Opening a bottom-bar tab resets the stack to that tab. Home cards open lane entries by card id. */
 class NavState : Nav {
     data class Dest(val tab: String, val route: String?)
     val stack = mutableStateListOf(Dest("home", null))
     val current get() = stack.last()
-    override fun open(tab: String, route: String?) { if (tab in TABS) { stack.clear(); stack.add(Dest("home", null)); if (tab != "home") stack.add(Dest(tab, route)) } else stack.add(Dest(tab, route)) }
+    override fun open(tab: String, route: String?) {
+        // Whitelist first: a target that arrives as data (banner, inbox row,
+        // widget, search) and is not a real destination is ignored, staying
+        // where the user is instead of landing on a stub screen.
+        if (!NavTargets.isAllowed(tab)) return
+        if (tab in TABS) { stack.clear(); stack.add(Dest("home", null)); if (tab != "home") stack.add(Dest(tab, route)) } else stack.add(Dest(tab, route))
+    }
     override fun push(route: String) { stack.add(Dest(current.tab, route)) }
     override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     override val canGoBack get() = stack.size > 1
-    companion object { val TABS = setOf("home", "services", "transit", "worship", "family", "profile") }
+    // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026); a stale family target is not whitelisted and open() ignores it.
+    companion object { val TABS = setOf("home", "services", "transit", "worship", "profile") }
 }
 
 @Composable
-fun AppHost(services: AppServices, nav: NavState = remember { NavState() }) {
+fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, initialRoute: String? = null, routeRequest: String? = null) {
+    // Widget deep links land on their own screen, not home. Only known
+    // section ids are honoured; anything else stays on home.
+    val knownRoutes = setOf("worship", "expenses")
+    LaunchedEffect(initialRoute) { initialRoute?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
+    LaunchedEffect(routeRequest) { routeRequest?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
     val cur = nav.current
-    BackHandler(enabled = nav.canGoBack) { nav.back() }
-    // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
-    Column(Modifier.fillMaxSize()) {
-    eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
-    Box(Modifier.weight(1f)) {
-    if (cur.tab == "home") {
-        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { nav.open(it) }, onTab = { nav.open(it) })
-    } else {
-        val entry = Routes.entries[cur.tab]
-        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = { RafeeqTabBar(legacyTabs(services.flags.healthFeatures), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) }) }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                if (cur.tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
-                else if (entry != null) entry.Content(services, nav, cur.route) else StubScreen(cur.tab, nav)
+    // Remote control: dashboard section toggles arrive as a data pack (local
+    // read only). A disabled section is unreachable — tile/tab hidden by the
+    // home and tab bar, and any deep link or restored stack landing on it
+    // gets the honest disabled screen below instead of the lane.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val remote = remember { RemoteConfigStore.load(ctx) }
+    val health = services.flags.healthFeatures
+    val disabledIds = remember(remote, health) { remote.disabledIds(health) }
+    // While the first-visit guide is open the Ask pill hides: it floats over the
+    // Scaffold content, and the guide's «فهمت» row is exactly where it sits.
+    var tutorialOpen by remember { mutableStateOf(false) }
+    // Same scroll rule outside home as on it (Ahmed 17 Dec): hide while
+    // scrolling down, back on scroll up or 600ms after the scroll stops.
+    // The shell observes nested-scroll deltas without consuming any, so
+    // every screen's own scroller drives the one pill.
+    var askScrollVisible by remember { mutableStateOf(true) }
+    var askScrollStamp by remember { mutableLongStateOf(0L) }
+    val askScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y < -8f) { askScrollVisible = false; askScrollStamp = System.nanoTime() }
+                else if (consumed.y > 8f) { askScrollVisible = true; askScrollStamp = System.nanoTime() }
+                return Offset.Zero
             }
-            eg.rafeeq.app.tutorial.TutorialHost(cur.tab, services.store, healthFeatures = services.flags.healthFeatures)
         }
     }
+    LaunchedEffect(askScrollStamp) {
+        if (askScrollStamp != 0L) { kotlinx.coroutines.delay(600); askScrollVisible = true }
     }
+    LaunchedEffect(cur.tab) { askScrollVisible = true }
+    BackHandler(enabled = nav.canGoBack) { nav.back() }
+    // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
+    // The crash report needs to know where the person was; the shell is the one place that always knows.
+    eg.rafeeq.app.core.ScreenTrace.route = if (cur.route.isNullOrEmpty()) cur.tab else cur.tab + "/" + cur.route
+    // One insets owner for the top: the shell pads for the status bar once
+    // and consumes it, so the banners above the screen and the screen's own
+    // header below never stack two status insets (the header's own
+    // statusBarsPadding is then a no-op in the app, and still correct when a
+    // screen is hosted standalone). The bottom is owned the same way: the
+    // tab bar pads for the navigation bar, Scaffold hands that height to the
+    // content as its bottom padding, and the Ask FAB — an overlay sibling,
+    // not content — offsets itself from the same bar. Nobody counts a bar
+    // twice.
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    eg.rafeeq.app.core.CrashBanner()
+    eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
+    // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no
+    // route can be reached around it. Optional updates stay a banner on the home screen.
+    eg.rafeeq.app.profile.MandatoryUpdateGate(services)
+    Box(Modifier.weight(1f)) {
+    if (cur.tab == "home") {
+        // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
+        // string to nav.open made it a tab id nobody routes, so the button landed on a stub screen instead.
+        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
+            // A service detail target is «service:<id>» (search, aliases); the
+            // lane is «services» and ServicesScreen reads the whole route.
+            // Splitting it like «expenses:add» would open a «service» tab
+            // that does not exist and the tap would silently do nothing.
+            if (target.startsWith("service:")) nav.open("services", target)
+            else {
+                val cut = target.indexOf(':')
+                if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
+            }
+        }, onTab = { nav.open(it) })
+    } else {
+        val entry = Routes.entries[cur.tab]
+        // The Mushaf reader is a full-screen overlay inside the worship tab:
+        // while it is open the bottom tab bar and the Ask-Rafeeq pill hide
+        // (both covered the page and its slider in Ahmed's video). The
+        // reader host owns the flag; every other screen is untouched.
+        val mushafReaderOpen = eg.rafeeq.app.mushaf.MushafReaderVisibility.open
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
+            if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
+        }) { pad ->
+            Box(Modifier.padding(pad).fillMaxSize().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
+                // Calm tab transition: a short fade, no slide, no bounce.
+                // Keyed by tab only, so moving inside a section (routes,
+                // sheets, the Mushaf reader) never re-animates or resets.
+                androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = androidx.compose.animation.core.tween(180), label = "tab-fade") { tab ->
+                    if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
+                    else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
+                    else Routes.entries[tab]?.Content(services, nav, if (tab == cur.tab) cur.route else null) ?: StubScreen(tab, nav)
+                }
+            }
+            // Bounded to the Scaffold content padding: the guide overlay stops
+            // above the tab bar, so the tabs stay visible and tappable while it
+            // is open (a Dialog used to cover them and eat the tap).
+            eg.rafeeq.app.tutorial.TutorialHost(
+                cur.tab, services.store, healthFeatures = services.flags.healthFeatures,
+                modifier = Modifier.padding(pad),
+                onOpenChange = { tutorialOpen = it },
+            )
+        }
+        // Ask Rafeeq pill on every non-home screen; home keeps its own
+        // scroll-aware pill, so the host pill must stay hidden there or
+        // two pills stack in the same corner and the host's always-visible
+        // one defeats home's hide-on-scroll. Not composed at all on the
+        // permissions intro or while the Mushaf reader is open (video2 —
+        // it covered the page and its slider); hidden while the
+        // first-visit guide is open (report39 — it floats over the
+        // guide's «فهمت» row); the host itself hides it while the
+        // assistant sheet or keyboard is open. Worship and emergency keep
+        // the pill, matching web. A dashboard-disabled «ask» section hides
+        // its entry too, the same rule the web shell applies; the toggle
+        // must not leave a working assistant behind.
+        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(
+            services,
+            hidden = tutorialOpen || !remote.isEnabled("ask", health) || cur.tab == "home",
+            scrollVisible = askScrollVisible,
+        )
+    }
+    }
+    }
+}
+
+/** Honest state for a dashboard-disabled section: named, explained, one way back. Never a crash, never a dead lane. */
+@Composable
+private fun DisabledSectionScreen(remote: RemoteConfig, tab: String, onHome: () -> Unit) {
+    val section = remote.section(tab)
+    Column(
+        Modifier.fillMaxSize().padding(androidx.compose.foundation.layout.PaddingValues(24.dp)),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        androidx.compose.material3.Text(
+            section.title.ifBlank { HomeProfileChrome.tr("القسم ده متاحش دلوقتي") },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+        androidx.compose.material3.Text(
+            section.maintenance.ifBlank { HomeProfileChrome.tr("القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي.") },
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+        androidx.compose.material3.Button(onClick = onHome) {
+            androidx.compose.material3.Text(HomeProfileChrome.tr("ارجع للرئيسية"))
+        }
     }
 }

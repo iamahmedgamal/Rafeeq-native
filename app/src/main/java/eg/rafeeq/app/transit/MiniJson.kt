@@ -1,59 +1,194 @@
 package eg.rafeeq.app.transit
 
-/** Dependency-free JSON reader so the pure logic runs on plain JVM tests and on Android. */
+/**
+ * Minimal JSON parser producing the value shapes the live-seats parsers
+ * already assume (see LiveSeats.kt: "MiniJson values:
+ * Map/List/Double/String/Boolean"): objects -> Map<String, Any?>,
+ * arrays -> List<Any?>, numbers -> Double, strings -> String,
+ * true/false -> Boolean, null -> null.
+ *
+ * TransitLiveWiring imports this; no implementation existed anywhere in
+ * the tree, so the branch could not compile. Malformed input returns
+ * null (callers treat null as "no data", never as an invented value).
+ */
 object MiniJson {
-    /** JSON.stringify-compatible writer (non-ASCII left as is). Doubles that are whole numbers are written without a fraction. */
-    fun write(v: Any?): String { val sb = StringBuilder(); w(v, sb); return sb.toString() }
-    private fun w(v: Any?, sb: StringBuilder) {
-        when (v) {
-            null -> sb.append("null"); is Boolean -> sb.append(v)
-            is Double -> sb.append(if (v == Math.floor(v) && Math.abs(v) < 1e15) v.toLong().toString() else v.toString())
-            is Int -> sb.append(v); is Long -> sb.append(v)
-            is String -> { sb.append('"'); for (c in v) when {
-                c == '"' -> sb.append("\\\""); c == '\\' -> sb.append("\\\\"); c == '\n' -> sb.append("\\n"); c == '\r' -> sb.append("\\r"); c == '\t' -> sb.append("\\t")
-                c < ' ' -> sb.append(String.format("\\u%04x", c.code)); else -> sb.append(c) }; sb.append('"') }
-            is Map<*, *> -> { sb.append('{'); var f = true; for ((k, x) in v) { if (!f) sb.append(','); f = false; w(k.toString(), sb); sb.append(':'); w(x, sb) }; sb.append('}') }
-            is List<*> -> { sb.append('['); var f = true; for (x in v) { if (!f) sb.append(','); f = false; w(x, sb) }; sb.append(']') }
-            else -> w(v.toString(), sb)
+
+    fun parse(text: String): Any? {
+        val p = Parser(text)
+        return try {
+            p.skipWs()
+            val v = p.value()
+            p.skipWs()
+            if (p.atEnd()) v else null
+        } catch (e: Exception) {
+            null
         }
     }
-    fun parse(text: String): Any? { val p = P(text); p.ws(); val v = p.value(); p.ws(); require(p.i == text.length) { "trailing json" }; return v }
-    private class P(val s: String) {
-        var i = 0
-        fun ws() { while (i < s.length && s[i].isWhitespace()) i++ }
+
+
+    /** Serialises Map/List/String/Number/Boolean/null (and nested) to JSON text. */
+    fun write(value: Any?): String {
+        val sb = StringBuilder()
+        writeInto(sb, value)
+        return sb.toString()
+    }
+
+    private fun writeInto(sb: StringBuilder, value: Any?) {
+        when (value) {
+            null -> sb.append("null")
+            is String -> writeString(sb, value)
+            is Boolean -> sb.append(if (value) "true" else "false")
+            is Number -> {
+                val d = value.toDouble()
+                if (d.isNaN() || d.isInfinite()) sb.append("null")
+                else if (d == d.toLong().toDouble()) sb.append(d.toLong().toString())
+                else sb.append(d.toString())
+            }
+            is Map<*, *> -> {
+                sb.append('{')
+                var first = true
+                for ((k, v) in value) {
+                    if (!first) sb.append(',')
+                    first = false
+                    writeString(sb, k.toString())
+                    sb.append(':')
+                    writeInto(sb, v)
+                }
+                sb.append('}')
+            }
+            is Iterable<*> -> {
+                sb.append('[')
+                var first = true
+                for (v in value) {
+                    if (!first) sb.append(',')
+                    first = false
+                    writeInto(sb, v)
+                }
+                sb.append(']')
+            }
+            is Array<*> -> writeInto(sb, value.toList())
+            else -> writeString(sb, value.toString())
+        }
+    }
+
+    private fun writeString(sb: StringBuilder, s: String) {
+        sb.append('"')
+        for (c in s) {
+            when (c) {
+                '"' -> sb.append("\\\"")
+                '\\' -> sb.append("\\\\")
+                '\n' -> sb.append("\\n")
+                '\r' -> sb.append("\\r")
+                '\t' -> sb.append("\\t")
+                '\b' -> sb.append("\\b")
+                '\u000C' -> sb.append("\\f")
+                else -> if (c < ' ') sb.append(String.format("\\u%04x", c.code)) else sb.append(c)
+            }
+        }
+        sb.append('"')
+    }
+
+    private class Parser(private val s: String) {
+        private var i = 0
+        fun atEnd(): Boolean = i >= s.length
+        fun skipWs() { while (i < s.length && s[i].isWhitespace()) i++ }
+
         fun value(): Any? {
-            ws()
-            return when (val c = s[i]) {
-                '{' -> obj(); '[' -> arr(); '"' -> str()
-                't' -> { i += 4; true }; 'f' -> { i += 5; false }; 'n' -> { i += 4; null }
-                else -> num(c)
+            if (i >= s.length) throw IllegalArgumentException("eof")
+            return when (s[i]) {
+                '{' -> obj()
+                '[' -> arr()
+                '"' -> str()
+                't' -> lit("true", true)
+                'f' -> lit("false", false)
+                'n' -> lit("null", null)
+                else -> num()
             }
         }
-        fun obj(): Map<String, Any?> {
-            val m = LinkedHashMap<String, Any?>(); i++; ws()
-            if (s[i] == '}') { i++; return m }
-            while (true) { ws(); val k = str(); ws(); i++; m[k] = value(); ws(); if (s[i] == ',') i++ else { i++; return m } }
+
+        private fun lit(word: String, v: Any?): Any? {
+            if (!s.startsWith(word, i)) throw IllegalArgumentException("bad literal")
+            i += word.length
+            return v
         }
-        fun arr(): List<Any?> {
-            val l = ArrayList<Any?>(); i++; ws()
-            if (s[i] == ']') { i++; return l }
-            while (true) { l.add(value()); ws(); if (s[i] == ',') i++ else { i++; return l } }
+
+        private fun obj(): Map<String, Any?> {
+            i++ // {
+            val out = LinkedHashMap<String, Any?>()
+            skipWs()
+            if (i < s.length && s[i] == '}') { i++; return out }
+            while (true) {
+                skipWs()
+                val key = str()
+                skipWs()
+                expect(':')
+                skipWs()
+                out[key] = value()
+                skipWs()
+                if (i < s.length && s[i] == ',') { i++; continue }
+                expect('}')
+                return out
+            }
         }
-        fun str(): String {
-            val sb = StringBuilder(); i++
-            while (s[i] != '"') {
-                if (s[i] == '\\') {
-                    i++
-                    when (val e = s[i]) {
-                        'n' -> sb.append('\n'); 't' -> sb.append('\t'); 'r' -> sb.append('\r'); 'b' -> sb.append('\b'); 'f' -> sb.append('\u000c')
-                        'u' -> { sb.append(s.substring(i + 1, i + 5).toInt(16).toChar()); i += 4 }
-                        else -> sb.append(e)
+
+        private fun arr(): List<Any?> {
+            i++ // [
+            val out = ArrayList<Any?>()
+            skipWs()
+            if (i < s.length && s[i] == ']') { i++; return out }
+            while (true) {
+                skipWs()
+                out.add(value())
+                skipWs()
+                if (i < s.length && s[i] == ',') { i++; continue }
+                expect(']')
+                return out
+            }
+        }
+
+        private fun str(): String {
+            expect('"')
+            val sb = StringBuilder()
+            while (i < s.length) {
+                val c = s[i++]
+                when (c) {
+                    '"' -> return sb.toString()
+                    '\\' -> {
+                        if (i >= s.length) throw IllegalArgumentException("bad escape")
+                        when (val e = s[i++]) {
+                            '"' -> sb.append('"')
+                            '\\' -> sb.append('\\')
+                            '/' -> sb.append('/')
+                            'b' -> sb.append('\b')
+                            'f' -> sb.append('')
+                            'n' -> sb.append('\n')
+                            'r' -> sb.append('\r')
+                            't' -> sb.append('\t')
+                            'u' -> {
+                                if (i + 4 > s.length) throw IllegalArgumentException("bad \\u")
+                                sb.append(s.substring(i, i + 4).toInt(16).toChar())
+                                i += 4
+                            }
+                            else -> throw IllegalArgumentException("bad escape $e")
+                        }
                     }
-                } else sb.append(s[i])
-                i++
+                    else -> sb.append(c)
+                }
             }
-            i++; return sb.toString()
+            throw IllegalArgumentException("unterminated string")
         }
-        fun num(c: Char): Double { val st = i; while (i < s.length && (s[i].isDigit() || s[i] in "+-.eE")) i++; require(i > st) { "bad json at $st" }; return s.substring(st, i).toDouble() }
+
+        private fun num(): Double {
+            val start = i
+            if (i < s.length && s[i] == '-') i++
+            while (i < s.length && (s[i].isDigit() || s[i] in ".eE+-")) i++
+            if (start == i) throw IllegalArgumentException("bad value")
+            return s.substring(start, i).toDouble()
+        }
+
+        private fun expect(c: Char) {
+            if (i >= s.length || s[i] != c) throw IllegalArgumentException("expected $c")
+            i++
+        }
     }
 }

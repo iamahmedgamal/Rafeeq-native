@@ -30,6 +30,13 @@ private fun emit(family: String, value: String?) {
     counters[family] = index + 1
 }
 
+/**
+ * The fixture stores a whole number as `15`, not `15.0`. Printing the Double raw turned four correct
+ * boxes into four red checks that said nothing about the app, so the number is printed the way the
+ * legacy value is written.
+ */
+private fun boxNum(v: Double): String { val l = v.toLong(); return if (l.toDouble() == v) l.toString() else v.toString() }
+
 private val TIMINGS = linkedMapOf(
     "Fajr" to "04:52", "Sunrise" to "06:15", "Dhuhr" to "11:58",
     "Asr" to "15:05", "Maghrib" to "16:58", "Isha" to "18:35"
@@ -185,6 +192,46 @@ fun buildResults(): Map<String, String> {
         val store = WStore()
         val ok = WirdResumeReader.markWirdRead(store, c[0].toInt(), 2, "البقرة", Instant.ofEpochMilli(c[1].toLong()))
         emit("markWirdRead", "$ok|${store.get(WirdResumeReader.READ_KEY) ?: ""}")
+    }
+    // The families the current web fixture carries that the harness did not compare yet. Each one is
+    // wired to the function the app actually uses, never to a copy of the expected value.
+    WorshipCases.arDate.forEach { c -> emit("arDate", WorshipDateFormat.arabicDate(c[0])) }
+    WorshipCases.arTime.forEach { c -> emit("arTime", PrayerCalendar.formatPrayerTime(c[0])) }
+    WorshipCases.todayIso.forEach { c -> emit("todayIso", PrayerCalendar.localDateKey(Instant.parse(c[0]), ZoneId.of(c[1]))) }
+    WorshipCases.wirdResumePage.forEach { c ->
+        emit("wirdResumePage", WirdResumeReader.wirdResumePage(WStore(seedMap(c[0])), Instant.ofEpochMilli(c[1].toLong())).toString())
+    }
+    WorshipCases.wirdSurahLabel.forEach { c ->
+        val store = WStore(seedMap(c[0]))
+        emit("wirdSurahLabel", WirdResumeReader.wirdResumeLabel(WirdResumeReader.readWirdResume(store, Instant.ofEpochMilli(c[1].toLong()))))
+    }
+    WorshipCases.surahAudioUrls.forEach { c ->
+        val r = eg.rafeeq.app.mushaf.MushafReciters.byId(c[0])
+        emit("surahAudioUrls", r?.let { eg.rafeeq.app.mushaf.MushafReciters.surahAudioUrls(it, c[1].toInt()) }?.joinToString(",") ?: "")
+    }
+    WorshipCases.ayahAudioUrls.forEach { c ->
+        val r = eg.rafeeq.app.mushaf.MushafReciters.byId(c[0])
+        emit("ayahAudioUrls", r?.let { eg.rafeeq.app.mushaf.MushafReciters.ayahAudioUrls(it, c[1].toInt(), c[2].toInt()) }?.joinToString(",") ?: "")
+    }
+    // The two mushaf boxes the fixture carries: both are internal now, and the check goes through the same
+    // functions cropMushafSvg uses, so a change in the framing shows up here first.
+    WorshipCases.mushafInkBox.forEach { c ->
+        emit("mushafInkBox", eg.rafeeq.app.worship.MushafIndex.mushafInkBox(c[0])?.let { "${boxNum(it.x)}|${boxNum(it.y)}|${boxNum(it.w)}|${boxNum(it.h)}" })
+    }
+    WorshipCases.mushafUnionBox.forEach { c ->
+        fun box(s: String) = eg.rafeeq.app.expenses.Json.asObject(eg.rafeeq.app.expenses.Json.parse(s))?.let { o ->
+            eg.rafeeq.app.worship.MushafIndex.MushafBox(
+                eg.rafeeq.app.expenses.Json.number(o["x"]) ?: 0.0,
+                eg.rafeeq.app.expenses.Json.number(o["y"]) ?: 0.0,
+                eg.rafeeq.app.expenses.Json.number(o["w"]) ?: 0.0,
+                eg.rafeeq.app.expenses.Json.number(o["h"]) ?: 0.0,
+            )
+        }
+        emit("mushafUnionBox", eg.rafeeq.app.worship.MushafIndex.mushafUnionBox(box(c[0]), box(c[1]))?.let { "${boxNum(it.x)}|${boxNum(it.y)}|${boxNum(it.w)}|${boxNum(it.h)}" })
+    }
+    WorshipCases.reciters.forEach {
+        val all = eg.rafeeq.app.mushaf.MushafReciters.ALL
+        emit("reciters", "${all.size}|" + all.joinToString(",") { r -> r.id })
     }
 
     return results

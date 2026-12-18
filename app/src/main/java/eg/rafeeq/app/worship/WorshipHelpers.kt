@@ -7,6 +7,7 @@ import java.time.ZonedDateTime
 import java.time.YearMonth
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Port of src/utils/worshipHelpers.js: qibla bearing, the fasting reminder,
@@ -15,11 +16,14 @@ import kotlin.math.roundToInt
  */
 object WorshipHelpers {
     private val KAABA = 21.4225 to 39.8262
-    private val DIRS = listOf("شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب")
+    private val DIRS get() = listOf(WorshipChrome.tr("شمال"), WorshipChrome.tr("شمال شرق"), WorshipChrome.tr("شرق"), WorshipChrome.tr("جنوب شرق"), WorshipChrome.tr("جنوب"), WorshipChrome.tr("جنوب غرب"), WorshipChrome.tr("غرب"), WorshipChrome.tr("شمال غرب"))
 
     data class Qibla(val degrees: Int, val dirLabel: String)
 
     fun calcQiblaAngle(lat: Double, lng: Double): Qibla {
+        if (!lat.isFinite() || !lng.isFinite() || lat !in -90.0..90.0 || lng !in -180.0..180.0) {
+            return Qibla(0, DIRS[0])
+        }
         val rad = Math.PI / 180.0
         val deg = 180.0 / Math.PI
         val dLng = rad * (KAABA.second - lng)
@@ -27,14 +31,22 @@ object WorshipHelpers {
         val phi2 = rad * KAABA.first
         val y = Math.sin(dLng) * Math.cos(phi2)
         val x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLng)
-        val bearing = ((Math.atan2(y, x) * deg + 360.0) % 360.0).roundToInt()
+        val bearing = ((Math.atan2(y, x) * deg + 360.0) % 360.0).roundToInt() % 360
         val dirLabel = DIRS[(bearing / 45.0).roundToInt() % 8]
         return Qibla(bearing, dirLabel)
     }
 
     data class FastingReminder(val kind: String, val title: String, val detail: String)
 
-    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null): FastingReminder? {
+    /**
+     * [afterMaghrib]: today's fast has ended at sunset, so a reminder naming
+     * today's fast («صيام الخميس» on Thursday evening) must not show. Eve
+     * reminders for tomorrow («صيام غدًا الاثنين/الخميس», white-days eve) stay, and
+     * a white day rolls to tomorrow's Hijri day number, which is what the
+     * Hijri date already reads after Maghrib. Callers that cannot know the
+     * Maghrib time leave it false and keep the old all-day behaviour.
+     */
+    fun getFastingReminder(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false, afterMaghrib: Boolean = false): FastingReminder? {
         val parts = (hijriDateStr.ifBlank { "" }).split("-").map { it.toIntOrNull() ?: 0 }
         val hDay = parts.getOrElse(0) { 0 }
         val hMonth = parts.getOrElse(1) { 0 }
@@ -45,20 +57,31 @@ object WorshipHelpers {
             ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).dayOfWeek.value % 7
         }
 
-        if (hMonth == 9) return FastingReminder("ramadan", "شهر رمضان المبارك", "نسأل الله أن يتقبل صيامكم وقيامكم.")
-        if (hMonth == 12 && hDay == 9) return FastingReminder("arafah", "صيام يوم عرفة", "يكفّر السنة الماضية والباقية بإذن الله.")
-        if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay == 1)) return null
-        if (hMonth == 1 && hDay == 10) return FastingReminder("ashura", "صيام يوم عاشوراء", "يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه.")
-        if (hMonth == 1 && hDay == 9) return FastingReminder("ashura", "تاسوعاء (وغداً عاشوراء)", "فرصة لصيام يومي تاسوعاء وعاشوراء.")
+        // Unsettled month edge: say only that, never a Ramadan/Eid/fast claim (web parity).
+        if (unresolved && (HijriEgypt.isUnsettledBoundary(hijriDateStr) || hDay <= 2 || hDay >= 28))
+            return FastingReminder("boundary", WorshipChrome.tr("قد يكون اليوم أول الشهر أو آخره، راجع إعلان دار الإفتاء المصرية."), "")
+        if (hMonth == 9) return FastingReminder("ramadan", WorshipChrome.tr("شهر رمضان المبارك"), WorshipChrome.tr("نسأل الله أن يتقبل صيامكم وقيامكم."))
+        if (hMonth == 12 && hDay == 9 && !unresolved && !afterMaghrib) return FastingReminder("arafah", WorshipChrome.tr("صيام يوم عرفة"), WorshipChrome.tr("يكفّر السنة الماضية والباقية بإذن الله."))
+        if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay >= 1 && (hDay <= 2 || (unresolved && hDay <= 3)))) return null
+        if (hMonth == 1 && hDay == 10 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("صيام يوم عاشوراء"), WorshipChrome.tr("يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه."))
+        // After Maghrib on Tasua the fast named first has ended; dropping it
+        // lets the home line name tomorrow's Ashura instead.
+        if (hMonth == 1 && hDay == 9 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("تاسوعاء (وغداً عاشوراء)"), WorshipChrome.tr("فرصة لصيام يومي تاسوعاء وعاشوراء."))
         if (hDay == 13 || hDay == 14 || hDay == 15) {
-            return FastingReminder("white", "الأيام البيض (${hDay} هجرياً)", "من صيام ثلاثة أيام من كل شهر، كصيام الدهر.")
+            // 13/14 evening: tomorrow is still a white day and the Hijri date
+            // has already rolled, so name tomorrow's day. 15 evening: the
+            // white days are over — fall through, an eve reminder may apply.
+            if (!afterMaghrib || hDay < 15) {
+                val shownDay = if (afterMaghrib) hDay + 1 else hDay
+                return FastingReminder("white", WorshipChrome.tr("الأيام البيض ({day} هجرياً)", mapOf("day" to (shownDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
+            }
         }
-        if (hDay == 12) return FastingReminder("white", "غداً بداية الأيام البيض (13 هجرياً)", "ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري.")
-        if (wd == 1 || wd == 4) {
-            return FastingReminder("sunnah", if (wd == 1) "صيام الاثنين" else "صيام الخميس", "تُعرض الأعمال يومي الاثنين والخميس.")
+        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غداً بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
+        if ((wd == 1 || wd == 4) && !afterMaghrib) {
+            return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) "غداً الاثنين" else "غداً الخميس", "سُنة مستحبة — انوِ الصيام قبل الفجر.")
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }
@@ -88,7 +111,7 @@ object WorshipHelpers {
         val fajr = parseMins(tomorrowTimings?.get("Fajr"))
         val rawFajr = tomorrowTimings?.get("Fajr")
         if (fajr != null && rawFajr != null) {
-            return NextPrayer("Fajr", "الفجر", rawFajr, (24 * 60 - cur) + fajr)
+            return NextPrayer("Fajr", WorshipChrome.tr("الفجر"), rawFajr, (24 * 60 - cur) + fajr)
         }
         return null
     }
@@ -150,7 +173,7 @@ object WorshipHelpers {
         if (nextIdx == -1) {
             prev = mins.last()
             val fajr = parseMins(tomorrowTimings?.get("Fajr")) ?: return null
-            next = Triple("Fajr", "الفجر", fajr)
+            next = Triple("Fajr", WorshipChrome.tr("الفجر"), fajr)
             elapsed = cur - prev.third
             total = (1440 - prev.third) + next.third
         } else if (nextIdx == 0) {
@@ -185,7 +208,8 @@ object WorshipHelpers {
         val timezone: String,
         val today: PrayerDay?,
         val next: DatedPrayer?,
-        val progress: Progress?
+        val progress: Progress?,
+        val previousAt: Instant? = null
     )
 
     fun getDatedPrayerState(snapshot: PrayerDay?, calendar: List<PrayerDay>?, now: Instant): DatedState {
@@ -196,18 +220,37 @@ object WorshipHelpers {
         val todayKey = PrayerCalendar.localDateKey(now, PrayerCalendar.zoneOf(timezone))
         val date = LocalDate.parse(todayKey)
         val nearbyKeys = listOf(-1L, 0L, 1L).map { LocalDate.ofInstant(date.atStartOfDay(ZoneId.of("UTC")).toInstant().plusSeconds(it * 86400), ZoneId.of("UTC")).toString() }
+        // One source per day: the calendar (the month fetch) wins over the
+        // snapshot for the same date. The snapshot used to overwrite it, so a
+        // stale snapshot from an earlier place/method could put one Fajr on
+        // the home card while the worship rows read the calendar's another.
+        // The snapshot remains the fallback for a day the calendar lacks.
+        if (snapshot != null && snapshot.timings.isNotEmpty() && snapshot.dateKey in nearbyKeys) {
+            days[snapshot.dateKey] = snapshot
+        }
         if (calendar != null) {
             for (day in calendar) {
                 if (day.timings.isNotEmpty() && day.dateKey in nearbyKeys) days[day.dateKey] = day
             }
         }
-        if (snapshot != null && snapshot.timings.isNotEmpty() && snapshot.dateKey in nearbyKeys) {
-            days[snapshot.dateKey] = snapshot
+        // An Egypt place always reckons in Africa/Cairo: a stale/foreign zone stamped
+        // on its days shifted the home countdown by the zone difference (Asr 2:39
+        // read as 12 minutes away at 12:26 in Instinct's screenshot), while the
+        // widget clock showed the foreign zone's hour. Known foreign cities keep
+        // their own zone untouched.
+        // Nullable on purpose: PrayerCalendar.zoneOf returns null for a blank or unparseable
+        // zone, and prayerInstant already falls back to EGYPT for null. Muse's bundle declared
+        // this non-null and did not compile (run 50151896577: WorshipHelpers.kt:242:57).
+        fun zoneFor(day: PrayerDay): ZoneId? {
+            val gov = day.gov.trim()
+            val egypt = gov.split("·", "-", ",", "/").map { it.trim() }
+                .any { it == "مصر" || it == "القاهرة" || it.equals("Egypt", true) || it.equals("Cairo", true) }
+            return if (egypt) PrayerCalendar.EGYPT else PrayerCalendar.zoneOf(day.timezone ?: timezone)
         }
-        val prayers = days.values.flatMap { day ->
+        val prayers = days.values.filter { HighLatitude.dayUsable(it) }.flatMap { day ->
             PrayerCalendar.PRAYER_LIST.mapNotNull { (key, label) ->
                 val time = day.timings[key]
-                val at = PrayerCalendar.prayerInstant(day.dateKey, time, PrayerCalendar.zoneOf(day.timezone ?: timezone))
+                val at = PrayerCalendar.prayerInstant(day.dateKey, time, zoneFor(day))
                 if (time == null || at == null) null else DatedPrayer(key, label, day.dateKey, time, at)
             }
         }.sortedBy { it.at }
@@ -216,10 +259,14 @@ object WorshipHelpers {
         val next = upcoming?.let {
             it.copy(minsLeft = ceil((it.at.toEpochMilli() - now.toEpochMilli()).toDouble() / 60000.0).toInt())
         }
-        val pct = if (next != null && previous != null) {
-            (100.0 * (now.toEpochMilli() - previous.at.toEpochMilli()) / (next.at.toEpochMilli() - previous.at.toEpochMilli())).roundToInt()
+        // No previous prayer (no interval start) means no progress bar at
+        // all: pct stays null and both bars hide, rather than drawing a
+        // full or empty bar against an invented start.
+        val pct = if (next != null && previous != null && previous.at.isBefore(next.at)) {
+            (100.0 * (now.toEpochMilli() - previous.at.toEpochMilli()) / (next.at.toEpochMilli() - previous.at.toEpochMilli()))
+                .roundToInt().coerceIn(0, 100)
         } else null
         val progress = if (next == null || pct == null) null else Progress(next.label, next.minsLeft ?: 0, pct, urgencyColor(pct))
-        return DatedState(todayKey, timezone, days[todayKey], next, progress)
+        return DatedState(todayKey, timezone, days[todayKey], next, progress, previous?.at)
     }
 }

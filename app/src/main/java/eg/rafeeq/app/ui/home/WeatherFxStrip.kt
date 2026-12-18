@@ -1,8 +1,7 @@
 package eg.rafeeq.app.ui.home
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,46 +11,73 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.CompositionLocalProvider
 import eg.rafeeq.app.R
 import eg.rafeeq.app.fx.ExchangeDisplay
+import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.weather.WeatherLatin
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
 
-data class WeatherNow(val city: String, val tempC: Int, val label: String)
+data class WeatherNow(val city: String, val tempC: Int, val label: String, val stale: Boolean = false)
 
-/** HomeHub.jsx:250-261. Shown only when the abroad section is active AND a USD rate exists; otherwise nothing is drawn. */
+/**
+ * Ahmed's thin line under the prayer card — no card, no fill, no border:
+ * weather at the right end («الجيزة 15° غائم جزئياً» — the prayer city, HomeRoute resolves it), the dollar at the far
+ * left end («1 دولار = 47.85 جنيه»), no timestamp. Place opens prayer times;
+ * the dollar opens سفر وفلوس. The city ellipsises first; the rate figure is
+ * never cut. The dollar is for guests too: HomeRoute asks for the rate with
+ * no token when signed out, and the strip shows it as soon as a real rate
+ * loads. Until then (loading, offline, empty cache) its place stays
+ * reserved with «1 دولار = … جنيه» instead of vanishing silently.
+ * Incomplete weather (blank city/label) is hidden, never a fake reading.
+ */
 @Composable
-fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, onFx: () -> Unit = {}) {
-    if (!abroadActive || usdRate == null || !usdRate.isFinite() || usdRate <= 0) return
+fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(16.dp)
-    val wide = LocalConfiguration.current.screenWidthDp >= 400 // min-[400px]
+    val ink = if (dark) p.paper else p.ink
+    val fxColor = if (dark) p.mint else p.brand
     Row(
-        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(if (dark) p.night2 else Color.White).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 14.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().height(34.dp).padding(horizontal = RafeeqSpacing.xs),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        if (weather != null) Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // No real reading, no weather end: a blank city/label is missing data,
+        // not a place to print next to a degree figure. The local val also
+        // smart-casts for the row below (a delegated state prop would not).
+        val shownWeather = weather?.takeIf { it.city.isNotBlank() && it.label.isNotBlank() }
+        // The strip shows the city alone, not «مصر · القاهرة»: with the country
+        // prefix the weather end ran out of room on a 390dp screen and the
+        // condition ellipsised («سماء صافـ..», 2026-12-17 screenshot). The
+        // country is already known to the person reading their own city, and
+        // dropping it frees ~45dp so «القاهرة 15° سماء صافية» and the dollar
+        // rate both fit whole. Ellipsis stays only as a last resort for very
+        // long city names / enlarged fonts.
+        // City and condition go through the dictionary: the weather source
+        // stores Arabic («القاهرة» / «سماء صافية») and the English strip
+        // showed them raw and clipped (2026-12-17). A name outside the
+        // dictionary no longer stays as-is — WeatherLatin falls back to a
+        // known English name or Latin transliteration, so no governorate
+        // or city can print Arabic in English (2026-12-18). The dollar
+        // line is short in English ($1 = … EGP) so both ends fit whole
+        // even at 320dp.
+        val cityShort = shownWeather?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
+        val english = Strings.lang == "en"
+        if (shownWeather != null && cityShort != null) Row(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
-            Text(weather.city + ": \u2066" + weather.tempC + "°C\u2069" + (if (wide) " · " + weather.label else ""), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFE2E8F0) else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        } else Spacer(Modifier.width(1.dp))
-        // dir="ltr" pill: «1 USD = 50.12 ج.م»
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (dark) p.brand.copy(alpha = .2f) else p.mintWash).clickable(onClick = onFx).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(painterResource(R.drawable.lucide_dollar_sign), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(11.dp))
-                Text("1 USD = " + ExchangeDisplay.rateLabel(usdRate) + " ج.م", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand)
-            }
+            Text("${WeatherLatin.display(cityShort, english) { HomeProfileChrome.tr(it) }} ${shownWeather.tempC}° ${WeatherLatin.display(shownWeather.label, english) { HomeProfileChrome.tr(it) }}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else Spacer(Modifier.weight(1f))
+        val fxLabel = ExchangeDisplay.rateLabel(usdRate)
+        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            Text(if (fxLabel.isNotEmpty()) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to (fxLabel))) + if (usdStale) HomeProfileChrome.tr(" · آخر سعر") else "" else HomeProfileChrome.tr("1 دولار = … جنيه"),
+                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = 0.55f), maxLines = 1, softWrap = false)
         }
     }
 }

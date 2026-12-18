@@ -1,5 +1,6 @@
 package eg.rafeeq.app.support
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.storage.KeyValueStore
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,7 +42,12 @@ data class LocalTicket(
     val localOnly: Boolean = true,
     val thread: List<ThreadMessage> = emptyList(),
     /** The device fields the ticket carries (App.jsx:850). Empty on a ticket saved before this existed. */
-    val metaJson: String = ""
+    val metaJson: String = "",
+    /**
+     * The payment block when this ticket is a Pro request: which plan, how much, the transfer date, the screenshot and
+     * the account it belongs to, as one JSON object. Empty on every other ticket.
+     */
+    val paymentJson: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("kind", kind); put("name", name); put("email", email); put("text", text)
@@ -49,6 +55,7 @@ data class LocalTicket(
         put("unreadUser", unreadUser); put("tsMs", tsMs); put("updatedMs", updatedMs); put("localOnly", localOnly)
         val a = JSONArray(); thread.forEach { a.put(it.toJson()) }; put("thread", a)
         put("metaJson", metaJson)
+        put("paymentJson", paymentJson)
     }
 
     companion object {
@@ -69,7 +76,8 @@ data class LocalTicket(
                 val a = o.optJSONArray("thread") ?: JSONArray()
                 (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { ThreadMessage.fromJson(it) }
             } catch (e: Exception) { emptyList() },
-            metaJson = o.optString("metaJson")
+            metaJson = o.optString("metaJson"),
+            paymentJson = o.optString("paymentJson")
         )
     }
 }
@@ -118,7 +126,7 @@ class LocalTicketSource(private val store: KeyValueStore) : TicketSource {
 
 object TicketStore {
     const val KEY = "rafeeq_support_tickets"
-    const val LOAD_ERROR = "سجل المحادثات ما اتحمّلش. جرّب تاني."
+    val LOAD_ERROR = HomeProfileChrome.tr("سجل المحادثات ما اتحمّلش. جرّب تاني.")
 
     /** The seam's read: a stored list that will not parse is a failure to show, not an empty list to hide. */
     fun read(s: KeyValueStore): TicketLoad = try {

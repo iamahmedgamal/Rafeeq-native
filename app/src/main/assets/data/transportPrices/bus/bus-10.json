@@ -1,0 +1,552 @@
+[
+ {
+  "id": "gobus-98-36-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "05:15",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-36-Business Class DD-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Assiut ElMoalemin",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "Business Class DD",
+  "durationMinutes": 360,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=36&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "23:45",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-57-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Luxor",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "الاقصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 540,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=57&tripDate=07%2F12%2F2026",
+  "startFrom": 575,
+  "earliestDeparture": "22:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-1-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Hurghada",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "03:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-1-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Hurghada",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "الغردقة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=1&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "04:30",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-635-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "الكيلو 21",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "الكيلو 21"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=635&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "06:25",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-30-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Mansoura",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "المنصورة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=30&tripDate=07%2F12%2F2026",
+  "startFrom": 265,
+  "earliestDeparture": "08:40",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-104-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "El-Minya",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "المنيا"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=104&tripDate=07%2F12%2F2026",
+  "startFrom": 250,
+  "earliestDeparture": "12:50",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-104-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "El-Minya",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "المنيا"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=104&tripDate=07%2F12%2F2026",
+  "startFrom": 300,
+  "earliestDeparture": "05:15",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-78-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Port Said",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "بورسعيد",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "بورسعيد"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=78&tripDate=07%2F12%2F2026",
+  "startFrom": 240,
+  "earliestDeparture": "21:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-378-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Port Said Downtown",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 180,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=378&tripDate=07%2F12%2F2026",
+  "startFrom": 330,
+  "earliestDeparture": "01:00",
+  "departureCount": 11
+ },
+ {
+  "id": "gobus-98-40-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Dahab",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "دهب"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 640,
+  "earliestDeparture": "01:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-40-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Dahab",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "دهب"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 680,
+  "earliestDeparture": "02:20",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-40-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Dahab",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "دهب"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 600,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=40&tripDate=07%2F12%2F2026",
+  "startFrom": 1000,
+  "earliestDeparture": "23:50",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-64-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=64&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "08:26",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-64-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=64&tripDate=07%2F12%2F2026",
+  "startFrom": 350,
+  "earliestDeparture": "22:41",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-7-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "El Gouna",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "03:15",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-7-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "El Gouna",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=7&tripDate=07%2F12%2F2026",
+  "startFrom": 850,
+  "earliestDeparture": "04:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-63-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Qena",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "قنا"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 480,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=63&tripDate=07%2F12%2F2026",
+  "startFrom": 550,
+  "earliestDeparture": "22:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-18-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Moharam BK",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=18&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "06:25",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-51-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Sharm Gobus Station",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "02:20",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-51-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Sharm Gobus Station",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=51&tripDate=07%2F12%2F2026",
+  "startFrom": 800,
+  "earliestDeparture": "23:50",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-98-105-Super Go D-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Mallawy",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ملوي"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=105&tripDate=07%2F12%2F2026",
+  "startFrom": 275,
+  "earliestDeparture": "12:50",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-105-Elite Business Class M-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Mallawy",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ملوي"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=105&tripDate=07%2F12%2F2026",
+  "startFrom": 320,
+  "earliestDeparture": "05:15",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-145-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Miamy",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=145&tripDate=07%2F12%2F2026",
+  "startFrom": 285,
+  "earliestDeparture": "07:45",
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-98-145-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Sixth of october",
+  "destination": "Miamy",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 210,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=98&To=145&tripDate=07%2F12%2F2026",
+  "startFrom": 360,
+  "earliestDeparture": "22:41",
+  "departureCount": 1
+ },
+ {
+  "id": "horus-x-x-premium-2026-12-07-0c6964",
+  "operator": "Horus",
+  "origin": "السادس من اكتوبر",
+  "originAr": "السادس من اكتوبر",
+  "destination": "القاهرة",
+  "destinationAr": "القاهرة",
+  "serviceClass": "Premium",
+  "startFrom": 420.0,
+  "departureCount": 1,
+  "earliestDeparture": "07:00 صباحا",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://horustrans.com/BookingSearch?from=82&to=1&travelDate=2026-12-07&travelBackDate="
+ },
+ {
+  "id": "horus-x-x-smart-2026-12-07-f24488",
+  "operator": "Horus",
+  "origin": "السادس من اكتوبر",
+  "originAr": "السادس من اكتوبر",
+  "destination": "سوهاج",
+  "destinationAr": "سوهاج",
+  "serviceClass": "Smart",
+  "startFrom": 375.0,
+  "departureCount": 1,
+  "earliestDeparture": "11:00 مساء",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://horustrans.com/BookingSearch?from=82&to=44&travelDate=2026-12-07&travelBackDate="
+ }
+]

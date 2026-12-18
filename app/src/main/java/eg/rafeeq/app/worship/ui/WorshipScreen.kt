@@ -2,18 +2,21 @@ package eg.rafeeq.app.worship.ui
 
 import eg.rafeeq.app.ui.ltr
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -26,10 +29,14 @@ import eg.rafeeq.app.R
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -45,56 +52,136 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.Alexandria
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.fusion.FusionLineRow
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.rafeeqCard
+import eg.rafeeq.app.share.ShareCards
+import eg.rafeeq.app.share.ShareResultButton
 import eg.rafeeq.app.worship.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /** The five sub-tabs, in the legacy order (Worship.jsx:1116-1117). */
-private val TABS = listOf(
-    "prayers" to "المواقيت",
-    "quran" to "المصحف",
-    "adhkar" to "الأذكار",
-    "listen" to "الاستماع",
-    "tasbih" to "المسبحة"
+private val TABS get() = listOf(
+    "prayers" to WorshipChrome.tr("المواقيت"),
+    "quran" to WorshipChrome.tr("المصحف"),
+    "adhkar" to WorshipChrome.tr("الأذكار"),
+    "listen" to WorshipChrome.tr("الاستماع"),
+    "tasbih" to WorshipChrome.tr("المسبحة")
 )
 
 /** Lane A root: the sub-tab strip and the screen for the selected tab. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun WorshipScreen(services: AppServices, nav: Nav) {
+fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = null) {
     var tab by remember { mutableStateOf("prayers") }
     // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
     var readerPage by remember { mutableStateOf<Int?>(null) }
-    val p = LocalRafeeq.current
+    // Bookmarks are written by the reader (a full-screen overlay over this tab) and read by the
+    // mushaf home under it. The home's read is a plain value in composition, so without a key it
+    // kept the list it had before the reader opened and a fresh mark never showed (2026-12-15).
+    var bookmarksVersion by remember { mutableStateOf(0) }
+    // The new Mushaf module's graph: one instance for the tab and the reader. Its download
+    // adapter backs the MushafScreen download block, and its reader is the overlay below.
+    val context = LocalContext.current
+    val mushafModule = remember(services, context) { eg.rafeeq.app.mushaf.MushafModule.create(context, services) }
     Box(Modifier.fillMaxSize()) {
-    ScreenScaffold("العبادات", nav) {
-        // At 320dp four chips do not fit on one line; legacy wraps them rather than scrolling a half-cut label.
-        FlowRow(
-            Modifier.fillMaxWidth().semantics { contentDescription = "أقسام العبادات" },
+    ScreenScaffold(WorshipChrome.tr("العبادات"), nav) {
+        // One scrolling row: wrapping left «المسبحة» alone on a second line (video,
+        // 2026-12-14). The row scrolls instead, so every tab keeps its full label.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()) // edge-gate: allow worship tabs scroll horizontally so every tab keeps its full name instead of «المسبحة» alone on a second row; the half-visible chip at the edge is the scroll cue
+                .semantics { contentDescription = WorshipChrome.tr("أقسام العبادات") },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
             TABS.forEach { (id, label) ->
                 RfChip(label, selected = tab == id, onClick = { tab = id })
             }
         }
-        Spacer(Modifier.height(4.dp))
         when (tab) {
-            "prayers" -> PrayersScreen(services)
+            // Fusion (Ahmed, 2026-12-18 design reset): prayer times run the
+            // full width, 16dp from both edges — ScreenScaffold already
+            // insets lg (16dp) start and end. The old 64dp FAB lane on the
+            // physical right squeezed the whole tab left of centre; it is
+            // gone. The FAB itself is unchanged (44dp visual in a 48dp
+            // target, bottom-right) and the scaffold's bottom clearance
+            // still lets the last row scroll clear of it.
+            // Ahmed confirmed the removal on 2026-12-18 14:42 after
+            // seeing the before/after: «مش عايز زحزحة والعرض يكون
+            // كامل» — no whole-screen FAB lane anywhere, full width
+            // with 16dp on both sides, bottom clearance only. Do not
+            // restore a side lane here.
+            "prayers" -> Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+            ) {
+                PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
+            }
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it })
-            "listen" -> ListenScreen(services)
+            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion)
+            "listen" -> ListenScreen(services, player = remember { ListenPlayback.obtain(context) })
             else -> Text("", color = onInk())
         }
     }
     // Full screen over the tab: the reader owns the whole page while it is open.
+    // The new Mushaf module's reader (SVG downloads, 16 reciters, long-press play,
+    // single play/stop toggle). The old worship/ui reader is no longer mounted.
     val rp = readerPage
-    if (rp != null) MushafReaderScreen(services, rp, audio = services.audio, onClose = { readerPage = null })
+    if (rp != null) eg.rafeeq.app.mushaf.MushafReaderHost(
+        module = mushafModule,
+        startPage = rp,
+        onClose = { readerPage = null; bookmarksVersion += 1 }
+    )
     }
+}
+
+/**
+ * Qibla entry, inside the prayers tab after the next-prayer card. It used to
+ * sit between the tab strip and every tab's content, so Mushaf, adhkar,
+ * listening and tasbih all opened under a compass card that was not theirs.
+ */
+@Composable
+private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
+    val p = LocalRafeeq.current
+    // Fusion line row (>=65dp, 16dp sides) on the panel surface: radius
+    // 18, card colour, hairline — the same surface FusionPanel draws.
+    FusionLineRow(
+        title = WorshipChrome.tr("اتجاه القبلة"),
+        subtitle = WorshipChrome.tr("افتح البوصلة واعرف اتجاه الكعبة من مكانك."),
+        modifier = Modifier
+            .clip(RoundedCornerShape(FusionTokens.panelRadius))
+            .background(rafeeqCard())
+            .border(
+                1.dp,
+                if (LocalIsDark.current) p.nightLine else p.line,
+                RoundedCornerShape(FusionTokens.panelRadius),
+            ),
+        onClick = onOpenQibla,
+        leading = {
+            Canvas(Modifier.size(44.dp)) {
+                val c = Offset(size.width / 2, size.height / 2)
+                drawCircle(color = p.brand, radius = size.minDimension / 2 - 2.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
+                drawLine(p.brand, c, Offset(c.x + size.width * 0.22f, c.y - size.height * 0.30f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+                drawLine(p.goldText, c, Offset(c.x - size.width * 0.16f, c.y + size.height * 0.22f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+                drawCircle(color = p.nile, radius = 3.dp.toPx(), center = c)
+            }
+        },
+        trailing = {
+            // AutoMirrored forward chevron: left in Arabic, right in English.
+            Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(20.dp))
+        },
+    )
 }
 
 /** Where prayer times come from. The live implementation fetches AlAdhan timingsByCity; until it is wired the screens read the cache. */
@@ -112,23 +199,39 @@ object NoPrayerTimesSource : PrayerTimesSource {
 // <input type="time">, hint and all.
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
+fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOpenQibla: (() -> Unit)? = null, onOpenPage: ((Int) -> Unit)? = null) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     var gpsFix by remember { mutableStateOf<eg.rafeeq.app.core.GeoFix?>(null) }
     var gpsEnableError by remember { mutableStateOf("") }
-    val autoMode = WorshipCache.cityPreference(KvWorship(services.store)).isEmpty()
+    // GPS only when the person explicitly chose «حسب موقعي» (mode "auto").
+    // A fresh install defaults to Cairo; it must not silently adopt the
+    // device fix (an emulator's California) as the prayer place.
+    // State, not a one-time read: picking «حسب موقعي» or a governorate below must flip the
+    // permission panel and the place line in this same visit, not only after re-entering.
+    var autoMode by remember { mutableStateOf(store.get(WorshipCache.CITY_MODE_KEY) == "auto") }
     LaunchedEffect(autoMode) { if (autoMode && services.location.permitted) gpsFix = services.location.current() }
     val scope = rememberCoroutineScope()
-    val times: PrayerTimesSource = source ?: remember(services.http, gpsFix) {
-        val f = gpsFix
-        if (f != null) HttpPrayerTimesSource(services.http, true, f.lat, f.lng) else HttpPrayerTimesSource(services.http)
+    var cityKey by remember { mutableStateOf(WorshipCache.cityPreference(kv)) }
+    // The country pick rides on the web app's own keys, so a store carried over from the old app resumes on it.
+    var countryKey by remember { mutableStateOf(store.get(PrayerPicker.COUNTRY_KEY).orEmpty()) }
+    // Asr by shadow length: Shafi'i (the majority, Egypt's table) unless the person picks Hanafi.
+    var asrSchool by remember { mutableStateOf(AsrSchool.read(store)) }
+    // How the night is divided where the sun never reaches the Fajr/Isha angle (HighLatitude.kt).
+    var hlRule by remember { mutableStateOf(HighLatitudeRule.read(store)) }
+    var countryCity by remember { mutableStateOf(store.get(PrayerPicker.COUNTRY_CITY_KEY).orEmpty()) }
+    // Which place the times are for, resolved exactly as the web's prayerLocation resolves it: a picked country
+    // brings its own method and coordinates, a device fix brings the fix and no method, an Egyptian governorate
+    // takes the city-name path. A country pick travels the coordinate path, so it never meets the Cairo-only check.
+    val place = PrayerPicker.resolve(countryKey, countryCity, cityKey, gpsFix)
+    val times: PrayerTimesSource = source ?: remember(services.http, place, asrSchool, hlRule) {
+        if (place.byCoords) HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method, asrSchool, hlRule)
+        else HttpPrayerTimesSource(services.http, asrSchool = asrSchool, hlRule = hlRule)
     }
     val p = LocalRafeeq.current
     var tick by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    var cityKey by remember { mutableStateOf(WorshipCache.cityPreference(kv)) }
     var snapshot by remember { mutableStateOf(WorshipCache.snapshot(store)) }
     var calendar by remember { mutableStateOf(WorshipCache.calendar(store)) }
     var log by remember { mutableStateOf(WorshipCache.prayerLog(store)) }
@@ -140,26 +243,44 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
     // What the times are computed for (Worship.jsx:1262). Manual mode: the chosen city's name. GPS mode:
     // the reverse-geocoded device city, or «حسب موقع الجهاز» when that lookup finds nothing.
     var gov by remember { mutableStateOf("") }
-    LaunchedEffect(cityKey, gpsFix) {
+    LaunchedEffect(cityKey, countryKey, countryCity, gpsFix) {
         val fix = gpsFix
         gov = when {
+            countryKey.isNotEmpty() && countryKey != "EG" -> PrayerPicker.placeLabel(countryKey, countryCity, cityKey, false)
             cityKey.isNotBlank() -> PrayerCities.label(cityKey)
             fix != null -> eg.rafeeq.app.worship.DeviceCity.resolve(services.http, fix.lat, fix.lng)
-            // No fix and no city: legacy leaves this blank (prayerCityLabel('') is ''), so the line is the
-            // timezone alone rather than a claim about a device position we do not have.
-            else -> ""
+            // No explicit GPS choice and no chosen city: the default place is Cairo.
+            else -> WorshipChrome.tr("القاهرة")
         }
     }
 
     LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
     val now: Instant = remember(tick) { services.clock() }
 
+    val widgetContext = LocalContext.current
+    // The widget is fed from the same writer the cache uses, so it can never show a day the cache does not hold.
+    fun pushWidget(days: List<PrayerDay>, snap: PrayerDay?) {
+        eg.rafeeq.app.widget.PrayerWidgetPush.save(
+            widgetContext, days,
+            // gov is filled by an effect and can still be blank when the first fetch lands;
+            // the card's own place label (Cairo by default) is the fallback, never "".
+            place = snap?.gov?.takeIf { it.isNotBlank() } ?: gov.ifBlank {
+                PrayerPicker.placeLabel(countryKey, countryCity, cityKey, fromDevice = gpsFix != null)
+            },
+            method = snap?.methodName.orEmpty(),
+            dhikr = WorshipData.ADHKAR.map { it.text },
+        )
+    }
+
     suspend fun refresh() {
         refreshing = true
         failed = false
-        val today = LocalDate.ofInstant(now, PrayerCalendar.EGYPT)
+        val today = PrayerToday.today(now, place, snapshot?.timezone)
+        val window = PrayerMonthWindow.start(today)
         val days = try {
-            times.month(cityKey.ifBlank { null }, today.year, today.monthValue - 1)
+            times.month(place.city, window.year, window.monthValue)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) { null }
         refreshing = false
         if (days.isNullOrEmpty()) {
@@ -167,14 +288,26 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
         } else {
             calendar = days
             snapshot = (days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull())?.let { day ->
-                day.copy(gov = gov.ifBlank { PrayerCities.label(cityKey.ifBlank { null }) })
+                day.copy(gov = gov.ifBlank { PrayerCities.label(cityKey.ifBlank { "Cairo" }) })
             }
-            snapshot?.let { kv.set(WorshipCache.SNAPSHOT_KEY, it.toJsonString()) }
+            WorshipCache.saveDays(kv, days, snapshot) { fresh, snap -> pushWidget(fresh, snap) }
+            // Fresh days are the only moment the alarm window can be rebuilt from real times rather than the cache
+            // it already held. Off the main thread: the planner reads the store and sets the alarms.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                eg.rafeeq.app.notif.NotifReplan.fromStore(widgetContext, kv, services.clock().toEpochMilli())
+            }
         }
     }
-    LaunchedEffect(Unit) { if (snapshot == null && calendar.isEmpty()) refresh() }
+    // A launch always fetches, cache or no cache: cached days are the offline fallback, not a reason to skip.
+    // Keyed on the place, not Unit: picking another city/country (or a GPS fix
+    // arriving) used to leave the old place's times on screen until the tab was
+    // re-entered. The effect cancels the previous fetch when the place changes.
+    LaunchedEffect(place, asrSchool, hlRule) { if (PrayerLaunch.fetches(calendar.size)) refresh() }
 
     val state = WorshipHelpers.getDatedPrayerState(snapshot, calendar, now)
+    // Hoisted out of the card below: the travel note after the prayer rows reads it too.
+    val displayGov = if (!autoMode && (countryKey.isEmpty() || countryKey == "EG")) gov.ifBlank { WorshipChrome.tr("القاهرة") }
+        else snapshot?.gov.orEmpty().ifBlank { gov }
     val todayLog = log[state.todayKey] ?: emptyMap()
     val doneCount = PrayerCalendar.PRAYER_KEYS.count { todayLog[it] == true }
 
@@ -186,200 +319,414 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
             val urgent = progress.minsLeft <= 15
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "الصلاة الجاية: ${next.label}", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
-                    color = onInk(), modifier = Modifier.weight(1f)
+                    next.label, fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                    color = onInk(), modifier = Modifier.weight(1f), maxLines = 1, softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 // Worship.jsx:1239: the countdown itself turns amber inside the last quarter hour, not only the bar.
                 Text(
-                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
-                    color = if (urgent) p.warning else onAccent()
+                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                    color = if (urgent) p.warning else onAccent(), maxLines = 1, softWrap = false
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            Box(
-                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (LocalIsDark.current) p.nightLine else p.line)
-            ) {
-                Box(
-                    Modifier.fillMaxHeight().fillMaxWidth((progress.pct.coerceIn(0, 100)) / 100f)
-                        .background(if (urgent) p.brass else p.brand)
-                )
-            }
-        } else {
-            MutedText("المواقيت لسه ما وصلتش.")
+            // The shared bar, same as the home prayer card: gold fills with
+            // the time already gone (pct), Mint is what is left.
+            PrayerProgressBar(
+                elapsedFraction = progress.pct.coerceIn(0, 100) / 100f,
+                description = WorshipChrome.tr("الوقت المتبقي حتى صلاة {label}", mapOf("label" to (next.label))),
+            )
         }
-        Spacer(Modifier.height(10.dp))
+        // No second copy of the failure here: the single ErrorStateCompact
+        // below (message + «جرّب تاني») is the one place that says it.
 
-        // 1.2 city picker. Legacy is a <select> (Worship.jsx:1253, aria-label «مدينة مواقيت الصلاة») and so is this:
-        // twenty-odd cities as chips pushed the times down the card, and a select cuts no label.
-        var cityMenu by remember { mutableStateOf(false) }
-        val cityOptions = listOf("" to "حسب موقعي") + PrayerCities.CITIES
-        ExposedDropdownMenuBox(expanded = cityMenu, onExpandedChange = { cityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "مدينة مواقيت الصلاة" }) {
+        var controlsOpen by rememberSaveable { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                // Short place line on one line: «القاهرة · هيئة المساحة» —
+                // the full authority name wrapped with «العامة للمساحة» as an
+                // orphan second line. The full method stays in the note
+                // under the prayer rows.
+                listOf(
+                    displayGov.ifBlank { WorshipChrome.tr("القاهرة") },
+                    methodLabel(state.today?.methodId).ifBlank { WorshipChrome.tr("الهيئة المصرية العامة للمساحة") }
+                        .replace(WorshipChrome.tr("الهيئة المصرية العامة للمساحة"), WorshipChrome.tr("هيئة المساحة"))
+                ).joinToString(" · "),
+                modifier = Modifier.weight(1f),
+                fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
+                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.width(8.dp))
+            // «غيّر المكان» is a real bordered button, not bare text inside
+            // a whole-row tap target. Fusion floor: a 48dp target.
+            Box(
+                Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(12.dp))
+                    .clickable { controlsOpen = !controlsOpen }
+                    .semantics { contentDescription = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان") }
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent(), maxLines = 1, softWrap = false)
+                    Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.caption, color = onAccent())
+                }
+            }
+        }
+        if (controlsOpen) {
+        // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
+        // a city select for a country that ships a city list, a plain note for one that does not, and the governorate
+        // select for Egypt alone. Same labels, same aria-labels, same order of options.
+        var countryMenu by remember { mutableStateOf(false) }
+        var countryCityMenu by remember { mutableStateOf(false) }
+        val countryOptions = remember { PrayerPicker.countryOptions() }
+        ExposedDropdownMenuBox(expanded = countryMenu, onExpandedChange = { countryMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("دولة مواقيت الصلاة") }) {
             OutlinedTextField(
-                value = cityOptions.firstOrNull { it.first == cityKey }?.second ?: "حسب موقعي",
+                value = countryOptions.firstOrNull { it.first == countryKey }?.second ?: countryOptions.first().second,
                 onValueChange = {}, readOnly = true,
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryMenu) },
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
-            ExposedDropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
-                cityOptions.forEach { (key, chipLabel) ->
-                    DropdownMenuItem(text = { Text(chipLabel, fontSize = 13.sp) }, onClick = {
-                        cityMenu = false
-                        cityKey = key
-                        if (key.isEmpty()) {
+            ExposedDropdownMenu(expanded = countryMenu, onDismissRequest = { countryMenu = false }) {
+                countryOptions.forEach { (code, label) ->
+                    DropdownMenuItem(text = { Text(label, fontSize = RafeeqType.body) }, onClick = {
+                        countryMenu = false
+                        countryKey = code
+                        countryCity = ""
+                        store.set(PrayerPicker.COUNTRY_KEY, code)
+                        store.set(PrayerPicker.COUNTRY_CITY_KEY, "")
+                        cityKey = ""
+                        if (code.isEmpty()) {
+                            autoMode = true
                             kv.set(WorshipCache.CITY_MODE_KEY, "auto")
                             kv.set(WorshipCache.CITY_KEY, "Cairo")
                             // Ask for location only now, when the person actually turns GPS mode on.
-                            scope.launch {
-                                if (services.location.requestPermission()) gpsFix = services.location.current()
-                            }
+                            scope.launch { if (services.location.requestPermission()) gpsFix = services.location.current() }
                         } else {
-                            kv.set(WorshipCache.CITY_MODE_KEY, "manual")
-                            kv.set(WorshipCache.CITY_KEY, key)
                             gpsFix = null
+                            // «country» is the web's own mode for a picked country; Egypt keeps the manual city mode.
+                            autoMode = false
+                            kv.set(WorshipCache.CITY_MODE_KEY, if (code == "EG") "manual" else "country")
+                            if (code == "EG") kv.set(WorshipCache.CITY_KEY, "Cairo")
                         }
                     })
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
+        if (PrayerPicker.showsCities(countryKey)) {
+            val countryCities = remember(countryKey) { PrayerPicker.cityOptions(countryKey) }
+            ExposedDropdownMenuBox(expanded = countryCityMenu, onExpandedChange = { countryCityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("مدينة مواقيت الصلاة جوه الدولة") }) {
+                OutlinedTextField(
+                    value = countryCities.firstOrNull { it.first == countryCity }?.second ?: countryCities.firstOrNull()?.second.orEmpty(),
+                    onValueChange = {}, readOnly = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryCityMenu) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                )
+                ExposedDropdownMenu(expanded = countryCityMenu, onDismissRequest = { countryCityMenu = false }) {
+                    countryCities.forEach { (cityAr, label) ->
+                        DropdownMenuItem(text = { Text(label, fontSize = RafeeqType.body) }, onClick = {
+                            countryCityMenu = false
+                            countryCity = cityAr
+                            store.set(PrayerPicker.COUNTRY_CITY_KEY, cityAr)
+                        })
+                    }
+                }
+            }
+        }
+        if (PrayerPicker.showsNoCityListNote(countryKey)) {
+            MutedText(WorshipChrome.tr("البلد دي معروضة بمدينتها الأكبر، مفيش قايمة مدن ليها."))
+        }
+        if (PrayerPicker.showsGovernorates(countryKey)) {
+            // The governorate select: legacy is a <select> (Worship.jsx:1253, aria-label «مدينة مواقيت الصلاة») and so
+            // is this. Twenty-odd cities as chips pushed the times down the card, and a select cuts no label.
+            var cityMenu by remember { mutableStateOf(false) }
+            val cityOptions = listOf("" to WorshipChrome.tr("حسب موقعي")) + PrayerCities.CITIES
+            // Item 25: the field showed «حسب موقعي» and the menu's first row said it again, one above the other. The
+            // field names the state now («موقعي الحالي»); the row keeps the words of the choice itself.
+            val cityFieldText = if (cityKey.isBlank()) (if (autoMode) WorshipChrome.tr("موقعي الحالي") else WorshipChrome.tr("القاهرة")) else cityOptions.firstOrNull { it.first == cityKey }?.second ?: WorshipChrome.tr("القاهرة")
+            ExposedDropdownMenuBox(expanded = cityMenu, onExpandedChange = { cityMenu = it }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("مدينة مواقيت الصلاة") }) {
+                OutlinedTextField(
+                    value = cityFieldText,
+                    onValueChange = {}, readOnly = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                )
+                ExposedDropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
+                    cityOptions.forEach { (key, chipLabel) ->
+                        DropdownMenuItem(text = { Text(chipLabel, fontSize = RafeeqType.body) }, onClick = {
+                            cityMenu = false
+                            cityKey = key
+                            if (key.isEmpty()) {
+                                autoMode = true
+                                kv.set(WorshipCache.CITY_MODE_KEY, "auto")
+                                kv.set(WorshipCache.CITY_KEY, "Cairo")
+                                // Ask for location only now, when the person actually turns GPS mode on.
+                                scope.launch {
+                                    if (services.location.requestPermission()) gpsFix = services.location.current()
+                                }
+                            } else {
+                                autoMode = false
+                                kv.set(WorshipCache.CITY_MODE_KEY, "manual")
+                                kv.set(WorshipCache.CITY_KEY, key)
+                                gpsFix = null
+                            }
+                        })
+                    }
+                }
+            }
+        }
+        // Asr school, explicit: the default is Shafi'i exactly as before; Hanafi moves Asr to
+        // shadow factor 2. Picking clears the cached days first, so no Shafi'i day can be shown
+        // (or scheduled, or pushed to the widget) under a Hanafi pick while the fetch runs.
+        Text(WorshipChrome.tr("وقت العصر"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
+        MutedText(WorshipChrome.tr("الافتراضي شافعي زي جدول مصر. لو بتتبع المذهب الحنفي، العصر بيبدأ لما ظل الحاجة يبقى ضعف طولها، وبيتأخر عن الافتراضي."))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AsrSchool.entries.forEach { school ->
+                RfChip(school.label, selected = asrSchool == school, onClick = {
+                    if (asrSchool != school) {
+                        asrSchool = school
+                        AsrSchool.save(store, school)
+                        kv.remove(WorshipCache.SNAPSHOT_KEY)
+                        kv.remove(WorshipCache.CALENDAR_KEY)
+                        snapshot = null
+                        calendar = emptyList()
+                    }
+                })
+            }
+        }
+        MutedText(asrSchool.note)
+        // High-latitude rule, explicit like Asr: it only ever touches a day the provider could
+        // not answer for. Picking clears the cached days first, so no day divided by the old
+        // rule is shown or scheduled under the new pick while the fetch runs.
+        Text(WorshipChrome.tr("قاعدة خطوط العرض العالية"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
+        MutedText(WorshipChrome.tr("في البلاد اللي الشمس فيها مش بتوصل لزاوية الفجر والعشاء (زي شمال أوروبا في الصيف)، الليل بيتقسم بقاعدة منشورة. القاعدة بتتطبق على الأيام اللي المزوّد مش قادر يحسبها بس."))
+        HighLatitudeRule.entries.forEach { rule ->
+            RfChip(rule.label, selected = hlRule == rule, onClick = {
+                if (hlRule != rule) {
+                    hlRule = rule
+                    HighLatitudeRule.save(store, rule)
+                    kv.remove(WorshipCache.SNAPSHOT_KEY)
+                    kv.remove(WorshipCache.CALENDAR_KEY)
+                    snapshot = null
+                    calendar = emptyList()
+                }
+            })
+        }
+        MutedText(hlRule.note + WorshipChrome.tr(" بتوصي بيها ") + hlRule.source + ".")
+        }
         // 1.3 governorate + timezone
         val tz = state.timezone
         // Built from the parts that exist: in auto mode there is no city name, and joining a blank one left a
         // separator with nothing in front of it ("· توقيت مصر").
+        // A cached snapshot from an earlier GPS fix must not rename the
+        // default Cairo place (the «كاليفورنيا · توقيت مصر» line).
         val tzLine = listOfNotNull(
-            (snapshot?.gov.orEmpty().ifBlank { gov }).takeIf { it.isNotBlank() },
-            (if (tz == "Africa/Cairo") "توقيت مصر" else tz).takeIf { it.isNotBlank() }
+            displayGov.takeIf { it.isNotBlank() },
+            (if (tz == "Africa/Cairo") WorshipChrome.tr("توقيت مصر") else tz).takeIf { it.isNotBlank() }
         ).joinToString(" · ")
-        MutedText(tzLine)
-        // 1.4 method line
-        // Worship.jsx:1263 - the method's own name from the id table wins; the fallbacks only cover a day
-        // cached before the method came back.
-        val mLabel = methodLabel(state.today?.methodId)
-            .ifBlank { if (cityKey.isBlank()) "الحساب المعتمدة في منطقتك" else "الهيئة المصرية العامة للمساحة" }
-        MutedText("المواقيت حسب طريقة $mLabel")
+        // The header row above already names the place and the Egyptian method, and the
+        // method line under the prayer rows states the calculation method in full, so
+        // neither is repeated inside the card. The timezone line stays only when it
+        // says something the header does not: a place outside Egypt.
+        if (tz != "Africa/Cairo" && tzLine.isNotBlank()) MutedText(tzLine)
         // Worship.jsx:1264-1266, native wording only: the browser sentences describe a browser we are not.
-        val placeName = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "القاهرة" }
+        val placeName = displayGov.ifBlank { WorshipChrome.tr("القاهرة") }
         val panels = prayerPermissionPanels(
-            cityChosen = cityKey.isNotBlank(), hasFix = gpsFix != null,
+            cityChosen = cityKey.isNotBlank() || !autoMode, hasFix = gpsFix != null,
             location = services.location.state, notifications = services.notifPermission.state
         )
         if (panels.locationRefused || panels.locationNotGranted) {
             if (panels.locationRefused) {
+                // R55: the control says what pressing it does. The instruction to the reader belongs in the
+                // sentence above it, not on the button.
                 RfAmberNote(
-                    "صلاحية الموقع مقفولة، فبنعرض مواقيت $placeName ومش متظبطة على مكانك.",
-                    "افتح الإعدادات وفعّل الموقع"
+                    WorshipChrome.tr("صلاحية الموقع مقفولة، فبنعرض مواقيت {place} ومش متظبطة على مكانك. افتح الإعدادات وفعّل الموقع.", mapOf("place" to (placeName))),
+                    WorshipChrome.tr("افتح الإعدادات")
                 ) { services.appSettings.openLocationSettings() }
             } else {
-                RfInlineAction(
-                    "صلاحية الموقع مش متاحة، فبنعرض مواقيت $placeName.",
-                    "استخدم موقعي الحالي"
+                // R55: an ungranted permission is a button a person can press, labelled «اسمح». The underlined
+                // line it used to be read as a footnote, and a footnote is not a permission request.
+                RfAmberNote(
+                    WorshipChrome.tr("صلاحية الموقع مش متاحة، فبنعرض مواقيت {place}.", mapOf("place" to (placeName))),
+                    WorshipChrome.tr("اسمح")
                 ) {
                     scope.launch {
                         gpsEnableError = ""
                         val fix = if (services.location.requestPermission()) services.location.current() else null
-                        if (fix != null) gpsFix = fix else gpsEnableError = "تعذر تحديد موقعك حالياً."
+                        if (fix != null) gpsFix = fix else gpsEnableError = WorshipChrome.tr("تعذر تحديد موقعك حالياً.")
                     }
                 }
             }
         }
         // Worship.jsx:1267 - the lookup failed after the tap.
         if (gpsEnableError.isNotEmpty()) {
-            Text(gpsEnableError, fontSize = 12.sp, color = androidx.compose.ui.graphics.Color(0xFFB91C1C), modifier = Modifier.padding(bottom = 8.dp))
+            Text(gpsEnableError, fontSize = RafeeqType.caption, color = p.failure, modifier = Modifier.padding(bottom = 8.dp))
         }
         if (panels.notificationsRefused) {
             RfAmberNote(
-                "الإشعارات مقفولة، فتنبيه الأذان ومواقيت الصلاة مش هيوصلك.",
-                "افتح الإعدادات وفعّل الإشعارات"
+                WorshipChrome.tr("الإشعارات مقفولة، فتنبيه الأذان ومواقيت الصلاة مش هيوصلك. افتح الإعدادات وفعّل الإشعارات."),
+                WorshipChrome.tr("افتح الإعدادات")
             ) { services.appSettings.openNotificationSettings() }
         }
     }
 
-    Spacer(Modifier.height(10.dp))
+    if (onOpenQibla != null) QiblaEntryCard(onOpenQibla)
 
     // 1.9 / 1.10 refresh line
     // One sentence per state, never both: with nothing on screen the card's own line is the whole message;
     // a failed refresh only gets the compact row when there are times already showing that it failed to replace.
     val hasTimes = !state.today?.timings.isNullOrEmpty()
-    if (refreshing && hasTimes) {
-        LoadingState("جاري تحديث المواقيت...")
+    if (refreshing) {
+        LoadingState(WorshipChrome.tr("جاري تحديث المواقيت..."))
     } else if (failed && hasTimes) {
-        ErrorStateCompact("المواقيت ما اتحدثتش.", onRetry = { refreshing = false; failed = false }, retryLabel = "جرّب تاني")
+        ErrorStateCompact(WorshipChrome.tr("المواقيت ما اتحدثتش."), onRetry = { scope.launch { refresh() } }, retryLabel = WorshipChrome.tr("جرّب تاني"))
+    } else if (PrayerRefreshLine.showsNoTimesLine(failed, hasTimes)) {
+        // Nothing on screen to replace, so the person is told why the card is empty instead of being shown an
+        // empty card with no explanation.
+        ErrorStateCompact(PrayerRefreshLine.NO_TIMES, onRetry = { scope.launch { refresh() } }, retryLabel = PrayerRefreshLine.RETRY)
     }
 
     // 1.11 hijri + date
     if (snapshot != null) {
         val hijri = WorshipDateFormat.hijriApiToWords(snapshot!!.hijri)
-        val readable = WorshipDateFormat.dmy(snapshot!!.date)
+        val readable = WorshipDateFormat.arabicDate(snapshot!!.date)
         val line = listOfNotNull(hijri.takeIf { it.isNotBlank() }, readable).joinToString(" · ")
         if (line.isNotBlank()) MutedText(line)
-        Spacer(Modifier.height(8.dp))
     }
 
-    // 1.12 the prayer rows, six of them: sunrise is listed with the prayers but is not one of the five fard
-    RfCard {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // A day the high-latitude rule could not put in order prints no clock at all, like the web:
+    // the warning stands where the times would be, and nothing is scheduled for it either.
+    val timesUsable = state.today?.let { HighLatitude.dayUsable(it) } ?: false
+    state.today?.timeWarning?.takeIf { it.isNotBlank() }?.let { warning ->
+        MutedText(warning + WorshipChrome.tr(" مش هيتعرض وقت ولا هيتبعت تنبيه ولا أذان على اليوم ده."))
+    }
+
+    // 1.12 the prayer rows, six of them: sunrise is listed with the prayers but is not one of the five fard.
+    // Fusion panel (radius 18, 16dp sides) at the scaffold's full width:
+    // 16dp from both screen edges, no lane, no leftward shift.
+    val anyShownTime = timesUsable && PrayerCalendar.TIMES_LIST.any { (key, _) ->
+        PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key)) != "\u2014"
+    }
+    // With no usable day the single error/loading line above is the whole
+    // message; an empty rows card would repeat it a second and third time.
+    // Zero gap inside the times panel: six 52dp rows (not 65dp — six
+    // Fusion rows made the panel 390dp+ of mostly air) stack directly,
+    // the next-prayer wash carrying the separation.
+    if (anyShownTime) FusionPanel(modifier = Modifier.fillMaxWidth(), contentSpacing = 0.dp) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
-            Text("مواقيت الصلاة", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+            Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         }
         for ((key, label) in PrayerCalendar.TIMES_LIST) {
-            val time = state.today?.timings?.get(key)
+            val time = if (timesUsable) state.today?.timings?.get(key) else null
             val isNext = state.next?.key == key
+            // A 52dp row, not FusionLineRow's >=65dp: six of those made
+            // this panel dominate the tab. Still above the 48dp floor,
+            // one title size for name and time alike (Ahmed's rule for
+            // this list), next prayer marked by the wash below.
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                Modifier.fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (isNext) p.mintWash.copy(alpha = if (LocalIsDark.current) 0.18f else 0.55f) else Color.Transparent)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(label, fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = onInk())
-                Text(PrayerCalendar.formatPrayerTime(time), fontSize = 14.sp, fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, color = if (isNext) onAccent() else onInk())
+                // One size and weight for every row, name and time alike
+                // (Ahmed: morning and evening rows looked like different
+                // fonts — the time was 20sp against the name's 16sp, and the
+                // next prayer was ExtraBold against SemiBold/Bold, so the
+                // "different" row moved through the day). The next prayer is
+                // marked by its background and accent colour only.
+                Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = onInk(), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                val shown = PrayerCalendar.formatPrayerTime(time, key = key)
+                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = if (isNext) onAccent() else onInk(), maxLines = 1, softWrap = false)
             }
         }
     }
 
-    Spacer(Modifier.height(10.dp))
+
+    // Share today's times as a clean card with the download link (Ahmed, 2026-12-17).
+    // Only when the times on screen are usable — never share a blank or warned day.
+    if (timesUsable && hasTimes) {
+        ShareResultButton(WorshipChrome.tr("شارك المواقيت"), kind = "prayer") {
+            val dateLabel = snapshot?.let {
+                listOf(
+                    WorshipDateFormat.hijriApiToWords(it.hijri),
+                    WorshipDateFormat.arabicDate(it.date),
+                ).filterNotNull().filter { part -> part.isNotBlank() }.joinToString(" · ")
+            } ?: ""
+            ShareCards.prayer(
+                place = displayGov,
+                dateLabel = dateLabel,
+                times = PrayerCalendar.TIMES_LIST.map { (key, label) ->
+                    label to PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key), key = key)
+                },
+                english = eg.rafeeq.app.i18n.Strings.lang == "en",
+            )
+        }
+    }
 
     // 1.13 / 1.14 the two notes legacy keeps collapsed under the card (Worship.jsx:1281 and :1289)
-    val placeNameEarly = snapshot?.gov.orEmpty().ifBlank { gov }.ifBlank { "موقعك" }
+    val placeNameEarly = displayGov.ifBlank { WorshipChrome.tr("موقعك") }
     val tzRaw = state.timezone
-    val tzText = if (tzRaw == "Africa/Cairo") "توقيت مصر (Africa/Cairo)" else tzRaw
-    RfDisclosure("الصلاة في السفر") {
+    val tzText = if (tzRaw == "Africa/Cairo") WorshipChrome.tr("توقيت مصر (Africa/Cairo)") else tzRaw
+    RfDisclosure(WorshipChrome.tr("الصلاة في السفر")) {
         MutedText(
-            "المواقيت دي محسوبة على: $placeNameEarly · $tzText. لو مسافر برة مصر، اختار «حسب موقعي» من القايمة فوق " +
-                "واسمح بصلاحية الموقع، والمواقيت هتتظبط على مكانك الحالي حسب طريقة البلد اللي انت فيها."
+            WorshipChrome.tr(
+                "المواقيت دي محسوبة على: {place} · {tz}. لو مسافر برة مصر، اختار «حسب موقعي» من القايمة فوق واسمح بصلاحية الموقع، والمواقيت هتتظبط على مكانك الحالي حسب طريقة البلد اللي انت فيها.",
+                mapOf("place" to placeNameEarly, "tz" to tzText)
+            )
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "إرشادات دار الإفتاء للصلاة في السفر", fontSize = 12.sp, fontWeight = FontWeight.Bold,
-            color = onAccent(), modifier = Modifier.clickable { services.urlOpener.open("https://www.dar-alifta.org/ar/articles/details/4085/") }
-        )
+        // Polish (2026-12-10): the Dar Al-Ifta link lived here — it is listed in
+        // «مصادر المعلومات» in «حسابي» now; the guidance text stays.
     }
-    RfDisclosure("مصدر المواقيت") {
-        MutedText(
-            "AlAdhan · طريقة ${methodLabel(state.today?.methodId).ifBlank { "الهيئة المصرية العامة للمساحة" }}. " +
-                "قارن المواقيت بأذان مسجدك المحلي."
-        )
-    }
+    // Item 13 (2026-12-09): the method stays on the screen, the source name does not — sources live only
+    // in «مصادر المعلومات» in «حسابي».
+    MutedText(
+        WorshipChrome.tr("المواقيت حسب طريقة {method}", mapOf("method" to methodLabel(state.today?.methodId).ifBlank { WorshipChrome.tr("الهيئة المصرية العامة للمساحة") })) + ". " +
+            WorshipChrome.tr("قارن المواقيت بأذان مسجدك المحلي.")
+    )
 
-    Spacer(Modifier.height(10.dp))
 
     // 1.15 fasting reminder
-    val fasting = WorshipHelpers.getFastingReminder(snapshot?.hijri ?: "", now, PrayerCalendar.EGYPT)
+    val egyptDay = eg.rafeeq.app.worship.HijriEgypt.dayFor(
+        java.time.Instant.ofEpochMilli(now.toEpochMilli()).atZone(PrayerCalendar.EGYPT).toLocalDate().toString()
+    )
+    // Today's fast ends at Maghrib (same rule as HomeRoute): after it the
+    // card must not still say «صيام الخميس» on Thursday evening. Maghrib
+    // comes from today's dated prayer day; with no timings, the next
+    // prayer still tells us — Isha next, or tomorrow's Fajr next, means
+    // Maghrib has passed.
+    val nextPrayer = state.next
+    val afterMaghrib = state.today
+        ?.let { PrayerCalendar.prayerInstant(it.dateKey, it.timings["Maghrib"], PrayerCalendar.EGYPT) }
+        ?.let { !now.isBefore(it) }
+        ?: (nextPrayer?.key == "Isha" ||
+            (nextPrayer?.key == "Fajr" && nextPrayer.dateKey != state.todayKey))
+    val fasting = WorshipHelpers.getFastingReminder(
+        if (egyptDay?.resolved == true) egyptDay.key() else snapshot?.hijri ?: "",
+        now, PrayerCalendar.EGYPT, unresolved = egyptDay?.resolved != true,
+        afterMaghrib = afterMaghrib,
+    )
     if (fasting != null) {
         RfCard {
-            Text(fasting.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
+            Text(fasting.title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
             MutedText(fasting.detail)
         }
-        Spacer(Modifier.height(10.dp))
     }
 
     // 1.16 khatma planner
-    SectionTitle("منظم ختمة القرآن")
+    SectionTitle(WorshipChrome.tr("منظم ختمة القرآن"))
     RfCard {
         // Worship.jsx:1300 - a <select> of "ختمة N يوماً", not chips.
         var planMenu by remember { mutableStateOf(false) }
         androidx.compose.material3.ExposedDropdownMenuBox(expanded = planMenu, onExpandedChange = { planMenu = it }) {
             OutlinedTextField(
-                value = "ختمة $khatmaPlan يوماً",
+                value = WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (khatmaPlan))),
                 onValueChange = {},
                 readOnly = true,
                 trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = planMenu) },
@@ -387,64 +734,63 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
             )
             ExposedDropdownMenu(expanded = planMenu, onDismissRequest = { planMenu = false }) {
                 Khatma.PLANS.forEach { days ->
-                    DropdownMenuItem(text = { Text("ختمة $days يوماً") }, onClick = {
+                    DropdownMenuItem(text = { Text(WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (days)))) }, onClick = {
                         planMenu = false; khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days)
                     })
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
-        MutedText("الورد اليومي: ${Khatma.pagesPerDay(khatmaPlan)} صفحة يومياً (حوالي ${Khatma.pagesPerSalah(khatmaPlan)} صفحات بعد كل صلاة).")
+        MutedText(WorshipChrome.tr("الورد اليومي: {pages} صفحة يومياً (حوالي {per} صفحات بعد كل صلاة).", mapOf("pages" to (Khatma.pagesPerDay(khatmaPlan)), "per" to (Khatma.pagesPerSalah(khatmaPlan)))))
         val page = WirdResumeReader.readWirdResume(kv, now)?.page ?: 1
-        MutedText("تقدمك الحالي: صفحة $page من ${Khatma.TOTAL_PAGES} (${ltr("${Khatma.progressPercent(page)}%")}).")
-        Spacer(Modifier.height(6.dp))
+        MutedText(WorshipChrome.tr("تقدمك الحالي: صفحة {page} من {total} ({pct}%)", mapOf("page" to page, "total" to Khatma.TOTAL_PAGES, "pct" to Khatma.progressPercent(page))) + ".")
         val todayKey = state.todayKey
         val marked = todayKey in khatmaDays
         RfButton(
-            if (marked) "✓ خلّصت ورد النهاردة" else "علّم إني خلّصت ورد النهاردة",
+            if (marked) WorshipChrome.tr("✓ خلّصت ورد النهاردة") else WorshipChrome.tr("علّم إني خلّصت ورد النهاردة"),
             onClick = {
                 khatmaDays = if (marked) khatmaDays - todayKey else Khatma.trim(khatmaDays + todayKey)
                 WorshipCache.saveKhatmaDays(store, khatmaDays)
             }
         )
         val streak = Khatma.streak(khatmaDays, LocalDate.parse(todayKey))
-        if (streak > 0) MutedText("$streak ${if (streak == 1) "يوم" else "أيام"} ورا بعض")
+        if (streak > 0) MutedText(if (streak == 1) WorshipChrome.tr("{n} يوم ورا بعض", mapOf("n" to streak)) else WorshipChrome.tr("{n} أيام ورا بعض", mapOf("n" to streak)))
         // Worship.jsx:1316 - an optional daily reminder: the time field, «إلغاء» once one is set, and a note
         // when the notification could not be scheduled.
-        Spacer(Modifier.height(6.dp))
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            MutedText("تذكير يومي اختياري")
+            MutedText(WorshipChrome.tr("تذكير يومي اختياري"))
             Box(
-                Modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, p.line, RoundedCornerShape(10.dp))
-                    .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp)
+                Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget)
+                    .clip(RoundedCornerShape(10.dp)).border(1.dp, p.line, RoundedCornerShape(10.dp))
+                    .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
-                    if (khatmaRemind.isEmpty()) "اضغط لتحديد الوقت" else khatmaRemind,
-                    fontSize = 12.sp,
+                    if (khatmaRemind.isEmpty()) WorshipChrome.tr("اضغط لتحديد الوقت") else khatmaRemind,
+                    fontSize = RafeeqType.caption,
                     fontWeight = if (khatmaRemind.isEmpty()) FontWeight.Normal else FontWeight.Bold,
                     color = if (khatmaRemind.isEmpty()) onInk().copy(alpha = 0.6f) else onInk(),
                     modifier = Modifier.semantics {
-                        contentDescription = "وقت التذكير اليومي"
+                        contentDescription = WorshipChrome.tr("وقت التذكير اليومي")
                     }
                 )
             }
             if (khatmaRemind.isNotEmpty()) {
                 Text(
-                    "إلغاء",
-                    fontSize = 12.sp,
+                    WorshipChrome.tr("إلغاء"),
+                    fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.Bold,
-                    color = p.brand,
+                    color = p.brandText,
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                         khatmaRemind = ""
                         WorshipCache.saveKhatmaRemind(store, "")
                         services.notifier.cancel(KhatmaReminder.NOTIF_ID)
                         remindNote = ""
-                    }.padding(vertical = 4.dp)
+                    }.padding(horizontal = 8.dp, vertical = 4.dp).wrapContentHeight(Alignment.CenterVertically)
                 )
             }
         }
@@ -456,15 +802,15 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
             )
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { pickTime = false },
-                title = { Text("وقت التذكير اليومي", fontSize = 14.sp, fontWeight = FontWeight.Bold) },
+                title = { Text(WorshipChrome.tr("وقت التذكير اليومي"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
                 text = { androidx.compose.material3.TimePicker(state = picker) },
                 confirmButton = {
                     Text(
-                        "تم",
-                        fontSize = 13.sp,
+                        WorshipChrome.tr("تم"),
+                        fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
-                        color = p.brand,
-                        modifier = Modifier.clickable {
+                        color = p.brandText,
+                        modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                             val time = "%02d:%02d".format(picker.hour, picker.minute)
                             khatmaRemind = time
                             WorshipCache.saveKhatmaRemind(store, time)
@@ -473,31 +819,53 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                             )
                             remindNote = if (ok) "" else KhatmaReminder.UNSCHEDULED_NOTE
                             pickTime = false
-                        }.padding(8.dp)
+                        }.padding(horizontal = 8.dp, vertical = 8.dp).wrapContentHeight(Alignment.CenterVertically)
                     )
                 },
                 dismissButton = {
-                    Text("إلغاء", fontSize = 13.sp, modifier = Modifier.clickable { pickTime = false }.padding(8.dp))
+                    Text(WorshipChrome.tr("إلغاء"), fontSize = RafeeqType.body, modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { pickTime = false }.padding(8.dp).wrapContentHeight(Alignment.CenterVertically))
                 }
             )
         }
     }
 
-    Spacer(Modifier.height(10.dp))
+
+    // 1.16b «كمّل وردك» — moved from Home (brief item 7, 2026-12-10): the resume card lives on the
+    // prayer screen now, as its own standalone card. Same state Home read (WirdResumeReader over the
+    // same store keys), same rule (shown only when the person has read something), same label; the tap
+    // opens the reader directly at the resume page instead of dropping the person on the worship lane.
+    val wirdResume = WirdResumeReader.readWirdResume(kv, now)
+    if (wirdResume != null) {
+        val wirdLabel = WirdResumeReader.wirdResumeLabel(wirdResume) +
+            (wirdResume.audio?.takeIf { it.page == wirdResume.page }?.let { WorshipChrome.tr(" · آخر تلاوة آية {n}", mapOf("n" to (it.ayah))) } ?: "")
+        RfCard {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
+                    .clickable { onOpenPage?.invoke(wirdResume.page) }.padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                }
+                Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(16.dp))
+            }
+        }
+    }
 
     // 1.17 prayer log
-    SectionTitle("متابعة صلوات اليوم")
+    SectionTitle(WorshipChrome.tr("متابعة صلوات اليوم"))
     RfCard {
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
-        Text("${ltr("$doneCount / 5")} فروض", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onInk())
-        Spacer(Modifier.height(8.dp))
+        Text(WorshipChrome.tr("{x} / 5 فروض", mapOf("x" to ltr("$doneCount / 5"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {
                 val on = todayLog[key] == true
                 val line = if (on) p.brand else p.line
                 val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
-                val tint = if (on) Color.White else onInk()
+                val tint = if (on) p.paper else onInk()
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                         .background(fill)
@@ -513,16 +881,17 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null) {
                 ) {
                     Icon(
                         painterResource(if (on) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
-                        contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) Color.White else line
+                        contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) p.paper else line
                     )
-                    Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = tint, maxLines = 1)
+                    // Two lines, not one: five cells share the row, and a 12sp «المغرب» in a fifth of 320dp
+                    // would otherwise lose a letter it used to fit at 11sp.
+                    Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = tint, maxLines = 2, textAlign = TextAlign.Center)
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
         // Worship.jsx:1343 - the month grid lives inside this card, collapsed, and carries no header of
         // its own: the summary line is the whole label.
-        RfDisclosure("سجل الشهر الحالي") { MonthGrid(log, state.todayKey) }
+        RfDisclosure(WorshipChrome.tr("سجل الشهر الحالي")) { MonthGrid(log, state.todayKey) }
     }
 }
 
@@ -544,7 +913,7 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                         else -> if (dark) p.night2 else p.paper
                     }
                     val textColor = when {
-                        cell.done >= 5 -> Color.White
+                        cell.done >= 5 -> p.paper
                         cell.done > 0 -> onInk()
                         else -> onInk()
                     }
@@ -552,24 +921,25 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                         Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("${cell.day}", fontSize = 12.sp, color = textColor, textAlign = TextAlign.Center)
+                        Text("${cell.day}", fontSize = RafeeqType.caption, color = textColor, textAlign = TextAlign.Center)
                     }
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(4.dp)) // month-grid rows: this Column has no spacedBy
         }
     }
 }
 
 // ---------------------------------------------------------------- 3. الأذكار
 
-/** The adhkar tab scrolls as one column. Without a layout parent the cards stacked on top of each other. */
+/** The adhkar tab is a plain column: ScreenScaffold owns the one scroll. A second
+ *  verticalScroll here nested inside it and fought the outer scroll for every gesture. */
 @Composable
 fun AdhkarScreen(services: AppServices, initialAllCategories: Boolean = false) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { AdhkarBody(services, initialAllCategories) }
+    AdhkarBody(services, initialAllCategories)
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = false) {
     val kv = remember { KvWorship(services.store) }
@@ -582,20 +952,33 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
     val todayKey = remember(tick) { PrayerCalendar.localDateKey(services.clock(), PrayerCalendar.EGYPT) }
-    var counts by remember { mutableStateOf(WorshipCache.dhikrCounts(store, todayKey)) }
+    // Keyed on the day: left open across midnight, yesterday's counts used to
+    // carry into today and then be saved under today's key.
+    var counts by remember(todayKey) { mutableStateOf(WorshipCache.dhikrCounts(store, todayKey)) }
 
     // Worship.jsx:811 - a search runs across every category (text, reference and category name); only with
     // no search does the chosen category decide what is listed.
     val filtered = remember(query, cat) {
-        val q = query.trim()
+        val q = normalizeArabicSearch(query)
         WorshipData.ADHKAR.filter { d ->
             if (q.isNotEmpty()) {
-                d.text.contains(q, true) || d.ref.contains(q, true) || d.cat.contains(q, true)
+                // The texts are vocalised («اللَّهُمَّ») and people type plain
+                // («اللهم»): a raw contains found nothing for most searches.
+                normalizeArabicSearch(d.text).contains(q) ||
+                    normalizeArabicSearch(d.ref).contains(q) ||
+                    normalizeArabicSearch(d.cat).contains(q)
             } else {
                 d.cat == cat
             }
         }
     }
+    // Auto-advance (Ahmed's standing rule): finishing a dhikr scrolls the next
+    // one into view, so the reader never hunts for where they stopped. The
+    // countdown itself is unchanged («متبقي N» down to «تم»).
+    val advanceScope = rememberCoroutineScope()
+    val cardRequesters = remember { mutableMapOf<String, BringIntoViewRequester>() }
+    fun requesterFor(id: String): BringIntoViewRequester =
+        cardRequesters.getOrPut(id) { BringIntoViewRequester() }
     val total = WorshipData.ADHKAR.count { it.cat == cat }
     val completed = query.isBlank() && filtered.isNotEmpty() && filtered.all { (counts[it.id] ?: 0) >= it.count }
 
@@ -604,18 +987,17 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
         onValueChange = { query = it },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        placeholder = { Text("ابحث في الأذكار أو الاستخارة أو السفر...", fontSize = 13.sp) }
+        placeholder = { Text(WorshipChrome.tr("ابحث في الأذكار أو الاستخارة أو السفر..."), fontSize = RafeeqType.body) }
     )
-    Spacer(Modifier.height(8.dp))
     // Legacy wraps all nine categories (Worship.jsx:1368), but at 320dp that puts the first dhikr at the
     // halfway point of the screen on a tab people open to read. Compact row instead: the first three plus
     // whichever category is selected - never hiding what you are looking at - and «المزيد» for the rest.
     if (allCats) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (c in WorshipData.ADHKAR_CATS) {
-                RfChip(c, selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
+                RfChip(WorshipChrome.tr(c), selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
             }
-            RfChip("أقل", selected = false, onClick = { allCats = false })
+            RfChip(WorshipChrome.tr("أقل"), selected = false, onClick = { allCats = false })
         }
     } else {
         // The overflow control is never alone on a line: chips are measured at the real width and only as
@@ -627,59 +1009,61 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
             val chipChromePx = with(LocalDensity.current) { 26.dp.toPx() } // 12dp padding each side + border
             fun widthOf(label: String): Float = measurer.measure(
                 androidx.compose.ui.text.AnnotatedString(label),
-                style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                style = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
             ).size.width + chipChromePx
             val avail = constraints.maxWidth.toFloat()
             val ordered = listOf(cat) + WorshipData.ADHKAR_CATS.filter { it != cat }
             val shown = ArrayList<String>()
-            var used = widthOf("المزيد")
+            var used = widthOf(WorshipChrome.tr("المزيد"))
             for (c in ordered) {
-                val w = widthOf(c) + if (shown.isEmpty()) 0f else gapPx
+                val w = widthOf(WorshipChrome.tr(c)) + if (shown.isEmpty()) 0f else gapPx
                 if (shown.isEmpty() || used + w <= avail) { shown += c; used += w } else break
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                for (c in shown) RfChip(c, selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
-                RfChip("المزيد", selected = false, onClick = { allCats = true })
+                for (c in shown) RfChip(WorshipChrome.tr(c), selected = query.isBlank() && cat == c, onClick = { cat = c; query = "" })
+                RfChip(WorshipChrome.tr("المزيد"), selected = false, onClick = { allCats = true })
             }
         }
     }
-    Spacer(Modifier.height(8.dp))
 
     if (completed) {
         RfCard {
-            Text("تقبّل الله! أتممت جميع «$cat» اليوم", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = onAccent())
-            MutedText("جعلها الله في ميزان حسناتك وحفظك بحفظه.")
+            Text(WorshipChrome.tr("تقبّل الله! أتممت جميع «{cat}» اليوم", mapOf("cat" to (WorshipChrome.tr(cat)))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onAccent())
+            MutedText(WorshipChrome.tr("جعلها الله في ميزان حسناتك وحفظك بحفظه."))
         }
-        Spacer(Modifier.height(8.dp))
     }
 
     if (filtered.isEmpty()) {
-        EmptyState("مفيش أذكار مطابقة", "جرّب كلمة تانية أو صنف تاني")
+        EmptyState(WorshipChrome.tr("مفيش أذكار مطابقة"), WorshipChrome.tr("جرّب كلمة تانية أو صنف تاني"))
         return
     }
 
-    for (d in filtered) {
+    for ((index, d) in filtered.withIndex()) {
         val done = (counts[d.id] ?: 0).coerceAtMost(d.count)
         val remaining = (d.count - done).coerceAtLeast(0)
-        RfCard {
-            // Worship.jsx:1386 - the category in the accent colour on the reading side, the reference opposite.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(d.cat, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
-                MutedText(d.ref)
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(d.text, fontSize = 15.sp, color = onInk())
-            Spacer(Modifier.height(10.dp))
+        RfCard(modifier = Modifier.bringIntoViewRequester(requesterFor(d.id))) {
+            // Item 13 (2026-12-10): the hadith reference lives only in «مصادر المعلومات» — no source beside the row.
+            Text(d.cat, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent())
+            Text(d.text, fontSize = RafeeqType.title, color = onInk())
             // Worship.jsx:1397 - the counter on one side and the reset at the far end, nothing between them:
             // a second counter next to the first read as a score that never moves.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfButton(
-                    if (remaining == 0) "تم" else "متبقي $remaining",
+                    if (remaining == 0) WorshipChrome.tr("تم") else WorshipChrome.tr("متبقي {n}", mapOf("n" to (remaining))),
                     enabled = remaining > 0,
                     onClick = {
                         counts = counts + (d.id to (done + 1))
                         WorshipCache.saveDhikrCounts(store, todayKey, counts)
+                        if (remaining == 1) {
+                            // Just finished: bring the next dhikr in this list
+                            // into view after a beat, so «تم» is seen first.
+                            val next = filtered.getOrNull(index + 1)
+                            if (next != null) advanceScope.launch {
+                                delay(350)
+                                runCatching { requesterFor(next.id).bringIntoView() }
+                            }
+                        }
                     }
                 )
                 // Worship.jsx:1398-1410 - «بطاقة الذكر (صورة)»: a PNG of this dhikr handed to the share sheet.
@@ -695,52 +1079,58 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                             services.exportIo.share(DhikrCardImage.fileName(d.id), "image/png", bytes)
                         }
                     }) {
-                        Text("بطاقة الذكر (صورة)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onAccent())
+                        Text(WorshipChrome.tr("بطاقة الذكر (صورة)"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent())
                     }
                 }
                 }
                 // A mis-tap on a religious counter has to be correctable, so the reset is always there and
                 // does its work without a confirmation dialog.
                 Icon(
-                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = "إعادة",
-                    modifier = Modifier.size(18.dp).clickable {
+                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("إعادة"),
+                    // 48dp target, 18dp glyph (15dp padding inside).
+                    modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         counts = counts + (d.id to 0)
                         WorshipCache.saveDhikrCounts(store, todayKey, counts)
-                    },
+                    }.padding(15.dp),
                     tint = if (done > 0) onInk() else p.line
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
     }
-    MutedText("$total ذكر في «$cat»")
+    MutedText(WorshipChrome.tr("{total} ذكر في «{cat}»", mapOf("total" to (total), "cat" to (cat))))
 }
 
 // ---------------------------------------------------------------- 5. المسبحة
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun TasbihScreen(services: AppServices) {
     val kv = remember { KvWorship(services.store) }
     val store = services.store
     val p = LocalRafeeq.current
     val haptic = LocalHapticFeedback.current
-    var target by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_TARGET_KEY)?.toIntOrNull() ?: 33) }
-    var count by remember { mutableStateOf(kv.get(WorshipCache.TASBEEH_COUNT_KEY)?.toIntOrNull() ?: 0) }
+    var target by remember {
+        mutableStateOf(kv.get(WorshipCache.TASBEEH_TARGET_KEY)?.toIntOrNull()?.takeIf { it in listOf(33, 100, 1000) } ?: 33)
+    }
+    var count by remember { mutableStateOf((kv.get(WorshipCache.TASBEEH_COUNT_KEY)?.toIntOrNull() ?: 0).coerceAtLeast(0)) }
+    // The tasbih carries its own dhikr (Ahmed's standing rule), remembered across launches.
+    val tasbihDhikr = listOf("سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "اللَّهُ أَكْبَرُ", "لَا إِلَهَ إِلَّا اللَّهُ", "أَسْتَغْفِرُ اللَّهَ", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ")
+    var dhikr by remember { mutableStateOf(kv.get("tasbeeh_dhikr")?.takeIf { it in tasbihDhikr } ?: tasbihDhikr[0]) }
 
     RfCard {
         // Worship.jsx:1419 - the label, the target and the reset all live in the card's header row; the big
         // control below is a circle, not a full-width pill, so it reads as something you press repeatedly.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("المسبحة الإلكترونية", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = onInk().copy(alpha = 0.6f))
+            Text(WorshipChrome.tr("المسبحة الإلكترونية"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk().copy(alpha = 0.6f))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Legacy's control is a <select> (Worship.jsx:1421); three chips did not fit the header at
                 // 320dp and pushed the reset off the card.
                 Icon(
-                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = "تصفير",
-                    modifier = Modifier.size(18.dp).clickable {
+                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("تصفير"),
+                    modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         count = 0
                         kv.set(WorshipCache.TASBEEH_COUNT_KEY, "0")
-                    },
+                    }.padding(15.dp),
                     tint = onInk()
                 )
             }
@@ -749,16 +1139,20 @@ fun TasbihScreen(services: AppServices) {
         // chip that is the control. A floating menu could not be photographed by the render harness, so a state
         // that only existed in a popup could never be reviewed; a header that also printed the number said the
         // same thing twice.
-        Spacer(Modifier.height(10.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (d in tasbihDhikr) {
+                RfChip(d, selected = dhikr == d, onClick = { dhikr = d; kv.set("tasbeeh_dhikr", d) })
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (t in listOf(33, 100, 1000)) {
-                RfChip("هدف ${ArabicNumerals.of(t)}", selected = target == t, onClick = {
+                RfChip(WorshipChrome.tr("هدف {n}", mapOf("n" to (t))), selected = target == t, onClick = {
                     target = t
                     kv.set(WorshipCache.TASBEEH_TARGET_KEY, t.toString())
                 })
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp)) // + RfCard gap = 20dp before the circle
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.size(176.dp).clip(RoundedCornerShape(50))
@@ -766,7 +1160,7 @@ fun TasbihScreen(services: AppServices) {
                     .border(4.dp, p.mint, RoundedCornerShape(50))
                     .clickable {
                         count += 1
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        haptic.performHapticFeedback(if (count % target == 0) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
                         kv.set(WorshipCache.TASBEEH_COUNT_KEY, count.toString())
                     },
                 contentAlignment = Alignment.Center
@@ -778,14 +1172,15 @@ fun TasbihScreen(services: AppServices) {
                     // draw a notdef box. Naming the Arabic family and the Arabic locale keeps the run on the face
                     // that actually carries U+0660.
                     Text(
-                        ArabicNumerals.of(count),
-                        fontSize = 30.sp,
+                        count.toString(),
+                        fontSize = RafeeqType.display,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = p.paper,
                         fontFamily = Alexandria,
                         style = androidx.compose.ui.text.TextStyle(localeList = androidx.compose.ui.text.intl.LocaleList("ar"))
                     )
-                    Text("اضغط للتسبيح", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.mint)
+                    Text(dhikr, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.mint)
+                    Text(WorshipChrome.tr("اضغط للتسبيح"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.mint)
                 }
             }
             // The target line that used to sit here said what the header already says, so it is gone: the
@@ -795,18 +1190,6 @@ fun TasbihScreen(services: AppServices) {
 }
 
 // ---------------------------------------------------------------- helpers
-
-/** Writes a cached day back in the legacy snapshot shape. */
-private fun PrayerDay.toJsonString(): String {
-    // TIMES_LIST, not PRAYER_KEYS: sunrise is cached too, or it vanishes on the next launch.
-    val timingsJson = PrayerCalendar.TIMES_LIST.mapNotNull { (k, _) -> timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
-    val tz = timezone?.let { "\"timezone\":\"$it\"," } ?: ""
-    // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
-    // line goes blank on the first launch after a cache restore.
-    val method = if (methodId != null) ",\"method\":{\"id\":$methodId,\"name\":\"$methodName\"}" else ""
-    return "{\"dateKey\":\"$dateKey\",$tz\"timings\":{$timingsJson},\"hijri\":\"$hijri\",\"dateReadable\":\"$date\"," +
-        "\"gov\":\"$gov\"$method}"
-}
 
 /** Text colour that reads on both themes: the palette's ink on paper, its paper on night. */
 @androidx.compose.runtime.Composable
@@ -819,5 +1202,28 @@ private fun onInk(): androidx.compose.ui.graphics.Color {
 @androidx.compose.runtime.Composable
 private fun onAccent(): androidx.compose.ui.graphics.Color {
     val p = LocalRafeeq.current
-    return if (LocalIsDark.current) p.brandLight else p.brand
+    // brandText, not raw brand, as text/icon accent on light cards.
+    return if (LocalIsDark.current) p.brandLight else p.brandText
+}
+
+
+
+/**
+ * Search normalisation for the adhkar list: strip tashkeel and tatweel, unify
+ * alef/ya/ta-marbuta forms, so plain typing matches the vocalised texts.
+ */
+internal fun normalizeArabicSearch(text: String): String {
+    val out = StringBuilder(text.length)
+    for (ch in text) {
+        when {
+            ch in '\u064B'..'\u0652' || ch == '\u0670' || ch == '\u0640' -> Unit
+            ch == 'إ' || ch == 'أ' || ch == 'آ' || ch == 'ٱ' -> out.append('ا')
+            ch == 'ى' -> out.append('ي')
+            ch == 'ة' -> out.append('ه')
+            ch == 'ؤ' -> out.append('و')
+            ch == 'ئ' -> out.append('ي')
+            else -> out.append(ch.lowercaseChar())
+        }
+    }
+    return out.toString().trim()
 }

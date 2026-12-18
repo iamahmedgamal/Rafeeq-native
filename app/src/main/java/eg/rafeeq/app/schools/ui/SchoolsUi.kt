@@ -21,17 +21,20 @@ enum class Section { DIR, WIZARD, PORTALS }
 data class Filters(
     val type: String = SchoolsLogic.ALL,
     val region: String = SchoolsLogic.ALL,
+    val area: String = SchoolsLogic.ALL,
     val stage: String = SchoolsLogic.ALL,
     val query: String = ""
 ) {
-    val any: Boolean get() = type != SchoolsLogic.ALL || region != SchoolsLogic.ALL || stage != SchoolsLogic.ALL || query.isNotBlank()
+    val any: Boolean get() = type != SchoolsLogic.ALL || region != SchoolsLogic.ALL || area != SchoolsLogic.ALL || stage != SchoolsLogic.ALL || query.isNotBlank()
 }
 
 data class Wizard(
-    val flowId: String = SchoolsFlows.all.first().id,
+    // Item 19 (2026-12-09): no default flow — the case comes first. Steps and docs render only after
+    // the user picks a case; until then the wizard shows the picker and a hint.
+    val flowId: String? = null,
     val checked: Set<String> = emptySet()
 ) {
-    val flow: SchoolsFlows.Flow get() = SchoolsFlows.byId(flowId)
+    val flow: SchoolsFlows.Flow? get() = flowId?.let { SchoolsFlows.byId(it) }
     fun toggle(flowId: String, index: Int, label: String): Wizard {
         val key = SchoolsFlows.docKey(flowId, index, label)
         return copy(checked = if (checked.contains(key)) checked - key else checked + key)
@@ -60,9 +63,13 @@ data class SchoolsUi(
     val nearestMessage: String? = null,
     val wizard: Wizard = Wizard()
 ) {
-    /** The whole loaded set, filtered. The heading count and the paging both read this. */
-    val filtered: List<School>
-        get() = SchoolsLogic.filter(rows, filters.type, filters.region, SchoolsLogic.ALL, filters.stage, filters.query)
+    /** The whole loaded set, filtered. Lazy per state instance: phase/shown/heading/hasMore/remaining each read it in one composition, and the getter re-filtered every row each time. */
+    val filtered: List<School> by lazy {
+        SchoolsLogic.filter(rows, filters.type, filters.region, filters.area, filters.stage, filters.query)
+    }
+
+    /** Area chips for the current region, «الكل» first; rebuilt whenever rows or region change. */
+    val areaOptions: List<String> by lazy { SchoolsLogic.areaOptions(rows, filters.region) }
 
     val shown: List<School> get() = SchoolsLogic.page(filtered, visible)
     /** The "عرض المزيد" button: more loaded rows than shown, or a full last page meaning the source has more. */
@@ -85,8 +92,17 @@ data class SchoolsUi(
      */
     val headingCount: Int? get() = if (rows.isNotEmpty()) filtered.size else null
 
-    /** A filter change re-filters the full loaded set and resets paging, keeping the search text. */
-    fun withFilters(next: Filters): SchoolsUi = copy(filters = next, visible = SchoolsLogic.PAGE_SIZE)
+    /**
+     * A filter change re-filters the full loaded set and resets paging, keeping the search text.
+     * Changing region resets area to «الكل» — an area from the old region can never match there —
+     * and an area no longer offered by the loaded rows also falls back to «الكل».
+     */
+    fun withFilters(next: Filters): SchoolsUi {
+        val regionChanged = next.region != filters.region
+        val offered = SchoolsLogic.areaOptions(rows, next.region)
+        val area = if (regionChanged || next.area !in offered) SchoolsLogic.ALL else next.area
+        return copy(filters = next.copy(area = area), visible = SchoolsLogic.PAGE_SIZE)
+    }
 
     fun nextPage(): SchoolsUi = copy(visible = SchoolsLogic.nextVisibleCount(visible))
 

@@ -1,10 +1,10 @@
 package eg.rafeeq.app.transit.ui
 
-import androidx.compose.foundation.clickable
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,23 +13,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.RoutePrice
 import eg.rafeeq.app.transit.TransportPriceAssets
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.app.transit.TransportPrices
+import eg.rafeeq.app.ui.kit.ErrorStateCompact
+import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfDisclosure
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -42,7 +44,8 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
  * inside a source disclosure: a user reading a price can see which day it was read without opening anything.
  *
  * `initiallyOpen`, `initialFrom` and `initialTo` are the render entry points (Paparazzi cannot tap), the same kind the
- * community card uses for its add form.
+ * community card uses for its add form. `initialBusDate` is the same for the bus day picker: null means no day
+ * picked, which is the first set, exactly like the live default.
  */
 @Composable
 fun TransportPricesPanel(
@@ -50,20 +53,49 @@ fun TransportPricesPanel(
     source: TransportPriceSource? = null,
     initiallyOpen: Boolean = false,
     initialFrom: String = "",
-    initialTo: String = ""
+    initialTo: String = "",
+    initialBusDate: String? = null
 ) {
     val ctx = LocalContext.current
-    val src = source ?: remember(ctx) { TransportPriceAssets.load(ctx) }
-    val index = remember(src, kind) { runCatching { src.index() }.getOrNull() }
+    // The failure copy already said «جرّب تاني» with nothing to press, so the retry it promises is now real.
+    var reload by remember { mutableStateOf(0) }
+    val src = source ?: remember(ctx, reload) { TransportPriceAssets.load(ctx) }
+    // Production (no injected source): the index read/parse runs on IO via
+    // produceState, never on Main at first entry. An injected source
+    // (screenshot tests / fakes) stays synchronous so a shot renders the
+    // panel itself, not a loading card. The reload pair keeps a retry
+    // from showing the previous failure while it re-reads.
+    val syncIndex = remember(src, kind, reload) {
+        if (source == null) null else runCatching { src.index() }
+    }
+    val asyncIndexState by produceState<Pair<Int, Result<TransportPrices.Index>>?>(
+        initialValue = null, src, kind, reload,
+    ) {
+        if (source == null) {
+            value = reload to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { src.index() }
+            }
+        }
+    }
+    val indexResult = if (source == null) {
+        asyncIndexState?.takeIf { it.first == reload }?.second
+    } else syncIndex
+    if (indexResult == null) {
+        RfCard { LoadingState(TransitServicesChrome.tr("بنجهّز الأسعار…")) }
+        return
+    }
+    val index = indexResult.getOrNull()
     if (index == null) {
-        // No snapshot to date the panel with, so there is no dated summary to show: the legacy error line stands alone.
-        RfCard { Amber(TransportPrices.INDEX_FAILED) }
+        // No snapshot to date the panel with, so there is no dated summary to show: the failure stands alone, with its retry.
+        RfCard { ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.INDEX_FAILED), onRetry = { reload++ }) }
         return
     }
     Border {
-        Column(Modifier.fillMaxWidth().padding(10.dp)) {
-            RfDisclosure(TransportPrices.title(kind, index.travelDate), initiallyOpen = initiallyOpen) {
-                TransportPricesBody(kind, index, src, initialFrom, initialTo)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp)) {
+            // The title is dated by this kind's own set: the kept scalar pair is the first BUS set, so the trains
+            // panel must never be labelled with it.
+            RfDisclosure(TransportPrices.title(kind, index.datesFor(kind).travelDate), initiallyOpen = initiallyOpen) {
+                TransportPricesBody(kind, index, src, initialFrom, initialTo, initialBusDate, asyncRows = source == null)
             }
         }
     }
@@ -76,24 +108,50 @@ fun TransportPricesBody(
     index: TransportPrices.Index,
     source: TransportPriceSource,
     initialFrom: String = "",
-    initialTo: String = ""
+    initialTo: String = "",
+    initialBusDate: String? = null,
+    asyncRows: Boolean = false
 ) {
     val mode = TransportPrices.modeOf(kind)
+    // The bus travel day. Null means no day picked, which is the first set — the index's own order, like React.
+    var busDate by remember(mode, initialBusDate) { mutableStateOf(initialBusDate) }
+    val origins = index.origins(mode, busDate)
     var from by remember(mode, initialFrom) { mutableStateOf(initialFrom) }
     var to by remember(mode, initialTo) { mutableStateOf(initialTo) }
     var limit by remember(mode) { mutableStateOf(TransportPrices.PAGE) }
-    val entry = index.origins(mode).firstOrNull { it.origin == from }
-    val loaded = remember(mode, from, source) {
-        if (entry == null) null else runCatching { source.rows(mode, entry.file) }
+    val entry = origins.firstOrNull { it.origin == from }
+    var rowsReload by remember { mutableStateOf(0) }
+    // Chunk read/parse (the train prices are the big asset) on IO in
+    // production; injected sources stay synchronous for screenshot tests.
+    // Keyed by chunk file so switching origin never shows the old rows
+    // while the new chunk loads — it shows the view's empty/loading rows.
+    val syncLoaded = remember(mode, busDate, from, source, rowsReload) {
+        if (asyncRows || entry == null) null else runCatching { source.rows(mode, entry.file) }
     }
+    val asyncLoadedState by produceState<Pair<String, Result<List<JMap>>>?>(
+        initialValue = null, mode, busDate, from, source, rowsReload,
+    ) {
+        if (asyncRows && entry != null) {
+            value = entry.file to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { source.rows(mode, entry.file) }
+            }
+        }
+    }
+    val loaded = if (asyncRows) {
+        asyncLoadedState?.takeIf { it.first == entry?.file }?.second
+    } else syncLoaded
     TransportPricesView(
         kind, index, from, to,
         rows = loaded?.getOrNull(),
         rowsFailed = loaded?.isFailure == true,
+        onRetry = { rowsReload++ },
         limit = limit,
         onFrom = { from = it; to = ""; limit = TransportPrices.PAGE },
         onTo = { to = it; limit = TransportPrices.PAGE },
-        onMore = { limit += TransportPrices.PAGE }
+        onMore = { limit += TransportPrices.PAGE },
+        busDate = busDate,
+        // A new day has other origins, so the picked origin/destination cannot carry over.
+        onBusDate = { busDate = it; from = ""; to = ""; limit = TransportPrices.PAGE }
     )
 }
 
@@ -107,44 +165,48 @@ fun TransportPricesView(
     to: String,
     rows: List<JMap>?,
     rowsFailed: Boolean = false,
+    onRetry: () -> Unit = {},
     limit: Int = TransportPrices.PAGE,
     onFrom: (String) -> Unit = {},
     onTo: (String) -> Unit = {},
-    onMore: () -> Unit = {}
+    onMore: () -> Unit = {},
+    busDate: String? = null,
+    onBusDate: (String?) -> Unit = {}
 ) {
     val mode = TransportPrices.modeOf(kind)
-    val uri = LocalUriHandler.current
-    val origins = index.origins(mode)
+    val origins = index.origins(mode, busDate)
     val entry = origins.firstOrNull { it.origin == from }
     val shown = TransportPrices.shown(rows, to, mode)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Muted("المصدر:")
-            TransportPrices.sources(kind).forEach { (label, url) ->
-                Text(
-                    label, Modifier.clickable { uri.openUri(url) }, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    color = LocalRafeeq.current.brand, textDecoration = TextDecoration.Underline
-                )
-            }
-            Muted(TransportPrices.SOURCES_TAIL)
+        // Item 13 (2026-12-09): no source links on this panel — sources live only in «مصادر المعلومات».
+        // The sample note (freshness warning) stays.
+        // Dated by this kind's own set, so a set read across two days prints its range, never one day.
+        Amber(TransportPrices.sampleNote(kind, index.datesFor(kind)))
+        // The bus day picker. Null (nothing picked) is the first set; trains carry one set, so they get no picker.
+        val busDates = index.busDates()
+        if (mode == "bus" && busDates.size > 1) {
+            SelectField(
+                busDates, busDate.orEmpty(), { onBusDate(it) },
+                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
+            )
         }
-        Amber(TransportPrices.sampleNote(kind, index.travelDate, index.fetchedAt))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(
                 origins.map { it.origin }, from, onFrom,
-                { if (it.isEmpty()) TransportPrices.FROM else it }, Modifier.weight(1f)
+                { if (it.isEmpty()) TransitServicesChrome.tr(TransportPrices.FROM) else TransitServicesChrome.tr(it) }, Modifier.weight(1f)
             )
             // Legacy renders the destination picker disabled until an origin is picked; a disabled dropdown in this
             // kit would still open, so it appears once there is something to choose from.
+            // The new index carries no per-origin destinations, so the list is derived from the loaded rows.
             if (from.isNotEmpty()) SelectField(
-                entry?.destinations ?: emptyList(), to, onTo,
-                { if (it.isEmpty()) TransportPrices.TO else it }, Modifier.weight(1f)
+                TransportPrices.destinations(rows), to, onTo,
+                { if (it.isEmpty()) TransitServicesChrome.tr(TransportPrices.TO) else TransitServicesChrome.tr(it) }, Modifier.weight(1f)
             )
         }
-        if (entry != null && rowsFailed) Amber(TransportPrices.ROWS_FAILED)
-        if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransportPrices.EMPTY)
+        if (entry != null && rowsFailed) ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.ROWS_FAILED), onRetry)
+        if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransitServicesChrome.tr(TransportPrices.EMPTY))
         shown.take(limit).forEach { r -> TransportPriceRow(mode, r) }
-        if (shown.size > limit) SmallButton(TransportPrices.more(shown.size - limit), onMore)
+        if (shown.size > limit) SmallButton(TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to (shown.size - limit))), onMore)
     }
 }
 
@@ -158,12 +220,21 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                 // The operator publishes these names in English only; legacy pins the line to ltr so the arrow reads.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
-                        line, Modifier.fillMaxWidth(), fontSize = 11.sp, color = mutedColor(),
+                        line, Modifier.fillMaxWidth(), fontSize = 12.sp, lineHeight = 18.sp, color = mutedColor(),
                         textAlign = TextAlign.End
                     )
                 }
             }
-            Amber(RoutePrice.routePriceLabel(r))
+            val priceLabel = RoutePrice.routePriceLabel(r)
+            // Seat chip beside the price; hidden when the row carries no
+            // seatsAvailable (null), «آخر مقاعد» under 10, «مفيش مقاعد» at 0.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (priceLabel.isNotEmpty()) Amber(priceLabel, Modifier.weight(1f, fill = false))
+                SeatsChip(TransportPrices.seatsAvailable(r))
+            }
         }
     }
 }

@@ -1,0 +1,67 @@
+name: build-check
+
+# Two ways in, both deliberate: a push to a build-check branch, so one push buys exactly one build, and the manual
+# button, so a run can be repeated without another commit. Nothing else fires it - no push to main, no pull request,
+# no schedule - because the minutes are the user's.
+on:
+  push:
+    branches:
+      - "build-check/**"
+  workflow_dispatch:
+    inputs:
+      paparazzi:
+        description: "Also compile the screenshot set (loads the Paparazzi plugin)"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # There is no wrapper in the tree, so the runner installs the distribution and `gradle` is the command.
+      - name: set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      # Each step runs even if the other fails, so one failure never hides the other. The verdict step at the
+      # end is what turns the job red.
+      - name: assembleDebug
+        id: assemble
+        continue-on-error: true
+        # Two channels, one app: both builds have to compile, because the only thing that differs is what
+        # each one offers (the Play channel sells through Play only).
+        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+
+      - name: unit tests
+        id: tests
+        continue-on-error: true
+        # The sources are the same in both channels, so the suite runs on one of them rather than twice.
+        run: gradle :app:testWebsiteDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+
+      - name: upload debug apk
+        if: steps.assemble.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafeeq-debug-apk
+          # Two channels, two output trees: Gradle writes app/build/outputs/apk/<flavour>/debug/*.apk, so the flavour
+          # level belongs in the path. Both channels are uploaded rather than one being picked, and if neither
+          # produced an APK the step still fails, because a step that passes by finding nothing hides a broken build.
+          path: app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+
+      - name: verdict
+        if: always()
+        run: |
+          echo "assembleDebug: ${{ steps.assemble.outcome }}"
+          echo "unitTests: ${{ steps.tests.outcome }}"
+          test "${{ steps.assemble.outcome }}" = "success"
+          test "${{ steps.tests.outcome }}" = "success"

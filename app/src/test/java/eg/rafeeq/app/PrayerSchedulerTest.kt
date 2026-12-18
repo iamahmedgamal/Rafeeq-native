@@ -38,4 +38,30 @@ class PrayerSchedulerTest {
         val now = java.time.Instant.parse("2026-12-04T10:00:00Z").toEpochMilli()
         assertEquals(listOf(true, true, true), PrayerScheduler.plan(listOf(day("2026-12-04")), prefs(all, "silent"), now).map { it.silent })
     }
+
+    @Test fun globalCityAlarmsFireInThatCitysOwnZone() {
+        // Riyadh Fajr 05:01 Asia/Riyadh (UTC+3) is 02:01Z, never Cairo-shifted.
+        val riyadh = PrayerDay("2026-12-07", "Asia/Riyadh", linkedMapOf("Fajr" to "05:01", "Dhuhr" to "11:44", "Asr" to "14:45", "Maghrib" to "17:04", "Isha" to "18:34"))
+        val all = mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "adhan", "Maghrib" to "adhan", "Isha" to "adhan")
+        val now = java.time.Instant.parse("2026-12-06T20:00:00Z").toEpochMilli()
+        val p = PrayerScheduler.plan(listOf(riyadh), prefs(all), now)
+        assertEquals(java.time.Instant.parse("2026-12-07T02:01:00Z").toEpochMilli(), p.first().atMillis)
+    }
+
+    @Test fun aDayWithNoSunriseRowStillPlansEveryPrayer() {
+        // The provider's sunrise row can be missing; the scheduler never rings for sunrise, so its
+        // absence must not cost the user a whole day of alarms.
+        val noSunrise = PrayerDay("2026-12-04", "Africa/Cairo", linkedMapOf("Fajr" to "05:09", "Dhuhr" to "11:55", "Asr" to "14:42", "Maghrib" to "17:03", "Isha" to "18:25"))
+        val all = mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "adhan", "Maghrib" to "adhan", "Isha" to "adhan")
+        val now = java.time.Instant.parse("2026-12-04T00:00:00Z").toEpochMilli()
+        val p = PrayerScheduler.plan(listOf(noSunrise), prefs(all), now)
+        assertEquals(listOf(9200, 9201, 9202, 9203, 9204), p.map { it.id })
+    }
+
+    @Test fun aDayMissingAPrayerIsStillRejected() {
+        val noIsha = PrayerDay("2026-12-04", "Africa/Cairo", linkedMapOf("Fajr" to "05:09", "Sunrise" to "06:41", "Dhuhr" to "11:55", "Asr" to "14:42", "Maghrib" to "17:03"))
+        val all = mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "adhan", "Maghrib" to "adhan", "Isha" to "adhan")
+        val now = java.time.Instant.parse("2026-12-04T00:00:00Z").toEpochMilli()
+        assertEquals(emptyList<Int>(), PrayerScheduler.plan(listOf(noIsha), prefs(all), now).map { it.id })
+    }
 }

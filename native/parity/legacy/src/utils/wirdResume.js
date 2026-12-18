@@ -144,9 +144,36 @@ export function readWirdResume() {
   }
 }
 
-// Short label used on the home card, e.g. «صفحة 42 · سورة البقرة».
+// The one page «كمّل من هنا» must open: the resume page itself, or 0 when the person never
+// read. Callers must not substitute lastPage (rafeeq_last_mushaf_page, default 1 = الفاتحة)
+// for this — the label and the destination splitting across those two sources is the bug that
+// sent «كمّل من هنا» back to Al-Fatiha. lastPage is only a fallback when this returns 0.
+export function wirdResumePage() {
+  const resume = readWirdResume()
+  return resume?.page || 0
+}
+
+const AR_MARKS = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g
+
+function stripSurahPrefix(name) {
+  const text = String(name || '').trim()
+  if (!text) return ''
+  const [first, ...rest] = text.split(/\s+/)
+  if (first.replace(AR_MARKS, '') === 'سورة' && rest.length) return rest.join(' ')
+  return text
+}
+
+// Short label used where the page number is not already on screen, e.g. «صفحة 42 · سورة البقرة».
 export function wirdResumeLabel(resume) {
   if (!resume?.page) return ''
-  const surah = cleanText(resume.surahName, 40)
+  const surah = stripSurahPrefix(cleanText(resume.surahName, 40))
   return surah ? `صفحة ${resume.page} · سورة ${surah}` : `صفحة ${resume.page}`
+}
+// The home shortcut prints the page in its own badge, so the line under the title carries the surah alone: one
+// number, once. Ahmed, 8 Dec: the card showed 294 as a badge and «صفحة 294» under it. With no surah name the line
+// says what the card is for instead of repeating the number a second time.
+export function wirdSurahLabel(resume) {
+  if (!resume?.page) return ''
+  const surah = stripSurahPrefix(cleanText(resume.surahName, 40))
+  return surah ? `سورة ${surah}` : 'تابع من حيث وقفت'
 }

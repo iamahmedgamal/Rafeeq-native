@@ -1,4 +1,5 @@
 package eg.rafeeq.app.community
+import eg.rafeeq.app.i18n.CommunityChrome
 
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -147,7 +148,7 @@ object SavedPosts {
 
 object PostEdit {
     const val FREE_MINUTES = 15
-    const val LOCKED_MESSAGE = "التعديل مجاني لأول 15 دقيقة بعد النشر. بعد كده التعديل لمشتركي رفيق برو."
+    val LOCKED_MESSAGE get() = CommunityChrome.tr("التعديل مجاني لأول 15 دقيقة بعد النشر. بعد كده التعديل لمشتركي رفيق Pro.")
     /** createdAt: epoch ms Double, Map with "seconds" (Firestore Timestamp) or "toDateMs", or an ISO string. */
     private fun toMs(v: Any?): Double {
         if (!Js.truthy(v)) return Double.NaN
@@ -170,14 +171,48 @@ object Rooms {
     fun filter(posts: List<JMap?>, roomFilter: String? = "all"): List<JMap?> = if (roomFilter.isNullOrEmpty() || roomFilter == "all") posts else posts.filter { it?.get("room") == roomFilter }
 }
 
+/**
+ * Who may read the community. Firestore rules allow reading posts/comments
+ * only to a signed-in account with an email (authed() && email != null), so
+ * a guest must never be sent into a load that can only fail with
+ * permission-denied: the screen shows the sign-in state instead, and no
+ * loading or error state is shown for a load that was never attempted.
+ * The rules are NOT loosened for guests.
+ */
+object CommunityGate {
+    val SIGN_IN_TITLE get() = CommunityChrome.tr("سجّل دخولك عشان تشوف مشاركات المجتمع وتشارك")
+    val SIGN_IN_BUTTON get() = CommunityChrome.tr("سجّل دخولك")
+    /** Guest empty state: why sign-in, and the one next step after it. */
+    val SIGN_IN_HINT get() = CommunityChrome.tr("المشاركات والتعليقات للأعضاء المسجّلين بس. سجّل دخولك بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك.")
+    val LOADING_POSTS get() = CommunityChrome.tr("جارٍ تحميل المشاركات...")
+    val LOADING_SAVED get() = CommunityChrome.tr("جارٍ تحميل المشاركات المحفوظة...")
+    val LOADING_COMMENTS get() = CommunityChrome.tr("جارٍ تحميل التعليقات...")
+
+    /** True only for a signed-in account carrying an email, matching the rules. */
+    fun canRead(email: String?): Boolean = !email.isNullOrBlank()
+
+    /**
+     * User-facing load error. Internal codes (permission-denied,
+     * failed-precondition) never reach the screen; FeedError keeps the legacy
+     * parity text for the other codes.
+     */
+    fun errorText(code: String?): String = when (code) {
+        "permission-denied" -> CommunityChrome.tr("المشاركات ما اتحمّلتش. سجّل دخولك بحسابك وحاول تاني.")
+        "failed-precondition" -> CommunityChrome.tr("المشاركات ما اتحمّلتش دلوقتي. حاول تاني بعد شوية.")
+        else -> FeedError.text(code)
+    }
+}
+
 object FeedError {
     fun text(code: String?, en: Boolean = false): String {
-        val base = if (en) "Could not load the feed." else "المشاركات ما اتحمّلتش."
+        // Explicit en keeps the legacy English; otherwise the Arabic pieces go
+        // through CommunityChrome so Strings.lang decides at display time.
+        val base = if (en) "Could not load the feed." else CommunityChrome.tr("المشاركات ما اتحمّلتش.")
         return when (code) {
-            "failed-precondition" -> base + if (en) " The feed index is not ready yet (failed-precondition)." else " فهرس المشاركات لسه مش جاهز (failed-precondition)."
-            "permission-denied" -> base + if (en) " Read access was denied (permission-denied). The cause is not confirmed. Loaded posts are kept; retry." else " القراءة اترفضت (permission-denied). السبب مش مؤكد. المشاركات المحمّلة محفوظة؛ حاول تاني."
-            "unavailable" -> base + if (en) " Check your connection." else " اتأكد من الاتصال بالنت."
-            else -> base + if (en) " Try again." else " حاول تاني."
+            "failed-precondition" -> base + if (en) " The feed index is not ready yet (failed-precondition)." else CommunityChrome.tr(" فهرس المشاركات لسه مش جاهز (failed-precondition).")
+            "permission-denied" -> base + if (en) " Read access was denied (permission-denied). The cause is not confirmed. Loaded posts are kept; retry." else CommunityChrome.tr(" القراءة اترفضت (permission-denied). السبب مش مؤكد. المشاركات المحمّلة محفوظة؛ حاول تاني.")
+            "unavailable" -> base + if (en) " Check your connection." else CommunityChrome.tr(" اتأكد من الاتصال بالنت.")
+            else -> base + if (en) " Try again." else CommunityChrome.tr(" حاول تاني.")
         }
     }
 }
@@ -202,10 +237,14 @@ object DeletePrompt {
     data class Prompt(val title: String, val message: String, val confirmText: String)
     fun build(targetType: String, preview: String? = ""): Prompt {
         require(targetType == "post" || targetType == "comment") { "Unsupported community deletion target" }
-        val name = if (targetType == "comment") "التعليق" else "المنشور"
+        val name = CommunityChrome.tr(if (targetType == "comment") "التعليق" else "المنشور")
         val text = Js.trim((preview ?: "").replace(Regex("[${Js.WS}]+"), " "))
         val short = if (text.length > 70) text.take(70) + "…" else text
-        return Prompt("حذف $name", "تحذف $name${if (short.isNotEmpty()) " «$short»" else ""}؟ مش هتقدر ترجعه من التطبيق. قد تفضل نسخة في سجل الإدارة حسب سياسة الخصوصية.", "احذف $name")
+        return Prompt(
+            CommunityChrome.tr("حذف {name}", mapOf("name" to name)),
+            CommunityChrome.tr("تحذف {name}{preview}؟ مش هتقدر ترجعه من التطبيق. قد تفضل نسخة في سجل الإدارة حسب سياسة الخصوصية.", mapOf("name" to name, "preview" to if (short.isNotEmpty()) " «$short»" else "")),
+            CommunityChrome.tr("احذف {name}", mapOf("name" to name))
+        )
     }
 }
 

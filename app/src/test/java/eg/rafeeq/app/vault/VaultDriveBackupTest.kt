@@ -1,0 +1,181 @@
+package eg.rafeeq.app.vault
+
+import eg.rafeeq.app.expenses.Json
+import eg.rafeeq.app.storage.MemoryStore
+import eg.rafeeq.app.vault.drive.VaultDrive
+import eg.rafeeq.app.vault.drive.VaultDriveBackup
+import eg.rafeeq.app.sync.VaultSync
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import java.io.File
+
+/**
+ * The vault's Drive backup: what leaves the device, what does not, and what each failure means. The Drive itself
+ * is a fake here; the file it holds is the same sealed payload the vault already keeps.
+ */
+class VaultDriveBackupTest {
+
+    private class FakeDrive(var token: String? = "tok", var failUpload: Boolean = false) : VaultDrive {
+        var uploads = 0
+        var stored: String? = null
+        var fileId: String? = null
+        override suspend fun token(): String? = token
+        override suspend fun ensureFolder(): String? = "folder-1"
+        override suspend fun findBackup(): Pair<String, String>? = fileId?.let { it to "2026-12-12T10:00:00Z" }
+        override suspend fun upload(fileId: String?, json: String): String? {
+            if (failUpload) return null
+            uploads++
+            stored = json
+            this.fileId = fileId ?: "file-1"
+            return this.fileId
+        }
+        override suspend fun download(fileId: String): String? = stored
+        var deleted = false
+        override suspend fun deleteBackup(): Boolean { deleted = true; stored = null; fileId = null; return true }
+    }
+
+    private fun sealedVault(): Pair<MemoryStore, MemoryVaultDocuments> {
+        val store = MemoryStore()
+        val (key, meta) = VaultCrypto.createVaultMeta("1234")
+        VaultLock(store).saveMeta(meta)
+        val docs = MemoryVaultDocuments()
+        docs.put(VaultCrypto.sealDoc(key, mapOf("id" to "d1", "createdAt" to 1L, "title" to "عقد", "body" to "سري")))
+        return store to docs
+    }
+
+    @Test
+    fun withoutDrivePermissionNothingIsSent() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive(token = null)
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.NeedsSignIn)
+        assertEquals(0, drive.uploads)
+        assertNull("no backup time is claimed without a backup", VaultDriveBackup.lastBackupAt(store))
+    }
+
+    @Test
+    fun anEmptyVaultIsNotUploaded() = runBlocking {
+        val drive = FakeDrive()
+        assertTrue(VaultDriveBackup.backup(drive, MemoryStore(), MemoryVaultDocuments()) is VaultDriveBackup.Backup.NothingToBackup)
+        assertEquals(0, drive.uploads)
+    }
+
+    @Test
+    fun whatGoesUpIsCiphertextAndTheTimeIsRecorded() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        val result = VaultDriveBackup.backup(drive, store, docs, nowMs = 1_766_000_000_000L)
+        assertTrue(result is VaultDriveBackup.Backup.Done)
+        assertEquals(1, (result as VaultDriveBackup.Backup.Done).docs)
+        val sent = drive.stored!!
+        assertTrue("the sealed row travels", sent.contains("enc"))
+        assertFalse("the document text never travels", sent.contains("سري"))
+        assertFalse("the PIN never travels", sent.contains("1234"))
+        assertEquals(1, VaultDriveBackup.lastBackupDocs(store))
+        assertTrue("a backup time is recorded", (VaultDriveBackup.lastBackupAt(store) ?: "").isNotEmpty())
+    }
+
+    @Test
+    fun aFailedUploadIsNotRecordedAsABackup() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive(failUpload = true)
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
+        assertNull(VaultDriveBackup.lastBackupAt(store))
+    }
+
+    @Test
+    fun theSecondBackupOverwritesTheFirstFile() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+        val firstId = drive.fileId
+        VaultDriveBackup.backup(drive, store, docs)
+        assertEquals("the same file is updated, not a second one created", firstId, drive.fileId)
+        assertEquals(2, drive.uploads)
+    }
+
+    @Test
+    fun restorePutsTheSealedDocumentsBackAndSaysWhenThereIsNoBackup() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+
+        val fresh = MemoryStore()
+        val freshDocs = MemoryVaultDocuments()
+        val restored = VaultDriveBackup.restore(drive, fresh, freshDocs)
+        assertTrue(restored is VaultDriveBackup.Restore.Done)
+        assertEquals(1, freshDocs.list().size)
+        assertTrue("the lock comes back with the documents", VaultLock(fresh).meta() != null)
+
+        assertTrue(
+            "no backup in the account is an answer, not a failure",
+            VaultDriveBackup.restore(FakeDrive(), MemoryStore(), MemoryVaultDocuments()) is VaultDriveBackup.Restore.NoBackup
+        )
+    }
+
+    @Test
+    fun theDriveFolderIsOnlyRemovedWhenThePersonAsks() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+        assertFalse("a backup alone never deletes anything", drive.deleted)
+        assertTrue(VaultDriveBackup.deleteBackup(drive, store))
+        assertTrue(drive.deleted)
+        assertNull("the recorded time goes with the file", VaultDriveBackup.lastBackupAt(store))
+    }
+
+    @Test
+    fun theStoredPayloadIsTheOneTheVaultAlreadyWrites() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+        val root = Json.asObject(Json.parse(drive.stored!!))!!
+        assertEquals(2.0, Json.number(root["v"]))
+        assertTrue(Json.asObject(root["meta"]) != null)
+        assertEquals(1, Json.asArray(root["docs"])!!.size)
+    }
+
+    @Test
+    fun aPlainDocumentInADownloadedPayloadIsRefusedAndNothingIsReplaced() {
+        val (store, docs) = sealedVault()
+        val before = docs.list()
+        val plain = Json.write(
+            linkedMapOf<String, Any?>(
+                "v" to 2,
+                "meta" to VaultLock(store).meta()!!.toMap(),
+                "docs" to listOf(mapOf("id" to "p1", "createdAt" to 2L, "title" to "مكشوف"))
+            )
+        )
+        val result = VaultSync.applyPayload(plain, store, docs)
+        assertFalse("only ciphertext travels, in both directions", result.ok)
+        assertEquals("the vault here is untouched", before, docs.list())
+    }
+
+    @Test
+    fun corruptLocalDocumentsFailBackupAndRestoreWithoutBeingOverwritten() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+        assertEquals(1, drive.uploads)
+
+        val file = File.createTempFile("vault-corrupt", ".json")
+        file.writeText("not json")
+        val before = file.readBytes()
+        val corruptDocs = FileVaultDocuments(file)
+
+        assertTrue(
+            "a corrupt local vault is a failed backup, not an empty one to upload",
+            VaultDriveBackup.backup(drive, store, corruptDocs) is VaultDriveBackup.Backup.Failed
+        )
+        assertEquals("nothing was uploaded over the good Drive copy", 1, drive.uploads)
+        assertTrue(
+            "restore refuses to replace a local file it cannot read",
+            VaultDriveBackup.restore(drive, store, corruptDocs) is VaultDriveBackup.Restore.Failed
+        )
+        assertArrayEquals("the corrupt original is untouched", before, file.readBytes())
+    }
+}

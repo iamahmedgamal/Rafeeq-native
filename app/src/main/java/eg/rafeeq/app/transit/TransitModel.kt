@@ -1,6 +1,5 @@
 package eg.rafeeq.app.transit
 
-import java.text.Collator
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
@@ -13,7 +12,35 @@ internal object T {
     fun truthy(v: Any?) = !(v == null || v == false || v == "" || v == 0.0 || (v is Double && v.isNaN()))
     fun str(v: Any?): String = when (v) { null -> "undefined"; is Double -> if (v == floor(v) && abs(v) < 1e15) v.toLong().toString() else v.toString(); else -> v.toString() }
     fun strOr(v: Any?): String = if (truthy(v)) str(v) else ""
+    /**
+     * catalogBrowse.js hasCatalogCoordinates: a coordinate pair is usable for
+     * a directions link ONLY when both are finite numbers inside range
+     * (lat ±90, lng ±180). A merely truthy value — a non-numeric string, a
+     * NaN, a latitude of 200 — builds a broken URL, so the button must not
+     * render. This is a numeric-validity check, not a verification flag:
+     * verified coordinates are decided elsewhere (dec10 0d45a4d4).
+     */
+    fun hasCatalogCoordinates(lat: Any?, lng: Any?): Boolean {
+        // A missing half is not a coordinate: number(null) is 0.0, so the
+        // absence has to be caught before the numeric check.
+        if (lat == null || lng == null) return false
+        if (lat is String && trim(lat).isEmpty()) return false
+        if (lng is String && trim(lng).isEmpty()) return false
+        val la = number(lat)
+        val ln = number(lng)
+        if (!la.isFinite() || !ln.isFinite()) return false
+        if (la !in -90.0..90.0 || ln !in -180.0..180.0) return false
+        // (0, 0) is the Gulf of Guinea, never an Egyptian station: a row
+        // that parsed to zero on both halves carries no real coordinate.
+        return !(la == 0.0 && ln == 0.0)
+    }
     fun round(x: Double) = floor(x + 0.5)
+    // Safe JSON casts: a malformed/missing pack field reads as empty, never crashes.
+    @Suppress("UNCHECKED_CAST") fun jmap(v: Any?): JMap = (v as? Map<String, Any?>) ?: emptyMap()
+    fun jlist(v: Any?): List<Any?> = (v as? List<*>) ?: emptyList()
+    fun jmaps(v: Any?): List<JMap> = jlist(v).filterIsInstance<Map<String, Any?>>()
+    fun jstrings(v: Any?): List<String> = jlist(v).filterIsInstance<String>()
+    fun jrows(v: Any?): List<List<Any?>> = jlist(v).filterIsInstance<List<Any?>>()
     fun number(v: Any?): Double = when (v) { null -> 0.0; is Double -> v; is Boolean -> if (v) 1.0 else 0.0; is String -> { val t = trim(v); if (t.isEmpty()) 0.0 else t.toDoubleOrNull() ?: Double.NaN }; else -> Double.NaN }
 }
 
@@ -41,10 +68,8 @@ object TransitModel {
     @Suppress("UNCHECKED_CAST")
     fun cleanTrains(trains: List<JMap>): List<JMap> = trains.map { t -> LinkedHashMap(t).also { it["stops"] = ((t["stops"] as? List<Any?>) ?: emptyList()).filterIsInstance<String>() } }
     @Suppress("UNCHECKED_CAST")
-    fun railStations(allTrains: List<JMap>): List<String> {
-        val c = Collator.getInstance(Locale("ar")); c.strength = Collator.TERTIARY
-        return allTrains.flatMap { (it["stops"] as List<String>) }.distinct().sortedWith { a, b -> c.compare(a, b) }
-    }
+    fun railStations(allTrains: List<JMap>): List<String> =
+        allTrains.flatMap { T.jstrings(it["stops"]) }.distinct().sortedWith(arabicNameOrder)
     fun filterBuses(buses: List<JMap>, q: String): List<Int> {
         val n = T.trim(q).lowercase()
         return buses.mapIndexedNotNull { i, b -> if (n.isEmpty() || "${T.str(b["no"])} ${T.str(b["type"])} ${T.str(b["route"])}".lowercase().contains(n)) i else null }
@@ -99,17 +124,17 @@ object BusCatalog {
             if (item.containsKey("targetNo")) {
                 val tn = item["targetNo"]; val route = item["route"]
                 if (tn !is String || !TARGET.matches(tn) || item["no"] != tn || route !is String || T.trim(route).isEmpty() || route.length > 450 ||
-                    !Validation.isValidHttpsUrl(item["source"]) || !Validation.isValidIsoDate(item["sourceDocumentDate"]) || Validation.isoMs(item["sourceDocumentDate"] as String) > nowMs || targets[tn] != 1) continue
+                    !Validation.isValidHttpsUrl(item["source"]) || !Validation.isValidIsoDate(item["sourceDocumentDate"]) || Validation.isoMs((item["sourceDocumentDate"] as? String) ?: "") > nowMs || targets[tn] != 1) continue
                 val matches = rows.indices.filter { rows[it]["no"] == tn }
                 if (matches.size != 1) continue
                 val index = matches[0]
                 val prevDate = rows[index]["sourceDocumentDate"]
-                if (prevDate is String && prevDate > (item["sourceDocumentDate"] as String)) continue
+                if (prevDate is String && prevDate > ((item["sourceDocumentDate"] as? String) ?: "")) continue
                 val ce = item["contentEdit"] as? Map<String, Any?>
                 val manual = ce?.get("verification") == "unconfirmed"
                 if (T.truthy(item["contentEdit"])) {
                     val fields = ce?.get("fields") as? List<Any?>
-                    if (ce == null || !manual || !Validation.isValidHttpsUrl(ce["sourceUrl"]) || !Validation.isValidIsoDate(ce["sourceDate"]) || Validation.isoMs(ce["sourceDate"] as String) > nowMs ||
+                    if (ce == null || !manual || !Validation.isValidHttpsUrl(ce["sourceUrl"]) || !Validation.isValidIsoDate(ce["sourceDate"]) || Validation.isoMs((ce["sourceDate"] as? String) ?: "") > nowMs ||
                         fields == null || fields.isEmpty() || fields.any { it != "route" && it != "note" }) continue
                 }
                 val r = T.trim(route); val stops = r.split(SPLIT)
@@ -146,21 +171,25 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
         if ((train?.get("contentEdit") as? Map<String, Any?>)?.get("verification") == "unconfirmed") return null
         val stops = stopsOf(train); val no = trainNumber(train?.get("no"))
         if (no.isEmpty() || stops.size < 2) return null
-        val from = cityOf(stops[0]); val appDep = toMinutes(train!!["dep"])
+        val from = cityOf(stops[0]); val appDep = toMinutes(train?.get("dep"))
         val legs = ArrayList<Leg>()
         for (row in fares) {
-            val pf = row[0]; val pt = row[1] as String; val pno = row[2]; val pdep = row[3]; val ptype = row[4]; val classes = row[5] as List<List<Any?>>
+            if (row.size < 6) continue
+            val pf = row[0]; val pt = row[1] as? String ?: continue; val pno = row[2]; val pdep = row[3]; val ptype = row[4]; val classes = (row[5] as? List<*>)?.filterIsInstance<List<Any?>>() ?: continue
             if (pno != no || pf != from) continue
             if (!stops.withIndex().any { (i, s) -> i > 0 && cityOf(s) == pt }) continue
-            val depKnown = T.truthy(pdep)
-            if (!depKnown && allTrains.any { o -> o !== train && trainNumber(o["no"]) == no && cityOf(stopsOf(o).firstOrNull()) == from && stopsOf(o).withIndex().any { (i, s) -> i > 0 && cityOf(s) == pt } }) continue
-            val gap = if (depKnown && appDep != null) abs((toMinutes(pdep) ?: 0) - appDep) else 0
-            if (depKnown && (appDep == null || gap > 15)) continue
-            legs.add(Leg(pt, pdep as String?, ptype as String?, classes, depKnown, depKnown && gap > 0))
+            // Both sides or nothing (enrSample.js:36-38): a row with no recorded departure is dropped, not
+            // matched on number and route alone. 25 of the 219 sample rows carry no departure and 20 of the 21
+            // Cairo-Aswan rows are among them, so guessing there would print a real fare against a train that
+            // may not be running that day. The app keeps saying the price is not confirmed instead.
+            if (!T.truthy(pdep) || appDep == null) continue
+            val gap = abs((toMinutes(pdep) ?: 0) - appDep)
+            if (gap > 15) continue
+            legs.add(Leg(pt, pdep as? String, ptype as? String, classes, true, gap > 0))
         }
         return legs.ifEmpty { null }
     }
-    fun formatClasses(classes: List<List<Any?>>) = classes.joinToString(" · ") { "${it[0]}: ${fmt(it[1])} ج" }
+    fun formatClasses(classes: List<List<Any?>>) = classes.filter { it.size >= 2 }.joinToString(" · ") { "${it[0]}: ${fmt(it[1])} ج" }
     private fun fmt(v: Any?): String { val n = T.number(v); return java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols(Locale.ENGLISH)).format(n) }
     private val NOT_LISTED = "محطة الوصول مش موجودة في قائمة محطات موقع الحجز وقت المراجعة (21/11/2026)، فمفيش سعر مؤكد من الموقع."
     private val NO_NUMBER = "مفيش قطار بالرقم ده في عينة الموقع الرسمي لرحلة 23/11/2026، وده مش دليل إنه مش شغال؛ السعر محتاج تأكيد."
@@ -173,11 +202,11 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
         if (no == "2026" && Regex("^القاهرة").containsMatchIn(T.strOr(train?.get("line")))) return "محتاج تأكيد: في عينة الموقع الرسمي مفيش قطار 2026 من القاهرة للإسكندرية؛ بيظهر في الاتجاه العكسي 18:50 من الإسكندرية."
         val conflict = conflicts["$no|${T.trim(T.strOr(train?.get("dep")))}"] as? List<Any?>
         if (conflict != null) {
-            val dep = conflict[0]; val arr = conflict[1]; val classes = conflict[3] as List<List<Any?>>
-            val fares = if (classes.isNotEmpty()) "، والسعر ${classes.joinToString(" · ") { "\u2066${it[0]}: ${T.str(it[1])}\u2069 ج" }}" else ""
+            val dep = conflict.getOrNull(0); val arr = conflict.getOrNull(1); val classes = (conflict.getOrNull(3) as? List<*>)?.filterIsInstance<List<Any?>>() ?: emptyList()
+            val fares = if (classes.isNotEmpty()) "، والسعر ${classes.filter { it.size >= 2 }.joinToString(" · ") { "\u2066${it[0]}: ${T.str(it[1])}\u2069 ج" }}" else ""
             val sameDep = toMinutes(dep) == toMinutes(train?.get("dep"))
             val times = if (sameDep) "القيام $dep زي الدليل، والوصول $arr (الدليل ${T.trim(T.strOr(train?.get("arr")))})" else "القيام $dep والوصول $arr"
-            return "موعد مختلف في موقع الحجز الرسمي لرحلة ${DateFormat.dmy(conflictDates["tripDate"] as String)} (اتراجع ${DateFormat.dmy(conflictDates["readOn"] as String)}): $times$fares. ده يوم واحد بس ومش بيلغي موعد الدليل، فراجع الحجز لتاريخ رحلتك."
+            return "موعد مختلف في موقع الحجز الرسمي لرحلة ${DateFormat.ar(T.strOr(conflictDates["tripDate"]))} (اتراجع ${DateFormat.ar(T.strOr(conflictDates["readOn"]))}): $times$fares. ده يوم واحد بس ومش بيلغي موعد الدليل، فراجع الحجز لتاريخ رحلتك."
         }
         return NOTES[no] ?: ""
     }
@@ -189,4 +218,31 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
         if (no == "965" && Regex("المنصورة").containsMatchIn(T.strOr(train?.get("line")))) return "الدرجة غير مؤكدة"
         return ""
     }
+}
+
+/**
+ * The order Arabic station names are read in. `java.text.Collator("ar")` keeps أ/إ/آ as letters of
+ * their own and files them before bare ا, so «أسوان» sorted ahead of «اباظه» — nobody looks for a
+ * station under a separate «أ». The web sorts with `localeCompare('ar')`, which files all four alef
+ * forms under «ا», and the station list has to read the same in both. Folding أإآٱ to ا, ى to ي and
+ * dropping harakat and tatweel reproduces the web's order over all 650 stations; folding ة to ه does
+ * NOT (seven names swap, «القاهرة (رمسيس)» and «القاهره» among them), so ة keeps its own weight.
+ */
+internal fun arabicSortKey(s: String): String {
+    val out = StringBuilder(s.length)
+    for (ch in s) when {
+        ch == 'أ' || ch == 'إ' || ch == 'آ' || ch == 'ٱ' -> out.append('ا')
+        ch == 'ى' -> out.append('ي')
+        ch == 'ـ' -> {}
+        ch in '\u064B'..'\u0652' -> {}
+        ch == '\u0670' || ch in '\u0653'..'\u0655' -> {}
+        else -> out.append(ch)
+    }
+    return out.toString()
+}
+
+/** [arabicSortKey] first, then the text itself, so two names that fold alike keep a fixed order. */
+internal val arabicNameOrder = Comparator<String> { a, b ->
+    val c = arabicSortKey(a).compareTo(arabicSortKey(b))
+    if (c != 0) c else a.compareTo(b)
 }

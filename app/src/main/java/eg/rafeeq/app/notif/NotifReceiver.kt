@@ -14,16 +14,57 @@ class NotifReceiver : BroadcastReceiver() {
         val id = intent.getIntExtra("id", 0)
         val title = intent.getStringExtra("title") ?: return
         val channel = intent.getStringExtra("channel") ?: return
-        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val body = intent.getStringExtra("body") ?: DEFAULT_BODY
+        post(ctx, id, title, channel, body)
         try {
-            val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
-            val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
-            if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
-            val body = intent.getStringExtra("body") ?: "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة."
-            nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body).setAutoCancel(true).build())
+            // A daily reminder arms its own next occurrence: this is what makes "every day at 20:00" survive without
+            // the app being opened again.
+            if (intent.getBooleanExtra("repeatDaily", false)) {
+                eg.rafeeq.app.core.AndroidDailyNotifier(ctx.applicationContext ?: ctx)
+                    .scheduleDaily(id, intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), title, body)
+            }
             if (intent.getBooleanExtra("repeatAdvice", false)) {
                 AdviceScheduler.rescheduleAfterFire(ctx, id, title, body, intent.getIntExtra("isoDay", 0), intent.getIntExtra("hour", 8), intent.getIntExtra("minute", 0), channel)
             }
-        } catch (e: Exception) { }
+        } catch (e: Exception) {
+            android.util.Log.w("RafeeqNotif", "could not re-arm notification $id", e)
+        }
+    }
+
+    companion object {
+        const val DEFAULT_BODY = "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة."
+
+        /**
+         * Posts a plain prayer notification — the one path for the notification alarm and for an adhan alarm
+         * whose recording cannot play (late, missing, or the service refused). A receiver must not crash, but
+         * a notification that never appeared used to leave nothing at all behind to diagnose. The swallow
+         * stays; the reason now survives.
+         */
+        fun post(ctx: Context, id: Int, title: String, channel: String, body: String = DEFAULT_BODY) {
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            try {
+                val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
+                val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+                if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
+                // Below Android 8 there are no channels, so everything the channel would have carried rides on the
+                // notification itself: the prayer's voice, the silence of a silent channel, the vibration choice,
+                // and a priority that actually surfaces a prayer alert (the builder default is neither).
+                if (Build.VERSION.SDK_INT < 26) {
+                    @Suppress("DEPRECATION")
+                    b.setPriority(if (NotifChannels.isPrayerChannel(channel)) Notification.PRIORITY_HIGH else Notification.PRIORITY_DEFAULT)
+                    val voice = NotifChannels.soundUriForChannel(ctx, channel)
+                    when {
+                        voice != null -> b.setSound(voice)
+                        NotifChannels.isSilentChannel(channel) -> b.setSound(null)
+                        else -> b.setDefaults(Notification.DEFAULT_SOUND)
+                    }
+                    if (NotifChannels.wantsVibration(channel)) b.setVibrate(longArrayOf(0, 250, 150, 250))
+                }
+                nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body)
+                    .setStyle(Notification.BigTextStyle().bigText(body)).setAutoCancel(true).build())
+            } catch (e: Exception) {
+                android.util.Log.w("RafeeqNotif", "could not post notification $id", e)
+            }
+        }
     }
 }

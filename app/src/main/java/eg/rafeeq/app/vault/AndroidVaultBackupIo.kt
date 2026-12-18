@@ -28,7 +28,7 @@ class AndroidVaultBackupIo(
         launchCreate(fileName)
         val uri = d.await() ?: return false
         return withContext(Dispatchers.IO) {
-            try { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(pendingJson.toByteArray(Charsets.UTF_8)) }; true }
+            try { val out = ctx.contentResolver.openOutputStream(uri, "wt") ?: return@withContext false; out.use { it.write(pendingJson.toByteArray(Charsets.UTF_8)) }; true }
             catch (e: Exception) { false }
         }
     }
@@ -39,7 +39,8 @@ class AndroidVaultBackupIo(
         val uri = d.await() ?: return null
         return withContext(Dispatchers.IO) {
             try {
-                val text = ctx.contentResolver.openInputStream(uri)!!.use { String(it.readBytes(), Charsets.UTF_8) }
+                val input = ctx.contentResolver.openInputStream(uri) ?: return@withContext null
+                val text = input.use { String(it.readBytes(), Charsets.UTF_8) }
                 val name = ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                     ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: "backup.json"
                 name to text

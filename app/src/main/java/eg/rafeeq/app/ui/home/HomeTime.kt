@@ -1,0 +1,84 @@
+package eg.rafeeq.app.ui.home
+
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
+import java.util.Locale
+
+object HomeTime {
+    fun countdown(now: Long, target: Long): String {
+        val seconds = ((target - now).coerceAtLeast(0L) + 999L) / 1000L
+        return "%d:%02d:%02d".format(Locale.US, seconds / 3600, seconds / 60 % 60, seconds % 60)
+    }
+
+    fun remaining(now: Long, start: Long?, target: Long): Float? {
+        if (start == null || start >= target) return null
+        return ((target - now).toDouble() / (target - start)).coerceIn(0.0, 1.0).toFloat()
+    }
+
+    // Mirrors the web source of truth (src/utils/occasions.js HIJRI_OCCASIONS +
+    // src/utils/liveLine.js order) so the card never says two different things
+    // about one day. Card text is `card · cardDetail`, tomorrow text is
+    // «غدًا tomorrow · tomorrowDetail», exactly as liveLineForDay composes them.
+    private data class Occasion(val card: String, val tomorrow: String)
+    private val hijriOccasions = mapOf(
+        (1 to 1) to Occasion(HomeProfileChrome.tr("رأس السنة الهجرية"), HomeProfileChrome.tr("غدًا رأس السنة الهجرية")),
+        (1 to 9) to Occasion(HomeProfileChrome.tr("تاسوعاء · صيامه سُنة"), HomeProfileChrome.tr("غدًا تاسوعاء · صيامه سُنة")),
+        (1 to 10) to Occasion(HomeProfileChrome.tr("عاشوراء · يكفّر سنة"), HomeProfileChrome.tr("غدًا عاشوراء · يكفّر سنة")),
+        (3 to 12) to Occasion(HomeProfileChrome.tr("المولد النبوي"), HomeProfileChrome.tr("غدًا المولد النبوي")),
+        (9 to 1) to Occasion(HomeProfileChrome.tr("رمضان كريم · الشهر بدأ"), HomeProfileChrome.tr("غدًا أول رمضان")),
+        (10 to 1) to Occasion(HomeProfileChrome.tr("عيد فطر مبارك · كل عام بخير"), HomeProfileChrome.tr("غدًا عيد الفطر · كل عام بخير")),
+        (10 to 2) to Occasion(HomeProfileChrome.tr("عيد الفطر · تاني يوم"), HomeProfileChrome.tr("غدًا عيد الفطر · كل عام بخير")),
+        (10 to 3) to Occasion(HomeProfileChrome.tr("عيد الفطر · تالت يوم"), HomeProfileChrome.tr("غدًا عيد الفطر · كل عام بخير")),
+        (12 to 9) to Occasion(HomeProfileChrome.tr("يوم عرفة · يكفّر سنتين"), HomeProfileChrome.tr("غدًا يوم عرفة · يكفّر سنتين")),
+        (12 to 10) to Occasion(HomeProfileChrome.tr("عيد أضحى مبارك · كل عام بخير"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
+        (12 to 11) to Occasion(HomeProfileChrome.tr("عيد الأضحى · تاني يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
+        (12 to 12) to Occasion(HomeProfileChrome.tr("عيد الأضحى · تالت يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
+        (12 to 13) to Occasion(HomeProfileChrome.tr("عيد الأضحى · رابع يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
+    )
+
+    // Labour Ministry list, same rows as web src/data/egyptHolidays.js
+    // (HOLIDAYS_2026_REST is empty; 2027 rows below). Closure is confirmed by
+    // cabinet decree, so the line carries that caveat, never plain «إجازة».
+    private val nationalOccasions = mapOf(
+        "2027-01-07" to HomeProfileChrome.tr("عيد الميلاد المجيد"),
+        "2027-01-25" to HomeProfileChrome.tr("عيد الشرطة وثورة 25 يناير"),
+        "2027-04-25" to HomeProfileChrome.tr("عيد تحرير سيناء"),
+        "2027-05-01" to HomeProfileChrome.tr("عيد العمال"),
+        "2027-05-03" to HomeProfileChrome.tr("شم النسيم"),
+        "2027-06-30" to HomeProfileChrome.tr("ثورة 30 يونيو"),
+        "2027-07-23" to HomeProfileChrome.tr("ثورة 23 يوليو"),
+        "2027-10-06" to HomeProfileChrome.tr("عيد القوات المسلحة"),
+    )
+
+    private fun occasionOn(hijri: String): Occasion? {
+        val parts = hijri.trim().split("-")
+        val day = parts.firstOrNull()?.toIntOrNull() ?: return null
+        val month = parts.getOrNull(1)?.toIntOrNull() ?: return null
+        return hijriOccasions[month to day]
+    }
+
+    // liveLine.js order: 1 occasion today, 2 national today, 3 fasting
+    // reminder, 4 occasion tomorrow, 5 Friday (same words as the Friday
+    // notification and the web line).
+    fun occasion(
+        hijri: String,
+        friday: Boolean,
+        reminder: String?,
+        dateKey: String = "",
+        tomorrowHijri: String = "",
+        resolved: Boolean = false,
+        tomorrowResolved: Boolean = false,
+    ): String? {
+        // Dar al-Ifta gate (web liveLine.js): an unsettled day never names an occasion.
+        if (resolved) occasionOn(hijri)?.let { return it.card }
+        nationalOccasions[dateKey]?.let { return HomeProfileChrome.tr("{it} · الإجازة بقرار", mapOf("it" to (it))) }
+        // Defensive, same rule as HomePrayerText.fastingLine: a raw or stale
+        // Monday/Thursday title («غداً الاثنين» from an older build, or the
+        // current «صيام غدًا الاثنين» without its suffix) reads as the one
+        // canonical line; every other reminder passes through as composed.
+        reminder?.takeIf { it.isNotBlank() }?.let { return HomePrayerText.sunnahFastLine(it) ?: it }
+        if (tomorrowResolved) occasionOn(tomorrowHijri)?.let { return it.tomorrow }
+        if (friday) return HomeProfileChrome.tr("جمعة مباركة · لا تنسَ سورة الكهف")
+        return null
+    }
+}

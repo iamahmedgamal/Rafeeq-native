@@ -1,0 +1,367 @@
+package eg.rafeeq.app.mushaf
+
+import java.io.File
+
+/**
+ * Reader state machine: page loading, prefetch, ayah hit-testing (when
+ * the ayahinfo DB exists), highlight following, and the play/stop toggle.
+ * It owns no Android UI and no sound: it drives
+ * [MushafDownloader], [MushafAyahinfo], [MushafSettings] and
+ * [MushafPlaybackController], and reports state the Compose screen mirrors.
+ * Gesture MEANING (select / seek / toggle chrome) lives in the Compose
+ * screen ([MushafReaderScreen]) — the reader only finds ayahs and plays
+ * them.
+ *
+ * Ported behaviour (file:line refs in MUSHAF_PLAN.md §7):
+ *  - Page load + warm next page: Worship.jsx ~L430-460 (fetchAndCacheMushafPage
+ *    for the page, then prefetch page+1 so swiping feels instant).
+ *  - Gestures follow the Quran reference app (Quran-3650 v3.6.5,
+ *    AyahTrackerPresenter.handleTouchEvent): long-press SELECTS an ayah
+ *    (or extends the selection to a range), tap moves the selection /
+ *    seeks while playing / toggles the chrome, double-tap clears the
+ *    selection — the mapping lives in [MushafReaderScreen]; this class
+ *    only hit-tests ([tapImageAt]) and plays ([playAyahAt]).
+ *    [LONG_PRESS_MS] (460 ms) is retained from Phase 1 for parity/tests;
+ *    the screen uses detectTapGestures' own long-press timeout.
+ *  - "Play from the start of this page" button + single play/stop toggle:
+ *    Worship.jsx L1548-1558 (explicit button; the image has no per-ayah tap
+ *    zones without the ayahinfo DB) and L1559-1560 (one toggle button).
+ *  - No-autoplay: opening the reader never calls playback. Ever.
+ *  - Resume: the reader opens at [MushafSettings.resumePage] when it is
+ *    non-zero, else [MushafSettings.lastPageFallback].
+ */
+class MushafReader(
+    private val downloader: MushafDownloader,
+    private val source: MushafPageSource,
+    private val cache: MushafCache,
+    private val settings: MushafSettings,
+    private val ayahinfo: MushafAyahinfo.AyahinfoStore,
+    private val playback: MushafPlaybackController,
+    private val fetchPageMeta: (page: Int) -> MushafAyahinfo.PageMeta?
+) {
+    companion object {
+        /** Long-press threshold in ms — matches Phase 1 (460 ms). */
+        const val LONG_PRESS_MS: Long = 460L
+    }
+
+    enum class PageState { LOADING, READY, OFFLINE_EMPTY, ERROR }
+
+    data class ReaderState(
+        val page: Int,
+        val pageState: PageState,
+        val pageFile: File?,
+        val format: MushafPageFormat?,
+        val meta: MushafAyahinfo.PageMeta?,
+        val activeAyahIndex: Int,
+        val highlightsAvailable: Boolean,
+        val cachedCount: Int,
+        val isPlaying: Boolean
+    )
+
+    interface Listener {
+        fun onReaderChanged(state: ReaderState)
+    }
+
+    var page: Int = settings.resumePage().takeIf { it != 0 }
+        ?: settings.lastPageFallback()
+        private set
+
+    private var pageState: PageState = PageState.LOADING
+    private var pageFile: File? = null
+    private var format: MushafPageFormat? = null
+    private var meta: MushafAyahinfo.PageMeta? = null
+    private var activeAyahIndex: Int = 0
+    private val listeners = mutableSetOf<Listener>()
+
+    // Monotonic load generation: openPage runs on a worker thread, and a
+    // slow load for page N must never land after the user already turned
+    // to page N+1 — that painted the old page's file/meta (and marked it
+    // read) under the new page number, so the texts on screen belonged
+    // to two different pages at once. Only the latest generation writes.
+    @Volatile private var loadGeneration: Int = 0
+
+    private val playbackListener = object : MushafPlaybackController.Listener {
+        override fun onPlaybackChanged(
+            state: MushafPlaybackController.State,
+            track: MushafPlaybackController.Track?
+        ) {
+            // Follow the recitation: when the engine moves to an ayah on
+            // another page, the reader moves with it (Phase 1 onTrack).
+            if (track != null && track.page != page) {
+                openPage(track.page, autoplay = false)
+            }
+            activeAyahIndex = meta?.ayahs?.indexOfFirst {
+                it.sura == track?.sura && it.numberInSurah == track?.ayah
+            }?.takeIf { it >= 0 } ?: activeAyahIndex
+            // The ayah being heard is the last-read position too — saved
+            // locally, so reopening offline resumes at this ayah.
+            if (track != null) {
+                val name = meta?.ayahs?.firstOrNull {
+                    it.sura == track.sura && it.numberInSurah == track.ayah
+                }?.surahNameAr ?: ""
+                settings.markRead(track.page, track.sura, name, track.ayah)
+            }
+            emit()
+        }
+    }
+
+    init {
+        playback.addListener(playbackListener)
+        // dec10 autoAdvancePage (Worship.jsx): when the last ayah of a page
+        // ends while the reader is playing page-by-page, the reader turns to
+        // the next page and starts its first ayah. This is a continuation of
+        // playback the user started, not a fresh start — and it only fires
+        // while the play session that exhausted is still current, so a stop
+        // pressed while the next page loads silences it.
+        playback.onQueueExhausted = { last ->
+            val m = meta
+            val lastAyah = m?.ayahs?.lastOrNull()
+            if (last != null && lastAyah != null && page < MushafConfig.TOTAL_PAGES &&
+                last.page == page && last.sura == lastAyah.sura && last.ayah == lastAyah.numberInSurah
+            ) {
+                openPage(page + 1, autoplay = true, autoplaySession = playback.session)
+            }
+        }
+    }
+
+    fun addListener(l: Listener) {
+        listeners += l
+        l.onReaderChanged(snapshot())
+    }
+
+    fun removeListener(l: Listener) {
+        listeners -= l
+    }
+
+    private fun snapshot(): ReaderState = ReaderState(
+        page = page,
+        pageState = pageState,
+        pageFile = pageFile,
+        format = format,
+        meta = meta,
+        activeAyahIndex = activeAyahIndex,
+        highlightsAvailable = ayahinfo.isAvailable(),
+        cachedCount = cache.countCachedPages(),
+        isPlaying = playback.isPlaying
+    )
+
+    private fun emit() {
+        val s = snapshot()
+        listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
+    }
+
+    /**
+     * Opens [newPage]. Loads the page file (cache first, network if needed),
+     * fetches the page's ayah list, records the read position, and warms
+     * the next page in the background. [autoplay] exists only for the
+     * internal "continue to the next page while playing" step — the UI
+     * never passes true on open, and playback across a page turn is
+     * continued by the queue, not by re-triggering play here. [autoplaySession]
+     * is the play session that asked for the advance; the first ayah only
+     * starts while that session is still current (a stop in between wins).
+     */
+    fun openPage(newPage: Int, autoplay: Boolean = false, autoplaySession: Long = -1) {
+        val p = newPage.coerceIn(1, MushafConfig.TOTAL_PAGES)
+        // Leaving a page stops nothing by itself; the service keeps playing
+        // only when the queue says so. But a plain page turn while the
+        // reader is NOT playing must never start sound — autoplay is false
+        // on every UI path, by construction.
+        page = p
+        val generation = ++loadGeneration
+        pageState = PageState.LOADING
+        pageFile = null
+        format = null
+        // The previous page's ayahs must not sit under the new page number
+        // while it loads (the early emit below would paint them there).
+        meta = null
+        activeAyahIndex = 0
+        emit()
+        // The load below does blocking network I/O (PNG probe, page
+        // download, page-meta fetch), and the Compose screen calls this
+        // from click handlers on the main thread — so it runs on a worker
+        // thread and reports back through emit(), the same raw-Thread
+        // style as the prefetch below. Never call this on the main thread
+        // expecting the page to be loaded when it returns.
+        Thread {
+            // A cached page needs no network probe: probing first put up to
+            // seconds of «جارٍ تحميل الصفحة…» in front of a page already on
+            // disk. The probe only matters for a page that must be fetched.
+            val probe = if (cache.cachedPage(p) != null) {
+                MushafPageSource.PngProbeResult.NotProbed
+            } else {
+                source.probePng()
+            }
+            val result = downloader.fetchPage(p, probe)
+            if (generation != loadGeneration) return@Thread
+            if (result.file != null) {
+                pageFile = result.file
+                format = result.format
+                pageState = PageState.READY
+                // Save the last-read page NOW, from local knowledge only
+                // (surah from the bundled start-page table). Before
+                // 2026-12-15 this waited for the network page-meta below,
+                // so turning pages offline never saved the position and
+                // reopening went back to the last online page. A page
+                // that failed to load is not saved — it was never read.
+                val previous = settings.readResume()
+                val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
+                    previous.surahNum
+                } else {
+                    MushafConfig.surahForPage(p)
+                }
+                settings.markRead(p, surah, "")
+            } else {
+                pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
+                else PageState.ERROR
+            }
+            // Paint the page NOW. The ayah meta below is a separate network
+            // fetch; waiting for it kept the loading line on screen long
+            // after the page file itself was ready (Ahmed's video).
+            emit()
+            val fetchedMeta = try {
+                fetchPageMeta(p)
+            } catch (_: Exception) {
+                null
+            }
+            if (generation != loadGeneration) return@Thread
+            meta = fetchedMeta
+            meta?.let {
+                // Restore the saved ayah on this page (offline reopen
+                // included: the position came from the local store, only
+                // the ayah list needed the network). Then re-save with
+                // the real surah name, keeping that ayah.
+                val saved = settings.readResume()
+                val savedAyah = if (saved != null && saved.page == p) saved.ayah else 0
+                if (savedAyah > 0) {
+                    val idx = it.ayahs.indexOfFirst { a ->
+                        a.sura == saved?.surahNum && a.numberInSurah == savedAyah
+                    }
+                    if (idx >= 0) activeAyahIndex = idx
+                }
+                val savedAyahEntry = it.ayahs.getOrNull(activeAyahIndex)
+                    ?.takeIf { a -> savedAyah > 0 && a.numberInSurah == savedAyah }
+                settings.markRead(
+                    p,
+                    savedAyahEntry?.sura ?: it.firstSurah,
+                    savedAyahEntry?.surahNameAr ?: it.firstSurahNameAr,
+                    savedAyah
+                )
+            }
+            emit()
+            // Warm the next page so swiping feels instant (Phase 1 L454).
+            if (p < MushafConfig.TOTAL_PAGES) {
+                Thread {
+                    try {
+                        // The probe was skipped for a cached page; the
+                        // background warm-up is where it can afford to run.
+                        val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
+                            source.probePng()
+                        } else {
+                            probe
+                        }
+                        downloader.fetchPage(p + 1, warmProbe)
+                    } catch (_: Exception) {
+                    }
+                }.start()
+            }
+            if (autoplay) {
+                // Only reachable from the playing-queue path: start the new
+                // page's first ayah because the queue ran out, not because the
+                // user opened a page. Kept explicit so a future reader cannot
+                // turn "open page" into "start audio" by accident — and only
+                // while the session that asked for the advance is still
+                // current: a stop pressed while this page was loading wins.
+                if (autoplaySession < 0 || playback.session == autoplaySession) playAyahAt(0)
+            }
+        }.start()
+    }
+
+    fun nextPage() {
+        if (page < MushafConfig.TOTAL_PAGES) openPage(page + 1)
+    }
+
+    fun previousPage() {
+        if (page > 1) openPage(page - 1)
+    }
+
+    /**
+     * Start recitation from that ayah. Called from the selection actions
+     * row («استمع من هنا»), the tafsir sheet («استمع للآية»), the control
+     * strip, and the tap-to-seek path while playing. This is the ONLY entry
+     * point that starts sound from the reader.
+     */
+    fun playAyahAt(index: Int) {
+        val ayahs = meta?.ayahs ?: return
+        if (index !in ayahs.indices) return
+        activeAyahIndex = index
+        val ayah = ayahs[index]
+        settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
+        playback.playFromAyah(
+            // Read fresh from the store on every play: the reciter select
+            // lives in the Mushaf section and may have changed after this
+            // reader was built (2026-12-15 — it previously never reached
+            // the reader at all).
+            reciterId = settings.reciterId,
+            page = page,
+            pageAyahs = ayahs,
+            startIndex = index
+        )
+        emit()
+    }
+
+    /**
+     * Hit-test the page image at image-pixel coordinates ([xPx], [yPx]).
+     * Works only when the ayahinfo DB is available; without it the
+     * hit-test returns null (the ayah list + explicit play button are the
+     * path). Returns the ayah that was hit, or null. This only FINDS the
+     * ayah — the screen decides what a hit means (move the selection,
+     * seek while playing, nothing).
+     */
+    fun tapImageAt(xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? {
+        if (!ayahinfo.isAvailable()) return null
+        val hit = ayahinfo.hitTest(page, xPx, yPx) ?: return null
+        val idx = meta?.ayahs?.indexOfFirst {
+            it.sura == hit.sura && it.numberInSurah == hit.ayah
+        } ?: -1
+        if (idx >= 0) {
+            activeAyahIndex = idx
+            val ayah = meta?.ayahs?.getOrNull(idx)
+            if (ayah != null) {
+                settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
+            }
+        }
+        emit()
+        return hit
+    }
+
+    /** "Play from the start of this page" — the explicit image-view button. */
+    fun playFromPageStart() {
+        playAyahAt(0)
+    }
+
+    /** The reader's single play/stop toggle (same button, same call). */
+    fun togglePlayback() {
+        playback.toggle()
+        emit()
+    }
+
+    fun stopPlayback() {
+        playback.stop()
+        emit()
+    }
+
+    /**
+     * The reciter currently selected in the Mushaf section, backed by
+     * [MushafSettings.reciterId] (the select's own key) so reads are
+     * always current and writes persist where the select reads them.
+     */
+    var currentReciterId: String
+        get() = settings.reciterId
+        set(value) {
+            settings.reciterId = value
+        }
+
+    /** Highlights for the current page, for the highlight overlay. */
+    fun highlightsForPage(): List<MushafAyahinfo.AyahHighlight> =
+        if (ayahinfo.isAvailable()) ayahinfo.highlightsForPage(page) else emptyList()
+}

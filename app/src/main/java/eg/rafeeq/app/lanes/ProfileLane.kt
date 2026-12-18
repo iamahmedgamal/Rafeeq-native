@@ -1,15 +1,23 @@
 package eg.rafeeq.app.lanes
 
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.profile.*
+import eg.rafeeq.app.pro.billing.EntitlementStore
+import eg.rafeeq.app.pro.billing.PlayBillingGateway
+import eg.rafeeq.app.pro.billing.ServerSubscription
+import eg.rafeeq.app.pro.ui.ProPaywallScreen
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.i18n.LanesChrome
 
 /**
- * Lane H. Profile page with its sheets, over the real settings and the real saved notification choices.
- * Not wired yet: sign-in, community profile fields (name, avatar, points), share and clipboard, audio preview, test notification, edit-profile sheet.
+ * Lane H. Profile page with its sheets, over the real settings and the real
+ * saved notification choices. Wired here: Google sign-in/out, edit-profile
+ * save, adhan choice + audio preview, test notification, support portal,
+ * Pro (Play billing or the manual route), and the deletion-request queue.
  */
 object ProfileLane : LaneEntry {
     override val tabId = "profile"
@@ -20,19 +28,47 @@ object ProfileLane : LaneEntry {
         val remote = remember(prefs) { NotifPrefsStore.remoteAudioConfig(services.store) }
         // State, not a one-time read: the card has to flip the moment a sign-in lands.
         var au by remember { mutableStateOf(services.auth.user) }
-        var gBusy by remember { mutableStateOf(false) }
-        var gErr by remember { mutableStateOf("") }
+        var gBusy by rememberSaveable { mutableStateOf(false) }
+        var gErr by rememberSaveable { mutableStateOf("") }
         val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
-        var notifMsg by remember { mutableStateOf("") }
+        var notifMsg by rememberSaveable { mutableStateOf("") }
+        // What a confirmed deletion request actually did. Null until one is confirmed.
+        var delOutcome by remember { mutableStateOf<DeleteOutcome?>(null) }
+        var delState by remember { mutableStateOf("") }
+        var delScheduled by remember { mutableStateOf("") }
+        var delCancelMsg by remember { mutableStateOf("") }
+        // One writer for the whole alarm window: NotifReplan rebuilds the prayer and the advice alarms together.
+        // Forced, because a setting the user just changed can leave the plan looking identical to the last one.
         val reschedule: (android.content.Context, AppServices, NotifPrefs) -> Unit = { c, svc, p ->
-            val days = eg.rafeeq.app.worship.ui.WorshipCache.calendar(svc.store).ifEmpty { listOfNotNull(eg.rafeeq.app.worship.ui.WorshipCache.snapshot(svc.store)) }
-            if (days.isNotEmpty()) eg.rafeeq.app.notif.PrayerScheduler.schedule(c, eg.rafeeq.app.notif.PrayerScheduler.plan(days, p, svc.clock().toEpochMilli()), p)
-            eg.rafeeq.app.notif.AdviceScheduler.schedule(c, eg.rafeeq.app.notif.AdviceScheduler.plan(eg.rafeeq.app.notif.SmartTemplates.DEFAULT, p, NotifPrefsStore.advicePolicy(svc.store), java.time.ZonedDateTime.now()), p)
+            eg.rafeeq.app.notif.NotifReplan.run(c, svc.store, p, svc.clock().toEpochMilli(), force = true)
         }
-        var previewPlaying by remember { mutableStateOf(false) }
+        // What the notification settings can honestly say about the alarms themselves, in one line.
+        val ctxForAlarms = androidx.compose.ui.platform.LocalContext.current
+        val alarmNote = remember(prefs) {
+            when {
+                !eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) ->
+                    LanesChrome.tr("التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة.")
+                eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_FUTURE ->
+                    LanesChrome.tr("مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت.")
+                eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_DAYS ->
+                    LanesChrome.tr("المواقيت مش محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت.")
+                else -> ""
+            }
+        }
+        val exactGranted = remember { eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) }
+        var previewPlaying by rememberSaveable { mutableStateOf(false) }
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val sounds = remember { eg.rafeeq.app.notif.SoundPreviews(ctx) }
         val notifActions = remember { eg.rafeeq.app.notif.AndroidNotifActions(ctx, { prefs }, sounds, { previewPlaying = it }, { notifMsg = it }) }
+        // The recorded-adhan choice lives under its own key (rfq_adhan_sound_v1) — the one notification setting
+        // that travels to the account. The picker offers the full catalogue; a recording downloads on pick.
+        var adhanChoice by remember { mutableStateOf(AdhanSounds.loadChoice(services.store)) }
+        var adhanPreviewId by rememberSaveable { mutableStateOf<String?>(null) }
+        val adhanScope = rememberCoroutineScope()
+        // The catalogue is offered in full: a recording downloads once when picked
+        // (AdhanAudioStore) and then plays offline. The default row stays selected
+        // until the user picks a recording — nothing downloads or sounds by itself.
+        val rawExists: (String) -> Boolean = remember { { _: String -> true } }
         // Android 13+ needs the runtime notification permission before the test notification can post.
         val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) notifActions.testNotification()
@@ -44,16 +80,54 @@ object ProfileLane : LaneEntry {
                         ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
                     if (needs) askNotif.launch("android.permission.POST_NOTIFICATIONS") else notifActions.testNotification()
                 }
+                // One sound at a time: starting a recorded preview stops the voice announcement, and starting
+                // the voice announcement clears the recorded row's «إيقاف» — otherwise a row would claim to be
+                // playing after its sound was stopped by the other preview.
+                override fun previewAdhanSound(id: String) {
+                    previewPlaying = false
+                    val sound = AdhanSounds.soundById(id) ?: return
+                    adhanPreviewId = id
+                    adhanScope.launch {
+                        val ready = eg.rafeeq.app.notif.AdhanAudioStore.ensure(ctx, sound.rawName)
+                        if (adhanPreviewId != id) return@launch
+                        if (!ready || !sounds.recorded(sound.rawName) { adhanPreviewId = null }) {
+                            adhanPreviewId = null
+                            if (!ready) notifMsg = LanesChrome.tr("تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني.")
+                        }
+                    }
+                }
+                override fun stopAdhanSound() {
+                    sounds.stop()
+                    adhanPreviewId = null
+                }
+                override fun previewAdhan() { adhanPreviewId = null; notifActions.previewAdhan() }
+                override fun stopAdhan() { adhanPreviewId = null; notifActions.stopAdhan() }
             }
         }
-        var proOpen by remember { mutableStateOf(false) }
+        var proOpen by rememberSaveable { mutableStateOf(false) }
+        // Pro comes from the account, not from a build flag: the owner activates an account from the dashboard and
+        // this reads that back. The answer is false until the first read lands, which is the same as "not checked
+        // yet" and never a wrong yes.
+        val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
+        // The manual flow: prices and payment links the dashboard owns, and one request written through the same
+        // ticket source the support portal uses. One implementation, shared with the Pro walls on the other screens.
+        val proReq = eg.rafeeq.app.pro.ui.rememberProRequest(services)
+        LaunchedEffect(proOpen) { if (proOpen) proReq.load() }
         // 1.7 support portal. ProfileScreen's «تواصل معانا» row only appears when a handler is passed, and until
         // now none was: the row was invisible rather than broken.
-        var supportOpen by remember { mutableStateOf(false) }
-        var editBusy by remember { mutableStateOf(false) }
-        var editMsg by remember { mutableStateOf("") }
+        var supportOpen by rememberSaveable { mutableStateOf(false) }
+        var editBusy by rememberSaveable { mutableStateOf(false) }
+        var editMsg by rememberSaveable { mutableStateOf("") }
         val scope = rememberCoroutineScope()
         val urlOpener = eg.rafeeq.app.core.rememberUrlOpener()
+        LaunchedEffect(au?.uid) {
+            if (au == null) { delState = ""; return@LaunchedEffect }
+            val tok = services.auth.idToken()
+            val r = try { services.http.postJson("/api/account", org.json.JSONObject().put("action", "deletion_status"), if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap()) } catch (e: Exception) { null }
+            val req = r?.optJSONObject("request")
+            delState = req?.optString("state") ?: ""
+            delScheduled = req?.optString("scheduledFor")?.take(10) ?: ""
+        }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
             // Google sign-in: the picker hands back an ID token, the auth state trades it for a session. Backing out
@@ -64,38 +138,92 @@ object ProfileLane : LaneEntry {
                     gBusy = true; gErr = ""
                     val token = services.googlePicker.idToken()
                     if (token != null) {
-                        if (services.auth.signInWithGoogle(token)) au = services.auth.user
-                        else gErr = "الدخول بجوجل ما تمش. جرّب تاني."
+                        if (services.auth.signInWithGoogle(token)) {
+                            au = services.auth.user
+                            // The account record the dashboard reads. Signing in from the phone used to leave
+                            // users/{uid} with nothing but updatedAt and familyMembers, so the people list had
+                            // rows with no email, no name and no provider.
+                            val signedIn = services.auth.user
+                            if (signedIn != null) {
+                                val meta = eg.rafeeq.app.support.DeviceMetaReader.read(
+                                    ctxForAlarms, eg.rafeeq.app.BuildConfig.VERSION_NAME,
+                                    eg.rafeeq.app.BuildConfig.VERSION_CODE.toString()
+                                )
+                                eg.rafeeq.app.core.UserDoc.record(
+                                    com.google.firebase.firestore.FirebaseFirestore.getInstance(),
+                                    signedIn,
+                                    device = meta.device,
+                                    appVersion = eg.rafeeq.app.BuildConfig.VERSION_NAME,
+                                    appBuild = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
+                                )
+                            }
+                        }
+                        else gErr = LanesChrome.tr("الدخول بجوجل ما تمش. جرّب تاني.")
                     }
                     gBusy = false
                 }
             }
             override fun signOut() {
-                scope.launch { services.auth.signOut(); au = services.auth.user; gErr = "" }
+                scope.launch {
+                    services.auth.signOut()
+                    // The session's data goes with the session: assistant conversations, tickets, family records,
+                    // expenses, goals, budget. The vault stays, because its documents are sealed with a PIN only
+                    // their owner knows and cannot be recovered if the meta is deleted.
+                    eg.rafeeq.app.core.SessionWipe.signOut(services.store)
+                    au = services.auth.user
+                    gErr = ""
+                }
             }
         }
-        if (supportOpen) {
-            // Firestore when the app has a Firebase config (google-services.json is gitignored and may be absent on
-            // a machine that is not building for Play); otherwise the device, which says plainly that it does not send.
-            val ticketSource = remember {
-                try {
-                    if (com.google.firebase.FirebaseApp.getApps(ctx).isNotEmpty()) {
-                        eg.rafeeq.app.support.FirestoreTicketSource(
-                            com.google.firebase.firestore.FirebaseFirestore.getInstance(),
-                            com.google.firebase.auth.FirebaseAuth.getInstance()
-                        )
-                    } else null
-                } catch (e: Exception) { null }
+        // Firestore when the app has a Firebase config (google-services.json is gitignored and may be absent on
+        // a machine that is not building for Play); otherwise the device, which says plainly that it does not send.
+        // Hoisted so the Pro request and the support portal write through the same source.
+        val remoteTickets = remember {
+            try {
+                if (com.google.firebase.FirebaseApp.getApps(ctx).isNotEmpty()) {
+                    eg.rafeeq.app.support.FirestoreTicketSource(
+                        com.google.firebase.firestore.FirebaseFirestore.getInstance(),
+                        com.google.firebase.auth.FirebaseAuth.getInstance()
+                    )
+                } else null
+            } catch (e: Exception) { null }
+        }
+        if (route == "pro") {
+            // Two channels, one button. The Play build sells through Play billing and nothing else - Google refuses
+            // a digital sale that goes around it. The website build has no store to sell through, so the same
+            // button opens the manual route the owner designed: InstaPay or PayPal, a transfer screenshot, and his
+            // activation on the other side. Showing the store paywall there was a dead end that said the store was
+            // unreachable, which is exactly what the website build did.
+            if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
+                val proContext = androidx.compose.ui.platform.LocalContext.current
+                val billingGateway = remember { PlayBillingGateway(proContext) }
+                val entitlementStore = remember {
+                    EntitlementStore(billingGateway, serverSubscription = {
+                        // Merge, not replace: server subscription (Firestore
+                        // subscriptions/{uid} via services.entitlements) OR
+                        // Play purchase grants Pro. Refresh each open.
+                        val active = services.entitlements.refresh()
+                        if (active) ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true) else null
+                    })
+                }
+                ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
+            } else {
+                eg.rafeeq.app.pro.ui.ManualProScreen(proReq, onBack = { nav.back() })
             }
-            eg.rafeeq.app.support.SupportScreen(services, onBack = { supportOpen = false }, source = ticketSource)
+            return
+        }
+        if (supportOpen) {
+            eg.rafeeq.app.support.SupportScreen(services, onBack = { supportOpen = false }, source = remoteTickets)
             return
         }
         ProfileHost(
+            nav = nav,
             actions = profileActions,
+            startSheet = route,
             user = user, themeMode = s.mode, onThemeMode = s::chooseMode, hapticLevel = s.haptic, onHaptic = s::chooseHaptic,
-            appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = services.flags.pro,
+            appTheme = s.appTheme, onAppTheme = s::chooseAppTheme, isPro = proNow, lang = s.lang, onLang = s::chooseLang,
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
-            versionName = "3.0.0-native-dev", buildNo = "1",
+            versionName = eg.rafeeq.app.BuildConfig.VERSION_NAME, buildNo = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
             notifPrefs = prefs, notifPolicy = policy, remoteAudio = remote,
             editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, "unspecified", it.nameColor) },
             editBusy = editBusy, editMessage = editMsg,
@@ -110,32 +238,135 @@ object ProfileLane : LaneEntry {
                     val r = try {
                         services.http.postJson("/api/community", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
                     } catch (e: Exception) { null }
-                    editMsg = if (r?.optBoolean("ok") == true) "تم حفظ ملفك وتحديث منشوراتك بنجاح." else (r?.optString("error")?.ifEmpty { null } ?: "تعذر الحفظ")
+                    editMsg = if (r?.optBoolean("ok") == true) eg.rafeeq.app.i18n.HomeProfileChrome.tr("تم حفظ ملفك وتحديث منشوراتك بنجاح.") else ProfileSaveErrors.message(r?.optString("code"), r?.optInt("minUsernameLen", -1)?.takeIf { it > 0 })
                     editBusy = false
                 }
             },
+            alarmNote = alarmNote,
+            onFixAlarms = if (exactGranted) null else ({ eg.rafeeq.app.core.ExactAlarms.open(ctxForAlarms) }),
+            deleteOutcome = delOutcome,
+            onDismissDeleteOutcome = { delOutcome = null },
+            // The confirm says «تأكيد طلب الحذف», a request rather than an instant delete: the
+            // server queue records it for execution after 7 days, and the outcome reports
+            // whether that registration actually landed.
+            hasDriveBackup = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store) != null,
+            onDeleteConfirmed = { driveToo ->
+                scope.launch {
+                    val tok = services.auth.idToken()
+                    // Queue, not instant delete: recorded now, executed after 7 days, cancellable until then.
+                    // Nothing is wiped or signed out here, and the Drive folder is not touched yet: cancelling
+                    // must leave the account exactly as it was. vaultDecision records the person's choice.
+                    val body = org.json.JSONObject().put("action", "request_deletion").put("confirm", true)
+                        .put("source", "app").put("vaultDecision", if (driveToo) "delete" else "keep")
+                    val r = try {
+                        services.http.postJson("/api/account", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
+                    } catch (e: Exception) { null }
+                    val sent = r?.optBoolean("ok") == true
+                    if (sent) {
+                        delState = r?.optJSONObject("request")?.optString("state") ?: "requested"
+                        delScheduled = r?.optJSONObject("request")?.optString("scheduledFor")?.take(10) ?: ""
+                    }
+                    delOutcome = DeleteOutcome(0, requestSent = sent)
+                }
+            },
             onNotifChange = { prefs = it; NotifPrefsStore.save(services.store, it); reschedule(ctx, services, it) },
+            adhanChoice = adhanChoice,
+            // Saving the choice alone used to leave the old alarms in place until the next launch, boot, or
+            // six-hourly replan: the recording only took effect days later. A choice change is a notification
+            // setting change, so it rebuilds the window now, forced, like every other setting in this sheet.
+            onAdhanChange = { choice ->
+                // Save only after the recording (and the after-adhan dua) are on the
+                // device, so a failed download never schedules a silent prayer or
+                // replaces a working choice. Clearing back to the default is instant.
+                val wanted = listOfNotNull(
+                    AdhanSounds.soundById(choice.sound),
+                    AdhanSounds.SOUNDS.firstOrNull { it.afterOnly },
+                ) + choice.perPrayer.values.mapNotNull { AdhanSounds.soundById(it) }
+                if (choice.sound == AdhanSounds.ADHAN_NONE && choice.perPrayer.isEmpty()) {
+                    adhanChoice = choice; AdhanSounds.saveChoice(services.store, choice); reschedule(ctx, services, prefs)
+                } else adhanScope.launch {
+                    var ok = true
+                    for (sound in wanted.distinctBy { it.id }) {
+                        if (!eg.rafeeq.app.notif.AdhanAudioStore.ensure(ctx, sound.rawName)) ok = false
+                    }
+                    if (ok) {
+                        adhanChoice = choice; AdhanSounds.saveChoice(services.store, choice); reschedule(ctx, services, prefs)
+                    } else {
+                        notifMsg = LanesChrome.tr("تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني.")
+                    }
+                }
+            },
+            adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             // App.jsx:549: the «أذونات التطبيق» row reopens the first-run screen
             onOpenPermissions = { nav.open("perms") },
             signInBusy = gBusy, signInError = gErr, rewardsLive = services.flags.rewardsLive,
             unreadSupport = eg.rafeeq.app.support.TicketStore.unreadCount(services.store),
             onOpenSupport = { supportOpen = true },
-            onSubscribe = { proOpen = true },
+            onSubscribe = { nav.push("pro") },
+            themeProWall = {
+                eg.rafeeq.app.pro.ui.ProWall(services, LanesChrome.tr("ثيمات الألوان"), LanesChrome.tr("الثيمات الحصرية ضمن رفيق Pro."))
+            },
             accountTools = {
-                eg.rafeeq.app.pro.ui.ProBanner(isPro = services.flags.pro, loading = false, upsellEnabled = true, onClick = { proOpen = true })
+                if (delState == "requested") {
+                    eg.rafeeq.app.ui.kit.RfCard {
+                        eg.rafeeq.app.ui.kit.SectionTitle(LanesChrome.tr("طلب حذف الحساب"))
+                        eg.rafeeq.app.ui.kit.MutedText(LanesChrome.tr("طلبك مسجل وهيتنفذ يوم {date}. تقدر تلغيه لحد يوم التنفيذ.", mapOf("date" to delScheduled)))
+                        eg.rafeeq.app.ui.kit.RfButtonSecondary(LanesChrome.tr("إلغاء طلب الحذف"), onClick = {
+                            scope.launch {
+                                delCancelMsg = ""
+                                val tok = services.auth.idToken()
+                                val r = try { services.http.postJson("/api/account", org.json.JSONObject().put("action", "cancel_deletion"), if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap()) } catch (e: Exception) { null }
+                                // A failed cancel must say so: silence here reads as success
+                                // while the 7-day clock keeps running.
+                                if (r?.optBoolean("ok") == true) delState = "cancelled"
+                                else delCancelMsg = LanesChrome.tr("تعذر إلغاء طلب الحذف. الطلب لسه مسجل وهيتنفذ في معاده لو ما اتلغاش. جرّب تاني أو الغيه من الموقع.")
+                            }
+                        })
+                        if (delCancelMsg.isNotEmpty()) eg.rafeeq.app.ui.kit.MutedText(delCancelMsg)
+                    }
+                }
+                eg.rafeeq.app.profile.UpdateCard(services)
+                eg.rafeeq.app.sync.ui.SyncStatusCard()
+                eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { nav.push("pro") })
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
-                    status = null, loading = false, viaFamily = false, startExpanded = proOpen,
-                    onOpenPlayStore = {
-                        val market = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=eg.rafeeq.app")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                        try { ctx.startActivity(market) } catch (e: Exception) {
-                            try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=eg.rafeeq.app")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) { }
-                        }
+                    // The account's own answer, not a build flag: a Pro user was once handed null here and saw the
+                    // «اشترك عبر جوجل بلاي» prompt. The expiry date is not known on this screen, and the card says
+                    // the tier without inventing one.
+                    status = if (proNow) eg.rafeeq.app.pro.SubscriptionStatus(
+                        isPro = true, tier = "pro", daysRemaining = 0, isExpiringSoon = false,
+                        startsAt = null, expiresAt = null, packageName = "رفيق Pro"
+                    ) else null,
+                    loading = false, viaFamily = false, startExpanded = proOpen,
+                    // The store link is gone on purpose: it opened a listing that could not complete a purchase.
+                    // What replaces it is the manual route the owner designed: InstaPay or PayPal at a link the
+                    // dashboard owns, the transfer screenshot, and his activation on the other side.
+                    //
+                    // Not on the Play build. Google refuses a digital sale that does not go through Play billing,
+                    // and offering the manual route inside the store build is the reason a review gets rejected,
+                    // so the Play channel sells through Play and nothing else. The website APK keeps it.
+                    manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
+                    // Code redemption is not a sale: it runs in both builds, through the same
+                    // server gates as the web. Without this the seam stayed NoPromoRedeemer and
+                    // the code field never rendered in the native app at all.
+                    promo = remember { eg.rafeeq.app.pro.HttpPromoRedeemer(services.http, services.auth) },
+                    manualPro = {
+                        if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.ui.ManualProBlock(
+                            config = proReq.config, busy = proReq.busy, result = proReq.result, sent = proReq.sent,
+                            onOpen = proReq.openUrl, onSubmit = proReq.submit,
+                        )
                     },
                 )
                 // The rewards centre is hidden until rewards are live: it is a screen that cannot move a point.
                 if (services.flags.rewardsLive) eg.rafeeq.app.pro.ui.RewardsCenter(
                     authorized = user != null,
                     api = remember { eg.rafeeq.app.pro.ui.HttpRewardsApi(services.http) { services.auth.idToken() } },
+                    // Dashboard-published catalog (remote-config pack) as display-only
+                    // fallback; server store stays authoritative for balance/redeem.
+                    fallbackCatalog = remember {
+                        eg.rafeeq.app.config.RemoteConfigStore.load(ctx).visibleCatalog().map {
+                            eg.rafeeq.app.pro.ui.Reward(it.id, it.kind, it.target, it.title, it.titleEn, it.days, it.cost, it.minXp)
+                        }
+                    },
                 )
             },
             notifActions = gatedActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,

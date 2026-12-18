@@ -2,6 +2,12 @@ package eg.rafeeq.app
 
 import androidx.compose.ui.graphics.Color
 import eg.rafeeq.app.ui.theme.RafeeqThemes
+import eg.rafeeq.app.ui.theme.cardBorder
+import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.subtleText
+import eg.rafeeq.app.ui.theme.withDarkWash
+import eg.rafeeq.app.ui.theme.withDarkerCardBorder
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.max
@@ -62,5 +68,51 @@ class ThemeContrastTest {
             check(name, "warning-dark", p.forDark().warning, p.night2, "night2")
         }
         assertTrue("contrast under its minimum:\n$failures", failures.isEmpty())
+    }
+
+    @Test
+    fun selectedBorderAndSubtleTextClearTheirFloorsInEveryTheme() {
+        // Audit 2026-12-17: dark selectedBorder was brand on the nile wash at 1.55–2.56:1
+        // (a chosen chip's edge needs 3:1); raw subtle is 4.37–4.44:1 on light paper, so
+        // screens must take the subtleText role, which steps it to 4.5:1.
+        for ((name, p) in RafeeqThemes.all) {
+            val dark = p.forDark().withDarkWash()
+            check(name, "selectedBorder-dark-on-wash", dark.selectedBorder, dark.mintWash, "darkWash", min = 3.0)
+            check(name, "selectedBorder-dark-on-night", dark.selectedBorder, p.night, "night", min = 3.0)
+            check(name, "selectedBorder-amoled", dark.selectedBorder, Color.Black, "amoled", min = 3.0)
+            check(name, "subtleText-light", p.subtleText, p.paper, "paper")
+            check(name, "subtleText-dark", dark.subtleText, p.night2, "night2")
+        }
+        assertTrue("contrast under its minimum:\n$failures", failures.isEmpty())
+    }
+
+    @Test
+    fun manualProDisabledLabelStaysReadableOnItsOwnBackground() {
+        // ManualProBlock paints its submit background itself (mpLine when not ready), so the shared
+        // button's disabled colours never applied and the white label sat at 1.27:1 (sweep #28).
+        // The label now takes mpMuted() when disabled; guard that exact pair in every theme.
+        for ((name, p) in RafeeqThemes.all) {
+            check(name, "pro-disabled-label", Color(0xFF40565B), p.withDarkerCardBorder().line, "line")
+            check(name, "pro-disabled-label-dark", Color(0xFFC4D6D2), p.nightLine, "nightLine")
+        }
+        assertTrue("contrast under its minimum:\n$failures", failures.isEmpty())
+    }
+
+    @Test
+    fun cardBorderIsOneStepDarkerInEveryLightTheme() {
+        // Ahmed, 2026-12-15: the generated line sat at 1.17–1.24:1 on paper —
+        // a card the same colour as the page with a border nobody could see.
+        // One step (10% toward the theme's nile) must land every light theme
+        // in the 1.35–1.50 band: visible, still a hairline, not a frame.
+        for ((name, p) in RafeeqThemes.all) {
+            val stepped = p.withDarkerCardBorder()
+            val r = ratio(stepped.line, p.paper)
+            assertTrue("$name card border ${hex(stepped.line)} on paper ${hex(p.paper)} = $r, outside 1.35–1.50", r in 1.35..1.50)
+            assertEquals("$name: line and divider take the same step", stepped.line, stepped.divider)
+            assertEquals("$name: cardBorder is the stepped line", p.cardBorder, stepped.line)
+            // Nothing else moves, and dark keeps its own nightLine.
+            assertEquals("$name: paper unchanged", p.paper, stepped.paper)
+            assertEquals("$name: dark border unchanged", p.nightLine, p.forDark().withDarkerCardBorder().nightLine)
+        }
     }
 }

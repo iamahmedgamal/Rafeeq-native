@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import java.net.URI
 import java.time.LocalDate
 import kotlin.math.*
@@ -21,6 +22,20 @@ object Validation {
 object DateFormat {
     private val ISO = Regex("(?<![\\d-])(\\d{4})-(\\d{2})-(\\d{2})(?![\\dT])")
     fun dmy(v: String): String = ISO.replace(v) { "${it.groupValues[3]}/${it.groupValues[2]}/${it.groupValues[1]}" }
+
+    private val AR_MONTHS = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+    private val DMY = Regex("^(\\d{1,2})/(\\d{1,2})/(\\d{4})$")
+
+    /** dateFormat.js:124 arDate - «24 نوفمبر 2026»: a day in words, because 24/11 reads as April to half the people who see it. */
+    fun ar(v: String): String {
+        val iso = Regex("(?<![\\d-])(\\d{4})-(\\d{2})-(\\d{2})(?![\\dT])").find(v)?.let {
+            Triple(it.groupValues[1].toIntOrNull(), it.groupValues[2].toIntOrNull(), it.groupValues[3].toIntOrNull())
+        }
+        val typed = DMY.find(v.trim())?.let { Triple(it.groupValues[3].toIntOrNull(), it.groupValues[2].toIntOrNull(), it.groupValues[1].toIntOrNull()) }
+        val (y, mo, d) = iso ?: typed ?: return v
+        if (y == null || mo == null || d == null || mo !in 1..12) return v
+        return "$d ${AR_MONTHS[mo - 1]} $y"
+    }
 }
 
 object RoutePrice {
@@ -36,8 +51,12 @@ object RoutePrice {
     private fun fmtNum(n: Double): String = if (n == floor(n) && abs(n) < 1e15) n.toLong().toString() else n.toString()
     fun routePriceLabel(r: JMap?): String {
         if (!routePriceValid(r)) return ""
-        val cls = (r!!["priceClass"] as? String)?.takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: ""
-        return "أرخص سعر ظاهر: من ${fmtNum(num(r["startFrom"])!!)} ج$cls لرحلة يوم ${dmy(r["priceTravelDate"] as String)}، اتقرا يوم ${dmy(r["priceFetchedAt"] as String)}. مش سعر ثابت، بيتغير حسب اليوم والدرجة."
+        val row = r ?: return ""
+        val cls = (row["priceClass"] as? String)?.takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: ""
+        val start = num(row["startFrom"]) ?: return ""
+        // Read-date is source filler («حسابي» > «مصادر المعلومات»); the
+        // not-a-fixed-price warning stays.
+        return TransitServicesChrome.tr("أرخص سعر ظاهر: من {lo} ج{class} لرحلة يوم {date}", mapOf("lo" to fmtNum(start), "class" to cls, "date" to dmy((row["priceTravelDate"] as? String) ?: ""))) + TransitServicesChrome.tr(". مش سعر ثابت، بيتغير حسب اليوم والدرجة.")
     }
 }
 
@@ -134,9 +153,13 @@ object Catalog {
     @Suppress("UNCHECKED_CAST")
     fun trainLeg(train: JMap, from: String, to: String): TrainLeg? {
         val stops = (train["stops"] as? List<Any?>) ?: emptyList()
-        val start = if (from == "الكل") 0 else stops.indexOf(from)
-        val end = if (to == "الكل") stops.size - 1 else (if (start < 0) stops.indexOf(to) else stops.drop(start + 1).indexOf(to).let { if (it < 0) -1 else it + start + 1 })
-        if ((from != "الكل" || to != "الكل") && (start < 0 || end <= start)) return null
+        // "all" is the UI sentinel; «الكل» stays accepted for the parity
+        // fixtures and any stored legacy value.
+        val fromAll = from == "all" || from == "الكل"
+        val toAll = to == "all" || to == "الكل"
+        val start = if (fromAll) 0 else stops.indexOf(from)
+        val end = if (toAll) stops.size - 1 else (if (start < 0) stops.indexOf(to) else stops.drop(start + 1).indexOf(to).let { if (it < 0) -1 else it + start + 1 })
+        if ((!fromAll || !toAll) && (start < 0 || end <= start)) return null
         val st = train["stopTimes"] as? List<Any?>
         val recorded = st != null && stops.size >= 2 && st.size == stops.size && st.indices.all { (st[it] as? JMap)?.get("station") == stops[it] }
         fun tr(v: Any?) = !(v == null || v == false || v == "" || v == 0.0)
@@ -164,9 +187,10 @@ object Nearest {
         val hits = ArrayList<Hit>()
         for (pool in pools) {
             val items = ((pool["items"] as? List<Any?>) ?: emptyList()).filterIsInstance<Map<String, Any?>>().filter { Catalog.hasCoordinates(it) }
-            val ranked = items.map { i ->
-                val la = (i["lat"] as? Double) ?: (i["lat"] as String).toDouble(); val lo = (i["lng"] as? Double) ?: (i["lng"] as String).toDouble()
-                Hit(pool["kind"] as String, pool["label"] as String, i["name"] as String, haversineKm(lat, lng, la, lo), mapsDirectionsUrl(la, lo))
+            val ranked = items.mapNotNull { i ->
+                val la = (i["lat"] as? Number)?.toDouble() ?: (i["lat"] as? String)?.toDoubleOrNull() ?: return@mapNotNull null
+                val lo = (i["lng"] as? Number)?.toDouble() ?: (i["lng"] as? String)?.toDoubleOrNull() ?: return@mapNotNull null
+                Hit((pool["kind"] as? String) ?: "", (pool["label"] as? String) ?: "", (i["name"] as? String) ?: "", haversineKm(lat, lng, la, lo), mapsDirectionsUrl(la, lo))
             }.sortedBy { it.km }.take(max(1, perKind))
             hits.addAll(ranked)
         }

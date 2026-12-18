@@ -1,0 +1,242 @@
+[
+ {
+  "id": "gobus-26-87-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورتو السخنة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-26-87-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورتو السخنة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=87&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-26-15-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Giza",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "14:09",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=15&tripDate=12%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-26-15-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Giza",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=15&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-26-1-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Hurghada",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "12:25",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=1&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-26-61-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Almaza",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=61&tripDate=12%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-26-8-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Tahrir",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو السخنة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "14:09",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-26-8-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Tahrir",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو السخنة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-26-18-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Moharam BK",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 360,
+  "earliestDeparture": "17:20",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=18&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-26-27-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "NasrCity Station",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-26-27-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "NasrCity Station",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 210,
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-26-9-GoMini-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Nady El sekka",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 210,
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=9&tripDate=12%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 1
+ }
+]

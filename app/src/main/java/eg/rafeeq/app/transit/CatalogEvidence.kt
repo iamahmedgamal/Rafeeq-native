@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 /**
  * Port of utils/catalogEvidence.js and the evidence line in components/ui/CatalogEvidence.jsx.
  *
@@ -15,9 +17,9 @@ object CatalogEvidence {
 
     /** Legacy labels for the three states. */
     fun label(state: String): String = when (state) {
-        "recorded" -> "مراجعة مسجّلة"
-        "stale" -> "مراجعة قديمة · محتاجة تحديث"
-        else -> "المصدر أو تاريخ المراجعة غير مؤكد"
+        "recorded" -> TransitServicesChrome.tr("مراجعة مسجّلة")
+        "stale" -> TransitServicesChrome.tr("مراجعة قديمة · محتاجة تحديث")
+        else -> TransitServicesChrome.tr("غير مؤكد")
     }
 
     private val ISO = Regex("^\\d{4}-\\d{2}-\\d{2}$")
@@ -49,26 +51,26 @@ object CatalogEvidence {
      * rather than showing the raw value the source data carries.
      */
     fun railDataDate(verifiedAt: String): String =
-        if (verifiedAt.startsWith("غير")) "بيانات " + verifiedAt.replace("غير مؤكد ", "(غير مؤكدة) ").replace(Regex("[()]"), "")
-        else "بيانات $verifiedAt"
+        if (verifiedAt.startsWith("غير")) TransitServicesChrome.tr("بيانات ") + verifiedAt.replace("غير مؤكد ", "(غير مؤكدة) ").replace(Regex("[()]"), "")
+        else TransitServicesChrome.tr("بيانات {v}", mapOf("v" to verifiedAt))
 
     /**
      * The rail paragraph under «المصدر والتفاصيل» in the trains tab. Legacy builds it from the rail source record
      * and the ENR sample dates, so the port takes the same two records rather than hard-coding the sentence.
      */
     fun railSourceParagraph(rail: JMap, sample: JMap?): String {
-        val source = T.strOr(rail["source"])
         val note = T.strOr(rail["note"])
         val observedOn = DateFormat.dmy(T.strOr(sample?.get("observedOn")))
         val tripDate = DateFormat.dmy(T.strOr(sample?.get("tripDate")))
-        return "المصدر: $source. الأسعار والمواعيد في القائمة مش متراجعة كلها: القطارات اللي عليها «عينة أسعار» بس اتطابقت مع موقع الحجز يوم $observedOn لرحلة $tripDate، وباقي الأسعار والمواعيد محتاجة تأكيد. $note"
+        // Item 13 (2026-12-09): no source name here — only the freshness warning.
+        return TransitServicesChrome.tr("الأسعار والمواعيد في القائمة مش متراجعة كلها: القطارات اللي عليها «عينة أسعار» بس اتطابقت مع موقع الحجز يوم {observedOn} لرحلة {tripDate}، وباقي الأسعار والمواعيد محتاجة تأكيد. {note}", mapOf("observedOn" to observedOn, "tripDate" to tripDate, "note" to note))
     }
 
     /** The metro and rail source paragraphs under «المصدر والتفاصيل». */
     fun sourceLine(source: JMap): String {
-        val name = T.strOr(source["source"])
         val verifiedAt = T.strOr(source["verifiedAt"])
         val note = T.strOr(source["note"])
-        return "المصدر: $name · تاريخ مذكور في الدليل: $verifiedAt. $note"
+        // Item 13 (2026-12-09): no source name here — only the directory date and the note.
+        return TransitServicesChrome.tr("تاريخ مذكور في الدليل: {date}. {note}", mapOf("date" to verifiedAt, "note" to note))
     }
 }

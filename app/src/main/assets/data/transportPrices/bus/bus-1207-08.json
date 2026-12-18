@@ -1,0 +1,47 @@
+[
+ {
+  "id": "egypt-bus-x-x-x-2026-12-07-a01031",
+  "operator": "Egypt Bus",
+  "origin": "الاسكندرية / محرم بك",
+  "originAr": "الاسكندرية",
+  "destination": "القاهرة",
+  "destinationAr": "القاهرة",
+  "serviceClass": "فرست كلاس",
+  "startFrom": 200.0,
+  "departureCount": 1,
+  "earliestDeparture": "09:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://eg-bus.com/master/tripcity?from_city_id=2&to_city_id=1&trip_date=2026-12-07"
+ },
+ {
+  "id": "egypt-bus-x-x-x-2026-12-07-857b55",
+  "operator": "Egypt Bus",
+  "origin": "الاسكندرية / محرم بك",
+  "originAr": "الاسكندرية",
+  "destination": "الغردقة",
+  "destinationAr": "الغردقة",
+  "serviceClass": "فرست كلاس",
+  "startFrom": 600.0,
+  "departureCount": 2,
+  "earliestDeparture": "09:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://eg-bus.com/master/tripcity?from_city_id=2&to_city_id=36&trip_date=2026-12-07"
+ },
+ {
+  "id": "egypt-bus-x-x-x-2026-12-07-decbb9",
+  "operator": "Egypt Bus",
+  "origin": "الاسكندرية / محرم بك",
+  "originAr": "الاسكندرية",
+  "destination": "مرسي علم",
+  "destinationAr": "مرسي علم",
+  "serviceClass": "فرست كلاس",
+  "startFrom": 750.0,
+  "departureCount": 1,
+  "earliestDeparture": "09:00 مساءً",
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-06",
+  "sourceUrl": "https://eg-bus.com/master/tripcity?from_city_id=2&to_city_id=39&trip_date=2026-12-07"
+ }
+]

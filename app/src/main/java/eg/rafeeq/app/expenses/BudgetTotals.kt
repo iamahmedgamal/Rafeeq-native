@@ -33,7 +33,7 @@ object BudgetTotals {
         var sum = 0.0
         for (item in expenses) {
             val amount = parseAmount(item["amount"])
-            if (!amount.isNaN() && amount > 0) sum = cents(sum + amount)
+            if (amount.isFinite() && amount > 0) sum = cents(sum + amount)
         }
         return sum
     }
@@ -44,7 +44,7 @@ object BudgetTotals {
         var sum = 0.0
         for (entry in entries) {
             val amount = parseAmount(entry["cost"] ?: entry["fare"])
-            if (!amount.isNaN() && amount > 0) sum = cents(sum + amount)
+            if (amount.isFinite() && amount > 0) sum = cents(sum + amount)
         }
         return sum
     }
@@ -78,7 +78,9 @@ object BudgetTotals {
             val at = item["at"]
             when (at) {
                 is String -> budgetPeriod(runCatching { Instant.parse(at) }.getOrNull()) == month
-                is Number -> budgetPeriod(Instant.ofEpochMilli(at.toLong())) == month
+                // A corrupt legacy stamp outside Instant's range is not this month;
+                // it must not crash the whole budget panel.
+                is Number -> runCatching { budgetPeriod(Instant.ofEpochMilli(at.toLong())) }.getOrNull() == month
                 else -> false
             }
         }

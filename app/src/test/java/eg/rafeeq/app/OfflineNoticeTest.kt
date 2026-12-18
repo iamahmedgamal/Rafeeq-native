@@ -27,11 +27,11 @@ class OfflineNoticeTest {
         assertTrue("a section cannot both work and wait", works.intersect(net.toSet()).isEmpty())
     }
 
-    @Test fun theOnDeviceChipNamesFamilyOnlyWhenTheBuildHasIt() {
+    @Test fun theOnDeviceChipNeverNamesBaytak() {
         val full = OfflineEssentials.worksFor(healthFeatures = true).last()
         val play = OfflineEssentials.worksFor(healthFeatures = false).last()
         assertEquals("local", full.id)
-        assertTrue(full.label.contains("بيتك وولادك"))
+        assertFalse(full.label.contains("بيتك"))
         assertFalse(play.label.contains("بيتك"))
         assertEquals(9, OfflineEssentials.worksFor(true).size)
     }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer_label">مواقيت الصلاة</string>
+    <string name="widget_prayer_description">الصلاة الجاية والعدّاد ومواقيت اليوم</string>
+    <string name="widget_expenses_label">مصروفاتك</string>
+    <string name="widget_expenses_description">مصروفاتك وإضافة سريعة</string>
+    <string name="widget_expenses_add">سجّل مصروف</string>
+</resources>

@@ -11,6 +11,7 @@ import eg.rafeeq.app.core.BatteryExemption
 import eg.rafeeq.app.core.NoBatteryExemption
 import eg.rafeeq.app.core.PermState
 import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -33,6 +34,7 @@ object PermsGate {
 fun PermsScreen(
     services: AppServices,
     battery: BatteryExemption = NoBatteryExemption,
+    showWelcome: Boolean = false,
     onClose: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -40,7 +42,25 @@ fun PermsScreen(
     var notif by remember { mutableStateOf(services.notifPermission.state) }
     var busyLoc by remember { mutableStateOf(false) }
     var busyNotif by remember { mutableStateOf(false) }
-    val batteryOk = remember { battery.exempt() }
+    var batteryOk by remember { mutableStateOf(battery.exempt()) }
+    val exactCtx = androidx.compose.ui.platform.LocalContext.current
+    var exactOk by remember { mutableStateOf(eg.rafeeq.app.core.ExactAlarms.granted(exactCtx)) }
+    // Every one of these four answers is changed in the system settings, which means leaving this window and
+    // coming back to it. Read once with remember, the battery row kept stating the answer from before the trip
+    // until the screen was closed and reopened. Coming back is the window regaining focus, so that is the hook.
+    val windowView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(windowView) {
+        val onFocus = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+            if (focused) {
+                loc = services.location.state
+                notif = services.notifPermission.state
+                batteryOk = battery.exempt()
+                exactOk = eg.rafeeq.app.core.ExactAlarms.granted(exactCtx)
+            }
+        }
+        windowView.viewTreeObserver.addOnWindowFocusChangeListener(onFocus)
+        onDispose { windowView.viewTreeObserver.removeOnWindowFocusChangeListener(onFocus) }
+    }
 
     FirstRunPermissions(
         loc = loc, notif = notif, batteryOk = batteryOk,
@@ -63,8 +83,11 @@ fun PermsScreen(
                 } finally { busyNotif = false }
             }
         },
-        onOpenSettings = { services.appSettings.openNotificationSettings() },
-        onClose = onClose
+        onOpenSettings = { services.appSettings.openLocationSettings() }, // app-details page: where the battery switch actually is
+        exactOk = exactOk,
+        onAskExact = { eg.rafeeq.app.core.ExactAlarms.open(exactCtx) },
+        onClose = onClose,
+        showWelcome = showWelcome
     )
 }
 
@@ -73,5 +96,42 @@ fun PermsScreen(
 fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryExemption, content: @Composable () -> Unit) {
     var show by remember { mutableStateOf(PermsGate.shouldShow(services.store)) }
     if (!show) { content(); return }
-    PermsScreen(services, battery) { PermsGate.markDone(services.store); show = false }
+    // First impression is dark like the rest of the app (Ahmed, 2026-12-15): on a fresh install there is no
+    // stored mode yet, so following the phone rendered this screen white on a light phone while the app
+    // behind it was dark. Only a truly fresh install is forced: an upgrading user with a saved light
+    // choice keeps it here too — a saved choice never changes. Reopening from «حسابي» keeps the user's mode.
+    val freshInstall = services.store.get("theme") == null
+    // The system bars follow themes.xml (the phone), so on a light phone the
+    // navigation bar stayed white under this dark screen while every other
+    // screen's bar was dark. Paint both bars the app's night colour with
+    // light icons for the first run, and restore the phone's own on exit.
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    androidx.compose.runtime.DisposableEffect(activity) {
+        val window = activity?.window
+        val prevStatus = window?.statusBarColor
+        val prevNav = window?.navigationBarColor
+        val prevVis = window?.decorView?.systemUiVisibility
+        if (window != null && freshInstall) {
+            val night = android.graphics.Color.parseColor("#091D20")
+            window.statusBarColor = night
+            window.navigationBarColor = night
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility and
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv() and
+                (if (android.os.Build.VERSION.SDK_INT >= 26)
+                    android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv() else 0.inv())
+        }
+        onDispose {
+            if (window != null) {
+                if (prevStatus != null) window.statusBarColor = prevStatus
+                if (prevNav != null) window.navigationBarColor = prevNav
+                @Suppress("DEPRECATION")
+                if (prevVis != null) window.decorView.systemUiVisibility = prevVis
+            }
+        }
+    }
+    RafeeqTheme(forceDark = freshInstall) {
+        PermsScreen(services, battery, showWelcome = true) { PermsGate.markDone(services.store); show = false }
+    }
 }
+

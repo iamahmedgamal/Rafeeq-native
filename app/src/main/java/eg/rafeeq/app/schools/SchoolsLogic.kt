@@ -34,7 +34,10 @@ object SchoolsLogic {
         val areaAliases: List<String> = emptyList(),
         val lat: Double? = null,
         val lng: Double? = null
-    )
+    ) {
+        /** Computed once per row: filtering 1,287 rows re-ran the regex scrub on every keystroke/recomposition. */
+        internal val searchKey: String by lazy { schoolSearchKey(this).replace('ة', 'ه').replace('ؤ', 'و').replace('ئ', 'ي').replace("ء", "") }
+    }
 
     // ---- text keys -------------------------------------------------------
 
@@ -169,13 +172,18 @@ object SchoolsLogic {
         stage: String = ALL,
         query: String = ""
     ): List<School> {
-        val nq = catalogSearchKey(query)
+        // Same folding the home search uses (ة/ه, ؤ/و, ئ/ي, ء dropped) and
+        // every typed word must match, in any order: «مدرسه النصر» and
+        // «النصر مدرسة» both missed before (exact-phrase contains, ة kept).
+        fun fold(v: String) = catalogSearchKey(v)
+            .replace('ة', 'ه').replace('ؤ', 'و').replace('ئ', 'ي').replace("ء", "")
+        val words = fold(query).split(" ").filter { it.isNotEmpty() }
         return rows.filter { s ->
             (type == ALL || typeKey(s.type) == type) &&
                 (region == ALL || schoolRegion(s) == region) &&
                 (area == ALL || areaKey(s.area) == area) &&
                 (stage == ALL || s.stages.contains(stage)) &&
-                (nq.isEmpty() || schoolSearchKey(s).contains(nq))
+                (words.isEmpty() || words.all { s.searchKey.contains(it) })
         }
     }
 
@@ -267,7 +275,7 @@ object SchoolsLogic {
                         continue
                     }
                     val incoming = fieldEvidence(fields)[field]
-                    val newer = incoming != null && (incoming["checkedAt"] as String) >= (evidence["checkedAt"] as String)
+                    val newer = incoming != null && ((incoming["checkedAt"] as? String) ?: "") >= ((evidence["checkedAt"] as? String) ?: "")
                     if (!newer) {
                         if (previous != null && previous.containsKey(field)) merged[field] = previous[field] else merged.remove(field)
                         val sources = LinkedHashMap(merged["fieldSources"] as? Map<String, Any?> ?: emptyMap())
@@ -316,8 +324,7 @@ object SchoolsLogic {
             if (!Regex("^https://\\S+$").matches(url)) continue
             if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(checkedAt)) continue
             @Suppress("UNCHECKED_CAST")
-            val evidence = value as Map<String, Any?>
-            out[field] = evidence
+            out[field] = value as Map<String, Any?>
         }
         return out
     }

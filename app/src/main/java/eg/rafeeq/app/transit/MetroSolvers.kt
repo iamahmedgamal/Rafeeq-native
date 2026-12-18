@@ -7,17 +7,15 @@ data class Step(val station: String, val line: String?)
 data class Interchange(val station: String, val from: String?, val to: String?)
 data class MetroRoute(val from: String, val to: String, val count: Int, val minutes: Int, val fare: Int, val interchanges: List<Interchange>, val steps: List<Step>)
 data class BrtRoute(val from: String, val to: String, val count: Int, val fare: Int?, val minutes: Int, val steps: List<String>)
-data class LrtRoute(val networkName: String, val from: String, val to: String, val count: Int, val fare: Int?, val fareConfirmed: Boolean, val minutes: Int, val steps: List<Map<String, Any?>>)
+data class LrtRoute(val networkName: String, val from: String, val to: String, val count: Int, val fare: Int?, val fareConfirmed: Boolean, val minutes: Int, val steps: List<Map<String, Any?>>, val interchangeStations: List<String>, val otherFareUnpublished: Boolean)
 
-@Suppress("UNCHECKED_CAST")
 class TransitData(val root: Map<String, Any?>) {
-    private fun m(k: String) = root[k] as Map<String, Any?>
-    private fun l(k: String) = root[k] as List<Any?>
+    private fun m(k: String): Map<String, Any?> = T.jmap(root[k])
     val metroLines get() = m("METRO_LINES")
-    val brtStations: List<String> get() = ((m("BRT_ROUTE")["stations"] as? List<Any?>) ?: emptyList()).map { it as String }
-    val lrtAndMonorail: List<Map<String, Any?>> get() = l("LRT_AND_MONORAIL") as List<Map<String, Any?>>
-    fun lineStations(id: String): List<String> = ((metroLines[id] as Map<String, Any?>)["stations"] as List<Any?>).map { it as String }
-    fun lineBranch(id: String): List<String> = ((metroLines[id] as Map<String, Any?>)["branch"] as? List<Any?>)?.map { it as String } ?: emptyList()
+    val brtStations: List<String> get() = T.jstrings(m("BRT_ROUTE")["stations"])
+    val lrtAndMonorail: List<Map<String, Any?>> get() = T.jmaps(root["LRT_AND_MONORAIL"])
+    fun lineStations(id: String): List<String> = T.jstrings(T.jmap(metroLines[id])["stations"])
+    fun lineBranch(id: String): List<String> = T.jstrings(T.jmap(metroLines[id])["branch"])
 
     private class Node(val station: String, val line: String?, val cost: Double, val changes: Int, val prev: Node?)
 
@@ -54,40 +52,65 @@ class TransitData(val root: Map<String, Any?>) {
         val inter = ArrayList<Interchange>()
         for (i in 1 until steps.size - 1) if (steps[i].line != steps[i + 1].line) inter.add(Interchange(steps[i].station, steps[i].line, steps[i + 1].line))
         val count = steps.size
-        val fare = if (count <= 9) 10 else if (count <= 16) 12 else if (count <= 23) 15 else 20
+        // Inclusive count (boarding + alighting), legacy definition — see MetroFare.
+        val fare = MetroFare.fareForCount(count)
         var run = 0.0
         for (i in 1 until steps.size) run += pace[steps[i].line] ?: 2.2
         val minutes = max(4, jsRound(run) + inter.size * 5)
         return MetroRoute(from, to, count, minutes, fare, inter, steps)
     }
 
-    fun solveBrtRoute(from: String, to: String): BrtRoute? {
+    // Old BRT names carried the interchange hint inside the name; the clean name lives in
+    // BRT_ROUTE.stations. Mirror of canonicalBrtStation in web src/data/transit.js so a saved
+    // or fixture old name still solves instead of returning null (270 of 870 ordered pairs).
+    private val brtLegacyNames = mapOf(
+        "المرج (تبادلية مترو 1)" to "المرج",
+        "عدلي منصور (تبادلية مترو 3 وLRT)" to "عدلي منصور",
+        "المشير طنطاوي (مونوريل)" to "المشير طنطاوي",
+        "الزهراء (مترو 1)" to "الزهراء",
+        "صن كابيتال (طريق الفيوم)" to "صن كابيتال",
+    )
+
+    fun canonicalBrtStation(name: String): String? {
+        val raw = name.trim()
         val list = brtStations
-        val i1 = list.indexOf(from); val i2 = list.indexOf(to)
-        if (i1 == -1 || i2 == -1 || i1 == i2) return null
-        val steps = if (i1 < i2) list.subList(i1, i2 + 1) else list.subList(i2, i1 + 1).reversed()
-        val count = steps.size
-        val fare = if (count <= 4) 5 else if (count <= 10) 10 else if (count <= 14) 15 else null
-        return BrtRoute(from, to, count, fare, max(5, (count - 1) * 3), steps)
+        if (list.contains(raw)) return raw
+        brtLegacyNames[raw]?.let { return it }
+        val bare = raw.replace(Regex("\\s*\\([^)]*\\)\\s*$"), "").trim()
+        return if (list.contains(bare)) bare else null
     }
 
+    fun solveBrtRoute(from: String, to: String): BrtRoute? {
+        val list = brtStations
+        val fromName = canonicalBrtStation(from); val toName = canonicalBrtStation(to)
+        val i1 = list.indexOf(fromName); val i2 = list.indexOf(toName)
+        if (fromName == null || toName == null || i1 == -1 || i2 == -1 || i1 == i2) return null
+        val steps = if (i1 < i2) list.subList(i1, i2 + 1) else list.subList(i2, i1 + 1).reversed()
+        val count = steps.size
+        val fare = if (count <= 4) 5 else if (count <= 9) 10 else if (count <= 14) 15 else null
+        return BrtRoute(fromName, toName, count, fare, max(5, (count - 1) * 3), steps)
+    }
+
+    // Mirror of lrtOrMonorailFare in web src/data/transit.js: no official page publishes a
+    // monorail fare (east or west), so monorail returns null and the UI shows
+    // «التعريفة غير معلنة» instead of an unconfirmed number. Only the LRT ladder is published.
     fun lrtOrMonorailFare(networkId: String, count: Int): Int? = when (networkId) {
         "lrt" -> if (count <= 3) 10 else if (count <= 7) 15 else 20
-        "monorail_east" -> if (count <= 5) 20 else if (count <= 10) 40 else if (count <= 15) 55 else 80
         else -> null
     }
 
     fun solveLrtOrMonorailRoute(networkId: String, from: String, to: String): LrtRoute? {
         val net = lrtAndMonorail.find { it["id"] == networkId } ?: return null
-        val st = (net["stations"] as List<Map<String, Any?>>)
+        val st = T.jmaps(net["stations"])
         val adj = LinkedHashMap<String, MutableList<String>>()
         fun link(a: String, b: String) { adj.getOrPut(a) { ArrayList() }.add(b); adj.getOrPut(b) { ArrayList() }.add(a) }
         fun addSeq(arr: List<String>) { for (i in 0 until arr.size - 1) link(arr[i], arr[i + 1]) }
-        val trunk = st.filter { it["branch"].let { b -> b == null || b == "" || b == false } }.map { it["name"] as String }
+        val trunk = st.filter { it["branch"].let { b -> b == null || b == "" || b == false } }.mapNotNull { it["name"] as? String }
         addSeq(trunk)
         val branches = LinkedHashMap<String, MutableList<String>>()
-        st.filter { it["branch"].let { b -> !(b == null || b == "" || b == false) } }.forEach { branches.getOrPut(it["branch"].toString()) { ArrayList() }.add(it["name"] as String) }
-        branches.keys.forEach { addSeq(listOf(trunk.last()) + branches[it]!!) }
+        st.filter { it["branch"].let { b -> !(b == null || b == "" || b == false) } }.forEach { s -> (s["name"] as? String)?.let { branches.getOrPut(s["branch"].toString()) { ArrayList() }.add(it) } }
+        if (trunk.isEmpty()) return null
+        branches.keys.forEach { addSeq(listOf(trunk.last()) + (branches[it] ?: emptyList())) }
         if (!adj.containsKey(from) || !adj.containsKey(to)) return null
         val seen = HashSet<String>(listOf(from)); val q = ArrayDeque<List<String>>(); q.add(listOf(from))
         var path: List<String>? = null
@@ -101,7 +124,14 @@ class TransitData(val root: Map<String, Any?>) {
         val count = steps.size
         val fare = lrtOrMonorailFare(networkId, count)
         val per = if (networkId == "lrt") 5 else 3
-        return LrtRoute(net["name"] as String, from, to, count, fare, fare != null, max(5, (count - 1) * per), steps)
+        // Mirror of solveLrtOrMonorailRoute in web src/data/transit.js: a station name that also
+        // exists in another network is an interchange, not a shared ticket. The fare buys this
+        // operator's ride only; carrying on with the other operator is a second ticket, and that
+        // operator's fare can be unpublished (monorail fares are null in the data).
+        val others = lrtAndMonorail.filter { it["id"] != networkId }
+        val interchangeStations = path.filter { name -> others.any { o -> T.jmaps(o["stations"]).any { it["name"] == name } } }
+        val otherFareUnpublished = others.any { o -> o["fares"] == null && T.jmaps(o["stations"]).any { interchangeStations.contains(it["name"]) } }
+        return LrtRoute(T.strOr(net["name"]), from, to, count, fare, fare != null, max(5, (count - 1) * per), steps, interchangeStations, otherFareUnpublished)
     }
 
     companion object {

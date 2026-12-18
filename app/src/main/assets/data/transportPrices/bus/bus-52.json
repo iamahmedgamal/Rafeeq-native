@@ -1,0 +1,301 @@
+[
+ {
+  "id": "gobus-68-145-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Miamy",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "مرسى مطروح",
+   "ميامى"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=145&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "12:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-68-15-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Giza",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=15&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "10:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-68-18-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Moharam BK",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "مرسى مطروح",
+   "محرم بك"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=18&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "12:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-68-27-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "NasrCity Station",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "مرسى مطروح",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=27&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "03:30",
+  "departureCount": 8
+ },
+ {
+  "id": "gobus-68-27-GoMiniPlus-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "NasrCity Station",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "مرسى مطروح",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=27&tripDate=07%2F12%2F2026",
+  "startFrom": 490,
+  "earliestDeparture": "02:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-68-61-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Almaza",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=61&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "03:30",
+  "departureCount": 8
+ },
+ {
+  "id": "gobus-68-61-GoMiniPlus-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Almaza",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "الماظة"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=61&tripDate=07%2F12%2F2026",
+  "startFrom": 490,
+  "earliestDeparture": "02:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-68-626-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Gesr Al Suez",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "مرسى مطروح",
+   "جسر السويس"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=626&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "13:00",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-68-635-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "الكيلو 21",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "مرسى مطروح",
+   "الكيلو 21"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=635&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "12:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-68-64-GoMini-Tawfeer-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Sedi Gaber _ Smouha",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "durationMinutes": 240,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=64&tripDate=07%2F12%2F2026",
+  "startFrom": 280,
+  "earliestDeparture": "12:30",
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-68-8-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Tahrir",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "مرسى مطروح",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "03:30",
+  "departureCount": 10
+ },
+ {
+  "id": "gobus-68-8-GoMiniPlus-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Tahrir",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "مرسى مطروح",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=8&tripDate=07%2F12%2F2026",
+  "startFrom": 490,
+  "earliestDeparture": "02:00",
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-68-9-GoMini-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Nady El sekka",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMini",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=9&tripDate=07%2F12%2F2026",
+  "startFrom": 500,
+  "earliestDeparture": "03:30",
+  "departureCount": 9
+ },
+ {
+  "id": "gobus-68-9-GoMiniPlus-2026-12-07",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh",
+  "destination": "Nady El sekka",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "durationMinutes": 420,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://go-bus.com/api/getTrips?From=68&To=9&tripDate=07%2F12%2F2026",
+  "startFrom": 490,
+  "earliestDeparture": "02:00",
+  "departureCount": 3
+ },
+ {
+  "id": "superjet-EGMMAMEU-EGCAICIG-5stars-2026-12-07",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "Mersa Matruh Street 15",
+  "destination": "Cairo Abd Al Moneim Riad",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "القاهرة"
+  ],
+  "serviceClass": "5stars",
+  "durationMinutes": 300,
+  "priceTravelDate": "2026-12-07",
+  "priceFetchedAt": "2026-12-05",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?search_bounds[0][departure_location][type]=city&search_bounds[0][departure_location][value][]=EGMMA&search_bounds[0][arrival_location][type]=city&search_bounds[0][arrival_location][value][]=EGCAI&search_bounds[0][departure_date]=2026-12-07&search_bounds[0][departure_start_time]=00%3A00&search_bounds[0][is_requested]=true&pax=1&locale=en&currency=EGP&marketingCarrierCode=SUJT",
+  "startFrom": 431.42,
+  "departureCount": 4
+ }
+]

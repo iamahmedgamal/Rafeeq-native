@@ -23,12 +23,16 @@ object ExpensesCsv {
     fun expensesToCsv(rows: List<ExpensesLog.Expense>): String {
         val head = listOf("date", "category", "amount_egp", "note").joinToString(",") { csvCell(it) }
         val body = rows
-            .filter { it.amount.isFinite() }
+            // Income rows are not expenses; exporting them as spending invents money out.
+            .filter { it.amount.isFinite() && it.kind != "income" }
             .sortedWith(compareBy<ExpensesLog.Expense> { it.date }.thenBy { it.createdAt })
             .map { r ->
                 listOf(
                     csvCell(r.date),
-                    csvCell(ExpensesLog.catOf(r.category).label),
+                    csvCell(
+                        if (ExpensesLog.isCustomCategory(r.category) && !r.categoryLabel.isNullOrBlank()) r.categoryLabel
+                        else ExpensesLog.catOf(r.category).label
+                    ),
                     String.format(Locale.US, "%.2f", r.amount),
                     csvCell(r.note)
                 ).joinToString(",")

@@ -9,7 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,36 +39,40 @@ import eg.rafeeq.app.community.CommunityProfile
 import eg.rafeeq.app.community.GlyphPrim
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.i18n.CommunityChrome
 
 private fun parseColor(s: String?, fg: Color, accent: Color): Color? = when {
     s == null || s == "none" -> null
     s == "@fg" -> fg; s == "@accent" -> accent
-    s.startsWith("#") && s.length == 4 -> Color(s.substring(1).map { "$it$it" }.joinToString("").toLong(16) or 0xFF000000)
-    s.startsWith("#") -> Color(s.substring(1).toLong(16) or 0xFF000000)
+    // A malformed hex in glyph data is a missing fill, not a crash.
+    s.startsWith("#") && s.length == 4 ->
+        s.substring(1).map { "$it$it" }.joinToString("").toLongOrNull(16)?.let { Color(it or 0xFF000000) }
+    s.startsWith("#") -> s.substring(1).toLongOrNull(16)?.let { Color(it or 0xFF000000) }
     s == "white" -> Color.White
     else -> null
 }
 
 private fun polygonPath(points: String): Path = Path().apply {
-    val n = points.trim().split(Regex("[\\s,]+")).map { it.toFloat() }
+    val n = points.trim().split(Regex("[\\s,]+")).mapNotNull { it.toFloatOrNull() }
+    if (n.size < 2) return@apply
     moveTo(n[0], n[1]); var i = 2; while (i + 1 < n.size) { lineTo(n[i], n[i + 1]); i += 2 }; close()
 }
 
 private fun primPath(p: GlyphPrim): Path {
-    val a = p.a; fun f(k: String, d: Float = 0f) = a[k]?.toFloat() ?: d
+    val a = p.a; fun f(k: String, d: Float = 0f) = a[k]?.toFloatOrNull() ?: d
     return when (p.tag) {
         "circle" -> Path().apply { addOval(Rect(Offset(f("cx") - f("r"), f("cy") - f("r")), Size(2 * f("r"), 2 * f("r")))) }
         "ellipse" -> Path().apply { addOval(Rect(Offset(f("cx") - f("rx"), f("cy") - f("ry")), Size(2 * f("rx"), 2 * f("ry")))) }
         "rect" -> Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(f("x"), f("y"), f("x") + f("width"), f("y") + f("height"), f("rx"), f("rx"))) }
-        "polygon" -> polygonPath(a.getValue("points"))
-        else -> PathParser().parsePathString(a.getValue("d")).toPath()
+        "polygon" -> polygonPath(a["points"].orEmpty())
+        else -> runCatching { PathParser().parsePathString(a["d"].orEmpty()).toPath() }.getOrElse { Path() }
     }
 }
 
 private val ROTATE = Regex("rotate\\(\\s*([-\\d.]+)[ ,]+([-\\d.]+)[ ,]+([-\\d.]+)\\s*\\)")
 
 private fun DrawScope.drawPrim(p: GlyphPrim, fg: Color, accent: Color) {
-    val a = p.a; fun f(k: String, d: Float = 0f) = a[k]?.toFloat() ?: d
+    val a = p.a; fun f(k: String, d: Float = 0f) = a[k]?.toFloatOrNull() ?: d
     val path = primPath(p)
     val op = f("opacity", 1f)
     val fillC = if (a.containsKey("fill")) parseColor(a["fill"], fg, accent) else if (a.containsKey("stroke")) null else Color.Black
@@ -80,9 +90,9 @@ private fun DrawScope.drawPrim(p: GlyphPrim, fg: Color, accent: Color) {
 internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val key = if (AvatarGlyphs.has(shape)) shape else "__default"
     val clips = AvatarGlyphs.CLIPS[key]
-    AvatarGlyphs.SHAPES.getValue(key).forEach { p ->
-        val ci = p.a["clip"]?.toInt()
-        if (ci != null && clips != null) {
+    (AvatarGlyphs.SHAPES[key] ?: AvatarGlyphs.SHAPES["__default"].orEmpty()).forEach { p ->
+        val ci = p.a["clip"]?.toIntOrNull()
+        if (ci != null && clips != null && ci in clips.indices) {
             val cp = Path().apply { clips[ci].forEach { addPath(primPath(it)) } }
             clipPath(cp) { drawPrim(p, fg, accent) }
         } else drawPrim(p, fg, accent)
@@ -100,11 +110,12 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
         "gold" -> Triple(2.dp, p.brass, false)
         "flame" -> Triple(2.dp, Color(0xFFF59E0B), false)
         "vip_royal" -> Triple(2.dp, Color(0xFF8B5CF6), false)
-        else -> Triple(1.dp, if (LocalIsDark.current) p.nightLine else Color(0xFFE2E8F0), false)
+        else -> Triple(1.dp, if (LocalIsDark.current) p.nightLine else Color(0xFFDFE9E6), false)
     }
 }
 
-/** Port of AvatarSvg.jsx in the still state (AnimatedGlyphs.jsx rendered without its CSS motion/rest transforms). Studio images, motion classes and the official logo image are NOT ported yet. */
+/** Port of AvatarSvg.jsx. Animated Pro avatars (anim float/pulse) move calmly — a slow bob or a
+ * breathing ring, never a spin — and only for Pro; everyone else sees the still frame. */
 @Composable fun AvatarView(avatarId: String?, frameId: String? = "default", isOfficial: Boolean = false, isPro: Boolean = false, size: String = "md") {
     val dim = when (size) { "sm" -> 36.dp; "lg" -> 56.dp; else -> 44.dp }
     val p = LocalRafeeq.current
@@ -115,10 +126,18 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val av = CommunityProfile.getAvatarById(avatarId)
     val (w, c, offset) = ringFor(frameId, av.vipOnly, isPro)
     val gap = if (offset) 2.dp else 0.dp
-    Box(Modifier.padding(gap).size(dim).border(BorderStroke(w, c), CircleShape).clip(CircleShape).background(Color(av.bg)).semantics { contentDescription = av.label }) {
+    val animated = isPro && av.anim != null
+    val transition = rememberInfiniteTransition(label = "avatar-motion")
+    val phase by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "avatar-phase",
+    )
+    val bob = if (animated && av.anim == "float") (phase - 0.5f) * 3f else 0f
+    val ringAlpha = if (animated && av.anim == "pulse") 0.45f + 0.55f * phase else 1f
+    Box(Modifier.padding(gap).size(dim).border(BorderStroke(w, c.copy(alpha = ringAlpha)), CircleShape).clip(CircleShape).background(Color(av.bg)).semantics { contentDescription = CommunityChrome.tr(av.label) }) {
         Canvas(Modifier.size(dim)) {
             val k = minOf(this.size.width, this.size.height) / 40f
-            withTransform({ scale(k, k, Offset.Zero) }) { drawGlyph(av.shape, Color(av.fg), Color(av.accent)) }
+            withTransform({ translate(0f, bob * k); scale(k, k, Offset.Zero) }) { drawGlyph(av.shape, Color(av.fg), Color(av.accent)) }
         }
     }
 }

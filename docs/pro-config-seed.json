@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "plans": [
+    {
+      "id": "monthly",
+      "label": "شهري",
+      "amount": 34.99,
+      "months": 1
+    },
+    {
+      "id": "quarterly",
+      "label": "تلات شهور",
+      "amount": 129,
+      "months": 3
+    },
+    {
+      "id": "yearly",
+      "label": "سنوي",
+      "amount": 299.99,
+      "months": 12
+    }
+  ],
+  "routes": [],
+  "note": "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل."
+}

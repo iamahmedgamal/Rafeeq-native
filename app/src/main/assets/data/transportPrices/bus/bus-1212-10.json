@@ -1,0 +1,42 @@
+[
+ {
+  "id": "highjet-3-0000-2026-12-12",
+  "operator": "High Jet",
+  "origin": "Cairo",
+  "destination": "Hurghada",
+  "originAr": "القاهرة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "القاهرة",
+   "الغردقة"
+  ],
+  "serviceClass": "غير معلنة على الموقع",
+  "durationMinutes": 360,
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-12",
+  "startFrom": 425,
+  "departureCount": 1
+ },
+ {
+  "id": "highjet-6-1400-2026-12-12",
+  "operator": "High Jet",
+  "origin": "Cairo",
+  "destination": "Hurghada",
+  "originAr": "القاهرة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "القاهرة",
+   "الغردقة"
+  ],
+  "serviceClass": "غير معلنة على الموقع",
+  "durationMinutes": 360,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-12",
+  "startFrom": 425,
+  "departureCount": 1
+ }
+]

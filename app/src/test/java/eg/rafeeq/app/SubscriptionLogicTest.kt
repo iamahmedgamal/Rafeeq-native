@@ -11,6 +11,12 @@ class SubscriptionLogicTest {
             "2026-06-30T21:30:00.000Z" to "01/07/2026", null to "—", "" to "—", "garbage" to "Invalid Date")
         for ((i, o) in c) assertEquals("input $i", o, SubscriptionLogic.fmtDate(i))
     }
+    @Test fun planLabelsIncludeTheEgyptOnlyQuarterlyStorePlan() {
+        assertEquals("شهري", SubscriptionLogic.planLabel("rafeeq_pro_monthly"))
+        assertEquals("3 شهور (مصر فقط)", SubscriptionLogic.planLabel("rafeeq_pro_quarterly"))
+        assertEquals("سنوي", SubscriptionLogic.planLabel("rafeeq_pro_yearly"))
+    }
+
     @Test fun redeemGate() {
         assertEquals(false, SubscriptionLogic.canRedeem("abc", false)); assertEquals(true, SubscriptionLogic.canRedeem("abcd", false)); assertEquals(false, SubscriptionLogic.canRedeem("abcd", true))
     }

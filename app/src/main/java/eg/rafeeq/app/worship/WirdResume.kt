@@ -1,6 +1,7 @@
 package eg.rafeeq.app.worship
 
 import eg.rafeeq.app.expenses.Json
+import eg.rafeeq.app.i18n.WorshipChrome
 import java.time.Instant
 
 /** Minimal key-value surface (the foundation KeyValueStore adapts to it in the lane entry). */
@@ -68,7 +69,7 @@ object WirdResumeReader {
 
     fun readBookmarks(store: WorshipStore?): List<Int> {
         val raw = Json.asArray(readJson(store, BOOKMARK_KEY)) ?: return emptyList()
-        return raw.map { clampPage(it) }.filter { it != 0 }.sorted()
+        return raw.map { clampPage(it) }.filter { it != 0 }.distinct().sorted()
     }
 
     /** Worship.jsx:402 - a bookmark is a set: tapping a page adds it, tapping again removes it, always sorted. */
@@ -168,8 +169,8 @@ object WirdResumeReader {
         if (page == 0) return null
         val readSurahName = Json.string(read?.get("surahName"))
         val surahName = cleanText(if (readPage != 0 && !readSurahName.isNullOrEmpty()) readSurahName else Json.string(surah["name"]))
-        val surahNum = Json.number(read?.get("surahNum"))?.toInt()?.takeIf { it != 0 }
-            ?: Json.number(surah["num"])?.toInt()?.takeIf { it != 0 } ?: 0
+        val surahNum = Json.number(read?.get("surahNum"))?.toInt()?.takeIf { it in 1..114 }
+            ?: Json.number(surah["num"])?.toInt()?.takeIf { it in 1..114 } ?: 0
         return WirdResume(
             page = page,
             surahNum = surahNum,
@@ -180,10 +181,21 @@ object WirdResumeReader {
         )
     }
 
+    /**
+     * Item 16 (2026-12-09): the one page «كمّل من هنا» must open — the saved resume page, or 0 when the
+     * person never read. Callers fall back to the stored last page, never to 1: page 1 is Al-Fatiha, and
+     * a reader who never opened the Mushaf must not be dropped at its start by a default.
+     */
+    fun wirdResumePage(store: WorshipStore?, now: Instant): Int = readWirdResume(store, now)?.page ?: 0
+
     /** Short label for the home card, e.g. «صفحة 42 · سورة البقرة». */
     fun wirdResumeLabel(resume: WirdResume?): String {
         if (resume == null || resume.page == 0) return ""
-        val surah = cleanText(resume.surahName, 40)
-        return if (surah.isNotEmpty()) "صفحة ${resume.page} · سورة $surah" else "صفحة ${resume.page}"
+        val surah = cleanText(resume.surahName, 40).removePrefix("سورة ").trim()
+        return if (surah.isNotEmpty()) {
+            WorshipChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to surah))
+        } else {
+            WorshipChrome.tr("صفحة {page}", mapOf("page" to resume.page))
+        }
     }
 }

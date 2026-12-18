@@ -3,13 +3,33 @@ package eg.rafeeq.app.storage
 import org.json.JSONArray
 
 /** Stand-in for the legacy localStorage: same keys, string values. LegacyImport fills it from the old WebView dump. */
-interface KeyValueStore { fun get(key: String): String?; fun set(key: String, value: String); fun remove(key: String) }
+interface KeyValueStore {
+    fun get(key: String): String?
+    fun set(key: String, value: String)
+    fun remove(key: String)
+
+    /**
+     * Every key this store holds. The default is none, so a store that cannot enumerate stays compilable; the two real
+     * stores and the lane wrappers override it. A wipe reads this, so a store that cannot list itself cannot be
+     * silently reported as cleared.
+     */
+    fun keys(): Set<String> = emptySet()
+}
 
 class MemoryStore(init: Map<String, String> = emptyMap()) : KeyValueStore {
     val map = init.toMutableMap()
     override fun get(key: String) = map[key]
     override fun set(key: String, value: String) { map[key] = value }
     override fun remove(key: String) { map.remove(key) }
+    override fun keys(): Set<String> = map.keys.toSet()
+}
+
+/** Whether the home already taught the long-press-to-arrange gesture. One line in the same store
+ *  the order itself uses, so the hint survives a cold start instead of returning on every launch. */
+object HomeHintStore {
+    const val KEY = "rfq_home_order_hint_seen"
+    fun seen(s: KeyValueStore): Boolean = s.get(KEY) == "1"
+    fun mark(s: KeyValueStore) { s.set(KEY, "1") }
 }
 
 /** HomeHub.jsx:79-81 rfq_home_order. */

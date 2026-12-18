@@ -1,14 +1,170 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("app.cash.paparazzi") }
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("com.google.devtools.ksp") }
+
+// The web client id lives in google-services.json, which is gitignored, so a clean checkout has to compile
+// without it: read the OAuth client out of the file when it is present, and hand the app an empty string when
+// it is not. MainActivity then stays on SignedOut instead of pointing at a string resource that only the
+// google-services plugin can generate. CI is the exception: the workflows pass -PrequireGoogleServices=true,
+// and the gate below fails the build loudly when the file is absent there, so CI never silently ships a build
+// whose Google sign-in cannot work.
+// The number already published on Play. The site build carries it, the Play build carries the next one; see the
+// channel note in the android block.
+val playVersionCode = 453
+
+val googleServicesFile = file("google-services.json")
+val webClientId: String = if (googleServicesFile.exists()) {
+  @Suppress("UNCHECKED_CAST")
+  val json = groovy.json.JsonSlurper().parse(googleServicesFile) as Map<String, Any?>
+  @Suppress("UNCHECKED_CAST")
+  val clients = json["client"] as? List<Map<String, Any?>>
+  clients.orEmpty()
+    .flatMap { client -> (client["oauth_client"] as? List<Map<String, Any?>>).orEmpty() }
+    .firstOrNull { client -> (client["client_type"] as? Number)?.toInt() == 3 }
+    ?.get("client_id") as? String ?: ""
+} else ""
+
+// Fail loudly in CI when the config file is absent, instead of silently producing a build whose Google
+// sign-in stays SignedOut. The gate only fires when -PrequireGoogleServices=true is passed (the workflows
+// pass it); a plain local build keeps the empty-string fallback above and still compiles on a clean
+// checkout. Deviation from the brief's letter, on purpose: the brief asks for the file to be present, and
+// a hard failure on every machine would break clean checkouts. CI is where a crippled build must be
+// impossible; local is where it must still compile.
+if (providers.gradleProperty("requireGoogleServices").orNull?.toBoolean() == true && !googleServicesFile.exists()) {
+  throw org.gradle.api.GradleException(
+    "google-services.json is missing from app/ but -PrequireGoogleServices=true was passed. " +
+    "CI must inject it from the GOOGLE_SERVICES_JSON secret before building; refusing to " +
+    "produce a build whose Google sign-in can never work."
+  )
+}
+
+// Paparazzi renders screenshots through its own bundled layoutlib, and 1.3.4 was built against AGP 8.3.2 while
+// this module runs AGP 8.5.2. The plugin itself loads only when -Ppaparazzi=true is passed, but the shots
+// live in src/test (not src/screenshotTest), so they compile on every test run — the Paparazzi library
+// below is therefore an unconditional test dependency, not a flagged one.
+val withPaparazzi = providers.gradleProperty("paparazzi").orNull?.toBoolean() == true
+if (withPaparazzi) {
+  apply(plugin = "app.cash.paparazzi")
+}
+
 android {
   namespace = "eg.rafeeq.app"
-  compileSdk = 34
-  defaultConfig { applicationId = "eg.rafeeq.app"; minSdk = 24; targetSdk = 34; versionCode = 1; versionName = "3.0.0-native-dev" }
-  buildFeatures { compose = true }
+  compileSdk = 36
+  defaultConfig {
+    // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
+    applicationId = "eg.rafeeq.app"; minSdk = 24; targetSdk = 36; versionName = "2.11.1"
+    buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
+  }
+  // Two channels, one app. Both carry the same applicationId and the same signing key, so a phone never ends up
+  // with two Rafeeqs and a person's data stays where it is; what differs is what the build offers. The Play
+  // build sells only through Play (Google refuses a digital sale outside its billing), the website build keeps
+  // the manual route the owner designed.
+  //
+  // versionCode: one counter, and the Play build is always one ahead of the site build. The site APK carries
+  // the number already on Play, the Play build the next one, so a Play update always outranks a site build
+  // installed on the same phone while a newer site APK still installs over an older one. After uploading N to
+  // Play, set playVersionCode to N and the next cycle's Play build becomes N + 1.
+  flavorDimensions += "channel"
+  productFlavors {
+    create("website") {
+      dimension = "channel"
+      versionCode = playVersionCode
+      buildConfigField("boolean", "PLAY_BUILD", "false")
+    }
+    create("play") {
+      dimension = "channel"
+      versionCode = playVersionCode + 1
+      buildConfigField("boolean", "PLAY_BUILD", "true")
+    }
+  }
+  buildTypes {
+    // Play readiness (Muse, 16 Dec): release was the implicit default — no minify, no
+    // resource shrink, so the AAB shipped every dex and resource whole. Signing stays
+    // with the authority holder's keystore (never in the repo); bundlePlayRelease is
+    // the Play artifact, assembleWebsiteRelease the site APK.
+    release {
+      isMinifyEnabled = true
+      isShrinkResources = true
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+    }
+  }
+  buildFeatures { compose = true; buildConfig = true }
   composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
-  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+  compileOptions {
+    // Android 7 (API 24/25) has no java.time / java.util.Base64 on device; core library
+    // desugaring bundles them (119 files use java.time). Without this the app crashes on
+    // Android 7 at first prayer-time computation. Notification channels and adaptive
+    // icons are already guarded / in mipmap-anydpi-v26, with legacy mipmap PNGs below 26.
+    isCoreLibraryDesugaringEnabled = true
+    sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17
+  }
   kotlinOptions { jvmTarget = "17" }
+  // The orphaned transportPrices *.json.gz files were deleted 2026-12-17 (the index
+  // references plain .json only). The !*.gz pattern stays as a guard so a stray .gz
+  // asset can never reintroduce the duplicate-resources merge error (CI run #16).
+  aaptOptions { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.gz" }
+  // The shot sources live in ONE tree, src/screenshotTest/kotlin. They used to be copied into src/test as well,
+  // and the line below added the second copy on top of the first, so every Paparazzi run died on "Redeclaration"
+  // for every shot class and no shot could be rendered at all. The src/test copies are gone; this directory is the
+  // only home, and it is only on the source set when the plugin is on.
+  if (withPaparazzi) sourceSets.getByName("test").java.srcDir("src/screenshotTest/kotlin")
+}
+// Paparazzi golden screenshot tests are OUT of CI by Ahmed's decision: the design is still
+// changing, so the golden PNGs are stale by definition and any run comparing against them fails on pixels,
+// not code. The shot sources are therefore excluded from the test source set unless -Ppaparazzi=true is
+// passed (local recording/verification later); logic tests stay and keep running in CI. Both excludes are
+// needed: the java-side exclude alone does not filter .kt files for KotlinCompile — the Kotlin plugin
+// reads its own kotlin source set, so the kotlin-side exclude is the one that matters.
+// Patterns verified by reading every test file at head c19a2879: each *ShotTest/*Shots file and the
+// 10 named files below import app.cash.paparazzi / use paparazzi.snapshot; zero logic tests match.
+val shotExcludes = listOf(
+  "**/*ShotTest.kt",
+  "**/*Shots.kt",
+  "**/HomeGate320Test.kt",
+  "**/HomeGate411Test.kt",
+  "**/Inbox320Test.kt",
+  "**/InboxTest.kt",
+  "**/PlayVariantTest.kt",
+  "**/SchoolsRender320Test.kt",
+  "**/SchoolsRender411Test.kt",
+  "**/TourTest.kt",
+  "**/TutorialTest.kt",
+  "**/ZoomTest.kt"
+)
+if (!withPaparazzi) {
+  android.sourceSets.getByName("test").java.exclude(*shotExcludes.toTypedArray())
+  kotlin {
+    sourceSets {
+      getByName("test") {
+        kotlin.exclude(*shotExcludes.toTypedArray())
+      }
+      // Run #31: compileDebugUnitTestKotlin compiles the variant `debugUnitTest` source set,
+      // not the shared `test` one, so the shared-test excludes above had no effect at all.
+      // The same patterns must also land on the variant source sets. findByName is
+      // null-tolerant: if a variant source set does not exist (yet) at configuration time,
+      // skip silently — a throw here would break the whole build (assemble + tests).
+      listOf("debugUnitTest", "releaseUnitTest").forEach { variantName ->
+        findByName(variantName)?.kotlin?.exclude(*shotExcludes.toTypedArray())
+      }
+    }
+  }
+  // Second attempt after evaluation: variant source sets may only be created once the Android
+  // plugin has created its variants. Same null-tolerant lookup, same silent skip.
+  afterEvaluate {
+    kotlin {
+      sourceSets {
+        listOf("debugUnitTest", "releaseUnitTest").forEach { variantName ->
+          findByName(variantName)?.kotlin?.exclude(*shotExcludes.toTypedArray())
+        }
+      }
+    }
+  }
 }
 dependencies {
+  coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+  // Run #24: the ~50 Paparazzi shot files live in src/test, so every testDebugUnitTest compiles them
+  // while the Paparazzi library was never on the test classpath. 1.3.4 matches this module
+  // (Kotlin 1.9.24, compileSdk 34); the plugin is already declared at the same version in the
+  // root build file.
+  testImplementation("app.cash.paparazzi:paparazzi:1.3.4")
   testImplementation("androidx.compose.ui:ui-tooling-preview")
   debugImplementation("androidx.compose.ui:ui-tooling")
   testImplementation("junit:junit:4.13.2")
@@ -22,11 +178,66 @@ dependencies {
   implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
   implementation("com.google.firebase:firebase-firestore-ktx")
   implementation("com.google.firebase:firebase-auth-ktx")
+  // FCM token only (sync/FcmTokenSync.kt): a plain Maven artifact through the bom, so a clean
+  // checkout without google-services.json still compiles — the google-services plugin above
+  // is already conditional, and the token code guards on FirebaseApp presence at runtime.
+  implementation("com.google.firebase:firebase-messaging-ktx")
   implementation("com.google.android.gms:play-services-auth:21.2.0")
+  // The six-hourly floor under the alarm window. 2.9.1 is the newest line that builds against compileSdk 34
+  // (its aar-metadata says minCompileSdk=34); 2.10.0 and later require compileSdk 35.
+  implementation("androidx.work:work-runtime-ktx:2.9.1")
+  // Trains module: Room cache (day boards, timetables, stations, fare bands, crowd reports) + the
+  // FusedLocationProviderClient the trip-tracking service uses + viewModelScope for its ViewModel.
+  implementation("androidx.room:room-runtime:2.6.1")
+  implementation("androidx.room:room-ktx:2.6.1")
+  ksp("androidx.room:room-compiler:2.6.1")
+  implementation("com.google.android.gms:play-services-location:21.3.0")
+  implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.2")
+  // lifecycle-viewmodel-compose provides androidx.lifecycle.viewmodel.compose.viewModel(),
+  // used by transit/bus/BusWiring.kt and trains/TrainsWiring.kt (both failed with
+  // "Unresolved reference: compose" on that import because this artifact was missing).
+  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
+  // Barcode scanning (products): CameraX + ZXing, offline decode.
+  implementation("androidx.camera:camera-core:1.3.4")
+  implementation("androidx.camera:camera-camera2:1.3.4")
+  implementation("androidx.camera:camera-lifecycle:1.3.4")
+  implementation("androidx.camera:camera-view:1.3.4")
+  implementation("com.google.zxing:core:3.5.3")
+  implementation("com.google.guava:guava:32.1.3-android")
+  implementation("com.android.billingclient:billing-ktx:7.1.1")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
 // it fails the build, so it is applied only when the file is there.
-if (file("google-services.json").exists()) { apply(plugin = "com.google.gms.google-services") }
+if (googleServicesFile.exists()) { apply(plugin = "com.google.gms.google-services") }
 
-tasks.withType<Test> { maxHeapSize = "600m" }
+tasks.withType<Test> {
+    maxHeapSize = "600m"
+    // Run #32: the source-set exclude above is a NO-OP in practice — the shot tests still compiled AND
+    // ran (1012 ran, 400 NPE'd at the snapshot helper because the Paparazzi plugin is gated behind
+    // -Ppaparazzi=true, which CI does not pass). Exclude them at the TEST-RUNNER layer instead: they
+    // still compile (the compile signal is the value — every #24-#31 blockage was a stale shot-test
+    // reference caught at compile time), but they are never executed. Patterns are CLASS names, not file
+    // paths; verified by reading: zero logic tests match any of them. Gated on !withPaparazzi so a local
+    // -Ppaparazzi=true run still executes the shots for recording/verification. Run #33 proved the filter works (373 fewer tests, 0 *ShotTest ran) but
+    // "*Shots" missed numbered classes (LaneDFSurfaceShots2/3/4) and HeroNarrowTest was unclassified;
+    // "*Shots*" (contains) + "*HeroNarrowTest" close both gaps.
+    if (!withPaparazzi) {
+        filter {
+            excludeTestsMatching("*ShotTest")
+            excludeTestsMatching("*Shots*")
+            excludeTestsMatching("*HeroNarrowTest")
+            excludeTestsMatching("*HomeGate320Test")
+            excludeTestsMatching("*HomeGate411Test")
+            excludeTestsMatching("*Inbox320Test")
+            excludeTestsMatching("*InboxTest")
+            excludeTestsMatching("*PlayVariantTest")
+            excludeTestsMatching("*SchoolsRender320Test")
+            excludeTestsMatching("*SchoolsRender411Test")
+            excludeTestsMatching("*TourTest")
+            excludeTestsMatching("*TutorialTest")
+            excludeTestsMatching("*ZoomTest")
+        }
+    }
+}
+

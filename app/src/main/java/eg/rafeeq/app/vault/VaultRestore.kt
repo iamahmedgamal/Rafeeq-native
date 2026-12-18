@@ -1,6 +1,7 @@
 package eg.rafeeq.app.vault
 
 import eg.rafeeq.app.expenses.Json
+import eg.rafeeq.app.i18n.VaultChrome
 import javax.crypto.SecretKey
 
 /** Plan limits the vault backup is checked against (src/utils/entitlements.js, schemaVersion 1). */
@@ -16,7 +17,9 @@ data class VaultRestoreResult(
     val docs: List<Map<String, Any?>> = emptyList(),
     val meta: VaultMeta? = null,
     val key: SecretKey? = null,
-    val error: String? = null
+    val error: String? = null,
+    /** The file is readable but bigger than the plan allows, which is a different answer from "not valid". */
+    val limitExceeded: Boolean = false
 )
 
 /**
@@ -58,52 +61,53 @@ object VaultRestore {
     private fun utf8Size(row: Map<String, Any?>): Long = Json.write(row).toByteArray(Charsets.UTF_8).size.toLong()
 
     fun validateVaultBackup(value: Any?, policy: VaultPolicy = VaultPolicy(), isPro: Boolean = false, fileBytes: Long = 0, pin: String = ""): VaultRestoreResult {
-        val root = Json.asObject(value) ?: return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
+        val root = Json.asObject(value) ?: return fail(VaultChrome.tr("ملف النسخة غير صالح أو خارج حدود الباقة."))
         val version = Json.number(root["v"])?.toInt()
-        if (version != null && version != 1 && version != 2) return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
-        val rawDocs = Json.asArray(root["docs"]) ?: return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
+        if (version != null && version != 1 && version != 2) return fail(VaultChrome.tr("ملف النسخة غير صالح أو خارج حدود الباقة."))
+        val rawDocs = Json.asArray(root["docs"]) ?: return fail(VaultChrome.tr("ملف النسخة غير صالح أو خارج حدود الباقة."))
         val limit = if (isPro) policy.proDocuments else policy.freeDocuments
-        if (rawDocs.size > limit) return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
-        if (fileBytes > policy.vaultMiB.toLong() * 1048576L) return fail("ملف النسخة غير صالح أو خارج حدود الباقة.")
+        // Two different facts, two different sentences: a file that is fine but larger than the plan is not corrupt.
+        if (rawDocs.size > limit) return overLimit(VaultChrome.tr("النسخة فيها {count} مستند، وباقتك بتفتح {limit}.", mapOf("count" to rawDocs.size, "limit" to limit)))
+        if (fileBytes > policy.vaultMiB.toLong() * 1048576L) return overLimit(VaultChrome.tr("حجم النسخة أكبر من حدود الباقة."))
 
         val meta = root["meta"]?.let { VaultMeta.from(it) }
-        if (root["meta"] != null && meta == null) return fail("بيانات قفل النسخة غير صالحة.")
+        if (root["meta"] != null && meta == null) return fail(VaultChrome.tr("بيانات قفل النسخة غير صالحة."))
         if (meta != null) {
             val iterations = meta.iterations
-            if (meta.v != 2) return fail("بيانات قفل النسخة غير صالحة.")
-            if (!B64.matches(meta.salt) || meta.salt.length != 24) return fail("بيانات قفل النسخة غير صالحة.")
-            if (iterations != null && (iterations < 1000 || iterations > 1000000)) return fail("بيانات قفل النسخة غير صالحة.")
-            if (!boxOK(meta.verifier)) return fail("بيانات قفل النسخة غير صالحة.")
+            if (meta.v != 2) return fail(VaultChrome.tr("بيانات قفل النسخة غير صالحة."))
+            if (!B64.matches(meta.salt) || meta.salt.length != 24) return fail(VaultChrome.tr("بيانات قفل النسخة غير صالحة."))
+            if (iterations != null && (iterations < 1000 || iterations > 1000000)) return fail(VaultChrome.tr("بيانات قفل النسخة غير صالحة."))
+            if (!boxOK(meta.verifier)) return fail(VaultChrome.tr("بيانات قفل النسخة غير صالحة."))
         }
 
         var key: SecretKey? = null
         if (meta != null) {
-            key = VaultCrypto.openVault(pin, meta) ?: return fail("الرقم السري الأصلي للنسخة غير صحيح أو النسخة تالفة.")
+            key = VaultCrypto.openVault(pin, meta) ?: return fail(VaultChrome.tr("الرقم السري الأصلي للنسخة غير صحيح أو النسخة تالفة."))
         }
 
         val ids = LinkedHashSet<String>()
         val docs = ArrayList<Map<String, Any?>>(rawDocs.size)
         for (raw in rawDocs) {
-            val row = Json.asObject(raw) ?: return fail("مستند مكرر أو غير صالح في النسخة.")
+            val row = Json.asObject(raw) ?: return fail(VaultChrome.tr("مستند مكرر أو غير صالح في النسخة."))
             val id = Json.string(row["id"])
-            if (id.isNullOrEmpty() || ids.contains(id)) return fail("مستند مكرر أو غير صالح في النسخة.")
-            if (Json.number(row["createdAt"]) == null) return fail("مستند مكرر أو غير صالح في النسخة.")
-            if (utf8Size(row) > policy.documentMiB.toLong() * 1048576L) return fail("مستند مكرر أو غير صالح في النسخة.")
+            if (id.isNullOrEmpty() || ids.contains(id)) return fail(VaultChrome.tr("مستند مكرر أو غير صالح في النسخة."))
+            if (Json.number(row["createdAt"]) == null) return fail(VaultChrome.tr("مستند مكرر أو غير صالح في النسخة."))
+            if (utf8Size(row) > policy.documentMiB.toLong() * 1048576L) return fail(VaultChrome.tr("مستند مكرر أو غير صالح في النسخة."))
             ids.add(id)
             val enc = row["enc"]
             if (enc != null) {
-                if (meta == null || !boxOK(VaultBox.from(enc))) return fail("مستند مشفر بدون قفل صالح.")
+                if (meta == null || !boxOK(VaultBox.from(enc))) return fail(VaultChrome.tr("مستند مشفر بدون قفل صالح."))
                 val plain = try {
-                    VaultCrypto.unsealDoc(key!!, row)
+                    VaultCrypto.unsealDoc(key ?: return fail(VaultChrome.tr("مستند مشفر بدون قفل صالح.")), row)
                 } catch (e: Exception) {
-                    return fail("تعذر فك مستند في النسخة، لم يتم استيراد أي مستند.")
+                    return fail(VaultChrome.tr("تعذر فك مستند في النسخة، لم يتم استيراد أي مستند."))
                 }
                 if (!plainOK(plain) || plain["id"] != row["id"] || plain["createdAt"] != row["createdAt"]) {
-                    return fail("محتوى المستند أو هوية المستند غير صالحة.")
+                    return fail(VaultChrome.tr("محتوى المستند أو هوية المستند غير صالحة."))
                 }
                 docs.add(plain)
             } else {
-                if (!plainOK(row)) return fail("محتوى المستند غير صالح.")
+                if (!plainOK(row)) return fail(VaultChrome.tr("محتوى المستند غير صالح."))
                 docs.add(row)
             }
         }
@@ -111,4 +115,5 @@ object VaultRestore {
     }
 
     private fun fail(message: String) = VaultRestoreResult(false, error = message)
+    private fun overLimit(message: String) = VaultRestoreResult(false, error = message, limitExceeded = true)
 }

@@ -1,0 +1,142 @@
+[
+ {
+  "id": "gobus-105-98-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Sixth of october",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=12%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-105-98-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Sixth of october",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 270,
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-105-626-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Gesr Al Suez",
+  "originAr": "ملوي",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "ملوي",
+   "جسر السويس"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=626&tripDate=12%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-105-8-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Tahrir",
+  "originAr": "ملوي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ملوي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 1
+ },
+ {
+  "id": "gobus-105-8-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Tahrir",
+  "originAr": "ملوي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ملوي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 270,
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-105-27-Elite Business Class M-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "NasrCity Station",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ملوي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "durationMinutes": 270,
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 2
+ },
+ {
+  "id": "gobus-105-27-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "NasrCity Station",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ملوي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 270,
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 2
+ }
+]

@@ -1,5 +1,8 @@
 package eg.rafeeq.app.assistant
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.KeyValueStore
 
@@ -19,7 +22,7 @@ object AssistantChat {
     const val STORE_KEY = "rfq_ai_chats_v1"
     const val MAX_LOCAL_CHATS = 15
     fun welcome(health: Boolean) = ChatMsg("assistant",
-        if (health) "أهلاً! أنا رفيق. اسألني عن أي مصلحة حكومية، مشوار مترو أو مواصلات، أو حاجة تخص الأسرة والأطفال." else "أهلاً! أنا رفيق. اسألني عن أي مصلحة حكومية، مشوار مترو أو مواصلات.",
+        ProductsSearchAssistantChrome.tr("اسألني عن ورق حكومي، أو مشوار مترو أو مواصلات."),
         welcome = true)
 
     /** The last 12 user turns and AI answers as role/text pairs. No welcome text, no errors, no local answers. */
@@ -61,24 +64,30 @@ object AssistantChat {
 
     /** What ask() appends after a reply arrived (not after a thrown error). `local` is localSmartAnswer(question). */
     fun nextFromReply(base: List<ChatMsg>, r: AiReply, local: String): List<ChatMsg> = when {
-        r.reason == "section_disabled" -> base + ChatMsg("assistant", "المساعد غير متاح حاليًا.")
+        r.reason == "section_disabled" -> base + ChatMsg("assistant", ProductsSearchAssistantChrome.tr("المساعد غير متاح حاليًا."))
         !r.answer.isNullOrEmpty() -> base + ChatMsg("assistant", r.answer, mode = "ai")
         else -> {
             val why = when {
-                r.reason == "daily_limit" -> "وصلت للحد اليومي للأسئلة الذكية."
-                r.reason == "no_key" -> "الإجابات الذكية مش مفعّلة لسه."
+                r.reason == "daily_limit" -> ProductsSearchAssistantChrome.tr("وصلت للحد اليومي للأسئلة.")
+                r.reason == "no_key" -> ProductsSearchAssistantChrome.tr("الرد الآلي مش مفعّل لسه.")
                 !r.error.isNullOrEmpty() -> r.error
-                else -> "الإجابات الذكية مش متاحة دلوقتي."
+                else -> ProductsSearchAssistantChrome.tr("الرد الآلي مش متاح دلوقتي.")
             }
-            base + ChatMsg("assistant", local, mode = "local", note = "$why الإرشاد ده من دليل رفيق المحفوظ.")
+            base + ChatMsg("assistant", local, mode = "local", note = HomeProfileChrome.tr("{why} الإرشاد ده من دليل رفيق المحفوظ.", mapOf("why" to why)))
         }
     }
 
-    /** ask() threw: timeout (abort) or no network. */
-    fun nextFromFailure(base: List<ChatMsg>, query: String, timedOut: Boolean): List<ChatMsg> =
-        base + ChatMsg("assistant", if (timedOut) "الرد اتأخر أكتر من اللازم." else "مقدرتش أوصل للسيرفر. اتأكد من النت.", error = true, retryText = query)
+    /**
+     * ask() threw: timeout (abort) or no network. The local guide answer was already computed
+     * before the call, so a dead network answers from the saved directory with a plain note
+     * instead of a bare error that throws that answer away. No local text = the old error row.
+     */
+    fun nextFromFailure(base: List<ChatMsg>, query: String, timedOut: Boolean, local: String = ""): List<ChatMsg> =
+        if (local.isNotBlank()) base + ChatMsg("assistant", local, mode = "local",
+            note = (if (timedOut) ProductsSearchAssistantChrome.tr("الرد الذكي اتأخر أكتر من اللازم.") else ProductsSearchAssistantChrome.tr("مقدرتش أوصل للسيرفر.")) + ProductsSearchAssistantChrome.tr(" الإرشاد ده من دليل رفيق المحفوظ."))
+        else base + ChatMsg("assistant", if (timedOut) ProductsSearchAssistantChrome.tr("الرد اتأخر أكتر من اللازم.") else ProductsSearchAssistantChrome.tr("مقدرتش أوصل للسيرفر. اتأكد من النت."), error = true, retryText = query)
 
-    fun remainingLine(remaining: Int, limit: Int) = "فاضل $remaining من $limit إجابة ذكية النهارده"
-    val REPORT_REASONS = listOf("wrong" to "غلط", "harmful" to "مؤذي", "private" to "بيانات خاصة", "other" to "غير ذلك")
+    fun remainingLine(remaining: Int, limit: Int) = ProductsSearchAssistantChrome.tr("فاضل {remaining} من {limit} سؤال النهارده", mapOf("remaining" to remaining, "limit" to limit))
+    val REPORT_REASONS = listOf("wrong" to ProductsSearchAssistantChrome.tr("غلط"), "harmful" to ProductsSearchAssistantChrome.tr("مؤذي"), "private" to ProductsSearchAssistantChrome.tr("بيانات خاصة"), "other" to ProductsSearchAssistantChrome.tr("غير ذلك"))
     val CHIPS = listOf("بطاقتي ضاعت أعمل إيه؟", "أقرب مترو لرمسيس", "أرقام الطوارئ")
 }

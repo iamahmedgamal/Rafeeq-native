@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.core.Connectivity
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.ui.theme.LocalIsDark
 
 /**
@@ -37,7 +38,7 @@ object OfflineEssentials {
         OfflineItem("adhkar", "worship", "الأذكار والمسبحة"),
         OfflineItem("transit", "transit", "المواصلات: مترو وقطارات ومواقف وخطوط"),
         OfflineItem("services", "services", "أدلة المصالح الحكومية والرسوم"),
-        OfflineItem("products", "products", "دليل المنتجات والبدائل"),
+        OfflineItem("products", "products", "دليل المنتجات"),
         OfflineItem("schools", "schools", "دليل المدارس"),
         OfflineItem("bills", "bills", "حاسبة الفواتير")
     )
@@ -49,16 +50,13 @@ object OfflineEssentials {
         OfflineItem("refresh", "worship", "تحديث المواقيت والطقس والبيانات الجديدة")
     )
 
-    /** The on-device chip names the family data only when the build has it, as legacy does. */
     fun worksFor(healthFeatures: Boolean): List<OfflineItem> = works + OfflineItem(
-        "local", "expenses",
-        if (healthFeatures) "بياناتك على الموبايل: مصروفاتك والخزنة وبيتك وولادك"
-        else "بياناتك على الموبايل: مصروفاتك والخزنة"
+        "local", "expenses", "بياناتك على الموبايل: مصروفاتك والخزنة"
     )
 }
 
 @Composable
-fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = true, startExpanded: Boolean = false) {
+fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpanded: Boolean = false) {
     if (!offline) return
     val dark = LocalIsDark.current
     val amberInk = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF451A03)
@@ -72,7 +70,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = true, startExpande
         ) {
             Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(8.dp))
-            Text(OfflineCopy.banner, Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = amberInk)
+            Text(HomeProfileChrome.tr(OfflineCopy.banner), Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = amberInk)
         }
         Row(
             Modifier.background(amberBg, RoundedCornerShape(50)).clickable { open = !open }
@@ -81,7 +79,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = true, startExpande
         ) {
             Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
-            Text(OfflineCopy.toggle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = amberInk)
+            Text(HomeProfileChrome.tr(OfflineCopy.toggle), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = amberInk)
             Icon(
                 painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down), null,
                 tint = amberInk, modifier = Modifier.size(12.dp)
@@ -92,11 +90,11 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = true, startExpande
                 Modifier.fillMaxWidth().background(amberBg.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
                     .padding(12.dp)
             ) {
-                Text(OfflineCopy.worksTitle, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFA7F3D0) else androidx.compose.ui.graphics.Color(0xFF064E3B))
+                Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFA7F3D0) else androidx.compose.ui.graphics.Color(0xFF064E3B))
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.worksFor(healthFeatures), strong = true, dark = dark)
                 Spacer(Modifier.height(8.dp))
-                Text(OfflineCopy.needsTitle, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF78350F))
+                Text(HomeProfileChrome.tr(OfflineCopy.needsTitle), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF78350F))
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.needsNet, strong = false, dark = dark)
             }
@@ -114,14 +112,15 @@ private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
     ) {
         items.forEach { item ->
             Text(
-                item.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                HomeProfileChrome.tr(item.label), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                 color = when {
-                    dark && strong -> androidx.compose.ui.graphics.Color(0xFFE2E8F0)
-                    dark -> androidx.compose.ui.graphics.Color(0xFFCBD5E1)
-                    strong -> androidx.compose.ui.graphics.Color(0xFF0F172A)
-                    else -> androidx.compose.ui.graphics.Color(0xFF475569)
+                    dark && strong -> androidx.compose.ui.graphics.Color(0xFFDFE9E6)
+                    dark -> androidx.compose.ui.graphics.Color(0xFFC4D6D2)
+                    strong -> androidx.compose.ui.graphics.Color(0xFF0B1C20)
+                    else -> androidx.compose.ui.graphics.Color(0xFF40565B)
                 },
                 modifier = Modifier.background(
+                    // A pill, not a card: it keeps its own fill so it stays visible on a card and on the page alike.
                     (if (dark) androidx.compose.ui.graphics.Color(0xFF0F292D) else androidx.compose.ui.graphics.Color.White)
                         .copy(alpha = if (strong) 1f else 0.7f),
                     RoundedCornerShape(50)
@@ -134,7 +133,7 @@ private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
 
 /** The banner with the live answer behind it, for the app shell. */
 @Composable
-fun OfflineNoticeHost(connectivity: Connectivity, healthFeatures: Boolean = true) {
+fun OfflineNoticeHost(connectivity: Connectivity, healthFeatures: Boolean = false) {
     var offline by remember { mutableStateOf(connectivity.isOffline()) }
     DisposableEffect(connectivity) {
         val stop = connectivity.observe { offline = it }

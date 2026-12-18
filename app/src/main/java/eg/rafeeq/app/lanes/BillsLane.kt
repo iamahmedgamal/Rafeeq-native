@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.lanes
 
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.bills.InvoiceEstimate
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.i18n.ExpensesChrome
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.MutedText
@@ -51,49 +54,45 @@ object BillsLane : LaneEntry {
 
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MutedText("حاسبة الفواتير", size = 12)
-                Text("احسبها قبل ما تدفع", fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
-                MutedText("اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده.", size = 12)
+                MutedText(ExpensesChrome.tr("حاسبة الفواتير"), size = 12)
+                Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
+                MutedText(ExpensesChrome.tr("اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده."), size = 12)
             }
 
             // The utility switch is deliberately a compact horizontal control, not another stack of cards.
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle("نوع الفاتورة")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    InvoiceEstimate.Utility.entries.take(3).forEach { item ->
-                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(item.label, fontSize = 12.sp) })
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    InvoiceEstimate.Utility.entries.drop(3).forEach { item ->
-                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(item.label, fontSize = 12.sp) })
+                SectionTitle(ExpensesChrome.tr("نوع الفاتورة"))
+                // FlowRow: at large font scales the chips wrap instead of clipping off the right edge.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    InvoiceEstimate.Utility.entries.forEach { item ->
+                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(ExpensesChrome.tr(item.label), fontSize = 12.sp, maxLines = 1) })
                     }
                 }
             }
 
             if (utility.readingBased) {
-                SectionTitle("قراءة العداد")
+                SectionTitle(ExpensesChrome.tr("قراءة العداد"))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NumberField("القراءة السابقة", previous, { previous = it; result = null }, Modifier.weight(1f))
-                    NumberField("القراءة الحالية", current, { current = it; result = null }, Modifier.weight(1f))
+                    NumberField(ExpensesChrome.tr("القراءة السابقة"), previous, { previous = it; result = null }, Modifier.weight(1f))
+                    NumberField(ExpensesChrome.tr("القراءة الحالية"), current, { current = it; result = null }, Modifier.weight(1f))
                 }
-                MutedText("الاستهلاك = القراءة الحالية − القراءة السابقة (${utility.unit})", size = 11)
+                MutedText(ExpensesChrome.tr("الاستهلاك = القراءة الحالية − القراءة السابقة ({unit})", mapOf("unit" to ExpensesChrome.tr(utility.unit))), size = 11)
             } else {
                 RfCard {
-                    Text("فاتورة شهرية", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    MutedText("هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد.", size = 11)
+                    Text(ExpensesChrome.tr("فاتورة شهرية"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    MutedText(ExpensesChrome.tr("هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد."), size = 11)
                 }
             }
 
-            SectionTitle("الأسعار والرسوم")
-            NumberField("سعر ${utility.unit} بالجنيه", unitPrice, { unitPrice = it; result = null })
+            SectionTitle(ExpensesChrome.tr("الأسعار والرسوم"))
+            NumberField(ExpensesChrome.tr("سعر {unit} بالجنيه", mapOf("unit" to ExpensesChrome.tr(utility.unit))), unitPrice, { unitPrice = it; result = null })
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NumberField("رسوم ثابتة", fixed, { fixed = it; result = null }, Modifier.weight(1f))
-                NumberField("مبالغ إضافية", other, { other = it; result = null }, Modifier.weight(1f))
+                NumberField(ExpensesChrome.tr("رسوم ثابتة"), fixed, { fixed = it; result = null }, Modifier.weight(1f))
+                NumberField(ExpensesChrome.tr("مبالغ إضافية"), other, { other = it; result = null }, Modifier.weight(1f))
             }
-            NumberField("خصم (لو موجود)", discount, { discount = it; result = null })
+            NumberField(ExpensesChrome.tr("خصم (لو موجود)"), discount, { discount = it; result = null })
 
-            RfButton(text = "احسب الفاتورة", modifier = Modifier.fillMaxWidth(), onClick = {
+            RfButton(text = ExpensesChrome.tr("احسب الفاتورة"), modifier = Modifier.fillMaxWidth(), onClick = {
                 fun n(s: String): Double {
                     val normalized = buildString {
                         s.trim().forEach { ch ->
@@ -119,35 +118,35 @@ object BillsLane : LaneEntry {
             when (val outcome = result) {
                 is InvoiceEstimate.Outcome.Valid -> {
                     RfCard {
-                        MutedText("الإجمالي التقديري", size = 12)
-                        Text("${money(outcome.result.total)} ج.م", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = palette.brand)
+                        MutedText(ExpensesChrome.tr("الإجمالي التقديري"), size = 12)
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = palette.brand)
                         Divider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
-                        BreakdownRow("الاستهلاك (${money(outcome.result.usage)} ${utility.unit})", outcome.result.consumption)
-                        BreakdownRow("رسوم ثابتة", outcome.result.fixedCharges)
-                        BreakdownRow("مبالغ إضافية", outcome.result.otherCharges)
-                        BreakdownRow("الخصم", -outcome.result.discount)
+                        BreakdownRow(ExpensesChrome.tr("الاستهلاك ({usage} {unit})", mapOf("usage" to money(outcome.result.usage), "unit" to ExpensesChrome.tr(utility.unit))), outcome.result.consumption)
+                        BreakdownRow(ExpensesChrome.tr("رسوم ثابتة"), outcome.result.fixedCharges)
+                        BreakdownRow(ExpensesChrome.tr("مبالغ إضافية"), outcome.result.otherCharges)
+                        BreakdownRow(ExpensesChrome.tr("الخصم"), -outcome.result.discount)
                     }
-                    MutedText("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية.", size = 11)
+                    MutedText(ExpensesChrome.tr("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية."), size = 11)
                 }
-                is InvoiceEstimate.Outcome.Invalid -> Text(outcome.reason, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                is InvoiceEstimate.Outcome.Invalid -> Text(ExpensesChrome.tr(outcome.reason), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 null -> Unit
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(96.dp)) // clear of the floating R button
         }
     }
 }
 
 @Composable private fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(value = value, onValueChange = { raw -> onValue(raw.filter { it.isDigit() || it in ".,،٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" }.take(14)) },
-        modifier = modifier.fillMaxWidth(), label = { Text(label, fontSize = 11.sp) }, singleLine = true,
+        modifier = modifier.fillMaxWidth(), label = { Text(label, Modifier.padding(end = 8.dp), fontSize = 12.sp, lineHeight = 18.sp) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
 }
 
 @Composable private fun BreakdownRow(label: String, amount: Double) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(label, fontSize = 12.sp)
-        Text("${money(amount)} ج.م", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(amount))), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
-private fun money(value: Double): String = NumberFormat.getNumberInstance(Locale("ar", "EG")).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(value)
+private fun money(value: Double): String = NumberFormat.getNumberInstance(if (Strings.lang == "en") Locale.US else Locale("ar", "EG")).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(value)

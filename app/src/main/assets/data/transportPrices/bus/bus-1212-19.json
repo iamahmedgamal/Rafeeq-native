@@ -1,0 +1,62 @@
+[
+ {
+  "id": "gobus-78-98-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said",
+  "destination": "Sixth of october",
+  "originAr": "بورسعيد",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "بورسعيد",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 180,
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=98&tripDate=12%2F12%2F2026",
+  "startFrom": 240,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-78-8-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said",
+  "destination": "Tahrir",
+  "originAr": "بورسعيد",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورسعيد",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 180,
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=8&tripDate=12%2F12%2F2026",
+  "startFrom": 240,
+  "departureCount": 3
+ },
+ {
+  "id": "gobus-78-27-Super Go D-2026-12-12",
+  "operator": "Go Bus",
+  "origin": "Port Said",
+  "destination": "NasrCity Station",
+  "originAr": "بورسعيد",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورسعيد",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "durationMinutes": 180,
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-12",
+  "priceFetchedAt": "2026-12-08",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=27&tripDate=12%2F12%2F2026",
+  "startFrom": 240,
+  "departureCount": 3
+ }
+]

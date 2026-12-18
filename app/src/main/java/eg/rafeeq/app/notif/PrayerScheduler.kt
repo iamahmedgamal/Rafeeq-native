@@ -1,9 +1,12 @@
 package eg.rafeeq.app.notif
 
+import eg.rafeeq.app.i18n.WorshipChrome
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import eg.rafeeq.app.profile.AdhanSounds.AdhanChoice
+import eg.rafeeq.app.profile.AdhanSounds
 import eg.rafeeq.app.profile.NotifPrefs
 import eg.rafeeq.app.worship.PrayerCalendar
 import eg.rafeeq.app.worship.PrayerDay
@@ -12,23 +15,60 @@ import java.time.ZoneId
 /**
  * Prayer notifications: the plan half of writeWorshipNotifications (utils/notificationPrefs.js 417-459).
  * Ids are 9200 + dayIndex*5 + prayerIndex over the next 7 days, the same range the legacy app cancels each time.
+ *
+ * Recorded adhan: a prayer whose mode is audible (not "off", not silent, adhanStyle not "silent") and whose
+ * chosen recording is actually bundled in this build ([AdhanSounds.soundForPrayer] + the raw-resource lookup)
+ * is NOT given to [NotifReceiver]. Its alarm goes to [AdhanAlarmReceiver] instead (ids 9600+, [AdhanScheduler]),
+ * which starts [RafeeqAdhanService] to play the recording. Everything else — the default voice announcement,
+ * silent prayers, a build without the .ogg files — keeps the old notification path exactly as it was.
  */
 object PrayerScheduler {
     const val BASE_ID = 9200
     const val DAYS = 7
     val PRAYERS = listOf("Fajr" to "الفجر", "Dhuhr" to "الظهر", "Asr" to "العصر", "Maghrib" to "المغرب", "Isha" to "العشاء")
 
-    data class Planned(val id: Int, val prayer: String, val atMillis: Long, val silent: Boolean)
+    /**
+     * [adhanRawName] is the bundled raw-resource name (without the extension) of the recording to play for this
+     * prayer, or null when this prayer keeps the plain notification (the default voice announcement, a silent
+     * prayer, or a build without the recording). [afterDuaRawName] is the after-adhan dua, played when the adhan
+     * ends and only when it is bundled. Both are looked up at plan time through [rawExists] — a name, never an
+     * R.raw reference — so this file compiles with no .ogg file in the tree.
+     */
+    data class Planned(
+        val id: Int, val prayer: String, val atMillis: Long, val silent: Boolean,
+        val adhanRawName: String? = null, val afterDuaRawName: String? = null
+    )
 
-    fun plan(days: List<PrayerDay>, prefs: NotifPrefs, nowMillis: Long, zone: ZoneId = PrayerCalendar.EGYPT): List<Planned> {
+    /**
+     * [adhanChoice] is the user's recorded-adhan choice (own key `rfq_adhan_sound_v1`); [rawExists] is the
+     * caller's `resources.getIdentifier(name, "raw", packageName) != 0`. Both default to "no recording", so a
+     * caller that does not know about adhan (and every existing test) plans exactly what it planned before.
+     */
+    fun plan(
+        days: List<PrayerDay>, prefs: NotifPrefs, nowMillis: Long, zone: ZoneId = PrayerCalendar.EGYPT,
+        adhanChoice: AdhanChoice = AdhanChoice(), rawExists: (String) -> Boolean = { false }
+    ): List<Planned> {
         val out = mutableListOf<Planned>()
         days.take(DAYS).forEachIndexed { di, day ->
+            // A high-latitude day the chosen rule could not put in order is never called to.
+            if (!eg.rafeeq.app.worship.HighLatitude.dayUsable(day)) return@forEachIndexed
             PRAYERS.forEachIndexed { pi, (key, _) ->
                 val mode = prefs.prayers[key] ?: "adhan"
                 if (mode == "off") return@forEachIndexed
-                val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], day.timezone?.let { ZoneId.of(it) } ?: zone) ?: return@forEachIndexed
+                // A stored timezone is data, not a promise: a bad id must fall
+                // back to the plan's zone, never crash the whole replan.
+                val dayZone = day.timezone?.takeIf { it.isNotBlank() }
+                    ?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zone
+                val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], dayZone) ?: return@forEachIndexed
                 if (at.toEpochMilli() <= nowMillis) return@forEachIndexed
-                out += Planned(BASE_ID + di * 5 + pi, key, at.toEpochMilli(), mode != "adhan" || prefs.adhanStyle == "silent")
+                val silent = mode != "adhan" || prefs.adhanStyle == "silent"
+                // A recording sounds only for an audible prayer, only when it applies to this prayer, and only
+                // when its file is actually bundled — the picker's rule, applied again at plan time so a stale
+                // stored choice can never schedule a file that is not in the build.
+                val sound = if (!silent) AdhanSounds.soundForPrayer(adhanChoice, key)
+                    ?.takeIf { rawExists(it.rawName) } else null
+                val afterDua = if (sound != null) AdhanSounds.availableAfterDua(rawExists)?.rawName else null
+                out += Planned(BASE_ID + di * 5 + pi, key, at.toEpochMilli(), silent, sound?.rawName, afterDua)
             }
         }
         return out
@@ -40,6 +80,7 @@ object PrayerScheduler {
             val pi = pending(ctx, id, "", "", true)
             am.cancel(pi); pi.cancel()
         }
+        AdhanScheduler.cancelAll(ctx)
     }
 
     private fun pending(ctx: Context, id: Int, title: String, channel: String, cancel: Boolean = false): PendingIntent {
@@ -52,16 +93,21 @@ object PrayerScheduler {
     fun schedule(ctx: Context, planned: List<Planned>, prefs: NotifPrefs) {
         NotifChannels.ensure(ctx)
         cancelAll(ctx)
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val exact = android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
         for (p in planned) {
             val label = PRAYERS.first { it.first == p.prayer }.second
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
-            val pi = pending(ctx, p.id, "حان الآن وقت صلاة $label", channel)
-            try {
-                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, p.atMillis, pi)
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, p.atMillis, pi)
-            } catch (e: SecurityException) { }
+            val title = WorshipChrome.tr("حان الآن وقت صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
+            if (p.adhanRawName != null) {
+                // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
+                // this prayer. The receiver posts that same notification itself when the recording cannot play
+                // (late, missing, or the service refused), so the user never loses the alert.
+                AdhanScheduler.scheduleOne(ctx, p, channel, title)
+            } else {
+                val pi = pending(ctx, p.id, title, channel)
+                // One shared decision, so a phone without the exact-alarm grant still gets the alarm, just not exact.
+                eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)
+            }
         }
     }
 }
+

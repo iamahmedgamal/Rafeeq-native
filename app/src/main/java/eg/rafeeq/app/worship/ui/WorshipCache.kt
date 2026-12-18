@@ -44,9 +44,13 @@ object WorshipCache {
             timings = timings,
             hijri = o.optString("hijri"),
             date = o.optString("dateReadable").ifBlank { o.optString("date") },
-            methodId = method?.optInt("id"),
+            methodId = if (method != null && method.has("id") && !method.isNull("id")) {
+                method.optInt("id")
+            } else null,
             methodName = method?.optString("name") ?: "",
-            gov = o.optString("gov")
+            gov = o.optString("gov"),
+            highLatitude = o.optString("highLatitude"),
+            timeWarning = o.optString("timeWarning")
         )
     }
 
@@ -122,5 +126,53 @@ object WorshipCache {
         val city = kv.get(CITY_KEY) ?: "Cairo"
         val mode = kv.get(CITY_MODE_KEY) ?: ""
         return if (mode == "manual" || (mode.isEmpty() && city != "Cairo")) city else ""
+    }
+
+    /** One cached day in the legacy snapshot shape. Built with JSONObject so a
+     * quote, backslash or newline in a provider string cannot break the JSON. */
+    private fun dayJson(day: PrayerDay): String {
+        // TIMES_LIST, not PRAYER_KEYS: sunrise is cached too, or it vanishes on the next launch.
+        val timings = JSONObject()
+        for ((k, _) in PrayerCalendar.TIMES_LIST) day.timings[k]?.let { timings.put(k, it) }
+        val o = JSONObject()
+        o.put("dateKey", day.dateKey)
+        day.timezone?.let { o.put("timezone", it) }
+        o.put("timings", timings)
+        o.put("hijri", day.hijri)
+        o.put("dateReadable", day.date)
+        o.put("gov", day.gov)
+        // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
+        // line goes blank on the first launch after a cache restore.
+        if (day.methodId != null) {
+            o.put("method", JSONObject().put("id", day.methodId).put("name", day.methodName))
+        }
+        if (day.highLatitude.isNotBlank()) o.put("highLatitude", day.highLatitude)
+        if (day.timeWarning.isNotBlank()) o.put("timeWarning", day.timeWarning)
+        return o.toString()
+    }
+
+    /**
+     * The one writer of fetched times. Everything that stores a fetch comes through here: the snapshot the screens
+     * read, the calendar the offline days come from, and then the widget, in that order. An empty list writes
+     * nothing at all and never calls the widget, so a failed fetch cannot leave the widget on a day the app never
+     * saw, and cannot move it off the last day it did.
+     */
+    fun saveDays(
+        kv: KeyValueStore,
+        days: List<PrayerDay>,
+        snapshot: PrayerDay?,
+        push: (List<PrayerDay>, PrayerDay?) -> Unit,
+    ) {
+        if (days.isEmpty()) return
+        val sorted = days.sortedBy { it.dateKey }
+        // Build both payloads before writing either, so a failure cannot
+        // leave a new snapshot beside a stale calendar (or no widget push).
+        val snapshotJson = snapshot?.let { dayJson(it) }
+        val array = JSONArray()
+        for (day in sorted) array.put(JSONObject(dayJson(day)))
+        val calendarJson = array.toString()
+        if (snapshotJson != null) kv.set(SNAPSHOT_KEY, snapshotJson)
+        kv.set(CALENDAR_KEY, calendarJson)
+        push(sorted, snapshot)
     }
 }

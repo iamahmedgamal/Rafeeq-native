@@ -9,8 +9,10 @@ object SchoolsJson {
 
     fun parse(text: String?): Any? = runCatching { Reader(text ?: "").readValue() }.getOrNull()
 
+    @Suppress("UNCHECKED_CAST")
     fun asObject(value: Any?): Map<String, Any?>? = value as? Map<String, Any?>
 
+    @Suppress("UNCHECKED_CAST")
     fun asArray(value: Any?): List<Any?>? = value as? List<Any?>
 
     fun write(value: Any?): String = buildString { writeValue(value, this) }
@@ -144,6 +146,7 @@ object SchoolsJson {
                             'r' -> out.append('\r')
                             't' -> out.append('\t')
                             'u' -> {
+                                require(index + 4 <= text.length) { "bad unicode escape at $index" }
                                 out.append(text.substring(index, index + 4).toInt(16).toChar())
                                 index += 4
                             }

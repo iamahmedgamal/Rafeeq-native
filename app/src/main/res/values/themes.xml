@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Startup window matches the app surface (porcelain / Nile night) so first frame never flashes white. -->
+    <style name="Theme.Rafeeq" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#F4F7F6</item>
+        <item name="android:statusBarColor">#F4F7F6</item>
+        <item name="android:navigationBarColor">#F4F7F6</item>
+        <!-- Light bars need dark icons: without these the status/nav icons stay
+             white on porcelain and are barely readable. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

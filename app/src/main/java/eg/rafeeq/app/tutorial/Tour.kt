@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.tutorial
 
 import androidx.compose.foundation.background
@@ -11,24 +12,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.onCardText
 
 /** The quick tour (App.jsx 930-957), HEALTH_FEATURES off. Stored under `tour_done`. */
 data class TourStep(val title: String, val desc: String)
 
 object TourData {
     const val KEY = "tour_done"
+    // First-time-user review (2026-12-17): the old steps never mentioned
+    // the two things a new person actually stares at — the search box and
+    // the Ask Rafeeq entry — and «اسم مستخدم» read as an instruction
+    // with no context. Emergency and products were missing too.
     val STEPS = listOf(
-        TourStep("خلص ورقك ومشاويرك", "أوراق أكتر من 60 خدمة حكومية، أقرب مكتب على الخريطة، وطرق المترو والترددي والقطارات."),
-        TourStep("صلاتك ومصحفك أوفلاين", "مصحف كامل، أوفلاين بعد أول تحميل، مواقيت الصلاة، صوت مؤذن وإشعار أذان مخصص، وإذاعة القرآن بعدة سيرفرات."),
-        TourStep("اسأل مجرب بحسابك", "اختار اسم مستخدم فريد (@username)، شارك تجاربك، ورد على التعليقات بالمنشن مع نقاط وبادجات."),
-        TourStep("حساباتك ومستنداتك", "حاسبة فواتير الكهرباء والمياه، وخزنة مستنداتك المحلية."),
-        TourStep("خصّص شكل تطبيقك", "6 ثيمات ألوان متناسقة، وضع نهاري وليلي، وقابلية تعديل ملفك وإشعاراتك في أي وقت من حسابك."),
+        TourStep("دوّر من فوق", "خانة البحث اللي في أول الرئيسية بتلاقي أي خدمة أو منتج أو محطة أو سورة. والكبسولة المكتوب عليها «اسأل رفيق» تحت على اليمين — اضغطها واكتب سؤالك وهيجاوبك."),
+        TourStep("خلّص ورقك", "أوراق الخدمات الحكومية ورسومها وأقرب مكتب، وطرق المترو والقطارات والسوبر جيت، وأرقام الطوارئ من قسم «النجدة»."),
+        TourStep("صلاتك ومصحفك", "مواقيت الصلاة على مكانك، مصحف بيتحمّل أول مرة وبعدها يشتغل من غير نت، أذكار وإذاعة قرآن."),
+        TourStep("اسأل مجرب ودليل المنتجات", "اسأل ناس جرّبت الخدمة قبلك، وابحث عن أي منتج بالاسم أو امسح الباركود عشان تشوف بدائله."),
+        TourStep("حساباتك ومستنداتك", "سجّل مصروفاتك، احسب فاتورة الكهرباء والمياه، واحفظ مستنداتك في الخزنة على جهازك. وشكل التطبيق وإشعاراتك من «حسابي»."),
     )
     fun done(store: KeyValueStore) = store.get(KEY) == "1"
     fun markDone(store: KeyValueStore) { store.set(KEY, "1") }
@@ -39,21 +49,32 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val cur = TourData.STEPS[step.coerceIn(0, TourData.STEPS.lastIndex)]
-    val ink = if (dark) Color.White else Color(0xFF0F172A)
-    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = if (dark) p.night2 else Color.White, shadowElevation = 12.dp) {
+    val ink = p.onCardText
+    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
         Column(Modifier.padding(24.dp)) {
-            Text("جولة سريعة (${step + 1} / ${TourData.STEPS.size})", Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
-            Text(cur.title, Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
-            Text(cur.desc, Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("تخطي", Modifier.clickable(onClick = onClose), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) Color(0xFF94A3B8) else Color(0xFF475569))
+            Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+            Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
+            Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = p.mutedText)
+            // 44dp targets with a button role: these were 12sp text with
+            // 8dp padding (~32dp tall, no semantics) — the first controls a
+            // new user ever taps were the smallest in the app.
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClose)
+                    .semantics { role = androidx.compose.ui.semantics.Role.Button }
+                    .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                    Text(HomeProfileChrome.tr("تخطي"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (step > 0) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) Color(0xFF334155) else Color(0xFFF1F5F9)).clickable { onStep(step - 1) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text("اللي فات", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                    if (step > 0) Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }
+                        .semantics { role = androidx.compose.ui.semantics.Role.Button }
+                        .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                        Text(HomeProfileChrome.tr("اللي فات"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                     }
                     val last = step == TourData.STEPS.lastIndex
-                    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text(if (last) "يلا نبدأ" else "التالي", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }
+                        .semantics { role = androidx.compose.ui.semantics.Role.Button }
+                        .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                        Text(if (last) HomeProfileChrome.tr("يلا نبدأ") else HomeProfileChrome.tr("التالي"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }

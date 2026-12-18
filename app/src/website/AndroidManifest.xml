@@ -1,0 +1,15 @@
+<manifest xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The in-app update (profile/UpdateCard.kt) hands a downloaded APK to the system installer. Without this the
+       ACTION_VIEW install intent is refused on Android 8+.
+
+       It lives in the website flavour only. The Play build never asks for an update - the store owns updates there -
+       and Google reads a declared permission as a claim about the app, so a Play install that can never install a
+       package must not carry REQUEST_INSTALL_PACKAGES. The Play review is where that kind of claim costs a release. -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <!-- billing-ktx is in the shared Gradle block, so its library manifest would
+       put the BILLING permission on the website build too. The website build
+       never bills through Play (manual payment only), and a declared
+       permission is a claim Google reads, so it is removed here. The Play
+       flavour has no manifest of its own and keeps the permission. -->
+  <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
+</manifest>

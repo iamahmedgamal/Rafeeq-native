@@ -1,5 +1,6 @@
 package eg.rafeeq.app.inbox
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,11 +17,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.cardSurface
+import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.mutedText
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -43,9 +47,9 @@ data class InboxMsg(
  */
 object InboxHint {
     fun forMsg(m: InboxMsg): String = when {
-        m.postId.isNotEmpty() -> "اضغط لفتح المشاركة ←"
-        m.targetTab.isNotEmpty() -> "اضغط لفتح القسم ←"
-        m.from.startsWith("community") -> "اضغط لفتح المجتمع ←"
+        m.postId.isNotEmpty() -> HomeProfileChrome.tr("اضغط لفتح المشاركة ←") // the tap deep-links to this post (and comment) in the community
+        m.targetTab.isNotEmpty() -> HomeProfileChrome.tr("اضغط لفتح القسم ←")
+        m.from.startsWith("community") -> HomeProfileChrome.tr("اضغط لفتح المجتمع ←")
         else -> ""
     }
 }
@@ -57,9 +61,9 @@ object InboxAgo {
         if (tsSeconds == null || tsSeconds == 0L) return ""
         val d = nowSeconds - tsSeconds
         return when {
-            d < 60 -> "دلوقتي"
-            d < 3600 -> "${d / 60} د"
-            d < 86400 -> "${d / 3600} س"
+            d < 60 -> HomeProfileChrome.tr("دلوقتي")
+            d < 3600 -> HomeProfileChrome.tr("{n} د", mapOf("n" to d / 60))
+            d < 86400 -> HomeProfileChrome.tr("{n} س", mapOf("n" to d / 3600))
             else -> DATE.format(Instant.ofEpochSecond(tsSeconds).atZone(zone))
         }
     }
@@ -70,20 +74,28 @@ object InboxStore {
     const val KEY = "rfq_inbox"
     const val SEEN_KEY = "rfq_seen_inbox"
 
-    fun load(store: KeyValueStore): List<InboxMsg> = try {
-        val a = JSONArray(store.get(KEY) ?: "[]")
-        (0 until a.length()).mapNotNull { i ->
-            val o = a.optJSONObject(i) ?: return@mapNotNull null
-            val id = o.optString("id")
-            if (id.isEmpty()) return@mapNotNull null
-            InboxMsg(
-                id = id, title = o.optString("title"), body = o.optString("body"),
-                tsSeconds = o.opt("ts")?.let { v -> if (v is Number) v.toLong() else v.toString().toLongOrNull() },
-                from = o.optString("from"), targetTab = o.optString("targetTab"),
-                postId = o.optString("postId"), commentId = o.optString("commentId"), kind = o.optString("kind"),
-            )
+    /**
+     * The inbox as it really stands: absent, readable, or broken. The plain [load] answered "empty" to a corrupt
+     * document, which the screen then printed as «مفيش رسائل أو إشعارات دلوقتي» - a fact about a list it never read.
+     */
+    fun loadState(store: KeyValueStore): eg.rafeeq.app.storage.Stored<List<InboxMsg>> =
+        eg.rafeeq.app.storage.StoredRead.read(store, KEY) { raw ->
+            val a = JSONArray(raw)
+            (0 until a.length()).mapNotNull { i ->
+                val o = a.optJSONObject(i) ?: return@mapNotNull null
+                val id = o.optString("id")
+                if (id.isEmpty()) return@mapNotNull null
+                InboxMsg(
+                    id = id, title = o.optString("title"), body = o.optString("body"),
+                    tsSeconds = o.opt("ts")?.let { v -> if (v is Number) v.toLong() else v.toString().toLongOrNull() },
+                    from = o.optString("from"), targetTab = o.optString("targetTab"),
+                    postId = o.optString("postId"), commentId = o.optString("commentId"), kind = o.optString("kind"),
+                )
+            }
         }
-    } catch (e: Exception) { emptyList() }
+
+    fun load(store: KeyValueStore): List<InboxMsg> = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(loadState(store))
+
 
     fun save(store: KeyValueStore, msgs: List<InboxMsg>) {
         val a = JSONArray()
@@ -109,26 +121,26 @@ object InboxStore {
 
 /** App.jsx 909-927: the inbox card, its rows and the empty state. */
 @Composable
-fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> Unit = {}, zone: ZoneId = ZoneId.systemDefault()) {
+fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> Unit = {}, zone: ZoneId = ZoneId.systemDefault(), broken: Boolean = false) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
-    val sub = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
-    val bodyColor = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = if (dark) p.night2 else Color.White, shadowElevation = 1.dp) {
+    val sub = p.mutedText
+    val bodyColor = p.mutedText
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = p.cardSurface, shadowElevation = 1.dp) {
         Column(Modifier.padding(16.dp)) {
-            Text("رسائل وإشعارات من رفيق", Modifier.padding(bottom = 12.dp), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(HomeProfileChrome.tr("رسائل وإشعارات من رفيق"), Modifier.padding(bottom = 12.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = ink)
             if (msgs.isNotEmpty()) {
                 msgs.forEachIndexed { i, m ->
-                    if (i > 0) HorizontalDivider(color = if (dark) p.nightLine else Color(0xFFE2E8F0))
+                    if (i > 0) HorizontalDivider(color = p.dividerLine)
                     Row(Modifier.fillMaxWidth().let { if (m.actionable) it.clickable { onOpenMsg(m) } else it }
                         .padding(horizontal = if (m.actionable) 8.dp else 4.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Text(m.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
-                            Text(m.body, Modifier.padding(top = 2.dp), fontSize = 12.sp, lineHeight = 20.sp, color = bodyColor)
+                            Text(m.title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
+                            Text(m.body, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = bodyColor)
                             val meta = listOf(InboxAgo.label(m.tsSeconds, nowSeconds, zone), InboxHint.forMsg(m))
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
-                            Text(meta, Modifier.padding(top = 2.dp), fontSize = 12.sp, color = sub)
+                            if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub)
                         }
                         if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brand)
                     }
@@ -138,9 +150,13 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
                         Icon(painterResource(R.drawable.lucide_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
                     }
-                    Text("مفيش رسائل أو إشعارات دلوقتي.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Text(
+                        if (broken) HomeProfileChrome.tr("الإشعارات المحفوظة على الجهاز مش قابلة للقراءة. مش معناها إن مفيش رسائل، معناها إننا مش قادرين نقراها.")
+                        else HomeProfileChrome.tr("مفيش رسائل أو إشعارات دلوقتي."),
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
+                    )
                     // max-w-[36ch] at 12sp: 36 * ~0.55em ≈ 19.8em ≈ 238dp.
-                    Text("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك.", fontSize = 12.sp, lineHeight = 20.sp, color = sub, modifier = Modifier.widthIn(max = 238.dp))
+                    Text(HomeProfileChrome.tr("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub, modifier = Modifier.widthIn(max = 238.dp))
                 }
             }
         }

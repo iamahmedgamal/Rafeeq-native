@@ -15,7 +15,7 @@ object SmartExpense {
     val CATEGORIES = listOf(
         Category(
             "food", "أكل وطلبات وسوبرماركت",
-            listOf("اكل", "أكل", "طلبات", "دليفري", "مطعم", "سوبرماركت", "كارفور", "كازيون", "خضار", "فاكهة", "لبن", "عيش", "غداء", "عشاء", "فطار", "قهوة")
+            listOf("اكل", "أكل", "طلبات", "دليفري", "مطعم", "سوبرماركت", "كارفور", "كازيون", "خضار", "فاكهة", "لبن", "عيش", "غداء", "غدا", "عشاء", "عشا", "فطار", "قهوة", "قهوه")
         ),
         Category(
             "transit", "مواصلات وبنزين وسيارة",
@@ -27,7 +27,7 @@ object SmartExpense {
         ),
         Category(
             "bills", "فواتير وبيت وإنترنت",
-            listOf("فاتورة", "كهرباء", "مياه", "غاز", "نت", "إنترنت", "انترنت", "موبايل", "شحن", "فودافون", "اتصالات", "وي", "اورنج", "إيجار", "ايجار", "صيانة")
+            listOf("فاتورة", "كهرباء", "كهربا", "مياه", "ميه", "مايه", "غاز", "نت", "إنترنت", "انترنت", "موبايل", "شحن", "فودافون", "اتصالات", "وي", "اورنج", "إيجار", "ايجار", "صيانة")
         ),
         Category(
             "schools", "مدارس ودروس وأولاد",
@@ -53,7 +53,8 @@ object SmartExpense {
     private const val NUM = "\\d[\\d.,]*\\d|\\d"
     private val NEAR = Regex("($NUM)\\s*$CURRENCY_WORD(?![\\p{L}])|$CURRENCY_WORD\\s*($NUM)", RegexOption.IGNORE_CASE)
     private val ALL_NUMS = Regex(NUM)
-    private val NOISE = Regex("تم خصم|مبلغ|من بطاقتك|لدى|جنيه|ج\\.م|جم|egp|le", RegexOption.IGNORE_CASE)
+    // Latin currency words need word edges: bare "le" ate the middle of "sale".
+    private val NOISE = Regex("تم خصم|مبلغ|من بطاقتك|لدى|جنيه|ج\\.م|جم|\\begp\\b|\\ble\\b", RegexOption.IGNORE_CASE)
     private val SPACES = Regex("\\s+")
 
     /** Any script's digits to western, Arabic decimal and thousands marks to . and , */
@@ -102,6 +103,23 @@ object SmartExpense {
         return null
     }
 
+    /**
+     * Long keywords match as substrings (مطعم inside المطعم). Short ones must be a
+     * word of their own: «وي» inside طويل and «نت» inside بنطلون filed a gift and a
+     * pair of trousers under bills. Arabic prefixes (ال/و/وال/بال/لل) still count.
+     */
+    private fun keywordMatches(lower: String, keyword: String): Boolean {
+        if (keyword.length > 3) return lower.contains(keyword)
+        val tokens = lower.split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }
+        return tokens.any { token ->
+            var t = token
+            for (prefix in listOf("وال", "بال", "لل", "ال", "و")) {
+                if (t.length > prefix.length && t.startsWith(prefix)) { t = t.removePrefix(prefix); break }
+            }
+            t == keyword || token == keyword
+        }
+    }
+
     /** billCalc.js:155-180. Null when the text is blank or holds no amount. */
     fun parse(rawText: String?): Parsed? {
         val txt = (rawText ?: "").trim()
@@ -111,7 +129,7 @@ object SmartExpense {
         val lower = normalizedDigits.lowercase()
         var matched = CATEGORIES.last()
         for (category in CATEGORIES) {
-            if (category.keywords.any { lower.contains(it) }) {
+            if (category.keywords.any { keywordMatches(lower, it) }) {
                 matched = category
                 break
             }

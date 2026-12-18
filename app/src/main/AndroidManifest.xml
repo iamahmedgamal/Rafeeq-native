@@ -1,18 +1,66 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The app's own need, declared rather than inherited from a library: every backend call, the prayer
+       times, the community feed and the assistant go over the network. -->
+  <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-  <application android:label="رفيق" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <!-- Barcode scan («بدّل منتجك», products/ui/BarcodeScan.kt) requests CAMERA at runtime;
+       without the declaration here the request is denied instantly and the scanner can
+       never open. The feature is optional: manual entry stays, and devices without a
+       camera must still install the app. -->
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-feature android:name="android.hardware.camera" android:required="false"/>
+  <!-- Foreground trip tracking (trains module, TrainTrackingService): location type, Android 14+. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+  <!-- Recorded adhan playback (RafeeqAdhanService): mediaPlayback type, Android 14+. Without it the service
+       cannot start in the foreground on targetSdk 34. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <application android:allowBackup="false" android:label="رفيق" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@style/Theme.Rafeeq">
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
     </provider>
     <receiver android:name=".notif.NotifReceiver" android:exported="false"/>
     <receiver android:name=".notif.BootReceiver" android:exported="true">
-      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter>
     </receiver>
-    <activity android:name=".MainActivity" android:exported="true">
+    <!-- Live trip tracking (trains module). Fully qualified: the module's package is eg.rafeeq.trains, not eg.rafeeq.app. -->
+    <service android:name="eg.rafeeq.trains.TrainTrackingService" android:foregroundServiceType="location" android:exported="false"/>
+    <!-- Recorded adhan playback: foreground service, mediaPlayback type (Android 14+ requires the type here and
+         the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission above). The playing notification carries the stop action. -->
+    <service android:name=".notif.RafeeqAdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+    <!-- Radio/surah background playback: mediaPlayback foreground service with a stop action. -->
+    <service android:name=".worship.ui.ListenPlaybackService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+    <!-- Exact-time adhan alarm: AlarmManager fires this receiver; inside the 15-minute grace it starts the service,
+         otherwise it posts the plain prayer notification. No intent filter — the PendingIntent is explicit, so
+         nothing outside the app can fire it. -->
+    <receiver android:name=".notif.AdhanAlarmReceiver" android:exported="false"/>
+    <!-- Exact-time trip reminder (trains module): AlarmManager fires this receiver; the WorkManager nudge stays
+         scheduled alongside it as the reboot safety net, and the fired-guard keeps the two from notifying twice.
+         No intent filter — the PendingIntent is explicit, so nothing outside the app can fire it. -->
+    <receiver android:name="eg.rafeeq.trains.TrainReminderReceiver" android:exported="false"/>
+    <receiver android:name=".widget.PrayerWidgetProvider" android:exported="false" android:label="@string/widget_prayer_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+        <action android:name="android.intent.action.TIME_SET"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_prayer_widget_info"/>
+    </receiver>
+    <receiver android:name=".widget.ExpensesWidgetProvider" android:exported="false" android:label="@string/widget_expenses_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/rafeeq_widget_expenses_info"/>
+    </receiver>
+    <activity android:name=".widget.ExpenseQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
   </application>

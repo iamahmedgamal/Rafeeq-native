@@ -1,8 +1,17 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -12,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,12 +32,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.actionSoftText
+import eg.rafeeq.app.ui.theme.calmCardAccent
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.warningTime
 import kotlinx.coroutines.launch
 
 /**
@@ -60,26 +79,26 @@ fun CommunityTransitCard(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf("") }
     var reload by remember { mutableStateOf(0) }
-    var showForm by remember { mutableStateOf(initialFormOpen) }
-    var modeFilter by remember { mutableStateOf("all") }
-    var mode by remember { mutableStateOf("microbus") }
-    var provider by remember { mutableStateOf("") }
-    var lineNo by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var origin by remember { mutableStateOf("") }
-    var destination by remember { mutableStateOf("") }
-    var stopsRaw by remember { mutableStateOf("") }
-    var fare by remember { mutableStateOf("") }
-    var schedule by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var serviceClass by remember { mutableStateOf("") }
+    var showForm by rememberSaveable { mutableStateOf(initialFormOpen) }
+    var modeFilter by rememberSaveable { mutableStateOf("all") }
+    var mode by rememberSaveable { mutableStateOf("microbus") }
+    var provider by rememberSaveable { mutableStateOf("") }
+    var lineNo by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var origin by rememberSaveable { mutableStateOf("") }
+    var destination by rememberSaveable { mutableStateOf("") }
+    var stopsRaw by rememberSaveable { mutableStateOf("") }
+    var fare by rememberSaveable { mutableStateOf("") }
+    var schedule by rememberSaveable { mutableStateOf("") }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var serviceClass by rememberSaveable { mutableStateOf("") }
     var lastActionMs by remember { mutableStateOf(0L) }
     var msg by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var reportId by remember { mutableStateOf<String?>(null) }
-    var reportReason by remember { mutableStateOf(Moderation.REPORT_REASONS.first().first) }
-    var reportNote by remember { mutableStateOf("") }
-    var reportProposed by remember { mutableStateOf("") }
+    var reportId by rememberSaveable { mutableStateOf<String?>(null) }
+    var reportReason by rememberSaveable { mutableStateOf(Moderation.REPORT_REASONS.first().first) }
+    var reportNote by rememberSaveable { mutableStateOf("") }
+    var reportProposed by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(api, reload) {
         loading = true
@@ -122,9 +141,12 @@ fun CommunityTransitCard(
     }
 
     fun confirm(routeId: String) {
+        if (busy) return
         if (!Moderation.canSubmitTransitAction(lastActionMs, nowMs(), TransitCommunity.CONFIRM_COOLDOWN_MS)) return
+        busy = true
         scope.launch {
             val err = api.confirm(routeId)
+            busy = false
             if (err != null) { msg = err; return@launch }
             lastActionMs = nowMs()
             msg = TransitCommunity.MSG_CONFIRMED
@@ -153,67 +175,92 @@ fun CommunityTransitCard(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.lucide_bus), null, Modifier.size(17.dp), tint = pal.brand)
-                Text(TransitCommunity.TITLE, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+            // Solid Nile band, same as the other transit sections.
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(pal.nile)
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.lucide_bus), null, Modifier.size(17.dp), tint = pal.mint)
+                        Text(
+                            TransitServicesChrome.tr(TransitCommunity.TITLE), color = Color.White, fontWeight = FontWeight.ExtraBold,
+                            fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                            modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Text(
+                        TransitServicesChrome.tr(TransitCommunity.SUBTITLE), color = pal.mint,
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    )
+                }
             }
-            Muted(TransitCommunity.SUBTITLE)
-            RfButton(if (showForm) TransitCommunity.CANCEL else TransitCommunity.ADD, { showForm = !showForm }, Modifier.fillMaxWidth())
+            // The approval award, stated exactly as the server pays it (10 points
+            // + notification); nothing larger is promised.
+            Text(
+                TransitServicesChrome.tr(TransitCommunity.POINTS_NOTE),
+                Modifier.clip(RoundedCornerShape(50)).background(pal.statusBadgeFill).border(1.dp, pal.statusBadgeBorder, RoundedCornerShape(50))
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = FontWeight.Bold, color = pal.statusBadgeText,
+            )
+            RfButton(TransitServicesChrome.tr(if (showForm) TransitCommunity.CANCEL else TransitCommunity.ADD), { showForm = !showForm }, Modifier.fillMaxWidth())
         }
 
         if (msg.isNotEmpty()) Text(
-            msg,
+            TransitServicesChrome.tr(msg),
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                 .background(if (dark) pal.brand.copy(alpha = 0.18f) else pal.mint.copy(alpha = 0.5f))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) pal.mint else pal.nile
+            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.mint else pal.nile
         )
 
         if (showForm) RfCard {
-            Text(TransitCommunity.STEP1, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(TransitServicesChrome.tr(TransitCommunity.STEP1), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-                items(TransitCommunity.MODES) { m ->
-                    RfChip(m.labelAr, mode == m.id) { mode = m.id; provider = ""; serviceClass = "" }
+                items(TransitCommunity.SUGGESTABLE_MODES) { m ->
+                    RfChip(TransitServicesChrome.tr(m.labelAr), mode == m.id) { mode = m.id; provider = ""; serviceClass = "" }
                 }
             }
             val options = TransitCommunity.providerOptions(mode, trainClasses)
             if (options.isNotEmpty()) {
-                Text(TransitCommunity.providerLabel(mode), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(TransitServicesChrome.tr(TransitCommunity.providerLabel(mode)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                 SelectField(listOf("") + options, provider, { provider = it },
-                    { if (it.isEmpty()) TransitCommunity.OPTIONAL else it })
+                    { if (it.isEmpty()) TransitServicesChrome.tr(TransitCommunity.OPTIONAL) else TransitServicesChrome.tr(it) })
             }
-            Text(TransitCommunity.lineLabel(mode), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
-            val lineField = mode == "bus" || mode == "train"
+            Text(TransitServicesChrome.tr(TransitCommunity.lineLabel(mode)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
+            val lineField = mode == "bus"
             Field(
                 value = if (lineField) lineNo else name,
                 onChange = { if (lineField) lineNo = it else name = it },
-                placeholder = if (mode == "bus") TransitCommunity.LINE_BUS_HINT else TransitCommunity.LINE_AUTO_HINT
+                placeholder = TransitServicesChrome.tr(if (mode == "bus") TransitCommunity.LINE_BUS_HINT else TransitCommunity.LINE_AUTO_HINT)
             )
-            Text(TransitCommunity.SERVICE_CLASS_LABEL, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+            Text(TransitServicesChrome.tr(TransitCommunity.SERVICE_CLASS_LABEL), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
             SelectField(listOf("") + TransitCommunity.serviceClasses(mode), serviceClass, { serviceClass = it },
-                { if (it.isEmpty()) TransitCommunity.SERVICE_CLASS_NONE else it })
-            Text(TransitCommunity.STEP3, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-            Field(origin, { origin = it }, TransitCommunity.FROM_HINT)
-            Field(destination, { destination = it }, TransitCommunity.TO_HINT)
-            Text(TransitCommunity.QUICK_PICK, fontSize = 12.sp, color = mutedColor())
+                { if (it.isEmpty()) TransitServicesChrome.tr(TransitCommunity.SERVICE_CLASS_NONE) else TransitServicesChrome.tr(it) })
+            Text(TransitServicesChrome.tr(TransitCommunity.STEP3), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
+            Field(origin, { origin = it }, TransitServicesChrome.tr(TransitCommunity.FROM_HINT))
+            Field(destination, { destination = it }, TransitServicesChrome.tr(TransitCommunity.TO_HINT))
+            Text(TransitServicesChrome.tr(TransitCommunity.QUICK_PICK), fontSize = RafeeqType.caption, color = mutedColor())
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 suggestions.take(8).forEach { place ->
-                    RfChip(place, origin == place || destination == place) {
+                    RfChip(TransitServicesChrome.tr(place), origin == place || destination == place) {
                         if (origin.isEmpty()) origin = place
                         else if (destination.isEmpty() && origin != place) destination = place
                         else origin = place
                     }
                 }
             }
-            Text(TransitCommunity.STEP4, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-            Field(fare, { fare = it }, TransitCommunity.FARE_HINT)
-            Field(schedule, { schedule = it }, TransitCommunity.SCHEDULE_HINT)
-            Field(stopsRaw, { stopsRaw = it }, TransitCommunity.STOPS_HINT)
-            NotesField(notes, { notes = it }, TransitCommunity.NOTES_HINT)
-            RfButton(TransitCommunity.SUBMIT, { submit() }, Modifier.fillMaxWidth(), enabled = !busy)
+            Text(TransitServicesChrome.tr(TransitCommunity.STEP4), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
+            Field(fare, { fare = it }, TransitServicesChrome.tr(TransitCommunity.FARE_HINT))
+            Field(schedule, { schedule = it }, TransitServicesChrome.tr(TransitCommunity.SCHEDULE_HINT))
+            Field(stopsRaw, { stopsRaw = it }, TransitServicesChrome.tr(TransitCommunity.STOPS_HINT))
+            NotesField(notes, { notes = it }, TransitServicesChrome.tr(TransitCommunity.NOTES_HINT))
+            RfButton(TransitServicesChrome.tr(TransitCommunity.SUBMIT), { submit() }, Modifier.fillMaxWidth(), enabled = !busy)
         }
 
         if (loading && routes.isEmpty()) LoadingState()
@@ -221,20 +268,20 @@ fun CommunityTransitCard(
         // in the same line (App.jsx:863 is the same shape in support). A filled primary button here would read as the
         // app's success colour on the screen where something just went wrong.
         if (error.isNotEmpty()) Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(error, fontSize = 12.sp, color = Color(0xFFDC2626), modifier = Modifier.weight(1f, fill = false))
+            Text(TransitServicesChrome.tr(error), fontSize = RafeeqType.caption, color = pal.warningTime, modifier = Modifier.weight(1f, fill = false))
             Text(
-                "حاول تاني", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626),
+                TransitServicesChrome.tr("حاول تاني"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.warningTime,
                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                modifier = Modifier.clickable { reload++ }
+                modifier = Modifier.heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically).clickable { reload++ }.padding(horizontal = 8.dp)
             )
         }
 
         if (routes.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
-            item { RfChip(TransitCommunity.FILTER_ALL, modeFilter == "all") { modeFilter = "all" } }
-            items(TransitCommunity.MODES) { m -> RfChip(m.labelAr, modeFilter == m.id) { modeFilter = m.id } }
+            item { RfChip(TransitServicesChrome.tr(TransitCommunity.FILTER_ALL), modeFilter == "all") { modeFilter = "all" } }
+            items(TransitCommunity.SUGGESTABLE_MODES) { m -> RfChip(TransitServicesChrome.tr(m.labelAr), modeFilter == m.id) { modeFilter = m.id } }
         }
 
         visible.forEach { route ->
@@ -243,26 +290,33 @@ fun CommunityTransitCard(
             RfCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(T.strOr(route["name"]), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink,
+                        Text(T.strOr(route["name"]), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Muted(T.strOr(route["origin"]) + " ← " + T.strOr(route["destination"]))
+                        Muted(T.strOr(route["origin"]) + " " + routeArrow() + " " + T.strOr(route["destination"]))
+                        // Stored legacy suggestions of fixed-network types keep their
+                        // honest mode label; new ones are road types only.
+                        val suggester = TransitCommunity.suggesterName(route)
+                        Muted(
+                            TransitServicesChrome.tr(TransitCommunity.modeLabelAr(T.strOr(route["mode"]))) +
+                                if (suggester.isNotEmpty()) " · " + TransitServicesChrome.tr(TransitCommunity.SUGGESTER_PREFIX) + suggester else ""
+                        )
                     }
-                    StatusPill(statusLabel, tone)
+                    StatusPill(TransitServicesChrome.tr(statusLabel), tone)
                 }
                 @Suppress("UNCHECKED_CAST")
                 val stops = ((route["stops"] as? List<Any?>) ?: emptyList()).filterIsInstance<String>()
-                if (stops.isNotEmpty()) Muted(TransitCommunity.STOPS_PREFIX + stops.joinToString(" · "))
+                if (stops.isNotEmpty()) Muted(TransitServicesChrome.tr(TransitCommunity.STOPS_PREFIX) + stops.joinToString(" · "))
                 if (T.strOr(route["description"]).isNotEmpty()) Muted(T.strOr(route["description"]))
                 val fareLine = TransitCommunity.fareLine(route)
-                if (fareLine.isNotEmpty()) Muted(fareLine)
-                if (T.strOr(route["schedule"]).isNotEmpty()) Muted(TransitCommunity.SCHEDULE_PREFIX + T.strOr(route["schedule"]))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Muted(TransitCommunity.CONFIRMS_PREFIX + count(route["confirmCount"]))
-                    Muted(TransitCommunity.REPORTS_PREFIX + count(route["reportCount"]))
+                if (fareLine.isNotEmpty()) Muted(TransitServicesChrome.tr(fareLine))
+                if (T.strOr(route["schedule"]).isNotEmpty()) Muted(TransitServicesChrome.tr(TransitCommunity.SCHEDULE_PREFIX) + T.strOr(route["schedule"]))
+                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Muted(TransitServicesChrome.tr(TransitCommunity.CONFIRMS_PREFIX) + count(route["confirmCount"]))
+                    Muted(TransitServicesChrome.tr(TransitCommunity.REPORTS_PREFIX) + count(route["reportCount"]))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallButton(TransitCommunity.CONFIRM_ACTION, { confirm(id) }, enabled = !busy)
-                    SmallButton(TransitCommunity.REPORT_ACTION, {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmallButton(TransitServicesChrome.tr(TransitCommunity.CONFIRM_ACTION), { confirm(id) }, enabled = !busy)
+                    SmallButton(TransitServicesChrome.tr(TransitCommunity.REPORT_ACTION), {
                         if (reportId == id) reportId = null else {
                             reportId = id
                             reportReason = Moderation.REPORT_REASONS.first().first
@@ -274,15 +328,16 @@ fun CommunityTransitCard(
                 if (reportId == id) Inner {
                     SelectField(
                         Moderation.REPORT_REASONS.map { it.first }, reportReason, { reportReason = it },
-                        { chosen -> Moderation.REPORT_REASONS.firstOrNull { it.first == chosen }?.second ?: chosen }
+                        // The stored value stays the reason code; only the label the user reads is translated.
+                        { chosen -> Moderation.REPORT_REASONS.firstOrNull { it.first == chosen }?.second?.let { TransitServicesChrome.tr(it) } ?: chosen }
                     )
                     if (reportReason == "fare_change" || reportReason == "stops_changed") Field(
                         reportProposed, { reportProposed = it },
-                        if (reportReason == "fare_change") TransitCommunity.REPORT_PROPOSED_FARE else TransitCommunity.REPORT_PROPOSED_STOPS
+                        TransitServicesChrome.tr(if (reportReason == "fare_change") TransitCommunity.REPORT_PROPOSED_FARE else TransitCommunity.REPORT_PROPOSED_STOPS)
                     )
-                    Field(reportNote, { reportNote = it }, TransitCommunity.REPORT_NOTE_HINT)
-                    Muted(TransitCommunity.REPORT_DISCLAIMER)
-                    RfButton(TransitCommunity.REPORT_SEND, { sendReport(id) }, Modifier.fillMaxWidth(), enabled = !busy)
+                    Field(reportNote, { reportNote = it }, TransitServicesChrome.tr(TransitCommunity.REPORT_NOTE_HINT))
+                    Muted(TransitServicesChrome.tr(TransitCommunity.REPORT_DISCLAIMER))
+                    RfButton(TransitServicesChrome.tr(TransitCommunity.REPORT_SEND), { sendReport(id) }, Modifier.fillMaxWidth(), enabled = !busy)
                 }
             }
         }
@@ -290,8 +345,8 @@ fun CommunityTransitCard(
         // CommunityTransit.jsx:476 - the empty state is its own card with the action inside it, not a second card
         // wrapped around the first: two borders around one message read as a box drawn by mistake.
         if (!loading && error.isEmpty() && visible.isEmpty()) EmptyState(
-            TransitCommunity.EMPTY_TITLE, TransitCommunity.EMPTY_HINT,
-            action = { RfButton(TransitCommunity.EMPTY_ACTION, { showForm = true }, Modifier.fillMaxWidth()) }
+            TransitServicesChrome.tr(TransitCommunity.EMPTY_TITLE), TransitServicesChrome.tr(TransitCommunity.EMPTY_HINT),
+            action = { RfButton(TransitServicesChrome.tr(TransitCommunity.EMPTY_ACTION), { showForm = true }, Modifier.fillMaxWidth()) }
         )
     }
 }
@@ -300,8 +355,8 @@ fun CommunityTransitCard(
 private fun Field(value: String, onChange: (String) -> Unit, placeholder: String) {
     OutlinedTextField(
         value, onChange, Modifier.fillMaxWidth(), singleLine = true,
-        textStyle = TextStyle(fontSize = 12.sp),
-        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) },
+        textStyle = TextStyle(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
+        placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor())
     )
@@ -311,8 +366,8 @@ private fun Field(value: String, onChange: (String) -> Unit, placeholder: String
 private fun NotesField(value: String, onChange: (String) -> Unit, placeholder: String) {
     OutlinedTextField(
         value, onChange, Modifier.fillMaxWidth(), minLines = 2, maxLines = 4,
-        textStyle = TextStyle(fontSize = 12.sp),
-        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) },
+        textStyle = TextStyle(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
+        placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor())
     )
@@ -321,25 +376,25 @@ private fun NotesField(value: String, onChange: (String) -> Unit, placeholder: S
 /** Legacy StatusBadge tones: gold, emerald, coral, neutral. */
 @Composable
 private fun StatusPill(label: String, tone: String) {
-    val dark = LocalIsDark.current
-    val foreground = when (tone) {
-        "emerald" -> Color(0xFF047857)
-        "coral" -> Color(0xFFB91C1C)
-        "gold" -> Color(0xFF92400E)
-        else -> Color(0xFF475569)
-    }
-    val background = when (tone) {
-        "emerald" -> Color(0xFFD1FAE5)
-        "coral" -> Color(0xFFFEE2E2)
-        "gold" -> Color(0xFFFEF3C7)
-        else -> Color(0xFFF1F5F9)
+    val pal = LocalRafeeq.current
+    // Legacy StatusBadge tones mapped onto palette roles (no raw hex):
+    // the old gold tone reads as the mint status badge (gold is reserved for
+    // the next prayer), emerald as the brand action, coral as the
+    // warning role, neutral as muted text on the soft action surface.
+    val (background, foreground) = when (tone) {
+        "gold" -> pal.statusBadgeFill to pal.statusBadgeText
+        // The wash follows the theme now, so the ink on it does too: brand is 2.01:1 and slate-400 4.29:1 on the
+        // dark wash, while calmCardAccent (mint) is 8.06:1, paper 10.21:1 and warningTime (amber-300) 7.63:1.
+        "emerald" -> pal.actionSoft to pal.calmCardAccent
+        "coral" -> pal.actionSoft to pal.warningTime
+        else -> pal.actionSoft to pal.actionSoftText
     }
     Text(
-        label, Modifier.clip(RoundedCornerShape(50))
-            .background(if (dark) foreground.copy(alpha = 0.22f) else background)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else foreground,
-        maxLines = 1, softWrap = false, textAlign = TextAlign.Center
+        TransitServicesChrome.tr(label), Modifier.clip(RoundedCornerShape(50))
+            .background(background)
+            .padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = foreground,
+        maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
     )
 }
 
@@ -367,3 +422,4 @@ private fun placesOf(repo: TransitRepo): TransitCommunity.Places {
         .filter { it.isNotEmpty() }
     return TransitCommunity.Places(hubs, hubRoutes, train, metro, brt, lrt, monorail)
 }
+

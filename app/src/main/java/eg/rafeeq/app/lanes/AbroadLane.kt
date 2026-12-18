@@ -1,5 +1,7 @@
 package eg.rafeeq.app.lanes
 
+import eg.rafeeq.app.i18n.ProTravelChrome
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,6 +12,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.abroad.TravelPrep
@@ -46,36 +52,41 @@ object AbroadLane : LaneEntry {
 
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MutedText("السفر برّه مصر", size = 12)
-                Text("قبل ما تحجز", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
-                MutedText("جهّز ورقك واسأل عن شروط الدخول من مصدر رسمي.", size = 12)
+                MutedText(ProTravelChrome.tr("العملات والسفر"), size = 12)
+                Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
+                MutedText(ProTravelChrome.tr("أسعار العملات، وتجهيز ورقك قبل السفر."), size = 12)
             }
 
-            SectionTitle("رايح فين؟")
+            // The home dollar strip lands here («سفر وفلوس»), so the rates
+            // themselves are the first thing on the screen — tapping the
+            // dollar used to open only the visa-prep form (sweep tile).
+            FxRatesCard(services)
+
+            SectionTitle(ProTravelChrome.tr("رايح فين؟"))
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
-                modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("اسم البلد") }, placeholder = { Text("مثال: ألمانيا") })
+                modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(ProTravelChrome.tr("اسم البلد")) }, placeholder = { Text(ProTravelChrome.tr("مثال: ألمانيا")) })
             if (attempted) TravelPrep.destinationError(destination)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
 
-            SectionTitle("غرض السفر")
+            SectionTitle(ProTravelChrome.tr("غرض السفر"))
             RfCard {
                 TravelPrep.Purpose.entries.forEachIndexed { index, item ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = purpose == item, onClick = { purpose = item })
-                        Text(item.label, fontSize = 13.sp)
+                        Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp)
                     }
                     if (index != TravelPrep.Purpose.entries.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                 }
             }
 
             RfCard {
-                Text("موقف التأشيرة", fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                Text(ProTravelChrome.tr("موقف التأشيرة"), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 Spacer(Modifier.height(6.dp))
                 Text(TravelPrep.statusLabel(destination), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.brand)
-                MutedText("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض.", size = 11)
+                MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 11)
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle("قائمة تجهز بيها السفر")
+                SectionTitle(ProTravelChrome.tr("قائمة تجهز بيها السفر"))
                 Spacer(Modifier.weight(1f))
                 Text("$done / ${TravelPrep.checklist.size}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -83,30 +94,132 @@ object AbroadLane : LaneEntry {
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
                     Checkbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
                     Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(item.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        MutedText(item.note, size = 11)
+                        Text(ProTravelChrome.tr(item.title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        MutedText(ProTravelChrome.tr(item.note), size = 11)
                     }
                 }
             }
             RfCard {
-                Text("قبل ما تدفع", fontWeight = FontWeight.Bold)
-                MutedText("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول.", size = 11)
-                MutedText("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك.", size = 11)
+                Text(ProTravelChrome.tr("قبل ما تدفع"), fontWeight = FontWeight.Bold)
+                MutedText(ProTravelChrome.tr("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول."), size = 11)
+                MutedText(ProTravelChrome.tr("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك."), size = 11)
             }
             androidx.compose.material3.Button(onClick = {
                 attempted = true
                 showSummary = TravelPrep.destinationError(destination) == null
             }, modifier = Modifier.fillMaxWidth()) {
-                Text("جهّز مراجعة السفر")
+                Text(ProTravelChrome.tr("جهّز مراجعة السفر"))
             }
             if (showSummary) {
                 RfCard {
-                    Text("مراجعة سفرك إلى ${TravelPrep.cleanDestination(destination)}", fontWeight = FontWeight.Bold)
-                    MutedText("الغرض: ${purpose.label}", size = 12)
-                    MutedText("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز.", size = 11)
+                    Text(ProTravelChrome.tr("مراجعة سفرك إلى {destination}", mapOf("destination" to TravelPrep.cleanDestination(destination))), fontWeight = FontWeight.Bold)
+                    MutedText(ProTravelChrome.tr("الغرض: {purpose}", mapOf("purpose" to ProTravelChrome.tr(purpose.label))), size = 12)
+                    MutedText(ProTravelChrome.tr("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز."), size = 11)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        }
+    }
+}
+
+/**
+ * Live currency rates from the same source and cache as the home dollar
+ * strip (FxLoader over geneh, guest-readable), so the number a person
+ * tapped on Home is the number this screen opens with. A stale snapshot
+ * is labelled stale; no snapshot at all says so instead of inventing one.
+ */
+@Composable
+private fun FxRatesCard(services: AppServices) {
+    val dark = LocalIsDark.current
+    val palette = LocalRafeeq.current
+    var result by remember { mutableStateOf<eg.rafeeq.app.fx.FxResult?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var amount by remember { mutableStateOf("100") }
+    LaunchedEffect(Unit) {
+        result = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
+            cache = object : eg.rafeeq.app.fx.FxCache {
+                override fun read() = services.store.get("rafeeq_fx_cache_v4_geneh")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+                override fun write(snapshotWithTs: org.json.JSONObject) { services.store.set("rafeeq_fx_cache_v4_geneh", snapshotWithTs.toString()) }
+            },
+            backend = object : eg.rafeeq.app.fx.FxBackend {
+                override suspend fun token() = services.auth.idToken()
+                override suspend fun get(token: String?) = services.http.getJson("/api/ip?action=exchange_rates_geneh_v1", if (token.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))
+            }
+        )
+        loaded = true
+    }
+    val labels = mapOf(
+        "USD" to ProTravelChrome.tr("الدولار الأمريكي"), "EUR" to ProTravelChrome.tr("اليورو"), "SAR" to ProTravelChrome.tr("الريال السعودي"),
+        "AED" to ProTravelChrome.tr("الدرهم الإماراتي"), "GBP" to ProTravelChrome.tr("الجنيه الإسترليني"), "KWD" to ProTravelChrome.tr("الدينار الكويتي"),
+    )
+    SectionTitle(ProTravelChrome.tr("أسعار العملات"))
+    RfCard {
+        val rates = result?.snapshot?.optJSONObject("rates")
+        when {
+            rates == null && !loaded -> MutedText(ProTravelChrome.tr("بنجيب الأسعار…"), size = 12)
+            rates == null -> MutedText(ProTravelChrome.tr("الأسعار مش متاحة دلوقتي. جرّب تاني بعد شوية."), size = 12)
+            else -> {
+                eg.rafeeq.app.fx.ExchangeRates.CODES.forEachIndexed { index, code ->
+                    val rate = rates.optDouble(code).takeIf { it > 0 }
+                    if (rate != null) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                            // The equation is LTR («1 USD = 54.40 جنيه»);
+                            // in the RTL row it rendered backwards
+                            // («جنيه USD = 54.40 1», sweep #26), so isolate
+                            // it the same way the trains times are isolated.
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(
+                                    "1 $code = " + String.format(java.util.Locale.US, "%.2f", rate) + " " + ProTravelChrome.tr("جنيه"),
+                                    fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = palette.brand,
+                                )
+                            }
+                        }
+                        if (index != eg.rafeeq.app.fx.ExchangeRates.CODES.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+                    }
+                }
+                if (result?.stale == true) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 11)
+                // Converter for every listed currency, both directions, on the
+                // rounded rate the rows print (web parity). It was USD-only,
+                // one direction, and multiplied the raw four-decimal rate.
+                var convCode by remember { mutableStateOf("USD") }
+                var egpToForeign by remember { mutableStateOf(false) }
+                val convRate = eg.rafeeq.app.fx.ExchangeDisplay.rateValue(rates.optDouble(convCode).takeIf { it > 0 })
+                if (convRate != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        eg.rafeeq.app.fx.ExchangeRates.CODES.forEach { code ->
+                            androidx.compose.material3.FilterChip(
+                                selected = convCode == code,
+                                onClick = { convCode = code },
+                                label = { Text(code, fontSize = 11.sp) },
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = { input ->
+                            val cleaned = input.filter { c -> c.isDigit() || c == '.' }
+                            val firstDot = cleaned.indexOf('.')
+                            amount = (if (firstDot < 0) cleaned else cleaned.substring(0, firstDot + 1) + cleaned.substring(firstDot + 1).replace(".", "")).take(12)
+                        },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text(if (egpToForeign) ProTravelChrome.tr("المبلغ بالجنيه") else ProTravelChrome.tr("المبلغ بـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode)))) },
+                    )
+                    androidx.compose.material3.TextButton(onClick = { egpToForeign = !egpToForeign }) {
+                        Text(if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    amount.toDoubleOrNull()?.takeIf { it > 0 }?.let { value ->
+                        val converted = if (egpToForeign) value / convRate else value * convRate
+                        Text(
+                            String.format(java.util.Locale.US, "%,.2f", value) + (if (egpToForeign) " " + ProTravelChrome.tr("جنيه") + " = " else " " + (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode) + " = ") +
+                                String.format(java.util.Locale.US, "%,.2f", converted) + (if (egpToForeign) " " + (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode) else " " + ProTravelChrome.tr("جنيه")),
+                            fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold,
+                            color = if (dark) palette.paper else palette.ink,
+                        )
+                    }
+                }
+            }
         }
     }
 }

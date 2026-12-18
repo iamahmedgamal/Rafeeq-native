@@ -30,14 +30,18 @@ object ExpensesReport {
     }
 
     fun expensesReportData(rows: List<ExpensesLog.Expense>?, period: ExpensesLog.Period?): ReportData {
-        val all = (rows ?: emptyList()).filter { it.amount.isFinite() }
+        val all = (rows ?: emptyList()).filter { it.amount.isFinite() && it.kind != "income" }
         val now = all.filter { ExpensesLog.inPeriod(it.date, period) }
         val prev = all.filter { ExpensesLog.inPeriod(it.date, previousPeriod(period)) }
         val byCat = LinkedHashMap<String, CategoryRow>()
         for (r in now) {
-            val c = ExpensesLog.catOf(r.category)
-            val existing = byCat[c.id]
-            byCat[c.id] = CategoryRow(c.id, c.label, (existing?.total ?: 0.0) + r.amount)
+            // A custom category keeps its own row and label instead of dissolving into «أخرى».
+            val custom = ExpensesLog.isCustomCategory(r.category)
+            val id = if (custom) r.category else ExpensesLog.catOf(r.category).id
+            val label = if (custom && !r.categoryLabel.isNullOrBlank()) r.categoryLabel!!
+                else ExpensesLog.catOf(r.category).label
+            val existing = byCat[id]
+            byCat[id] = CategoryRow(id, existing?.label ?: label, (existing?.total ?: 0.0) + r.amount)
         }
         val cats = byCat.values.sortedByDescending { it.total }
         val top = now.sortedByDescending { it.amount }.take(5)

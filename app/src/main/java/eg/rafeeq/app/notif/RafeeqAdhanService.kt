@@ -1,0 +1,166 @@
+package eg.rafeeq.app.notif
+
+import eg.rafeeq.app.i18n.WorshipChrome
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.net.Uri
+import android.os.Build
+import android.os.IBinder
+import eg.rafeeq.app.R
+
+/**
+ * Plays a recorded adhan at prayer time, in the foreground, with a stop
+ * button — the React RafeeqAudioService, ported to the native shape.
+ *
+ * - The service starts in the foreground BEFORE any audio: the notification
+ *   is the visible "an adhan is playing" row and carries the «إيقاف» action,
+ *   so the user can stop a 3-minute recording without opening the app.
+ * - The recording plays on the alarm stream (`USAGE_ALARM`): it is heard
+ *   the way a clock alarm is, not as media, and it is not silenced by a
+ *   "media volume down" pocket. The notification itself makes no sound —
+ *   the adhan is the sound.
+ * - When the adhan ends, the after-adhan dua plays (only when its file is
+ *   bundled), then the service stops itself and the notification goes away.
+ * - `START_NOT_STICKY`: if the system kills the service mid-adhan it does
+ *   NOT restart it — a recording restarting minutes later, out of time, is
+ *   worse than stopping. The playing notification is the prayer alert while
+ *   it runs; if the service is killed, that row goes with it (the user has
+ *   already heard the adhan itself, which is the alert).
+ * - The recording is resolved by NAME at play time (`getIdentifier`), never
+ *   by an R.raw reference: this file compiles with no .ogg file in the
+ *   tree, and a build without the files can never reach a play call — the
+ *   receiver checks the lookup before it starts the service, and the
+ *   service checks it again before it plays.
+ */
+class RafeeqAdhanService : Service() {
+
+    private var player: MediaPlayer? = null
+    private var afterRawName: String? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP -> finish()
+            ACTION_PLAY -> startAdhan(intent)
+            else -> { /* A stray start with no action plays nothing. */ }
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun startAdhan(intent: Intent) {
+        releasePlayer()
+        val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() } ?: run { finish(); return }
+        if (!AdhanAudioStore.isAvailable(this, rawName)) { finish(); return }
+        afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
+        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن وقت الصلاة")
+        val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: "الأذان"
+        // Foreground first: startForegroundService gives the service only a short window to call this.
+        NotifChannels.ensure(this)
+        startForeground(FGS_ID, playingNotification(title, soundLabel))
+        playNamed(rawName, onEnd = { onAdhanEnded(title) })
+    }
+
+    /** The adhan ended: the dua after it, when bundled — otherwise stop. */
+    private fun onAdhanEnded(title: String) {
+        val duaName = afterRawName?.takeIf { it.isNotEmpty() && AdhanAudioStore.isAvailable(this, it) }
+        afterRawName = null
+        if (duaName == null) { finish(); return }
+        // The row now says what is actually playing.
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+            nm.notify(FGS_ID, playingNotification(title, "دعاء بعد الأذان"))
+        } catch (e: Exception) { }
+        playNamed(duaName, onEnd = { finish() })
+    }
+
+    /** Plays a recording by name: the downloaded file when present, else the bundled raw resource. */
+    private fun playNamed(rawName: String, onEnd: () -> Unit) {
+        releasePlayer()
+        val mp = MediaPlayer()
+        player = mp
+        try {
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .build()
+            )
+            val local = AdhanAudioStore.file(this, rawName)
+            if (AdhanAudioStore.isReady(this, rawName)) mp.setDataSource(local.absolutePath)
+            else {
+                val resId = resources.getIdentifier(rawName, "raw", packageName)
+                mp.setDataSource(this, Uri.parse("android.resource://$packageName/$resId"))
+            }
+            mp.setOnCompletionListener { if (player === mp) onEnd() }
+            mp.setOnErrorListener { _, _, _ ->
+                if (player === mp) finish()
+                true
+            }
+            mp.prepare()
+            mp.start()
+        } catch (e: Exception) {
+            android.util.Log.w("RafeeqAdhan", "could not play adhan $rawName", e)
+            finish()
+        }
+    }
+
+    private fun playingNotification(title: String, text: String): Notification {
+        val stop = PendingIntent.getService(
+            this, 0,
+            Intent(this, RafeeqAdhanService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE
+        )
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.let { launch ->
+            PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE)
+        }
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, NotifChannels.ADHAN_PLAYING_CHANNEL)
+            else @Suppress("DEPRECATION") Notification.Builder(this)
+        b.setSmallIcon(R.drawable.ic_stat_rafeeq)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
+            .addAction(Notification.Action.Builder(null, "إيقاف", stop).build())
+        if (open != null) b.setContentIntent(open)
+        return b.build()
+    }
+
+    /** Stops any playback, removes the playing notification, and ends the service. */
+    private fun finish() {
+        releasePlayer()
+        try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (e: Exception) { }
+        stopSelf()
+    }
+
+    private fun releasePlayer() {
+        val mp = player
+        player = null
+        if (mp == null) return
+        try { if (mp.isPlaying) mp.stop() } catch (e: Exception) { }
+        try { mp.release() } catch (e: Exception) { }
+    }
+
+    override fun onDestroy() {
+        releasePlayer()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val ACTION_PLAY = "eg.rafeeq.app.notif.action.PLAY_ADHAN"
+        const val ACTION_STOP = "eg.rafeeq.app.notif.action.STOP_ADHAN"
+        const val EXTRA_RAW = "raw_name"
+        const val EXTRA_AFTER = "after_dua_raw_name"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_SOUND_LABEL = "sound_label"
+        const val EXTRA_PRAYER = "prayer"
+
+        /** One playing notification at a time: a second prayer stops the first one's row rather than stacking. */
+        const val FGS_ID = 9699
+    }
+}
