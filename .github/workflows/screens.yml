@@ -201,6 +201,7 @@ jobs:
             enlight) LIST=scripts/expected-enlight.txt ;;
             sheets) LIST=scripts/expected-sheets.txt ;;
             smoke) LIST=scripts/expected-smoke.txt ;;
+            diag) LIST=scripts/expected-diag.txt ;;
           esac
           test -f "$LIST" || { echo "::error::$LIST is missing"; exit 1; }
           missing=0

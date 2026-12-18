@@ -1522,6 +1522,28 @@ sleep 4; clear_overlays || true
 probe smoke-03-inner 'مواقيت الصلاة|المواقيت|Prayer times' 20 || true
 log "remaining on this phase: $(remaining_list scripts/expected-smoke.txt)"
 }
+diag_sources_phase() {
+# تشخيص مخصوص لشيت المصادر (طلب ميوز/الوالد، ١٨ ديسمبر): مش بنصوّر طقم — بنمسك سبب الرفض.
+# الشيت المقصود: eg.rafeeq.app.ui.kit.SourcesSheet (ModalBottomSheet) اللي بتفتح من ProductSheet.kt
+# بزر في الهيدر الـcontentDescription بتاعه «المصادر». مش شيت البروفايل PfSheet("sources", «مصادر المعلومات»).
+ensure_app || log "diag: التطبيق ما فتحش"
+set_lang dark ar
+adb logcat -c >/dev/null 2>&1 || true
+adb logcat -b crash -c >/dev/null 2>&1 || true
+products_sheet 79-sources-closed "coca" 'مقاطعة' || log "diag: products_sheet رجع بفشل"
+dump; keep diag-before-tap
+log "diag: قبل الضغط — $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -8 | tr '\n' ' ')"
+adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" > "$OUT/diag-resumed-before.txt" || true
+tapx "المصادر" >/dev/null 2>&1 || tap "المصادر" >/dev/null 2>&1 || log "diag: زرار المصادر مش في الشجرة"
+sleep 5
+dump; keep diag-after-tap
+log "diag: بعد الضغط — $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -8 | tr '\n' ' ')"
+adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" > "$OUT/diag-resumed-after.txt" || true
+adb logcat -b crash -d > "$OUT/diag-crash.log" 2>&1 || true
+adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|AndroidRuntime|FATAL|Exception" > "$OUT/diag-logcat.txt" 2>&1 || true
+log "diag: crash buffer=$(wc -l < "$OUT/diag-crash.log" 2>/dev/null || echo 0) سطر · مفلتر=$(wc -l < "$OUT/diag-logcat.txt" 2>/dev/null || echo 0) سطر"
+log "diag: التطبيق في المقدمة بعد الضغط؟ $(grep -c 'eg.rafeeq.app' "$OUT/diag-resumed-after.txt" 2>/dev/null || echo 0)"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1531,6 +1553,7 @@ case "${PHASE:-all}" in
   delta) delta_phase ;;
   enlight) enlight_phase ;;
   smoke) smoke_phase ;;
+  diag) diag_sources_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
