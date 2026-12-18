@@ -342,7 +342,7 @@ PYEND
 tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
 # رن 50342831600 (شيتات): أوفرلاي أول تشغيل «المصحب بيتحمّل أول مرة» أزراره Close / Got it بالإنجليزي،
 # والقايمة كانت GOT IT / فهمت / إغلاق، فالأوفرلاي فضل واقف وقفل ٦ لقطات. الحروف الكبيرة/الصغيرة بتفرق.
-clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close"; then sleep 2; else return 1; fi; done; }
+clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close" || tap "تخطى دلوقتي"; then sleep 2; else return 1; fi; done; }
 widget_box() { # اطبع حدود ودجت الصلاة على الشاشة الرئيسية (أوسع عقدة فيها الوقت/الصلاة)
   python3 - /tmp/ui.xml <<'PY'
 import sys, re, xml.etree.ElementTree as ET
@@ -1498,8 +1498,11 @@ smoke_phase() {
 # debug والريليز بيتعمل عليه R8. البيلد الموقّع مش debuggable، فمفيش run-as ومفيش حقن تفضيلات:
 # بنمشي زي المستخدم — أول تشغيل، وبعدها «فهمت» تفتح الرئيسية.
 ensure_app || log "smoke: التطبيق ما فتحش"
-probe smoke-01-first 'GOT IT|فهمت|الأقسام الرئيسية|Main sections' 30 || true
-clear_overlays || true
+# أول تشغيل في البيلد الحالي هو شاشة «أهلًا بيك في رفيق» بأزرار «ظبط الأذونات» و«تخطى دلوقتي»،
+# مش الشيت القديم GOT IT (رن 50348217309: البروب وقع على الشاشة الصح لأن الشرط كان للشيت القديم).
+probe smoke-01-first 'أهلًا بيك في رفيق|GOT IT|فهمت|الأقسام الرئيسية|Main sections' 30 || true
+tap "تخطى دلوقتي" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || tap "فهمت" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
 restart_home
 probe smoke-02-home 'الأقسام الرئيسية|Main sections' 30 || true
 tapscroll "مواقيت الصلاة" "Prayer times" >/dev/null 2>&1 || goto "مواقيت الصلاة" "المواقيت" "Worship" >/dev/null 2>&1 || true
