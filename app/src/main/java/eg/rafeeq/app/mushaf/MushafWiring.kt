@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.storage.KeyValueStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -405,7 +406,7 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
             Modifier.fillMaxSize().background(colors.bg),
             contentAlignment = Alignment.Center
         ) {
-            Text("جارٍ تحميل المصحف…", color = colors.ink)
+            Text(WorshipChrome.tr("جارٍ تحميل المصحف…"), color = colors.ink)
         }
     }
 }

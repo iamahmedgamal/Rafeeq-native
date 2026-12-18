@@ -39,7 +39,10 @@ val RafeeqPalette.selectedOnFill: Color get() = mint
 val RafeeqPalette.destructive: Color get() = danger
 
 /** Anything that failed: message text, icon, outline, and a retry that follows a failure. */
-val RafeeqPalette.failure: Color get() = dangerSoft
+// dangerSoft (#DC2626) as caption text on the light paper measures
+// 4.48:1 — just under AA. The light failure text is danger (#B91C1C,
+// 6.0:1 on paper); dark keeps the soft red, 8.0:1 on the night card.
+val RafeeqPalette.failure: Color get() = if (isLightPalette) danger else dangerSoft
 
 /** Time pressure, not failure. */
 val RafeeqPalette.warningTime: Color get() = warning

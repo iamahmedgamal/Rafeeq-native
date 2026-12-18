@@ -287,13 +287,28 @@ data class CachedSeatBoard(
     val fetchedAt: Instant,
     val freshness: SeatFreshness,
 ) {
-    /** Arabic stale label with age in whole minutes; null when live. Western digits per Ahmed's rule. */
-    fun staleLabelAr(now: Instant): String? = when (freshness) {
-        SeatFreshness.LIVE -> null
-        SeatFreshness.UNAVAILABLE -> "المقاعد مش متاحة دلوقتي"
-        SeatFreshness.STALE -> {
-            val mins = ((now.toEpochMilli() - fetchedAt.toEpochMilli()) / 60_000).coerceAtLeast(1)
-            TransitServicesChrome.tr("آخر تحديث من {n} دقيقة", mapOf("n" to mins))
+    /**
+     * Arabic stale label with its age; null while truly live. A board
+     * fetched live and held past the cache's live window reads stale
+     * here too — freshness is judged at display time, not fetch time.
+     * Western digits per Ahmed's rule.
+     */
+    fun staleLabelAr(now: Instant): String? {
+        val effective = if (freshness == SeatFreshness.LIVE &&
+            now.toEpochMilli() - fetchedAt.toEpochMilli() > SuperJetSeatCache.LIVE_WINDOW_MS
+        ) SeatFreshness.STALE else freshness
+        return when (effective) {
+            SeatFreshness.LIVE -> null
+            SeatFreshness.UNAVAILABLE -> TransitServicesChrome.tr("المقاعد مش متاحة دلوقتي")
+            SeatFreshness.STALE -> {
+                val mins = ((now.toEpochMilli() - fetchedAt.toEpochMilli()) / 60_000).coerceAtLeast(1)
+                val age = when {
+                    mins < 120 -> TransitServicesChrome.tr("آخر تحديث من {n} دقيقة", mapOf("n" to mins))
+                    mins < 48 * 60 -> TransitServicesChrome.tr("آخر تحديث من {n} ساعة", mapOf("n" to mins / 60))
+                    else -> TransitServicesChrome.tr("آخر تحديث من {n} يوم", mapOf("n" to mins / (24 * 60)))
+                }
+                age + " · " + TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+            }
         }
     }
 }

@@ -15,6 +15,11 @@ import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +70,16 @@ internal fun rememberBookingAction(handler: UriHandler): (String) -> Unit {
 internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
     if (freshness == LiveFreshness.LIVE) seatsLineAr(trip)
     else TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+
+/**
+ * The board's chip label at display time: a count only while the read
+ * is still inside its live window. An aged board — labelled stale at
+ * fetch, or fetched live and left open past the window — shows no
+ * count at all; the row falls back to [boardSeatsLine]'s honest
+ * «غير مؤكدة» instead of an old number dressed as live.
+ */
+internal fun boardChipLabel(trip: LiveTrip, result: LiveSeatsResult, now: Instant): String? =
+    if (result.effectiveFreshness(now) == LiveFreshness.LIVE) seatsChipLabel(trip.seatsLeft) else null
 
 /** Arabic seats line for one live trip; Western digits. */
 fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
@@ -173,14 +188,27 @@ fun LiveSeatsBoardCard(
     now: Instant = Instant.now(),
 ) {
     val openBooking = rememberBookingAction(LocalUriHandler.current)
+    val p = LocalRafeeq.current
+    var shownNow by remember(now) { mutableStateOf(now) }
+    LaunchedEffect(now) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            shownNow = Instant.now()
+        }
+    }
+    val effective = result.effectiveFreshness(shownNow)
     Column(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
     ) {
         MutedText(titleAr, size = 14)
-        result.staleLabelAr(now)?.let { MutedText(it) }
+        if (effective == LiveFreshness.STALE) {
+            result.staleLabelAr(shownNow)?.let { label ->
+                Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText)
+            }
+        }
         when {
-            result.freshness == LiveFreshness.UNAVAILABLE -> FusionPanel {
+            effective == LiveFreshness.UNAVAILABLE -> FusionPanel {
                 MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
             }
             result.trips.isEmpty() -> FusionPanel {
@@ -199,7 +227,7 @@ fun LiveSeatsBoardCard(
                     toPlace = trip.toName,
                     priceLabel = fareEgpAr(trip.fareEgp)
                         ?: TransitServicesChrome.tr("السعر غير مذكور"),
-                    statusLabel = boardSeatsLine(trip, result.freshness),
+                    statusLabel = boardSeatsLine(trip, effective),
                     onClick = booking?.let { url -> { openBooking(url) } },
                 )
             }

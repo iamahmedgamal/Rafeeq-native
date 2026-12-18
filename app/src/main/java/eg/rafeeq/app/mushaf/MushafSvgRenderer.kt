@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import eg.rafeeq.app.i18n.WorshipChrome
 
 /**
  * Draws a parsed Mushaf SVG page on a Compose [Canvas] — the native
@@ -62,7 +63,7 @@ fun SvgPageImage(
     }
     if (document == null) {
         Box(modifier = modifier) {
-            Text("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً.")
+            Text(WorshipChrome.tr("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً."))
         }
         return
     }

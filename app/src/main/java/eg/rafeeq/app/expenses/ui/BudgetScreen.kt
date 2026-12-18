@@ -399,17 +399,17 @@ fun BudgetPanel(
                     val rowId = row["id"] as? String
                     val askingDelete = rowId != null && confirmDeleteId == rowId
                     Box(
-                        Modifier.size(40.dp).clickable {
+                        Modifier.size(48.dp).clickable {
                             if (rowId != null) {
                                 if (askingDelete) { confirmDeleteId = ""; onDelete(rowId) }
                                 else confirmDeleteId = rowId
                             }
-                        },
+                        }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr(if (askingDelete) "اضغط تاني للحذف" else "حذف الحركة") },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             painterResource(R.drawable.lucide_x),
-                            contentDescription = ExpensesChrome.tr(if (askingDelete) "اضغط تاني للحذف" else "حذف الحركة"),
+                            contentDescription = null,
                             modifier = Modifier.size(15.dp),
                             tint = p.dangerSoft
                         )

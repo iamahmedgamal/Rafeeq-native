@@ -104,13 +104,18 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(
-                    Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(if (dark) p.night else p.paper)
-                        .semantics { contentDescription = HomeProfileChrome.tr("إغلاق") }
+                    Modifier.size(48.dp)
+                        .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }
                         .clickable(onClick = onClose),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), null, Modifier.size(17.dp), tint = p.mutedText)
+                    Box(
+                        Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (dark) p.night else p.paper),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), null, Modifier.size(17.dp), tint = p.mutedText)
+                    }
                 }
             }
             Spacer(Modifier.height(4.dp))

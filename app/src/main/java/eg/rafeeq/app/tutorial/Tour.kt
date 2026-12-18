@@ -59,19 +59,19 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
             // 8dp padding (~32dp tall, no semantics) — the first controls a
             // new user ever taps were the smallest in the app.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClose)
+                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClose)
                     .semantics { role = androidx.compose.ui.semantics.Role.Button }
                     .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                     Text(HomeProfileChrome.tr("تخطي"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (step > 0) Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }
+                    if (step > 0) Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }
                         .semantics { role = androidx.compose.ui.semantics.Role.Button }
                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                         Text(HomeProfileChrome.tr("اللي فات"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
                     }
                     val last = step == TourData.STEPS.lastIndex
-                    Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }
+                    Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }
                         .semantics { role = androidx.compose.ui.semantics.Role.Button }
                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                         Text(if (last) HomeProfileChrome.tr("يلا نبدأ") else HomeProfileChrome.tr("التالي"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)

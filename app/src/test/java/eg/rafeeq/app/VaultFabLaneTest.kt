@@ -1,50 +1,57 @@
 package eg.rafeeq.app
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 /**
- * The vault card on Home sits in the Ask FAB's band at the top scroll
- * position, and the FAB is physical right in both languages. In Arabic
- * the card's lock icon is at the physical right; in English the chevron
- * is. The card therefore carries a physical-right lane
- * (PaddingValues.Absolute right = VAULT_FAB_LANE_DP).
- *
- * This lane was added in 87d82ee1 but did not show in the 60-home
- * screenshot on the merged tree 73651db3 — the FAB covered the lock.
- * A merge can drop a padding line silently; this gate makes that a
- * failing test instead. It does not prove the render: the screenshot
- * on the merged hash is still the check for that.
+ * Ahmed (2026-12-18): «مش عايز زحزحة والعرض يكون كامل» — no side lane
+ * for the Ask FAB anywhere, full-width content with 16dp on both sides,
+ * and the only FAB clearance is the bottom clearance at the end of the
+ * scroll. The vault card on Home used to carry a 64dp physical-right
+ * lane (87d82ee1, guarded by the previous version of this test); that
+ * lane is exactly the shift Ahmed rejected, so this gate now fails if
+ * a side lane comes back — in the vault card, in the trains date row,
+ * or as a fabLane helper in Kit. It does not prove the render: the
+ * screenshot on the merged hash is still the check for that, including
+ * that the FAB does not cover a tappable element at the end of a scroll.
  */
 class VaultFabLaneTest {
 
-    @Test
-    fun vaultCardKeepsPhysicalRightFabLane() {
-        val roots = listOf(
-            "src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt",
-            "app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt",
-        )
+    private fun source(relative: String): String {
+        val roots = listOf("src/main/java/$relative", "app/src/main/java/$relative")
         val file = roots.map { File(it) }.firstOrNull { it.isFile }
-            ?: error("HomeScreen.kt not found from ${File("").absolutePath}")
-        val source = file.readText()
+            ?: error("$relative not found from ${File("").absolutePath}")
+        return file.readText()
+    }
 
-        val lane = Regex("""const val VAULT_FAB_LANE_DP = (\d+)""")
-            .find(source)?.groupValues?.get(1)?.toIntOrNull()
-        assertTrue(
-            "VAULT_FAB_LANE_DP missing from HomeScreen.kt — the vault FAB lane was dropped",
-            lane != null,
+    @Test
+    fun noSideFabLaneAnywhere() {
+        val home = source("eg/rafeeq/app/ui/home/HomeScreen.kt")
+        assertFalse(
+            "VAULT_FAB_LANE_DP is back in HomeScreen.kt — Ahmed rejected the side lane",
+            home.contains("VAULT_FAB_LANE"),
         )
-        // 64dp lane + 16dp screen padding = lock edge 80dp from the screen
-        // edge; FAB touch target ends 60dp from the edge. Below 56 the
-        // lock comes within 12dp of the touch target again.
-        assertTrue(
-            "VAULT_FAB_LANE_DP=$lane is too narrow: the FAB will cover the vault lock again",
-            (lane ?: 0) >= 56,
+        assertFalse(
+            "The sections heading band carries a 54dp side lane again",
+            home.contains("right = 54.dp"),
         )
         assertTrue(
-            "VaultHomeCard must apply the lane as physical right (PaddingValues.Absolute), never start",
-            source.contains("PaddingValues.Absolute(left = RafeeqSpacing.lg, right = VAULT_FAB_LANE_DP.dp"),
+            "VaultHomeCard must keep full width with 16dp both sides",
+            home.contains(".padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm)"),
+        )
+
+        val trains = source("eg/rafeeq/trains/TrainsScreens.kt")
+        assertFalse(
+            "TrainsScreens carries a physical-right FAB lane again",
+            trains.contains("PaddingValues.Absolute(right = 64.dp)"),
+        )
+
+        val kit = source("eg/rafeeq/app/ui/kit/Kit.kt")
+        assertFalse(
+            "Kit defines a fabLane helper again — bottom clearance is the only clearance",
+            kit.contains("fabLane"),
         )
     }
 }

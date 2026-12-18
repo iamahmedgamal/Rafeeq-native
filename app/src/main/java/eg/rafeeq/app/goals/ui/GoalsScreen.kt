@@ -174,7 +174,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 trailingIcon = {
                     IconButton(
                         onClick = { showDuePicker = true },
-                        modifier = Modifier.semantics { contentDescription = "اختار الموعد المستهدف من التقويم" },
+                        modifier = Modifier.semantics { contentDescription = ExpensesChrome.tr("اختار الموعد المستهدف من التقويم") },
                     ) { Icon(painterResource(R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = p.brand) }
                 }
             )
@@ -206,14 +206,14 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Spacer(Modifier.height(4.dp))
             }
             RfButton(
-                text = "إضافة الهدف",
+                text = ExpensesChrome.tr("إضافة الهدف"),
                 enabled = title.isNotBlank(),
                 onClick = {
                     // GoalsStore.add turns an unparsable due date into an empty one with no message, so the date is
                     // checked here, before the goal is written, and the message sits under the field that is wrong.
                     val due = WorshipDateFormat.dmyToIso(dueText)
                     if (dueText.isNotBlank() && due.isBlank()) {
-                        dueError = "اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 20/12/2026)."
+                        dueError = ExpensesChrome.tr("اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 20/12/2026).")
                         return@RfButton
                     }
                     save(GoalsStore.add(items, title, category, due, services.clock().toEpochMilli()))
@@ -302,7 +302,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         }
                         // One tap deletes a goal with no way back, so it asks first.
                         Box(
-                            Modifier.size(48.dp).clickable { confirmDelete = goal }.semantics { contentDescription = "حذف الهدف" },
+                            Modifier.size(48.dp).clickable { confirmDelete = goal }.semantics { contentDescription = ExpensesChrome.tr("حذف الهدف") },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
