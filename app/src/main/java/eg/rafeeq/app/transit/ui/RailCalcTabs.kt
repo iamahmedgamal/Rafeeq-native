@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
-import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.util.HamzaFix
 
 private const val LOG_KEY = "rfq_transit_expense_log"
@@ -94,8 +93,22 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(TransitServicesChrome.tr("{n} محطة", mapOf("n" to (st.size)))) }
             if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية.")) else if (n.s("fares").isNotEmpty()) SoftPill(n.s("fares"))
             if (T.truthy(n["hours"])) Muted(n.s("hours"))
+            // Stations span the card's full width (the scaffold already pads
+            // the screen 16dp on both sides): a wrap-content button hugs the
+            // start edge — the right in Arabic — and leaves a huge void on
+            // the left (46-lrt-bottom, Ahmed 2026-12-18: no shift anywhere,
+            // full-width content, bottom clearance only).
             st.forEach { s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])
-                if (has) SmallButton(TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name")), { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }) else Body(TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name")), 12, bold = true) }
+                val stationName = TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name"))
+                // The ↗ says the tap leaves the app for Maps (the same mark
+                // every other external link here carries); a bare station
+                // name read as a label, not as a directions button. A
+                // station with no verified coordinates keeps the same
+                // 48dp centred row, minus the tile and the tap, so the
+                // list never alternates centred buttons with start-aligned
+                // text of half the height (monorail west: 7 of 13 plain).
+                if (has) SmallButton("$stationName ↗", { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }, modifier = Modifier.fillMaxWidth())
+                else Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { Body(stationName, 12, bold = true) } }
         } }
     }
 }

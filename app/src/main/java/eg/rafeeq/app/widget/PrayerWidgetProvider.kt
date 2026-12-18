@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
@@ -47,19 +48,19 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     }
 
     /**
-     * Muse (2026-12-17): the tall widget showed a big empty bottom. The 4x3 layout already carries
-     * six prayer rows, but the widget had no resize hook, so a resize only stretched the old 4x2
-     * RemoteViews and the rows never appeared until the next scheduled update. Redraw on resize.
-     * Muse's 17 Dec bundle dropped this hook a third time; the guard test locks it, and it stays.
+     * A resize must redraw in the new shape at once. Without this the old layout
+     * stayed stretched into the new bounds until the next minute alarm - a 4x3
+     * placed over a 4x2 kept the 4x2 hero with a void under it and none of the
+     * six rows (Ahmed, 2026-12-18).
      */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         manager: AppWidgetManager,
-        appWidgetId: Int,
+        widgetId: Int,
         newOptions: android.os.Bundle
     ) {
-        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions)
-        render(context, manager, appWidgetId)
+        super.onAppWidgetOptionsChanged(context, manager, widgetId, newOptions)
+        render(context, manager, widgetId)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -176,9 +177,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         /** The four shapes the widget answers to. One widget, resized, not four providers. */
         enum class WidgetSize { ROW, DEFAULT, SMALL, TALL }
 
+        /**
+         * Thresholds on the placed size in the current orientation (see render):
+         * one row tall is the compact strip; three rows tall (or a narrow widget
+         * stretched to three rows) carries the hero plus all six times; two rows
+         * wide-and-tall is the small card; everything else wide is the default
+         * card, which now carries the six times as a compact strip too.
+         */
         private fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
             heightDp < 110 -> WidgetSize.ROW
-            heightDp >= 180 -> WidgetSize.TALL
+            heightDp >= 180 && widthDp >= 250 -> WidgetSize.TALL
+            heightDp >= 240 -> WidgetSize.TALL
             widthDp < 250 -> WidgetSize.SMALL
             else -> WidgetSize.DEFAULT
         }
@@ -202,6 +211,18 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private val TALL_ROW_TIME_IDS = intArrayOf(
             R.id.widget_row_time_0, R.id.widget_row_time_1, R.id.widget_row_time_2,
             R.id.widget_row_time_3, R.id.widget_row_time_4, R.id.widget_row_time_5
+        )
+        private val STRIP_IDS = intArrayOf(
+            R.id.widget_strip_0, R.id.widget_strip_1, R.id.widget_strip_2,
+            R.id.widget_strip_3, R.id.widget_strip_4, R.id.widget_strip_5
+        )
+        private val STRIP_LABEL_IDS = intArrayOf(
+            R.id.widget_strip_label_0, R.id.widget_strip_label_1, R.id.widget_strip_label_2,
+            R.id.widget_strip_label_3, R.id.widget_strip_label_4, R.id.widget_strip_label_5
+        )
+        private val STRIP_TIME_IDS = intArrayOf(
+            R.id.widget_strip_time_0, R.id.widget_strip_time_1, R.id.widget_strip_time_2,
+            R.id.widget_strip_time_3, R.id.widget_strip_time_4, R.id.widget_strip_time_5
         )
 
         /**
@@ -340,9 +361,23 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
 
             val options = manager.getAppWidgetOptions(widgetId)
-            val minWidth = if (options != null) options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) else 0
-            val minHeight = if (options != null) options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) else 0
-            val size = sizeOf(minWidth, minHeight)
+            // The options bundle carries both orientations: portrait is
+            // (MIN_WIDTH, MAX_HEIGHT), landscape is (MAX_WIDTH, MIN_HEIGHT).
+            // Reading MIN_HEIGHT in portrait gave the compressed landscape
+            // height, so a placed 4x3 measured under the TALL threshold and
+            // drew the 4x2 hero stretched over a void, with none of the six
+            // rows the 4x3 layout exists for (Ahmed, 2026-12-18).
+            val landscape = context.resources.configuration.orientation ==
+                Configuration.ORIENTATION_LANDSCAPE
+            val widthDp = if (options == null) 0 else options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0
+            )
+            val heightDp = if (options == null) 0 else options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+                else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0
+            )
+            val size = sizeOf(widthDp, heightDp)
             val views = RemoteViews(context.packageName, layoutOf(size))
 
             val zone = zoneOf(snapshot)
@@ -390,13 +425,25 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(R.id.widget_gregorian, state.gregorian)
                     }
                     if (size == WidgetSize.TALL) {
-                        renderTallRows(views, state)
+                        renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
                     } else {
-                        if (state.hijri.isEmpty() && ramadanLabel() == null) {
+                        if (size == WidgetSize.DEFAULT) {
+                            renderRows(views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
+                        }
+                        // The small card is ~150dp wide: «فاضل 52 يوم على رمضان ·
+                        // 9 رجب 1448» ellipsised there. It carries the Ramadan
+                        // countdown alone in season, the Hijri date alone out of
+                        // it - never a truncated line (Ahmed, 2026-12-18).
+                        val dateLine = if (size == WidgetSize.SMALL) {
+                            ramadanLabel() ?: state.hijri
+                        } else {
+                            hijriWithRamadan(state.hijri)
+                        }
+                        if (dateLine.isEmpty()) {
                             views.setViewVisibility(R.id.widget_hijri, View.GONE)
                         } else {
                             views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_hijri, hijriWithRamadan(state.hijri))
+                            views.setTextViewText(R.id.widget_hijri, dateLine)
                         }
                     }
                     val remaining = state.nextAtMillis - now
@@ -455,28 +502,39 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             scheduleNext(context, snapshot, state, now)
         }
 
-        /** The six times of the 4x3 layout: past ones dimmed, the next one in gold, Shuruq marked as a time of day. */
-        private fun renderTallRows(views: RemoteViews, state: WidgetState.Ready) {
+        /**
+         * The six times - Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha - as full rows
+         * on the 4x3 and as a compact six-column strip on the 4x2: past ones
+         * dimmed, the next one in gold, Shuruq always the neutral event colour,
+         * never the next prayer and never gold.
+         */
+        private fun renderRows(
+            views: RemoteViews,
+            state: WidgetState.Ready,
+            rowIds: IntArray,
+            labelIds: IntArray,
+            timeIds: IntArray
+        ) {
             for (index in 0 until TALL_ROWS) {
                 val row = state.allRows.getOrNull(index)
                 if (row == null) {
-                    views.setViewVisibility(TALL_ROW_IDS[index], View.GONE)
+                    views.setViewVisibility(rowIds[index], View.GONE)
                     continue
                 }
-                views.setViewVisibility(TALL_ROW_IDS[index], View.VISIBLE)
+                views.setViewVisibility(rowIds[index], View.VISIBLE)
                 // Label at the start edge (right in Arabic), time at the end edge: the row
                 // spans the widget instead of cramming «label · time» into the right third
                 // with the left side empty (Ahmed 2026-12-17).
-                views.setTextViewText(TALL_ROW_LABEL_IDS[index], row.label)
-                views.setTextViewText(TALL_ROW_TIME_IDS[index], rowTimeText(row.time))
+                views.setTextViewText(labelIds[index], row.label)
+                views.setTextViewText(timeIds[index], rowTimeText(row.time))
                 val color = when {
                     row.isEvent -> EVENT_ROW_COLOR
                     row.isNext -> NEXT_ROW_COLOR
                     row.isPast -> PAST_ROW_COLOR
                     else -> ROW_COLOR
                 }
-                views.setTextColor(TALL_ROW_LABEL_IDS[index], color)
-                views.setTextColor(TALL_ROW_TIME_IDS[index], color)
+                views.setTextColor(labelIds[index], color)
+                views.setTextColor(timeIds[index], color)
             }
         }
 
@@ -501,6 +559,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private fun hideSecondary(views: RemoteViews, size: WidgetSize) {
             if (size == WidgetSize.TALL) {
                 for (id in TALL_ROW_IDS) views.setViewVisibility(id, View.GONE)
+            }
+            if (size == WidgetSize.DEFAULT) {
+                for (id in STRIP_IDS) views.setViewVisibility(id, View.GONE)
             }
             views.setViewVisibility(R.id.widget_hijri, View.GONE)
             if (size != WidgetSize.SMALL) views.setViewVisibility(R.id.widget_gregorian, View.GONE)

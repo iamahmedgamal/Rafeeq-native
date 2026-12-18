@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -25,7 +26,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import eg.rafeeq.app.pro.billing.BillingGateway
@@ -215,7 +215,7 @@ fun ProPaywallScreen(
 
     val state = PaywallModel.state(entitlement, availability, products)
 
-    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack) {
+    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack, bottomClearance = false) {
         // Designed band, old identity: Nile -> teal.
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius))
@@ -225,7 +225,10 @@ fun ProPaywallScreen(
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 Text(
                     ProTravelChrome.tr("الاشتراك بيتم وبيتجدد من جوجل بلاي، وتقدر تلغيه في أي وقت من حسابك هناك."),
-                    color = p.mint,
+                    // paper, not mint: mint on the gradient's brand end
+                    // measures 4.01:1 (classic) for this 12sp line, under
+                    // 4.5:1; paper is 5.08:1 there and higher on the nile end.
+                    color = p.paper,
                     fontSize = RafeeqType.caption,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 )
@@ -322,7 +325,10 @@ fun ProPaywallScreen(
                 onClick = { scope.launch { controller.restore() } },
             )
         }
-        // No bottom spacer: ScreenScaffold's bottom padding is the one
-        // FAB clearance; stacking 96dp on it left a ~198dp void.
+        // Full width (scaffold 16dp both sides), no side lane: the one
+        // FAB clearance is this spacer inside the scroll (84dp + the
+        // scaffold column's 12dp gap = the unified 96dp total), with the
+        // scaffold's own bottom clearance off so they never stack.
+        Spacer(Modifier.height(84.dp))
     }
 }

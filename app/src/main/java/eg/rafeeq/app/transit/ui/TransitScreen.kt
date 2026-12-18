@@ -20,10 +20,6 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.actionSoft
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -83,7 +79,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // to scroll its content. Before this the scaffold got scroll = false and the sections carried their own
     // verticalScroll, and a swipe on the page background moved nothing (runner, 2026-12-16: five swipes, identical
     // bounds), so anything below the fold was unreachable.
-    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = (sub != "trains")) {
+    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = false) {
         // All eight sections stay visible in exactly three rows. The
         // stands/microbuses label is the only long one, so its row gives it
         // 1.85x the width of «النقل العام» instead of squeezing it into a
@@ -142,9 +138,12 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                 // so it scrolls with the cards instead of covering them.
             }
         } else {
-        // Scaffold already pads 16dp horizontally and carries the one bottom
-        // clearance for the floating R button; a second 102dp here doubled the
-        // blank tail at the end of every transit section (Muse review, 16 Dec).
+        // Full width: the scaffold's 16dp on both sides, no side lane and no
+        // sideways shift for the floating R. Its bottom clearance is off for
+        // this screen; the one clearance is the spacer at the end of this
+        // scroll column below (84dp + this column's 12dp gap = the unified
+        // 96dp total), so the last line (LRT included) can always scroll
+        // clear of the button.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             plannerBanner()
             sectionGrid()
@@ -186,6 +185,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
             MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
+            Spacer(Modifier.height(84.dp)) // + the 12dp gap above = 96dp clear of the floating R
         }
         }
     }

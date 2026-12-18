@@ -52,6 +52,16 @@ tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/nul
 # الكتابة: `input text` مرة واحدة كانت بتوصل حرف واحد (الخانة استلمت "c" بدل "coca" في رن
 # 50106924172، والنتايج طلعت 3034 منتج). بنكتب حرف حرف بمهلة، وبنقرا الخانة بعدها، وبنعيد لو
 # النص ناقص — لأن أي لقطة فيها بحث هتضرب بنفس الطريقة.
+field_text_any() { # كل الـEditText في الشجرة — الشاشة الإنجليزي ممكن يكون فيها أكتر من خانة
+  python3 - /tmp/ui.xml <<'PYANY'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(0)
+for n in root.iter('node'):
+    if 'EditText' in (n.get('class') or ''):
+        print((n.get('text') or '').strip())
+PYANY
+}
 field_text() { # field_text — the text inside the first EditText on screen
   python3 - /tmp/ui.xml <<'PYFIELD'
 import sys, xml.etree.ElementTree as ET
@@ -78,9 +88,9 @@ type_text() { # type_text <text> [tries] — ASCII only (input text cannot carry
     adb shell input text "$want" >/dev/null 2>&1 || true
     sleep 2
     dump
-    got=$(field_text)
-    [ "$got" = "$want" ] && { log "typed: $want"; return 0; }
-    log "typed: الخانة فيها «$got» مش «$want» — بنعيد ($((t+1))/$tries)"
+    if field_text_any | grep -qxF "$want"; then log "typed: $want"; return 0; fi
+    got=$(field_text_any | tr '\n' '|')
+    log "typed: الخانات فيها «$got» مش «$want» — بنعيد ($((t+1))/$tries)"
   done
   return 1
 }
@@ -1246,6 +1256,17 @@ products_sheet() { # products_sheet <name> <query> <badge-regex>
   restart_home
   tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
   sleep 14; clear_overlays || true
+  # في رن 50302914067 (92) الشجرة كانت الرئيسية والخانة focused=false، فالكتابة راحت في الهوا
+  # والبروب قال «الخانة فاضية» — وده كان بيتحسب عيب تطبيق وهو مش عيب تطبيق.
+  local nav=0
+  while [ $nav -lt 2 ]; do
+    dump
+    grep -qE 'Boycott|المقاطعة|Products|المنتجات' /tmp/ui.xml && break
+    log "products_sheet $1: مش على دليل المنتجات — بنعيد التنقّل ($((nav+1))/2)"
+    tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+    sleep 10; clear_overlays || true
+    nav=$((nav+1))
+  done
   type_text "$2" 2 || log "products_sheet $1: الكتابة ما ثبتتش"
   sleep 5
   dump
