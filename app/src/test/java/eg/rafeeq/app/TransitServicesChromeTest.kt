@@ -10,7 +10,12 @@ import org.junit.Test
 /** Transit & government-services chrome dictionary: complete, clean English, same count as the web mirror. */
 class TransitServicesChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        assertEquals(1514, TransitServicesChrome.en.size)
+        // 1514 -> 1521: the one checklist screen (Ahmed, 19 Dec) added seven interface keys
+        // («تشيك ليست», the counter «جهّزت X من Y», its «كل الورق متعلّم عليه» form, the search
+        // placeholder, «الكل», «مرجع — مفيش أوراق مطلوبة», and the directory card's subtitle).
+        // The count moves because the dictionary grew by a decided feature, not because a
+        // failing assertion was relaxed: every one of the seven is a string the screen shows.
+        assertEquals(1521, TransitServicesChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))
