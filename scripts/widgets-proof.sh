@@ -1581,10 +1581,15 @@ x1,y1,x2,y2=best
 print(360, min(y2+140, 2050))
 PYCARD2
 ) || true
-if [ -n "${xy:-}" ]; then
-  log "diag2: أول كارت عند $xy"; adb shell input tap ${xy%% *} ${xy##* } || true
+# رن 50367845871: الضغط بالإحداثيات (360,1072) وقع على شريط التصنيفات وغيّر الفلتر —
+# النتائج بقت «النتائج 0 · ملقيناش منتج مطابق». الشجرة فيها أسماء المنتجات نفسها، فبندوس بالاسم.
+if tapx "^Coca-Cola$" >/dev/null 2>&1 || tapx "^Coca$" >/dev/null 2>&1 || tap "Coca-Cola" >/dev/null 2>&1 || tap "Coca" >/dev/null 2>&1; then
+  log "diag2: دوسنا على كارت المنتج بالاسم"
+elif [ -n "${xy:-}" ]; then
+  log "diag2: الاسم مش في الشجرة — ضغط بالإحداثيات $xy"
+  adb shell input tap ${xy%% *} ${xy##* } || true
 else
-  log "diag2: هيدر النتايج مش موجود — مفيش ضغط على كارت"
+  log "diag2: مفيش كارت منتج في الشجرة"
 fi
 sleep 7; dump
 diag_step 3 "بعد دوس أول نتيجة"
