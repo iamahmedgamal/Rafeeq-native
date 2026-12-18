@@ -2,6 +2,16 @@ package eg.rafeeq.app.assistant
 
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
+/*
+ * i18n-exempt: matching-data — the Regex patterns and synonym lists in this
+ * file match the user's own question in Arabic or English; they are input
+ * vocabulary, not UI copy, and must never be wrapped in tr() or counted as
+ * untranslated strings. Translating a pattern would stop it matching the
+ * Arabic question it exists for. The answer sentences below are UI copy and
+ * stay in tr() / say() as they are — this exemption covers patterns only.
+ * Guard: scripts/pre-push-check.py section 6.
+ */
+
 /** Directory rows the offline answer reads. The data source (assets) is plugged in by the caller; tests pass the legacy JS data. */
 data class ServiceBrief(val id: String, val name: String, val checkedAt: String? = null, val unresolvedFields: List<String> = emptyList(), val link: String? = null)
 data class AssistantData(
@@ -32,7 +42,7 @@ object AssistantGuidance {
         listOf("id-lost") to Regex("فاقد|تالف|ضاعت|ضاع|فقدت|مفقود|اتسرق|مسروق|lost|damaged"),
         listOf("id-card", "address-change", "post-services") to Regex("بطاقتي|بطاقه|رقم قومي|سجل مدني|national id"),
         listOf("passport") to Regex("باسبور|جواز سفر|جوازات|passport"),
-        listOf("criminal-record") to Regex("فيش|صحيفه الحاله|تشبيه|criminal record"),
+        listOf("criminal-record") to Regex("(?<!م)فيش|صحيفه الحاله|تشبيه|criminal record"),
         listOf("notary") to Regex("توكيل|شهر عقاري|notary"),
     )
     private val RAMSES = Regex("رمسيس|محطه مصر|الشهداء|ramses")
@@ -66,11 +76,17 @@ object AssistantGuidance {
             ).filter { it.isNotEmpty() }.joinToString("\n")
         }
         if (RAMSES.containsMatchIn(q)) return say(ProductsSearchAssistantChrome.tr("محطة «الشهداء» بتخدم ميدان رمسيس. راجع تفاصيل المسار والتعريفة في قسم المواصلات."), "Al-Shohadaa metro serves Ramses Square. Check the route and fare in Transit.")
-        val station = data.metroNames.firstOrNull { normalize(it).length > 3 && q.contains(normalize(it)) }
+        val station = data.metroNames.filter { normalize(it).length > 3 && q.contains(normalize(it)) }
+            .maxByOrNull { normalize(it).length }
         if (station != null) return say("محطة «$station» في دليل المترو. افتح المواصلات عشان تحدد البداية والنهاية وتراجع المسار.", "“$station” is in the metro directory. Open Transit to select your origin and destination.")
-        val route = data.busRoutes.firstOrNull { it.isNotEmpty() && q.contains(normalize(it)) }
+        val route = data.busRoutes.filter { label ->
+            val n = normalize(label)
+            n.isNotEmpty() && if (n.all { it.isDigit() }) Regex("(?<![0-9])" + Regex.escape(n) + "(?![0-9])").containsMatchIn(q)
+            else q.contains(n)
+        }.maxByOrNull { normalize(it).length }
         if (route != null || TRANSIT.containsMatchIn(q)) return say(ProductsSearchAssistantChrome.tr("افتح قسم المواصلات وحدد منين لفين. اتأكد من الميعاد والسعر عند شركة النقل قبل ما تحجز."), "Open Transit and choose your origin and destination. Confirm fares and schedules with the operator before booking.")
-        val school = data.schoolNames.firstOrNull { normalize(it).length > 5 && q.contains(normalize(it)) }
+        val school = data.schoolNames.filter { normalize(it).length > 5 && q.contains(normalize(it)) }
+            .maxByOrNull { normalize(it).length }
         if (school != null || SCHOOL.containsMatchIn(q)) return say(ProductsSearchAssistantChrome.tr("افتح قسم المدارس وابحث باسم المدرسة والمنطقة. راجع المصروفات مع إدارة المدرسة."), "Open Schools and search by name and area. Confirm fees directly with the school.")
         return say(ProductsSearchAssistantChrome.tr("اكتب اسم الخدمة أو نقطة البداية والنهاية. تقدر كمان تستخدم بحث الرئيسية عشان تفتح القسم بنفسك."), "Enter the service name or your origin and destination. You can also open a section from the home search.")
     }

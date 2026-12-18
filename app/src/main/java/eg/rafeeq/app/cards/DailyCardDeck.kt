@@ -35,6 +35,13 @@ import java.time.format.DateTimeParseException
  * web deck's r_hamm. Four cards are hasan, and their `source` line says hasan — never
  * collapsed into "sahih": dua-hayy-qayyum, dua-ilman-nafian, dua-afini-badani,
  * dua-rahmatak-arju.
+ *
+ * i18n-exempt: data — title/body/source are the devotional source texts
+ * themselves (the dua/ayah wording and its citation), not UI chrome. Never
+ * wrap them in tr() or count them as untranslated strings: translating the
+ * body would replace the sourced text. The kind label shown on the tile is
+ * translated in DailyCardLabel.
+ * Guard: scripts/pre-push-check.py section 6.
  */
 data class DailyCard(
     val id: String,

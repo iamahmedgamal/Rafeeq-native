@@ -55,4 +55,17 @@ class SearchNormTest {
         // Undocumented small place stays Arabic-only, never invented.
         assertEquals("", aliases.latinName("سبرباي"))
     }
+
+    @Test fun latinQueryReachesArabicTitleWithoutLatinKeywords() {
+        // «shubra» returned zero rows on e81d6757: bus/school/service rows
+        // titled «شبرا» carry no Latin keywords, so the query itself must
+        // expand through the documented Latin table.
+        val items = listOf(
+            eg.rafeeq.app.search.SearchItem("المواصلات", "أتوبيس ٣٠٢", "شبرا ← العباسية", "transit:buses", "اتوبيس نقل عام شبرا العباسية"),
+            eg.rafeeq.app.search.SearchItem("المدارس", "مدرسة شبرا الثانوية", "دليل المدارس", "schools"),
+        )
+        val titles = eg.rafeeq.app.search.SearchIndex.search("shubra", items)
+            .groups.flatMap { it.items }.map { it.title }
+        assertTrue("مدرسة شبرا الثانوية" in titles)
+    }
 }

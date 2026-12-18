@@ -9,6 +9,13 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
  * ids to answer an offline question. Reusing that vocabulary here is the app's own data, not new content. A term that
  * means more than one row maps to all of them, and the screen shows every match rather than picking one; a term whose
  * row is not in the corpus resolves to nothing, because the search only ever returns items that exist.
+ *
+ * i18n-exempt: matching-data — MAP keys are the words people type, in both
+ * languages, its values are row ids, and reciterKeywords' Regexes strip id
+ * slugs. Input vocabulary, not UI copy: never wrap them in tr() or count
+ * them as untranslated strings. latinName() reads the English dictionary
+ * directly on purpose, so keywords do not change with the UI language.
+ * Guard: scripts/pre-push-check.py section 6.
  */
 object SearchAliases {
     val MAP: Map<String, List<String>> = mapOf(

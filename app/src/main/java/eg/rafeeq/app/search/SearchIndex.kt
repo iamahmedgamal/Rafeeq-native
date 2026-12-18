@@ -1,5 +1,7 @@
 package eg.rafeeq.app.search
 
+import eg.rafeeq.app.i18n.HomeProfileChrome
+
 /**
  * The home search box, searching only what the app already holds on the phone: the services corpus, the transit
  * stations, the surahs, the schools, the product catalogue. No network, no server query, nothing invented.
@@ -56,13 +58,20 @@ object SearchIndex {
         // A colloquial word adds the rows it means, after every literal match: «باسبور» reaches «جواز السفر» without
         // pushing it above a title that really does contain the word typed.
         val viaAlias = aliases.entries.filter { q.contains(norm(it.key)) }.flatMap { it.value }.toSet()
+        // Latin query, Arabic titles: «shubra» must reach «شبرا» even on rows
+        // (buses, schools, services) that carry no Latin keywords.
+        val arabicEquivalents: Map<String, List<String>> = words.associateWith { w ->
+            if (w.all { it in 'a'..'z' }) StationLatinNames.arabicForLatin(w).map { norm(it) } else emptyList()
+        }
         val hits = items.mapNotNull { item ->
             val t = item.normTitle
             val k = item.normKeywords
-            val literal = words.all { t.contains(it) }
+            val literal = words.all { w -> t.contains(w) || arabicEquivalents[w].orEmpty().any { t.contains(it) } }
             // Brand/English/alias words find the row too (a product searched by its brand),
             // ranked after every title match so they never push a literal hit down.
-            val viaKeywords = k.isNotEmpty() && words.all { t.contains(it) || k.contains(it) }
+            val viaKeywords = k.isNotEmpty() && words.all { w ->
+                t.contains(w) || k.contains(w) || arabicEquivalents[w].orEmpty().any { t.contains(it) || k.contains(it) }
+            }
             if (!literal && !viaKeywords && item.target !in viaAlias) return@mapNotNull null
             val rank = when {
                 t == q -> 0
