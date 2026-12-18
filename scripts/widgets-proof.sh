@@ -1163,7 +1163,10 @@ print(360, min(y2 + 140, 2050))
 PYCARD
 ) || true
   if [ -n "${xy:-}" ]; then
-    set -- $xy; log "products_sheet $1: أول كارت عند $1,$2"; adb shell input tap "$1" "$2"
+    # `set --` كان بيقلب معاملات الدالة (الاسم والبادج) بإحداثيات الكارت، فـ«badge $3» يبقى
+    # متغيّر غير معرّف و`set -u` يقتل السكربت بعد أول شيت (رن 50228363107: اللقطة اتسمّت 360.png).
+    cx=${xy%% *}; cy=${xy##* }
+    log "products_sheet $1: أول كارت عند $cx,$cy"; adb shell input tap "$cx" "$cy"
   else
     log "products_sheet $1: هيدر النتايج مش موجود — مفيش ضغط"
   fi
