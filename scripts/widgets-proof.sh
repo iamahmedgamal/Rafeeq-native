@@ -46,6 +46,18 @@ tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/nul
 # الكتابة: `input text` مرة واحدة كانت بتوصل حرف واحد (الخانة استلمت "c" بدل "coca" في رن
 # 50106924172، والنتايج طلعت 3034 منتج). بنكتب حرف حرف بمهلة، وبنقرا الخانة بعدها، وبنعيد لو
 # النص ناقص — لأن أي لقطة فيها بحث هتضرب بنفس الطريقة.
+field_has() { # field_has <text> — the text sits inside an EditText node, not just anywhere on screen
+  python3 - /tmp/ui.xml "$1" <<'PYFIELD'
+import sys, xml.etree.ElementTree as ET
+want = sys.argv[2]
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(1)
+for n in root.iter('node'):
+    if 'EditText' in (n.get('class') or '') and want in (n.get('text') or ''):
+        raise SystemExit(0)
+raise SystemExit(1)
+PYFIELD
+}
 type_text() { # type_text <text> [tries]
   local want=$1 tries=${2:-2} t k
   for (( t=0; t<tries; t++ )); do
@@ -58,7 +70,7 @@ type_text() { # type_text <text> [tries]
     done
     sleep 2
     dump
-    grep -qF "$want" /tmp/ui.xml && { log "typed: $want"; return 0; }
+    field_has "$want" && { log "typed: $want"; return 0; }
     log "typed: الخانة ما استلمتش $want — بنعيد ($((t+1))/$tries)"
     for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
     sleep 1
@@ -710,6 +722,15 @@ fi
 type_text "banha" 2 || log "44b: الكتابة ما ثبتتش"
 sleep 3
 dump
+# الشيت ممكن يبقى مفتوح والخانة فيها النص والقايمة ما اتفلترتش (رن 50192428803: «typed: banha» و
+# «banha rows on screen: 0»). بنعيد التركيز على الخانة ونكتب تاني قبل ما نحكم على البحث.
+if ! grep -q 'بنها' /tmp/ui.xml; then
+  log "44b: النص في الخانة والقايمة ما اتفلترتش — بنعيد التركيز والكتابة"
+  tapclass EditText >/dev/null 2>&1 || true; sleep 1
+  for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+  type_text "banha" 1 || true
+  sleep 3; dump
+fi
 if ! tap "بنها"; then
   log "station search: اللاتيني ما جابش «بنها»، بننضّف الخانة وبننزل في القايمة"
   adb shell input keyevent KEYCODE_MOVE_END >/dev/null 2>&1 || true
