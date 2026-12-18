@@ -893,7 +893,12 @@ fi
 
 widget_size_shot() { # $1 اسم، $2 dw، $3 dh — بيعيد المحاولة لحد ما الصندوق يتغيّر فعلًا
   local name=$1 dw=$2 dh=$3 before after w h try_n=0
+  # الودجت بيتقاس على شاشة المشغّل. رن 50343167873 قاس الصندوق والتطبيق في المقدمة، فطلع
+  # (48,1502)-(1122,1646) = 1074x144 — صف «شارك المواقيت» جوه التطبيق، مش الودجت. بنروح للرئيسية الأول.
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4; clear_overlays || true
   before=$(widget_box)
+  log "widget_size_shot $name: الصندوق على المشغّل = ${before:-فاضي}"
+  [ -n "$before" ] || { log "widget_size_shot $name: مفيش ودجت ظاهر على شاشة المشغّل"; return 1; }
   while [ $try_n -lt 3 ]; do
     set -- $before; local x1=$1 y1=$2 x2=$3 y2=$4
     adb shell input swipe $(( (x1+x2)/2 )) $(( (y1+y2)/2 )) $(( (x1+x2)/2 )) $(( (y1+y2)/2 )) 800; sleep 2
@@ -969,9 +974,10 @@ widget_size_shot 80b-widget-2x2 -400 0 || true
 widget_size_shot 80c-widget-4x3 0 240 || true
 # 79: شيت المصادر — مقفول (أيقونته في هيدر شيت المنتج) وبعدها مفتوح بلينكاته.
 set_lang dark ar
-products_sheet 79-sources-closed "coca" 'مقاطعة' || true
-dump
-tapx "المصادر" >/dev/null 2>&1 || true; sleep 4
+log "delta: بداية 79-sources-closed"
+products_sheet 79-sources-closed "coca" 'مقاطعة' || log "delta: products_sheet رجع بفشل"
+log "delta: بعد 79-sources-closed — الشاشة: $(dump >/dev/null 2>&1; grep -o 'text="[^"]*"' /tmp/ui.xml | head -3 | tr '\n' ' ')"
+tapx "المصادر" >/dev/null 2>&1 || tap "المصادر" >/dev/null 2>&1 || true; sleep 4
 probe 79-sources-open 'المصادر' 15 || true
 # الأحجام بتتسمّى بالحجم الفعلي، فمش بتتحسب من قايمة ثابتة
 log "remaining on this phase: none-by-name (الأحجام بتتسمّى من الجهاز)"
