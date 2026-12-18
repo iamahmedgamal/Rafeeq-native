@@ -197,7 +197,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             // a 40dp button with its own label, separate from the fasting
             // line below it.
             if (noTimesFailed) Box(
-                Modifier.padding(top = 10.dp).height(40.dp).clip(RoundedCornerShape(12.dp))
+                Modifier.padding(top = 10.dp).height(48.dp).clip(RoundedCornerShape(12.dp))
                     .background(Color.White.copy(alpha = .16f))
                     .clickable(onClick = onClick)
                     .semantics { contentDescription = HomeProfileChrome.tr("حاول تاني") }
@@ -243,7 +243,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(if (onBand) p.mint.copy(alpha = .25f) else if (dark) p.nightLine else p.line))
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(painterResource(icon), null, tint = rest.first, modifier = Modifier.size(14.dp))
                 Text(androidx.compose.ui.text.buildAnnotatedString {

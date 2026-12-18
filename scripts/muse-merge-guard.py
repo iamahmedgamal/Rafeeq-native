@@ -7,7 +7,7 @@
 """
 import subprocess, sys, pathlib, fnmatch
 
-MUSE = "origin/muse-working"
+MUSE = "refs/remotes/upstream/muse"
 ALLOW = pathlib.Path("scripts/muse-merge-allow.txt")
 
 
