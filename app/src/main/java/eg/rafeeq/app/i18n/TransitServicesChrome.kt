@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * never station/office/city proper names from data, which stay Arabic beside the English chrome.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 1504. Native is a superset of the web mirror
+ * Entries: 1507. Native is a superset of the web mirror
  * (src/utils/transitServicesI18n.js): it carries native-only entries the
  * web file does not, including 8 government-services Arabic-source labels
  * added 17 Dec 2026 pending web mirror. Regenerating this file from the
@@ -458,6 +458,7 @@ object TransitServicesChrome {
         "الكل" to "All",
         "الكلمة اللي بعد اسم المدخل بتقول نوع المكان: موقف (موقف أتوبيسات) · محطة (محطة مترو أو سكة حديد) · ميدان. المدخل اللي من غير كلمة هو نقطة القيام اللي الشركة كتبتها من غير تحديد مدخل، فاتأكد منه قبل التحرك." to "The word after an entry's name tells you the type of place: stop (bus stop) · station (metro or railway station) · square. An entry with no such word is the departure point the company listed without specifying an entrance, so check it before you set off.",
         "المتاح بس" to "Available only",
+        "المتحف المصري الكبير" to "Grand Egyptian Museum",
         "المترو" to "Metro",
         "المحطات" to "Stations",
         "المحطات المقروءة لنفس الاتجاه والتاريخ ▲" to "Stations read for the same direction and date ▲",
@@ -807,6 +808,7 @@ object TransitServicesChrome {
         "صباحاً" to "Morning",
         "صفحة المونوريل على بوابة محافظة القاهرة" to "Monorail page on the Cairo Governorate portal",
         "صفحة بلا تاريخ" to "Page with no date",
+        "صن كابيتال" to "Sun Capital",
         "ضيف لمشاويري" to "Add to my trips",
         "طابا" to "Taba",
         "طريق السويس / المشير" to "Suez Road / El Mosheer",
@@ -832,6 +834,7 @@ object TransitServicesChrome {
         "عرض نتائج أكتر من العينة ({n})" to "Show more results from the sample ({n})",
         "عريض" to "Wide",
         "على الموقع" to "on the site",
+        "عين حلوان" to "Ain Helwan",
         "عينة أسعار من موقع الحجز الرسمي" to "Sample prices from the official booking website",
         "عينة مواعيد من القاهرة ليوم 22/11/2026" to "Sample times from Cairo for 22/11/2026",
         "عينة مواعيد وأسعار ليوم {date}. المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز." to "Sample times and prices for {date}. Times change by day and season — check before booking.",

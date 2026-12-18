@@ -41,7 +41,7 @@ object WorshipHelpers {
     /**
      * [afterMaghrib]: today's fast has ended at sunset, so a reminder naming
      * today's fast («صيام الخميس» on Thursday evening) must not show. Eve
-     * reminders for tomorrow («غداً الاثنين/الخميس», white-days eve) stay, and
+     * reminders for tomorrow («صيام غدًا الاثنين/الخميس», white-days eve) stay, and
      * a white day rolls to tomorrow's Hijri day number, which is what the
      * Hijri date already reads after Maghrib. Callers that cannot know the
      * Maghrib time leave it false and keep the old all-day behaviour.
@@ -81,7 +81,7 @@ object WorshipHelpers {
             return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غداً الاثنين") else WorshipChrome.tr("غداً الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }
