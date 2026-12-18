@@ -890,11 +890,22 @@ widget_size_shot() { # $1 اسم، $2 dw، $3 dh — بيعيد المحاولة
   shot "${name}-${w}x${h}"; keep "${name}-${w}x${h}"
 }
 
+ensure_app() { # المسار المُجرَّب: restart_home زي باقي المراحل، ومحاولتين إضافيتين لو الشجرة طلعت اللانشر
+  local i
+  for i in 1 2 3; do
+    restart_home
+    dump
+    if grep -q 'eg.rafeeq.app' /tmp/ui.xml 2>/dev/null; then return 0; fi
+    log "ensure_app: التطبيق مش في المقدمة (محاولة $i) — الشاشة: $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -4 | tr '\n' ' ')"
+  done
+  return 1
+}
+
 delta_phase() {
 # مرحلة الدلتا: الشغل اللي دخل بعد الطقم الأساسي (ميوز، ١٨ ديسمبر). لقطات قليلة لكل تغيير.
 # 78: بطاقة مشاركة الصلاة في الوضع الإنجليزي — السطر اللي كان بيخليها عربي دايمًا.
 set_lang dark en
-restart_home
+ensure_app || log "delta: التطبيق ما فتحش بعد ٣ محاولات"
 tap "صلاتك" >/dev/null 2>&1 || tap "Worship" >/dev/null 2>&1 || true; sleep 6; clear_overlays || true
 tapscroll "شارك المواقيت" "Share prayer times" >/dev/null 2>&1 || true
 sleep 3; clear_overlays || true
@@ -924,8 +935,7 @@ adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
 adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
 adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
 adb logcat -c >/dev/null 2>&1 || true
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
-clear_overlays || true
+ensure_app || log "mushaf: التطبيق ما فتحش بعد ٣ محاولات"
 # لو التطبيق ما فتحش، ده يا كراش يا الهارنس. الـlogcat بيتحفظ في الأرتيفاكت قبل أي حكم.
 if ! adb shell dumpsys activity activities 2>/dev/null | grep -q "$PKG"; then
   adb logcat -d > "$OUT/mushaf-coldstart-logcat.txt" 2>/dev/null || true
