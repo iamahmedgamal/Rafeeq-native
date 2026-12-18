@@ -7,8 +7,8 @@ name: apk smoke
 on:
   workflow_dispatch:
     inputs:
-      run_id:
-        description: "رقم رن الإصدار اللي فيه أرتيفاكت rafeeq-release-apk"
+      apk_url:
+        description: "لينك تحميل مباشر للـAPK الموقّع (رابط release عام، مش أرتيفاكت محتاج توكن)"
         required: true
       app_sha:
         description: "هاش كود التطبيق، بيتكتب في ركن كل لقطة"
@@ -26,11 +26,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: download the signed release apk
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_URL: ${{ inputs.apk_url }}
         run: |
           set -euo pipefail
           rm -rf /tmp/rel && mkdir -p /tmp/rel
-          gh run download "${{ inputs.run_id }}" -n rafeeq-release-apk -D /tmp/rel
+          curl -sSL -o /tmp/rel/signed.apk "$APK_URL"
           ls -l /tmp/rel
           sha256sum /tmp/rel/*.apk | tee /tmp/rel/apk-info.txt
       - name: image tools for the hash stamp
