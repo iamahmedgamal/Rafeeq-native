@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -171,7 +173,10 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     val categoryListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
 
-    ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false) {
+    // bottomClearance = false: the LazyColumn's own 96dp contentPadding
+    // below is the one FAB clearance. With the scaffold's ~102dp stacked
+    // on it the list ended in a ~198dp void.
+    ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false, bottomClearance = false) {
         if (productsState == null) {
             LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
             return@ScreenScaffold
@@ -434,16 +439,14 @@ private fun productKey(product: Product): String =
  * line, and the verdict badge under the name — «مقاطعة» in solid red, or the calm
  * «مش في قائمة المقاطعة». The barcode lives on the sheet, not cluttering every card.
  *
- * Fusion measurements, not the literal FusionProductRow: that row puts the
- * verdict in a one-line trailing pill, and the unconfirmed label («Not on
- * the boycott list — not confirmed» / «التصنيف غير مؤكد») is the majority
- * state here — as a trailing pill it would squeeze the name column to
- * nothing at 320dp in English. Its white logo slot would also double-tile
- * [ProductImage], whose own tile already switches to dark Nile for light
- * artwork. So: FusionPanel surface (radius 18, 16dp sides), the 48dp /
- * radius-12 logo slot, a >=65dp row, 12dp gaps — and the badge stays under
- * the name, where the long label wraps instead of clipping. Verdict
- * wording and colours are untouched (ProductVerdictBadge).
+ * Fusion measurements: FusionPanel surface (radius 18, 16dp sides), the
+ * 48dp / radius-12 logo slot, a >=65dp row, 12dp gaps — and the verdict
+ * badge stays under the name, where the long unconfirmed label («Not on
+ * the boycott list — not confirmed» / «التصنيف غير مؤكد», the majority
+ * state here) wraps instead of squeezing the name column as a trailing
+ * pill would at 320dp in English. [ProductImage]'s own tile already
+ * switches to dark Nile for light artwork, so no second white slot.
+ * Verdict wording and colours are untouched (ProductVerdictBadge).
  */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {
@@ -576,8 +579,9 @@ private fun ProductSuggestCard(services: AppServices) {
             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
             color = LocalRafeeq.current.brandText,
             modifier = Modifier
+                .widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget)
                 .clickable { open = !open }
-                .padding(vertical = 4.dp),
+                .padding(vertical = 4.dp).wrapContentHeight(Alignment.CenterVertically),
         )
         if (open) {
             RfCard {

@@ -153,9 +153,13 @@ object Catalog {
     @Suppress("UNCHECKED_CAST")
     fun trainLeg(train: JMap, from: String, to: String): TrainLeg? {
         val stops = (train["stops"] as? List<Any?>) ?: emptyList()
-        val start = if (from == "الكل") 0 else stops.indexOf(from)
-        val end = if (to == "الكل") stops.size - 1 else (if (start < 0) stops.indexOf(to) else stops.drop(start + 1).indexOf(to).let { if (it < 0) -1 else it + start + 1 })
-        if ((from != "الكل" || to != "الكل") && (start < 0 || end <= start)) return null
+        // "all" is the UI sentinel; «الكل» stays accepted for the parity
+        // fixtures and any stored legacy value.
+        val fromAll = from == "all" || from == "الكل"
+        val toAll = to == "all" || to == "الكل"
+        val start = if (fromAll) 0 else stops.indexOf(from)
+        val end = if (toAll) stops.size - 1 else (if (start < 0) stops.indexOf(to) else stops.drop(start + 1).indexOf(to).let { if (it < 0) -1 else it + start + 1 })
+        if ((!fromAll || !toAll) && (start < 0 || end <= start)) return null
         val st = train["stopTimes"] as? List<Any?>
         val recorded = st != null && stops.size >= 2 && st.size == stops.size && st.indices.all { (st[it] as? JMap)?.get("station") == stops[it] }
         fun tr(v: Any?) = !(v == null || v == false || v == "" || v == 0.0)

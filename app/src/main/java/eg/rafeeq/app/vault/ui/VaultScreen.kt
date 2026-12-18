@@ -695,14 +695,14 @@ fun VaultScreen(
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
-                                modifier = Modifier.heightIn(min = FusionTokens.minTarget).clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
+                                modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
                             )
                             Text(
                                 VaultChrome.tr("تعديل"),
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
-                                modifier = Modifier.heightIn(min = FusionTokens.minTarget).clickable {
+                                modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                                     editId = (row["id"] as? String).orEmpty()
                                     editCreated = (row["createdAt"] as? Number)?.toLong()
                                     cat = (row["cat"] as? String)?.takeIf { it in VAULT_CATS } ?: VAULT_CATS.last()
@@ -713,7 +713,7 @@ fun VaultScreen(
                                 }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
                             )
                             val asking = confirmDelete == (row["id"] as? String)
-                            MutedText(if (asking) VaultChrome.tr("حذف المستند من الجهاز؟ اضغط تاني للحذف") else VaultChrome.tr("حذف"), Modifier.heightIn(min = FusionTokens.minTarget).clickable {
+                            MutedText(if (asking) VaultChrome.tr("حذف المستند من الجهاز؟ اضغط تاني للحذف") else VaultChrome.tr("حذف"), Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                                 val id = row["id"] as? String
                                 if (id != null) {
                                     if (confirmDelete == id) {
@@ -728,14 +728,15 @@ fun VaultScreen(
                                     } else confirmDelete = id
                                 }
                             }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically))
-                            if (asking) MutedText(VaultChrome.tr("إلغاء"), Modifier.heightIn(min = FusionTokens.minTarget).clickable { confirmDelete = "" }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically))
+                            if (asking) MutedText(VaultChrome.tr("إلغاء"), Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { confirmDelete = "" }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically))
                         }
                         Spacer(Modifier.height(8.dp))
                     }
                 }
             }
         }
-        Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        // No bottom spacer: ScreenScaffold's bottom padding is the one
+        // FAB clearance; stacking 96dp on it left a ~198dp void.
     }
 }
 

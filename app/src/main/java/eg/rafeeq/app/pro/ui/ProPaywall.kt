@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -48,6 +47,7 @@ import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.onCardText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -265,7 +265,7 @@ fun ProPaywallScreen(
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = RafeeqType.title,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                                color = p.brand,
+                                color = p.brandText,
                             )
                         }
                         RfButton(
@@ -322,6 +322,7 @@ fun ProPaywallScreen(
                 onClick = { scope.launch { controller.restore() } },
             )
         }
-        Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        // No bottom spacer: ScreenScaffold's bottom padding is the one
+        // FAB clearance; stacking 96dp on it left a ~198dp void.
     }
 }

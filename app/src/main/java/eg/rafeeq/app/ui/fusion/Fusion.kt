@@ -2,7 +2,6 @@ package eg.rafeeq.app.ui.fusion
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -23,26 +24,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
-import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.failure
-import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.rafeeqCard
-import eg.rafeeq.app.ui.theme.selectedFill
 
 /**
  * Rafeeq Fusion (Ahmed-approved design package, 2026-12-18), adapted to the
@@ -50,12 +46,12 @@ import eg.rafeeq.app.ui.theme.selectedFill
  *
  * What Fusion fixes, measured from style.css / polish.css / native/Fusion.kt:
  * page margin 16dp, gaps 12dp, panel radius 18dp with a 1dp hairline and
- * 16dp inner padding, ticket radius 16dp, tile icon 51dp at radius 16dp on
- * the mint tint, list rows at least 65dp, product logo 48dp on white at
- * radius 12dp, verdict as an outlined pill, trip rail 2dp between the two
- * times, primary action 50dp at radius 13dp, bottom clearance 76dp so the
- * floating R never covers the last row, and every touch target at least
- * 48dp.
+ * 16dp inner padding, ticket radius 16dp, list rows at least 65dp, trip
+ * rail 2dp between the two times, primary action 50dp at radius 13dp, and
+ * every touch target at least 48dp. Bottom clearance has ONE source: the
+ * ScreenScaffold's own bottom padding (or a full-height list's
+ * contentPadding when it opts out with bottomClearance = false) — screens
+ * must not stack a second spacer on top of it.
  *
  * What Fusion does NOT change here: the brand palette (Nile Night #123F46,
  * Teal #0F766E, Mint #BDE5D9, Sun #F4B942, Porcelain #F4F7F6 already live in
@@ -78,7 +74,6 @@ object FusionTokens {
     val rowMinHeight = 65.dp
     val logoSize = 48.dp
     val logoRadius = 12.dp
-    val bottomClearance = 76.dp
     val minTarget = 48.dp
 }
 
@@ -88,6 +83,7 @@ fun FusionPanel(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
+    contentSpacing: Dp = RafeeqSpacing.sm,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = LocalRafeeq.current
@@ -97,7 +93,7 @@ fun FusionPanel(
     val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(contentSpacing),
             content = content,
         )
     }
@@ -105,7 +101,10 @@ fun FusionPanel(
         Surface(
             onClick = onClick,
             modifier = modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                .semantics { if (contentDescription != null) this.contentDescription = contentDescription },
+                .semantics(mergeDescendants = true) {
+                    role = Role.Button
+                    if (contentDescription != null) this.contentDescription = contentDescription
+                },
             color = rafeeqCard(),
             border = border,
             shape = shape,
@@ -131,7 +130,7 @@ fun FusionLineRow(
 ) {
     val p = LocalRafeeq.current
     val rowModifier = modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight)
-        .then(if (onClick != null) Modifier.clickable(onClick = onClick).semantics { role = Role.Button } else Modifier)
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick).semantics(mergeDescendants = true) { role = Role.Button } else Modifier)
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm)
     Row(rowModifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         if (leading != null) leading()
@@ -146,74 +145,6 @@ fun FusionLineRow(
             )
         }
         if (trailing != null) trailing()
-    }
-}
-
-/** The 51dp mint-tint tile icon from the Fusion home grid. Decorative: the tile's label carries the meaning. */
-@Composable
-fun FusionTileIcon(modifier: Modifier = Modifier, icon: @Composable () -> Unit) {
-    val p = LocalRafeeq.current
-    Box(
-        modifier.size(FusionTokens.tileIcon).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(p.selectedFill),
-        contentAlignment = Alignment.Center,
-    ) { icon() }
-}
-
-/** Boycott verdict as Fusion draws it. The caller maps the source value: "yes", "no", anything else. */
-enum class FusionVerdict { Boycotted, NotBoycotted, Unconfirmed }
-
-/**
- * One product row: the project's own mark in a 48dp white slot, name over
- * brand, and the verdict as an outlined pill. [verdictLabel] is localised by
- * the caller; the tone follows the verdict (failure red, brand teal, gold
- * for unconfirmed) in both themes through the palette roles.
- */
-@Composable
-fun FusionProductRow(
-    name: String,
-    brand: String,
-    verdict: FusionVerdict,
-    verdictLabel: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    logo: @Composable () -> Unit,
-) {
-    val p = LocalRafeeq.current
-    val tone = when (verdict) {
-        FusionVerdict.Boycotted -> p.failure
-        FusionVerdict.NotBoycotted -> p.brandText
-        FusionVerdict.Unconfirmed -> p.goldText
-    }
-    Row(
-        modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight)
-            .clickable(onClick = onClick)
-            .semantics { role = Role.Button; contentDescription = "$name, $verdictLabel" }
-            .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Box(
-            Modifier.size(FusionTokens.logoSize).clip(RoundedCornerShape(FusionTokens.logoRadius))
-                .background(Color.White).padding(4.dp),
-            contentAlignment = Alignment.Center,
-        ) { logo() }
-        Column(Modifier.weight(1f)) {
-            Text(
-                name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                fontWeight = FontWeight.Bold, color = p.onCardText, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-            if (brand.isNotBlank()) Text(
-                brand, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Text(
-            verdictLabel,
-            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            fontWeight = FontWeight.Bold, color = tone, maxLines = 1,
-            modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, tone, RoundedCornerShape(50))
-                .padding(horizontal = 9.dp, vertical = 3.dp),
-        )
     }
 }
 
@@ -233,19 +164,16 @@ fun FusionTripCard(
     toPlace: String,
     priceLabel: String,
     statusLabel: String,
-    onClick: () -> Unit,
+    // Null when the source carried no booking link: the ticket is then a
+    // plain surface, never a dead button that swallows the tap.
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(FusionTokens.ticketRadius)
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth().semantics { role = Role.Button; contentDescription = "$title, $statusLabel, $priceLabel" },
-        color = rafeeqCard(),
-        border = BorderStroke(1.dp, if (dark) p.nightLine else p.line),
-        shape = shape,
-    ) {
+    val border = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+    val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(RafeeqSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
@@ -254,21 +182,25 @@ fun FusionTripCard(
                 title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                 fontWeight = FontWeight.Bold, color = p.onCardText, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
+            // Both place columns share the width equally and ellipsize in
+            // it; the rail is a fixed 40dp between them. Unweighted columns
+            // let a long station name squeeze the rail to nothing and push
+            // the arrival column off the ticket at 320dp.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column {
+                Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
                     Text(
                         startTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = p.onCardText,
-                        style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr), maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(fromPlace, fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Box(Modifier.weight(1f).height(2.dp).background(p.brand), contentAlignment = Alignment.Center) {
+                Box(Modifier.width(40.dp).height(2.dp).background(p.brand), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(p.brand))
                 }
-                Column {
+                Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
                     Text(
                         endTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = p.onCardText,
-                        style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr), maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(toPlace, fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -282,5 +214,20 @@ fun FusionTripCard(
                 Text(priceLabel, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.onCardText, maxLines = 1)
             }
         }
+    }
+    // One merged node either way: TalkBack reads title, times, places,
+    // status and price as one ticket, not five stops. No hand-written
+    // contentDescription duplicating the texts inside.
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { role = Role.Button },
+            color = rafeeqCard(), border = border, shape = shape,
+        ) { body() }
+    } else {
+        Surface(
+            modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+            color = rafeeqCard(), border = border, shape = shape,
+        ) { body() }
     }
 }

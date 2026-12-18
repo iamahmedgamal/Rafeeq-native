@@ -56,6 +56,7 @@ import eg.rafeeq.app.ui.fusion.FusionLineRow
 import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.rafeeqCard
@@ -113,8 +114,12 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             // insets lg (16dp) start and end. The old 64dp FAB lane on the
             // physical right squeezed the whole tab left of centre; it is
             // gone. The FAB itself is unchanged (44dp visual in a 48dp
-            // target, bottom-right) and the scaffold's 102dp bottom
-            // clearance still lets the last row scroll clear of it.
+            // target, bottom-right) and the scaffold's bottom clearance
+            // still lets the last row scroll clear of it.
+            // NOTE (Fusion review, 2026-12-18): that lane was Ahmed's own
+            // earlier request, so removing it here needs his explicit
+            // confirmation — left exactly as deb93d9a until he confirms;
+            // do not restore or extend the removal without his word.
             "prayers" -> Column(
                 Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
@@ -605,21 +610,24 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     }
     // With no usable day the single error/loading line above is the whole
     // message; an empty rows card would repeat it a second and third time.
-    if (anyShownTime) FusionPanel(modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Zero gap inside the times panel: six 52dp rows (not 65dp — six
+    // Fusion rows made the panel 390dp+ of mostly air) stack directly,
+    // the next-prayer wash carrying the separation.
+    if (anyShownTime) FusionPanel(modifier = Modifier.fillMaxWidth(), contentSpacing = 0.dp) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
             Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         }
         for ((key, label) in PrayerCalendar.TIMES_LIST) {
             val time = if (timesUsable) state.today?.timings?.get(key) else null
             val isNext = state.next?.key == key
-            // FusionLineRow's measurements (>=65dp row) without the
-            // component itself: its title is body-size, and Ahmed's rule
-            // for this list is one title size for name and time alike,
-            // with the next prayer marked by the wash below.
+            // A 52dp row, not FusionLineRow's >=65dp: six of those made
+            // this panel dominate the tab. Still above the 48dp floor,
+            // one title size for name and time alike (Ahmed's rule for
+            // this list), next prayer marked by the wash below.
             Row(
                 Modifier.fillMaxWidth()
-                    .heightIn(min = FusionTokens.rowMinHeight)
+                    .heightIn(min = 52.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (isNext) p.mintWash.copy(alpha = if (LocalIsDark.current) 0.18f else 0.55f) else Color.Transparent)
                     .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -754,8 +762,10 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         ) {
             MutedText(WorshipChrome.tr("تذكير يومي اختياري"))
             Box(
-                Modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, p.line, RoundedCornerShape(10.dp))
-                    .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp)
+                Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget)
+                    .clip(RoundedCornerShape(10.dp)).border(1.dp, p.line, RoundedCornerShape(10.dp))
+                    .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     if (khatmaRemind.isEmpty()) WorshipChrome.tr("اضغط لتحديد الوقت") else khatmaRemind,
@@ -772,14 +782,14 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     WorshipChrome.tr("إلغاء"),
                     fontSize = RafeeqType.caption,
                     fontWeight = FontWeight.Bold,
-                    color = p.brand,
+                    color = p.brandText,
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                         khatmaRemind = ""
                         WorshipCache.saveKhatmaRemind(store, "")
                         services.notifier.cancel(KhatmaReminder.NOTIF_ID)
                         remindNote = ""
-                    }.padding(vertical = 4.dp)
+                    }.padding(horizontal = 8.dp, vertical = 4.dp).wrapContentHeight(Alignment.CenterVertically)
                 )
             }
         }
@@ -798,8 +808,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                         WorshipChrome.tr("تم"),
                         fontSize = RafeeqType.body,
                         fontWeight = FontWeight.Bold,
-                        color = p.brand,
-                        modifier = Modifier.clickable {
+                        color = p.brandText,
+                        modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                             val time = "%02d:%02d".format(picker.hour, picker.minute)
                             khatmaRemind = time
                             WorshipCache.saveKhatmaRemind(store, time)
@@ -808,11 +818,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                             )
                             remindNote = if (ok) "" else KhatmaReminder.UNSCHEDULED_NOTE
                             pickTime = false
-                        }.padding(8.dp)
+                        }.padding(horizontal = 8.dp, vertical = 8.dp).wrapContentHeight(Alignment.CenterVertically)
                     )
                 },
                 dismissButton = {
-                    Text(WorshipChrome.tr("إلغاء"), fontSize = RafeeqType.body, modifier = Modifier.clickable { pickTime = false }.padding(8.dp))
+                    Text(WorshipChrome.tr("إلغاء"), fontSize = RafeeqType.body, modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { pickTime = false }.padding(8.dp).wrapContentHeight(Alignment.CenterVertically))
                 }
             )
         }
@@ -838,7 +848,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                     Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = onAccent(), modifier = Modifier.size(16.dp))
+                Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -1076,10 +1086,11 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                 // does its work without a confirmation dialog.
                 Icon(
                     painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("إعادة"),
-                    modifier = Modifier.size(18.dp).clickable {
+                    // 48dp target, 18dp glyph (15dp padding inside).
+                    modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         counts = counts + (d.id to 0)
                         WorshipCache.saveDhikrCounts(store, todayKey, counts)
-                    },
+                    }.padding(15.dp),
                     tint = if (done > 0) onInk() else p.line
                 )
             }
@@ -1115,10 +1126,10 @@ fun TasbihScreen(services: AppServices) {
                 // 320dp and pushed the reset off the card.
                 Icon(
                     painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("تصفير"),
-                    modifier = Modifier.size(18.dp).clickable {
+                    modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         count = 0
                         kv.set(WorshipCache.TASBEEH_COUNT_KEY, "0")
-                    },
+                    }.padding(15.dp),
                     tint = onInk()
                 )
             }
@@ -1190,7 +1201,8 @@ private fun onInk(): androidx.compose.ui.graphics.Color {
 @androidx.compose.runtime.Composable
 private fun onAccent(): androidx.compose.ui.graphics.Color {
     val p = LocalRafeeq.current
-    return if (LocalIsDark.current) p.brandLight else p.brand
+    // brandText, not raw brand, as text/icon accent on light cards.
+    return if (LocalIsDark.current) p.brandLight else p.brandText
 }
 
 

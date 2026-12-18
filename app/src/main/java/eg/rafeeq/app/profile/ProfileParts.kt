@@ -37,7 +37,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable
 fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-        if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, color = pfMuted())
+        if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfMuted())
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) { Column(content = content) }
         if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), fontSize = 12.sp, lineHeight = 20.sp, color = pfMuted())
     }

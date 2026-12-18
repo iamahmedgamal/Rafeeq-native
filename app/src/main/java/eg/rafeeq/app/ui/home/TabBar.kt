@@ -76,7 +76,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // must not ellipsize for the tint's sake — the label's own 2dp
                     // side padding moves to the column, so its width is unchanged.
                     Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clickable { onSelect(t.id) }
-                        .semantics { role = Role.Tab; this.selected = active }
+                        .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = active }
                         .padding(horizontal = 2.dp, vertical = 4.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (active) pal.selectedFill else Color.Transparent),

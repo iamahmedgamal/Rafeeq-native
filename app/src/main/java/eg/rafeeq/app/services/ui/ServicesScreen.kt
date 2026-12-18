@@ -261,7 +261,9 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     // Fusion panel (radius 18, 16dp sides); the row keeps its uncapped text
     // instead of FusionLineRow's 2-line ellipsis, which would cut long names.
-    FusionPanel(onClick = onClick, contentDescription = service.name) {
+    // No contentDescription: the merged panel already reads the name
+    // inside it; a CD repeating it read the name twice.
+    FusionPanel(onClick = onClick) {
         // Service names/offices are Arabic source content: the card reads
         // RTL in both languages, so text starts at the right and the
         // forward chevron points left at the end edge — never Arabic
@@ -284,7 +286,7 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
             Spacer(Modifier.width(10.dp))
-            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = TransitServicesChrome.tr("فتح"), modifier = Modifier.size(24.dp), tint = p.brandText)
+            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
         }
         }
     }
@@ -328,7 +330,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     val officeText = variant?.office?.takeIf { it.isNotBlank() } ?: service.office
                     if (officeText.isNotBlank()) {
                         Spacer(Modifier.height(RafeeqSpacing.sm))
-                        Text(TransitServicesChrome.tr("مكان التقديم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+                        Text(TransitServicesChrome.tr("مكان التقديم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
                         Text(officeText, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                     // Nearest office per service, filtered to the service's own office category
@@ -395,7 +397,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         Text(
                             if (doneCount == docs.size) TransitServicesChrome.tr("أوراقك كلها متعلّم عليها. راجع الرسوم قبل الدفع، لأنها بتتغير.")
                             else TransitServicesChrome.tr("جهّزت {done} من {total}", mapOf("done" to (doneCount), "total" to (docs.size))),
-                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand,
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                         )
                         ArabicSourceLabel("قائمة الأوراق — المصدر بالعربية")
                         docs.forEach { doc ->
