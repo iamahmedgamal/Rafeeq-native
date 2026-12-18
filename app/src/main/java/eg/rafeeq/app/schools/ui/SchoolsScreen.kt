@@ -79,7 +79,6 @@ fun SchoolsScreen(
         ui = ui.copy(rows = r.rows, append = r.append, syncedAt = r.syncedAt,
             sourceHasMore = r.sourceHasMore, offline = r.offline,
             visible = if (ui.filters == base.filters) r.visible else ui.visible) } }
-    fun openCard(row: School) { openCardById(row.id) }
     fun openCardById(id: String) {
         // BUSY first (state 13 was unreachable: the loader result was the
         // first ui change), and a slower earlier card never overwrites a
@@ -88,6 +87,8 @@ fun SchoolsScreen(
         scope.launch { val r = loader.openCard(base, id)
             if (ui.cardId == id) ui = ui.copy(card = r.card, cardId = r.cardId, cardRow = r.cardRow) }
     }
+
+    fun openCard(row: School) { openCardById(row.id) }
 
     /** The card's own retry: the same id again, nothing else on the screen moves. */
     fun retryCard() { ui.cardId?.let { id -> openCardById(id) } }
