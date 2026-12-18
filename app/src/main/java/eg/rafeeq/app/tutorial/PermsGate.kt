@@ -122,7 +122,11 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
                     android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv() else 0.inv())
         }
         onDispose {
-            if (window != null) {
+            // على تثبيت جديد بنسيب شريط التطبيق هو اللي يحكم. السبب مقيس مش مظنون: رجوع الشريط للون
+            // الجهاز (أبيض على تليفون فاتح) بعد إغلاق الأونبوردنغ كان بيسيب الشاشة الغامقة بين شريطين
+            // أبيض، لأن SystemBars في Theme.kt بتشتغل بـSideEffect ومدخلاتها ما اتغيّرتش فمش بتعيد التنفيذ.
+            // الدليل: لقطة الـsmoke من الـAPK الموقّع طلعت (244,247,246) فوق، والـdebug بنفس الإعدادات (12,32,35).
+            if (window != null && !freshInstall) {
                 if (prevStatus != null) window.statusBarColor = prevStatus
                 if (prevNav != null) window.navigationBarColor = prevNav
                 @Suppress("DEPRECATION")
