@@ -128,9 +128,20 @@ fun FirstRunPermissions(
     var step by remember { mutableStateOf(if (showWelcome) 0 else 1) }
     val hasStep2 = batteryOk != null || exactOk != null
     Column(
-        Modifier.fillMaxSize().background(scheme.background).padding(16.dp),
-        verticalArrangement = Arrangement.Center
+        Modifier.fillMaxSize().background(scheme.background).padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
+        // Brand mark anchors the screen: the welcome card alone, centred in
+        // an empty field, read as a dialog floating in a void in the
+        // 73651db3 first-run screenshot.
+        Spacer(Modifier.weight(1f))
+        Box(
+            Modifier.size(72.dp).align(Alignment.CenterHorizontally)
+                .background(scheme.primary, RoundedCornerShape(20.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("R", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary)
+        }
+        Spacer(Modifier.height(20.dp))
         Column(
             Modifier.fillMaxWidth().background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
         ) {
@@ -200,6 +211,7 @@ fun FirstRunPermissions(
                 else RfButton(HomeProfileChrome.tr(PermsCopy.start), onClose)
             }
         }
+        Spacer(Modifier.weight(1.2f))
     }
 }
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
