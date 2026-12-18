@@ -33,3 +33,4 @@ app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # شغلنا الم
 app/src/test/resources/expenses/smart-cases.json  # شغلنا المقصود
 app/src/test/resources/worship/js.json  # شغلنا المقصود
 app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetResizeTest.kt  # muse renamed the hook parameter to widgetId in 4e28f689 but left the assertion on appWidgetId; the guard now checks the render call without the name
+app/src/test/java/eg/rafeeq/app/TransitServicesChromeTest.kt  # f739a70d added 3 tr() keys (Goals, Mushaf, tutorial close): 1511 -> 1514, measured by the test itself
