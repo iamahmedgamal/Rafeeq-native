@@ -723,26 +723,15 @@ fi
 type_text "banha" 2 || log "44b: الكتابة ما ثبتتش"
 sleep 3
 dump
-# الشيت ممكن يبقى مفتوح والخانة فيها النص والقايمة ما اتفلترتش (رن 50192428803: «typed: banha» و
-# «banha rows on screen: 0»). بنعيد التركيز على الخانة ونكتب تاني قبل ما نحكم على البحث.
+# اللقطة هي نتيجة البحث نفسها: اللاتيني لازم يطلّع «بنها» في القايمة. مفيش ضغط على الصف هنا —
+# الطريق ده (ضغط + مسح + سحب) هو اللي كان بيسيب حرف زيادة في الخانة («banhau» في رن 50198222976)
+# وبيضيّع اللقطة، والتطبيق نفسه كان صح وبيقول «0 محطة» للكلمة الغلط.
 if ! grep -q 'بنها' /tmp/ui.xml; then
-  log "44b: النص في الخانة والقايمة ما اتفلترتش — بنعيد التركيز والكتابة"
+  log "44b: القايمة ما اتفلترتش — بنعيد التركيز والكتابة مرة واحدة"
   tapclass EditText >/dev/null 2>&1 || true; sleep 1
-  for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
   type_text "banha" 1 || true
   sleep 3; dump
 fi
-if ! tap "بنها"; then
-  log "station search: اللاتيني ما جابش «بنها»، بننضّف الخانة وبننزل في القايمة"
-  adb shell input keyevent KEYCODE_MOVE_END >/dev/null 2>&1 || true
-  for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
-  sleep 2; dump
-  for _i in 1 2 3 4 5 6; do
-    if tap "بنها"; then break; fi
-    adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1 || true; sleep 2; dump
-  done
-fi
-sleep 4
 probe 44b-station-search 'بنها' || true
 log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 log "banha rows on screen: $(grep -c 'بنها' /tmp/ui.xml || true)"
