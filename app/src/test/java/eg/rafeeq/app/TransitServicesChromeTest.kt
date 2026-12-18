@@ -15,7 +15,7 @@ class TransitServicesChromeTest {
         // placeholder, «الكل», «مرجع — مفيش أوراق مطلوبة», and the directory card's subtitle).
         // The count moves because the dictionary grew by a decided feature, not because a
         // failing assertion was relaxed: every one of the seven is a string the screen shows.
-        assertEquals(1521, TransitServicesChrome.en.size)
+        assertEquals(1534, TransitServicesChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))

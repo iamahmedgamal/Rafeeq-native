@@ -1552,6 +1552,21 @@ object TransitServicesChrome {
         "مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية." to "No company matches this search. Try another city or company.",
         // The one checklist (Ahmed, 19 Dec): search, categories, and a counter per service.
         "تشيك ليست" to "Checklist",
+        // 19 Dec 2026: the case picker already renders TransitServicesChrome.tr(c.label), but the
+        // thirteen case labels had no English, so an English app offered its cases in Arabic.
+        "بطاقة لأول مرة — أقل من 15 سنة" to "First ID card — under 15",
+        "بطاقة لأول مرة — 15 سنة وأكتر" to "First ID card — 15 and over",
+        "تجديد بطاقة منتهية" to "Renew an expired card",
+        "تغيير بيانات (مهنة، حالة اجتماعية، عنوان)" to "Change data (job, marital status, address)",
+        "بطاقة تالفة" to "Damaged card",
+        "بطاقة فاقدة أو مسروقة" to "Lost or stolen card",
+        "جواز لأول مرة (15 سنة وأكتر)" to "First passport (15 and over)",
+        "جواز لمن أقل من 15 سنة" to "Passport for under 15",
+        "تجديد جواز" to "Passport renewal",
+        "بدل فاقد أو تالف" to "Replacement for lost or damaged",
+        "تجديد جواز منتهي" to "Renew an expired passport",
+        "تجديد بسبب امتلاء الصفحات" to "Renewal because the pages are full",
+        "تعديل بيانات في الجواز" to "Change data in the passport",
         "أوراق كل خدمة وخطواتها في مكان واحد — علّم اللي خلّصته." to "Every service's papers and steps in one place — tick off what you have done.",
         "أوراق كل خدمة في مكان واحد. علّم اللي جهّزته، والباقي يفضل قدامك." to "Every service's papers in one place. Tick what you have ready; the rest stays in front of you.",
         "{done} من {total} خدمة ورقها كامل" to "{done} of {total} services fully prepared",

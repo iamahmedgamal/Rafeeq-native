@@ -43,3 +43,5 @@ app/src/main/java/eg/rafeeq/app/services/ui/ServiceChecklistScreen.kt  # جدي�
 app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # كارت «تشيك ليست» فوق القائمة + مسار checklist، والـdocKey/loadDocHave/saveDocHave بقوا internal عشان الشاشة التانية تشترك في نفس العلامات
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٧ مفاتيح إنجليزية للشاشة الجديدة (تشيك ليست، عدّاد جهّزت، بحث، مرجع، إلخ)
 app/src/test/java/eg/rafeeq/app/services/ServiceChecklistTest.kt  # جديد: تستات الحساب (النسبة، مفتاح التخزين، العدّاد، «ورقها كامل»)
+app/src/main/java/eg/rafeeq/app/tutorial/TutorialSheet.kt  # الترجمة (١٩ ديسمبر): الشرح بيترجم عنوانه وعنوانه الفرعي وخطواته وقت الرسم، فالإنجليزي ما بيفتحش شرح عربي
+app/src/test/java/eg/rafeeq/app/HomeProfileChromeTest.kt  # مثبّت عدد قاموس الرئيسية اتحرك ٧٠١ → ٧٢٧ بسبب ٢٦ نص واجهة للشرح، بتعليق مكتوب
