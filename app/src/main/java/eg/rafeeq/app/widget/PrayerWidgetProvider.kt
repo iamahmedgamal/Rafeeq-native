@@ -32,6 +32,8 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.i18n.Strings
+import eg.rafeeq.app.worship.RamadanCountdown
 
 /**
  * The home-screen prayer widget. It draws the snapshot the app writes; with no known place it
@@ -367,11 +369,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     if (size == WidgetSize.TALL) {
                         renderTallRows(views, state)
                     } else {
-                        if (state.hijri.isEmpty()) {
+                        if (state.hijri.isEmpty() && ramadanLabel() == null) {
                             views.setViewVisibility(R.id.widget_hijri, View.GONE)
                         } else {
                             views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_hijri, state.hijri)
+                            views.setTextViewText(R.id.widget_hijri, hijriWithRamadan(state.hijri))
                         }
                     }
                     val remaining = state.nextAtMillis - now
@@ -406,11 +408,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         views.setViewVisibility(R.id.widget_note, View.GONE)
                     }
                     if (size == WidgetSize.TALL) {
-                        if (state.hijri.isEmpty()) {
+                        if (state.hijri.isEmpty() && ramadanLabel() == null) {
                             views.setViewVisibility(R.id.widget_hijri, View.GONE)
                         } else {
                             views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_hijri, state.hijri)
+                            views.setTextViewText(R.id.widget_hijri, hijriWithRamadan(state.hijri))
                         }
                     }
                 }
@@ -453,6 +455,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(TALL_ROW_LABEL_IDS[index], color)
                 views.setTextColor(TALL_ROW_TIME_IDS[index], color)
             }
+        }
+
+        /** Ramadan run-up beside the Hijri date (Ahmed, 2026-12-18). */
+        private fun ramadanLabel(): String? = RamadanCountdown.labelFor(
+            java.time.LocalDate.now(), Strings.lang == "en",
+        )
+
+        private fun hijriWithRamadan(hijri: String): String {
+            val ramadan = ramadanLabel() ?: return hijri
+            return if (hijri.isEmpty()) ramadan else "$hijri · $ramadan"
         }
 
         private fun hideSecondary(views: RemoteViews, size: WidgetSize) {
