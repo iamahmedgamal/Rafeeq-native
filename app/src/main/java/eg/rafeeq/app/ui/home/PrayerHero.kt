@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,11 +49,16 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * is white with Nile text. The progress bar is two solid segments, never a
  * thin line with a dot: Afternoon Sun #F4B942 fills with the time already gone (it grows from
  * the start edge) and Mint #BDE5D9 is the time still left, split by
- * a 3dp gap so both parts read at a glance over the photograph. Card is
- * 154dp at one live-line: 24 + 52 row + 12 + 6 bar + 12 + 32 live line + 16;
- * a two-line live line grows the card instead of truncating. The top inset
- * is 24, not an exact-fit 20: at the old exact 150dp sum the card's top
- * read as clipped under the header (Ahmed's video, 2026-12-14).
+ * a 3dp gap so both parts read at a glance over the photograph. Content
+ * sums to ~130dp at one live line (16 + 52 row + 8 + 6 bar + 8 + 28 live
+ * line + 12); the 140dp minimum keeps a small breathing margin instead
+ * of the old 154dp floor that left a ~24dp void under the live line. A
+ * two-line live line and the Ramadan line grow the card instead of
+ * truncating. Aspect: the agreed photo crop is 1200x498 (2.41:1), but
+ * the card's height is content-governed, so its ratio varies with width
+ * (~2.58:1 at 361dp wide, taller on narrow screens) — forcing 2.41:1
+ * would either clip the Ramadan line or re-crop the photograph, so the
+ * crop stays BottomCenter and only sky is ever lost.
  */
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
@@ -71,11 +77,24 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       val bgStored = eg.rafeeq.app.widget.PrayerCardBackground.stored(bgContext)
       val bgPreset = eg.rafeeq.app.widget.PrayerCardBackground.presetDrawable(bgStored)
       val bgFile = if (bgStored.startsWith("file:")) bgStored.removePrefix("file:") else ""
-      val bgBitmap = androidx.compose.runtime.remember(bgFile) {
-          if (bgFile.isEmpty()) null else runCatching {
-              android.graphics.BitmapFactory.decodeFile(bgFile)?.asImageBitmap()
-          }.getOrNull()
+      // Decoded on IO, downsampled to card width: decodeFile on the main
+      // thread janked the home scroll, and a full-size dashboard photo
+      // (several megapixels) decoded whole is memory the card never shows.
+      val bgBitmapState = androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+          initialValue = null, bgFile,
+      ) {
+          value = if (bgFile.isEmpty()) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+              runCatching {
+                  val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                  android.graphics.BitmapFactory.decodeFile(bgFile, bounds)
+                  var sample = 1
+                  while (bounds.outWidth / (sample * 2) >= 1200) sample *= 2
+                  val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                  android.graphics.BitmapFactory.decodeFile(bgFile, opts)?.asImageBitmap()
+              }.getOrNull()
+          }
       }
+      val bgBitmap = bgBitmapState.value
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
@@ -97,8 +116,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
                   listOf(
-                      Color(0xFF123F46).copy(alpha = 0.08f),
-                      Color(0xFF123F46).copy(alpha = 0.42f),
+                      // 20% -> 68%, as documented above: 8% -> 42% left
+                      // the white timer washing out over lit minarets.
+                      Color(0xFF123F46).copy(alpha = 0.20f),
+                      Color(0xFF123F46).copy(alpha = 0.68f),
                   )
               )
           )
@@ -106,7 +127,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       Column(Modifier.fillMaxWidth()) {
       if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
         // the card image's edge over the lit minaret (sweep 01-home).
-        Column(Modifier.fillMaxWidth().heightIn(min = 154.dp).clickable(onClick = onClick).padding(horizontal = 20.dp)) {
+        // One target only: when the retry button is showing it is the
+        // target, and the whole-card tap steps aside instead of nesting
+        // a second button with the same action inside the first.
+        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(16.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
@@ -161,6 +185,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 // The shared bar: gold elapsed, Mint remaining — the same
                 // component and meaning as the worship screen.
                 PrayerProgressBar(
+                    onPhoto = true,
                     elapsedFraction = 1f - fraction,
                     description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
@@ -201,7 +226,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 Modifier.padding(top = 10.dp).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
                     .background(Color.White.copy(alpha = .16f))
                     .clickable(onClick = onClick)
-                    .semantics { contentDescription = HomeProfileChrome.tr("حاول تاني") }
+                    .semantics(mergeDescendants = true) { role = androidx.compose.ui.semantics.Role.Button }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {

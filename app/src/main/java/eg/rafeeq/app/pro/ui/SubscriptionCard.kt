@@ -28,6 +28,7 @@ import eg.rafeeq.app.pro.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import kotlinx.coroutines.launch
@@ -104,7 +105,10 @@ fun SubscriptionCard(
     val paper = if (dark) p.night else p.paper
     val lineC = p.divider.copy(alpha = 0.7f)
     val shape = RoundedCornerShape(FusionTokens.panelRadius)
-    val grad = Brush.horizontalGradient(listOf(p.brand, p.brandLight))
+    // Nile -> brand, never brand -> brandLight: paper text on the
+    // brandLight end measured 1.37:1. Both ends of this gradient now
+    // carry the light label.
+    val grad = Brush.horizontalGradient(listOf(p.nile, p.brand))
     Surface(modifier.fillMaxWidth(), shape = shape, color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, lineC), shadowElevation = 1.dp) {
         Column {
             Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight).clickable2 { expanded = !expanded }.padding(horizontal = FusionTokens.pageMargin, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -141,7 +145,7 @@ fun SubscriptionCard(
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text(ProTravelChrome.tr("مزايا رفيق Pro:"), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = slate) }
-                            if (viaFamily) Text(ProTravelChrome.tr("• Pro مفتوح لك من اشتراك الأسرة اللي انت عضو فيه، فمش محتاج تدفع ولا تشترك لوحدك."), Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brand)
+                            if (viaFamily) Text(ProTravelChrome.tr("• Pro مفتوح لك من اشتراك الأسرة اللي انت عضو فيه، فمش محتاج تدفع ولا تشترك لوحدك."), Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brandText)
                         }
                     }
                     if (!isPro) {
@@ -157,7 +161,7 @@ fun SubscriptionCard(
                         Row(Modifier.fillMaxWidth()) {
                             Text("", Modifier.weight(1.15f))
                             Text(ProTravelChrome.tr("المجاني"), Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
-                            Text("Pro", Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand, textAlign = TextAlign.Center)
+                            Text("Pro", Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText, textAlign = TextAlign.Center)
                         }
                         ProCopy.comparisonRows(policy, false).forEach { r ->
                             HorizontalDivider(color = lineC)
@@ -182,7 +186,7 @@ fun SubscriptionCard(
                                 }
                                 if ((status?.daysRemaining ?: 0) > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text(ProTravelChrome.tr("المدة المتبقية"), fontSize = RafeeqType.caption, color = muted)
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text(daysLeftAr(status?.daysRemaining ?: 0), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand) }
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brand); Text(daysLeftAr(status?.daysRemaining ?: 0), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText) }
                                 }
                                 if (status?.isExpiringSoon == true) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(FusionTokens.actionRadius), color = p.brass.copy(alpha = 0.15f)) {
                                     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -260,18 +264,30 @@ fun SubscriptionCard(
                                         Text(ProTravelChrome.tr("الاشتراك من تطبيق رفيق على جوجل بلاي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                                     }
                                 }
-                                if (playMsg.isNotEmpty()) Text(playMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.brand)
+                                if (playMsg.isNotEmpty()) Text(playMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.brandText)
                             }
                         }
                     }
                     if (showPayment && promo !== eg.rafeeq.app.pro.NoPromoRedeemer) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(ProTravelChrome.tr("تفعيل كود برومو"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(paper).padding(start = 36.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
-                                if (code.isEmpty()) Text(ProTravelChrome.tr("مثال: RAFEEQ-PRO-30"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted, modifier = Modifier.fillMaxWidth(), style = TextStyle(textDirection = TextDirection.Ltr), textAlign = androidx.compose.ui.text.style.TextAlign.Left)
-                                BasicTextField(code, { code = it.uppercase() }, Modifier.fillMaxWidth(), singleLine = true,
-                                    textStyle = TextStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, textDirection = TextDirection.Ltr))
-                                Icon(painterResource(R.drawable.lucide_ticket), null, Modifier.align(Alignment.CenterStart).offset(x = 24.dp).size(15.dp), tint = p.muted)
+                            // The ticket icon sits in a start-padded row:
+                            // a physical offset(x = 24.dp) pushed it out
+                            // of the field on the RTL side. The field
+                            // itself is a 48dp-minimum target.
+                            Row(
+                                Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                                    .clip(RoundedCornerShape(FusionTokens.actionRadius)).background(paper)
+                                    .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(painterResource(R.drawable.lucide_ticket), null, Modifier.size(15.dp), tint = p.muted)
+                                Box(Modifier.weight(1f)) {
+                                    if (code.isEmpty()) Text(ProTravelChrome.tr("مثال: RAFEEQ-PRO-30"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted, modifier = Modifier.fillMaxWidth(), style = TextStyle(textDirection = TextDirection.Ltr), textAlign = TextAlign.Start)
+                                    BasicTextField(code, { code = it.uppercase() }, Modifier.fillMaxWidth(), singleLine = true,
+                                        textStyle = TextStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, textDirection = TextDirection.Ltr))
+                                }
                             }
                             val can = SubscriptionLogic.canRedeem(code, busy)
                             Box(Modifier.heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(grad).clickable2(can) {

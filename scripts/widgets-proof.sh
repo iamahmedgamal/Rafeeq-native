@@ -948,7 +948,9 @@ if ! adb shell dumpsys activity activities 2>/dev/null | grep -q "$PKG"; then
   log "mushaf cold start: التطبيق مش في المقدمة — logcat محفوظ ($(grep -cE 'FATAL EXCEPTION|AndroidRuntime' "$OUT/mushaf-coldstart-logcat.txt" 2>/dev/null || echo 0) سطر كراش)"
 fi
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3; dump
+# كان فيه BACK هنا: بعد ما ensure_app بتفتح التطبيق على الرئيسية، BACK بيقفل التطبيق ويرجّع
+# اللانشر، فالضغطات اللي بعده كلها على شاشة فاضية. شيلناه (تشخيص ١٨ ديسمبر، رن المصحف).
+dump
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
 tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
 if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then

@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
@@ -130,7 +132,7 @@ import eg.rafeeq.app.i18n.LanesChrome
     val edge = if (selected) p.selectedBorder else (if (dark) p.nightLine else p.line)
     val label = if (selected) p.selectedText else (if (dark) p.paper else p.nile)
     val animatedFill by animateColorAsState(fill, tween(150), label = "rfchip-fill")
-    Surface(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+    Surface(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
@@ -304,15 +306,29 @@ import eg.rafeeq.app.i18n.LanesChrome
         // hosted standalone still clears the status bar. Counted once either way.
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
-            if (goBack != null) IconButton(onClick = goBack) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = HomeProfileChrome.tr("رجوع")) }
+            // Back points toward the start edge: right in Arabic, left in
+            // English — never a fixed chevron_right, which pointed forward
+            // (into the screen) on the English UI.
+            if (goBack != null) IconButton(onClick = goBack) {
+                Icon(
+                    painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left),
+                    contentDescription = HomeProfileChrome.tr("رجوع"),
+                )
+            }
             // Item 19: the logo sat at the far END of this header, which is the LEFT in RTL - so it jumped from the
             // right on the home screen to the left on every other one. It is at the start here too now: the right
             // edge in Arabic, in the same place on every screen, and it still returns home.
             val dark = LocalIsDark.current; val p = LocalRafeeq.current
             // Fusion header: 48dp touch target, 36dp logo badge inside it.
+            // With no Nav there is nowhere for the logo to go: it is a
+            // plain badge then, not a dead button TalkBack can land on.
             Box(
-                Modifier.size(FusionTokens.logoSize).clickable { nav?.open("home") }
-                    .semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") },
+                Modifier.size(FusionTokens.logoSize)
+                    .then(
+                        if (nav != null) Modifier.clickable { nav.open("home") }
+                            .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("الرئيسية") }
+                        else Modifier
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -380,7 +396,15 @@ import eg.rafeeq.app.i18n.LanesChrome
  * gold meaning elapsed on one screen and remaining on the other (sweep
  * 01-home vs 04-worship). Weights are floored so neither segment
  * collapses to a dot at the ends of the interval. */
-@Composable fun PrayerProgressBar(elapsedFraction: Float, modifier: Modifier = Modifier, description: String? = null) {
+@Composable fun PrayerProgressBar(elapsedFraction: Float, modifier: Modifier = Modifier, description: String? = null, onPhoto: Boolean = false) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    // On the photograph and on night cards the bright Sun/Mint pair reads;
+    // on light paper it measured ~1.6:1 / ~1.3:1 and the bar vanished, so
+    // the light card takes the deeper twins of the same hues (goldDeep for
+    // elapsed, brand for remaining). Meaning never changes with the theme.
+    val elapsedColor = if (onPhoto || dark) Color(0xFFF4B942) else p.goldText
+    val remainingColor = if (onPhoto || dark) Color(0xFFBDE5D9) else p.brand
     val elapsed = elapsedFraction.coerceIn(0f, 1f)
     val elapsedWeight = elapsed.coerceIn(0.03f, 0.97f)
     Row(
@@ -391,8 +415,8 @@ import eg.rafeeq.app.i18n.LanesChrome
             },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
-        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
+        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(elapsedColor))
+        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(remainingColor))
     }
 }
 

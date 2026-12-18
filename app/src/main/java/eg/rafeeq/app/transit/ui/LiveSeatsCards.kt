@@ -110,11 +110,37 @@ fun SeatsChip(seats: Int?) {
     }
 }
 
-/** Departure clock "HH:mm" from an ISO wall-clock string, or null. */
-fun departClockAr(departAt: String?): String? {
-    val t = departAt?.substringAfter('T', "")?.take(5) ?: return null
-    return t.takeIf { it.length == 5 && it[2] == ':' && it.all { c -> c.isDigit() || c == ':' } }
+/**
+ * Trip clock from an ISO wall-clock string, 12-hour with no leading zero
+ * and the app's meridiem («8:00 ص», «12:30 ظهرًا», «7:45 م»; AM/PM in
+ * English) — never the source's raw 24h «08:00» / «19:45». When
+ * [referenceIso] (the departure) falls on an earlier date than this
+ * clock, «(اليوم التالي)» is appended so an overnight arrival never
+ * reads as earlier than its departure. Null when the source carried no
+ * parseable clock.
+ */
+fun tripClockAr(iso: String?, referenceIso: String? = null): String? {
+    val raw = iso ?: return null
+    val time = raw.substringAfter('T', "").take(5)
+    if (time.length != 5 || time[2] != ':' || !time.all { c -> c.isDigit() || c == ':' }) return null
+    val hour = time.substring(0, 2).toInt()
+    val minute = time.substring(3, 5).toInt()
+    if (hour > 23 || minute > 59) return null
+    val h12 = if (hour % 12 == 0) 12 else hour % 12
+    val meridiem = when {
+        hour == 12 -> TransitServicesChrome.tr("ظهرًا")
+        hour < 12 -> TransitServicesChrome.tr("ص")
+        else -> TransitServicesChrome.tr("م")
+    }
+    val clock = "$h12:${time.substring(3, 5)} $meridiem"
+    val date = raw.substringBefore('T', "")
+    val refDate = referenceIso?.substringBefore('T', "").orEmpty()
+    val nextDay = date.length == 10 && refDate.length == 10 && date > refDate
+    return if (nextDay) clock + " " + TransitServicesChrome.tr("(اليوم التالي)") else clock
 }
+
+/** Departure clock, 12-hour (see [tripClockAr]), or null. */
+fun departClockAr(departAt: String?): String? = tripClockAr(departAt)
 
 /** The operator's exact fare in EGP, Western digits, no invented decimals (390, not 390.00). Null when absent. */
 fun fareEgpAr(fare: Double?): String? {
@@ -138,7 +164,7 @@ fun fareEgpAr(fare: Double?): String? {
  * carried one and a stale board says «غير مؤكدة» instead of dressing an
  * old number as live. Tapping a ticket opens the same operator booking
  * link as the explicit button under the board; with no booking link the
- * tap does nothing rather than inventing a destination.
+ * ticket is not clickable at all rather than a dead button.
  */
 @Composable
 fun LiveSeatsBoardCard(
@@ -165,16 +191,16 @@ fun LiveSeatsBoardCard(
                     ?: result.bookingUrl?.takeIf { it.isNotBlank() }
                 FusionTripCard(
                     title = trip.className?.takeIf { it.isNotBlank() } ?: titleAr,
-                    startTime = departClockAr(trip.departAt)
+                    startTime = tripClockAr(trip.departAt)
                         ?: TransitServicesChrome.tr("؟"),
-                    endTime = departClockAr(trip.arriveAt)
+                    endTime = tripClockAr(trip.arriveAt, referenceIso = trip.departAt)
                         ?: TransitServicesChrome.tr("؟"),
                     fromPlace = trip.fromName,
                     toPlace = trip.toName,
                     priceLabel = fareEgpAr(trip.fareEgp)
                         ?: TransitServicesChrome.tr("السعر غير مذكور"),
                     statusLabel = boardSeatsLine(trip, result.freshness),
-                    onClick = { booking?.let { openBooking(it) } },
+                    onClick = booking?.let { url -> { openBooking(url) } },
                 )
             }
         }

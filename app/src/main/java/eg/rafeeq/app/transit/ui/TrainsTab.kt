@@ -23,10 +23,13 @@ private fun JMap.s(k: String) = T.strOr(this[k])
 @Composable fun TrainsTab(repo: TransitRepo) {
     val periods = listOf("all" to TransitServicesChrome.tr("الكل"), "dawn" to TransitServicesChrome.tr("فجراً"), "morning" to TransitServicesChrome.tr("صباحاً"), "afternoon" to TransitServicesChrome.tr("بعد الظهر"), "night" to TransitServicesChrome.tr("مساءً"))
     var period by rememberSaveable { mutableStateOf("all") }; var cls by rememberSaveable { mutableStateOf("all") }
-    var from by rememberSaveable { mutableStateOf("الكل") }; var to by rememberSaveable { mutableStateOf("الكل") }; var q by rememberSaveable { mutableStateOf("") }
+    // The "all" sentinel is a code, never the Arabic label: storing
+    // «الكل» broke the English UI, where the option read "All" but the
+    // stored value never matched it. Labels go through tr() at render.
+    var from by rememberSaveable { mutableStateOf("all") }; var to by rememberSaveable { mutableStateOf("all") }; var q by rememberSaveable { mutableStateOf("") }
     val trains = repo.trains
     val rows = TransitModel.filterTrains(trains, q, period, cls, from, to)
-    val stationOpts = listOf(TransitServicesChrome.tr("الكل")) + repo.railStations
+    val stationOpts = listOf("all") + repo.railStations
     val uri = LocalUriHandler.current
     val context = LocalContext.current
     val fareTable = remember { TransitLiveWiring.trainFareTable(context) }
@@ -39,11 +42,11 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(TransitServicesChrome.tr(c.s("label")), cls == c.s("id")) { cls = c.s("id") } } }
         FusionPanel {
             SmallButton(TransitServicesChrome.tr("موقع الحجز الرسمي (سكك حديد مصر) ↗"), { uri.openUri("https://obs.enr.gov.eg") }, filled = true)
-            SelectField(stationOpts, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
-            SelectField(stationOpts, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
+            SelectField(stationOpts, from, { from = it }, { if (it == "all") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
+            SelectField(stationOpts, to, { to = it }, { if (it == "all") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
             SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث برقم القطار أو المحطة أو الدرجة (مثال: 2023، تالجو، بشتيل، أسيوط)..."))
         }
-        if (from != "الكل" && to != "الكل") {
+        if (from != "all" && to != "all") {
             val enrEngine = remember(from, to) { TransitLiveWiring.enrEngine({ from }, { to }) }
             LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — سكك حديد مصر"), enrEngine, "enr", from, to)
         }
@@ -82,8 +85,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 ShareResultButton(TransitServicesChrome.tr("شارك القطار"), kind = "train") {
                     ShareCards.train(
                         no = t.s("no"),
-                        from = if (from == "الكل") leg.stops.firstOrNull()?.let { T.strOr(it) } ?: "" else from,
-                        to = if (to == "الكل") leg.stops.lastOrNull()?.let { T.strOr(it) } ?: "" else to,
+                        from = if (from == "all") leg.stops.firstOrNull()?.let { T.strOr(it) } ?: "" else from,
+                        to = if (to == "all") leg.stops.lastOrNull()?.let { T.strOr(it) } ?: "" else to,
                         dateLabel = if (T.truthy(t["sampleDate"])) DateFormat.dmy(t.s("sampleDate")) else "",
                         depart = T.strOr(leg.dep).trim(),
                         arrive = T.strOr(leg.arr).trim(),
@@ -115,7 +118,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 val sample = repo.enr.sampleFor(t, trains)
                 // Instinct 2026-12-09, answer 4: the SOURCE date under the published price, plus our
                 // reading date (the row's priceVerifiedAt). No structured source date exists, so «غير مذكور».
-                if (from != "الكل" && to != "الكل") TrainFareLine(fareTable.lookupByNames(from, to))
+                if (from != "all" && to != "all") TrainFareLine(fareTable.lookupByNames(from, to))
                 if (sample == null && T.truthy(t["priceVerifiedAt"])) { Bold(TransitServicesChrome.tr("السعر المنشور: {v}", mapOf("v" to t.s("price"))), 12) }
                 else if (sample == null) { Bold(TransitServicesChrome.tr("السعر الحالي غير موثق — راجع منصة الحجز الرسمية قبل السفر"), 12); repo.enr.note(t).takeIf { it.isNotEmpty() }?.let { Amber(it) } }
                 else Inner {

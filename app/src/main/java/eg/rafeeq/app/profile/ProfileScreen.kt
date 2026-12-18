@@ -18,8 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -113,12 +111,12 @@ fun ProfileScreen(
                 title = if (notifOn) HomeProfileChrome.tr("الإشعارات مفعّلة") else HomeProfileChrome.tr("الإشعارات مش مفعّلة"),
                 onClick = onOpenPermissions,
                 trailing = {
+                    // No contentDescription: the row title already says
+                    // the state and the switch announces checked itself —
+                    // a CD here read the same sentence twice.
                     Switch(
                         checked = notifOn,
                         onCheckedChange = { onOpenPermissions() },
-                        modifier = Modifier.semantics {
-                            contentDescription = HomeProfileChrome.tr(if (notifOn) "الإشعارات مفعّلة" else "الإشعارات مش مفعّلة")
-                        },
                     )
                 },
             )
@@ -157,7 +155,7 @@ fun ProfileScreen(
         Surface(Modifier.fillMaxWidth().padding(bottom = 20.dp), shape = RoundedCornerShape(FusionTokens.panelRadius), color = if (dark) p.night2 else p.paper) { SocialLinksSection(actions) }
         if (accountTools != null) Column(Modifier.padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) { accountTools() }
         if (socials.isNotEmpty()) Column(Modifier.padding(bottom = 20.dp)) {
-            Text(HomeProfileChrome.tr("تابع رفيق"), Modifier.padding(start = RafeeqSpacing.xs, end = RafeeqSpacing.xs, bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp, color = pfMuted())
+            Text(HomeProfileChrome.tr("تابع رفيق"), Modifier.padding(start = RafeeqSpacing.xs, end = RafeeqSpacing.xs, bottom = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfMuted())
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(FusionTokens.panelRadius), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
                 FlowRow(Modifier.padding(RafeeqSpacing.lg), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     socials.forEach { (l, u) -> Text(l, Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(if (dark) p.night else p.paper).clickable { actions.openUrl(u) }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk()) }
@@ -169,19 +167,16 @@ fun ProfileScreen(
             PfRow(R.drawable.lucide_trash_2, HomeProfileChrome.tr("حذف حسابي وبياناتي"), onDeleteAccount, hint = HomeProfileChrome.tr("نهائي ومش بيرجع"), danger = true, showChevron = false, last = true)
         }
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.md), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
-        // Content keeps its natural width (the scaffold's 16dp each side, no
-        // full-height side lane); only the bottom needs FAB clearance so the
-        // last rows scroll clear of the floating R.
-        Spacer(Modifier.height(96.dp))
     }
-    // Muse (2026-12-17): the Ask FAB sat on this list's «سياسة الخصوصية» row. The FAB keeps its one
-    // place on every screen and the content keeps a 64dp lane clear of it — the same lane the
-    // subscription button and the trains list use. A lift would move the FAB per screen; the lane
-    // leaves it where Ahmed put it.
-    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable) {
-        Column(Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding())) { body() }
-    }
-    else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md).padding(eg.rafeeq.app.ui.kit.fabLanePadding())) { body() }
+    // Fusion review (2026-12-18): the 64dp FAB lane shifted this whole
+    // column sideways for its full height, against the body's own comment
+    // above. The lane is gone; content keeps its natural width (the
+    // scaffold's 16dp each side) and only the bottom needs clearance so
+    // the last rows scroll clear of the floating R. That clearance has
+    // one source per frame: the scaffold's bottom padding when hosted in
+    // it, this column's own 96dp when standalone — never both stacked.
+    if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable) { body() }
+    else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md, bottom = 96.dp)) { body() }
 }
 
 @Composable
@@ -196,7 +191,7 @@ private fun SocialLinksSection(actions: ProfileActions) {
             Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 row.forEach { (n, u, ic) ->
                     val tint = if (dark) p.mint else p.nile
-                    Surface(Modifier.weight(1f).heightIn(min = 52.dp).semantics { contentDescription = n }.clickable { actions.openUrl(u) }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
+                    Surface(Modifier.weight(1f).heightIn(min = 52.dp).clickable { actions.openUrl(u) }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
                         Column(Modifier.padding(horizontal = RafeeqSpacing.xs, vertical = RafeeqSpacing.sm), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs, Alignment.CenterVertically)) {
                             // Every tile the same shape — icon, then its name
                             // under it (X and Threads included), so no tile
