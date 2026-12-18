@@ -398,6 +398,24 @@ ktLines.push('}')
 const ktFile = ktLines.join('\n') + '\n'
 
 fs.writeFileSync(path.join(genDir, 'WorshipCases.kt'), ktFile)
+// The committed copy is HAND-WRITTEN in three fasting lines (see its "__handwritten" key). The
+// vendored legacy tree is a different vintage from the one that produced it, so a full regeneration
+// today would flip ~140 unrelated cases. Until the full port lands, refuse to write when the
+// generated map drifts from the committed one by more than the small, known count below.
+const HANDWRITTEN_DRIFT = 5
+const committedPath = path.resolve(repo, 'app/src/test/resources/worship/js.json')
+if (fs.existsSync(committedPath)) {
+  const committed = JSON.parse(fs.readFileSync(committedPath, 'utf8'))
+  const keys = new Set([...Object.keys(committed), ...Object.keys(js)])
+  const drifted = [...keys].filter(k => !k.startsWith('__') && committed[k] !== js[k])
+  if (drifted.length > HANDWRITTEN_DRIFT) {
+    console.error(`gen-fixtures: refusing to write js.json — ${drifted.length} keys differ from the committed fixture (limit ${HANDWRITTEN_DRIFT}).`)
+    console.error('  The committed file is hand-written in three fasting lines until the full port lands,')
+    console.error('  and the vendored legacy tree is older than the one that produced it.')
+    console.error(`  First differing keys: ${drifted.slice(0, 6).join(', ')}`)
+    process.exit(1)
+  }
+}
 fs.writeFileSync(path.join(outDir, 'js.json'), JSON.stringify(js, null, 0) + '\n')
 fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/worship'), { recursive: true })
 fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/expenses'), { recursive: true })
