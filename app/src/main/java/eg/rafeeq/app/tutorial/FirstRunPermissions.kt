@@ -130,9 +130,11 @@ fun FirstRunPermissions(
     var step by remember { mutableStateOf(if (showWelcome) 0 else 1) }
     val hasStep2 = batteryOk != null || exactOk != null
     Column(
-        Modifier.fillMaxSize().background(scheme.background).padding(16.dp),
-        verticalArrangement = Arrangement.Center
+        Modifier.fillMaxSize().background(scheme.background).padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
+        // Weighted spacers anchor the card: centred alone in an empty field
+        // it read as a dialog floating in a void (73651db3 first-run).
+        Spacer(Modifier.weight(1f))
         Column(
             Modifier.fillMaxWidth().background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
         ) {
@@ -204,6 +206,7 @@ fun FirstRunPermissions(
                 else RfButton(HomeProfileChrome.tr(PermsCopy.start), onClose)
             }
         }
+        Spacer(Modifier.weight(1.2f))
     }
 }
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
