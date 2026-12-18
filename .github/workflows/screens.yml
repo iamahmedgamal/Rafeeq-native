@@ -28,7 +28,7 @@ on:
         required: false
         default: ""
       shots:
-        description: "all | targeted | day | mushaf | night | english | sheets | delta"
+        description: "all | targeted | day | mushaf | night | english | enlight | sheets | delta"
         required: false
         default: "all"
       app_sha:
@@ -37,7 +37,9 @@ on:
         default: ""
 
 concurrency:
-  group: screens-${{ github.ref }}
+  # بالمرحلة مش بالفرع: الرنات المتوازية على نفس الهاش (إنجليزي/إنجليزي فاتح/شيتات/مصحف/دلتا/ليلي)
+  # كانت بتلغي بعضها لأن المجموعة كانت الفرع كله، فكان بيتبقى رن واحد بس. الدفع لسه بيلغي رن الدفع.
+  group: screens-${{ github.ref }}-${{ inputs.shots || 'push' }}
   cancel-in-progress: true
 
 jobs:
@@ -218,3 +220,12 @@ jobs:
           name: screens
           path: shots/
           if-no-files-found: error
+      # الـAPK بيتحفظ مع الرن عشان النسخة اللي بتتبعت لأحمد تبقى من نفس الهاش اللي اتصوّر عليه.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apk
+          path: |
+            app/build/outputs/apk/*/debug/*.apk
+            apk-info.txt
+          if-no-files-found: warn

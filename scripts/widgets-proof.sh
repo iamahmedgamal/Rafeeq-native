@@ -131,6 +131,12 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
   if have_shot "$name"; then log "probe $name: موجودة على الهاش — اتخطّت"; return 0; fi
   while :; do
     dump
+    # شجرة من غير eg.rafeeq.app معناها التطبيق مش في المقدمة (لانشر/درج تطبيقات)، وأي شرط بيتطابق
+    # عليها يبقى نجاح كاذب: رن 50334323232 قبل 94e-account-en-light لأن شرطها فيه Settings والدرج
+    # فيه Settings كمان. اللقطة دي كانت هتتبعت كدليل على «حسابي» وهي درج التطبيقات.
+    if ! grep -q "$PKG" /tmp/ui.xml 2>/dev/null; then
+      i=$((i+3)); [ "$i" -le "$wait" ] || break; sleep 3; continue
+    fi
     if grep -qE "$want" /tmp/ui.xml && { [ -z "$tabre" ] || tabsel "$tabre" >/dev/null; }; then
       # The PNG and the tree were taken at two different moments, and on a live screen the
       # numbers move between them: 74-night-trains shipped a PNG saying 21 next to a tree
@@ -1086,7 +1092,8 @@ set_corridor() { # set_corridor <dp>
 }
 prayer_shot() { # prayer_shot <name>
   goto "صلاتك" || true
-  probe "$1" 'مواقيت الصلاة' 20 || true
+  # الهوية غيّرت عنوان تاب المواقيت من «مواقيت الصلاة» لـ«المواقيت» (رن 50325874608، 73/73b وقعوا).
+  probe "$1" 'مواقيت الصلاة|المواقيت' 20 || true
   fabcheck "$1"
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 }
@@ -1116,7 +1123,23 @@ else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المن�
 # ============ ٨) ست شاشات لميوز في الوضع الغامق (طلب أحمد، ١٧ ديسمبر) ============
 # الرئيسية هي 71-night-home على نفس الهاش — مفيش لقطة تانية بنفس الاسم لنفس الشاشة.
 longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input swipe "$1" "$2" "$1" "$2" 900; }
-restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10; clear_overlays || true; }
+# رن 50334323232 (إنجليزي فاتح): التطبيق ما فتحش خالص — الشجرة فضلت فاضية ٣ مرات والمرحلة وقعت كلها.
+# السبب إن الاستنى كان ١٠ ثواني ثابتة، وكل محاولة بتعمل force-stop فبتصفّر التشغيل البارد من الأول،
+# والبيلد الحالي محتاج أكتر من كده على الإيميوليتور. دلوقتي بنستنى لحد ٤٠ ثانية من غير force-stop تاني،
+# وبنسجّل نتيجة am start -W في اللوج بدل ما تروح على /dev/null، وبنحفظ logcat لو التطبيق ما ظهرش.
+restart_home() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -W -n "$PKG/.MainActivity" > /tmp/amstart.txt 2>&1
+  local i=0
+  while [ "$i" -lt 8 ]; do
+    sleep 5; dump
+    if grep -q "$PKG" /tmp/ui.xml 2>/dev/null; then sleep 4; clear_overlays || true; return 0; fi
+    i=$((i+1))
+  done
+  log "restart_home: التطبيق ما ظهرش في الشجرة بعد ٤٠ ثانية — am start: $(tr '\n' ' ' < /tmp/amstart.txt 2>/dev/null | head -c 240)"
+  adb logcat -d > "$OUT/restart-home-failed-logcat.txt" 2>/dev/null || true
+  return 1
+}
 
 # 81: المصادر — «حسابي» ← «مصادر المعلومات»
 restart_home
@@ -1244,8 +1267,7 @@ set_lang() { # set_lang <theme> <lang>
   printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
-  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
-  clear_overlays || true
+  restart_home || log "set_lang: التطبيق ما فتحش بعد ما اللغة اتغيّرت لـ$2"
   log "lang=$2 theme=$1"
 }
 badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
@@ -1296,7 +1318,9 @@ for n in root.iter('node'):
     t = (n.get('text') or '').strip()
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
-    if re.match(r'^(Results|النتايج|النتائج)$', t):
+    # الهوية بقت بتحط العدّ في نفس عقدة العنوان («النتائج 6564 · الكل 6564 …»)، فالمطابقة
+    # الحرفية ما بقتش تلاقيه (رن 50331730693: 91/92/93 كلهم وقعوا). بنطابق البداية.
+    if re.match(r'^(Results|النتايج|النتائج)\b', t):
         best = tuple(map(int, m.groups()))
 if not best: raise SystemExit(1)
 x1, y1, x2, y2 = best
