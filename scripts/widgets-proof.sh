@@ -912,14 +912,23 @@ widget_size_shot() { # $1 اسم، $2 dw، $3 dh — بيعيد المحاولة
   shot "${name}-${w}x${h}"; keep "${name}-${w}x${h}"
 }
 
-ensure_app() { # المسار المُجرَّب: restart_home زي باقي المراحل، ومحاولتين إضافيتين لو الشجرة طلعت اللانشر
+ensure_app() { # محاولة ١ زي باقي المراحل، وبعدها الخطة اللي الوركفلو نفسه بيفتح بيها التطبيق
   local i
   for i in 1 2 3; do
-    restart_home
+    if [ "$i" = "1" ]; then
+      restart_home
+    else
+      adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+      sleep 12; clear_overlays || true
+    fi
     dump
     if grep -q 'eg.rafeeq.app' /tmp/ui.xml 2>/dev/null; then return 0; fi
     log "ensure_app: التطبيق مش في المقدمة (محاولة $i) — الشاشة: $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -4 | tr '\n' ' ')"
   done
+  # مش بنحكم من غير سبب مكتوب: نتيجة am start والـlogcat بيتحفظوا قبل أي إعادة.
+  adb shell am start -W -n "$PKG/.MainActivity" > "$OUT/am-start-output.txt" 2>&1 || true
+  adb logcat -d > "$OUT/app-not-opening-logcat.txt" 2>/dev/null || true
+  log "ensure_app: فشل — am start: $(tr '\n' ' ' < "$OUT/am-start-output.txt" 2>/dev/null | head -c 200)"
   return 1
 }
 
@@ -1123,23 +1132,11 @@ else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المن�
 # ============ ٨) ست شاشات لميوز في الوضع الغامق (طلب أحمد، ١٧ ديسمبر) ============
 # الرئيسية هي 71-night-home على نفس الهاش — مفيش لقطة تانية بنفس الاسم لنفس الشاشة.
 longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input swipe "$1" "$2" "$1" "$2" 900; }
-# رن 50334323232 (إنجليزي فاتح): التطبيق ما فتحش خالص — الشجرة فضلت فاضية ٣ مرات والمرحلة وقعت كلها.
-# السبب إن الاستنى كان ١٠ ثواني ثابتة، وكل محاولة بتعمل force-stop فبتصفّر التشغيل البارد من الأول،
-# والبيلد الحالي محتاج أكتر من كده على الإيميوليتور. دلوقتي بنستنى لحد ٤٠ ثانية من غير force-stop تاني،
-# وبنسجّل نتيجة am start -W في اللوج بدل ما تروح على /dev/null، وبنحفظ logcat لو التطبيق ما ظهرش.
-restart_home() {
-  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  adb shell am start -W -n "$PKG/.MainActivity" > /tmp/amstart.txt 2>&1
-  local i=0
-  while [ "$i" -lt 8 ]; do
-    sleep 5; dump
-    if grep -q "$PKG" /tmp/ui.xml 2>/dev/null; then sleep 4; clear_overlays || true; return 0; fi
-    i=$((i+1))
-  done
-  log "restart_home: التطبيق ما ظهرش في الشجرة بعد ٤٠ ثانية — am start: $(tr '\n' ' ' < /tmp/amstart.txt 2>/dev/null | head -c 240)"
-  adb logcat -d > "$OUT/restart-home-failed-logcat.txt" 2>/dev/null || true
-  return 1
-}
+# رن 50334323232: التطبيق ما فتحش؛ ورنَي 50337338858/50337343065 (مصحف/دلتا) كرّروا نفس الحكاية مع
+# النسخة اللي كان فيها استنى ٤٠ ثانية + am start -W: يعني الإصلاح ده نفسه هو اللي كسر الفتح. رجّعنا
+# الطريقة اللي كانت بتفتح فعلًا في النهاري والليلي (force-stop + am start + ١٠ ثواني)، والفتح بقى
+# بخطة بديلة مجرّبة في نفس الوركفلو: monkey -p ... LAUNCHER (هي اللي بتفتح 00-first-run).
+restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10; clear_overlays || true; }
 
 # 81: المصادر — «حسابي» ← «مصادر المعلومات»
 restart_home
@@ -1267,7 +1264,8 @@ set_lang() { # set_lang <theme> <lang>
   printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
-  restart_home || log "set_lang: التطبيق ما فتحش بعد ما اللغة اتغيّرت لـ$2"
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
   log "lang=$2 theme=$1"
 }
 badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
