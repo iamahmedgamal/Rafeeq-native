@@ -32,7 +32,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     if (stations.isEmpty()) { RfCard { Muted(TransitServicesChrome.tr("محطات الأتوبيس الترددي مش متاحة دلوقتي.")) }; return }
     var q by remember { mutableStateOf("") }
     var from by remember { mutableStateOf(stations.first()) }; var to by remember { mutableStateOf(stations.getOrElse(11) { stations.last() }) }
-    val solved = repo.data.solveBrtRoute(from, to)
+    val solved = if (from == to) null else repo.data.solveBrtRoute(from, to)
     val shown = TransitModel.filterBrt(stations, q)
     val brt = repo.brt
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -44,7 +44,8 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 Bold(TransitServicesChrome.tr("حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)"), 12)
                 SelectField(stations, from, { from = it }, { TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
                 SelectField(stations, to, { to = it }, { TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
-                if (solved != null) {
+                if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
+                else if (solved != null) {
                     if (solved.fare != null) BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م")))) else SoftPill(TransitServicesChrome.tr("التذكرة: غير مؤكدة رسميًا"))
                     Bold(TransitServicesChrome.tr("{count} محطة · ~{minutes} دقيقة", mapOf("count" to (solved.count), "minutes" to (solved.minutes))), 12)
                     if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, TransitServicesChrome.tr("ترددي BRT: {from} ← {to}", mapOf("from" to (from), "to" to (to))), solved.fare.toDouble()) })
@@ -71,7 +72,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     fun names(id: String): List<String> = T.jmaps(nets.firstOrNull { it["id"] == id }?.get("stations")).map { it.s("name") }.filter { it.isNotEmpty() }
     var from by remember { mutableStateOf(if (initialNet == "lrt") "عدلي منصور" else names(initialNet).firstOrNull() ?: "") }
     var to by remember { mutableStateOf(if (initialNet == "lrt") "مدينة الفنون والثقافة" else names(initialNet).let { it.getOrElse(minOf(5, it.size - 1)) { "" } }) }
-    val solved = repo.data.solveLrtOrMonorailRoute(net, from, to)
+    val solved = if (from == to) null else repo.data.solveLrtOrMonorailRoute(net, from, to)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
@@ -80,7 +81,8 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 TChip(when (id) { "lrt" -> TransitServicesChrome.tr("قطار العاصمة LRT"); "monorail_east" -> TransitServicesChrome.tr("مونوريل شرق النيل"); else -> TransitServicesChrome.tr("مونوريل غرب النيل") }, net == id) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l.getOrElse(minOf(5, l.size - 1)) { "" } } } }
             SelectField(names(net), from, { from = it }, { TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
             SelectField(names(net), to, { to = it }, { TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
-            if (solved != null) Inner {
+            if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
+            else if (solved != null) Inner {
                 if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م"))))
                 Bold(TransitServicesChrome.tr("{count} محطة · ~{minutes} دقيقة", mapOf("count" to (solved.count), "minutes" to (solved.minutes))), 12)
                 if (solved.otherFareUnpublished) Muted(TransitServicesChrome.tr("{stations} تبادلية مع المونوريل، وتعريفة المونوريل مش معلنة على صفحة رسمية — السعر فوق تذكرة {operator} لوحده، ولو كملت بالمونوريل دي تذكرة تانية.", mapOf("stations" to solved.interchangeStations.joinToString(TransitServicesChrome.tr("، ")), "operator" to TransitServicesChrome.tr(if (net == "lrt") "القطار الكهربائي" else "المونوريل"))))

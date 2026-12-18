@@ -213,7 +213,7 @@ fun VaultScreen(
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton(VaultChrome.tr("فعّل القفل"), onClick = {
+                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6, modifier = Modifier.fillMaxWidth(), onClick = {
                         if (!Regex("^\\d{6,}$").matches(pin)) {
                             error = VaultChrome.tr("اختر رقم سري من 6 أرقام على الأقل")
                         } else {

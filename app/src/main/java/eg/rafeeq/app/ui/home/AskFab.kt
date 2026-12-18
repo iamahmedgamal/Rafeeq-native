@@ -77,11 +77,8 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         val deltaDp = (scrollPx - lastScrollPx) / density.density
         visible = AskFabRule.nextVisible(visible, scrollPx / density.density, deltaDp)
         lastScrollPx = scrollPx
-        // Ahmed 17 Dec: hide while scrolling down, come back when the
-        // scroll stops (or at the top) — no permanent pulse to find it by,
-        // the label itself says what it is.
-        kotlinx.coroutines.delay(600)
-        visible = true
+        // Ahmed rule: hide on scroll down, return on scroll up or at top only.
+        // No timed auto-return: it re-covered text/buttons in the 73651db3 sweep.
     }
     val shown = forceVisible ?: visible
     val t by animateFloatAsState(if (shown) 0f else 1f, tween(200), label = "askfab")
@@ -90,7 +87,7 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         // and the gap over the tab bar live in EdgeClearance, unit-tested.
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp),
+                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 16.dp),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
