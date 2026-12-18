@@ -63,12 +63,17 @@ object ProductSheetLogic {
      * is the filter-chip noun and must not change; this stays unit-testable
      * without the Strings global. Arabic strings are unchanged.
      */
+    /**
+     * The user's rule (Ahmed, 19 Dec): a verdict is «مقاطعة» or «مش في القائمة» with a source —
+     * "not confirmed" is not a verdict and must not be drawn as one. A product without a verdict
+     * gets an EMPTY label and no badge, instead of a third state that reads as a classification.
+     */
     fun verdictLabel(product: Product, english: Boolean = false): String =
         when {
             isListed(product) -> if (english) "Boycotted" else "مقاطعة"
             product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" ->
                 if (english) "Not boycotted" else "مش في قائمة المقاطعة"
-            else -> if (english) "Not on the boycott list — not confirmed" else "التصنيف غير مؤكد"
+            else -> ""
         }
 
     /**

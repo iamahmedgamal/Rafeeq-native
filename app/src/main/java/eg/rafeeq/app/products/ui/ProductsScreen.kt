@@ -299,9 +299,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     ProductsSearchAssistantChrome.tr("النتائج") + " " + results.size +
                         " · " + ProductsSearchAssistantChrome.tr("الكل") + " " + products.size +
                         " · " + ProductsSearchAssistantChrome.tr("مقاطعة") + " " + listedCount +
-                        " · " + ProductsSearchAssistantChrome.tr("مش مقاطعة") + " " + reviewedCount +
-                        " · " + ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد") + " " +
-                        (products.size - listedCount - reviewedCount),
+                        " · " + ProductsSearchAssistantChrome.tr("مش مقاطعة") + " " + reviewedCount,
                     fontSize = RafeeqType.caption,
                     color = LocalRafeeq.current.mutedText,
                 )
@@ -325,14 +323,6 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     item {
                         RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة"), classification == ProductLogic.CLASS_REVIEWED) {
                             classification = ProductLogic.CLASS_REVIEWED
-                        }
-                    }
-                    item {
-                        RfChip(
-                            ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد"),
-                            classification == CLASS_UNCLASSIFIED,
-                        ) {
-                            classification = CLASS_UNCLASSIFIED
                         }
                     }
                 }

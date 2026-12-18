@@ -10,12 +10,13 @@ class ProductSheetLogicTest {
     @Test fun barcodeDoesNotClearAnUnknownVerdict() {
         val missing = product(classification = "unknown").copy(verdict = "unknown")
         val result = BarcodeLogic.lookup(listOf(missing), "5449000000996") as BarcodeLogic.Lookup.Found
-        assertEquals("التصنيف غير مؤكد", ProductSheetLogic.verdictLabel(result.product))
+        // قرار أحمد (١٩ ديسمبر): بلا حكم = بلا ليبل خالص. «غير مؤكد» مش تصنيف.
+        assertEquals("", ProductSheetLogic.verdictLabel(result.product))
     }
 
     @Test fun reviewedWithoutEvidenceDoesNotTurnGreen() {
         val pending = product(classification = "reviewed").copy(verdict = "unknown")
-        assertEquals("التصنيف غير مؤكد", ProductSheetLogic.verdictLabel(pending))
+        assertEquals("", ProductSheetLogic.verdictLabel(pending))
     }
 
     @Test fun preserveExplicitVerdictsAfterScan() {
@@ -197,7 +198,7 @@ class ProductSheetLogicTest {
         val unconfirmed = ProductSheetLogic.verdictLabel(
             product(classification = "unknown").copy(verdict = "unknown"), english = true,
         )
-        assertEquals("Not on the boycott list — not confirmed", unconfirmed)
+        assertEquals("", unconfirmed)
         assertFalse(unconfirmed == "Not boycotted")
         // Reviewed without a settled "no" is unconfirmed, not "Not boycotted".
         assertEquals(
@@ -246,7 +247,7 @@ class ProductSheetLogicTest {
             ProductSheetLogic.verdictLabel(states[1], english = false),
         )
         assertEquals(
-            "التصنيف غير مؤكد",
+            "",
             ProductSheetLogic.verdictLabel(states[2], english = false),
         )
         assertEquals(

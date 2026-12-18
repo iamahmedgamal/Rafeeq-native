@@ -162,6 +162,8 @@ private fun SheetHeader(product: Product) {
 @Composable
 internal fun ProductVerdictBadge(product: Product) {
     val p = LocalRafeeq.current
+    // بلا حكم = بلا شيب. «غير مؤكد» مش تصنيف (قرار أحمد، ١٩ ديسمبر)، فمبنرسمش بادج فاضي.
+    if (ProductSheetLogic.verdictLabel(product, Strings.lang == "en").isEmpty()) return
     val listed = ProductSheetLogic.isListed(product)
     val reviewed = product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no"
     val fill = when {
