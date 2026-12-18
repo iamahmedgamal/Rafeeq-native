@@ -494,6 +494,9 @@ PYA
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
     dump; shot wproof-home-placed; keep wproof-home-placed; texts > "$OUT/wproof-home-placed-text.txt"
+# 77: عدّاد رمضان على الودجت على نفس الهاش (ميوز، ١٨ ديسمبر).
+dump; shot 77-ramadan-widget; keep 77-ramadan-widget; texts > "$OUT/77-ramadan-widget-text.txt"
+log "77-ramadan-widget: عدّاد رمضان على الودجت: $(grep -cE 'على رمضان|until Ramadan' /tmp/ui.xml || true)"
     BOX=$(widget_box)
     if [ -z "${BOX:-}" ]; then
       log "draganddrop placed nothing; holding the preview down and moving it"
@@ -823,6 +826,10 @@ clear_overlays || true
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
 probe 60-home 'الخزنة' || true
 fabcheck 60-home
+# 76: عدّاد رمضان على كارت اليوم (ميوز، ١٨ ديسمبر). اللقطة بتتحفظ بحالتها، والسطر بيسجّل العدّاد
+# ظهر ولا لأ — العدّاد بيظهر جوه نافذة ٦٠ يوم بس (RamadanCountdown.WINDOW_DAYS).
+dump; shot 76-ramadan-card; keep 76-ramadan-card; texts > "$OUT/76-ramadan-card-text.txt"
+log "76-ramadan-card: عدّاد رمضان على الكارت: $(grep -cE 'على رمضان|until Ramadan' /tmp/ui.xml || true)"
 
 # 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
 dump

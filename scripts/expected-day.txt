@@ -14,6 +14,8 @@
 51b-subscription-scrolled
 60-home
 62-products
+76-ramadan-card
+77-ramadan-widget
 wproof-after-retry
 wproof-bg-after
 wproof-bg-before
