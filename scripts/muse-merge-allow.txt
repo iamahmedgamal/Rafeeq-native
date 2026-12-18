@@ -32,3 +32,4 @@ app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetLogicTest.kt  # شغلنا ا
 app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # شغلنا المقصود
 app/src/test/resources/expenses/smart-cases.json  # شغلنا المقصود
 app/src/test/resources/worship/js.json  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetResizeTest.kt  # muse renamed the hook parameter to widgetId in 4e28f689 but left the assertion on appWidgetId; the guard now checks the render call without the name
