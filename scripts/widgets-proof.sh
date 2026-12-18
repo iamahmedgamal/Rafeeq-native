@@ -46,34 +46,35 @@ tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/nul
 # الكتابة: `input text` مرة واحدة كانت بتوصل حرف واحد (الخانة استلمت "c" بدل "coca" في رن
 # 50106924172، والنتايج طلعت 3034 منتج). بنكتب حرف حرف بمهلة، وبنقرا الخانة بعدها، وبنعيد لو
 # النص ناقص — لأن أي لقطة فيها بحث هتضرب بنفس الطريقة.
-field_has() { # field_has <text> — the text sits inside an EditText node, not just anywhere on screen
-  python3 - /tmp/ui.xml "$1" <<'PYFIELD'
+field_text() { # field_text — the text inside the first EditText on screen
+  python3 - /tmp/ui.xml <<'PYFIELD'
 import sys, xml.etree.ElementTree as ET
-want = sys.argv[2]
 try: root = ET.parse(sys.argv[1]).getroot()
-except Exception: raise SystemExit(1)
+except Exception: raise SystemExit(0)
 for n in root.iter('node'):
-    if 'EditText' in (n.get('class') or '') and want in (n.get('text') or ''):
-        raise SystemExit(0)
-raise SystemExit(1)
+    if 'EditText' in (n.get('class') or ''):
+        print(n.get('text') or ''); raise SystemExit(0)
 PYFIELD
 }
-type_text() { # type_text <text> [tries]
-  local want=$1 tries=${2:-2} t k
+field_equals() { # field_equals <text> — the field holds exactly this, nothing appended
+  [ "$(field_text)" = "$1" ]
+}
+type_text() { # type_text <text> [tries] — ASCII only (input text cannot carry Arabic)
+  local want=$1 tries=${2:-2} t got
   for (( t=0; t<tries; t++ )); do
     dump
     tapclass EditText >/dev/null 2>&1 || true
     sleep 1
-    for (( k=0; k<${#want}; k++ )); do
-      adb shell input text "${want:$k:1}" >/dev/null 2>&1 || true
-      sleep 0.4
-    done
+    # الخانة بتتفضّى الأول: الكتابة حرف حرف كانت بتسيب حرف زيادة («banhau» في رن 50195562527)
+    # والتطبيق بيبقى صح — بيدوّر على اللي اتكتب فعلًا ويقول «مفيش نتائج».
+    for (( i=0; i<40; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    sleep 1
+    adb shell input text "$want" >/dev/null 2>&1 || true
     sleep 2
     dump
-    field_has "$want" && { log "typed: $want"; return 0; }
-    log "typed: الخانة ما استلمتش $want — بنعيد ($((t+1))/$tries)"
-    for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
-    sleep 1
+    got=$(field_text)
+    [ "$got" = "$want" ] && { log "typed: $want"; return 0; }
+    log "typed: الخانة فيها «$got» مش «$want» — بنعيد ($((t+1))/$tries)"
   done
   return 1
 }
