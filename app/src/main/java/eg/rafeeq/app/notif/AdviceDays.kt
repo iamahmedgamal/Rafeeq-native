@@ -9,8 +9,8 @@ import java.time.ZonedDateTime
  * The legacy numbers are Capacitor's: 0 = every day, 1 = Sunday ... 7 = Saturday. They are kept exactly as the app
  * shipped them, because the fasting reminders are deliberately sent the EVENING BEFORE the fast so people can
  * prepare suhoor. The legacy texts say so:
- *   fasting_mon (1 = Sunday, 20:30) - "🌿 تذكير بصيام غدٍ الاثنين" / "غداً الاثنين يوم تُعرض فيه الأعمال على الله…"
- *   fasting_thu (4 = Wednesday, 20:30) - "🌿 تذكير بصيام غدٍ الخميس" / "غداً الخميس سنة نبوية مباركة في الصيام…"
+ *   fasting_mon (1 = Sunday, 20:30) - "🌿 تذكير بصيام غدٍ الاثنين" / "غدًا الاثنين يوم تُعرض فيه الأعمال على الله…"
+ *   fasting_thu (4 = Wednesday, 20:30) - "🌿 تذكير بصيام غدٍ الخميس" / "غدًا الخميس سنة نبوية مباركة في الصيام…"
  *   friday_kahf and friday_salawat (6 = Friday) - Friday itself, as the texts say ("جمعة مباركة", "ساعة استجابة يوم الجمعة").
  *
  * Ahmed's correction (2026-12-05): the Sunday and Wednesday evenings are intentional, not a mis-fire. This object

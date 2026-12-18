@@ -73,7 +73,7 @@ object HomeTime {
         if (resolved) occasionOn(hijri)?.let { return it.card }
         nationalOccasions[dateKey]?.let { return HomeProfileChrome.tr("{it} · الإجازة بقرار", mapOf("it" to (it))) }
         // Defensive, same rule as HomePrayerText.fastingLine: a raw or stale
-        // Monday/Thursday title («غداً الاثنين» from an older build, or the
+        // Monday/Thursday title («غدًا الاثنين» from an older build, or the
         // current «صيام غدًا الاثنين» without its suffix) reads as the one
         // canonical line; every other reminder passes through as composed.
         reminder?.takeIf { it.isNotBlank() }?.let { return HomePrayerText.sunnahFastLine(it) ?: it }
