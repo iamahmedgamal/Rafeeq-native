@@ -67,6 +67,13 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         private const val STALE_RECHECK_MILLIS = 15L * 60L * 1000L
 
         private val MERIDIEM_COLOR = 0xFF7FE3C4.toInt()
+        /**
+         * The next-time pill is Afternoon Sun #F4B942 in every layout, so its
+         * meridiem («ظهرًا»/«ص»/«م») cannot take the mint above: #7FE3C4 on
+         * #F4B942 is 1.15:1 and «ظهرًا» washed out in the 73651db3 widget
+         * screenshots. Nile Night on the same pill is 6.50:1.
+         */
+        private val NEXT_TIME_MERIDIEM_COLOR = 0xFF123F46.toInt()
         /** The 4x3 rows: the next prayer in the app's brass, the ones that passed dimmed. */
         /** The default picture: the same Azhar night image the prayer card uses. */
         private val DEFAULT_BG = R.drawable.al_azhar_night
@@ -84,14 +91,14 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * five in the evening. No view is added, so a launcher that drops the spans still draws a correct
          * row rather than a broken one.
          */
-        private fun rowTimeText(time: String): CharSequence {
+        private fun rowTimeText(time: String, meridiemColor: Int = MERIDIEM_COLOR): CharSequence {
             val parts = PrayerWidgetLogic.timeParts(time)
             if (parts.second.isEmpty()) return "\u200E${parts.first}"
             val text = SpannableString("\u200E${parts.first}$THIN_SPACE${parts.second}")
             val start = text.length - parts.second.length
             text.setSpan(RelativeSizeSpan(1.15f), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             text.setSpan(StyleSpan(Typeface.BOLD), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            text.setSpan(ForegroundColorSpan(MERIDIEM_COLOR), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(ForegroundColorSpan(meridiemColor), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             return text
         }
 
@@ -362,7 +369,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_place, state.place)
                     views.setTextViewText(R.id.widget_next_label, nextLabel)
                     views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime))
+                    views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, NEXT_TIME_MERIDIEM_COLOR))
                     if (size != WidgetSize.SMALL) {
                         views.setTextViewText(R.id.widget_gregorian, state.gregorian)
                     }

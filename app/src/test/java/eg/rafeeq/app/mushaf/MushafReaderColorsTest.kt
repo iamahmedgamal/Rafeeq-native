@@ -39,11 +39,29 @@ class MushafReaderColorsTest {
         )
         val settings = source("eg/rafeeq/app/mushaf/MushafSettings.kt")
         assertTrue(
-            "night matrix must lift the floor to #091D20",
-            settings.contains("nightFloorMatrix") &&
-                settings.contains("0x09f") && settings.contains("0x1Df") &&
-                settings.contains("0x20f")
+            "night matrix must be the explicit pinned matrix, not a postConcat chain",
+            settings.contains("nightMatrixValues") &&
+                !settings.contains("postConcat(hueRotateMatrix")
         )
+        // 73651db3 regression: page 604 rendered light cyan (159,255,255)
+        // with white ink. Pin the actual transform, not the source text:
+        // paper white must land on #091D20 and ink black near-white.
+        val store = object : MushafKeyValue {
+            private val map = mutableMapOf<String, String>()
+            override fun get(key: String): String? = map[key]
+            override fun set(key: String, value: String) { map[key] = value }
+            override fun remove(key: String) { map.remove(key) }
+        }
+        val values = MushafSettings(store).nightMatrixValues(1f)
+        val paper = transformArgbWithMatrix(values, 0xFFFFFFFF.toInt())
+        assertTrue(
+            "night paper must be #091D20, was $paper",
+            kotlin.math.abs(paper.red - 0x09 / 255f) < 0.01f &&
+                kotlin.math.abs(paper.green - 0x1D / 255f) < 0.01f &&
+                kotlin.math.abs(paper.blue - 0x20 / 255f) < 0.01f
+        )
+        val ink = transformArgbWithMatrix(values, 0xFF000000.toInt())
+        assertTrue("night ink must stay near-white, was $ink", luminance(ink) > 0.9f)
     }
 
     private fun source(path: String): String {
