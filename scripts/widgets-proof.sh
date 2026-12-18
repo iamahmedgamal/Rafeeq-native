@@ -1350,11 +1350,35 @@ x1, y1, x2, y2 = best
 print(360, min(y2 + 140, 2050))
 PYCARD
 ) || true
-  if [ -n "${xy:-}" ]; then
+  # رن 50367845871: الضغط بالإحداثيات وقع على شريط التصنيفات وغيّر الفلتر (النتائج 16 ← 0).
+# بنجيب أول اسم منتج حقيقي من الشجرة (نص لاتيني مش الشرائح) وندوس عليه بالاسم.
+card=$(python3 - /tmp/ui.xml "$2" <<'PYNAME'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+q = (sys.argv[2] or '').lower()
+chips = {'all','boycott','not boycotted','unconfirmed','كل','مقاطعة','مش مقاطعة'}
+best = None
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or t.lower() in chips: continue
+    if not re.search(r'[A-Za-z]', t): continue
+    if t.lower() == q: continue
+    if len(t) < 3: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    y1 = int(m.group(2))
+    if y1 < 700: continue
+    best = t; break
+print(best or '')
+PYNAME
+) || true
+if [ -n "${card:-}" ] && tapx "^${card}$" >/dev/null 2>&1; then
+    log "products_sheet $1: دوسنا على كارت «$card» بالاسم"
+elif [ -n "${xy:-}" ]; then
     # `set --` كان بيقلب معاملات الدالة (الاسم والبادج) بإحداثيات الكارت، فـ«badge $3» يبقى
     # متغيّر غير معرّف و`set -u` يقتل السكربت بعد أول شيت (رن 50228363107: اللقطة اتسمّت 360.png).
-    cx=${xy%% *}; cy=${xy##* }
-    log "products_sheet $1: أول كارت عند $cx,$cy"; adb shell input tap "$cx" "$cy"
+    cx=${xy%% *}; cy=${xy## * }
+    log "products_sheet $1: مفيش اسم منتج في الشجرة — ضغط بالإحداثيات $cx,$cy"; adb shell input tap "$cx" "$cy"
   else
     log "products_sheet $1: هيدر النتايج مش موجود — مفيش ضغط"
   fi
