@@ -185,6 +185,79 @@ for rel, kind in EXEMPT.items():
         if "Regex(" in line and ".tr(" in line:
             problems.append(f"{rel}:{i}: tr() جوه Regex — النمط ما يترجمش")
 
+
+
+def _in_top_level_fun(lines, idx):
+    """True when idx sits inside a top-level fun (local funs live there), not a class/object."""
+    for k in range(idx - 1, -1, -1):
+        l = lines[k]
+        if re.match(r'^(?:@Composable\s+)?(?:private |internal |public )?(?:suspend )?fun \w+', l):
+            return True
+        if re.match(r'^(?:private |internal |public )?(?:class|object|interface|enum class|sealed class|data class)\b', l):
+            return False
+    return False
+
+COMPOSABLES = set()
+for _p in SRC.rglob("*.kt"):
+    for _m in re.finditer(r'@Composable\s+(?:internal |private |public )?fun (\w+)', _p.read_text(encoding="utf-8")):
+        COMPOSABLES.add(_m.group(1))
+
+# 7) Compile patterns a textual scan missed (b444e081, Instinct build):
+#    a) expression-body fun (`= try {`) containing a bare `return` — Kotlin refuses it;
+#       use a block body. `return@label` is fine.
+#    b) a local fun called before its declaration in the same function scope
+#       (openCard -> openCardById declared below it) — local funs are not hoisted.
+#    c) a @Composable callee (routeArrow) invoked inside a plain local fun (label);
+#       hoist the composable call into a val in the composable scope first.
+for path in SRC.rglob("*.kt"):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s*)(?:private |internal |protected |public )?(?:suspend )?fun \w+\(.*\)[^=]*=\s*(?:try|run|let|also|apply|with)\b', l)
+        if m:
+            indent = len(m.group(1))
+            depth = l.count('{') - l.count('}')
+            for j in range(i + 1, min(i + 60, len(lines))):
+                if depth <= 0:
+                    break
+                depth += lines[j].count('{') - lines[j].count('}')
+                if re.search(r'(?<![\w@])return(?![@\w])', lines[j]):
+                    problems.append(f"{path.relative_to(ROOT)}:{i+1}: expression body فيه return — لازم block body")
+                    break
+    # local funs: indent >= 4 inside a function body is approximated by declarations
+    # whose name is called on an earlier line at deeper-or-equal indent in same file,
+    # excluding member funs (class-level, indent 4 with a class/object header above is
+    # hard to tell apart, so only flag when the call sits inside another local fun).
+    decls = {}
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)fun (\w+)\(', l)
+        if m and len(m.group(1)) >= 4:
+            decls.setdefault(m.group(2), []).append(i)
+    for name, idxs in decls.items():
+        first = idxs[0]
+        for i in range(first):
+            if re.search(r'\bfun ' + name + r'\b', lines[i]):
+                continue
+            if re.search(r'(?<![\w.])' + name + r'\s*\(', lines[i]) and re.match(r'^\s+fun \w+\(', lines[i]) and _in_top_level_fun(lines, i) and _in_top_level_fun(lines, first):
+                problems.append(f"{path.relative_to(ROOT)}:{i+1}: {name} متنادية قبل تعريفها المحلي سطر {first+1} — رتّب التعريف قبل النداء")
+    # composable callees defined in-tree
+    # (collected once below via COMPOSABLES)
+
+for path in SRC.rglob("*.kt"):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)fun (\w+)\(', l)
+        if not m or '@Composable' in l or (i and '@Composable' in lines[i-1]):
+            continue
+        # only local funs (inside a composable/function): indent >= 4 and not class member
+        # approximated by requiring a @Composable fun above in the file before it
+        if not _in_top_level_fun(lines, i):
+            continue
+        body = l
+        # single-line expression body or following lines until closing at same indent
+        for callee in COMPOSABLES:
+            if callee != m.group(2) and re.search(r'(?<![\w.])' + callee + r'\s*\(', body):
+                problems.append(f"{path.relative_to(ROOT)}:{i+1}: {m.group(2)} بتنادي @Composable {callee} وهي مش composable — ارفع النداء لـval بره")
+
 print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked} | "
       f"exempt matching/data literals (not translation debt): {exempt_literals}")
 if problems:

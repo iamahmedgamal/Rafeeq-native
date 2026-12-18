@@ -88,6 +88,7 @@ fun SchoolsScreen(
             if (ui.cardId == id) ui = ui.copy(card = r.card, cardId = r.cardId, cardRow = r.cardRow) }
     }
 
+
     /** The card's own retry: the same id again, nothing else on the screen moves. */
     fun openCard(row: School) { openCardById(row.id) }
     fun retryCard() { ui.cardId?.let { id -> openCardById(id) } }
