@@ -1505,4 +1505,30 @@ case "${PHASE:-all}" in
   smoke) smoke_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
+# أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
+# مش بتنادي الختم) بتتختم هنا، عشان كل صورة في الطقم تبقى دليل قايم بذاته (قرار الوالد، ١٨ ديسمبر).
+stamp_missing() {
+  local f b
+  for f in "$OUT"/*.png; do
+    [ -s "$f" ] || continue
+    b=${f%.png}
+    [ -s "$b.hash.txt" ] || { stamp "$f"; log "stamp_missing: $(basename "$f")"; }
+  done
+}
+# صورتين بنفس البكسلات = إثبات واحد بإسمين، مهما اختلفت البايتات (ميتاداتا الـPNG بتخلي الـsha مختلف).
+# المقارنة على البكسلات نفسها عن طريق ImageMagick، والنتيجة بتتحفظ في duplicates.txt جوه الأرتيفاكت.
+dupe_report() {
+  local f h
+  : > "$OUT/duplicates.txt"
+  for f in "$OUT"/*.png; do
+    [ -s "$f" ] || continue
+    h=$(convert "$f" -depth 8 rgb:- 2>/dev/null | sha256sum | cut -d' ' -f1)
+    printf '%s %s\n' "$h" "$(basename "$f")"
+  done | sort > /tmp/pixhash.txt
+  awk '{ if ($1==prev) { if (!shown) { print "DUPLICATE " prevname; shown=1 } print "DUPLICATE " $2 } else shown=0; prev=$1; prevname=$2 }' /tmp/pixhash.txt > "$OUT/duplicates.txt"
+  log "distinct images: $(cut -d' ' -f1 /tmp/pixhash.txt | sort -u | wc -l) of $(ls "$OUT"/*.png 2>/dev/null | wc -l) files"
+  log "duplicate pairs reported: $(grep -c DUPLICATE "$OUT/duplicates.txt" 2>/dev/null || echo 0)"
+}
+stamp_missing
+dupe_report
 report_remaining "scripts/expected-${PHASE:-day}.txt"
