@@ -52,9 +52,13 @@ import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.Alexandria
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.fusion.FusionLineRow
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.share.ShareCards
 import eg.rafeeq.app.share.ShareResultButton
 import eg.rafeeq.app.worship.*
@@ -104,10 +108,17 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             }
         }
         when (tab) {
-            // Ahmed (2026-12-17): the Ask FAB floated over «العصر» and «المغرب» on this tab, and
-            // the corridor is the fix he asked for and saw (99e/99f, same APK, before/after).
-            // Muse's bundle drops it; it stays until Ahmed says otherwise.
-            "prayers" -> Column(Modifier.fillMaxWidth().padding(eg.rafeeq.app.ui.kit.fabLanePadding())) {
+            // Fusion (Ahmed, 2026-12-18 design reset): prayer times run the
+            // full width, 16dp from both edges — ScreenScaffold already
+            // insets lg (16dp) start and end. The old 64dp FAB lane on the
+            // physical right squeezed the whole tab left of centre; it is
+            // gone. The FAB itself is unchanged (44dp visual in a 48dp
+            // target, bottom-right) and the scaffold's 102dp bottom
+            // clearance still lets the last row scroll clear of it.
+            "prayers" -> Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+            ) {
                 PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
             }
             "adhkar" -> AdhkarScreen(services)
@@ -137,9 +148,21 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
 @Composable
 private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
     val p = LocalRafeeq.current
-    // Width as the scaffold gives it: Ahmed's prayer-tab FAB lane stays.
-    RfCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenQibla) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Fusion line row (>=65dp, 16dp sides) on the panel surface: radius
+    // 18, card colour, hairline — the same surface FusionPanel draws.
+    FusionLineRow(
+        title = WorshipChrome.tr("اتجاه القبلة"),
+        subtitle = WorshipChrome.tr("افتح البوصلة واعرف اتجاه الكعبة من مكانك."),
+        modifier = Modifier
+            .clip(RoundedCornerShape(FusionTokens.panelRadius))
+            .background(rafeeqCard())
+            .border(
+                1.dp,
+                if (LocalIsDark.current) p.nightLine else p.line,
+                RoundedCornerShape(FusionTokens.panelRadius),
+            ),
+        onClick = onOpenQibla,
+        leading = {
             Canvas(Modifier.size(44.dp)) {
                 val c = Offset(size.width / 2, size.height / 2)
                 drawCircle(color = p.brand, radius = size.minDimension / 2 - 2.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
@@ -147,14 +170,12 @@ private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
                 drawLine(p.goldText, c, Offset(c.x - size.width * 0.16f, c.y + size.height * 0.22f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
                 drawCircle(color = p.nile, radius = 3.dp.toPx(), center = c)
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(WorshipChrome.tr("اتجاه القبلة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold, color = onInk())
-                MutedText(WorshipChrome.tr("افتح البوصلة واعرف اتجاه الكعبة من مكانك."))
-            }
+        },
+        trailing = {
             // AutoMirrored forward chevron: left in Arabic, right in English.
             Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(20.dp))
-        }
-    }
+        },
+    )
 }
 
 /** Where prayer times come from. The live implementation fetches AlAdhan timingsByCity; until it is wired the screens read the cache. */
@@ -329,10 +350,10 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Spacer(Modifier.width(8.dp))
-            // «غيّر المكان» is a real 40dp bordered button, not bare text
-            // inside a whole-row tap target.
+            // «غيّر المكان» is a real bordered button, not bare text inside
+            // a whole-row tap target. Fusion floor: a 48dp target.
             Box(
-                Modifier.height(40.dp).clip(RoundedCornerShape(12.dp))
+                Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
                     .border(1.dp, if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(12.dp))
                     .clickable { controlsOpen = !controlsOpen }
                     .semantics { contentDescription = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان") }
@@ -577,14 +598,14 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     }
 
     // 1.12 the prayer rows, six of them: sunrise is listed with the prayers but is not one of the five fard.
-    // Ahmed's prayer-tab FAB lane (his own request) is preserved as-is;
-    // nothing here removes or widens it.
+    // Fusion panel (radius 18, 16dp sides) at the scaffold's full width:
+    // 16dp from both screen edges, no lane, no leftward shift.
     val anyShownTime = timesUsable && PrayerCalendar.TIMES_LIST.any { (key, _) ->
         PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key)) != "\u2014"
     }
     // With no usable day the single error/loading line above is the whole
     // message; an empty rows card would repeat it a second and third time.
-    if (anyShownTime) RfCard(modifier = Modifier.fillMaxWidth()) {
+    if (anyShownTime) FusionPanel(modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
             Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
@@ -592,11 +613,16 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         for ((key, label) in PrayerCalendar.TIMES_LIST) {
             val time = if (timesUsable) state.today?.timings?.get(key) else null
             val isNext = state.next?.key == key
+            // FusionLineRow's measurements (>=65dp row) without the
+            // component itself: its title is body-size, and Ahmed's rule
+            // for this list is one title size for name and time alike,
+            // with the next prayer marked by the wash below.
             Row(
                 Modifier.fillMaxWidth()
+                    .heightIn(min = FusionTokens.rowMinHeight)
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (isNext) p.mintWash.copy(alpha = if (LocalIsDark.current) 0.18f else 0.55f) else Color.Transparent)
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -803,7 +829,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             (wirdResume.audio?.takeIf { it.page == wirdResume.page }?.let { WorshipChrome.tr(" · آخر تلاوة آية {n}", mapOf("n" to (it.ayah))) } ?: "")
         RfCard {
             Row(
-                Modifier.fillMaxWidth().clickable { onOpenPage?.invoke(wirdResume.page) }.padding(vertical = 2.dp),
+                Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
+                    .clickable { onOpenPage?.invoke(wirdResume.page) }.padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {

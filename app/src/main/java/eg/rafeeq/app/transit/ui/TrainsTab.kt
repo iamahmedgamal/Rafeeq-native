@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.share.ShareCards
 import eg.rafeeq.app.share.ShareResultButton
 import eg.rafeeq.app.transit.*
-import eg.rafeeq.app.ui.kit.RfCard
-import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 
 private fun JMap.s(k: String) = T.strOr(this[k])
 
@@ -30,13 +30,14 @@ private fun JMap.s(k: String) = T.strOr(this[k])
     val uri = LocalUriHandler.current
     val context = LocalContext.current
     val fareTable = remember { TransitLiveWiring.trainFareTable(context) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Fusion gap between cards; the screen margin is the scaffold's 16dp.
+    Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
         EnrDatedSamples(repo)
         Amber(TransitServicesChrome.tr("الدليل السابق ومحطاته، غير مراجع بالكامل"))
         Amber(TransitServicesChrome.tr("الدليل اللي تحت فيه مواعيد قديمة أو متعارضة — العينات المؤرخة فوق هي المرجع، واتأكد قبل الحجز."))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(periods) { (k, l) -> TChip(l, period == k) { period = k } } }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(TransitServicesChrome.tr(c.s("label")), cls == c.s("id")) { cls = c.s("id") } } }
-        RfCard {
+        FusionPanel {
             SmallButton(TransitServicesChrome.tr("موقع الحجز الرسمي (سكك حديد مصر) ↗"), { uri.openUri("https://obs.enr.gov.eg") }, filled = true)
             SelectField(stationOpts, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
             SelectField(stationOpts, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
@@ -49,7 +50,17 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         if (rows.isEmpty()) Muted(TransitServicesChrome.tr("مفيش قطارات مطابقة للبحث ده."))
         rows.forEach { (i, leg) -> val t = trains[i]
             val flag = repo.enr.recordFlag(t)
-            RfCard {
+            // Fusion panel surface (radius 18, 16dp sides) around the
+            // whole detail card. Not the literal FusionTripCard ticket:
+            // a train row carries verification flags, manual-entry and
+            // unconfirmed-data warnings, the stops disclosure, share,
+            // dated price samples and the fare line, and its price is
+            // often honestly undocumented («السعر الحالي غير موثق») —
+            // the ticket's one-line price slot would clip that sentence
+            // or tempt an invented fare. Seats are not in this data at
+            // all, so no seat status is printed here; live seats stay
+            // in LiveSeatsBoardSection above, from their own source.
+            FusionPanel {
                 Bold(TransitServicesChrome.tr("قطار {no}", mapOf("no" to t.s("no"))) + " — " + (if (flag == "الدرجة غير مؤكدة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else TransitServicesChrome.tr(t.s("type"))), 14)
                 if (flag.isNotEmpty()) SoftPill(TransitServicesChrome.tr(flag))
                 Muted(t.s("line"))

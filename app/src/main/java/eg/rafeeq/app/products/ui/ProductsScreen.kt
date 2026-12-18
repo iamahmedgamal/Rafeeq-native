@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,6 +63,8 @@ import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -188,7 +191,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 top = RafeeqSpacing.sm,
                 bottom = 96.dp, // clear of the floating R button
             ),
-            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            // Fusion gap between list items.
+            verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
         ) {
             item {
                 OutlinedTextField(
@@ -429,15 +433,27 @@ private fun productKey(product: Product): String =
  * One product, clearly: its own image (or the clean placeholder), name, one meta
  * line, and the verdict badge under the name — «مقاطعة» in solid red, or the calm
  * «مش في قائمة المقاطعة». The barcode lives on the sheet, not cluttering every card.
+ *
+ * Fusion measurements, not the literal FusionProductRow: that row puts the
+ * verdict in a one-line trailing pill, and the unconfirmed label («Not on
+ * the boycott list — not confirmed» / «التصنيف غير مؤكد») is the majority
+ * state here — as a trailing pill it would squeeze the name column to
+ * nothing at 320dp in English. Its white logo slot would also double-tile
+ * [ProductImage], whose own tile already switches to dark Nile for light
+ * artwork. So: FusionPanel surface (radius 18, 16dp sides), the 48dp /
+ * radius-12 logo slot, a >=65dp row, 12dp gaps — and the badge stays under
+ * the name, where the long label wraps instead of clipping. Verdict
+ * wording and colours are untouched (ProductVerdictBadge).
  */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {
-    RfCard(onClick = onClick) {
+    FusionPanel(onClick = onClick) {
         Row(
-            Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
-            ProductImage(product, size = 56.dp)
+            ProductImage(product, size = FusionTokens.logoSize)
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),

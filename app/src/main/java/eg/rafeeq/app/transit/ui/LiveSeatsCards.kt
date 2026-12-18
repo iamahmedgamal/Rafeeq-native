@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -16,7 +15,6 @@ import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -29,9 +27,11 @@ import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
 import eg.rafeeq.app.transit.liveseats.LiveTrip
 import eg.rafeeq.app.transit.liveseats.SeatsState
 import eg.rafeeq.app.transit.trainfares.TrainFareLookup
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.fusion.FusionTripCard
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
-import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -129,6 +129,16 @@ fun fareEgpAr(fare: Double?): String? {
  * stale age label, and the booking link always present. An empty live
  * answer says so plainly — it never claims the route does not run
  * (asymmetric station pairs, past dates).
+ *
+ * Fusion: each trip is a [FusionTripCard] ticket (radius 16, 16dp inside,
+ * 12dp between tickets) instead of a muted line inside one big card.
+ * Every value is the source's own: a missing clock prints «؟», a missing
+ * fare prints «السعر غير مذكور» — never an example price — and the seat
+ * status is [boardSeatsLine], so a count appears only when the source
+ * carried one and a stale board says «غير مؤكدة» instead of dressing an
+ * old number as live. Tapping a ticket opens the same operator booking
+ * link as the explicit button under the board; with no booking link the
+ * tap does nothing rather than inventing a destination.
  */
 @Composable
 fun LiveSeatsBoardCard(
@@ -137,45 +147,44 @@ fun LiveSeatsBoardCard(
     now: Instant = Instant.now(),
 ) {
     val openBooking = rememberBookingAction(LocalUriHandler.current)
-    RfCard {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            MutedText(titleAr, size = 14)
-            result.staleLabelAr(now)?.let { MutedText(it) }
-            when {
-                result.freshness == LiveFreshness.UNAVAILABLE ->
-                    MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
-                result.trips.isEmpty() ->
-                    MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
-                else -> result.trips.forEach { trip ->
-                    Column(
-                        Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        val clock = departClockAr(trip.departAt)
-                        MutedText(
-                            listOfNotNull(clock, trip.className, trip.fromName.takeIf { it.isNotBlank() })
-                                .joinToString(" · ")
-                                .ifEmpty { trip.fromName },
-                            size = 13,
-                        )
-                        // Fare with the seat chip beside it (Muse, 2026-12-18).
-                        // A stale board shows no count: the age label above
-                        // already says the read is old, and a dressed-up old
-                        // number would read as live.
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                        ) {
-                            fareEgpAr(trip.fareEgp)?.let { MutedText(it, size = 13) }
-                            if (result.freshness == LiveFreshness.LIVE) SeatsChip(trip.seatsLeft)
-                        }
-                    }
-                }
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+    ) {
+        MutedText(titleAr, size = 14)
+        result.staleLabelAr(now)?.let { MutedText(it) }
+        when {
+            result.freshness == LiveFreshness.UNAVAILABLE -> FusionPanel {
+                MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
             }
-            val booking = result.bookingUrl
-            if (!booking.isNullOrBlank()) {
-                RfButtonSecondary(TransitServicesChrome.tr("الحجز من موقع المشغل"), onClick = { openBooking(booking) })
+            result.trips.isEmpty() -> FusionPanel {
+                MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
             }
+            else -> result.trips.forEach { trip ->
+                val booking = trip.bookingUrl?.takeIf { it.isNotBlank() }
+                    ?: result.bookingUrl?.takeIf { it.isNotBlank() }
+                FusionTripCard(
+                    title = trip.className?.takeIf { it.isNotBlank() } ?: titleAr,
+                    startTime = departClockAr(trip.departAt)
+                        ?: TransitServicesChrome.tr("؟"),
+                    endTime = departClockAr(trip.arriveAt)
+                        ?: TransitServicesChrome.tr("؟"),
+                    fromPlace = trip.fromName,
+                    toPlace = trip.toName,
+                    priceLabel = fareEgpAr(trip.fareEgp)
+                        ?: TransitServicesChrome.tr("السعر غير مذكور"),
+                    statusLabel = boardSeatsLine(trip, result.freshness),
+                    onClick = { booking?.let { openBooking(it) } },
+                )
+            }
+        }
+        val booking = result.bookingUrl
+        if (!booking.isNullOrBlank()) {
+            RfButtonSecondary(
+                TransitServicesChrome.tr("الحجز من موقع المشغل"),
+                onClick = { openBooking(booking) },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

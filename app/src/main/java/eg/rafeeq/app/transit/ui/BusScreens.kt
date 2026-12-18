@@ -80,6 +80,8 @@ import eg.rafeeq.app.transit.bus.UnifiedBusPlace
 import eg.rafeeq.app.transit.bus.availability
 import eg.rafeeq.app.transit.bus.filterBusTripsByDepartAfter
 import eg.rafeeq.app.transit.bus.normaliseBusPlaceName
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.kit.RfCard
@@ -740,7 +742,8 @@ private fun BusOperatorGroupSection(
     vm: BusViewModel,
 ) {
     val uri = LocalUriHandler.current
-    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+    // Fusion gap between the company title and its trip tickets.
+    Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
         Text(
             TransitServicesChrome.tr(group.nameAr),
             fontWeight = FontWeight.ExtraBold,
@@ -852,7 +855,18 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
     }
 }
 
-/** One trip: times biggest, brass route inside the card, company badge, truth-ruled seats. */
+/**
+ * One trip: times biggest, brass route inside the card, company badge, truth-ruled seats.
+ *
+ * Fusion panel surface (radius 18, 16dp sides), not the literal
+ * FusionTripCard ticket: this card carries station addresses, class,
+ * duration, the next-day mark, snapshot price notes, booking/directions
+ * actions and the GoBus seat map, all of which the ticket would drop —
+ * and its 28sp times are the board's scanning anchor. Seats stay
+ * source-only (SeatsChip hides when the answer carried no count), a
+ * missing fare still prints «السعر غير مذكور», and no trip gets a
+ * best-trip label or an example price.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: String, vm: BusViewModel) {
@@ -863,7 +877,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
     val seatBusy by vm.seatMapBusy.collectAsState()
     var seatsOpen by rememberSaveable(trip.id) { mutableStateOf(false) }
     val isSnapshot = trip.originKind == BusTripOrigin.SNAPSHOT
-    RfCard {
+    FusionPanel {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             // FlowRow: two 28sp times + «اليوم التالي» + the company pill
             // cannot all breathe on one 393dp line — the pill wraps under
