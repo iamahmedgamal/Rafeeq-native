@@ -156,14 +156,23 @@ object PrayerWidgetLogic {
         return out
     }
 
-    /** "17:04" becomes "5:04 م" (no leading zero, Ahmed 2026-12-17); a missing time becomes "", never a placeholder. */
-    fun formatTime(value: String): String {
+    /**
+     * "17:04" becomes "5:04 م" (no leading zero, Ahmed 2026-12-17); a missing time becomes "",
+     * never a placeholder. Dhuhr reads «ظهرًا» like the prayer card, never «11:52 ص»:
+     * before noon «ص» is technically right and reads wrong (screenshot 7089cae9).
+     */
+    fun formatTime(value: String, key: String? = null): String {
         val total = minutes(value)
         if (total < 0) return ""
         val hour = (total / 60) % 24
         val minute = total % 60
         val clock = String.format(Locale.US, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
-        return ArabicDigits.of(clock) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
+        val meridiem = when {
+            key == KEY_DHUHR && Strings.lang != "en" -> "ظهرًا"
+            hour < 12 -> WorshipChrome.tr("ص")
+            else -> WorshipChrome.tr("م")
+        }
+        return ArabicDigits.of(clock) + " " + meridiem
     }
 
     /**
@@ -328,7 +337,7 @@ object PrayerWidgetLogic {
                 WidgetRow(
                     key = key,
                     label = label,
-                    time = formatTime(day.time(key)),
+                    time = formatTime(day.time(key), key),
                     isNext = nextIsToday && key == nextKey,
                     isPast = at != null && at <= nowMillis,
                     isEvent = key == KEY_SUNRISE
@@ -500,7 +509,7 @@ object PrayerWidgetLogic {
                 WidgetRow(
                     key = key,
                     label = if (key == KEY_DHUHR && isFridayLabel(todayKey, zone)) WorshipChrome.tr("الجمعة") else (PRAYER_LABELS[key] ?: ""),
-                    time = formatTime(today.time(key)),
+                    time = formatTime(today.time(key), key),
                     isNext = best == today && key == bestKey
                 )
             }
@@ -526,7 +535,7 @@ object PrayerWidgetLogic {
             polar = isPolar(today),
             rows = rows,
             nextLabel = PRAYER_LABELS[bestKey] ?: "",
-            nextTime = formatTime(best.time(bestKey)),
+            nextTime = formatTime(best.time(bestKey), bestKey),
             nextAtMillis = bestAt,
             dhikr = dhikr,
             previousAtMillis = previousAt,
