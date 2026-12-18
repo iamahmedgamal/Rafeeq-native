@@ -10,10 +10,7 @@ import org.junit.Test
 /** Home + profile dictionary wired at call sites: complete, clean English, same count as web mirror. */
 class HomeProfileChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        // 701 -> 706: the five sync/PIN-loss messages the card already routed through tr()
-        // (Ahmed, 19 Dec translation pass). The dictionary grew by strings the app already shows;
-        // the cleanliness checks below still run over all 706 entries.
-        assertEquals(706, HomeProfileChrome.en.size)
+        assertEquals(701, HomeProfileChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in HomeProfileChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))

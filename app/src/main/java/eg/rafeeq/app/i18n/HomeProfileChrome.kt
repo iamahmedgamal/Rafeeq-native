@@ -719,18 +719,6 @@ object HomeProfileChrome {
         // (missing from both remote and staging HomeProfileChrome; «إرسال» = Send as in ProductsSearchAssistantChrome).
         "إرسال" to "Send",
         "حاسبة الفواتير" to "Bills calculator",
-        // 19 Dec 2026: the sync card and the PIN-loss gate already call HomeProfileChrome.tr on
-        // these five, but the English side was missing, so an English app warned about a vault too
-        // large to sync, about a merge conflict, and about an unrecoverable PIN in Arabic.
-        "خزنتك كبيرة على المزامنة السحابية، فهي محفوظة على تليفونك بس دلوقتي. لو غيّرت التليفون مش هتلاقيها هناك. قلّل الصور اللي فيها أو خد نسخة احتياطية." to
-            "Your vault is too large for cloud sync, so right now it is saved on your phone only. If you change phones you will not find it there. Reduce the images inside it or take a backup.",
-        "فيه بيانات كبيرة على المزامنة السحابية ومحفوظة على تليفونك بس دلوقتي." to
-            "Some data is too large for cloud sync and is saved on your phone only for now.",
-        "عدّلت نفس البيانات من تليفونين، فخدنا الأحدث. راجع آخر تعديلاتك للتأكد." to
-            "The same data was edited from two phones, so we kept the newer one. Check your latest edits.",
-        "قبل ما تعمل الرقم السري" to "Before you set the PIN",
-        "الرقم السري ده هو المفتاح الوحيد لخزنتك. لو نسيته، محدش يقدر يفتح الخزنة — لا إحنا ولا أي حد، ومفيش زرار إعادة تعيين. احفظه في مكان آمن بره التليفون." to
-            "This PIN is the only key to your vault. If you forget it, nobody can open the vault, not us and not anyone else, and there is no reset button. Keep it somewhere safe outside the phone.",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {
