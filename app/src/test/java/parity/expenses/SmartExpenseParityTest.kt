@@ -45,6 +45,10 @@ class SmartExpenseParityTest {
         }
     }
 
+    // A transfer («تحويل») belongs to «مصروفات متنوعة وتحويلات» — the other category — not to bills.
+    // The legacy matcher used a raw substring test, and «تحويل» contains the bills keyword «وي», so
+    // every transfer was filed under bills; the fixture was regenerated after the legacy learned word
+    // boundaries (native/parity/legacy/billCalc.mjs).
     @Test
     fun parsingMatchesLegacy() {
         for (row in rows()) {
