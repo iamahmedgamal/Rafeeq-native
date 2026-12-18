@@ -32,6 +32,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.goldText
 
 /**
  * دليل المكاتب, ported from legacy `components/OfficesDirectory.jsx` (plain list, no map pins)
@@ -39,7 +40,7 @@ import eg.rafeeq.app.ui.theme.brandText
  * Strings live in OfficesCopy; data, search and nearest live in OfficesReader.
  *
  * Sources rule (Ahmed): source titles and URLs live ONLY in the Profile «مصادر المعلومات» tab.
- * This screen shows only the official / more-than-one-source badge, never a source link.
+ * This screen shows only the source badge (official / more than one source / unofficial), never a source link.
  * The bundled row already carries its full record, so opening a card needs no second load.
  */
 @Composable
@@ -272,17 +273,23 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
             }
             Spacer(Modifier.width(6.dp))
             Column(horizontalAlignment = Alignment.End) {
-                // «أكتر من مصدر» is a claim about the row: a non-official row with
-                // one (or zero) sources must not carry it.
+                // Source badge (Ahmed): official, more than one source, or a single
+                // unofficial source («غير رسمي», muted amber). A row with no source
+                // at all carries no badge; «أكتر من مصدر» is never claimed for it.
                 val badge = when {
                     row.official -> OfficesCopy.OFFICIAL_BADGE
                     row.sourceCount() > 1 -> OfficesCopy.MULTI_SOURCE_BADGE
+                    row.sourceCount() == 1 -> OfficesCopy.UNOFFICIAL_BADGE
                     else -> null
                 }
                 if (badge != null) Text(
                     badge,
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
-                    color = if (row.official) p.brand else p.ink.copy(alpha = 0.6f),
+                    color = when {
+                        row.official -> p.brand
+                        row.sourceCount() > 1 -> p.ink.copy(alpha = 0.6f)
+                        else -> p.goldText
+                    },
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 if (marked && km != null) {

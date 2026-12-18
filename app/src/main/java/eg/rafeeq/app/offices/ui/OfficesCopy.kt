@@ -10,7 +10,7 @@ import eg.rafeeq.app.util.HamzaFix
  * `components/OfficesDirectory.jsx` and `components/Places.jsx` is mechanical.
  *
  * Sources rule (Ahmed): source titles and URLs live ONLY in the Profile «مصادر المعلومات» tab.
- * This screen shows only the official / more-than-one-source badge, never a source link.
+ * This screen shows only the source badge (official / more than one source / unofficial), never a source link.
  */
 object OfficesCopy {
     val TITLE: String get() = TransitServicesChrome.tr("دليل المكاتب · رفيق")
@@ -33,6 +33,7 @@ object OfficesCopy {
 
     val OFFICIAL_BADGE: String get() = TransitServicesChrome.tr("مصدر رسمي")
     val MULTI_SOURCE_BADGE: String get() = TransitServicesChrome.tr("أكتر من مصدر")
+    val UNOFFICIAL_BADGE: String get() = TransitServicesChrome.tr("غير رسمي")
 
     /** The directory-wide honesty line: 970 of the 978 official coordinates verified (2026-11-30); the 4,444 directory rows carry no coordinates at all. */
     val VERIFIED_LINE: String get() = TransitServicesChrome.tr("الإحداثيات موثّقة لـ 970 مكتب رسمي من 978 — أكّد العنوان قبل ما تروح.")
