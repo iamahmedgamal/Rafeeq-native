@@ -719,6 +719,34 @@ object HomeProfileChrome {
         // (missing from both remote and staging HomeProfileChrome; «إرسال» = Send as in ProductsSearchAssistantChrome).
         "إرسال" to "Send",
         "حاسبة الفواتير" to "Bills calculator",
+        // 19 Dec 2026: the section guides (TutorialPanel) now translate their three rendered
+        // strings at the render site, so an English app no longer opens a guide in Arabic.
+        "مصروفاتك" to "Your expenses",
+        "سجّل مصروفك" to "Log an expense",
+        "اضغط إضافة، اكتب المبلغ واختار التصنيف." to "Tap Add, type the amount and pick a category.",
+        "اكتب اسم المنتج أو امسح الباركود، وهتشوف البدائل لو موجودة." to "Type the product name or scan the barcode, and you will see alternatives if any.",
+        "الأوراق والرسوم قبل ما تنزل" to "Papers and fees before you go",
+        "ابحث عن الخدمة واختار حالتك، وهتظهر الأوراق المطلوبة." to "Find the service and pick your case; the required papers appear.",
+        "المواصلات" to "Transit",
+        "مترو وقطارات وسوبر جيت" to "Metro, trains and Superjet",
+        "اختار منين لفين، وهتشوف السعر والمواعيد." to "Pick where from and where to; you will see the price and the times.",
+        "المواقيت والمصحف والأذكار" to "Prayer times, the mushaf and remembrances",
+        "المصحف بيتحمّل أول مرة وبعدها يشتغل أوفلاين." to "The mushaf downloads once, then works offline.",
+        "اسأل ناس جرّبت قبلك" to "Ask people who tried it before you",
+        "اختار الغرفة واكتب سؤالك." to "Pick the room and write your question.",
+        "عملات ودهب" to "Currencies and gold",
+        "تابع سعر الصرف وحوّل من الحاسبة." to "Follow the exchange rate and convert with the calculator.",
+        "المدارس" to "Schools",
+        "ابحث بالمحافظة والمنطقة" to "Search by governorate and area",
+        "فلتر بالمحافظة والنوع، واضغط أي مدرسة لتفاصيلها." to "Filter by governorate and type, then tap any school for its details.",
+        "مستنداتك على جهازك بس" to "Your documents on your device only",
+        "احفظ صور مستنداتك برقم سري أو بصمة." to "Save your document images behind a PIN or fingerprint.",
+        "كهرباء ومياه" to "Electricity and water",
+        "ادخل الاستهلاك وهتعرف التكلفة التقديرية." to "Enter the consumption and you will get the estimated cost.",
+        "أرقام الطوارئ" to "Emergency numbers",
+        "اضغط الرقم للاتصال" to "Tap the number to call",
+        "اضغط على الرقم للاتصال." to "Tap the number to call.",
+        "أرقام ساخنة" to "Hotlines",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

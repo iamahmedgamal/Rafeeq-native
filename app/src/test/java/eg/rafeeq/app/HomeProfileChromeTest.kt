@@ -10,7 +10,10 @@ import org.junit.Test
 /** Home + profile dictionary wired at call sites: complete, clean English, same count as web mirror. */
 class HomeProfileChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        assertEquals(701, HomeProfileChrome.en.size)
+        // 701 -> 727: the section guides (19 Dec) are rendered through tr() at the render site,
+        // so their 26 interface strings joined this dictionary. The cleanliness checks below
+        // still run over every entry.
+        assertEquals(727, HomeProfileChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in HomeProfileChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))
