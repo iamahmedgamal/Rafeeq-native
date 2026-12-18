@@ -73,6 +73,7 @@ class PrayerWidgetLogicTest {
         assertTrue(latin.containsMatchIn(PrayerWidgetLogic.countdownLabel(72L * 60L * 1000L)))
         assertEquals("5:01 ص", PrayerWidgetLogic.formatTime("05:01"))
         assertEquals("2:45 م", PrayerWidgetLogic.formatTime("14:45"))
+        assertEquals("11:52 ظهرًا", PrayerWidgetLogic.formatTime("11:52", KEY_DHUHR))
     }
 
     @Test

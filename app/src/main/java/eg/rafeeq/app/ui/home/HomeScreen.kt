@@ -290,9 +290,12 @@ fun VaultHomeCard(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
-        // Tightened with the community card (Mewiz, 2026-12-15): same empty
-        // band under the two lines, same cause.
-        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
+        // Physical-right lane for the Ask FAB (screenshot 7089cae9): at the top
+        // scroll position the FAB sat exactly over this card's lock icon.
+        // 54dp lane = FAB 44dp + 14dp edge margin + 12dp gap - 16dp screen
+        // padding, same lane as the sections heading; never `start`, which
+        // flips to the left in English while the FAB stays physical right.
+        .padding(PaddingValues.Absolute(left = RafeeqSpacing.lg, right = 54.dp, top = RafeeqSpacing.sm, bottom = RafeeqSpacing.sm)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
