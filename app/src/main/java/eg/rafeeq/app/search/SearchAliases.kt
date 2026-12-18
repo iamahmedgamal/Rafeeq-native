@@ -82,10 +82,23 @@ object SearchAliases {
      * empty and stays Arabic-only; inventing a Latin spelling for it would
      * be a guessed name on a real station.
      */
-    fun latinName(arabicName: String): String =
-        TransitServicesChrome.en[arabicName.trim()]
+    fun latinName(arabicName: String): String {
+        val documented = TransitServicesChrome.en[arabicName.trim()]
             ?.takeIf { value -> value.any { it in 'A'..'Z' || it in 'a'..'z' } }
             ?: StationLatinNames.keywordsFor(arabicName)
+        return withOrderVariants(documented)
+    }
+
+    /**
+     * «City of Arts and Culture» also answers to «Arts and Culture City»: people type the words they
+     * remember in the order they remember them, and the venue's documented English name is not the only
+     * way to ask for it. Same place, same source — this adds a search keyword line, never a new name on
+     * the screen, and it invents no spelling: it only reorders the words already documented.
+     */
+    private fun withOrderVariants(name: String): String {
+        val of = Regex("^(.*?) of (.*)$").find(name) ?: return name
+        return name + " " + of.groupValues[2] + " " + of.groupValues[1]
+    }
 
     /**
      * Searchable Latin words from a reciter's own identifiers: the id slug
