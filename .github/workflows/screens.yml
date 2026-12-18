@@ -106,7 +106,7 @@ jobs:
         env:
           OUT: shots
           HAVE: ${{ inputs.have }}
-          PHASE: ${{ inputs.shots == 'night' && 'night' || (inputs.shots == 'day' && 'day' || (inputs.shots == 'mushaf' && 'mushaf' || (inputs.shots == 'english' && 'english' || (inputs.shots == 'sheets' && 'sheets' || 'all')))) }}
+          PHASE: ${{ inputs.shots }}
           # كل لقطة بتطبع أول ١٢ حرف من الهاش في ركنها (Muse, 18 Dec): الصورة تبقى دليل قايم بذاته.
           GIT_SHA: ${{ github.sha }}
         with:
@@ -162,6 +162,7 @@ jobs:
             mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;
             english) LIST=scripts/expected-english.txt ;;
+            delta) LIST=scripts/expected-delta.txt ;;
             sheets) LIST=scripts/expected-sheets.txt ;;
           esac
           test -f "$LIST" || { echo "::error::$LIST is missing"; exit 1; }

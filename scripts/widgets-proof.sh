@@ -869,6 +869,52 @@ else
 fi
 }
 
+widget_size_shot() { # $1 اسم، $2 dw، $3 dh — بيعيد المحاولة لحد ما الصندوق يتغيّر فعلًا
+  local name=$1 dw=$2 dh=$3 before after w h try_n=0
+  before=$(widget_box)
+  while [ $try_n -lt 3 ]; do
+    set -- $before; local x1=$1 y1=$2 x2=$3 y2=$4
+    adb shell input swipe $(( (x1+x2)/2 )) $(( (y1+y2)/2 )) $(( (x1+x2)/2 )) $(( (y1+y2)/2 )) 800; sleep 2
+    adb shell input swipe "$x2" "$y2" $(( x2 + dw )) $(( y2 + dh )) 1400; sleep 3
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    dump; after=$(widget_box)
+    [ -n "$after" ] && [ "$after" != "$before" ] && break
+    try_n=$((try_n+1)); log "widget_size_shot $name: الصندوق ما اتغيّرش ($before) — محاولة $try_n"
+  done
+  if [ -z "$after" ] || [ "$after" = "$before" ]; then
+    log "widget_size_shot $name: فشل تغيير الحجم — الصندوق فضل $before"
+    return 1
+  fi
+  set -- $after; w=$(( $3 - $1 )); h=$(( $4 - $2 ))
+  log "widget_size_shot $name: ${w}x${h} (كان $before، بقى $after)"
+  shot "${name}-${w}x${h}"; keep "${name}-${w}x${h}"
+}
+
+delta_phase() {
+# مرحلة الدلتا: الشغل اللي دخل بعد الطقم الأساسي (ميوز، ١٨ ديسمبر). لقطات قليلة لكل تغيير.
+# 78: بطاقة مشاركة الصلاة في الوضع الإنجليزي — السطر اللي كان بيخليها عربي دايمًا.
+set_lang dark en
+restart_home
+tap "صلاتك" >/dev/null 2>&1 || tap "Worship" >/dev/null 2>&1 || true; sleep 6; clear_overlays || true
+tapscroll "شارك المواقيت" "Share prayer times" >/dev/null 2>&1 || true
+sleep 3; clear_overlays || true
+probe 78-share-en 'Times are to the nearest minute|Prayer times' 15 || true
+# 80: أحجام الودجت — 2x2 و4x2 و4x3، وكل واحدة باسم الحجم الفعلي المقروء من الجهاز.
+# الرن اللي فات: 4x3 و4x1 طلعوا بنفس صندوق 4x2 (860x746) والبايتات متطابقة، فالإثبات ماكانش قايم.
+restart_home; sleep 4; clear_overlays || true
+widget_size_shot 80-widget-4x2 0 0 || true
+widget_size_shot 80b-widget-2x2 -400 0 || true
+widget_size_shot 80c-widget-4x3 0 240 || true
+# 79: شيت المصادر — مقفول (أيقونته في هيدر شيت المنتج) وبعدها مفتوح بلينكاته.
+set_lang dark ar
+products_sheet 79-sources-closed "coca" 'مقاطعة' || true
+dump
+tapx "المصادر" >/dev/null 2>&1 || true; sleep 4
+probe 79-sources-open 'المصادر' 15 || true
+# الأحجام بتتسمّى بالحجم الفعلي، فمش بتتحسب من قايمة ثابتة
+log "remaining on this phase: none-by-name (الأحجام بتتسمّى من الجهاز)"
+}
+
 mushaf_phase() {
 # المرحلة دي بتشتغل لوحدها كمان، مش بعد النهاري: لازم التطبيق يفتح الأول، وإلا الشجرة تبقى شاشة
 # اللانشر (رن 50252479898: «Search | Gallery | Home | Phone» والـ٣ لقطات وقعوا).
@@ -1358,6 +1404,7 @@ case "${PHASE:-all}" in
   night) night_phase ;;
   english) english_phase ;;
   sheets) sheets_phase ;;
+  delta) delta_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 report_remaining "scripts/expected-${PHASE:-day}.txt"

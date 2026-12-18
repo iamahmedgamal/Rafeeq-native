@@ -258,7 +258,12 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             }
         }
         when (val s = state) {
-            TrainsUiState.Idle -> item { EmptyState(title = TransitServicesChrome.tr("دور على قطار"), hint = TransitServicesChrome.tr("اختار محطة القيام ومحطة النزول ويوم السفر.")) }
+            // With both stations chosen the search card's own button is the
+            // next step; an empty state telling the rider to choose stations
+            // they already chose contradicted the card above it (73651db3).
+            TrainsUiState.Idle -> if (from == null || to == null) {
+                item { EmptyState(title = TransitServicesChrome.tr("دور على قطار"), hint = TransitServicesChrome.tr("اختار محطة القيام ومحطة النزول ويوم السفر.")) }
+            }
             TrainsUiState.Loading -> item { LoadingState(label = TransitServicesChrome.tr("بنجيب رحلات اليوم من جدول السكة الحديد…")) }
             is TrainsUiState.Live -> {
                 if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
@@ -480,7 +485,14 @@ fun TrainsSearchCard(
             // repository refuses them too, but the picker must never offer
             // a date the board cannot answer for). Beside it the departure
             // time (Ahmed 2026-12-11): «القيام بعد» filters the board.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+            // Physical-right lane: the floating Ask button sits bottom-right
+            // in both languages and covered the start of the travel-date
+            // line when the card bottom reached it (73651db3).
+            FlowRow(
+                modifier = Modifier.padding(androidx.compose.foundation.layout.PaddingValues.Absolute(right = 64.dp)),
+                horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+            ) {
                 TextButton(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
                         TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to ltr(date.toString()))) + (if (date == LocalDate.now(CAIRO_ZONE)) TransitServicesChrome.tr(" (النهارده)") else ""),

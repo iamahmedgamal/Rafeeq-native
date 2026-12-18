@@ -134,17 +134,7 @@ class MushafSettings(
         val b = (brightnessOverride ?: brightness) / 100f
         return when (mode) {
             ReaderMode.DAY -> brightnessMatrix(b)
-            ReaderMode.NIGHT -> {
-                // invert(0.92) then hue-rotate(180°) then contrast(1.25), all
-                // scaled by 0.95·b. Order follows the CSS filter chain.
-                val m = ColorMatrix()
-                m.set(invertMatrix(0.92f))
-                m.postConcat(hueRotateMatrix(180f))
-                m.postConcat(contrastMatrix(1.25f))
-                m.postConcat(brightnessMatrix(0.95f * b))
-                m.postConcat(nightFloorMatrix(b))
-                m
-            }
+            ReaderMode.NIGHT -> ColorMatrix(nightMatrixValues(b))
             ReaderMode.SEPIA -> {
                 val m = ColorMatrix()
                 m.set(sepiaMatrix(0.18f))
@@ -160,6 +150,26 @@ class MushafSettings(
             }
         }
     }
+
+    /**
+     * The night matrix as one explicit 4x5, pre-composed from
+     * floor(brightness) · brightness(0.95) · contrast(1.25) ·
+     * hue-rotate(180°) · invert(0.92), with every colour row scaled by the
+     * brightness slider. It is deliberately NOT built by chaining
+     * ColorMatrix.postConcat at runtime: the 73651db3 screenshot set showed
+     * page 604 as light cyan (measured 159,255,255) with white ink, so the
+     * composed chain cannot be trusted to land where its own arithmetic
+     * says. This single matrix is pinned by test instead: printed white
+     * lands exactly on the app dark surface #091D20 at 100% brightness
+     * (scaled by the slider) and printed black lands near-white, so the
+     * night page can never come out cyan or pure black again.
+     */
+    internal fun nightMatrixValues(b: Float): FloatArray = floatArrayOf(
+        0.5523568f * b, -1.3760806f * b, -0.1385704f * b, 0f, 254.385f * b,
+        -0.3766091f * b, -0.3801453f * b, -0.1273045f * b, 0f, 254.435f * b,
+        -0.3716098f * b, -1.2474227f * b, 0.7467089f * b, 0f, 254.4425f * b,
+        0f, 0f, 0f, 1f, 0f
+    )
 
     /**
      * Lifts the night floor from pure black to the app dark surface

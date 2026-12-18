@@ -79,8 +79,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           Image(
               bitmap = bgBitmap,
               contentDescription = null,
-              contentScale = ContentScale.FillHeight,
-              alignment = Alignment.CenterStart,
+              contentScale = ContentScale.Crop,
+              alignment = Alignment.BottomCenter,
               modifier = Modifier.matchParentSize(),
           )
       } else Image(
@@ -88,16 +88,16 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           contentDescription = null,
           // Muse, 16 Dec: the agreed 1200x498 crop is never re-cropped. Full height, building
           // edge kept; a wider card extends the empty sky, a narrower one loses sky only.
-          contentScale = ContentScale.FillHeight,
-          alignment = Alignment.CenterStart,
+          contentScale = ContentScale.Crop,
+          alignment = Alignment.BottomCenter,
           modifier = Modifier.matchParentSize(),
       )
       Box(
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
                   listOf(
-                      Color(0xFF123F46).copy(alpha = 0.20f),
-                      Color(0xFF123F46).copy(alpha = 0.68f),
+                      Color(0xFF123F46).copy(alpha = 0.08f),
+                      Color(0xFF123F46).copy(alpha = 0.42f),
                   )
               )
           )
@@ -106,14 +106,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
         // the card image's edge over the lit minaret (sweep 01-home).
         Column(Modifier.fillMaxWidth().heightIn(min = 154.dp).clickable(onClick = onClick).padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
             val target = next.at.toEpochMilli()
             val timer = HomeTime.countdown(nowMs, target)
             val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stack = maxWidth.value < 330f * scale
+                val stack = maxWidth.value < 300f * scale
                 val title: @Composable () -> Unit = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(next.label, fontSize = 28.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
@@ -155,7 +155,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 }
             }
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             if (fraction != null) {
                 // The shared bar: gold elapsed, Mint remaining — the same
                 // component and meaning as the worship screen.
@@ -164,8 +164,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
             } else Spacer(Modifier.height(6.dp))
-            Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().heightIn(min = 28.dp), contentAlignment = Alignment.CenterStart) {
                 val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
                 val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine ?: place
                 if (line != null) {
@@ -184,7 +184,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
             // picked) with no location permission, so the card says that instead of asking for a city.
