@@ -1479,6 +1479,21 @@ report_remaining() { # report_remaining <list> — what this phase still owes, b
   done < "$list"
   log "remaining on this phase:$miss"
 }
+smoke_phase() {
+# مسار واحد على النسخة الموقّعة نفسها اللي هتمشي لأحمد (قراره، ١٨ ديسمبر): تفتح، الرئيسية، وشاشة
+# داخلية واحدة. مش طقم تاني — إثبات إن الباينري الموقّع بيفتح وبيشتغل، لأن اللقطات متصوّرة على
+# debug والريليز بيتعمل عليه R8. البيلد الموقّع مش debuggable، فمفيش run-as ومفيش حقن تفضيلات:
+# بنمشي زي المستخدم — أول تشغيل، وبعدها «فهمت» تفتح الرئيسية.
+ensure_app || log "smoke: التطبيق ما فتحش"
+probe smoke-01-first 'GOT IT|فهمت|الأقسام الرئيسية|Main sections' 30 || true
+clear_overlays || true
+restart_home
+probe smoke-02-home 'الأقسام الرئيسية|Main sections' 30 || true
+tapscroll "مواقيت الصلاة" "Prayer times" >/dev/null 2>&1 || goto "مواقيت الصلاة" "المواقيت" "Worship" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe smoke-03-inner 'مواقيت الصلاة|المواقيت|Prayer times' 20 || true
+log "remaining on this phase: $(remaining_list scripts/expected-smoke.txt)"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1487,6 +1502,7 @@ case "${PHASE:-all}" in
   sheets) sheets_phase ;;
   delta) delta_phase ;;
   enlight) enlight_phase ;;
+  smoke) smoke_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 report_remaining "scripts/expected-${PHASE:-day}.txt"
