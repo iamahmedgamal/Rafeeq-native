@@ -167,14 +167,20 @@ fun ProfileScreen(
             PfRow(R.drawable.lucide_trash_2, HomeProfileChrome.tr("حذف حسابي وبياناتي"), onDeleteAccount, hint = HomeProfileChrome.tr("نهائي ومش بيرجع"), danger = true, showChevron = false, last = true)
         }
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.md), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
-        // Inside the scroll, in both frames: the one 96dp FAB clearance.
-        Spacer(Modifier.height(96.dp))
+        // Inside the scroll, in both frames: the one FAB clearance,
+        // 96dp in total. The version line's own 12dp bottom padding is
+        // part of it, and the scaffold frame adds its column's 12dp gap
+        // above this spacer where the standalone column adds none — so
+        // the spacer itself is 72dp there, 84dp standalone, never a
+        // stacked 108-120dp void under the last line.
+        Spacer(Modifier.height(if (nav != null) 72.dp else 84.dp))
     }
     // No FAB lane and no sideways shift (Ahmed, 2026-12-18): content keeps
     // its full width with 16dp on both sides in either frame, and the one
-    // bottom clearance is the 96dp spacer at the end of the body, inside
-    // the scroll. The scaffold's own bottom clearance is off and the
-    // standalone column adds no bottom padding, so nothing stacks on it.
+    // bottom clearance is the spacer at the end of the body, inside the
+    // scroll (96dp in total, counted at the spacer). The scaffold's own
+    // bottom clearance is off and the standalone column adds no bottom
+    // padding, so nothing stacks on it.
     if (nav != null) ScreenScaffold(HomeProfileChrome.tr("حسابي"), nav, scroll = scrollable, bottomClearance = false) { body() }
     else Column(modifier.fillMaxWidth().let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.md)) { body() }
 }

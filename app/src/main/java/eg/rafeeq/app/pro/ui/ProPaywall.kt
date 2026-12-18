@@ -26,7 +26,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import eg.rafeeq.app.pro.billing.BillingGateway
@@ -226,7 +225,10 @@ fun ProPaywallScreen(
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 Text(
                     ProTravelChrome.tr("الاشتراك بيتم وبيتجدد من جوجل بلاي، وتقدر تلغيه في أي وقت من حسابك هناك."),
-                    color = p.mint,
+                    // paper, not mint: mint on the gradient's brand end
+                    // measures 4.01:1 (classic) for this 12sp line, under
+                    // 4.5:1; paper is 5.08:1 there and higher on the nile end.
+                    color = p.paper,
                     fontSize = RafeeqType.caption,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 )
@@ -324,8 +326,9 @@ fun ProPaywallScreen(
             )
         }
         // Full width (scaffold 16dp both sides), no side lane: the one
-        // FAB clearance is this 96dp spacer inside the scroll, with the
+        // FAB clearance is this spacer inside the scroll (84dp + the
+        // scaffold column's 12dp gap = the unified 96dp total), with the
         // scaffold's own bottom clearance off so they never stack.
-        Spacer(Modifier.height(96.dp))
+        Spacer(Modifier.height(84.dp))
     }
 }

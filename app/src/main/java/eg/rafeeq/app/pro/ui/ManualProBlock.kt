@@ -220,7 +220,11 @@ fun ManualProBlock(
                             // two identical links invited opening the
                             // wrong one; selecting a row reveals its link.
                             if (selected) {
-                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                                // 48dp touch floor: at 6dp vertical padding
+                                // this link was a ~30dp target nested in the
+                                // selectable row, the easiest tap to miss in
+                                // the whole flow.
+                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
                             }
                         }
                     }
@@ -289,12 +293,12 @@ fun ManualProBlock(
                 // below it (measured x=48–929 against cards at 48–1121 in the screenshot).
                 // FAB clearance belongs to the scroll container's bottom padding — the
                 // dedicated screen already ends with a 96dp spacer — not to this button.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), // 48dp touch floor, like every other action
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .background(
                             if (ready) Brush.linearGradient(listOf(p.nile, p.brand))
                             else Brush.linearGradient(listOf(mpLine(), mpLine())),
@@ -329,8 +333,9 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             // Full width, 16dp both sides, no side lane; bottom is 0 here
-            // because the 96dp spacer at the end of this scroll column is
-            // the one FAB clearance (the old all-round padding stacked 16dp on it).
+            // because the spacer at the end of this scroll column is the
+            // one FAB clearance (84dp + this column's 12dp gap = the
+            // unified 96dp total; the old all-round padding stacked on it).
             .padding(start = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg, end = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg, top = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(eg.rafeeq.app.ui.theme.RafeeqSpacing.md),
     ) {
@@ -340,7 +345,9 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = LocalRafeeq.current.brandText,
-                modifier = Modifier.clickable { onBack() }.padding(horizontal = 8.dp, vertical = 10.dp),
+                // 48dp touch floor: 10dp vertical padding around 13sp
+                // text was a ~38dp target for the only way back.
+                modifier = Modifier.heightIn(min = 48.dp).clickable { onBack() }.padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically),
             )
             // No weighted spacer: it squeezed the title into half the row
             // and broke «Pro» onto its own line (sweep #26). The title
@@ -359,7 +366,7 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             // repeating it printed «الاشتراك في رفيق Pro» twice.
             showTitle = false,
         )
-        Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        Spacer(Modifier.height(84.dp)) // + the 12dp gap above = 96dp clear of the floating R button
     }
 }
 

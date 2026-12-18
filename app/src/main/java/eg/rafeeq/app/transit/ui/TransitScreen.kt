@@ -20,10 +20,6 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.actionSoft
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -144,9 +140,10 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
         } else {
         // Full width: the scaffold's 16dp on both sides, no side lane and no
         // sideways shift for the floating R. Its bottom clearance is off for
-        // this screen; the one clearance is the 96dp spacer at the end of
-        // this scroll column below, so the last line (LRT included) can
-        // always scroll clear of the button.
+        // this screen; the one clearance is the spacer at the end of this
+        // scroll column below (84dp + this column's 12dp gap = the unified
+        // 96dp total), so the last line (LRT included) can always scroll
+        // clear of the button.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             plannerBanner()
             sectionGrid()
@@ -188,7 +185,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
             MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
-            Spacer(Modifier.height(96.dp)) // inside the scroll: clear of the floating R
+            Spacer(Modifier.height(84.dp)) // + the 12dp gap above = 96dp clear of the floating R
         }
         }
     }

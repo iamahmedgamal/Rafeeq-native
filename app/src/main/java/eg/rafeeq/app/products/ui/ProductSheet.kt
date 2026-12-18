@@ -78,9 +78,14 @@ fun ProductSheetContent(
 ) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            // No horizontal padding here: the sheet's only host is
+            // ProductsScreen's ScreenScaffold, which already insets its
+            // content 16dp on both sides. Adding lg again made the sheet
+            // 32dp each side — narrower than the directory it opened from
+            // (Ahmed, 2026-12-18: full width, 16dp both sides, no shift).
             .padding(
-                start = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-                end = RafeeqSpacing.lg, bottom = 96.dp, // clear of the floating R button
+                top = RafeeqSpacing.md,
+                bottom = 96.dp, // clear of the floating R button
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {

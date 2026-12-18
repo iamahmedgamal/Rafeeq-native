@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -233,11 +234,16 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             onClose = { scanning = false },
                         )
                     }
-                    // Field and button share one 56dp height: the field's
-                    // natural height next to a 38dp chip read as two
-                    // mismatched controls (screenshot 95-directory-en).
+                    // Field and button share one height, at least the
+                    // field's natural 56dp: the field's natural height
+                    // next to a 38dp chip read as two mismatched controls
+                    // (screenshot 95-directory-en). A fixed 48dp squeezed
+                    // the field under its floating label and the button
+                    // under its 50dp action height, and neither could
+                    // grow with the system font size; IntrinsicSize.Min
+                    // lets the taller child set the row, both fill it.
                     Row(
-                        modifier = Modifier.height(48.dp),
+                        modifier = Modifier.heightIn(min = 56.dp).height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                     ) {
@@ -294,7 +300,13 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     fontSize = RafeeqType.caption,
                     color = LocalRafeeq.current.mutedText,
                 )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                // End padding like the category row below: the last
+                // verdict chip scrolls fully into view with a margin
+                // instead of stopping flush against the edge.
+                LazyRow(
+                    contentPadding = PaddingValues(end = RafeeqSpacing.xl),
+                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                ) {
                     item {
                         RfChip(ProductsSearchAssistantChrome.tr("الكل"), classification == ProductLogic.CLASS_ALL) {
                             classification = ProductLogic.CLASS_ALL
@@ -351,9 +363,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             // Fixed height, not fillMaxHeight: inside a
                             // LazyColumn item the height constraint is the
                             // whole viewport, so filling it would blow the
-                            // item up to screen height. 44dp covers the chip.
+                            // item up to screen height. 48dp matches the
+                            // chip's own minimum height, so the fade covers
+                            // the whole chip edge, not a band across it.
                             Modifier.align(Alignment.CenterEnd)
-                                .width(40.dp).height(44.dp)
+                                .width(40.dp).height(48.dp)
                                 .background(
                                     Brush.horizontalGradient(
                                         if (rtl) listOf(fade, fade.copy(alpha = 0f))
@@ -498,7 +512,10 @@ private fun EmptyProducts(title: String, body: String) {
     ) {
         Icon(
             painterResource(R.drawable.lucide_search), contentDescription = null,
-            tint = LocalRafeeq.current.brand, modifier = Modifier.size(28.dp),
+            // brandText, not brand: brand is a palette field (no import
+            // needed), but on the night background it measures ~3.2:1;
+            // brandText is the same hue at readable strength both themes.
+            tint = LocalRafeeq.current.brandText, modifier = Modifier.size(28.dp),
         )
         Text(title, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
         MutedText(body)
