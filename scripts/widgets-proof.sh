@@ -1149,7 +1149,9 @@ longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/de
 # النسخة اللي كان فيها استنى ٤٠ ثانية + am start -W: يعني الإصلاح ده نفسه هو اللي كسر الفتح. رجّعنا
 # الطريقة اللي كانت بتفتح فعلًا في النهاري والليلي (force-stop + am start + ١٠ ثواني)، والفتح بقى
 # بخطة بديلة مجرّبة في نفس الوركفلو: monkey -p ... LAUNCHER (هي اللي بتفتح 00-first-run).
-restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10; clear_overlays || true; }
+# الفتح بـmonkey مش بـam start: نفس الطريقة اللي الوركفلو بيفتح بيها 00-first-run، وبتنجح كل مرة.
+# رن 50347661325 (دلتا): products_sheet رجع بفشل والشاشة كانت اللانشر — التطبيق ما فتحش من am start.
+restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10; clear_overlays || true; }
 
 # 81: المصادر — «حسابي» ← «مصادر المعلومات»
 restart_home
