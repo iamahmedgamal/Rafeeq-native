@@ -923,21 +923,29 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 trip.className?.let { BusPill(it) }
                 trip.durationMin?.let { BusMuted(TransitServicesChrome.tr("المدة: {minutes} دقيقة", mapOf("minutes" to (it)))) }
             }
-            when {
-                isSnapshot && trip.priceNoteAr != null -> BusAmber(trip.priceNoteAr)
-                trip.fareEgp != null -> Text(
-                    TransitServicesChrome.tr("السعر: {price} ج.م", mapOf("price" to (fmtEgp(trip.fareEgp)))),
-                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold,
-                )
-                else -> BusMuted(TransitServicesChrome.tr("السعر غير مذكور"))
-            }
-            when (val availability = trip.availability()) {
-                is BusAvailability.Available -> {
-                    val count = availability.seatsRemaining
-                    BusPill(if (count != null) TransitServicesChrome.tr("متاح · {count} مقعد", mapOf("count" to (count))) else TransitServicesChrome.tr("متاح"))
+            // Price with the seat chip beside it (Muse, 2026-12-18):
+            // count at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0,
+            // and no chip at all when the answer carried no count — a
+            // booked-out verdict without a count still shows «مفيش مقاعد».
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            ) {
+                when {
+                    isSnapshot && trip.priceNoteAr != null -> BusAmber(trip.priceNoteAr)
+                    trip.fareEgp != null -> Text(
+                        TransitServicesChrome.tr("السعر: {price} ج.م", mapOf("price" to (fmtEgp(trip.fareEgp)))),
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold,
+                    )
+                    else -> BusMuted(TransitServicesChrome.tr("السعر غير مذكور"))
                 }
-                BusAvailability.SoldOut -> BusAmber(TransitServicesChrome.tr("نفدت — الرحلة دي اتباعت"))
-                is BusAvailability.Uncertain -> BusAmber(TransitServicesChrome.tr("التوافر غير مؤكد"))
+                SeatsChip(
+                    when (val availability = trip.availability()) {
+                        is BusAvailability.Available -> availability.seatsRemaining
+                        BusAvailability.SoldOut -> 0
+                        is BusAvailability.Uncertain -> null
+                    },
+                )
             }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),

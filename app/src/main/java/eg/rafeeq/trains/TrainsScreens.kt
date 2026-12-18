@@ -839,11 +839,9 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
-                            Text(
-                                classSeatAr(row),
-                                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
+                            // Seat chip beside/under the fare: «آخر مقاعد»
+                            // under 10, «مفيش مقاعد» at 0 (Muse, 2026-12-18).
+                            eg.rafeeq.app.transit.ui.SeatsChip(row.seatsRemaining)
                         }
                     }
                 }

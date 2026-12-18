@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -225,8 +226,14 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                 }
             }
             val priceLabel = RoutePrice.routePriceLabel(r)
-            if (priceLabel.isNotEmpty()) {
-                Amber(priceLabel)
+            // Seat chip beside the price; hidden when the row carries no
+            // seatsAvailable (null), «آخر مقاعد» under 10, «مفيش مقاعد» at 0.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (priceLabel.isNotEmpty()) Amber(priceLabel, Modifier.weight(1f, fill = false))
+                SeatsChip(TransportPrices.seatsAvailable(r))
             }
         }
     }

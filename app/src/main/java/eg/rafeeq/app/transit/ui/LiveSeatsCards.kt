@@ -2,14 +2,25 @@ package eg.rafeeq.app.transit.ui
 
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.MetroFare
@@ -21,6 +32,14 @@ import eg.rafeeq.app.transit.trainfares.TrainFareLookup
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
 import java.time.Instant
 
 /**
@@ -52,6 +71,43 @@ fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
     SeatsState.SOLD_OUT -> TransitServicesChrome.tr("نفدت المقاعد")
     SeatsState.UNCERTAIN -> TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
     SeatsState.KNOWN -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to (trip.seatsLeft)))
+}
+
+/**
+ * Seat-count chip label beside the price (Muse, 2026-12-18): the count
+ * itself at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0, and
+ * null — chip hidden — when the source carried no count. Missing is
+ * never dressed as zero.
+ */
+fun seatsChipLabel(seats: Int?): String? = when {
+    seats == null || seats < 0 -> null
+    seats == 0 -> TransitServicesChrome.tr("مفيش مقاعد")
+    seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n} مقعد", mapOf("n" to seats))
+    else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
+}
+
+/** The chip itself; renders nothing when [seats] is null. */
+@Composable
+fun SeatsChip(seats: Int?) {
+    val label = seatsChipLabel(seats) ?: return
+    val p = LocalRafeeq.current
+    val low = (seats ?: 0) < 10
+    Box(
+        Modifier.clip(RoundedCornerShape(999.dp))
+            .background(if (low) p.goldSurface else p.statusBadgeFill)
+            .border(1.dp, if (low) p.goldText else p.statusBadgeBorder, RoundedCornerShape(999.dp))
+            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+    ) {
+        Text(
+            label,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontWeight = FontWeight.Bold,
+            color = if (low) p.goldText else p.statusBadgeText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 /** Departure clock "HH:mm" from an ISO wall-clock string, or null. */
@@ -102,13 +158,17 @@ fun LiveSeatsBoardCard(
                                 .ifEmpty { trip.fromName },
                             size = 13,
                         )
-                        // Seats AND the operator's own fare on the same line: a count without the price
-                        // the rider pays is not a usable seat board (Muse, 2026-12-15).
-                        MutedText(
-                            listOfNotNull(boardSeatsLine(trip, result.freshness), fareEgpAr(trip.fareEgp))
-                                .joinToString(" · "),
-                            size = 13,
-                        )
+                        // Fare with the seat chip beside it (Muse, 2026-12-18).
+                        // A stale board shows no count: the age label above
+                        // already says the read is old, and a dressed-up old
+                        // number would read as live.
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                        ) {
+                            fareEgpAr(trip.fareEgp)?.let { MutedText(it, size = 13) }
+                            if (result.freshness == LiveFreshness.LIVE) SeatsChip(trip.seatsLeft)
+                        }
                     }
                 }
             }
