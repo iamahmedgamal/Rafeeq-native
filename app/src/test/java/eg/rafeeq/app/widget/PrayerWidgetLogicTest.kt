@@ -381,9 +381,13 @@ class PrayerWidgetLogicTest {
         assertEquals("1:10 ص", PrayerWidgetLogic.formatTime("25:10"))
         val day = WidgetDay(dateKey = "2026-06-21", fajr = "01:00", sunrise = "03:00", dhuhr = "12:00", asr = "16:00", maghrib = "24:03", isha = "25:10")
         val zone = TimeZone.getTimeZone("Europe/Oslo")
-        assertEquals(
-            PrayerWidgetLogic.instantOf(day.copy(dateKey = "2026-06-22", maghrib = "00:03"), KEY_MAGHRIB, zone),
-            PrayerWidgetLogic.instantOf(day, KEY_MAGHRIB, zone)
-        )
+        // 24:03 on 21 June is 00:03 on 22 June: the day count in the stored value carries it, and the
+        // value is rolled once, not twice. The same clock time written as 00:03 with the 22nd as its
+        // dateKey is a different encoding (a same-day sunset after midnight), and that one still takes
+        // the sunrise roll — the Reykjavik June case depends on it.
+        val canonical = PrayerWidgetLogic.instantOf(day, KEY_MAGHRIB, zone)
+        val sameClockNextDate = PrayerWidgetLogic.instantOf(day.copy(dateKey = "2026-06-22", maghrib = "00:03"), KEY_MAGHRIB, zone)
+        assertEquals(1782079380000L, canonical)                    // 22 June 00:03 Oslo, one roll
+        assertEquals(canonical!! + 24 * 60 * 60 * 1000L, sameClockNextDate)
     }
 }
