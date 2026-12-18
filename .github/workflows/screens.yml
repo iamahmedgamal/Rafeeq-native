@@ -182,6 +182,7 @@ jobs:
             night) LIST=scripts/expected-night.txt ;;
             english) LIST=scripts/expected-english.txt ;;
             delta) LIST=scripts/expected-delta.txt ;;
+            enlight) LIST=scripts/expected-enlight.txt ;;
             sheets) LIST=scripts/expected-sheets.txt ;;
           esac
           test -f "$LIST" || { echo "::error::$LIST is missing"; exit 1; }

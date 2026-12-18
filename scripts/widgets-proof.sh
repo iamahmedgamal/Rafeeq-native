@@ -907,6 +907,26 @@ ensure_app() { # المسار المُجرَّب: restart_home زي باقي ا�
   return 1
 }
 
+enlight_phase() {
+# التركيبة الرابعة: إنجليزي فاتح. الشاشات اللي بتفرق فيها الألوان فعلاً — الرئيسية والخدمات
+# والمنتجات وحسابي والقطارات — عشان الأربع تركيبات تبقى مغطّية مش مفترضة (ميوز، ١٨ ديسمبر).
+set_lang light en
+ensure_app || log "enlight: التطبيق ما فتحش بعد ٣ محاولات"
+probe 94b-home-en-light 'Main sections|Prayer times' 20 || true
+restart_home
+tapscroll "Get your paperwork done" "خلّص ورقك" >/dev/null 2>&1 || true
+sleep 8; clear_overlays || true
+probe 94c-services-en-light 'Services directory|دليل الخدمات' 20 || true
+set_lang light en
+products_sheet 94d-products-en-light "coca" 'Boycott' || true
+set_lang light en
+restart_home
+goto "My account" >/dev/null 2>&1 || tap "حسابي" >/dev/null 2>&1 || true
+sleep 6; clear_overlays || true
+probe 94e-account-en-light 'My account|Settings|Profile' 20 || true
+log "remaining on this phase: $(remaining_list scripts/expected-enlight.txt)"
+}
+
 delta_phase() {
 # مرحلة الدلتا: الشغل اللي دخل بعد الطقم الأساسي (ميوز، ١٨ ديسمبر). لقطات قليلة لكل تغيير.
 # 78: بطاقة مشاركة الصلاة في الوضع الإنجليزي — السطر اللي كان بيخليها عربي دايمًا.
@@ -1423,6 +1443,7 @@ case "${PHASE:-all}" in
   english) english_phase ;;
   sheets) sheets_phase ;;
   delta) delta_phase ;;
+  enlight) enlight_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 report_remaining "scripts/expected-${PHASE:-day}.txt"
