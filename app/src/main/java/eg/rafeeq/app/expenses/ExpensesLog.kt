@@ -331,13 +331,15 @@ object ExpensesLog {
     fun loadExpenses(store: ExpensesKeyValue?, now: Instant): List<Expense> =
         eg.rafeeq.app.storage.StoredRead.valueOrEmpty(loadExpensesState(store, now))
 
-    fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean = try {
+    fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean {
         if (store == null) return false
-        val deleted = tombstones(store)
-        store.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
-        true
-    } catch (e: Exception) {
-        false
+        return try {
+            val deleted = tombstones(store)
+            store.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     fun loadStartDay(store: ExpensesKeyValue?): Int = try {
@@ -347,12 +349,14 @@ object ExpensesLog {
         1
     }
 
-    fun saveStartDay(day: Any?, store: ExpensesKeyValue?): Boolean = try {
+    fun saveStartDay(day: Any?, store: ExpensesKeyValue?): Boolean {
         if (store == null) return false
-        store.set(EXPENSES_SETTINGS_KEY, Json.write(mapOf("startDay" to clampStartDay(day))))
-        true
-    } catch (e: Exception) {
-        false
+        return try {
+            store.set(EXPENSES_SETTINGS_KEY, Json.write(mapOf("startDay" to clampStartDay(day))))
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     /** Newest first: by date, then by time added. */

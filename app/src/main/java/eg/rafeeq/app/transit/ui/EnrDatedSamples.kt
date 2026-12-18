@@ -28,7 +28,7 @@ private fun money(v: Any?) = java.text.DecimalFormat("#,##0.###", java.text.Deci
     val groups = datesMap[date] ?: datesMap.values.first(); val routes = groups.keys.toList()
     if (routes.isEmpty()) return
     val selected = if (groups.containsKey(route)) route else routes.first()
-    fun label(k: String) = k.split("->").joinToString(" " + routeArrow() + " ") { TransitServicesChrome.tr(T.strOr(stations[it]).ifEmpty { it }) }
+    @Composable fun label(k: String) = k.split("->").joinToString(" " + routeArrow() + " ") { TransitServicesChrome.tr(T.strOr(stations[it]).ifEmpty { it }) }
     val rows = (groups[selected] ?: emptyList()).filter { row ->
         search.isEmpty() || Catalog.searchKey((listOf(row["no"]) + T.jrows(row["fares"]).map { it.getOrNull(0) }).joinToString(" ") { T.str(it) }).contains(Catalog.searchKey(search))
     }

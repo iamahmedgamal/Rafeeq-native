@@ -7,6 +7,10 @@ import eg.rafeeq.app.i18n.HomeProfileChrome
  * matching Arabic message text: a server wording change must not silently
  * break the mapping. Unknown codes and legacy text-only responses fall back
  * to one generic translated message; raw server text is never shown.
+ * Callers pass only the response's `code` field (ProfileLane does); the
+ * server's `error`/`message` text is never read, matched, or displayed.
+ * Guard: scripts/pre-push-check.py section 3 (stable-code keys, no text
+ * matching, every message key present in HomeProfileChrome).
  */
 object ProfileSaveErrors {
     private val KEYS = mapOf(

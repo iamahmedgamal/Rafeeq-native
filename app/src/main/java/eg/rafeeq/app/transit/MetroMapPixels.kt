@@ -16,6 +16,12 @@ package eg.rafeeq.app.transit
  * on both lines, while جمال عبد الناصر and العتبة are drawn at a different
  * point on line 3 than on lines 1/2. [stationPixel] keeps the web overlay's
  * last-wins lookup (line order below), so both surfaces mark the same spot.
+ *
+ * i18n-exempt: data — the station names here are lookup keys spelled exactly
+ * as in METRO_LINES, not display copy. Never wrap them in tr() or count them
+ * as untranslated strings: a translated key finds no pixel. Display names
+ * are translated where they are shown, not here.
+ * Guard: scripts/pre-push-check.py section 6.
  */
 object MetroMapPixels {
     const val WIDTH = 2676

@@ -806,10 +806,12 @@ def num(pat):
         m = re.search(pat, t)
         if m: return int(m.group(1))
     return None
-total = num(r'^الكل (\d+)$')
-boycott = num(r'^مقاطعة (\d+)$')
-reviewed = num(r'^مش مقاطعة (\d+)$')
-unclassified = num(r'^مش في قائمة المقاطعة — غير مؤكد (\d+)$')
+# The counts are one line under the verdict chips («الكل 6564 · مقاطعة 211 · مش مقاطعة 164 ·
+# مش في قائمة المقاطعة — غير مؤكد 6189»), so each figure is searched inside that node.
+total = num(r'الكل (\d+)')
+boycott = num(r'مقاطعة (\d+)')
+reviewed = num(r'مش مقاطعة (\d+)')
+unclassified = num(r'مش في قائمة المقاطعة — غير مؤكد (\d+)')
 line = 'الكل=%s مقاطعة=%s مش مقاطعة=%s غير مؤكد=%s' % (total, boycott, reviewed, unclassified)
 if None in (total, boycott, reviewed, unclassified):
     line += ' | أرقام ناقصة على الشاشة'

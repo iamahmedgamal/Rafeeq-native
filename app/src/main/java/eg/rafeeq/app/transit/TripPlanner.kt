@@ -11,6 +11,12 @@ package eg.rafeeq.app.transit
  * and a microbus stand shows no fare at all — microbus fares are never
  * displayed in Rafeeq. A mode with no recorded option returns an empty list
  * and the screen says so plainly.
+ *
+ * i18n-exempt: matching-data — norm()'s Regexes, CITY_GROUPS and the place
+ * names in aliasSet() match recorded route/station data as spelled there;
+ * input vocabulary, not UI copy. Never wrap them in tr() or count them as
+ * untranslated strings: a translated place name matches nothing in the data.
+ * Guard: scripts/pre-push-check.py section 6.
  */
 object TripPlanner {
 

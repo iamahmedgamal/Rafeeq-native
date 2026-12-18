@@ -7,6 +7,11 @@ thirty-five minute build:
   1. `p.brandText` used in a file that never imported it -> compile error (run 50089306513).
   2. `Chrome.tr("...")` with a key that is missing from that Chrome's `en` map, or a key written
      in Latin words instead of the Arabic source string -> the English screen falls back to Arabic.
+  3. ProfileSaveErrors keyed by anything but a stable server code, matching/showing raw server
+     text, or pointing at a message key HomeProfileChrome does not have.
+  6. Matching vocabulary (Regex/synonyms) and source data (station keys, devotional texts)
+     counted as translation debt, or wrapped in tr() — those files carry an `i18n-exempt:`
+     marker and are registered below; the marker and the registry must agree.
 
 Exit code 0 = clean. Exit code 1 = the tree must not be pushed.
 """
@@ -86,17 +91,32 @@ for path in SRC.rglob("*.kt"):
             problems.append(f'{where}: {obj}.tr("{key}") — مفتاح لاتيني بلا نص عربي، لازم النص العربي المصدر')
 
 # 3) A message map that points at a key the dictionary does not have shows Arabic in English mode.
+#    ProfileSaveErrors is keyed by the server's stable `code` only: a key that is not a code
+#    (Arabic message text, say) or any matching/reading of raw server text is a defect, because
+#    a server wording change would silently break the mapping or leak untranslated text.
+#    A missing map file is a problem, never a silent skip (an earlier entry pointed at a
+#    path and dictionary that do not exist, and this whole check quietly did nothing).
 MAPS = {
-    "lanes/ProfileSaveErrors.kt": "LanesChrome",
+    "profile/ProfileSaveErrors.kt": "HomeProfileChrome",
 }
 for rel, chrome in MAPS.items():
     path = SRC / "eg" / "rafeeq" / "app" / rel
     if not path.exists():
+        problems.append(f"{rel}: ملف خريطة رسائل مش موجود — حدّث MAPS في pre-push-check")
         continue
-    for m in re.finditer(r'"((?:[^"\\]|\\.)*)"\s+to\s+"((?:[^"\\]|\\.)*)"', path.read_text(encoding="utf-8")):
-        target = m.group(2)
+    text = path.read_text(encoding="utf-8")
+    for m in re.finditer(r'"((?:[^"\\]|\\.)*)"\s+to\s+"((?:[^"\\]|\\.)*)"', text):
+        code, target = m.group(1), m.group(2)
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", code):
+            problems.append(f'{rel}: "{code[:50]}" — مفتاح الخريطة لازم كود سيرفر ثابت، مش نص رسالة')
         if target not in CHROME.get(chrome, set()):
             problems.append(f"{rel}: \"{target[:50]}\" — مفيش ترجمة في {chrome}")
+    for pat, why in (
+        (r"\.startsWith\(", "مطابقة بداية نص"),
+        (r'optString\("(?:error|message|msg)"\)', "قراءة نص رسالة السيرفر"),
+    ):
+        if re.search(pat, text):
+            problems.append(f"{rel}: {why} — الأكواد الثابتة بس، نص السيرفر ما يتماتش ولا يتعرض")
 
 
 # 4) Kotlin file order: @file: annotations first, then package, then imports.
@@ -127,7 +147,46 @@ for path in SRC.rglob("*.kt"):
             if "when" in prev and prev.endswith("{"):
                 problems.append(f"{path.relative_to(ROOT)}:{i+1}: فرع when فقد شرطه/سهمه")
 
-print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked}")
+# 6) Matching vocabulary and source data are not translation debt. Regex patterns and synonym
+#    lists match the user's own words; station names in MetroMapPixels are lookup keys; the
+#    daily deck is the devotional source text itself. Wrapping any of that in tr() breaks the
+#    match/lookup or replaces the sourced text, and counting its Arabic literals as untranslated
+#    inflates the debt with strings that must stay Arabic. Each file declares itself with an
+#    `i18n-exempt: <kind>` marker; this registry and the markers must agree, the exempt literal
+#    count is reported separately from the tr() count, and tr() is refused where it can only
+#    mean a pattern/key/text got translated. AssistantGuidance is the one mixed file: its
+#    patterns are exempt, its answer sentences are copy and stay in tr() (checked in section 2),
+#    so only tr() inside a Regex is refused there.
+EXEMPT = {
+    "assistant/AssistantGuidance.kt": "matching-data",
+    "transit/TripPlanner.kt": "matching-data",
+    "search/SearchAliases.kt": "matching-data",
+    "transit/MetroMapPixels.kt": "data",
+    "cards/DailyCardDeck.kt": "data",
+}
+NO_TR = set(EXEMPT) - {"assistant/AssistantGuidance.kt"}
+exempt_literals = 0
+for rel, kind in EXEMPT.items():
+    path = SRC / "eg" / "rafeeq" / "app" / rel
+    if not path.exists():
+        problems.append(f"{rel}: ملف معفى من عدّاد الترجمة مش موجود — حدّث سجل الإعفاء في pre-push-check")
+        continue
+    text = path.read_text(encoding="utf-8")
+    if f"i18n-exempt: {kind}" not in text:
+        problems.append(f"{rel}: مفيش تعليق i18n-exempt: {kind} — الإعفاء لازم يكون معلن في الملف")
+    # Arabic literals that are themselves tr() keys are translation source, not exempt data
+    # (AssistantGuidance's answer sentences); everything else Arabic here is matching/data.
+    exempt_literals += sum(
+        1 for m in re.finditer(r'(?<!\.tr\()"(?:[^"\\]|\\.)*"', text) if ARABIC.search(m.group(0))
+    )
+    if rel in NO_TR and re.search(r"\.tr\(", text):
+        problems.append(f"{rel}: tr() في ملف داتا/مطابقة معفى — الأنماط والمفاتيح والنصوص المصدر ما تترجمش")
+    for i, line in enumerate(text.splitlines(), 1):
+        if "Regex(" in line and ".tr(" in line:
+            problems.append(f"{rel}:{i}: tr() جوه Regex — النمط ما يترجمش")
+
+print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked} | "
+      f"exempt matching/data literals (not translation debt): {exempt_literals}")
 if problems:
     print(f"FAILED: {len(problems)} مشكلة")
     for p in problems:
