@@ -43,9 +43,9 @@ data class LiveTrip(
     val bookingUrl: String? = null,
 ) {
     val seatsState: SeatsState
-        get() = when (seatsLeft) {
-            null -> SeatsState.UNCERTAIN
-            0 -> SeatsState.SOLD_OUT
+        get() = when {
+            seatsLeft == null || seatsLeft < 0 -> SeatsState.UNCERTAIN
+            seatsLeft == 0 -> SeatsState.SOLD_OUT
             else -> SeatsState.KNOWN
         }
 }
@@ -56,15 +56,35 @@ data class LiveSeatsResult(
     val trips: List<LiveTrip>,
     val fetchedAt: Instant,
     val bookingUrl: String?,
+    /** How long this read may call itself live; the engine passes the source's own window. */
+    val liveWindowMs: Long = LiveSeatsEngine.LIVE_WINDOW_MS,
 ) {
-    /** Arabic stale label, Western digits; null when live. */
-    fun staleLabelAr(now: Instant): String? = when (freshness) {
+    /**
+     * Freshness at display time, not fetch time: a board fetched live and
+     * left open past its live window is stale, however it was labelled
+     * when it arrived. Its counts must stop reading as live with it.
+     */
+    fun effectiveFreshness(now: Instant): LiveFreshness =
+        if (freshness == LiveFreshness.LIVE &&
+            now.toEpochMilli() - fetchedAt.toEpochMilli() > liveWindowMs
+        ) LiveFreshness.STALE else freshness
+
+    /** Arabic stale label with its age, Western digits; null while truly live. */
+    fun staleLabelAr(now: Instant): String? = when (effectiveFreshness(now)) {
         LiveFreshness.LIVE -> null
-        LiveFreshness.UNAVAILABLE -> "المقاعد مش متاحة دلوقتي"
-        LiveFreshness.STALE -> {
-            val mins = ((now.toEpochMilli() - fetchedAt.toEpochMilli()) / 60_000).coerceAtLeast(1)
-            TransitServicesChrome.tr("آخر تحديث من {n} دقيقة", mapOf("n" to mins))
-        }
+        LiveFreshness.UNAVAILABLE -> TransitServicesChrome.tr("المقاعد مش متاحة دلوقتي")
+        LiveFreshness.STALE -> staleAgeLabelAr(fetchedAt, now) + " · " +
+            TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+    }
+}
+
+/** «آخر تحديث من N دقيقة/ساعة/يوم» — the age in the unit a person reads, never 10080 minutes. */
+internal fun staleAgeLabelAr(fetchedAt: Instant, now: Instant): String {
+    val mins = ((now.toEpochMilli() - fetchedAt.toEpochMilli()) / 60_000).coerceAtLeast(1)
+    return when {
+        mins < 120 -> TransitServicesChrome.tr("آخر تحديث من {n} دقيقة", mapOf("n" to mins))
+        mins < 48 * 60 -> TransitServicesChrome.tr("آخر تحديث من {n} ساعة", mapOf("n" to mins / 60))
+        else -> TransitServicesChrome.tr("آخر تحديث من {n} يوم", mapOf("n" to mins / (24 * 60)))
     }
 }
 
@@ -122,13 +142,12 @@ class LiveSeatsEngine(
         val key = "$operator|$fromId>$toId@$date"
         val cached = cache[key]
         val t = now()
-        fun staleOrUnavailable(): LiveSeatsResult =
-            cached?.let { LiveSeatsResult(operator, LiveFreshness.STALE, it.trips, it.fetchedAt, source.bookingUrl) }
-                ?: LiveSeatsResult(operator, LiveFreshness.UNAVAILABLE, emptyList(), t, source.bookingUrl)
-
         val window = source.liveWindowMs(date, t)
+        fun staleOrUnavailable(): LiveSeatsResult =
+            cached?.let { LiveSeatsResult(operator, LiveFreshness.STALE, it.trips, it.fetchedAt, source.bookingUrl, window) }
+                ?: LiveSeatsResult(operator, LiveFreshness.UNAVAILABLE, emptyList(), t, source.bookingUrl, window)
         if (cached != null && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= window) {
-            return LiveSeatsResult(operator, LiveFreshness.LIVE, cached.trips, cached.fetchedAt, source.bookingUrl)
+            return LiveSeatsResult(operator, LiveFreshness.LIVE, cached.trips, cached.fetchedAt, source.bookingUrl, window)
         }
         if (operator in breakerOpen) return staleOrUnavailable()
         backoffUntil[operator]?.let { if (t.isBefore(it)) return staleOrUnavailable() }
@@ -162,13 +181,13 @@ class LiveSeatsEngine(
             fresh.isEmpty() -> {
                 consecutiveFailures.remove(operator)
                 // Answered empty: never stored (empty != no route).
-                cached?.let { LiveSeatsResult(operator, LiveFreshness.STALE, it.trips, it.fetchedAt, source.bookingUrl) }
-                    ?: LiveSeatsResult(operator, LiveFreshness.LIVE, emptyList(), t, source.bookingUrl)
+                cached?.let { LiveSeatsResult(operator, LiveFreshness.STALE, it.trips, it.fetchedAt, source.bookingUrl, window) }
+                    ?: LiveSeatsResult(operator, LiveFreshness.LIVE, emptyList(), t, source.bookingUrl, window)
             }
             else -> {
                 consecutiveFailures.remove(operator)
                 cache[key] = Entry(fresh, t)
-                LiveSeatsResult(operator, LiveFreshness.LIVE, fresh, t, source.bookingUrl)
+                LiveSeatsResult(operator, LiveFreshness.LIVE, fresh, t, source.bookingUrl, window)
             }
         }
     }

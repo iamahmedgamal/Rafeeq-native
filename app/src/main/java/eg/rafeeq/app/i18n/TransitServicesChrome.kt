@@ -1465,6 +1465,8 @@ object TransitServicesChrome {
         "قطار {name}" to "Train {name}",
         "المقاعد مش متاحة دلوقتي" to "Seats are not available right now",
         "آخر تحديث من {n} دقيقة" to "Last update {n} minutes ago",
+        "آخر تحديث من {n} ساعة" to "Last update {n} hours ago",
+        "آخر تحديث من {n} يوم" to "Last update {n} days ago",
         // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
         "التصنيفات: {source}" to "Categories: {source}",
         "إلغاء التصنيف" to "Clear category",

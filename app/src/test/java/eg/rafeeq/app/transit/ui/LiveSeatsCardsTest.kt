@@ -1,9 +1,12 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.transit.liveseats.LiveFreshness
+import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
 import eg.rafeeq.app.transit.liveseats.LiveTrip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.Instant
 
 class LiveSeatsCardsTest {
     @Test fun oldCountsCannotPromiseOrDenySeats() {
@@ -14,6 +17,44 @@ class LiveSeatsCardsTest {
 
     @Test fun freshZeroStillMeansSoldOut() {
         assertEquals("نفدت المقاعد", boardSeatsLine(trip(0), eg.rafeeq.app.transit.liveseats.LiveFreshness.LIVE))
+    }
+
+    private fun board(freshness: LiveFreshness, fetchedAt: Instant) = LiveSeatsResult(
+        operator = "enr", freshness = freshness, trips = listOf(trip(9)),
+        fetchedAt = fetchedAt, bookingUrl = null,
+    )
+
+    @Test fun liveBoardLeftOpenPastItsWindowDropsTheCount() {
+        val fetchedAt = Instant.parse("2026-12-18T10:00:00Z")
+        val live = board(LiveFreshness.LIVE, fetchedAt)
+        // Inside the 15-minute window: count shows, no age label.
+        val inside = fetchedAt.plusSeconds(14 * 60)
+        assertEquals(LiveFreshness.LIVE, live.effectiveFreshness(inside))
+        assertEquals("آخر مقاعد · 9 مقعد", boardChipLabel(trip(9), live, inside))
+        assertNull(live.staleLabelAr(inside))
+        // Left open past the window: the same read is stale, the chip
+        // count is gone, and the age label says so above the trips.
+        val aged = fetchedAt.plusSeconds(16 * 60)
+        assertEquals(LiveFreshness.STALE, live.effectiveFreshness(aged))
+        assertNull(boardChipLabel(trip(9), live, aged))
+        assertNull(boardChipLabel(trip(0), live, aged))
+        assertEquals(
+            "آخر تحديث من 16 دقيقة · المقاعد غير مؤكدة — اتأكد وقت الحجز",
+            live.staleLabelAr(aged),
+        )
+    }
+
+    @Test fun staleAgeReadsInHoursAndDaysNotThousandsOfMinutes() {
+        val now = Instant.parse("2026-12-18T10:00:00Z")
+        assertEquals(
+            "آخر تحديث من 3 ساعة · المقاعد غير مؤكدة — اتأكد وقت الحجز",
+            board(LiveFreshness.STALE, now.minusSeconds(3 * 3600)).staleLabelAr(now),
+        )
+        assertEquals(
+            "آخر تحديث من 2 يوم · المقاعد غير مؤكدة — اتأكد وقت الحجز",
+            board(LiveFreshness.STALE, now.minusSeconds(2 * 24 * 3600)).staleLabelAr(now),
+        )
+        assertNull(boardChipLabel(trip(49), board(LiveFreshness.STALE, now.minusSeconds(3600)), now))
     }
 
     @Test fun rejectsInfiniteFare() {
