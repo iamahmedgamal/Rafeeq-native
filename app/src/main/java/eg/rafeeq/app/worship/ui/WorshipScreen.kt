@@ -629,6 +629,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 times = PrayerCalendar.TIMES_LIST.map { (key, label) ->
                     label to PrayerCalendar.formatPrayerTime(state.today?.timings?.get(key), key = key)
                 },
+                // ضاع في دمج ‎cd0a77db: بطاقة المشاركة كانت بتفضل عربي في الوضع الإنجليزي.
+                english = eg.rafeeq.app.i18n.Strings.lang == "en",
             )
         }
     }
@@ -716,7 +718,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             }
         )
         val streak = Khatma.streak(khatmaDays, LocalDate.parse(todayKey))
-        if (streak > 0) MutedText("$streak ${if (streak == 1) "يوم" else "أيام"} ورا بعض")
+        if (streak > 0) MutedText(if (streak == 1) WorshipChrome.tr("{n} يوم ورا بعض", mapOf("n" to streak)) else WorshipChrome.tr("{n} أيام ورا بعض", mapOf("n" to streak)))
         // Worship.jsx:1316 - an optional daily reminder: the time field, «إلغاء» once one is set, and a note
         // when the notification could not be scheduled.
         FlowRow(
@@ -819,7 +821,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     RfCard {
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
-        Text("${ltr("$doneCount / 5")} فروض", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
+        Text(WorshipChrome.tr("{x} / 5 فروض", mapOf("x" to ltr("$doneCount / 5"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {
                 val on = todayLog[key] == true

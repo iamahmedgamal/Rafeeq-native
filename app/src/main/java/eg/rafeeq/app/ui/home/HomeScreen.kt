@@ -282,6 +282,9 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
     }
 }
 
+/** Physical-right lane (dp) keeping the vault card's lock/chevron clear of the Ask FAB. Guarded by VaultFabLaneTest. */
+const val VAULT_FAB_LANE_DP = 64
+
 /** Vault entry on Home, above the sections grid, so it is reachable without scrolling the grid. */
 @Composable
 fun VaultHomeCard(onClick: () -> Unit) {
@@ -290,12 +293,20 @@ fun VaultHomeCard(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(20.dp))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
-        // Physical-right lane for the Ask FAB (screenshot 7089cae9): at the top
-        // scroll position the FAB sat exactly over this card's lock icon.
-        // 54dp lane = FAB 44dp + 14dp edge margin + 12dp gap - 16dp screen
-        // padding, same lane as the sections heading; never `start`, which
-        // flips to the left in English while the FAB stays physical right.
-        .padding(PaddingValues.Absolute(left = RafeeqSpacing.lg, right = 54.dp, top = RafeeqSpacing.sm, bottom = RafeeqSpacing.sm)),
+        // Physical-right lane for the Ask FAB (screenshots 7089cae9 and
+        // 60-home on 73651db3): at the top scroll position the FAB sat
+        // exactly over this card's lock icon. The first lane (54dp, in
+        // 87d82ee1) was on muse/working but did not show in the merged
+        // screenshot tree, so it is strengthened and guarded by
+        // VaultFabLaneTest: a merge that drops it now fails a test
+        // instead of silently covering the lock again.
+        // 64dp lane inside the card + 16dp screen padding puts the lock's
+        // right edge 80dp from the screen edge; the FAB touch target
+        // (48dp, 12dp from the edge) ends 60dp from the edge, so the lock
+        // clears even the touch target by 20dp in Arabic, and the chevron
+        // clears it the same way in English. Never `start`, which flips
+        // to the left in English while the FAB stays physical right.
+        .padding(PaddingValues.Absolute(left = RafeeqSpacing.lg, right = VAULT_FAB_LANE_DP.dp, top = RafeeqSpacing.sm, bottom = RafeeqSpacing.sm)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
