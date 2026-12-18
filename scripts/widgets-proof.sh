@@ -1544,6 +1544,63 @@ adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|AndroidRunti
 log "diag: crash buffer=$(wc -l < "$OUT/diag-crash.log" 2>/dev/null || echo 0) سطر · مفلتر=$(wc -l < "$OUT/diag-logcat.txt" 2>/dev/null || echo 0) سطر"
 log "diag: التطبيق في المقدمة بعد الضغط؟ $(grep -c 'eg.rafeeq.app' "$OUT/diag-resumed-after.txt" 2>/dev/null || echo 0)"
 }
+diag_step() { # diag_step <n> <label> — بيسجّل الشاشة + الـresumed activity + crash buffer بعد كل خطوة
+  dump; keep "diag2-$1"
+  texts > "$OUT/diag2-$1-text.txt"
+  adb shell dumpsys activity activities 2>/dev/null | grep -E "topResumedActivity|mResumedActivity" > "$OUT/diag2-$1-resumed.txt" || true
+  adb logcat -b crash -d > "$OUT/diag2-$1-crash.log" 2>&1 || true
+  adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|FATAL|AndroidRuntime: " > "$OUT/diag2-$1-logcat.txt" 2>&1 || true
+  log "diag2 [$1] $2 | الشاشة: $(head -c 160 "$OUT/diag2-$1-text.txt") | crash=$(grep -cE 'FATAL|Exception' "$OUT/diag2-$1-crash.log" 2>/dev/null || echo 0)"
+}
+diag2_phase() {
+# تشخيص تدريجي (طلب الوالد، ١٨ ديسمبر): كل خطوة بتتسجّل لوحدها، عشان يبان مين نجح ومين وقع.
+ensure_app || log "diag2: التطبيق ما فتحش"
+set_lang dark ar
+adb logcat -c >/dev/null 2>&1 || true
+adb logcat -b crash -c >/dev/null 2>&1 || true
+diag_step 0 "بعد الفتح"
+tapscroll "دليل المنتجات" "Products directory" >/dev/null 2>&1 || true
+sleep 8; clear_overlays || true
+diag_step 1 "بعد دوس كارت دليل المنتجات"
+type_text "coca" 2 || log "diag2: الكتابة ما ثبتتش"
+sleep 5
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+sleep 3; dump
+diag_step 2 "بعد كتابة coca وقفل الكيبورد"
+xy=$(python3 - /tmp/ui.xml <<'PYCARD2'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best=None
+for n in root.iter('node'):
+    t=(n.get('text') or '').strip()
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    if re.match(r'^(Results|النتايج|النتائج)\b', t): best=tuple(map(int,m.groups()))
+if not best: raise SystemExit(1)
+x1,y1,x2,y2=best
+print(360, min(y2+140, 2050))
+PYCARD2
+) || true
+if [ -n "${xy:-}" ]; then
+  log "diag2: أول كارت عند $xy"; adb shell input tap ${xy%% *} ${xy##* } || true
+else
+  log "diag2: هيدر النتايج مش موجود — مفيش ضغط على كارت"
+fi
+sleep 7; dump
+diag_step 3 "بعد دوس أول نتيجة"
+tapx "المصادر" >/dev/null 2>&1 || tap "المصادر" >/dev/null 2>&1 || log "diag2: زرار المصادر مش في الشجرة"
+sleep 6; dump
+diag_step 4 "بعد دوس المصادر"
+# لو الشيت فتح، اللقطة دي هي المطلوبة
+if grep -q "المصادر" /tmp/ui.xml; then
+  probe 79-sources-open 'المصادر' 15 || true
+else
+  log "diag2: شيت المصادر مش في الشجرة بعد الضغط"
+fi
+adb logcat -b crash -d > "$OUT/diag2-crash-final.log" 2>&1 || true
+adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|FATAL|Exception" > "$OUT/diag2-logcat-final.txt" 2>&1 || true
+log "diag2: خلص — crash النهائي=$(grep -cE 'FATAL|Exception' "$OUT/diag2-crash-final.log" 2>/dev/null || echo 0)"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1554,6 +1611,7 @@ case "${PHASE:-all}" in
   enlight) enlight_phase ;;
   smoke) smoke_phase ;;
   diag) diag_sources_phase ;;
+  diag2) diag2_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
