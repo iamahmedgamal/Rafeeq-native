@@ -4,6 +4,7 @@ import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -105,10 +106,15 @@ fun SubscriptionCard(
     val paper = if (dark) p.night else p.paper
     val lineC = p.divider.copy(alpha = 0.7f)
     val shape = RoundedCornerShape(FusionTokens.panelRadius)
-    // Nile -> brand, never brand -> brandLight: paper text on the
-    // brandLight end measured 1.37:1. Both ends of this gradient now
-    // carry the light label.
-    val grad = Brush.horizontalGradient(listOf(p.nile, p.brand))
+    // Brand -> Nile, physical left to right, never brandLight: paper
+    // text on the brandLight end measured 1.37:1, and both ends of
+    // this gradient carry the light label. Direction matches the
+    // paywall band: dark Nile at the Arabic start (right), visible
+    // teal at the left edge, where Nile melted into the night
+    // background and the button read as faded/clipped (85-90). The
+    // gradient buttons below also take a 1dp brand border so the
+    // edge stays defined in both themes.
+    val grad = Brush.horizontalGradient(listOf(p.brand, p.nile))
     Surface(modifier.fillMaxWidth(), shape = shape, color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, lineC), shadowElevation = 1.dp) {
         Column {
             Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight).clickable2 { expanded = !expanded }.padding(horizontal = FusionTokens.pageMargin, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -229,7 +235,7 @@ fun SubscriptionCard(
                                     plans.chunked(2).forEach { planRow ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         planRow.forEach { plan ->
-                                            Box(Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(grad).clickable2(!playBusy) {
+                                            Box(Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(grad).border(1.dp, p.brand.copy(alpha = 0.55f), RoundedCornerShape(FusionTokens.actionRadius)).clickable2(!playBusy) {
                                                 if (!playGuard.compareAndSet(false, true)) return@clickable2
                                                 playBusy = true; playMsg = ""
                                                 scope.launch {
@@ -290,7 +296,7 @@ fun SubscriptionCard(
                                 }
                             }
                             val can = SubscriptionLogic.canRedeem(code, busy)
-                            Box(Modifier.heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(grad).clickable2(can) {
+                            Box(Modifier.heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(grad).border(1.dp, p.brand.copy(alpha = 0.55f), RoundedCornerShape(FusionTokens.actionRadius)).clickable2(can) {
                                 if (!promoGuard.compareAndSet(false, true)) return@clickable2
                                 busy = true; msg = "" to ""
                                 scope.launch {
