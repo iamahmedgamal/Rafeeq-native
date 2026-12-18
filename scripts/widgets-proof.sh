@@ -870,6 +870,15 @@ fi
 }
 
 mushaf_phase() {
+# المرحلة دي بتشتغل لوحدها كمان، مش بعد النهاري: لازم التطبيق يفتح الأول، وإلا الشجرة تبقى شاشة
+# اللانشر (رن 50252479898: «Search | Gallery | Home | Phone» والـ٣ لقطات وقعوا).
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
 # 61: المصحف — الصفحة ٦٠٤ (العيب ١)
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3; dump
 tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
