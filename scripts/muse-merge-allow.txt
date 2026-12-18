@@ -34,3 +34,7 @@ app/src/test/resources/expenses/smart-cases.json  # شغلنا المقصود
 app/src/test/resources/worship/js.json  # شغلنا المقصود
 app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetResizeTest.kt  # muse renamed the hook parameter to widgetId in 4e28f689 but left the assertion on appWidgetId; the guard now checks the render call without the name
 app/src/test/java/eg/rafeeq/app/TransitServicesChromeTest.kt  # f739a70d added 3 tr() keys (Goals, Mushaf, tutorial close): 1511 -> 1514, measured by the test itself
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # قرار أحمد (١٩ ديسمبر): بلا حكم = ليبل فاضي بدل «التصنيف غير مؤكد»
+app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # نفس القرار: البادج مش بيترسم لما الليبل فاضي
+app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # التستات بتاعتنا اتحدّثت على نفس القرار
+app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # إصلاح شريط الحالة: الأونبوردنغ ما بيرجّعش لون الجهاز الفاتح (c0d1bf12، متحقّق بالقياس 12,32,35)
