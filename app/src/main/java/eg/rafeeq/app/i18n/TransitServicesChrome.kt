@@ -1562,6 +1562,21 @@ object TransitServicesChrome {
         "افتح تفاصيل الخدمة" to "Open service details",
         "مطوية" to "Collapsed",
         "مفتوحة" to "Expanded",
+        // 19 Dec 2026: the case picker already renders TransitServicesChrome.tr(c.label), but the
+        // thirteen case labels had no English, so an English app offered its cases in Arabic.
+        "بطاقة لأول مرة — أقل من 15 سنة" to "First ID card — under 15",
+        "بطاقة لأول مرة — 15 سنة وأكتر" to "First ID card — 15 and over",
+        "تجديد بطاقة منتهية" to "Renew an expired card",
+        "تغيير بيانات (مهنة، حالة اجتماعية، عنوان)" to "Change data (job, marital status, address)",
+        "بطاقة تالفة" to "Damaged card",
+        "بطاقة فاقدة أو مسروقة" to "Lost or stolen card",
+        "جواز لأول مرة (15 سنة وأكتر)" to "First passport (15 and over)",
+        "جواز لمن أقل من 15 سنة" to "Passport for under 15",
+        "تجديد جواز" to "Passport renewal",
+        "بدل فاقد أو تالف" to "Replacement for lost or damaged",
+        "تجديد جواز منتهي" to "Renew an expired passport",
+        "تجديد بسبب امتلاء الصفحات" to "Renewal because the pages are full",
+        "تعديل بيانات في الجواز" to "Change data in the passport",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
