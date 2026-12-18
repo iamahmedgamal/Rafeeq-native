@@ -328,7 +328,10 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
     LaunchedEffect(Unit) { request.load() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(eg.rafeeq.app.ui.theme.RafeeqSpacing.lg),
+            // Full width, 16dp both sides, no side lane; bottom is 0 here
+            // because the 96dp spacer at the end of this scroll column is
+            // the one FAB clearance (the old all-round padding stacked 16dp on it).
+            .padding(start = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg, end = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg, top = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(eg.rafeeq.app.ui.theme.RafeeqSpacing.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

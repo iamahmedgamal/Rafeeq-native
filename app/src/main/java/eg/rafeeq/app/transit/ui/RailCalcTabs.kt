@@ -94,8 +94,13 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Bold(HamzaFix.fixHamza(n.s("name")) ?: n.s("name"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(TransitServicesChrome.tr("{n} محطة", mapOf("n" to (st.size)))) }
             if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية.")) else if (n.s("fares").isNotEmpty()) SoftPill(n.s("fares"))
             if (T.truthy(n["hours"])) Muted(n.s("hours"))
+            // Stations span the card's full width (the scaffold already pads
+            // the screen 16dp on both sides): a wrap-content button hugs the
+            // start edge — the right in Arabic — and leaves a huge void on
+            // the left (46-lrt-bottom, Ahmed 2026-12-18: no shift anywhere,
+            // full-width content, bottom clearance only).
             st.forEach { s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])
-                if (has) SmallButton(TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name")), { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }) else Body(TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name")), 12, bold = true) }
+                if (has) SmallButton(TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name")), { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}") }, modifier = Modifier.fillMaxWidth()) else Body(TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name")), 12, bold = true, modifier = Modifier.fillMaxWidth()) }
         } }
     }
 }

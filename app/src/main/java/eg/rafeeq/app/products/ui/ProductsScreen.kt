@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -200,28 +199,39 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
         ) {
             item {
-                OutlinedTextField(
-                    value = query, onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    placeholder = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                )
-            }
-            item {
+                // Search and barcode are ONE control block (screenshot 62:
+                // search field, scan chip and manual-code row stacked as
+                // three separate controls pushed the first product below
+                // the fold). The scan chip now sits beside the search
+                // field on the same row; the manual-code row stays
+                // directly under it, and the scanner still opens
+                // full-width below the row. No function is removed.
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    ) {
+                        OutlinedTextField(
+                            value = query, onValueChange = { query = it },
+                            modifier = Modifier.weight(1f), singleLine = true,
+                            placeholder = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                            leadingIcon = {
+                                Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                        )
+                        if (!scanning) {
+                            RfChip(ProductsSearchAssistantChrome.tr(BarcodeLogic.SCAN_BUTTON), selected = false) {
+                                scanning = true
+                            }
+                        }
+                    }
                     if (scanning) {
                         BarcodeScanner(
                             onCode = { code -> handleCode(code) },
                             onClose = { scanning = false },
                         )
-                    } else {
-                        RfChip(ProductsSearchAssistantChrome.tr(BarcodeLogic.SCAN_BUTTON), selected = false) {
-                            scanning = true
-                        }
                     }
                     // Field and button share one 56dp height: the field's
                     // natural height next to a 38dp chip read as two
@@ -254,11 +264,6 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 }
             }
             item {
-                // «اقترح منتج أو تصحيح» — same queue as the web: pending in
-                // Radar for team review, never a direct edit or auto-publish.
-                ProductSuggestCard(services)
-            }
-            item {
                 // All three verdict states are chips in the same visual
                 // language, so the counts add up in the open:
                 // listed + reviewed + remainder = total (211 + 164 + 6189
@@ -274,8 +279,14 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // filter reads, so the three states add up in the open.
                 val listedCount = products.count { it.classification == ProductLogic.CLASS_LISTED }
                 val reviewedCount = products.count { it.classification == ProductLogic.CLASS_REVIEWED }
+                // ONE counter line for the whole screen (screenshot 62
+                // showed this line, a separate «النتائج» header with its
+                // own count, and a count on every category header): the
+                // results count leads this line, the verdict counts
+                // follow, and no other counter is drawn.
                 Text(
-                    ProductsSearchAssistantChrome.tr("الكل") + " " + products.size +
+                    ProductsSearchAssistantChrome.tr("النتائج") + " " + results.size +
+                        " · " + ProductsSearchAssistantChrome.tr("الكل") + " " + products.size +
                         " · " + ProductsSearchAssistantChrome.tr("مقاطعة") + " " + listedCount +
                         " · " + ProductsSearchAssistantChrome.tr("مش مقاطعة") + " " + reviewedCount +
                         " · " + ProductsSearchAssistantChrome.tr("مش في قائمة المقاطعة — غير مؤكد") + " " +
@@ -364,19 +375,6 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     }
                 }
             }
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        ProductsSearchAssistantChrome.tr("النتائج"), fontSize = RafeeqType.title,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        results.size.toString(), fontSize = RafeeqType.caption,
-                        color = LocalRafeeq.current.brandText, fontWeight = FontWeight.Bold,
-                    )
-                }
-            }
             if (products.isEmpty()) {
                 item {
                     EmptyProducts(
@@ -404,8 +402,6 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                                 fontWeight = FontWeight.ExtraBold,
                                 color = LocalRafeeq.current.brandText,
                             )
-                            Spacer(Modifier.width(RafeeqSpacing.sm))
-                            MutedText(group.size.toString())
                         }
                     }
                     itemsIndexed(
@@ -422,6 +418,17 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 ) { _, product ->
                     ProductCard(product) { selectedKey = productKey(product) }
                 }
+            }
+            item {
+                // «اقترح منتج أو تصحيح» — same queue as the web: pending in
+                // Radar for team review, never a direct edit or auto-publish.
+                // It sits AFTER the products (screenshot 62: it was one of
+                // the controls stacked before the first product); the
+                // LazyColumn's 96dp bottom contentPadding above keeps this
+                // and the last product clear of the floating R button, so
+                // the FAB never covers a product logo at rest. Content
+                // stays full-width — bottom clearance only, no side lane.
+                ProductSuggestCard(services)
             }
             // No source footer here: sources live only in «حسابي» > «مصادر المعلومات».
         }

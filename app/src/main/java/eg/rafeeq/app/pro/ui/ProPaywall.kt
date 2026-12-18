@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -215,7 +216,7 @@ fun ProPaywallScreen(
 
     val state = PaywallModel.state(entitlement, availability, products)
 
-    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack) {
+    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack, bottomClearance = false) {
         // Designed band, old identity: Nile -> teal.
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius))
@@ -322,7 +323,9 @@ fun ProPaywallScreen(
                 onClick = { scope.launch { controller.restore() } },
             )
         }
-        // No bottom spacer: ScreenScaffold's bottom padding is the one
-        // FAB clearance; stacking 96dp on it left a ~198dp void.
+        // Full width (scaffold 16dp both sides), no side lane: the one
+        // FAB clearance is this 96dp spacer inside the scroll, with the
+        // scaffold's own bottom clearance off so they never stack.
+        Spacer(Modifier.height(96.dp))
     }
 }
