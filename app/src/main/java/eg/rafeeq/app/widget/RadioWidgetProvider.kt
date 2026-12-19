@@ -47,6 +47,17 @@ class RadioWidgetProvider : AppWidgetProvider() {
         render(context, manager, appWidgetId)
     }
 
+    /** The last card is gone: nothing left to redraw, so the position tick stops with it. */
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        if (remainingWidgets(context) == 0) scheduleTick(context, false)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        scheduleTick(context, false)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
@@ -82,6 +93,12 @@ class RadioWidgetProvider : AppWidgetProvider() {
 
         private fun prefs(context: Context) =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        private fun remainingWidgets(context: Context): Int {
+            val manager = AppWidgetManager.getInstance(context) ?: return 0
+            val ids = manager.getAppWidgetIds(ComponentName(context, RadioWidgetProvider::class.java))
+            return ids?.size ?: 0
+        }
 
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
