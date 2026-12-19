@@ -455,3 +455,5 @@ app/src/test/java/eg/rafeeq/app/community/CommunityParityTest.kt
 # TrainsScreenHost), and FirstRunPermissions.clickableNoRipple was defined and never used.
 app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt
 app/src/test/resources/i18n/homeprofile-keys.txt
+# Nine dead files deleted (main's decision, 19 Dec). RankInsignia stays: it is called from
+# CommunityFeedScreen.kt:488 and ProfileSheet.kt:56.
