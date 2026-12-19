@@ -77,14 +77,19 @@ object DataPacks {
      */
     val HASH_DATA_PACK_IDS: Set<String> = setOf("services", "offices", "schools", "bus-data", "train-fares", "products")
 
-    /** One required top-level key per data pack: the shape check a publish must pass to be installed. */
-    private val DATA_PACK_SHAPE = mapOf(
+    /**
+     * The array that carries each data pack's rows, and therefore the shape a publish must arrive in. A publish
+     * is refused when that key is missing, when it is not an array, or when it holds fewer rows than the copy in
+     * the APK: the cloud copy today is a handful of corrections, and letting it win would empty the screen rather
+     * than freeze it. A correction-only publish is not an update to this lane.
+     */
+    private val DATA_PACK_ROWS = mapOf(
         "services" to "BUILTIN",
-        "offices" to null,
-        "schools" to null,
+        "offices" to "rows",
+        "schools" to "rows",
         "bus-data" to "cta_lines",
-        "train-fares" to null,
-        "products" to null,
+        "train-fares" to "prices",
+        "products" to "EGYPT_PRODUCTS_SEED",
     )
 
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published
@@ -300,10 +305,29 @@ object DataPacks {
             ?.takeIf { isDocumentHash(it) } ?: ""
     }
 
-    /** The publish must carry the pack's own shape; a flat rows[] document is refused, not mapped. */
+    /** The publish must carry the pack's own rows array; a flat rows[] document is refused, not mapped. */
     internal fun dataPackShapeOk(id: String, json: JSONObject): Boolean {
-        val required = DATA_PACK_SHAPE[id] ?: return true
-        return json.has(required)
+        val key = DATA_PACK_ROWS[id] ?: return false
+        return json.optJSONArray(key) != null
+    }
+
+    /**
+     * Rows in [json] under the pack's array, or -1 when the array is missing. Used with the bundled count so a
+     * smaller publish can never replace a bigger bundled file (the "empty screen" failure, 19 Dec).
+     */
+    internal fun dataPackRowCount(id: String, json: JSONObject): Int {
+        val key = DATA_PACK_ROWS[id] ?: return -1
+        return json.optJSONArray(key)?.length() ?: -1
+    }
+
+    /** Rows in the copy baked into the APK, or -1 when the asset cannot be read. */
+    private fun bundledRowCount(context: Context, id: String): Int {
+        val asset = pack(id)?.bundledAsset ?: return -1
+        val text = runCatching {
+            context.assets.open(asset).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.getOrNull() ?: return -1
+        val json = runCatching { JSONObject(text) }.getOrNull() ?: return -1
+        return dataPackRowCount(id, json)
     }
 
     /**
@@ -314,6 +338,11 @@ object DataPacks {
         if (id !in HASH_DATA_PACK_IDS || !isDocumentHash(hash)) return false
         val json = runCatching { JSONObject(text) }.getOrNull() ?: return false
         if (!dataPackShapeOk(id, json)) return false
+        // Never let a thinner publish win over the bundled file: a correction-only document would blank the
+        // screen. Refused and left uninstalled, so the bundled (or last-good) copy keeps rendering.
+        val published = dataPackRowCount(id, json)
+        val bundled = bundledRowCount(context, id)
+        if (bundled >= 0 && published < bundled) return false
         if (!PackValidators.isValid(id, json)) return false
         val directory = dir(context, id)
         val temp = File(directory, "$hash.json.tmp")

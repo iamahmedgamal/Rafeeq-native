@@ -46,6 +46,23 @@ class DataPacksHashLaneTest {
         assertEquals("bus-data needs the cta_lines key the loader reads", true, bus.has("cta_lines"))
     }
 
+    @Test fun aThinnerPublishThanTheBundledFileIsRefused() {
+        // The real cloud copy today: one correction row. The bundled bus file carries 149 CTA lines.
+        val root = listOf("src/main/assets/data", "app/src/main/assets/data")
+            .map { File(it) }.firstOrNull { it.isDirectory }!!
+        val bundledBus = JSONObject(File(root, "bus-data.json").readText())
+        val bundledRows = DataPacks.dataPackRowCount("bus-data", bundledBus)
+        assertTrue("bundled bus data must have rows", bundledRows > 0)
+        val thin = JSONObject("""{"schemaVersion":1,"class":"transitData","version":"149b6c913e7a309b1e3634bac04effd5","cta_lines":[{"line":"2","fare_egp":25}]}""")
+        assertTrue("shape passes — the array is there", DataPacks.dataPackShapeOk("bus-data", thin))
+        assertTrue("but it is thinner than the bundled file", DataPacks.dataPackRowCount("bus-data", thin) < bundledRows)
+    }
+
+    @Test fun aMissingRowsArrayCountsAsMinusOne() {
+        assertEquals(-1, DataPacks.dataPackRowCount("bus-data", JSONObject("""{"rows":[]}""")))
+        assertEquals(-1, DataPacks.dataPackRowCount("unknown-pack", JSONObject("""{"rows":[]}""")))
+    }
+
     @Test fun anUnknownHashIsNeverAnInstall() {
         assertFalse(DataPacks.isDocumentHash(""))
         assertFalse(DataPacks.isDocumentHash("bus-data")) // an id is not a hash
