@@ -232,7 +232,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 )
             } else {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold, color = onAccent())
+                Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = onAccent())
                 Spacer(Modifier.width(6.dp))
                 MutedText(ExpensesChrome.tr("ج.م"))
             }
@@ -241,11 +241,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
                     MutedText(ExpensesChrome.tr("النهارده"))
-                    Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(sum.today)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(sum.today)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
                 }
                 Column(Modifier.weight(1f)) {
                     MutedText(ExpensesChrome.tr("متوسط اليوم"))
-                    Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(dailyAverage)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(dailyAverage)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
                 }
             }
             }
@@ -448,7 +448,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                             Text(r.note.ifBlank { catLabel(r.category, customCats) }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                             if (r.note.isNotBlank()) MutedText(catLabel(r.category, customCats))
                         }
-                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
                         Spacer(Modifier.width(2.dp))
                         Box(Modifier.size(48.dp).clickable { startEdit(r) }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("عدّل المصروف") }, contentAlignment = Alignment.Center) {
                             Icon(

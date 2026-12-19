@@ -261,7 +261,7 @@ fun ProPaywallScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     product.title.ifBlank { ProTravelChrome.tr("رفيق Pro") },
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontWeight = FontWeight.Bold,
                                     fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                                     color = p.onCardText,
@@ -274,7 +274,7 @@ fun ProPaywallScreen(
                             Text(
                                 product.formattedPrice,
                                 modifier = Modifier.padding(start = RafeeqSpacing.sm),
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 fontSize = RafeeqType.title,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                                 color = p.brandText,

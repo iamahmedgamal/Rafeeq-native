@@ -160,7 +160,7 @@ fun QiblaScreen(
                     Text(
                         WorshipChrome.tr("اتجاه القبلة"),
                         color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         fontSize = RafeeqType.title,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
@@ -224,7 +224,7 @@ fun QiblaScreen(
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 "${bearing.toInt()}°",
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = RafeeqType.display,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.display),
                 textAlign = TextAlign.Center,
@@ -420,7 +420,7 @@ fun QiblaScreen(
                 needle > 0 -> WorshipChrome.tr("لف يمين لحد ما الإبرة تستقر فوق.")
                 else -> WorshipChrome.tr("لف شمال لحد ما الإبرة تستقر فوق.")
             },
-            fontWeight = if (aligned) FontWeight.ExtraBold else FontWeight.Normal,
+            fontWeight = if (aligned) FontWeight.Bold else FontWeight.Normal,
             fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             textAlign = TextAlign.Center,

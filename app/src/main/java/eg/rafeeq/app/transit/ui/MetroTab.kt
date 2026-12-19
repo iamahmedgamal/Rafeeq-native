@@ -81,7 +81,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                         Text(
                             TransitServicesChrome.tr("المترو"),
                             color = p.paper,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.title,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                         )
@@ -257,7 +257,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             listOf(TransitServicesChrome.tr("التذكرة المسجلة") to "${ltr("${route.fare} ج.م")}", TransitServicesChrome.tr("مدة تقديرية") to TransitServicesChrome.tr("{minutes} د", mapOf("minutes" to (route.minutes))), TransitServicesChrome.tr("محطات المسار") to "${route.count}").forEach { (l, v) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(l, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedColor(), textAlign = TextAlign.Center)
-                    Text(v, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold, color = tx(), textAlign = TextAlign.Center)
+                    Text(v, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = tx(), textAlign = TextAlign.Center)
                 }
             }
         }

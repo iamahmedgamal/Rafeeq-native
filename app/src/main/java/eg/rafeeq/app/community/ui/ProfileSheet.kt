@@ -47,7 +47,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             AvatarView(profile.s("avatarId"), profile.s("frameId").ifEmpty { "default" }, official, pro, "lg")
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(4.dp)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
                 }
                 if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = 12.sp, color = Color(0xFF8FA8AC), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
@@ -96,7 +96,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
 
 @Composable private fun Stat(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("$value", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text("$value", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         Text(label, fontSize = 12.sp, color = Color(0xFF5E787D), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }

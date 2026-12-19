@@ -477,7 +477,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
-                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     // Never show an email on the card: accounts whose
                     // username is their email rendered «@ahmed@…» clipped
@@ -517,7 +517,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 }
             }
         } else {
-            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) pal.paper else pal.nile, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val parts = Usernames.mentions(p.s("body")).parts
             Text(buildAnnotatedString { parts.forEach { part -> if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brand, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) } else append(part.text) } },
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)

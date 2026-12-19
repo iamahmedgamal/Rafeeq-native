@@ -123,7 +123,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
             Row(Modifier.clip(RoundedCornerShape(8.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (ic != null) { Icon(painterResource(ic), null, Modifier.size(12.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else p.mutedText); Spacer(Modifier.width(RafeeqSpacing.xs)) }
-                Text(l, fontSize = RafeeqType.caption, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else p.mutedText, maxLines = 1)
+                Text(l, fontSize = RafeeqType.caption, fontWeight = if (sel) FontWeight.Bold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else p.mutedText, maxLines = 1)
             }
         }
     }

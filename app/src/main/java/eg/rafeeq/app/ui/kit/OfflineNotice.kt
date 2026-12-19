@@ -90,11 +90,11 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
                 Modifier.fillMaxWidth().background(amberBg.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
                     .padding(12.dp)
             ) {
-                Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFA7F3D0) else androidx.compose.ui.graphics.Color(0xFF064E3B))
+                Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFA7F3D0) else androidx.compose.ui.graphics.Color(0xFF064E3B))
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.worksFor(healthFeatures), strong = true, dark = dark)
                 Spacer(Modifier.height(8.dp))
-                Text(HomeProfileChrome.tr(OfflineCopy.needsTitle), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF78350F))
+                Text(HomeProfileChrome.tr(OfflineCopy.needsTitle), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF78350F))
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.needsNet, strong = false, dark = dark)
             }

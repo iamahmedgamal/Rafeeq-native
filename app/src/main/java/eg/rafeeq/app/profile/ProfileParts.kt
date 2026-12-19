@@ -84,7 +84,7 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
             Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))); Spacer(Modifier.width(6.dp)) }
-                Text(l, Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text(l, Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
         // An action that belongs to this control rides inside the track, after a hairline, and never wears the

@@ -73,7 +73,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
         androidx.compose.material3.Text(
             LanesChrome.tr("شارك"),
             fontSize = 12.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             color = pal.brass,
             modifier = Modifier.clickable {
                 val report = CrashReports.text(ctx, pending)

@@ -120,7 +120,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(title, color = p.paper, fontWeight = FontWeight.ExtraBold,
+            Text(title, color = p.paper, fontWeight = FontWeight.Bold,
                 fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title))
             Text(subtitle, color = p.mint,
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
@@ -135,7 +135,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     Text(text, Modifier.clip(RoundedCornerShape(50)).background(p.statusBadgeFill).border(1.dp, p.statusBadgeBorder, RoundedCornerShape(50))
         .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-        fontWeight = FontWeight.ExtraBold, color = p.statusBadgeText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        fontWeight = FontWeight.Bold, color = p.statusBadgeText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
 /** Searchable place picker over the catalog's own endpoints and stops. */

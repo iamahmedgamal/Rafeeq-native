@@ -148,7 +148,7 @@ fun MushafScreen(
         )
     ) {
         RfCard {
-            Text(WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
+            Text(WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val downloading = packDownloading
             if (downloading != null) {
@@ -294,7 +294,7 @@ fun MushafScreen(
     // the matching surahs only once something is typed.
     Spacer(Modifier.height(RafeeqSpacing.sm))
     RfCard {
-        Text(WorshipChrome.tr("انتقال سريع للسورة أو الجزء أو الصفحة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = p.onCardText)
+        Text(WorshipChrome.tr("انتقال سريع للسورة أو الجزء أو الصفحة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Select(
             value = "", placeholder = WorshipChrome.tr("اختر السورة للفتح مباشرة..."),

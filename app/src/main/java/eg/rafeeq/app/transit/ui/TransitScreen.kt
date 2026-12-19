@@ -252,7 +252,7 @@ private fun TripPlannerBanner(selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             TransitServicesChrome.tr("مخطط رحلة — عايز تروح فين؟"),
-            color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+            color = ink, fontWeight = FontWeight.Bold, fontSize = 13.sp,
             lineHeight = 19.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )

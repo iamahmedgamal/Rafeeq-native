@@ -55,7 +55,7 @@ fun SyncStatusCardContent(status: SyncStatus, modifier: Modifier = Modifier) {
             HomeProfileChrome.tr("المزامنة محتاجة انتباهك"),
             fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             color = palette.failureText
         )
         Text(
@@ -87,7 +87,7 @@ fun VaultPinWarningCard(onAcknowledge: () -> Unit, modifier: Modifier = Modifier
             HomeProfileChrome.tr(VaultPinWarning.TITLE),
             fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             color = palette.onCardText
         )
         Text(

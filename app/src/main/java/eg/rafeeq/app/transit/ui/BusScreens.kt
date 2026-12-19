@@ -255,7 +255,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                         Text(
                             TransitServicesChrome.tr("سوبر جيت والشركات"),
                             color = p.paper,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.title,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                         )
@@ -450,7 +450,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 Text(
                                     TransitServicesChrome.tr("اعرض الرحلات"),
                                     color = if (canSearch) Color.White else p.mutedText,
-                                    fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body,
+                                    fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
@@ -549,7 +549,7 @@ fun BusBoardScreen(vm: BusViewModel) {
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title) },
+            title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) },
             text = { TimePicker(state = timeState) },
             confirmButton = {
                 TextButton(onClick = {
@@ -699,7 +699,7 @@ private fun BusPlacePickerRow(
                     TextButton(onClick = { governorate = null }) {
                         Text(
                             TransitServicesChrome.tr("كل المحافظات"),
-                            fontWeight = if (governorate == null) FontWeight.ExtraBold else FontWeight.Bold,
+                            fontWeight = if (governorate == null) FontWeight.Bold else FontWeight.Bold,
                             fontSize = RafeeqType.caption,
                         )
                     }
@@ -707,7 +707,7 @@ private fun BusPlacePickerRow(
                         TextButton(onClick = { governorate = group.governorate }) {
                             Text(
                                 group.governorate,
-                                fontWeight = if (governorate == group.governorate) FontWeight.ExtraBold else FontWeight.Normal,
+                                fontWeight = if (governorate == group.governorate) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = RafeeqType.caption,
                             )
                         }
@@ -785,7 +785,7 @@ private fun BusOperatorGroupSection(
     Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
         Text(
             TransitServicesChrome.tr(group.nameAr),
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
         )
@@ -895,7 +895,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             Text(
                 descriptor.nameAr,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = RafeeqType.body,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             )
@@ -959,19 +959,19 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     ) {
                         Text(
                             trip.departHhMm() ?: "",
-                            fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold,
+                            fontSize = RafeeqType.display, fontWeight = FontWeight.Bold,
                         )
                         Text(routeArrow(), fontSize = RafeeqType.heading, color = p.mutedText)
                         Text(
                             trip.arriveHhMm() ?: TransitServicesChrome.tr("؟"),
-                            fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold,
+                            fontSize = RafeeqType.display, fontWeight = FontWeight.Bold,
                         )
                         if (trip.arrivesNextDay()) BusMuted(TransitServicesChrome.tr("(اليوم التالي)"))
                     }
                 } else {
                     Text(
                         TransitServicesChrome.tr("الموعد غير مذكور في العينة"),
-                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold,
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -1014,7 +1014,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     isSnapshot && trip.priceNoteAr != null -> BusAmber(trip.priceNoteAr)
                     trip.fareEgp != null -> Text(
                         TransitServicesChrome.tr("السعر: {price} ج.م", mapOf("price" to (fmtEgp(trip.fareEgp)))),
-                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold,
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                     )
                     else -> BusMuted(TransitServicesChrome.tr("السعر غير مذكور"))
                 }

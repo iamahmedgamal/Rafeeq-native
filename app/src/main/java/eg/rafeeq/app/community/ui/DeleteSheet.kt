@@ -31,7 +31,7 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
     val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else pal.nile
     RfCard(Modifier.fillMaxWidth()) {
-        Text(prompt.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink, maxLines = 1, softWrap = false)
+        Text(prompt.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(6.dp))
         Text(prompt.message, fontSize = 12.sp, lineHeight = 22.sp, color = if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))
         if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C)) }

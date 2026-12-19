@@ -119,7 +119,7 @@ object EmergencyLane : LaneEntry {
                     Column(Modifier.weight(1f)) {
                         Text(
                             row.name, color = Color.White,
-                            fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                            fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                         )
                         Text(
                             row.desc, color = Color.White.copy(alpha = .85f),
@@ -128,7 +128,7 @@ object EmergencyLane : LaneEntry {
                     }
                     Text(
                         "‎${row.number}", color = Color.White,
-                        fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                        fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                         maxLines = 1, softWrap = false,
                     )
                 }
@@ -172,7 +172,7 @@ object EmergencyLane : LaneEntry {
                     Text(
                         "‎${row.number}",
                         color = if (dark) p.mint else p.brand,
-                        fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
+                        fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
                         maxLines = 1, softWrap = false,
                     )
                 }

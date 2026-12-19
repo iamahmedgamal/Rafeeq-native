@@ -40,7 +40,7 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
     val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else pal.nile
     RfCard(Modifier.fillMaxWidth()) {
-        Text(CommunityChrome.tr("إبلاغ عن مخالفة"), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink, maxLines = 1, softWrap = false)
+        Text(CommunityChrome.tr("إبلاغ عن مخالفة"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             REPORT_REASONS.forEach { (key, label) ->

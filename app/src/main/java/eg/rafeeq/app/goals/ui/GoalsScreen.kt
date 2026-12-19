@@ -354,7 +354,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 ExpensesChrome.tr(group),
-                                fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
+                                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                                 // Overdue is the one group that is a warning, not a heading.
                                 color = if (group == "فات وقته") p.danger else p.mutedText,
                             )

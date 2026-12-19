@@ -104,7 +104,7 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
         }
 
         RfCard {
-            Text(paper, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold)
+            Text(paper, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(RafeeqSpacing.xs))
             Text(
                 TransitServicesChrome.tr("مطلوبة في: ") + service.name + if (caseName != null) " — $caseName" else "",

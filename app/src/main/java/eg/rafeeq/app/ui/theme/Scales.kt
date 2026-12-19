@@ -1,5 +1,6 @@
 package eg.rafeeq.app.ui.theme
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,12 +32,17 @@ object RafeeqType {
      * is Headline — so the scale moves everywhere at once instead of one screen at a time. There is no seventh size:
      * 11, 14, 16, 18 and 22 are not new sizes, they round to the nearest step for their role.
      */
+    /** 600 for a title, 700 for a number. 800 was on every heading and every figure (review, 19 Dec) and left
+     *  nothing to emphasise with: the scale names the two weights here so a screen picks a role, not a number. */
+    val titleWeight = FontWeight.SemiBold
+    val numberWeight = FontWeight.Bold
+
     val caption = 12.sp   // 12/18 · 400 — a date, a source, a note
     val label = 13.sp     // 13/20 · 600 — a button, a chip, a field label
     val body = 15.sp      // 15/24 · 400 — body copy, service names
     val title = 17.sp     // 17/24 · 600 — a card title, a section title
-    val heading = 20.sp   // 20/28 · 800 — a screen title, a departure or arrival time
-    val display = 28.sp   // 28/36 · 800 — the one hero number on a screen
+    val heading = 20.sp   // 20/28 · 700 — a screen title, a departure or arrival time
+    val display = 28.sp   // 28/36 · 700 — the one hero number on a screen
 
     /** The line height Muse paired with each step, so Arabic never collides with itself. */
     fun lineHeight(size: TextUnit): TextUnit = when (size.value) {

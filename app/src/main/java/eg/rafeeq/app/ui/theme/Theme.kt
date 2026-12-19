@@ -46,7 +46,7 @@ val Alexandria = FontFamily(
     Font(R.font.alexandria_ar_600, FontWeight.Medium),
     Font(R.font.alexandria_ar_600, FontWeight.SemiBold),
     Font(R.font.alexandria_ar_800, FontWeight.Bold),
-    Font(R.font.alexandria_ar_800, FontWeight.ExtraBold),
+    Font(R.font.alexandria_ar_800, FontWeight.Bold),
 )
 
 /** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */

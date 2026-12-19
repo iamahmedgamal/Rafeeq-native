@@ -92,7 +92,7 @@ import eg.rafeeq.app.i18n.LanesChrome
 
 @Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) p.paper else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
     // size is a scale step: 11/12 -> caption, 13/14 -> body, 15/16 -> title, 18/20 -> heading.
@@ -136,7 +136,7 @@ import eg.rafeeq.app.i18n.LanesChrome
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
-        Text(text, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
+        Text(text, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = if (selected) FontWeight.Bold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
     }
 }
 
@@ -340,7 +340,7 @@ import eg.rafeeq.app.i18n.LanesChrome
                 Modifier.weight(1f).padding(start = RafeeqSpacing.sm),
                 fontSize = RafeeqType.title,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

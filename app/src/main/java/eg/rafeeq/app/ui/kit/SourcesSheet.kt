@@ -117,7 +117,7 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
                     Text(
                         UiKitChrome.tr("المصادر"),
                         fontSize = RafeeqType.title,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                     )
                     if (title.isNotBlank()) {

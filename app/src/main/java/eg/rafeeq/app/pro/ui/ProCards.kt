@@ -86,7 +86,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
-                    Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+                    Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
                 }
                 IconButton(onClick = onDismiss, Modifier.size(48.dp)) { Icon(painterResource(R.drawable.lucide_x), ProTravelChrome.tr("إغلاق"), Modifier.size(16.dp)) }
             }
@@ -124,7 +124,7 @@ fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick:
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
-            Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+            Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
             Text(ProTravelChrome.tr("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات."), fontSize = 12.sp, color = slate600())
         }
     }

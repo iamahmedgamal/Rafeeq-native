@@ -129,7 +129,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
     Column(frame, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(c.s("authorName") + if (c.s("authorUsername").isNotEmpty()) "  @${c.s("authorUsername")}" else "", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-            if (best) Text(CommunityChrome.tr("أفضل إجابة"), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = pal.brandText, maxLines = 1, softWrap = false)
+            if (best) Text(CommunityChrome.tr("أفضل إجابة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
         }
         if (c.s("replyToUsername").isNotEmpty()) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         Text(c.s("body"), fontSize = 12.sp)

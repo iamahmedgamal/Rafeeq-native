@@ -148,7 +148,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     // One live line (Muse, 2026-12-19): the name, its time and the time left sit on one
                     // baseline instead of three competing centres of attention.
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(next.label, fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text(next.label, fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         // After Isha the next prayer is tomorrow's Fajr, a minute
                         // later than today's row on the worship screen (05:11 vs
                         // 05:10 in the sweep) — say «بكرة» so the two never read

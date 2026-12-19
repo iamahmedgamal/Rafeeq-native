@@ -130,8 +130,8 @@ fun SubscriptionCard(
                                 // The expiry is only stated when it is known: «حتى» with nothing after it is a
                                 // claim about a date nobody read.
                                 status?.expiresAt?.let { append(" ·\u00A0" + ProTravelChrome.tr("حتى") + "\u00A0\u2066"); append(SubscriptionLogic.fmtDate(it)); append("\u2069") }
-                            }, fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-                            else -> Text(if (status?.tier == "expired") ProTravelChrome.tr("انتهت باقة Pro") else ProTravelChrome.tr("الباقة الأساسية"), fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold, color = ink)
+                            }, fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = ink)
+                            else -> Text(if (status?.tier == "expired") ProTravelChrome.tr("انتهت باقة Pro") else ProTravelChrome.tr("الباقة الأساسية"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                         }
                     }
                 }

@@ -154,7 +154,7 @@ private fun SheetHeader(product: Product) {
             ProductImage(product, size = 72.dp)
             Text(
                 ProductLogic.displayName(product.name), fontSize = RafeeqType.title,
-                fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f),
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             )
             // One icon for every source behind this sheet (product, campaign,
@@ -191,7 +191,7 @@ internal fun ProductVerdictBadge(product: Product) {
     ) {
         Text(
             label,
-            fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
+            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
             color = Color.White,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
@@ -342,7 +342,7 @@ private fun SourceNoteLabel(texts: List<String?>) {
 @Composable
 private fun SectionTitle(text: String) {
     Text(
-        text, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold,
+        text, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
         color = LocalRafeeq.current.brandText,
     )
 }

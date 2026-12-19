@@ -42,7 +42,7 @@ import java.time.format.DateTimeFormatter
 
 @Composable private fun BackButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-        Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }
 
@@ -216,7 +216,7 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
         Notice(HomeProfileChrome.tr(ProfileStaticCopy.PRIVACY_IDENTITY))
         ProfileStaticCopy.privacySections(eg.rafeeq.app.BuildConfig.PLAY_BUILD).forEach { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(HomeProfileChrome.tr(s.title), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                Text(HomeProfileChrome.tr(s.title), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                 s.paragraphs.forEach { Text(HomeProfileChrome.tr(it.replace(AccountDeletion.EMAIL, "{AccountDeletion_EMAIL}"), mapOf("AccountDeletion_EMAIL" to AccountDeletion.EMAIL)), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
             }
         }

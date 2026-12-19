@@ -124,7 +124,7 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val dim = when (size) { "sm" -> 36.dp; "lg" -> 56.dp; else -> 44.dp }
     val p = LocalRafeeq.current
     if (isOfficial || avatarId == "rafeeq_official" || avatarId == "official" || avatarId == "rafeeq_logo") {
-        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) { Text("R", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) { Text("R", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
         return
     }
     val av = CommunityProfile.getAvatarById(avatarId)

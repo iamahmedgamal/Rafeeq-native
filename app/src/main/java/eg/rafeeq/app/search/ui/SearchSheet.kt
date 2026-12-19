@@ -130,7 +130,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         result.groups.forEach { group ->
                             item {
                                 Text(
-                                    ProductsSearchAssistantChrome.tr(group.name), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = p.brand,
+                                    ProductsSearchAssistantChrome.tr(group.name), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }
@@ -139,7 +139,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         if (result.nearest.isNotEmpty()) {
                             item {
                                 Text(
-                                    ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = p.brand,
+                                    ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }

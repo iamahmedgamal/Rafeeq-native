@@ -198,7 +198,7 @@ fun FusionTripCard(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
                     Text(
-                        startTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = p.onCardText,
+                        startTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.onCardText,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(fromPlace, fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -222,7 +222,7 @@ fun FusionTripCard(
                 }
                 Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
                     Text(
-                        endTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = p.onCardText,
+                        endTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.onCardText,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(toPlace, fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -241,7 +241,7 @@ fun FusionTripCard(
                     color = p.mutedText, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.size(RafeeqSpacing.sm))
-                Text(priceLabel, fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = p.onCardText, maxLines = 1)
+                Text(priceLabel, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText, maxLines = 1)
             }
         }
     }

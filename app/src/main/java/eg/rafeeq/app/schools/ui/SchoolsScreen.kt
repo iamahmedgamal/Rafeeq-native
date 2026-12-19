@@ -379,7 +379,7 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
                         label,
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,

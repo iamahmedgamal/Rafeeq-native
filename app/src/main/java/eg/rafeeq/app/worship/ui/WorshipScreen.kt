@@ -319,13 +319,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val urgent = progress.minsLeft <= 15
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    next.label, fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                    next.label, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                     color = onInk(), modifier = Modifier.weight(1f), maxLines = 1, softWrap = false,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 // Worship.jsx:1239: the countdown itself turns amber inside the last quarter hour, not only the bar.
                 Text(
-                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold,
+                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                     color = if (urgent) p.warning else onAccent(), maxLines = 1, softWrap = false
                 )
             }
@@ -846,7 +846,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
+                    Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
                     Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(16.dp))

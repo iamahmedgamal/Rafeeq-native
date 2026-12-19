@@ -32,7 +32,7 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile)
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
             Text(message, fontSize = 12.sp, lineHeight = 24.sp, color = if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))
             extra?.invoke()
             if (error.isNotEmpty()) Text(error, Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) Color(0x66881337) else Color(0xFFFFF1F2)).padding(8.dp), fontSize = 12.sp, lineHeight = 24.sp, color = if (dark) Color(0xFFFFE4E6) else Color(0xFF881337))

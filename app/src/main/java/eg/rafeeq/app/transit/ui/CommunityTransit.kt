@@ -185,7 +185,7 @@ fun CommunityTransitCard(
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.lucide_bus), null, Modifier.size(17.dp), tint = pal.mint)
                         Text(
-                            TransitServicesChrome.tr(TransitCommunity.TITLE), color = Color.White, fontWeight = FontWeight.ExtraBold,
+                            TransitServicesChrome.tr(TransitCommunity.TITLE), color = Color.White, fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                             modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
@@ -217,7 +217,7 @@ fun CommunityTransitCard(
         )
 
         if (showForm) RfCard {
-            Text(TransitServicesChrome.tr(TransitCommunity.STEP1), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(TransitServicesChrome.tr(TransitCommunity.STEP1), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
                 items(TransitCommunity.SUGGESTABLE_MODES) { m ->
                     RfChip(TransitServicesChrome.tr(m.labelAr), mode == m.id) { mode = m.id; provider = ""; serviceClass = "" }
@@ -239,7 +239,7 @@ fun CommunityTransitCard(
             Text(TransitServicesChrome.tr(TransitCommunity.SERVICE_CLASS_LABEL), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
             SelectField(listOf("") + TransitCommunity.serviceClasses(mode), serviceClass, { serviceClass = it },
                 { if (it.isEmpty()) TransitServicesChrome.tr(TransitCommunity.SERVICE_CLASS_NONE) else TransitServicesChrome.tr(it) })
-            Text(TransitServicesChrome.tr(TransitCommunity.STEP3), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(TransitServicesChrome.tr(TransitCommunity.STEP3), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
             Field(origin, { origin = it }, TransitServicesChrome.tr(TransitCommunity.FROM_HINT))
             Field(destination, { destination = it }, TransitServicesChrome.tr(TransitCommunity.TO_HINT))
             Text(TransitServicesChrome.tr(TransitCommunity.QUICK_PICK), fontSize = RafeeqType.caption, color = mutedColor())
@@ -255,7 +255,7 @@ fun CommunityTransitCard(
                     }
                 }
             }
-            Text(TransitServicesChrome.tr(TransitCommunity.STEP4), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(TransitServicesChrome.tr(TransitCommunity.STEP4), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
             Field(fare, { fare = it }, TransitServicesChrome.tr(TransitCommunity.FARE_HINT))
             Field(schedule, { schedule = it }, TransitServicesChrome.tr(TransitCommunity.SCHEDULE_HINT))
             Field(stopsRaw, { stopsRaw = it }, TransitServicesChrome.tr(TransitCommunity.STOPS_HINT))

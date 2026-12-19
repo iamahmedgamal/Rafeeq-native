@@ -55,7 +55,7 @@ object BillsLane : LaneEntry {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText(ExpensesChrome.tr("حاسبة الفواتير"), size = 12)
-                Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, color = if (dark) palette.paper else palette.ink)
+                Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 MutedText(ExpensesChrome.tr("اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده."), size = 12)
             }
 
@@ -119,7 +119,7 @@ object BillsLane : LaneEntry {
                 is InvoiceEstimate.Outcome.Valid -> {
                     RfCard {
                         MutedText(ExpensesChrome.tr("الإجمالي التقديري"), size = 12)
-                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = palette.brand)
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = palette.brand)
                         Divider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                         BreakdownRow(ExpensesChrome.tr("الاستهلاك ({usage} {unit})", mapOf("usage" to money(outcome.result.usage), "unit" to ExpensesChrome.tr(utility.unit))), outcome.result.consumption)
                         BreakdownRow(ExpensesChrome.tr("رسوم ثابتة"), outcome.result.fixedCharges)

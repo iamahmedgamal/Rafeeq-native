@@ -50,7 +50,7 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
         if (showInbox) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_bell), null, tint = iconTint, modifier = Modifier.size(19.dp))
             if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(Color(0xFFE11D48)).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }

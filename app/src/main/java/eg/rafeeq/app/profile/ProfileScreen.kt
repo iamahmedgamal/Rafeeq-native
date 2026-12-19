@@ -242,7 +242,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
             Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, if (busy) pfLine() else p.brand.copy(alpha = 0.45f))) {
                 Row(Modifier.padding(vertical = RafeeqSpacing.md), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
-                    Text(if (busy) HomeProfileChrome.tr("جاري الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = pfInk())
+                    Text(if (busy) HomeProfileChrome.tr("جاري الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
                 }
             }
             if (error.isNotEmpty()) Text(error, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = p.danger)
@@ -279,7 +279,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                 Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
                     Column(Modifier.weight(1f)) {
-                        Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = p.paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                         Text(u.email, fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                     }
@@ -290,11 +290,11 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
             // numbers that can never change, so they are not drawn at all rather than drawn as zero.
             if (rewardsLive) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    StatCell(Modifier.weight(1f), HomeProfileChrome.tr("نقطة")) { Text("${u.points}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                    StatCell(Modifier.weight(1f), HomeProfileChrome.tr("نقطة")) { Text("${u.points}", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = pfInk()) }
                     VerticalDivider(color = line)
                     StatCell(Modifier.weight(1f), HomeProfileChrome.tr("المستوى")) { TierChip(tier.id, tier.label) }
                     VerticalDivider(color = line)
-                    StatCell(Modifier.weight(1f), HomeProfileChrome.tr("دعوة")) { Text("${u.referralsCount}", fontSize = RafeeqType.heading, fontWeight = FontWeight.ExtraBold, color = pfInk()) }
+                    StatCell(Modifier.weight(1f), HomeProfileChrome.tr("دعوة")) { Text("${u.referralsCount}", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = pfInk()) }
                 }
                 HorizontalDivider(color = line)
             }
@@ -311,7 +311,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                             )
                         }
                         Row(Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(rafeeqCard()).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(code, fontSize = RafeeqType.body, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, color = p.brandText, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
+                            Text(code, fontSize = RafeeqType.body, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = p.brandText, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
                             Icon(painterResource(R.drawable.lucide_copy), HomeProfileChrome.tr("نسخ كود الدعوة"), Modifier.size(13.dp), tint = p.brand)
                         }
                     }

@@ -125,14 +125,14 @@ fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOp
             Text(
                 HomeProfileChrome.tr("الدولار"),
                 fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
-                fontWeight = FontWeight.ExtraBold, color = p.ink,
+                fontWeight = FontWeight.Bold, color = p.ink,
             )
             val rate = ExchangeDisplay.rateLabel(usdRate)
             Text(
                 if (rate.isEmpty()) HomeProfileChrome.tr("سعر الدولار مش منشور")
                 else HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to rate)),
                 fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
-                fontWeight = FontWeight.ExtraBold, color = if (rate.isEmpty()) p.mutedText else p.brand,
+                fontWeight = FontWeight.Bold, color = if (rate.isEmpty()) p.mutedText else p.brand,
             )
             if (updatedAt != null) {
                 val at = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.systemDefault())

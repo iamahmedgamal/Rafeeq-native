@@ -50,7 +50,7 @@ import androidx.compose.foundation.border
 
 // Arabic line height 1.5x everywhere (RafeeqType rule): descenders/diacritics never clip.
 @Composable internal fun Bold(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) =
-    Text(text, modifier, fontSize = size.sp, lineHeight = (size * 1.5f).sp, fontWeight = FontWeight.ExtraBold, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier, fontSize = size.sp, lineHeight = (size * 1.5f).sp, fontWeight = FontWeight.Bold, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 @Composable internal fun Body(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, bold: Boolean = false, maxLines: Int = Int.MAX_VALUE) =
     Text(text, modifier, fontSize = size.sp, color = color, lineHeight = (size * 1.5f).sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 @Composable internal fun Muted(text: String, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) =
@@ -71,7 +71,7 @@ import androidx.compose.foundation.border
 @Composable internal fun BrandPill(text: String, modifier: Modifier = Modifier) {
     // Pills breathe (12dp sides) and may wrap to a second line instead of
     // ellipsising a fare/label away inside a tight row.
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SoftPill(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current

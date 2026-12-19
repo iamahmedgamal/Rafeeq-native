@@ -388,7 +388,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                                 ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
                                 fontSize = RafeeqType.body,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 color = LocalRafeeq.current.brandText,
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,

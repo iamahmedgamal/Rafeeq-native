@@ -73,7 +73,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
         Spacer(Modifier.height(4.dp))
         // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
         // broken dua. The card grows; the attribution below keeps its own lines.
-        Text(card.title, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, color = p.calmCardText)
+        Text(card.title, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.calmCardText)
         Spacer(Modifier.height(4.dp))
         Text(card.body, fontSize = 14.sp, lineHeight = 24.sp, color = p.calmCardText)
         Spacer(Modifier.height(12.dp))

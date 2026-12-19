@@ -329,7 +329,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                                     "في جدول اليوم بس — {count} قطار مش معروضين للبيع",
                                     mapOf("count" to ltr(timetableShown.size.toString())),
                                 ),
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 fontSize = RafeeqType.body,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                             )
@@ -448,7 +448,7 @@ fun TrainsSearchCard(
                     Text(
                         TransitServicesChrome.tr("القطارات"),
                         color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         fontSize = RafeeqType.title,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                     )
@@ -574,7 +574,7 @@ fun TrainsSearchCard(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title) },
+            title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) },
             text = { TimePicker(state = timeState) },
             confirmButton = {
                 TextButton(onClick = {
@@ -775,7 +775,7 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
         // to scroll back to the search card to know what these trains are for.
         Text(
             TransitServicesChrome.tr("قطارات {from} ← {to}", mapOf("from" to fromName, "to" to toName)),
-            fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.title,
+            fontWeight = FontWeight.Bold, fontSize = RafeeqType.title,
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
@@ -792,7 +792,7 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
 fun TimetableOnlyHeader(count: Int) {
     val p = LocalRafeeq.current
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-        Text(TransitServicesChrome.tr("في جدول اليوم بس — {count} قطار مش معروضين للبيع", mapOf("count" to ltr(count.toString()))), fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+        Text(TransitServicesChrome.tr("في جدول اليوم بس — {count} قطار مش معروضين للبيع", mapOf("count" to ltr(count.toString()))), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
         Text(
             TransitServicesChrome.tr("مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه."),
             fontSize = RafeeqType.caption, color = p.mutedText,
@@ -828,12 +828,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 run {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("قيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                         Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) " ← " else " → ", fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), color = p.mutedText)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("وصول"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                     }
@@ -1026,12 +1026,12 @@ fun TimetableOnlyCard(train: Train) {
                 run {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("قيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                         Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) " ← " else " → ", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.mutedText)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("وصول"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                     }
@@ -1067,13 +1067,13 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
     val p = LocalRafeeq.current
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(TransitServicesChrome.tr("الأجرة"), fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+            Text(TransitServicesChrome.tr("الأجرة"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
             val band = bandSet?.bands?.firstOrNull { stationCount <= it.maxStations }
             when {
                 bandSet == null -> Text(TransitServicesChrome.tr("الأجرة غير متاحة حاليًا."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 band == null -> Text(TransitServicesChrome.tr("مفيش تذكرة منشورة لعدد المحطات ده."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 else -> {
-                    Text(TransitServicesChrome.tr("{count} {stations} — {fare} ج.م", mapOf("count" to stationCount, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(stationCount)), "fare" to ltr(band.priceEgp.toInt().toString()))), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
+                    Text(TransitServicesChrome.tr("{count} {stations} — {fare} ج.م", mapOf("count" to stationCount, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(stationCount)), "fare" to ltr(band.priceEgp.toInt().toString()))), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold)
                     band.ticketLabelAr?.let { Text(TransitServicesChrome.tr(it), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }
                     // Instinct 2026-12-09, answer 4: source date + our reading
                     // date under the price. datasetCheckedAt is the fare page's

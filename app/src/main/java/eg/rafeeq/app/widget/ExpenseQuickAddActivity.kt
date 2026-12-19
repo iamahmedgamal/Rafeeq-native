@@ -68,7 +68,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                 LaunchedEffect(Unit) { amountFocus.requestFocus() }
                 Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(20.dp)) {
-                        Text(ExpensesChrome.tr("سجّل مصروف"), style = androidx.compose.material3.MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                        Text(ExpensesChrome.tr("سجّل مصروف"), style = androidx.compose.material3.MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(
                             value = amount,
