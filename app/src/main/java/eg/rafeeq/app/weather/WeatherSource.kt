@@ -17,6 +17,9 @@ object Weather {
     // The label is shown on the home weather line, so it is chrome: the Arabic source is the dictionary key and the
     // English build reads English (Ahmed, 17 Dec 2026). The function keeps its name so callers do not move.
     fun wmoToArabic(code: Int) = HomeProfileChrome.tr(when {
+        // A negative code is the "no data" sentinel; Muse's weather copy renders it as the neutral
+        // «غائم جزئياً» (WeatherSourceTest.wmo pins that pair).
+        code < 0 -> "غائم جزئياً"
         code == 0 -> "سماء صافية"
         code in 1..3 -> "غائم جزئياً"
         code <= 48 -> "شبورة / ضباب"

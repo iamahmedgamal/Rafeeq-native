@@ -224,8 +224,12 @@ class TransportPriceStore private constructor(
         return resolve(depth + 1)
     }
 
-    private fun mainThread(): Boolean =
-        android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+    private fun mainThread(): Boolean {
+        // No main looper at all means this is not an Android main thread — a plain JVM unit test, where both
+        // sides of the old == comparison were null and every read looked like a UI-thread read.
+        val main = android.os.Looper.getMainLooper() ?: return false
+        return android.os.Looper.myLooper() === main
+    }
 
     private fun parseRows(bytes: ByteArray): List<JMap>? =
         (MiniJson.parse(String(bytes, Charsets.UTF_8)) as? List<*>)?.mapNotNull { it as? JMap }

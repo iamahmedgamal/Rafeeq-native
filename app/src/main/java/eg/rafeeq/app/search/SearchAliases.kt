@@ -10,12 +10,10 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
  * means more than one row maps to all of them, and the screen shows every match rather than picking one; a term whose
  * row is not in the corpus resolves to nothing, because the search only ever returns items that exist.
  *
- * i18n-exempt: matching-data — MAP keys are the words people type, in both
- * languages, its values are row ids, and reciterKeywords' Regexes strip id
- * slugs. Input vocabulary, not UI copy: never wrap them in tr() or count
- * them as untranslated strings. latinName() reads the English dictionary
- * directly on purpose, so keywords do not change with the UI language.
- * Guard: scripts/pre-push-check.py section 6.
+ * i18n-exempt: matching-data — MAP keys are the words people type, in both languages, its values are row
+ * ids, and reciterKeywords' Regexes strip id slugs. Input vocabulary, not UI copy: never wrap them in tr()
+ * or count them as untranslated strings. latinName() reads the English dictionary directly on purpose, so
+ * keywords do not change with the UI language. Guard: scripts/pre-push-check.py section 6.
  */
 object SearchAliases {
     val MAP: Map<String, List<String>> = mapOf(
@@ -82,10 +80,23 @@ object SearchAliases {
      * empty and stays Arabic-only; inventing a Latin spelling for it would
      * be a guessed name on a real station.
      */
-    fun latinName(arabicName: String): String =
-        TransitServicesChrome.en[arabicName.trim()]
+    fun latinName(arabicName: String): String {
+        // The chrome dictionary carries the label the interface shows; the documented table
+        // carries the sourced Latin spellings. Search has to answer to both, because they do
+        // not always agree ("City of Arts and Culture" in the dictionary, "Arts and Culture
+        // City" in the researched table). Neither one replaces the other.
+        val key = arabicName.trim()
+        val fromChrome = TransitServicesChrome.en[key]
             ?.takeIf { value -> value.any { it in 'A'..'Z' || it in 'a'..'z' } }
-            ?: StationLatinNames.keywordsFor(arabicName)
+        val documented = StationLatinNames.keywordsFor(key)
+        // A documented spelling that only differs in case («Ain Helwan» vs «ain helwan») is the same name, not a
+        // second one: appending it would print «Ain Helwan ain helwan» and lose the interface's own casing.
+        return when {
+            fromChrome == null -> documented
+            documented.isBlank() || documented.equals(fromChrome, ignoreCase = true) -> fromChrome
+            else -> "$fromChrome $documented"
+        }
+    }
 
     /**
      * Searchable Latin words from a reciter's own identifiers: the id slug
