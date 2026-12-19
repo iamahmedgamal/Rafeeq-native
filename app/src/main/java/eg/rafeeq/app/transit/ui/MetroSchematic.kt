@@ -1,0 +1,179 @@
+package eg.rafeeq.app.transit.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.transit.TransitRepo
+import eg.rafeeq.app.transit.T
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.mintWash
+import eg.rafeeq.app.ui.theme.mutedText
+
+/**
+ * The metro as a schematic, not a map (Muse, 20 Dec): one horizontal strip per line, a dot per station, the
+ * interchanges marked, and the line's own colour running behind the dots. No geography and no paid map service -
+ * a printed-metro-diagram shape, which is what tells a rider the order of the stations and where the lines meet.
+ *
+ * The order comes from `METRO_LINES[line].stations`, the source's own running order. A station the source lists
+ * with no coordinates is drawn the same as any other: a schematic needs no coordinates, which is exactly why the
+ * four stations of the 2024 extension can appear here before their positions are confirmed.
+ *
+ * Line 4 is under construction, so it is drawn only when the screen has already offered it ([includeLine4]) and
+ * it always carries the word the source uses for it.
+ */
+@Composable
+fun MetroSchematic(
+    repo: TransitRepo,
+    includeLine4: Boolean,
+    modifier: Modifier = Modifier,
+    onPick: ((String) -> Unit)? = null,
+) {
+    val p = LocalRafeeq.current
+    val lines = remember(repo) { repo.metroLines }
+    // Which lines a station sits on, for the interchange dot and the tap line.
+    val onLines: Map<String, List<String>> = remember(repo) {
+        val map = mutableMapOf<String, MutableList<String>>()
+        for (id in lines.keys) {
+            val stations = T.jlist((lines[id] as? Map<*, *>)?.get("stations"))
+            for (s in stations) {
+                val name = s as? String ?: continue
+                map.getOrPut(name) { mutableListOf() }.add(id)
+            }
+        }
+        map
+    }
+    val ordered = listOf("line1", "line2", "line3", "line4").filter { lines.containsKey(it) }
+        .filter { it != "line4" || includeLine4 }
+
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        ordered.forEach { id ->
+            val line = lines[id] as? Map<*, *> ?: return@forEach
+            val name = T.strOr(line["name"])
+            val colour = parseLineColor(T.strOr(line["color"]), fallback = p.brand)
+            val stations = T.jlist(line["stations"]).mapNotNull { it as? String }
+            if (stations.isEmpty()) return@forEach
+
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(colour))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        name,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = p.mutedText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Box(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(mintWash)
+                        .horizontalScroll(rememberScrollState())
+                        .padding(vertical = RafeeqSpacing.sm),
+                ) {
+                    Column {
+                        // The line itself, behind the dots: one continuous bar in the line's colour.
+                        Box(
+                            Modifier.padding(start = 24.dp, end = 24.dp)
+                                .height(4.dp)
+                                .width((stations.size * STATION_WIDTH_DP).dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(colour),
+                        )
+                        Row(Modifier.padding(top = 2.dp)) {
+                            stations.forEach { station ->
+                                val interchange = (onLines[station]?.size ?: 1) > 1
+                                StationStop(
+                                    name = station,
+                                    colour = colour,
+                                    interchange = interchange,
+                                    onClick = onPick?.let { { it(station) } },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            TransitServicesChrome.tr("النقط الكبيرة محطات تبادلية — اضغط على أي محطة لاختيارها."),
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
+            color = p.mutedText,
+        )
+    }
+}
+
+private const val STATION_WIDTH_DP = 84
+
+@Composable
+private fun StationStop(name: String, colour: Color, interchange: Boolean, onClick: (() -> Unit)?) {
+    val p = LocalRafeeq.current
+    Column(
+        Modifier.width(STATION_WIDTH_DP.dp)
+            .then(if (onClick != null) Modifier.heightIn(min = 48.dp).clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // Interchange: a ring in the line's colour with a paper centre, so two lines meeting read as one station
+        // rather than two dots side by side.
+        Box(
+            Modifier.size(if (interchange) 16.dp else 10.dp)
+                .clip(CircleShape)
+                .background(if (interchange) p.paper else colour)
+                .border(width = if (interchange) 3.dp else 0.dp, color = colour, shape = CircleShape),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            name,
+            fontSize = 10.sp,
+            lineHeight = 13.sp,
+            textAlign = TextAlign.Center,
+            color = if (interchange) p.brandText else p.nile,
+            fontWeight = if (interchange) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** `#2563EB` from the source, or the brand when the field is missing or malformed. */
+internal fun parseLineColor(hex: String, fallback: Color): Color {
+    val clean = hex.trim().removePrefix("#")
+    if (clean.length != 6) return fallback
+    val v = clean.toLongOrNull(16) ?: return fallback
+    return Color(0xFF000000 or v)
+}

@@ -526,3 +526,7 @@ app/src/test/java/eg/rafeeq/app/transit/ui/SeatsChipLabelTest.kt  # قرار م�
 app/src/test/java/eg/rafeeq/app/transit/ui/LiveSeatsCardsTest.kt  # نفس القرار
 app/src/main/res/raw/transit_data.json  # «جامعة الدول» موجودة بلا خط وبلا إحداثي + ترتيب امتداد ٢٠٢٤ على الخط الثالث
 app/src/main/res/raw/transit_data.json  # «جامعة الدول» على الخط الثالث في ترتيبه (قرار main، ٢٠ ديسمبر) بلا إحداثي
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # قرار ميوز (ج): رسم تخطيطي للمترو من ترتيب الخطوط في الداتا
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # تبديل «رسم تخطيطي / الصورة» في بانل الخريطة
+app/src/main/java/eg/rafeeq/app/transit/TransitRepo.kt  # accessor metroLines (METRO_LINES)
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفاتيح الرسم التخطيطي

@@ -9,6 +9,8 @@ class TransitRepo(val root: JMap, val extra: JMap) {
     private fun list(k: String): List<JMap> = T.jmaps(root[k])
     private fun obj(k: String): JMap = T.jmap(root[k])
     val metroStations get() = list("METRO_STATIONS")
+    /** The lines as the source orders them: id, name, colour and the stations in running order. */
+    val metroLines get() = obj("METRO_LINES")
     val trainStations get() = list("TRAIN_STATIONS")
     val trainClasses get() = list("TRAIN_CLASSES")
     val trains: List<JMap> by lazy { TransitModel.cleanTrains(list("TRAINS")) }

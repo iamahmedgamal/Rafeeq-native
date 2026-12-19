@@ -172,7 +172,22 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Dot(lineColorOf(tl)); Spacer(Modifier.width(8.dp)); Bold(T.strOr(s["name"]), 12, modifier = Modifier.weight(1f), maxLines = 2); if (T.jlist(s["lines"]).size > 1) { Spacer(Modifier.width(6.dp)); SoftPill(TransitServicesChrome.tr("محطة تبادلية")) } } }
             }
         }
-        if (panel == "map") RfCard { MetroMapPreview { mapOpen = true } }
+        if (panel == "map") RfCard {
+            // Muse, 20 Dec: the schematic is the shape (order, interchanges, line colours); the artwork stays as a
+            // second view in the same panel, because it shows the real geography that a diagram cannot.
+            var mapView by rememberSaveable { mutableStateOf("schematic") }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TChip(TransitServicesChrome.tr("رسم تخطيطي"), mapView == "schematic") { mapView = "schematic" }
+                    TChip(TransitServicesChrome.tr("الصورة"), mapView == "artwork") { mapView = "artwork" }
+                }
+                if (mapView == "schematic") {
+                    MetroSchematic(repo = repo, includeLine4 = includeLine4)
+                } else {
+                    MetroMapPreview { mapOpen = true }
+                }
+            }
+        }
         if (saved.isNotEmpty()) RfCard {
             Bold(TransitServicesChrome.tr("مشاويرك المحفوظة:"), 12)
             saved.forEach { t -> Inner(onClick = { from = T.strOr(t["from"]); to = T.strOr(t["to"]) }) {
