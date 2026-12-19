@@ -167,10 +167,10 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
-        item {
-        // «قائمة الأوراق» entry: prominent, right under search, before the
-        // recent services — the gathered papers/steps/fees of every service
-        // in one checklist (Ahmed via Instinct relay, 2026-12-19).
+        // Removal list v3, item 6: the entry card used to sit under the search field even while a search was
+        // running, so it stood above «ملقيناش خدمة بالاسم ده» and read as a result. A search shows results only;
+        // the door is part of the directory, and it comes back the moment the field is empty.
+        if (query.isBlank()) item {
         RfCard(onClick = { nav.push("services-checklist") }) {
             Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -655,12 +655,6 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             contentPadding = PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
-        item {
-            Text(
-                TransitServicesChrome.tr("كل الأوراق والخطوات والرسوم في مكان واحد — علّم على اللي جهّزته."),
-                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
-            )
-        }
         if (Strings.lang == "en" && filtered.isNotEmpty()) item {
             ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية")
         }
@@ -705,11 +699,13 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
         }
         }
         item {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(TransitServicesChrome.tr("قائمة الأوراق"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text(TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        // One title (removal list v3, item 5): the scaffold already says «قائمة الأوراق», and a second heading
+        // under the chips said it again. Only the count stays, and the content starts one row higher.
+        Text(
+            TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))),
+            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
         }
         if (filtered.isEmpty()) item {
             Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
