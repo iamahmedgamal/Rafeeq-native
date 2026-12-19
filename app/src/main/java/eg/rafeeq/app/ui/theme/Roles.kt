@@ -103,9 +103,14 @@ val RafeeqPalette.actionSoftText: Color get() = if (isLightPalette) nile else Co
  * follows the theme like [selectedFill]; the edge steps to brandLight on dark, where brand alone
  * measures under 3:1 on the dark wash.
  */
-val RafeeqPalette.statusBadgeFill: Color get() = mintWash
-val RafeeqPalette.statusBadgeText: Color get() = if (isLightPalette) nile else Color.White
-val RafeeqPalette.statusBadgeBorder: Color get() = if (isLightPalette) brand else brandLight
+// In dark mode the wash was mintWash (#E4F2EE, a light colour that forDark does not change) with white text
+// on it - white on a pale mint, unreadable - and the edge was nightLine on nile, a 1.3:1 hairline that read as
+// no border at all. Dark now takes nile for the wash, mint for the text and brandLight at 60% for the edge
+// (~#5F9C93 on #123F46, about 3.6:1), which is the pair the review measured (20 Dec).
+val RafeeqPalette.statusBadgeFill: Color get() = if (isLightPalette) mintWash else nile
+val RafeeqPalette.statusBadgeText: Color get() = if (isLightPalette) nile else mint
+val RafeeqPalette.statusBadgeBorder: Color get() =
+    if (isLightPalette) brand else brandLight.copy(alpha = 0.60f)
 
 /** The rose scale for error surfaces: a failed-answer bubble's wash, its deep text and its hairline. */
 val RafeeqPalette.failureSurface: Color get() = failureWash

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -27,7 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
 
@@ -97,7 +97,12 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(Modifier.height(4.dp))
-                        Text(t.label, color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels stay 12dp
+                        // whatever the font scale is. At 130% «خلّص ورقك» and «الرئيسية» were clipped; pinned to
+                        // 12dp all five names draw whole. The labels are also spoken by TalkBack, so nothing
+                        // depends on reading them at this size.
+                        val labelSize = with(LocalDensity.current) { 12.dp.toSp() }
+                        Text(t.label, color = tint, fontSize = labelSize, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Spacer(Modifier.height(4.dp))
                     }
                 }

@@ -1092,6 +1092,7 @@ object TransitServicesChrome {
         "مفيش مصدر رسمي للموقف ده لحد الآن، فالخطوط والاتجاهات مش معروضة." to "There is no official source for this stop yet, so its routes and directions are not shown.",
         "مفيش مقاعد معروضة" to "No seats on sale",
         "مفيش مقاعد" to "No seats",
+        "آخر مقاعد · {n}" to "Last seats · {n}",
         "آخر مقاعد · {n} مقعد" to "Last seats · {n} seats",
         "مفيش مكان بالاسم ده في خطوط النقل العام المسجلة." to "No place with that name in the recorded public transport routes.",
         "مفيش مواقف مطابقة لبحثك." to "No stops match your search.",

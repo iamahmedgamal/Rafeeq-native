@@ -29,7 +29,7 @@ import eg.rafeeq.app.transit.TransportPrices
  *   sample day, excluding extra services — a starting price, never a
  *   fixed fare. The card renders the [RoutePrice] wording for it.
  * - Availability is the operator's own published count (`seatsAvailable`), carried into the trip so the shared
- *   [eg.rafeeq.app.transit.ui.SeatsChip] can draw it: a real 0 is «مفيش مقاعد», 1–9 «آخر مقاعد · N مقعد», 10+
+ *   [eg.rafeeq.app.transit.ui.SeatsChip] can draw it: a real 0 is «مفيش مقاعد», 1–9 «آخر مقاعد · N», 10+
  *   «متبقي N مقعد», and a row the source published no count for draws no chip at all. The count is a reading, not
  *   a live figure, so it never travels alone: the card prints the sample day beside the price (priceNoteAr).
  *

@@ -482,3 +482,9 @@ app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt
 # and ProfileHost's duplicate sentence now come from AccountDeletionRequest.
 app/src/main/java/eg/rafeeq/app/profile/AccountDeletionRequest.kt
 app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # بند ١ من مواصفة ميوز (٢٠ ديسمبر): المسافة بين شيبس الأقسام ٦←٨dp
+app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # بند ٩ من مواصفة ميوز: شيب المقاعد بأربع حالات (عادي/آخر مقاعد/مفيش مقاعد/وقوف متاح) + «آخر مقاعد · {n}»
+app/src/main/java/eg/rafeeq/app/ui/theme/Roles.kt  # بند ١٠ من مواصفة ميوز: شارة الحالة المقروءة في الوضع الليلي (حشوة/حد/نص)
+app/src/main/java/eg/rafeeq/app/ui/home/TabBar.kt  # بند ١٣ من مواصفة ميوز: أسماء الشريط السفلي ١٢dp ثابتة عشان تكتمل عند ١٣٠٪
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «آخر مقاعد · {n}» لبند ٩ (القديم بالكلمة يفضل للأتوبيس)
+app/src/main/java/eg/rafeeq/app/transit/bus/BusFallback.kt  # تعليق بس: نص حالة المقاعد بعد بند ٩

@@ -43,6 +43,8 @@ import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.failureSurface
+import eg.rafeeq.app.ui.theme.failureText
 import eg.rafeeq.app.ui.theme.statusBadgeBorder
 import eg.rafeeq.app.ui.theme.statusBadgeFill
 import eg.rafeeq.app.ui.theme.statusBadgeText
@@ -101,20 +103,31 @@ fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
     // Zero seats with standing left is a train you can still board, and the chip says so instead of «مفيش مقاعد».
     seats == 0 && (standing ?: 0) > 0 -> TransitServicesChrome.tr("وقوف متاح · {n}", mapOf("n" to (standing ?: 0)))
     seats == 0 -> TransitServicesChrome.tr("مفيش مقاعد")
-    seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n} مقعد", mapOf("n" to seats))
+    seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n}", mapOf("n" to seats))
     else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
 }
 
-/** The chip itself; renders nothing when [seats] is null. */
+/**
+ * The chip itself; renders nothing when [seats] is null.
+ *
+ * Four states, four colours (Muse, 20 Dec): ten or more is the neutral repeated badge, under ten is gold,
+ * a real zero is the failure rose, and zero seats with standing left is the neutral badge again - a train you
+ * can still board must not wear the colour that means "nothing here".
+ */
 @Composable
-fun SeatsChip(seats: Int?) {
-    val label = seatsChipLabel(seats) ?: return
+fun SeatsChip(seats: Int?, standing: Int? = null) {
+    val label = seatsChipLabel(seats, standing) ?: return
     val p = LocalRafeeq.current
-    val low = (seats ?: 0) < 10
+    val standingOnly = seats == 0 && (standing ?: 0) > 0
+    val soldOut = seats == 0 && !standingOnly
+    val low = seats != null && seats in 1..9
+    val fill = when { soldOut -> p.failureSurface; low -> p.goldSurface; else -> p.statusBadgeFill }
+    val edge = when { soldOut -> p.failureText; low -> p.goldText; else -> p.statusBadgeBorder }
+    val ink = when { soldOut -> p.failureText; low -> p.goldText; else -> p.statusBadgeText }
     Box(
         Modifier.clip(RoundedCornerShape(999.dp))
-            .background(if (low) p.goldSurface else p.statusBadgeFill)
-            .border(1.dp, if (low) p.goldText else p.statusBadgeBorder, RoundedCornerShape(999.dp))
+            .background(fill)
+            .border(1.dp, edge, RoundedCornerShape(999.dp))
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
@@ -122,7 +135,7 @@ fun SeatsChip(seats: Int?) {
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = FontWeight.Bold,
-            color = if (low) p.goldText else p.statusBadgeText,
+            color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
