@@ -234,6 +234,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         // edge-gate: allow صف شرائح الفلترة — بيسكرول كامل بمسافة ١٢dp، فالشريحة بتتقصّ على حرف الشاشة بس
         // ومش بتدخل تحت اللي جنبها؛ البديل FlowRow بيكسر الصف على سطرين وياخد مساحة من القائمة.
         Row(
+            // edge-gate: allow صف شرائح الفلترة — سكرول كامل بمسافة ١٢dp: الشريحة بتتقصّ على حرف الشاشة بس
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap),
         ) {
