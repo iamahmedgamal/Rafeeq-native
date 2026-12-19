@@ -546,3 +546,4 @@ app/src/main/java/eg/rafeeq/app/share/ShareCardImage.kt  # حبر brandText بد
 app/src/main/java/eg/rafeeq/app/tutorial/Tour.kt  # نفس السبب المقيس: حبر brand على خلفية ليلية = 2.74:1
 docs/data/microbus-2026-12-20.json  # بيانات ميكروباص: ٨٥٨ خط · ١٣٨٨٩ وقفة · ٧٥٦ موقف · ترددات · صفر أجرة (TfC، مش لايف)
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # بند ١٣+٤٠: حقل اختيار واحد في المواصلات بدل ثلاث لغات بصرية
+app/src/main/java/eg/rafeeq/app/ui/kit/Kit.kt  # بند ٣: الحالة المختارة بقت وزن مختلف (ExtraBold/Medium) مش لون بس

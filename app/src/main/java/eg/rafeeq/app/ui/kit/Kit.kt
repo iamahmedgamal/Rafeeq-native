@@ -138,7 +138,10 @@ import eg.rafeeq.app.i18n.LanesChrome
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
-        Text(text, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = if (selected) FontWeight.Bold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
+        // Muse, 20 Dec (item 3): a chosen chip was carried by colour alone. The label's weight now differs too -
+        // ExtraBold when chosen, Medium when not - so the state survives a colour-blind eye and a low-contrast
+        // screen, and the 1.5dp border stays as the second, non-colour cue.
+        Text(text, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
     }
 }
 
