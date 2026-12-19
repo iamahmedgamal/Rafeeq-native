@@ -20,12 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.transit.MetroFare
 import eg.rafeeq.app.transit.liveseats.LiveFreshness
 import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
@@ -43,6 +45,7 @@ import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.failureBorder
 import eg.rafeeq.app.ui.theme.failureSurface
 import eg.rafeeq.app.ui.theme.failureText
 import eg.rafeeq.app.ui.theme.statusBadgeBorder
@@ -122,19 +125,22 @@ fun SeatsChip(seats: Int?, standing: Int? = null) {
     val soldOut = seats == 0 && !standingOnly
     val low = seats != null && seats in 1..9
     val fill = when { soldOut -> p.failureSurface; low -> p.goldSurface; else -> p.statusBadgeFill }
-    val edge = when { soldOut -> p.failureText; low -> p.goldText; else -> p.statusBadgeBorder }
+    val edge = when { soldOut -> p.failureBorder; low -> p.goldText; else -> p.statusBadgeBorder }
     val ink = when { soldOut -> p.failureText; low -> p.goldText; else -> p.statusBadgeText }
+    // Muse's measurements (20 Dec): 24dp tall, 999 radius, 10dp sides, 12sp at weight 800.
     Box(
-        Modifier.clip(RoundedCornerShape(999.dp))
+        Modifier.heightIn(min = 24.dp)
+            .clip(RoundedCornerShape(999.dp))
             .background(fill)
             .border(1.dp, edge, RoundedCornerShape(999.dp))
-            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.ExtraBold,
             color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

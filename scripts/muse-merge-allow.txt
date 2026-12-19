@@ -496,3 +496,4 @@ app/src/main/assets/data/transportPrices.index.json  # بيانات: set جدي�
 app/src/main/assets/data/transportPrices/superjet-own-2026-12-20.json  # بيانات جديدة: ٢٩٩ صف / ٩٨١ رحلة من API الشركة
 app/src/main/assets/data/superjet-coverage-2026-12-19.json  # بيانات جديدة: المدن اللي سوبر جيت بتخدمها واللي لأ
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت بيتحرك مع البيانات (تاريخ خامس) — مفيش سلوك اتغيّر
+app/src/main/java/eg/rafeeq/app/ui/kit/Kit.kt  # بند ٣ من مواصفة ميوز: كومبوننت ValueChip (حبة قيمة بشيفرون)

@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.nav.Nav
@@ -137,6 +138,50 @@ import eg.rafeeq.app.i18n.LanesChrome
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
         Text(text, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = if (selected) FontWeight.Bold else FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
+    }
+}
+
+/**
+ * A value chip: the current value of one field, with a chevron that says it opens something.
+ *
+ * Muse, 20 Dec (trains shell item 3): three of these share a row at equal width - date, departure, sort - so the
+ * caller passes the weight and this component never does (weight lives in RowScope). heightIn, never height: at
+ * 130% the label takes two lines and a fixed 48dp would cut the second one. The chevron is a fixed 13dp so it
+ * never squeezes the text. 13sp, weight 700 (Muse), and mutedText when the field is empty.
+ */
+@Composable
+fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, muted: Boolean = false) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+        shape = RoundedCornerShape(12.dp),
+        color = if (dark) p.nightLine.copy(alpha = 0.25f) else p.mintWash,
+        border = BorderStroke(1.dp, if (dark) p.nightLine else p.line),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text,
+                modifier = Modifier.weight(1f),
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (muted) p.mutedText else (if (dark) p.paper else p.nile),
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.size(4.dp))
+            Icon(
+                painterResource(R.drawable.lucide_chevron_down),
+                contentDescription = null,
+                tint = if (muted) p.mutedText else (if (dark) p.paper else p.nile),
+                modifier = Modifier.size(13.dp),
+            )
+        }
     }
 }
 

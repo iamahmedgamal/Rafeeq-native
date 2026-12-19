@@ -627,11 +627,12 @@ fun TrainsSearchCard(
                     )
                 }
             }
+            // Item 5 (Muse, 20 Dec): full card width, 50dp tall, 10dp above it, inside the card.
             RfButton(
                 text = TransitServicesChrome.tr("اعرض القطارات"),
                 onClick = { onRouteChange(from, to, date) },
                 enabled = from != null && to != null && from.id != to?.id,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 50.dp),
             )
         }
     }
@@ -941,13 +942,31 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         }
                     }
                 }
+                // Item 8 (Muse, 20 Dec): the train number stays on the times row, at its edge, instead of opening a
+                // second title line under the times. It keeps the badge shape it had as a pill - it is the row's
+                // identifier, not another sentence.
+                Box(
+                    Modifier.clip(RoundedCornerShape(999.dp))
+                        .background(p.statusBadgeFill)
+                        .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                ) {
+                    Text(
+                        TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        fontWeight = FontWeight.Bold,
+                        color = p.statusBadgeText,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
             // One title, the way the results line above it reads (Muse, 19 Dec): «قطار 2025 · القاهرة ←
             // الإسكندرية». The number used to sit in its own pill and the route on the line under it, so the
             // card opened with two competing labels for the same train.
             Text(
-                TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))) + " · " +
-                    TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to train.from.displayName(), "to" to train.to.displayName())) +
+                TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to train.from.displayName(), "to" to train.to.displayName())) +
                     (if (isNextDay(train)) TransitServicesChrome.tr(" (وصول اليوم التالي)") else "") +
                     " · ${durationAr(train.durationMin)}",
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
