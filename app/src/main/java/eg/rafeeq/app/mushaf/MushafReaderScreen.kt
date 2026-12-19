@@ -261,10 +261,14 @@ fun MushafReaderScreen(
     // the chrome hides. The selection actions row is NOT chrome — it
     // stays visible while a selection exists, so a long-press selection
     // is always actionable.
-    var chromeVisible by rememberSaveable { mutableStateOf(true) }
-    // A non-ready page has no tap target to bring hidden chrome back, so the
-    // chrome (and its back button) always shows while loading/error/offline.
-    val effectiveChromeVisible = chromeVisible || state.pageState != MushafReader.PageState.READY
+    // Hidden by default, which is what Ahmed asked for on 19 Dec: «جارِ تحميل الصفحة…» came with the control strip
+    // already on screen, so the page arrived under buttons nobody had asked for. A tap brings the chrome in, and it
+    // stays only where there is something to act on: a page that failed or has nothing on disk keeps its buttons
+    // visible, because those buttons are the way out.
+    var chromeVisible by rememberSaveable { mutableStateOf(false) }
+    val effectiveChromeVisible = chromeVisible ||
+        state.pageState == MushafReader.PageState.ERROR ||
+        state.pageState == MushafReader.PageState.OFFLINE_EMPTY
     // The ayah list duplicates the printed page underneath it; shown by
     // default it stole ~176dp from the page and shrank it to a thumbnail
     // at the top of a dark void (Ahmed's video). It is opt-in now via the
