@@ -23,7 +23,9 @@ object AdviceDays {
         "adhkar_morning" to 0, "adhkar_evening" to 0, "adhkar_sleep" to 0,
         "fasting_mon" to 1, "fasting_thu" to 4,
         "friday_kahf" to 6, "friday_salawat" to 6,
-        "services_tip" to 0, "family_daily_tip" to 0,
+        "services_tip" to 0,
+        // family_daily_tip was dropped with «بيتك» (Ahmed, 13 Dec): no template carries that id any more, so the
+        // weekday lookup was a number for a notification nothing can send.
     )
 
     fun legacyWeekday(id: String): Int? = LEGACY[id]
