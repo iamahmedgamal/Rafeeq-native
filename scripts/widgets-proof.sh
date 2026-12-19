@@ -1841,9 +1841,6 @@ sleep 3; dump
 tapfirst '^[\u0600-\u06FF][^|]{4,}$' 620 >/dev/null 2>&1 || true
 sleep 3; clear_overlays || true
 probe 142-paper-where-en 'Where it comes from' 18 'How it is issued|How much' || true
-# الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين.
-adb logcat -d -b crash 2>&1 | tail -80 > "$OUT/logcat-crash.txt" || true
-adb logcat -d 2>/dev/null | grep -iE "rafeeq|AndroidRuntime|FATAL" | tail -120 > "$OUT/logcat-app.txt" || true
 log "done"
 }
 case "${PHASE:-all}" in
@@ -1864,6 +1861,10 @@ case "${PHASE:-all}" in
   papers) papers_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
+# الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.
+adb logcat -d -b crash 2>&1 | tail -120 > "$OUT/logcat-crash.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "rafeeq|AndroidRuntime|FATAL|am_proc|ActivityManager" | tail -200 > "$OUT/logcat-app.txt" || true
+adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity|mFocusedApp' | head -5 > "$OUT/resumed.txt" || true
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
 # مش بتنادي الختم) بتتختم هنا، عشان كل صورة في الطقم تبقى دليل قايم بذاته (قرار الوالد، ١٨ ديسمبر).
 stamp_missing() {
