@@ -538,3 +538,5 @@ app/src/main/assets/data/transportPrices/bus/bus-1220-*.json  # ٩٣ ملف با
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # ٧ تثبيتات اتحركت للافتراضي الجديد ٢٠/١٢ (مراجَعة ضد الداتا)
 app/src/main/res/raw/transit_data.json  # تراجع: إضافة محطة/ترتيب امتداد ٢٠٢٤ كسرت تطابق المترو مع الويب القديم (ModelParityTest/SolverParityTest)
 app/src/main/assets/data/transportPrices.index.json  # نصوص meta بتوصف الملف صح: خمس مجموعات باص، الافتراضي ٢٠/١٢، ٢٠/١٢ موجودة بـ١٢٥٥
+app/src/main/assets/data/transportPrices.index.json  # قطارات ٢١/١٢: trains.dates ثلاثة تواريخ، ١٩٩٢٤ صف، origins/total زي ما هم
+app/src/main/assets/data/transportPrices/train/train-1221-*.json  # ٣٩ chunk لقراءة ٢١ ديسمبر
