@@ -266,33 +266,50 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 Spacer(Modifier.height(10.dp))
                 MutedText(ExpensesChrome.tr("آخر 7 أيام"))
                 Spacer(Modifier.height(4.dp))
-                // A chart with an axis (main, 19 Dec): seven bars and seven day numbers with no scale read as a
-                // broken control rather than a chart — you could not tell whether the tallest bar was 5 pounds or
-                // 500. The tallest day is labelled at the top of its own bar, and a hairline is the zero line the
-                // bars stand on. Nothing is invented: the label is the real total of the tallest day.
-                Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                // A real axis (main, 19 Dec): the scale is printed once at the top of the plot, the bars stand on a
+                // zero line, and the day numbers sit under it. Every height is read off the same rule — the plot is
+                // 48dp and a bar is its share of the tallest day — so the tallest bar IS the top tick, and no label
+                // has to be invented to make the chart look explained.
+                val plotDp = 48
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(ExpensesLog.fmtMoney(maxDaily), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    Text(ExpensesChrome.tr("آخر 7 أيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                }
+                Row(
+                    Modifier.fillMaxWidth().height(plotDp.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
                     for (day in daily) {
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                            if (day.total > 0 && day.total == maxDaily) {
-                                Text(
-                                    ExpensesLog.fmtMoney(day.total),
-                                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                                    color = onInk(), maxLines = 1,
+                        val h = if (maxDaily <= 0) 1 else Math.round(plotDp * (day.total / maxDaily)).toInt().coerceAtLeast(if (day.total > 0) 2 else 1)
+                        Box(
+                            Modifier.weight(1f).height(h.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                // A light column at 1.5:1 on white is not a column (review, 19 Dec): the light theme
+                                // draws them at 45% brand with a brand hairline, so every bar has an edge.
+                                .background(if (day.date == todayKey) p.brand else if (dark) p.nightLine else p.brand.copy(alpha = 0.45f))
+                                .then(
+                                    if (dark) Modifier else Modifier.border(
+                                        1.dp,
+                                        if (day.date == todayKey) p.brand else p.brand.copy(alpha = 0.6f),
+                                        RoundedCornerShape(4.dp),
+                                    )
                                 )
-                            }
-                            Box(
-                                Modifier.fillMaxWidth()
-                                    .height((8 + 40 * (day.total / maxDaily)).dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(if (day.date == todayKey) p.brand else if (dark) p.nightLine else p.mintWash)
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(day.date.substring(8, 10).toInt().toString(), fontSize = RafeeqType.caption, color = onInk())
-                        }
+                        )
                     }
                 }
-                Spacer(Modifier.height(2.dp))
+                // The zero line the bars stand on.
                 Box(Modifier.fillMaxWidth().height(1.dp).background(if (dark) p.nightLine else p.line))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (day in daily) {
+                        Text(
+                            day.date.substring(8, 10).toInt().toString(),
+                            fontSize = RafeeqType.caption, color = onInk(),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
             if (settings) {
                 Spacer(Modifier.height(8.dp))
