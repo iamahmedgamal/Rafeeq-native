@@ -206,6 +206,7 @@ object TransitServicesChrome {
         "اختار سنك فوق الأول: أقل من 15 سنة، أو 15 سنة وأكتر. الأوراق والرسوم بتتغير على حسب السن." to "Choose your age above first: under 15, or 15 and over. Documents and fees change depending on age.",
         "اختار قسم تاني من فوق." to "Choose another section above.",
         "اختار محطة" to "Pick a station",
+        "أماكن مش مربوطة بمحافظة — بتظهر هنا عشان تلاقيها، مش مخفية." to "Places with no governorate — shown here so you can find them, not hidden.",
         "اختار محطة الركوب" to "Choose your boarding station",
         "اختار محطة الركوب والنزول، وهنحسب المسار والأجرة وعدد المحطات." to "Choose your boarding and alighting stations, and we'll calculate the route, fare, and number of stations.",
         "اختار محطة الركوب ومحطة النزول الأول، وهنحسب تكلفة مشوارك حسب عدد الركاب." to "Choose the boarding and alighting stations first, and we'll calculate your trip cost based on the number of passengers.",

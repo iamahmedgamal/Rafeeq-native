@@ -280,3 +280,6 @@ app/src/main/java/eg/rafeeq/app/transit/bus/BusFallback.kt  # seatsLeft من ا�
 app/src/test/java/eg/rafeeq/app/transit/bus/BusRepositoryTest.kt  # اختبار مواعيد القيامة من باتش وكيل النقل (19 ديسمبر)
 app/src/test/java/eg/rafeeq/app/transit/bus/SnapshotDepartAtTest.kt  # اختبار جديد: snapshotDepartAt من باتش وكيل النقل (19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/bus/BusModels.kt  # snapshotDepartAt: وقت قيامة الصف من earliestDeparture (باتش وكيل النقل، 19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/transit/bus/BusPlaceLabelTest.kt  # تست حارس من باتش وكيل النقل: اسم المحطة ما يطبعش «null» (19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/transit/bus/GovernoratePickTest.kt  # تست من باتش وكيل النقل: «من»/«إلى» بالمحافظة (19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/transit/bus/BusStationExpansionTest.kt  # تست من باتش وكيل النقل: توسيع مدينة سوبر جيت لمحطاتها (19 ديسمبر)
