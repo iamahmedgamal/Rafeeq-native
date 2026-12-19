@@ -122,24 +122,38 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             SearchField(onOpen = onSearch)
             val hijriLine = hijriText ?: DateText.hijriWords(now)
             val dateLine = DateText.todayLine(now) + " · " + hijriLine
+            var fxSheet by remember { mutableStateOf(false) }
+            val fxStrip: @Composable () -> Unit = {
+                WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, onFx = { fxSheet = true }, onPlace = { onOpen("worship") })
+            }
             if (worshipActive) {
                 // No occasion/fast: weekday + Hijri (HomePrayerText.fallbackLine),
                 // not the full Gregorian+Hijri line, which only stands alone below.
+                // The strip rides inside the card (Muse, 19 Dec): the prayer is the one hero, and the weather and
+                // the dollar are attached to it rather than floating as a line between two cards.
                 PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, noTimesFailed = prayerNoTimesFailed, onClick = { onOpen("worship") },
-                    dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine))
+                    dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine), footer = fxStrip)
             } else {
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
+                fxStrip()
             }
-            var fxSheet by remember { mutableStateOf(false) }
-            WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, onFx = { fxSheet = true }, onPlace = { onOpen("worship") })
             if (fxSheet) {
                 // The chip is one short line; the detail it asks for is a sheet, not a screen away.
                 FxDetailsSheet(usdRate = usdRate, updatedAt = usdUpdatedAt, onClose = { fxSheet = false }, onOpenAbroad = { onOpen("abroad") })
             }
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
-            if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") }, onAdd = { onOpen("expenses:add") })
-            if ("vault" !in disabledTabs) VaultHomeCard(onClick = { onOpen("vault") })
+            // One row, two equal cards, 12dp apart, 104dp tall (Muse, 19 Dec): expenses and the vault are the same
+            // weight on the home, and neither is a hero. A disabled section keeps its place out of the row.
+            val pair = buildList {
+                if ("expenses" !in disabledTabs) add("expenses")
+                if ("vault" !in disabledTabs) add("vault")
+            }
+            if (pair.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if ("expenses" in pair) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") }, onAdd = { onOpen("expenses:add") },
+                    modifier = Modifier.weight(1f).height(104.dp))
+                if ("vault" in pair) VaultHomeCard(onClick = { onOpen("vault") }, modifier = Modifier.weight(1f).height(104.dp))
+            }
             if (today.any && !edit) Surface(shape = RoundedCornerShape(FusionTokens.panelRadius), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
                 Column {
@@ -242,7 +256,8 @@ private fun androidx.compose.foundation.layout.BoxScope.UnreadBadge(count: Int, 
 fun AskMojarrabCard(onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
+    // 76dp is the height Muse set for it (19 Dec): prominent secondary, never a second hero.
+    Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).clip(RoundedCornerShape(FusionTokens.panelRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash)
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("اسأل مجرب، تجارب المجتمع") }
         // Tightened (Mewiz, 2026-12-15: a wide empty band under the community
         // card): the 48dp icon forced the row taller than its two lines, and
@@ -263,10 +278,10 @@ fun AskMojarrabCard(onClick: () -> Unit) {
 
 /** Expenses: today's/month number + plus only, no amount input on Home (Ahmed). Whole card opens expenses. */
 @Composable
-fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick) {
+fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = onClick, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
+    Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("المصروفات") }
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
@@ -289,10 +304,10 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
 
 /** Vault entry on Home, above the sections grid, so it is reachable without scrolling the grid. */
 @Composable
-fun VaultHomeCard(onClick: () -> Unit) {
+fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
+    Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
         .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
         // Full width, 16dp both sides, no side lane for the FAB (Ahmed,

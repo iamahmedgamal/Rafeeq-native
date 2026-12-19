@@ -61,7 +61,7 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * crop stays BottomCenter and only sky is ever lost.
  */
 @Composable
-fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, footer: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(FusionTokens.panelRadius)
     val next = state?.next
@@ -259,6 +259,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         }
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
+      // The weather and the dollar are part of this card, not a line floating between two cards (Muse, 19 Dec):
+      // one hairline separates them from the prayer, and no outer gap separates them from the card.
+      if (footer != null) {
+          Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.14f)))
+          footer()
+      }
       }
     }
 }
