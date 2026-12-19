@@ -27,7 +27,6 @@ data class VaultRestoreResult(
  * wording. The transaction half (IndexedDB on the web) is storage work and lives behind a seam.
  */
 object VaultRestore {
-    const val JOURNAL_KEY = "rfq_vault_restore_v1"
     private val B64 = Regex("^[A-Za-z0-9+/]+={0,2}$")
     private val DATA_IMAGE = Regex("^data:image/(jpeg|png|webp|gif);base64,")
     private val DOC_FIELDS = listOf("cat", "title", "expiry", "front", "back")
