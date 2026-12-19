@@ -12,7 +12,9 @@ class TransitServicesChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
         // 1538 -> 1550: main's parity work, the night's additions and the paper page's «افتح صفحة الجهة» landed
         // after this pin was set; the count stays pinned so a silent shrink or a copy-paste storm still fails here.
-        assertEquals(1550, TransitServicesChrome.en.size)
+        // 1550 -> 1551: the fee-state wording («مش متحقق») arrived after the last pin; «مش منشورة» was already
+        // in the dictionary, so its second copy was folded away rather than counted twice.
+        assertEquals(1551, TransitServicesChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))

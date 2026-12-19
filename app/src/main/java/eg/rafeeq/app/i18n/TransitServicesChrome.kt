@@ -970,7 +970,6 @@ object TransitServicesChrome {
         "مش معروض للبيع دلوقتي" to "Not on sale right now",
         "مش معلنة على صفحة رسمية" to "Not published on an official page",
         "مش منشور" to "Not published",
-        "مش منشورة" to "Not published",
         "مشاركة مشواري واتساب" to "Share my trip on WhatsApp",
         "مشاوير من غير خط واحد — من تجارب الناس، من غير أسعار. اتأكد من الموقف قبل ما تتحرك." to "Trips with no single line — from people's experiences, with no prices. Check at the stop before you set off.",
         "مشاويرك المحفوظة:" to "Your saved trips:",
