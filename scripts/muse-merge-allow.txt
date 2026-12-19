@@ -387,3 +387,12 @@ app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # قطع نص كارت ا
 # Compact transit design (main, 19 Dec, from the two mockups): one fare per train card instead of one
 # per class, and the seats bar leaves the card. Chips and search/filter line follow in the same batch.
 app/src/test/resources/i18n/transitservices-keys.txt
+# Arabic date unification round two (main, 19 Dec): the four screens still printing dd/MM/yyyy - trains
+# sample/price dates, community post dates, the assistant's date line, and the sources read date - plus
+# «Invalid Date» becoming «—». The home stays numeric on purpose (older decision, home only).
+app/src/main/java/eg/rafeeq/app/transit/ui/TrainsTab.kt
+app/src/main/java/eg/rafeeq/app/community/ui/CommunityFeedScreen.kt
+app/src/main/java/eg/rafeeq/app/assistant/DmyTime.kt
+app/src/main/java/eg/rafeeq/app/profile/ProfileSheets.kt
+app/src/main/java/eg/rafeeq/app/pro/SubscriptionLogic.kt
+app/src/test/java/eg/rafeeq/app/SubscriptionLogicTest.kt

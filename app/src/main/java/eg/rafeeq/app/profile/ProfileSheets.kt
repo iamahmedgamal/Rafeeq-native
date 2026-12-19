@@ -62,7 +62,15 @@ fun SourcesSheetBody(
 ) {
     val link = link(); val c = body()
     // Read dates in the Sources tab are Cairo wall-clock, like the rest of the app.
-    val readAtFormat = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.of("Africa/Cairo")) }
+    // «19 ديسمبر 2026 · 14:05»: the app's one date shape (main, 19 Dec). The time stays a clock.
+    val readAtFormat = remember {
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.of("Africa/Cairo"))
+    }
+    fun readAtText(instant: java.time.Instant): String {
+        val t = readAtFormat.format(instant)
+        val day = eg.rafeeq.app.transit.DateFormat.ar(t.substring(0, 10))
+        return "$day · ${t.substring(11)}"
+    }
     // Live trains entries, loaded once per provider. Null while loading (or when there is no
     // provider): the static paragraph below is the fallback, so the sheet never shows a hole.
     var trainsEntries by remember { mutableStateOf<List<SourceEntry>?>(null) }
@@ -133,7 +141,7 @@ fun SourcesSheetBody(
                     Column {
                         Text(e.titleAr, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
                         Text(e.detailAr, fontSize = 12.sp, lineHeight = 28.sp, color = c)
-                        e.readAt?.let { Text(HomeProfileChrome.tr("آخر قراءة: {readAtFormat_format_it}", mapOf("readAtFormat_format_it" to (readAtFormat.format(it)))), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
+                        e.readAt?.let { Text(HomeProfileChrome.tr("آخر قراءة: {readAtFormat_format_it}", mapOf("readAtFormat_format_it" to (readAtText(it)))), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
                         e.datasetCheckedAt?.let { Text(HomeProfileChrome.tr("تاريخ بيانات المصدر: {it}", mapOf("it" to (it))), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
                         if (e.isUserReport) Text(HomeProfileChrome.tr("تقرير من المستخدمين بعد مراجعة — مش مصدر رسمي."), fontSize = 12.sp, lineHeight = 28.sp, color = c)
                         e.url?.let { L(HomeProfileChrome.tr("فتح المصدر"), it) }

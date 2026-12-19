@@ -39,8 +39,9 @@ object SubscriptionLogic {
     private val CAIRO = ZoneId.of("Africa/Cairo")
 
     /**
-     * fmtDate: the day in words in Cairo time («5 ديسمبر 2026»), "—" when empty, "Invalid Date" when
-     * unparsable (JS toLocaleDateString does not throw). This used to mirror the website's en-GB
+     * fmtDate: the day in words in Cairo time («5 ديسمبر 2026»), «—» when empty or unparsable (the JS
+     * toLocaleDateString this mirrors does not throw; an English "Invalid Date" inside an Arabic app was
+     * worse than a dash - main, 19 Dec). This used to mirror the website's en-GB
      * dd/MM/yyyy; main's written decision (19 Dec) unified the app on the Arabic month shape it already
      * owns, Latin numerals only, and left the website on its own format.
      */
@@ -48,7 +49,7 @@ object SubscriptionLogic {
         if (iso.isNullOrEmpty()) return "—"
         return try {
             // JS Date.parse also accepts offsets and date-only strings; the
-            // server has sent both shapes and they read as "Invalid Date" here.
+            // server has sent both shapes and neither parses here; the caller gets «—».
             val instant = try { Instant.parse(iso) }
                 catch (e: Exception) {
                     try { java.time.OffsetDateTime.parse(iso).toInstant() }
@@ -57,8 +58,8 @@ object SubscriptionLogic {
             val t = instant.atZone(CAIRO)
             // Latin numerals by construction: GregorianMonths.dateAr interpolates the ints and translates
             // only the month name, so no locale can turn the digits Arabic-Indic.
-            eg.rafeeq.app.i18n.GregorianMonths.dateAr(t.dayOfMonth, t.monthValue, t.year) ?: "Invalid Date"
-        } catch (e: Exception) { "Invalid Date" }
+            eg.rafeeq.app.i18n.GregorianMonths.dateAr(t.dayOfMonth, t.monthValue, t.year) ?: "—"
+        } catch (e: Exception) { "—" }
     }
 
     fun playBoughtMessage(expiresAt: String?) =

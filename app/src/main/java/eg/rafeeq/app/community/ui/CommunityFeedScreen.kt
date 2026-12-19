@@ -75,7 +75,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         mins < 10080 -> CommunityChrome.tr("منذ {count}", mapOf("count" to if (en) "${mins / 1440}d" else arabicCount(mins / 1440, CommunityChrome.tr("يوم"), CommunityChrome.tr("يومين"), CommunityChrome.tr("أيام"))))
         // Date isolated LTR: inside an Arabic sentence the bidi algorithm
         // reversed its parts (Ahmed's video, 2026-12-14).
-        else -> ltr(java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH).format(java.util.Date(thenMs.toLong())))
+        else -> eg.rafeeq.app.transit.DateFormat.ar(java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(thenMs.toLong())))
     }
 }
 
