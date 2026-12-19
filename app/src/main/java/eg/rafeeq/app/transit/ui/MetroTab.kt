@@ -177,7 +177,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             Bold(TransitServicesChrome.tr("مشاويرك المحفوظة:"), 12)
             saved.forEach { t -> Inner(onClick = { from = T.strOr(t["from"]); to = T.strOr(t["to"]) }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Body(TransitServicesChrome.tr("{from} {arrow} {to} ({fare} ج · {count} محطة)", mapOf("from" to T.strOr(t["from"]), "arrow" to routeArrow(), "to" to T.strOr(t["to"]), "fare" to T.strOr(t["fare"]), "count" to T.strOr(t["count"]))), 12, bold = true, modifier = Modifier.weight(1f))
+                    Body(TransitServicesChrome.tr("{from} {arrow} {to} ({fare} ج · {count} {stations})", mapOf("from" to T.strOr(t["from"]), "arrow" to routeArrow(), "to" to T.strOr(t["to"]), "fare" to T.strOr(t["fare"]), "count" to T.strOr(t["count"]), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(T.strOr(t["count"]).toIntOrNull() ?: 0)))), 12, bold = true, modifier = Modifier.weight(1f))
                     // No decorative trash icon beside «حذف»: it looked
                     // tappable and did nothing.
                     Spacer(Modifier.width(6.dp))

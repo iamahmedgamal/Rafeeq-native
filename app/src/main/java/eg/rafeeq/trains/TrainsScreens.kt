@@ -631,7 +631,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 // Result count is always stated, so a narrowed list never
                 // reads as the whole catalogue.
                 Text(
-                    TransitServicesChrome.tr("{n} محطة", mapOf("n" to matches.size)),
+                    TransitServicesChrome.tr("{n} {stations}", mapOf("n" to matches.size, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size)))),
                     fontSize = RafeeqType.caption, color = p.mutedText,
                     modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 )
@@ -690,7 +690,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     }
                 } else if (matches.size > shown.size) {
                     Text(
-                        TransitServicesChrome.tr("{n} محطة كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size))),
+                        TransitServicesChrome.tr("{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size - shown.size)))),
                         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
                         modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                     )
@@ -731,13 +731,13 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
     // the noun agrees with the count instead of one frozen form.
     val parts = buildList {
         if (onSaleShown > 0) add(TransitServicesChrome.tr(
-            when (onSaleShown) { 1 -> "قطار واحد للبيع"; 2 -> "قطاران للبيع"; in 3..10 -> "{count} قطارات للبيع"; else -> "{count} قطار للبيع" },
+            when (onSaleShown) { 1 -> "قطار واحد للبيع"; 2 -> "قطاران للبيع"; in 3..10 -> "{count} قطارات للبيع"; else -> "{count} قطارًا للبيع" },
             mapOf("count" to ltr(onSaleShown.toString()))))
         if (timetableShown > 0) add(TransitServicesChrome.tr(
-            when (timetableShown) { 1 -> "قطار واحد في الجدول بس"; 2 -> "قطاران في الجدول بس"; in 3..10 -> "{count} قطارات في الجدول بس"; else -> "{count} قطار في الجدول بس" },
+            when (timetableShown) { 1 -> "قطار واحد في الجدول بس"; 2 -> "قطاران في الجدول بس"; in 3..10 -> "{count} قطارات في الجدول بس"; else -> "{count} قطارًا في الجدول بس" },
             mapOf("count" to ltr(timetableShown.toString()))))
         if (hiddenByFilter > 0) add(TransitServicesChrome.tr(
-            when (hiddenByFilter) { 1 -> "قطار واحد مخفي بالفلتر"; 2 -> "قطاران مخفيان بالفلتر"; in 3..10 -> "{count} قطارات مخفية بالفلتر"; else -> "{count} قطار مخفي بالفلتر" },
+            when (hiddenByFilter) { 1 -> "قطار واحد مخفي بالفلتر"; 2 -> "قطاران مخفيان بالفلتر"; in 3..10 -> "{count} قطارات مخفية بالفلتر"; else -> "{count} قطارًا مخفي بالفلتر" },
             mapOf("count" to ltr(hiddenByFilter.toString()))))
     }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
@@ -749,7 +749,7 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
             lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
-        Text(ltr(date.toString()), fontSize = RafeeqType.caption, color = androidx.compose.ui.graphics.Color.Unspecified)
+        Text(eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)), fontSize = RafeeqType.caption, color = androidx.compose.ui.graphics.Color.Unspecified)
         Text(
             if (parts.isEmpty()) TransitServicesChrome.tr("مفيش رحلات معروضة") else parts.joinToString(" · "),
             fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
@@ -1043,7 +1043,7 @@ fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
                 bandSet == null -> Text(TransitServicesChrome.tr("الأجرة غير متاحة حاليًا."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 band == null -> Text(TransitServicesChrome.tr("مفيش تذكرة منشورة لعدد المحطات ده."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                 else -> {
-                    Text(TransitServicesChrome.tr("{count} محطة — {fare} ج.م", mapOf("count" to stationCount, "fare" to ltr(band.priceEgp.toInt().toString()))), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
+                    Text(TransitServicesChrome.tr("{count} {stations} — {fare} ج.م", mapOf("count" to stationCount, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(stationCount)), "fare" to ltr(band.priceEgp.toInt().toString()))), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.ExtraBold)
                     band.ticketLabelAr?.let { Text(TransitServicesChrome.tr(it), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }
                     // Instinct 2026-12-09, answer 4: source date + our reading
                     // date under the price. datasetCheckedAt is the fare page's

@@ -900,7 +900,10 @@ dump
 if tapscroll "دليل المنتجات"; then
   sleep 18
   clear_overlays || true
-  if probe 62-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20 || { clear_overlays || true; probe 62-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20; }; then
+  # 19 Dec, 12:17: Ahmed decided every product takes one of two verdicts, so the third chip
+  # «مش في قائمة المقاطعة — غير مؤكد» was removed from the screen. The probe kept looking for it and went red on a
+  # screen that was right. It now looks for the chip the screen actually draws.
+  if probe 62-products 'مش مقاطعة [0-9]+' 20 || { clear_overlays || true; probe 62-products 'مش مقاطعة [0-9]+' 20; }; then
     python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
@@ -910,8 +913,8 @@ def num(pat):
         m = re.search(pat, t)
         if m: return int(m.group(1))
     return None
-# The counts are one line under the verdict chips («الكل 6564 · مقاطعة 211 · مش مقاطعة 164 ·
-# مش في قائمة المقاطعة — غير مؤكد 6189»), so each figure is searched inside that node.
+# The counts are one line under the verdict chips («الكل 6564 · مقاطعة 211 · مش مقاطعة 164»), so each figure
+# is searched inside that node. The fourth chip («غير مؤكد») was removed by Ahmed's 12:17 decision.
 total = num(r'الكل (\d+)')
 boycott = num(r'مقاطعة (\d+)')
 reviewed = num(r'مش مقاطعة (\d+)')

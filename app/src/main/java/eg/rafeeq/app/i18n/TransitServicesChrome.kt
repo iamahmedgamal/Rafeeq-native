@@ -15,6 +15,19 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "{n} {stations} · طول المسار {km} كم · يومياً 6 ص – 12 م (كل {freq} دقيقة)" to "{n} {stations} · route length {km} km · daily 6 am – 12 pm (every {freq} minutes)",
+        "{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة." to "{n} more {stations} — keep typing to narrow the result.",
+        "{n} {trips} في المسار ده" to "{n} {trips} on this route",
+        "و{count} {trips} من غير وقت قيام في القراءة دي." to "and {count} {trips} with no departure time in this read.",
+        "المدة: {minutes} {mins}" to "Duration: {minutes} {mins}",
+        "{count} {stations} — {fare} ج.م" to "{count} {stations} — {fare} EGP",
+        "محطات" to "stations",
+        "محطتين" to "two stations",
+        "دقائق" to "minutes",
+        "دقيقتين" to "two minutes",
+        "{count} {stations} · ~{minutes} {mins}" to "{count} {stations} · ~{minutes} {mins}",
+        "{n} {stations}" to "{n} {stations}",
+        "{from} {arrow} {to} ({fare} ج · {count} {stations})" to "{from} {arrow} {to} ({fare} EGP · {count} {stations})",
         "النهارده، {date}" to "Today, {date}",
         "{n} رحلة في المسار ده" to "{n} trips on this route",
         "كل الساعات" to "All hours",

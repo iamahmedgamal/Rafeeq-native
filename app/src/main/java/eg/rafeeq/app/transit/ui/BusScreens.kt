@@ -718,7 +718,7 @@ private fun BusPlacePickerRow(
                 if (matches.isEmpty()) {
                     BusMuted(TransitServicesChrome.tr("مفيش محطة بالاسم ده في قوائم الشركات."))
                 } else if (matches.size > shown.size) {
-                    BusMuted(TransitServicesChrome.tr("{n} محطة كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size))))
+                    BusMuted(TransitServicesChrome.tr("{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size - shown.size)))))
                 }
             }
         }
@@ -779,7 +779,7 @@ private fun BusOperatorGroupSection(
                         }
                         else -> {
                             BusMuted(TransitServicesChrome.tr("الرحلات دي مقروءة دلوقتي من موقع الشركة — المقاعد ممكن تتغير."))
-                            BusMuted(TransitServicesChrome.tr("{n} رحلة في المسار ده", mapOf("n" to ltr("${byTime.size}"))))
+                            BusMuted(TransitServicesChrome.tr("{n} {trips} في المسار ده", mapOf("n" to ltr("${byTime.size}"), "trips" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.trips(byTime.size)))))
                             if (hours.size > 1) {
                                 FlowRow(
                                     Modifier.fillMaxWidth(),
@@ -796,7 +796,7 @@ private fun BusOperatorGroupSection(
                             }
                             val timeless = busTimelessCount(byTime)
                             if (timeless > 0 && hour == null) {
-                                BusMuted(TransitServicesChrome.tr("و{count} رحلة من غير وقت قيام في القراءة دي.", mapOf("count" to ltr("$timeless"))))
+                                BusMuted(TransitServicesChrome.tr("و{count} {trips} من غير وقت قيام في القراءة دي.", mapOf("count" to ltr("$timeless"), "trips" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.trips(timeless)))))
                             }
                             // How many trips the model actually holds for this company: the board showed one
                             // card while GoBus's answer for one station pair alone carried four.
@@ -953,7 +953,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
                 trip.className?.let { BusPill(it) }
-                trip.durationMin?.let { BusMuted(TransitServicesChrome.tr("المدة: {minutes} دقيقة", mapOf("minutes" to (it)))) }
+                trip.durationMin?.let { BusMuted(TransitServicesChrome.tr("المدة: {minutes} {mins}", mapOf("minutes" to (it), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(it))))) }
             }
             // Price with the seat chip beside it (Muse, 2026-12-18):
             // count at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0,

@@ -39,7 +39,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(Modifier.weight(1f)) { Bold(TransitServicesChrome.tr(brt["name"]?.toString() ?: ""), 14); Muted(TransitServicesChrome.tr("{n} محطة · طول المسار {km} كم · يومياً 6 ص – 12 م (كل {freq} دقيقة)", mapOf("n" to stations.size, "km" to T.strOr(brt["lengthKm"]), "freq" to "5–10"))) }
+                Column(Modifier.weight(1f)) { Bold(TransitServicesChrome.tr(brt["name"]?.toString() ?: ""), 14); Muted(TransitServicesChrome.tr("{n} {stations} · طول المسار {km} كم · يومياً 6 ص – 12 م (كل {freq} دقيقة)", mapOf("n" to stations.size, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(stations.size)), "km" to T.strOr(brt["lengthKm"]), "freq" to "5–10"))) }
                 }
             Inner {
                 Bold(TransitServicesChrome.tr("حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)"), 12)
@@ -52,7 +52,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
                 else if (solved != null) {
                     if (solved.fare != null) BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م")))) else SoftPill(TransitServicesChrome.tr("التذكرة: غير مؤكدة رسميًا"))
-                    Bold(TransitServicesChrome.tr("{count} محطة · ~{minutes} دقيقة", mapOf("count" to (solved.count), "minutes" to (solved.minutes))), 12)
+                    Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12)
                     if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, TransitServicesChrome.tr("ترددي BRT: {from} ← {to}", mapOf("from" to (from), "to" to (to))), solved.fare.toDouble()) })
                 }
             }
@@ -108,7 +108,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
             else if (solved != null) Inner {
                 if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م"))))
-                Bold(TransitServicesChrome.tr("{count} محطة · ~{minutes} دقيقة", mapOf("count" to (solved.count), "minutes" to (solved.minutes))), 12)
+                Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12)
                 if (solved.otherFareUnpublished) Muted(TransitServicesChrome.tr("{stations} تبادلية مع المونوريل، وتعريفة المونوريل مش معلنة على صفحة رسمية — السعر فوق تذكرة {operator} لوحده، ولو كملت بالمونوريل دي تذكرة تانية.", mapOf("stations" to solved.interchangeStations.joinToString(TransitServicesChrome.tr("، ")), "operator" to TransitServicesChrome.tr(if (net == "lrt") "القطار الكهربائي" else "المونوريل"))))
                 if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, "${solved.from} ← ${solved.to}", solved.fare.toDouble()) })
             }
@@ -138,7 +138,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SoftPill(TransitServicesChrome.tr("{n} محطة", mapOf("n" to (st.size))))
+                SoftPill(TransitServicesChrome.tr("{n} {stations}", mapOf("n" to (st.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(st.size)))))
                 // weight(1f): a long fares label wraps inside its own
                 // pill instead of pushing the count pill off the card.
                 if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية."), Modifier.weight(1f))
