@@ -479,11 +479,6 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
 
         if (!startAdd) {
         Spacer(Modifier.height(10.dp))
-        ExpensesExportCard(services = services, rows = rows, period = period, todayKey = todayKey)
-        }
-
-        if (!startAdd) {
-        Spacer(Modifier.height(10.dp))
         BudgetPanel(
             services = services,
             entries = rows,
