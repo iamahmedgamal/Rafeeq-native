@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * never station/office/city proper names from data, which stay Arabic beside the English chrome.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 1507. Native is a superset of the web mirror
+ * Entries: 1525. Native is a superset of the web mirror
  * (src/utils/transitServicesI18n.js): it carries native-only entries the
  * web file does not, including 8 government-services Arabic-source labels
  * added 17 Dec 2026 pending web mirror. Regenerating this file from the
@@ -1550,6 +1550,18 @@ object TransitServicesChrome {
         "زود {label}" to "Increase {label}",
         "{from} {arrow} {to} ({fare} ج · {count} محطة)" to "{from} {arrow} {to} ({fare} EGP · {count} stations)",
         "مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية." to "No company matches this search. Try another city or company.",
+        // 19 Dec 2026: «قائمة الأوراق» — the gathered documents checklist inside «خلّص ورقك».
+        "قائمة الأوراق" to "Documents checklist",
+        "كل الأوراق والخطوات والرسوم في مكان واحد — علّم على اللي جهّزته." to "All documents, steps and fees in one place — tick off what you've prepared.",
+        "اختار حالتك الأول عشان تظهر أوراقك" to "Choose your situation first to see your documents",
+        "مفيش أوراق للحالة دي" to "No documents for this situation",
+        "خدمة مرجعية — مفيش ورق بيتقدم فيها" to "Reference service — no documents are submitted for it",
+        "لسه مفيش قائمة أوراق منشورة للخدمة دي" to "No published document list for this service yet",
+        "مفيش خطوات منشورة للخدمة دي لسه." to "No published steps for this service yet.",
+        "مفيش رسوم منشورة للخدمة دي لسه." to "No published fees for this service yet.",
+        "افتح تفاصيل الخدمة" to "Open service details",
+        "مطوية" to "Collapsed",
+        "مفتوحة" to "Expanded",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

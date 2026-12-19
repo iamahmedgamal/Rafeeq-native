@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -22,6 +24,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,7 +83,10 @@ fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
     }
     val selectedId = route?.takeIf { it.startsWith("service:") }?.removePrefix("service:")
     val selected = remember(catalog, selectedId) { catalog.firstOrNull { it.id == selectedId } }
-    if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, services, nav)
+    // «قائمة الأوراق»: the gathered checklist is a sub-route of this lane,
+    // pushed from the directory and popped by the scaffold back arrow.
+    if (route == "services-checklist") ServiceChecklistScreen(catalog, services, nav)
+    else if (selected != null) ServiceDetail(selected, services, nav) else ServiceDirectory(catalog, services, nav)
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -145,6 +155,29 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
+        }
+        item {
+        // «قائمة الأوراق» entry: prominent, right under search, before the
+        // recent services — the gathered papers/steps/fees of every service
+        // in one checklist (Ahmed via Instinct relay, 2026-12-19).
+        RfCard(onClick = { nav.push("services-checklist") }) {
+            Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(TransitServicesChrome.tr("قائمة الأوراق"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
+                    Text(TransitServicesChrome.tr("كل الأوراق والخطوات والرسوم في مكان واحد — علّم على اللي جهّزته."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                }
+                Spacer(Modifier.width(RafeeqSpacing.sm))
+                Box(Modifier.size(FusionTokens.minTarget), contentAlignment = Alignment.Center) {
+                    Icon(
+                        painterResource(
+                            if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+                                R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right
+                        ),
+                        contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText,
+                    )
+                }
+            }
+        }
         }
         if (recent.isNotEmpty() && query.isBlank()) item {
           Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
@@ -301,7 +334,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     // Item 19 (2026-12-09): case first, then type, then checklist. The docs/steps/fees stay hidden until
     // a case is picked; a case with a `goto` navigates to its target service instead.
     val flow = ServiceCaseFlows.flowFor(service.id)
-    var caseId by rememberSaveable(service.id) { mutableStateOf<String?>(null) }
+    var caseId by rememberSaveable(service.id) { mutableStateOf(loadChecklistCases(services)[service.id]) }
     var typeIdx by rememberSaveable(service.id) { mutableStateOf(0) }
     val pickedCase = flow?.cases?.firstOrNull { it.id == caseId }
     val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
@@ -365,7 +398,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                             RfChip(TransitServicesChrome.tr(c.label), selected = c.id == caseId, onClick = {
                                 val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
                                 if (v?.goto != null) nav.push("service:${v.goto}")
-                                else { caseId = c.id; typeIdx = 0 }
+                                else { caseId = c.id; typeIdx = 0; saveChecklistCase(services, service.id, c.id) }
                             })
                         }
                     }
@@ -502,6 +535,380 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     }
 }
 
+/**
+ * «قائمة الأوراق» (Ahmed via Instinct relay, 2026-12-19): every government
+ * service's papers, steps and fees gathered in one checklist inside
+ * «خلّص ورقك», instead of opening each service on its own. Search and the
+ * directory's own categories (the service `source`) sit on top; each service
+ * is a collapsed card with its «جهّزت X من Y» counter and progress, expanding
+ * to the papers checklist, the numbered steps and the published fees.
+ *
+ * The ticks are the SAME store and keys as the per-service detail checklist
+ * ([DOC_HAVE_KEY] + [docKey]: serviceId|caseId|doc.hashCode()), so ticking a
+ * paper here shows ticked on the service page and the other way round.
+ * A service with a case flow keeps its cases apart: no counter and no papers
+ * until a case is picked inside the card (the base lists mix the cases),
+ * and the picked case is remembered ([CHECKLIST_CASE_KEY]) so the counter
+ * means something on return; the detail page opens on that same case.
+ * A service with no document list says so honestly and still shows its
+ * steps and fees — papers are never invented to fill the card.
+ */
+@Composable
+private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: AppServices, nav: Nav) {
+    val p = LocalRafeeq.current
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedSource by rememberSaveable { mutableStateOf<String?>(null) }
+    var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var have by remember { mutableStateOf(loadDocHave(services)) }
+    var caseSelections by remember { mutableStateOf(loadChecklistCases(services)) }
+    val sources = remember(catalog) { catalog.map { it.source }.filter { it.isNotBlank() }.distinct().sorted() }
+    // Same debounced search as the directory: name, category, or an alias.
+    var debouncedQuery by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(query) {
+        if (query.isBlank()) debouncedQuery = query
+        else {
+            kotlinx.coroutines.delay(200)
+            debouncedQuery = query
+        }
+    }
+    val filtered = remember(catalog, debouncedQuery, selectedSource) {
+        val q = SearchIndex.norm(debouncedQuery)
+        val aliasIds = SearchAliases.MAP.entries.filter { q.isNotBlank() && q.contains(SearchIndex.norm(it.key)) }
+            .flatMap { it.value }.map { it.removePrefix("service:") }.toSet()
+        catalog.filter { service ->
+            (selectedSource == null || service.source == selectedSource) &&
+                (q.isBlank() || SearchIndex.norm(service.name).contains(q) ||
+                    SearchIndex.norm(service.source).contains(q) || service.id in aliasIds)
+        }
+    }
+    ScreenScaffold(TransitServicesChrome.tr("قائمة الأوراق"), nav, scroll = false, bottomClearance = false) {
+        // Bounded Box + fillMaxSize list, the directory shape that scrolls;
+        // the scaffold already pads 16dp on both sides (full width, no side
+        // lane), and the list carries the 96dp bottom clearance itself.
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = androidx.compose.foundation.lazy.rememberLazyListState(),
+            userScrollEnabled = true,
+            contentPadding = PaddingValues(bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+        ) {
+        item {
+            Text(
+                TransitServicesChrome.tr("كل الأوراق والخطوات والرسوم في مكان واحد — علّم على اللي جهّزته."),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
+            )
+        }
+        if (Strings.lang == "en" && filtered.isNotEmpty()) item {
+            ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية")
+        }
+        item {
+        OutlinedTextField(
+            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+            singleLine = true, shape = RoundedCornerShape(FusionTokens.ticketRadius),
+            placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
+            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
+        )
+        }
+        item {
+        // Category chips in one scrollable row; the end-edge fade is the cue
+        // that more chips sit past the cut — never a chip sliced with no sign.
+        Box(Modifier.fillMaxWidth()) {
+            LazyRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+                contentPadding = PaddingValues(end = 32.dp),
+            ) {
+                item {
+                    RfChip(TransitServicesChrome.tr("الكل"), selected = selectedSource == null, onClick = { selectedSource = null })
+                }
+                items(sources, key = { it }) { source ->
+                    RfChip(TransitServicesChrome.tr(source), selected = selectedSource == source, onClick = {
+                        selectedSource = if (selectedSource == source) null else source
+                    })
+                }
+            }
+            val fadeTo = MaterialTheme.colorScheme.background
+            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+            Box(
+                Modifier.align(Alignment.CenterEnd).width(32.dp).height(FusionTokens.minTarget)
+                    .background(
+                        Brush.horizontalGradient(
+                            if (rtl) listOf(fadeTo, Color.Transparent) else listOf(Color.Transparent, fadeTo)
+                        )
+                    )
+            )
+        }
+        }
+        item {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(TransitServicesChrome.tr("قائمة الأوراق"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.width(RafeeqSpacing.sm))
+            Text(TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        }
+        if (filtered.isEmpty()) item {
+            Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text(TransitServicesChrome.tr("ملقيناش خدمة بالاسم ده"), fontWeight = FontWeight.Bold)
+                Text(TransitServicesChrome.tr("جرّب كلمة تانية أو اسم الجهة."), fontSize = RafeeqType.caption)
+            }
+        } else {
+            items(filtered, key = { it.id }) { service ->
+                ChecklistCard(
+                    service = service,
+                    services = services,
+                    nav = nav,
+                    have = have,
+                    caseId = caseSelections[service.id],
+                    expanded = expandedId == service.id,
+                    onExpandToggle = { expandedId = if (expandedId == service.id) null else service.id },
+                    onToggleDoc = { key, checked ->
+                        have = have + (key to checked)
+                        saveDocHave(services, have)
+                    },
+                    onSelectCase = { picked ->
+                        caseSelections = saveChecklistCase(services, service.id, picked)
+                    },
+                )
+            }
+        }
+        }
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ChecklistCard(
+    service: GovernmentService,
+    services: AppServices,
+    nav: Nav,
+    have: Map<String, Boolean>,
+    caseId: String?,
+    expanded: Boolean,
+    onExpandToggle: () -> Unit,
+    onToggleDoc: (String, Boolean) -> Unit,
+    onSelectCase: (String) -> Unit,
+) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    // The detail page's own resolution, reused exactly: a picked case's
+    // variant lists win, empty variant lists inherit the service record's.
+    val flow = ServiceCaseFlows.flowFor(service.id)
+    val pickedCase = flow?.cases?.firstOrNull { it.id == caseId }
+    val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+    val caseReady = flow == null || pickedCase != null
+    val noticeOnly = pickedCase != null && pickedCase.notice != null && pickedCase.hideDocs
+    val docs = if (caseReady && !noticeOnly) {
+        if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
+    } else emptyList()
+    val steps = if (caseReady && !noticeOnly) {
+        if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
+    } else emptyList()
+    val doneCount = docs.count { have[docKey(service.id, caseId, it)] == true }
+    val counter = when {
+        flow != null && pickedCase == null -> TransitServicesChrome.tr("اختار حالتك الأول عشان تظهر أوراقك")
+        noticeOnly -> TransitServicesChrome.tr("مفيش أوراق للحالة دي")
+        docs.isNotEmpty() -> TransitServicesChrome.tr("جهّزت {done} من {total}", mapOf("done" to (doneCount), "total" to (docs.size)))
+        service.noDocs == "reference" -> TransitServicesChrome.tr("خدمة مرجعية — مفيش ورق بيتقدم فيها")
+        else -> TransitServicesChrome.tr("لسه مفيش قائمة أوراق منشورة للخدمة دي")
+    }
+    RfCard {
+        // Collapsed header: one merged 48dp+ target; the chevron sits in its
+        // own 48dp box and turns down/up with the state (the existing
+        // chevron drawable rotated, no new asset guessed).
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
+                .semantics(mergeDescendants = true) {
+                    stateDescription = TransitServicesChrome.tr(if (expanded) "مفتوحة" else "مطوية")
+                }
+                .clickable(role = Role.Button) { onExpandToggle() },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                // Service name/category are Arabic source data: they read RTL
+                // in both languages, like the directory card; the counter and
+                // progress below are chrome and follow the interface.
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
+                        if (service.source.isNotBlank()) Text(
+                            TransitServicesChrome.tr(service.source),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
+                        )
+                    }
+                }
+                Text(counter, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
+                if (docs.isNotEmpty()) {
+                    Box(
+                        Modifier.fillMaxWidth().height(6.dp)
+                            .background(if (dark) p.nightLine else p.line, RoundedCornerShape(3.dp))
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth(doneCount.toFloat() / docs.size).height(6.dp)
+                                .align(Alignment.CenterStart)
+                                .background(p.brand, RoundedCornerShape(3.dp))
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.width(RafeeqSpacing.sm))
+            Box(Modifier.size(FusionTokens.minTarget), contentAlignment = Alignment.Center) {
+                Icon(
+                    painterResource(R.drawable.lucide_chevron_left),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp).rotate(if (expanded) 90f else -90f),
+                    tint = p.brandText,
+                )
+            }
+        }
+        AnimatedVisibility(visible = expanded) {
+            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
+                if (flow != null) {
+                    Text(TransitServicesChrome.tr("اختار حالتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                    ArabicSourceLabel("تفاصيل الحالة — المصدر بالعربية")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                        flow.cases.forEach { c ->
+                            RfChip(TransitServicesChrome.tr(c.label), selected = c.id == caseId, onClick = {
+                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+                                if (v?.goto != null) nav.push("service:${v.goto}")
+                                else onSelectCase(c.id)
+                            })
+                        }
+                    }
+                }
+                if (noticeOnly) {
+                    ArabicSourceLabel("التنبيه — المصدر بالعربية")
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                    ) {
+                        // noticeOnly already proved notice != null; the safe call
+                        // keeps that proof without a smart-cast the compiler
+                        // cannot make on a delegated/computed value.
+                        pickedCase?.notice?.let { notice ->
+                            Text(notice, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        }
+                    }
+                } else if (!caseReady) {
+                    Text(TransitServicesChrome.tr("اختار حالتك الأول."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                } else {
+                    Text(TransitServicesChrome.tr("الأوراق المطلوبة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                    if (docs.isNotEmpty()) {
+                        ArabicSourceLabel("قائمة الأوراق — المصدر بالعربية")
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                        ) {
+                            Column {
+                                docs.forEach { doc ->
+                                    val key = docKey(service.id, caseId, doc)
+                                    val checked = have[key] == true
+                                    Row(
+                                        Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
+                                            .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(key, !checked) }
+                                            .padding(vertical = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Checkbox(checked = checked, onCheckedChange = null)
+                                        Spacer(Modifier.width(RafeeqSpacing.sm))
+                                        Text(
+                                            doc, fontSize = RafeeqType.caption,
+                                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                            textDecoration = if (checked) TextDecoration.LineThrough else null,
+                                            color = if (checked) p.mutedText else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (doneCount == docs.size) Text(
+                            TransitServicesChrome.tr("أوراقك كلها متعلّم عليها. راجع الرسوم قبل الدفع، لأنها بتتغير."),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold,
+                        )
+                    } else {
+                        // No papers is two different facts, exactly as the
+                        // detail page tells them; never a silent blank.
+                        if (service.noDocs == "reference" && service.noDocsLine.isNotBlank()) {
+                            ArabicSourceLabel("التنبيه — المصدر بالعربية")
+                        }
+                        Text(
+                            when (service.noDocs) {
+                                "reference" -> service.noDocsLine.ifBlank { TransitServicesChrome.tr("الخدمة دي مرجع: مفيش ورق بيتقدم فيها، والأرقام المنشورة هي المعلومة.") }
+                                "gap" -> TransitServicesChrome.tr("الصفحة الرسمية بتذكر مستندات للخدمة دي، ولسه ما استخرجناهاش؛ راجع الصفحة الرسمية قبل ما تروح.")
+                                else -> TransitServicesChrome.tr("الأوراق المطلوبة مش منشورة في الصفحة الرسمية اللي قريناها؛ راجع الجهة قبل ما تروح.")
+                            },
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        )
+                    }
+                    Text(TransitServicesChrome.tr("تعمل إيه؟"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                    if (steps.isNotEmpty()) {
+                        ArabicSourceLabel("خطوات التنفيذ — المصدر بالعربية")
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                        ) {
+                            Column {
+                                steps.forEachIndexed { index, step ->
+                                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+                                        Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                                            Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                                        }
+                                        Spacer(Modifier.width(9.dp))
+                                        Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Text(TransitServicesChrome.tr("مفيش خطوات منشورة للخدمة دي لسه."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    }
+                    Text(TransitServicesChrome.tr("الرسوم المنشورة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                    if (service.fees.isNotEmpty()) {
+                        ArabicSourceLabel("أنواع الرسوم وقيمها — المصدر بالعربية")
+                        // Every published fee row, gathered: this screen is the
+                        // whole picture, so no type picker hides a price here.
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                        ) {
+                            Column {
+                                service.fees.forEach { fee ->
+                                    FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle)
+                                }
+                            }
+                        }
+                    } else {
+                        Text(TransitServicesChrome.tr("مفيش رسوم منشورة للخدمة دي لسه."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+                    }
+                    if (variant?.note?.isNotBlank() == true || service.note.isNotBlank()) {
+                        Text(TransitServicesChrome.tr("ملاحظات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                        ArabicSourceLabel("الملاحظات — المصدر بالعربية")
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                                variant?.note?.takeIf { it.isNotBlank() }?.let { note ->
+                                    Text(note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                                }
+                                if (service.note.isNotBlank()) Text(service.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                            }
+                        }
+                    }
+                }
+                // The official page and the full service page stay one tap
+                // away; source names/dates keep living in «مصادر المعلومات»
+                // (Ahmed, 2026-12-14), never as filler beside the fees.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
+                    RfButtonSecondary(TransitServicesChrome.tr("افتح تفاصيل الخدمة"), onClick = { nav.push("service:${service.id}") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
+                    val official = service.link.ifBlank { service.sourceUrl }
+                    if (official.startsWith("http")) RfButton(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?, sourceTitle: String = "") {
     val p = LocalRafeeq.current
@@ -535,6 +942,22 @@ private fun saveDocHave(services: AppServices, have: Map<String, Boolean>) {
     val o = JSONObject()
     have.forEach { (k, v) -> if (v) o.put(k, true) }
     services.store.set(DOC_HAVE_KEY, o.toString())
+}
+
+// The case a person picked for a flow service, shared by «قائمة الأوراق»
+// and the detail page so neither asks again what the other already knows.
+// Only the case id is stored; the ticks themselves stay in DOC_HAVE_KEY.
+private const val CHECKLIST_CASE_KEY = "rfq_svc_checklist_case"
+private fun loadChecklistCases(services: AppServices): Map<String, String> = runCatching {
+    val o = JSONObject(services.store.get(CHECKLIST_CASE_KEY) ?: "{}")
+    o.keys().asSequence().associateWith { o.optString(it) }.filterValues { it.isNotBlank() }
+}.getOrDefault(emptyMap())
+private fun saveChecklistCase(services: AppServices, serviceId: String, caseId: String): Map<String, String> {
+    val next = loadChecklistCases(services) + (serviceId to caseId)
+    val o = JSONObject()
+    next.forEach { (k, v) -> o.put(k, v) }
+    services.store.set(CHECKLIST_CASE_KEY, o.toString())
+    return next
 }
 
 private const val RECENT_KEY = "rfq_recent_services"
