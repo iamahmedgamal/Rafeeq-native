@@ -25,6 +25,18 @@ object BusStationExpansion {
     const val MAX_STATIONS = 6
 
     /**
+     * Operators whose CITY id is not a searchable endpoint, so a city pick must be expanded to that city's
+     * stations or the board reports an empty day for a city that has trips.
+     *
+     * Measured on 19 Dec against Super Jet's own engine: `search-trips?station_from_id=19&station_to_id=6`
+     * (19 is the CITY «القاهرة» from /api/cities) answers `{"status":true,"data":[]}` — a successful empty
+     * answer, not an error — while the city's own station ids (3 رمسيس, 4 الترجمان, 5 عبدالمنعم رياض) answer
+     * with trips. Distribusion is the opposite: its city codes (EGCAI…) are the searchable end, so a city pick
+     * there stays one city place and is not expanded.
+     */
+    private val CITY_ID_NOT_SEARCHABLE = setOf(BusOperatorIds.SUPERJET)
+
+    /**
      * The company's own places for one end of the trip. [operatorPlaces] is the FULL list the company
      * published (not just the picked entry's), because a city entry carries no company place at all.
      */
@@ -36,10 +48,8 @@ object BusStationExpansion {
         cap: Int = MAX_STATIONS,
     ): List<BusPlace> {
         val own = picked.placesFor(operatorId).filter { if (departure) it.sellsFrom else it.sellsTo }
-        if (own.isNotEmpty()) return own.take(cap)
         val key = picked.key
-        if (key.isEmpty()) return emptyList()
-        return operatorPlaces
+        val byRegion = if (key.isEmpty()) emptyList() else operatorPlaces
             .filter { if (departure) it.sellsFrom else it.sellsTo }
             .filter { place ->
                 val region = place.region?.let { normaliseBusPlaceName(it) }
@@ -47,6 +57,16 @@ object BusStationExpansion {
             }
             .distinctBy { it.id }
             .take(cap)
+        // A city pick on an operator whose city id cannot be searched goes to its stations first; if it publishes
+        // none under that name, the city place itself is still the honest answer (never an invented station).
+        // A Super Jet city place carries no Distribusion city code, so `picked.isCity` is false for a city only
+        // Super Jet serves — its own id prefix is what says "this is a city, not a station".
+        val ownIsOnlyACityId = own.isNotEmpty() && own.all { it.id.startsWith("sj-city:") }
+        if (operatorId in CITY_ID_NOT_SEARCHABLE && (picked.isCity || ownIsOnlyACityId)) {
+            return byRegion.ifEmpty { own.take(cap) }
+        }
+        if (own.isNotEmpty()) return own.take(cap)
+        return byRegion
     }
 
     /**
