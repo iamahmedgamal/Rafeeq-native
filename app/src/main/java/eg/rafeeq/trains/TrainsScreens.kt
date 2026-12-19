@@ -483,7 +483,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
             is TrainsUiState.Failed -> {
                 item {
                     ErrorState(
-                        message = TransitServicesChrome.tr("التوافر مش متأكد"),
+                        message = TransitServicesChrome.tr("مش عارف دلوقتي"),
                         description = TransitServicesChrome.tr(s.messageAr),
                         onRetry = { viewModel.loadBoard() },
                         retryLabel = TransitServicesChrome.tr("جرّب تاني"),

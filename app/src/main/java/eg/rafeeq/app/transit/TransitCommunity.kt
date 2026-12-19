@@ -175,7 +175,7 @@ object TransitCommunity {
     const val MSG_MISSING_OD = "اختر أو اكتب نقطة البداية ونقطة الوصول"
     const val MSG_WAIT_SUBMIT = "انتظر 30 ثانية قبل إرسال خط جديد"
     const val MSG_NEED_SIGNIN = "سجّل الدخول بحساب جوجل الأول عشان تضيف خط جديد."
-    const val MSG_SUBMITTED = "تمت إضافة الخط بحالة \"غير مؤكد\" لحين تأكيد المجتمع أو مراجعة الإدارة."
+    const val MSG_SUBMITTED = "وصل اقتراحك، وهيراجعه فريق رفيق والمجتمع قبل ما يظهر على الخريطة."
     const val MSG_SAVE_FAILED = "تعذر حفظ الخط، تأكد من الاتصال بالإنترنت."
     const val MSG_CONFIRMED = "تم تسجيل تأكيدك للخط."
     const val MSG_CONFIRM_FAILED = "تعذر الاتصال بالسيرفر، جرّب تاني."

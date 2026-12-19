@@ -156,7 +156,7 @@ class DefaultBusRepository(
                     } else {
                         BusBoardState.Unavailable(
                             operatorId,
-                            "الموقع ما ردّش، والتوافر مش متأكد. جرّب تاني أو احجز من موقع الشركة.",
+                            "الموقع ما ردّش. جرّب تاني، أو احجز من موقع الشركة.",
                             result.bookUrl,
                         )
                     }

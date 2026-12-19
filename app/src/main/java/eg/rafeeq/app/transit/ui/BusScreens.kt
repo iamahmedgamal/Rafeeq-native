@@ -1108,7 +1108,7 @@ private fun BusSeatMapView(map: BusSeatMap) {
                         Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(bg)
                             .semantics { contentDescription = TransitServicesChrome.tr(
                                 when (seat.taken) {
-                                    false -> "مقعد {n} فاضي"; true -> "مقعد {n} محجوز"; null -> "مقعد {n} غير مؤكد"
+                                    false -> "مقعد {n} فاضي"; true -> "مقعد {n} محجوز"; null -> "مقعد {n} — الشركة مش ناشرة حالة الحجز"
                                 }, mapOf("n" to seat.no)) },
                         contentAlignment = Alignment.Center,
                     ) {

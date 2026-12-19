@@ -549,3 +549,13 @@ app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # بند ١٣+٤٠: ح�
 app/src/main/java/eg/rafeeq/app/ui/kit/Kit.kt  # بند ٣: الحالة المختارة بقت وزن مختلف (ExtraBold/Medium) مش لون بس
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # بند ١٣: حقول المترو بقت TransitSelectField + بند ١١: «{n} دقيقة» بدل حرف «د»
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شرط main: القراءة بل وقتها، والفشل بيقول «مش عارف دلوقتي»
+app/src/main/java/eg/rafeeq/app/transit/bus/BusModels.kt  # قاعدة أحمد: «غير مؤكد» مش ليبل — الدالة الميتة اتشالت
+app/src/main/java/eg/rafeeq/app/transit/ui/BusScreens.kt  # مقعد مجهول بيقول «الشركة مش ناشرة حالة الحجز»
+app/src/main/java/eg/rafeeq/app/transit/TransitLogic.kt  # حالة الخط بقت «اقتراح مستخدمين»
+app/src/main/java/eg/rafeeq/app/transit/CatalogEvidence.kt  # بيانات القطار بالتاريخ بس، من غير كلمة تحفّظ
+app/src/main/java/eg/rafeeq/app/transit/TransitCommunity.kt  # رسالة الاقتراح بتقول اللي بعده
+app/src/main/java/eg/rafeeq/app/core/CrashReports.kt  # مسار غير معروف مابيتسمّاش بكلمة تحفّظ
+app/src/main/java/eg/rafeeq/app/transit/BusSearchLogic.kt  # نص فشل الأتوبيس من غير «مش متأكد»
+app/src/main/java/eg/rafeeq/app/transit/bus/BusRepository.kt  # نفس النص
+app/src/main/java/eg/rafeeq/trains/TrainsRepository.kt  # «مش عارف دلوقتي» بدل «التوافر مش متأكد»
+app/src/main/java/eg/rafeeq/trains/TrainsModels.kt  # كومنت بس

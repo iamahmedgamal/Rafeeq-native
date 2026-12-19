@@ -50,9 +50,14 @@ object CatalogEvidence {
      * ("غير مؤكد (نوفمبر 2026)" becomes "بيانات غير مؤكدة نوفمبر 2026"), so the port keeps that rewrite exactly
      * rather than showing the raw value the source data carries.
      */
-    fun railDataDate(verifiedAt: String): String =
-        if (verifiedAt.startsWith("غير")) TransitServicesChrome.tr("بيانات ") + verifiedAt.replace("غير مؤكد ", "(غير مؤكدة) ").replace(Regex("[()]"), "")
-        else TransitServicesChrome.tr("بيانات {v}", mapOf("v" to verifiedAt))
+    fun railDataDate(verifiedAt: String): String {
+        // The source record carries the date inside its own hedge wording («غير مؤكد (نوفمبر 2026)»). The date
+        // is the fact; the hedge word is not a state a person can use, so only the date survives (main, 20 Dec).
+        val date = Regex("\\((.*?)\\)").find(verifiedAt)?.groupValues?.get(1)
+            ?: verifiedAt.replace("غير مؤكد", "").trim()
+        return if (date.isBlank()) TransitServicesChrome.tr("بيانات من غير تاريخ")
+        else TransitServicesChrome.tr("بيانات {v}", mapOf("v" to date))
+    }
 
     /**
      * The rail paragraph under «المصدر والتفاصيل» in the trains tab. Legacy builds it from the rail source record

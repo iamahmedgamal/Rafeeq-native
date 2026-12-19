@@ -219,5 +219,5 @@ fun mergeOperatorBoards(operatorId: String, boards: List<BusBoardState>): BusBoa
     boards.filterIsInstance<BusBoardState.Snapshot>().firstOrNull()?.let { return it }
     boards.filterIsInstance<BusBoardState.Handoff>().firstOrNull()?.let { return it }
     boards.filterIsInstance<BusBoardState.Unavailable>().firstOrNull()?.let { return it }
-    return BusBoardState.Unavailable(operatorId, "الموقع ما ردّش، والتوافر مش متأكد. جرّب تاني أو احجز من موقع الشركة.", "")
+    return BusBoardState.Unavailable(operatorId, "الموقع ما ردّش. جرّب تاني، أو احجز من موقع الشركة.", "")
 }

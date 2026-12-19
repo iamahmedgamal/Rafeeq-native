@@ -341,7 +341,7 @@ sealed interface TrainsUiState {
     ) : TrainsUiState
 
     data class Failed(
-        val messageAr: String,          // "التوافر مش متأكد" + what happened, in words
+        val messageAr: String,          // "مش عارف دلوقتي" + what happened, in words
         val readAt: Instant?,
         val bookingUrl: String,
         val cachedBoard: DayBoard? = null, // last good board, if any — shown under the error

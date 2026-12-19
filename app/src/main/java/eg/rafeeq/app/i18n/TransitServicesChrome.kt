@@ -593,6 +593,17 @@ object TransitServicesChrome {
         "المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز." to "Seats can change after the read, so confirm when booking.",
         // The reading is stamped with its clock (main, 20 Dec): a count with no time reads as a standing fact.
         "معرفناش نقرا التوافر." to "We could not read availability.",
+        // Hedge words are not a state a person can use (Ahmed's rule, 20 Dec): a line the community suggested is
+        // named as one, an unpublished seat state says so, and a data line with no date says it has no date.
+        "اقتراح مستخدمين" to "Suggested by users",
+        "مقعد {n} — الشركة مش ناشرة حالة الحجز" to "Seat {n} — the company has not published the booking state",
+        "بيانات من غير تاريخ" to "Data with no date",
+        "مش عارف دلوقتي" to "I don't know right now",
+        // Failure sentences that reach tr() as values, not as literals in the call site.
+        "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي. جرّب تاني بعد شوية." to "I don't know right now — we could not read this day's trains from the official booking. Try again shortly.",
+        "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، فدي النسخة المحفوظة." to "I don't know right now — we could not read this day's trains from the official booking, so this is the saved copy.",
+        "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، أو الرد جه بشكل مش متوقع. مفيش رقم بنعرضه." to "I don't know right now — we could not read this day's trains from the official booking, or the answer came back in an unexpected shape. We show no number.",
+        "الموقع ما ردّش. جرّب تاني، أو احجز من موقع الشركة." to "The site did not respond. Try again, or book on the company site.",
         "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز." to "Read at {time} · seats can change after that, so confirm when booking.",
         // A failed read names its own state instead of a bare «غير مؤكد» or an English reason code.
         "مش عارف دلوقتي — الحجز الرسمي مردّش. جرّب تاني بعد شوية، أو راجع الحجز الرسمي بنفسك. ({reason})" to "I don't know right now — the official booking did not answer. Try again shortly, or check the official booking yourself. ({reason})",

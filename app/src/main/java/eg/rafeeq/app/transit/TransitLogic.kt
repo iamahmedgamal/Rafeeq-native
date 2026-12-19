@@ -113,7 +113,7 @@ object Hubs {
 
 object Moderation {
     val ROUTE_STATUSES: Map<String, Pair<String, String>> = linkedMapOf(
-        "unconfirmed" to ("غير مؤكد" to "gold"), "community_confirmed" to ("مؤكد مجتمعياً" to "emerald"),
+        "unconfirmed" to ("اقتراح مستخدمين" to "gold"), "community_confirmed" to ("مؤكد مجتمعياً" to "emerald"),
         "needs_review" to ("يحتاج مراجعة" to "coral"), "verified" to ("راجعه فريق رفيق" to "emerald"),
         "stale" to ("بيانات قديمة" to "neutral"), "rejected" to ("مرفوض" to "coral"))
     val REPORT_REASONS: List<Pair<String, String>> = listOf(

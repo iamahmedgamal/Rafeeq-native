@@ -186,12 +186,6 @@ fun BusTrip.availability(): BusAvailability = when {
     else -> BusAvailability.Uncertain("no seat count in the answer")
 }
 
-fun BusAvailability.labelAr(): String = when (this) {
-    is BusAvailability.Available -> "متاح"
-    BusAvailability.SoldOut -> "نفدت"
-    is BusAvailability.Uncertain -> "غير مؤكد"
-}
-
 // ── Validation — port of the guards at the top of server/_liveBus.js ─────────
 
 private val ISO_DATE_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}$")

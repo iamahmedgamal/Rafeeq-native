@@ -249,19 +249,19 @@ class EnrTrainsRepository(
             is DayResult.Error -> {
                 if (!allowCacheFallback) {
                     return TrainsUiState.Failed(
-                        messageAr = "التوافر مش متأكد — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي دلوقتي.",
+                        messageAr = "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي. جرّب تاني بعد شوية.",
                         readAt = boardResult.readAt, bookingUrl = bookingUrl,
                     )
                 }
                 val cached = cachedBoard(from, to, date)
                 return if (cached != null) {
                     TrainsUiState.Failed(
-                        messageAr = "التوافر مش متأكد — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي دلوقتي، فدي النسخة المحفوظة.",
+                        messageAr = "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، فدي النسخة المحفوظة.",
                         readAt = boardResult.readAt, bookingUrl = bookingUrl, cachedBoard = cached,
                     )
                 } else {
                     TrainsUiState.Failed(
-                        messageAr = "التوافر مش متأكد — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي دلوقتي، أو الرد جه بشكل مش متوقع. مفيش رقم بنعرضه.",
+                        messageAr = "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، أو الرد جه بشكل مش متوقع. مفيش رقم بنعرضه.",
                         readAt = boardResult.readAt, bookingUrl = bookingUrl,
                     )
                 }
