@@ -1,0 +1,51 @@
+# ملفات بنختلف فيها عن ميوز بقرار مكتوب. كل سطر: المسار + سبب.
+app/src/main/java/eg/rafeeq/app/assistant/ui/AskRafeeqSheet.kt  # إصلاح نص مكسور: ltr(...) كان جوه علامات تنصيص
+app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # تنوين غدًا / مفتاح محمي في القاموس
+app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # تنوين غدًا / مفتاح محمي في القاموس
+app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # سهم forward بدل chevron_left (إصلاح الإنجليزي)
+app/src/main/java/eg/rafeeq/app/lanes/ProfileSaveErrors.kt  # اتنقل لـ profile/ProfileSaveErrors.kt في 1c220233
+app/src/main/java/eg/rafeeq/app/mushaf/MushafPlayback.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/notif/AdviceDays.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/products/BarcodeLogic.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/profile/ProfileScreen.kt  # لون الكود brand + ممر FAB (محمي)
+app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsScreen.kt  # FlowRow بدل horizontalScroll — حارس حد الإطار
+app/src/main/java/eg/rafeeq/app/search/SearchAliases.kt  # SearchNorm: withOrderVariants (قرار أحمد)
+app/src/main/java/eg/rafeeq/app/support/TicketRules.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/transit/MetroFare.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/transit/SuperJetText.kt  # when بأسماء حالات — نفس النصوص
+app/src/main/java/eg/rafeeq/app/ui/home/HomeTime.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/weather/WeatherSource.kt  # أكواد سالبة/مجهولة تفضل القراءة المحايدة
+app/src/main/java/eg/rafeeq/app/widget/PrayerWidgetLogic.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/widget/PrayerWidgetProvider.kt  # onAppWidgetOptionsChanged محمي
+app/src/main/java/eg/rafeeq/app/worship/KhatmaReminder.kt  # حد زمني: !isAfter بدل isBefore
+app/src/main/java/eg/rafeeq/app/worship/WorshipHelpers.kt  # تنوين غدًا
+app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # ممر FAB + بطاقة المشاركة الإنجليزية (محمي)
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/res/drawable/lucide_chevron_forward.xml  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/SweepDefectsGuardTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/i18n/ServicesArabicSourceChromeTest.kt  # تنوين غدًا / مفتاح محمي في القاموس
+app/src/test/java/eg/rafeeq/app/mushaf/MushafReaderColorsTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/profile/PrivacyCopyGuardTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/widget/PrayerCountdownTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetLogicTest.kt  # شغلنا المقصود
+app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # شغلنا المقصود
+app/src/test/resources/expenses/smart-cases.json  # شغلنا المقصود
+app/src/test/resources/worship/js.json  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetResizeTest.kt  # muse renamed the hook parameter to widgetId in 4e28f689 but left the assertion on appWidgetId; the guard now checks the render call without the name
+app/src/test/java/eg/rafeeq/app/TransitServicesChromeTest.kt  # f739a70d added 3 tr() keys (Goals, Mushaf, tutorial close): 1511 -> 1514, measured by the test itself
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # قرار أحمد (١٩ ديسمبر): بلا حكم = ليبل فاضي بدل «التصنيف غير مؤكد»
+app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # نفس القرار: البادج مش بيترسم لما الليبل فاضي
+app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # التستات بتاعتنا اتحدّثت على نفس القرار
+app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # إصلاح شريط الحالة: الأونبوردنغ ما بيرجّعش لون الجهاز الفاتح (c0d1bf12، متحقّق بالقياس 12,32,35)
+app/src/main/java/eg/rafeeq/app/services/ServiceChecklist.kt  # جديد: منطق شاشة التشيك ليست الواحدة (طلب أحمد ١٩ ديسمبر) — ميوز مالهاش نسخة منه
+app/src/main/java/eg/rafeeq/app/services/ui/ServiceChecklistScreen.kt  # جديد: الشاشة بشكل ميوز (بحث + تصنيفات + كارت مطوي بعدّاد) على نفس مخزن علامات شاشة الخدمة
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # كارت «تشيك ليست» فوق القائمة + مسار checklist، والـdocKey/loadDocHave/saveDocHave بقوا internal عشان الشاشة التانية تشترك في نفس العلامات
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٧ مفاتيح إنجليزية للشاشة الجديدة (تشيك ليست، عدّاد جهّزت، بحث، مرجع، إلخ)
+app/src/test/java/eg/rafeeq/app/services/ServiceChecklistTest.kt  # جديد: تستات الحساب (النسبة، مفتاح التخزين، العدّاد، «ورقها كامل»)
+app/src/main/java/eg/rafeeq/app/tutorial/TutorialSheet.kt  # الترجمة (١٩ ديسمبر): الشرح بيترجم عنوانه وعنوانه الفرعي وخطواته وقت الرسم، فالإنجليزي ما بيفتحش شرح عربي
+app/src/test/java/eg/rafeeq/app/HomeProfileChromeTest.kt  # مثبّت عدد قاموس الرئيسية اتحرك ٧٠١ → ٧٢٧ بسبب ٢٦ نص واجهة للشرح، بتعليق مكتوب
+app/src/main/java/eg/rafeeq/app/community/FirestoreCommunityRepository.kt  # الترجمة (١٩ ديسمبر): ١٦ رسالة خطأ/تأكيد كانت بترجع عربي، بقت عبر CommunityChrome.tr
+app/src/main/java/eg/rafeeq/app/i18n/CommunityChrome.kt  # ١٤ مفتاح إنجليزي لرسائل المجتمع (٢ منهم كانوا موجودين)
+app/src/main/java/eg/rafeeq/app/notif/NotifReceiver.kt  # الإشعارات بتتترجم وقت الإرسال من اللغة المخزنة، مش وقت الجدولة
+app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # ١٤ مفتاح إنجليزي لقوالب الإشعارات (أذكار، صيام، جمعة، ورقك وفواتيرك)
