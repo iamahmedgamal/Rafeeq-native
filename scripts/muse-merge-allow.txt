@@ -160,3 +160,5 @@ app/src/test/java/eg/rafeeq/app/TransitServicesChromeTest.kt  # pin 1538→1549 
 app/src/main/java/eg/rafeeq/app/worship/KhatmaReminder.kt  # التذكير في نفس الدقيقة بيعدّى (exactlyNowCountsAsPassed)
 app/src/main/java/eg/rafeeq/app/transit/TransportPriceStore.kt  # mainThread() مايعدّش JVM تست رئيسي (سبب ٣ تستات حمر)
 app/src/main/java/eg/rafeeq/app/weather/WeatherSource.kt  # كود WMO سالب = «غائم جزئياً» زي ما التست بيقيس
+app/src/test/resources/expenses/smart-cases.json  # صف «تحويل» بقى other بقرار أحمد (متنوعات وتحويلات)
+app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # توثيق التصحيح المتزامن في هيدر الحارس

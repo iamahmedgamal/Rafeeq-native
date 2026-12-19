@@ -256,11 +256,12 @@
    "amount": 12345678,
    "parsed": {
     "amount": 12345678,
-    "category": "bills",
-    "categoryLabel": "فواتير وبيت وإنترنت",
+    "category": "other",
+    "categoryLabel": "مصروفات متنوعة وتحويلات",
     "note": "12.345.678 تحويل",
     "raw": "12.345.678 تحويل"
-   }
+   },
+   "_note": "19 Dec: the legacy table filed a transfer under bills («فواتير وبيت وإنترنت»), which reads wrong on screen — a transfer is not a bill, and the other category is literally named «مصروفات متنوعة وتحويلات». Corrected here and in the web table the same night, so parity stays real instead of recorded."
   },
   {
    "input": "سوبرماركت 2.500",
