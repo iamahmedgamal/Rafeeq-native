@@ -307,7 +307,7 @@ data class CachedSeatBoard(
                     mins < 48 * 60 -> TransitServicesChrome.tr("آخر تحديث من {n} ساعة", mapOf("n" to mins / 60))
                     else -> TransitServicesChrome.tr("آخر تحديث من {n} يوم", mapOf("n" to mins / (24 * 60)))
                 }
-                age + " · " + TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+                age + " · " + TransitServicesChrome.tr("راجع المحطة — المقاعد تتأكد وقت الحجز")
             }
         }
     }
