@@ -299,7 +299,9 @@ import eg.rafeeq.app.i18n.LanesChrome
         // The shell (AppHost) owns the status-bar inset and consumes it, so
         // this padding is a no-op inside the app; it stays so a scaffold
         // hosted standalone still clears the status bar. Counted once either way.
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        // 56dp after the system inset (review, 19 Dec): 4dp above and below the 48dp touch target, instead of the
+        // 8dp that made a 64dp header and left a 17.5dp gap over the first card.
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
             val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
             // Back points toward the start edge: right in Arabic, left in
             // English — never a fixed chevron_right, which pointed forward
@@ -370,7 +372,7 @@ import eg.rafeeq.app.i18n.LanesChrome
                     end = RafeeqSpacing.lg,
                     // A top inset, because there was none: the first card started flush under the header row and
                     // the 28sp total in «مصروفاتي» read as clipped from above (Ahmed's video, frame 70, 19 Dec).
-                    top = RafeeqSpacing.sm,
+                    top = RafeeqSpacing.xs,
                     // A full-height list (bottomClearance = false) carries the
                     // clearance inside its own contentPadding instead, so its
                     // viewport reaches the tab bar: with the padding out here
