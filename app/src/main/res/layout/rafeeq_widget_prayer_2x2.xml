@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 small card: clock + place on top, the next prayer and its time as the
-     hero in the middle, countdown, progress, then the Ramadan/Hijri line.
-     The next-time capsule is pinned to the start edge with wrap_content and
-     one line, so it can never stretch into the tall empty yellow bar seen in
-     the 2026-12-18 screenshot, and the Ramadan line may wrap to a second
-     line instead of clipping at the edge («يو» cut off). -->
+<!-- 2x2 small card. One vertical rhythm that fits the smallest size this widget
+     can be resized to (110dp tall, the provider's SMALL branch is height >= 110
+     and width < 250), so nothing is pushed out of the frame.
+
+     What was wrong (Muse, 2026-12-19, item 10): the layout asked for ~180dp of
+     content in a 110-150dp frame. Two weight-1 spacers took whatever was left
+     and the rest overflowed: the next-time capsule was clipped into a dead
+     vertical gold strip, the Ramadan/Hijri line at the bottom was cut («فاضل
+     ٥٢ يو»), and the prayer time itself fell outside the frame. The fix is the
+     budget, not a tweak: header 16 + gap 4 + label 18 + capsule 30 + countdown
+     16 + progress 3 + date 14 + padding 16 = 117dp of content at the smallest
+     size, with one spacer (not two) absorbing the slack on a taller cell. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -24,7 +30,10 @@
         android:layout_height="match_parent"
         android:background="@drawable/rafeeq_widget_scrim"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -39,35 +48,31 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#FFFFFF"
-                android:textSize="13sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widget_place"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:gravity="end"
                 android:maxLines="1"
                 android:textColor="#E7F1EC"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
 
         <TextView
             android:id="@+id/widget_next_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -76,38 +81,40 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="2dp"
             android:background="@drawable/rafeeq_widget_time_capsule"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
             android:textColor="#123F46"
-            android:textSize="30sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:maxLines="1"
             android:textColor="#BDE5D9"
-            android:textSize="13sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
 
         <Chronometer
             android:id="@+id/widget_countdown_tick"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:textColor="#BDE5D9"
-            android:textSize="13sp"
+            android:textSize="10sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
+        <!-- One spacer, so a taller cell grows the gap instead of squeezing
+             the time and the date out of the frame. -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -117,7 +124,7 @@
             android:id="@+id/widget_progress"
             style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="match_parent"
-            android:layout_height="4dp"
+            android:layout_height="3dp"
             android:max="1000"
             android:progressDrawable="@drawable/rafeeq_widget_progress" />
 
@@ -125,20 +132,21 @@
             android:id="@+id/widget_hijri"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textColor="#A9C6BD"
-            android:textSize="10sp" />
+            android:textSize="8sp" />
 
         <TextView
             android:id="@+id/widget_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:maxLines="2"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:textColor="#F5C46B"
-            android:textSize="10sp"
+            android:textSize="9sp"
             android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>

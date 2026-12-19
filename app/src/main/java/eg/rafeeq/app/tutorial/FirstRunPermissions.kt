@@ -132,11 +132,15 @@ fun FirstRunPermissions(
     Column(
         Modifier.fillMaxSize().background(scheme.background).padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
-        // Weighted spacers anchor the card: centred alone in an empty field
-        // it read as a dialog floating in a void (73651db3 first-run).
+        // Equal spacers, and the card centred horizontally with a width cap
+        // (Muse, 2026-12-19, item 4: «فراغ ميت وغير سيمتري»). The old pair was
+        // 1f above and 1.2f below, so the sheet sat off-centre by a fifth of
+        // the free space on every phone, and on a tablet the card stretched
+        // edge to edge under a 20dp inset.
         Spacer(Modifier.weight(1f))
         Column(
-            Modifier.fillMaxWidth().background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
+            Modifier.fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally)
+                .background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
         ) {
             if (step == 0) {
                 Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
@@ -206,7 +210,7 @@ fun FirstRunPermissions(
                 else RfButton(HomeProfileChrome.tr(PermsCopy.start), onClose)
             }
         }
-        Spacer(Modifier.weight(1.2f))
+        Spacer(Modifier.weight(1f))
     }
 }
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)

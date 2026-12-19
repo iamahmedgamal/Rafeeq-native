@@ -177,3 +177,11 @@ app/src/screenshotTest/kotlin/eg/rafeeq/app/MushafReaderShotTest.kt  # import ن
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileShotTest.kt  # onSave param added
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ReaderReviewShotTest.kt  # deleted: calls removed MushafReaderScreen
 app/src/screenshotTest/kotlin/eg/rafeeq/app/WorshipReviewShotTest.kt  # reader shots deleted, rest untouched
+
+# 19 Dec — Muse's cumulative visual patch (base 1ba287bf, head ad46f15d, 10 commits) applied whole. These four
+# are files her patch changes; our tree now carries her version verbatim, and the guard's upstream/muse ref is
+# still behind ad46f15d, so they read as differences.
+app/src/main/java/eg/rafeeq/app/pro/ui/ManualProBlock.kt  # her patch: Pro block copy
+app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # her patch: product image sizing
+app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt  # her patch: permission step copy
+app/src/main/res/layout/rafeeq_widget_prayer_2x2.xml  # her patch: widget 2x2 layout

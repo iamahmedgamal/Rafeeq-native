@@ -89,7 +89,12 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 @Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     OutlinedTextField(value, onChange, modifier.fillMaxWidth(), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 18.sp),
-        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) }, shape = RoundedCornerShape(14.dp),
+        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) },
+        // One field shape across the transit screens (Muse, 2026-12-19, item 7:
+        // «٣ أشكال لحقل الاختيار»): radius 12 and a 48dp floor, the same as
+        // SelectField. The search box was a 14dp M3 field sitting next to a
+        // 12dp picker, so the two read as different controls.
+        shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor()))
 }
 

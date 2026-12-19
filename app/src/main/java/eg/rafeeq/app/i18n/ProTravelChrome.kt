@@ -72,6 +72,7 @@ object ProTravelChrome {
         "1 · اختر الباقة" to "1 · Choose a plan",
         "2 · ادفع بالطريقة اللي تناسبك" to "2 · Pay the way that suits you",
         "3 · ارفع صورة التحويل" to "3 · Upload the transfer screenshot",
+        "3 · صورة التحويل" to "3 · Transfer screenshot",
         "مختارة" to "Selected",
         "اضغط للاختيار" to "Tap to select",
         "حوّلت على إيه؟" to "Where did you transfer?",

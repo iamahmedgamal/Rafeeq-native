@@ -82,14 +82,18 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
     val bitmap = loaded?.second
     val darkTile = remember(bitmap) { bitmap?.let { ProductImageCache.needsDarkTile(it) } == true }
     Box(
+        // No frame and no grey tile: the row already sits on a card, so a
+        // bordered grey square around a 48dp photo read as an empty placeholder
+        // rather than as the product (Muse, 2026-12-19, item 8). The image now
+        // stands on the card's own surface; only a loaded dark logo keeps the
+        // Nile tile it needs to be visible.
         Modifier.size(size).clip(shape).background(
             when {
-                bitmap == null -> p.calmCard
+                bitmap == null -> androidx.compose.ui.graphics.Color.Transparent
                 darkTile -> p.nile
                 else -> androidx.compose.ui.graphics.Color.White
             }
-        )
-            .border(1.dp, p.dividerLine, shape),
+        ),
         contentAlignment = Alignment.Center,
     ) {
         val shown = bitmap

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.transit.bus.BusBoardHost
@@ -158,22 +159,27 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable private fun PlaceField(label: String, value: String, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val chosen = value.isNotEmpty()
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+    // One row, the same anatomy as TransitUi.SelectField (item 7): the label
+    // and the value sat stacked in a 12dp box while every other picker on the
+    // screen was a single 48dp row with a chevron, so this one read as a
+    // different control. Same 48dp floor, same 12dp radius, same chevron slot.
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .background(if (chosen) p.selectedFill else paperBg())
             .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick).padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            color = if (chosen) p.selectedText else mutedColor())
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = RafeeqType.body,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
-                color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f))
-            Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
-        }
+        Text(label, fontSize = 12.sp, lineHeight = 18.sp,
+            color = if (chosen) p.selectedText else mutedColor(), maxLines = 1)
+        Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = 12.sp,
+            lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+            // Two lines, as before the reshape: a long place name wrapped rather
+            // than ellipsised, and the row's 48dp floor only grows when it must.
+            color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f))
+        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 

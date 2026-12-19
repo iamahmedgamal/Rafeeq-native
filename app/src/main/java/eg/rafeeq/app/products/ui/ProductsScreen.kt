@@ -533,7 +533,9 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
-            ProductImage(product, size = FusionTokens.logoSize)
+            // 64dp, not the 48dp logo slot: at 48 the photo was a stamp in a
+            // row that is 65dp tall, so the card read as half empty (item 8).
+            ProductImage(product, size = 64.dp)
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),

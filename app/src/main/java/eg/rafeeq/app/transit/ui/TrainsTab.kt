@@ -36,8 +36,17 @@ private fun JMap.s(k: String) = T.strOr(this[k])
     // Fusion gap between cards; the screen margin is the scaffold's 16dp.
     Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
         EnrDatedSamples(repo)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(periods) { (k, l) -> TChip(l, period == k) { period = k } } }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(TransitServicesChrome.tr(c.s("label")), cls == c.s("id")) { cls = c.s("id") } } }
+        // Equal widths (item 7: «شرائح غير متساوية»): a LazyRow sized every chip
+        // to its own label, so the row read as ragged. Five fixed choices fit
+        // one row, so each gets the same share of it; the class row scrolls
+        // only when a pack carries more classes than fit.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            periods.forEach { (k, l) -> TChip(l, period == k, Modifier.weight(1f)) { period = k } }
+        }
+        // Ten classes in the pack, so this row keeps scrolling: one row, every
+        // chip the same width (item 7: «شرائح غير متساوية») instead of each
+        // sized to its own label.
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(TransitServicesChrome.tr(c.s("label")), cls == c.s("id"), Modifier.widthIn(min = 96.dp)) { cls = c.s("id") } } }
         FusionPanel {
             SmallButton(TransitServicesChrome.tr("موقع الحجز الرسمي (سكك حديد مصر) ↗"), { uri.openUri("https://obs.enr.gov.eg") }, filled = true)
             SelectField(stationOpts, from, { from = it }, { if (it == "all") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })

@@ -151,7 +151,11 @@ fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composa
         // (Muse, 2026-12-19: «شيت المصادر لازق بشريط النظام والدومين متغطي»). Insets go on the
         // host box, so a tall panel is measured inside the bars instead of under them, and the
         // panel keeps its own 32dp bottom breathing space above the gesture area.
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).statusBarsPadding().navigationBarsPadding().clickable(onClick = onClose), contentAlignment = Alignment.BottomCenter) {
+        // Clickable before the insets, so a tap anywhere outside the panel —
+        // including over the status and navigation bars — still closes the
+        // sheet. The insets only move the panel; they must not shrink the
+        // dismiss area, or the sheet traps the user (main, 2026-12-19).
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
             PfSheetPanel(title, onClose, Modifier.heightIn(max = 640.dp).clickable(enabled = false) {}, content = content)
         }
     }

@@ -231,7 +231,10 @@ fun ManualProBlock(
                 }
             }
 
-            Text(ProTravelChrome.tr("3 · ارفع صورة التحويل"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+            // A label, not a third instruction (Muse, 2026-12-19, item 6: the
+            // upload instruction appeared in three phrasings). The one instruction
+            // is on the control itself; the error line repeats it only on failure.
+            Text(ProTravelChrome.tr("3 · صورة التحويل"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
             // The screenshot. One image, the transfer itself.
             Surface(
                 shape = RoundedCornerShape(12.dp), color = mpPaper(), border = BorderStroke(1.dp, mpLine()),
@@ -252,16 +255,23 @@ fun ManualProBlock(
                             }
                           } finally { picking = false }
                         }
-                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    }.heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // The step title above already says «3 · ارفع صورة التحويل», so the card
-                    // itself carries only the action (or the ready state) — the same sentence
-                    // printed three times (intro, step, card) read as filler in the screenshot.
+                    // One instruction, on the control: «ارفع صورة التحويل». The tile
+                    // carries an icon and a 64dp floor so its content fills it — a
+                    // single 12sp line in a full-width row left ~70% of the button
+                    // empty (Muse, 2026-12-19, item 6).
+                    Icon(
+                        painterResource(R.drawable.lucide_upload), contentDescription = null,
+                        tint = if (shot == null) p.brandText else mpMuted(),
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
                     Text(
-                        shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("اختار صورة ↑"),
+                        shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),
-                        fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
+                        fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
                     )
                     if (shot != null) {
                         Text(ProTravelChrome.tr("غيّر"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
