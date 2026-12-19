@@ -17,9 +17,12 @@ class TransitServicesChromeTest {
         // A count is not a guard (review, 19 Dec): with «size >= 1551» this dictionary could lose 32 keys and stay
         // green, because new keys paid for the lost ones. The reference list is the set of keys it is expected to
         // carry; a missing key is red, an added key is free.
-        val reference = javaClass.classLoader!!
-            .getResourceAsStream("i18n/transitservices-keys.txt")!!
-            .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
+        // The file is a JSON array, not one key per line: a key can carry a real newline («… · {label}\nبيانات {date}»),
+        // and a line-per-key file split those keys in half and then reported them missing.
+        val reference = org.json.JSONArray(
+            javaClass.classLoader!!.getResourceAsStream("i18n/transitservices-keys.txt")!!
+                .bufferedReader().readText()
+        ).let { array -> (0 until array.length()).map { array.getString(it) }.toSet() }
         // Compared on a normalised form: the reference list is read from the source, where a key can carry a
         // non-breaking space or a doubled space that the dictionary literal spells the same way but that a byte
         // comparison would call different. The guard is about a key DISAPPEARING, not about whitespace.

@@ -14,9 +14,12 @@ class HomeProfileChromeTest {
         // and the suite stayed green, because new keys paid for the lost ones. The reference list below is the set of
         // keys this dictionary is expected to carry; every one of them must still be there. A key ADDED later is
         // free, a key that DISAPPEARS is red — which is the failure this test exists for.
-        val reference = javaClass.classLoader!!
-            .getResourceAsStream("i18n/homeprofile-keys.txt")!!
-            .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
+        // A JSON array, not one key per line: a key can carry a real newline, and a line-per-key file split those in
+        // half and then reported them missing.
+        val reference = org.json.JSONArray(
+            javaClass.classLoader!!.getResourceAsStream("i18n/homeprofile-keys.txt")!!
+                .bufferedReader().readText()
+        ).let { array -> (0 until array.length()).map { array.getString(it) }.toSet() }
         fun norm(v: String) = v.replace(Regex("[\\s\\u00A0\\u200F\\u200E]+"), " ").trim()
         val missing = reference.map(::norm).toSet() - HomeProfileChrome.en.keys.map(::norm).toSet()
         assertTrue("مفاتيح اختفت من HomeProfileChrome: ${missing.sorted().joinToString(" ||| ")}", missing.isEmpty())
