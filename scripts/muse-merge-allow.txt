@@ -165,3 +165,4 @@ app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # توثيق الت
 app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # باتش الأوراق: ٣٧ قاعدة و١٠٥ صف جهة و١٩ «مش منشور»
 app/src/main/java/eg/rafeeq/app/services/ui/PaperScreen.kt  # صفحة الورقة: منين/إزاي/بكام + تاريخ عربي
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «افتح صفحة الجهة»
+app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # جدول الرسوم FEES: ٣٦ صف · ١٨ خدمة · ٨ فاضية بقصد

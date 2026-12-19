@@ -82,7 +82,10 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
         // The issuing body answers the papers the catalogue has no page for; a photocopy of a document the person
         // already holds points at the original, so its authority is the original's.
         val authority = if (record == null) (kind.authority ?: if (kind.kind == "copy") PaperGuide.authority(paper) else null) else null
-        val facts = PaperGuide.facts(record, authority)
+        // The published tariff wins over the catalogue's own rows: it keeps every figure in the channel its page
+        // prints it for, and a service the authority prices nowhere is in the table with no rows (19 Dec 2026).
+        val published = record?.let { PaperGuide.feeRows(it.id) }
+        val facts = PaperGuide.facts(record, authority, published)
         val caseName = variant?.name
         val notADocument = kind.kind == "self" || kind.kind == "data" || kind.kind == "note"
         val kindLine = when (kind.kind) {

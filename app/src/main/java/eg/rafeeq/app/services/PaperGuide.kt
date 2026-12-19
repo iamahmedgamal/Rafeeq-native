@@ -119,6 +119,79 @@ object PaperGuide {
         PaperRule(kind = "data", match = Regex("^\\s*(?:اسم|رقم|الاسم|تاريخ|موقف|كود)\\s")),
     )
 
+    // What each service's own page says the paper costs, in the channel it says it for (19 Dec 2026).
+    //
+    // A fee is not one number: the civil registry counter and the ministry's online portal price the same paper
+    // differently, and the criminal record prints the fee and the martyr stamp as two lines on purpose, so a
+    // table that added them would publish a figure no page publishes. A service the authority prices nowhere
+    // keeps an empty list, which is an answer: the page then says «مفيش رسم منشور».
+    val FEES: Map<String, List<PaperFee>> = mapOf(
+        "id-card" to listOf(
+            PaperFee("مكتب السجل المدني — الرقم القومي — الاستمارة العادية", "50 ج.م", ""),
+            PaperFee("مكتب السجل المدني — الرقم القومي — العاجلة", "125 ج.م", ""),
+            PaperFee("مكتب السجل المدني — الرقم القومي — الخاصة", "175 ج.م", ""),
+            PaperFee("أونلاين (بوابة الوزارة) — استمارة رقم قومي عادية", "50 ج.م", ""),
+            PaperFee("أونلاين (بوابة الوزارة) — استمارة رقم قومي مستعجلة", "125 ج.م", ""),
+            PaperFee("أونلاين (بوابة الوزارة) — استمارة رقم قومي فورية", "175 ج.م", ""),
+            PaperFee("مكتب السجل المدني — الرقم القومي — عاجل في نفس اليوم", "305 ج.م", ""),
+        ),
+        "id-lost" to listOf(
+            PaperFee("أونلاين (بوابة الوزارة) — بطاقة رقم قومي (بدل فاقد/تالف)", "175 ج.م", ""),
+        ),
+        "birth-cert" to listOf(
+            PaperFee("مكتب السجل المدني — شهادة الميلاد المميكنة — أول مرة", "45 ج.م", ""),
+            PaperFee("مكتب السجل المدني — شهادة الميلاد المميكنة — تاني مرة", "25 ج.م", ""),
+            PaperFee("أونلاين (بوابة الوزارة) — شهادة ميلاد مميكنة أول مرة", "80 ج.م", ""),
+            PaperFee("أونلاين (بوابة الوزارة) — شهادة ميلاد مميكنة (تاني مرة)", "65 ج.م", ""),
+        ),
+        "death-cert" to listOf(
+            PaperFee("أونلاين (بوابة الوزارة) — شهادة وفاة مميكنة", "65 ج.م", ""),
+            PaperFee("مكتب الصحة (تبليغ/قيد) — قيد الوفاة", "25 ج.م", ""),
+        ),
+        "marriage-doc" to listOf(
+            PaperFee("أونلاين (بوابة الوزارة) — وثيقة زواج مميكنة", "70 ج.م", ""),
+            PaperFee("مكتب الصحة (قيد) — قيد الزواج أو الطلاق", "40 ج.م", ""),
+        ),
+        "family-record" to listOf(
+            PaperFee("مكتب السجل المدني — القيد العائلي", "25 ج.م", ""),
+            PaperFee("أونلاين (بوابة الوزارة) — قيد عائلي مميكن تاني مرة", "65 ج.م", ""),
+            PaperFee("أونلاين (بوابة الوزارة) — قيد فردي مميكن", "65 ج.م", ""),
+        ),
+        "address-change" to emptyList(), // the authority publishes no tariff for this service
+        "passport" to listOf(
+            PaperFee("مكتب الجوازات — رسم إصدار جواز السفر المميكن", "705 ج.م", ""),
+            PaperFee("مكتب الجوازات — بدل فاقد أو تالف", "1155 ج.م", ""),
+            PaperFee("خدمة جواز السفر المميز (استخراج واستلام نفس اليوم) — قيمة الخدمة المميزة", "500 ج.م", ""),
+            PaperFee("خدمة جواز السفر العاجل (استلام يوم العمل التالي) — قيمة الخدمة العاجلة", "100 ج.م", ""),
+        ),
+        "passport-renew" to listOf(
+            PaperFee("مكتب الجوازات — رسم إصدار الجواز المميكن عند التجديد", "705 ج.م", ""),
+            PaperFee("خدمة جواز السفر المميز (استخراج واستلام نفس اليوم) — قيمة الخدمة المميزة", "500 ج.م", ""),
+            PaperFee("خدمة جواز السفر العاجل (استلام يوم العمل التالي) — قيمة الخدمة العاجلة", "100 ج.م", ""),
+        ),
+        "criminal-record" to listOf(
+            PaperFee("مكتب (مميكن) — الصحيفة المميكنة — الرسم", "42 ج.م", ""),
+            PaperFee("مكتب (مميكن) — طابع الشهيد", "5 ج.م", ""),
+            PaperFee("مكتب (ورقي عاجل/أحمر) — الورقية العاجلة — الرسم", "27 ج.م", ""),
+            PaperFee("مكتب (ورقي عاجل/أحمر) — طابع الشهيد", "5 ج.م", ""),
+            PaperFee("مكتب (ورقي عادي/أخضر) — الورقية العادية — الرسم", "23 ج.م", ""),
+            PaperFee("مكتب (ورقي عادي/أخضر) — طابع الشهيد", "5 ج.م", ""),
+            PaperFee("أونلاين بالتوصيل للمنزل — المميكنة أونلاين شاملة التوصيل بالبريد", "84 ج.م", ""),
+            PaperFee("أونلاين بالتوصيل للمنزل — طابع الشهيد", "5 ج.م", ""),
+        ),
+        "integrated-card" to listOf(
+            PaperFee("أونلاين/بنك ناصر أو فوري — رسوم إدارية عند التقديم", "50 ج.م", ""),
+            PaperFee("عند الاستلام — مبلغ عند استلام البطاقة", "110 ج.م", ""),
+        ),
+        "driving" to emptyList(), // the authority publishes no tariff for this service
+        "driving-renew" to emptyList(), // the authority publishes no tariff for this service
+        "military-cert" to emptyList(), // the authority publishes no tariff for this service
+        "travel-permit" to emptyList(), // the authority publishes no tariff for this service
+        "work-stub" to emptyList(), // the authority publishes no tariff for this service
+        "ration-card" to emptyList(), // the authority publishes no tariff for this service
+        "insurance" to emptyList(), // the authority publishes no tariff for this service
+    )
+
     // ---- Issuing bodies, read on their own pages (19 Dec 2026) -----------------------------------------
     val AUTHORITIES: List<PaperAuthority> = listOf(
         PaperAuthority(match = listOf(Regex("عدم التباس"), Regex("عدم الالتباس")), name = "الهيئة العامة للاستثمار والمناطق الحرة وجهاز تنمية التجارة الداخلية", where = "إلكترونيًا عبر بوابة مصر الرقمية، أو من مقار الجهات المختصة", how = "من حسابك على مصر الرقمية: خدمات السجل التجاري، ثم حجز اسم تجاري (شهادة عدم الالتباس)، وتستكمل بيانات الطلب وتقدمه إلكترونيًا.", url = "https://www.investinegypt.gov.eg/Arabic/NewsAndEvents/News/Pages/%D8%A5%D8%B7%D9%84%D8%A7%D9%82-%D9%85%D9%86%D8%B8%D9%88%D9%85%D8%A9-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%B9%D8%AF%D9%85-%D8%A7%D9%84%D8%A7%D9%84%D8%AA%D8%A8%D8%A7%D8%B3-%D9%88%D8%AD%D8%AC%D8%B2-%D8%A7%D9%84%D8%A7%D8%B3%D9%85-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A-%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D9%8B%D8%A7-%D8%B9%D8%A8%D8%B1-%D8%A8%D9%88%D8%A7%D8%A8%D8%A9-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%B1%D9%82%D9%85%D9%8A%D8%A9.aspx", readAt = "2026-12-19"),
@@ -251,6 +324,9 @@ object PaperGuide {
         PaperLooked(match = listOf(Regex("^\\s*قائمة\\s+مستندات\\s+توثيق\\s+واقعة\\s+زواج\\s+جديدة\\s+الحالية(?=[\\s\\S]*غير\\s+متحققة؛\\s+تختلف)")), checkedAt = "2026-12-19", reason = "مفيش صفحة خدمة رسمية منشورة لتوثيق واقعة زواج جديدة ومستنداتها؛ مصر الرقمية بتنشر استخراج القسيمة المميكنة المطبوعة سابقًا بس، ومركز خدمات مصر بينشر إصدار وثيقة زواج مميكنة بمستند «بطاقة المواطن»."),
     )
 
+    /** The published tariff of a service in its own channels, or null when the service is not in the table at all. */
+    fun feeRows(serviceId: String): List<PaperFee>? = FEES[serviceId]
+
     /** The first issued rule that fits, skipping the service that is asking: a service never issues its own paper. */
     private fun issuedRule(line: String, currentServiceId: String): PaperRule? =
         RULES.firstOrNull { rule ->
@@ -297,14 +373,18 @@ object PaperGuide {
     fun of(id: String, name: String, office: String, online: String, steps: List<String>, fees: List<PaperFee>) =
         PaperIssuer(id = id, name = name, office = office.trim(), online = online.trim(), steps = steps, fees = fees)
 
-    fun facts(issuer: PaperIssuer?, authority: PaperAuthority? = null): PaperFacts {
+    fun facts(issuer: PaperIssuer?, authority: PaperAuthority? = null, published: List<PaperFee>? = null): PaperFacts {
         val where = issuer?.office?.takeIf { it.isNotBlank() } ?: authority?.where?.takeIf { it.isNotBlank() } ?: authority?.name.orEmpty()
         val online = issuer?.online?.takeIf { it.isNotBlank() } ?: authority?.how.orEmpty()
         val steps = issuer?.steps.orEmpty()
-        // The authority pages that print a price print it for one channel, so the row keeps the channel in its own
-        // words and no figure moves from the counter to the portal.
-        val fees = issuer?.fees.orEmpty().ifEmpty {
-            authority?.fee?.takeIf { it.isNotBlank() }?.let { listOf(PaperFee(AUTHORITY_FEE_LABEL, it, "")) }.orEmpty()
+        // A published table wins over the catalogue's own rows: the table keeps each figure in the channel its page
+        // prints it for, and a service the authority prices nowhere is in the table with no rows at all — which is
+        // the answer «مفيش رسم منشور», not a reason to fall back to a figure from somewhere else.
+        val fees = when {
+            published != null -> published
+            issuer != null -> issuer.fees
+            authority != null && !authority.fee.isNullOrBlank() -> listOf(PaperFee(AUTHORITY_FEE_LABEL, authority.fee, ""))
+            else -> emptyList()
         }
         return PaperFacts(
             where = where,
