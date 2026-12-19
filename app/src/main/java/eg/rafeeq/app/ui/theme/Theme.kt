@@ -36,17 +36,17 @@ val LocalRafeeq = staticCompositionLocalOf { RafeeqThemes.all.getValue("classic"
 val LocalIsDark = staticCompositionLocalOf { false }
 
 /**
- * Three weights, as Muse fixed on 19 Dec: 400 / 600 / 800. Medium and SemiBold both resolve to the real 600 face and
- * Bold and ExtraBold both resolve to the heaviest face bundled, so no call site can ask for a synthesized weight the
- * platform draws by smearing a lighter one. The bundled files stop at 700, so 800 is served by the 700 face until an
- * 800 file is added to res/font — the app asks for three weights and gets three real faces, never four fake ones.
+ * Three weights, as Muse fixed on 19 Dec: 400 / 600 / 800. Medium and SemiBold both resolve to the real 600 face, and
+ * Bold and ExtraBold to the real 800 — so no call site can ask for a weight the platform draws by smearing a lighter
+ * one, which is what clips Arabic. alexandria_ar_800.ttf is the ExtraBold instance cut from Google's Alexandria
+ * variable font (OFL), so 800 is a drawn face and not a synthesised one.
  */
 val Alexandria = FontFamily(
     Font(R.font.alexandria_ar_400, FontWeight.Normal),
     Font(R.font.alexandria_ar_600, FontWeight.Medium),
     Font(R.font.alexandria_ar_600, FontWeight.SemiBold),
-    Font(R.font.alexandria_ar_700, FontWeight.Bold),
-    Font(R.font.alexandria_ar_700, FontWeight.ExtraBold),
+    Font(R.font.alexandria_ar_800, FontWeight.Bold),
+    Font(R.font.alexandria_ar_800, FontWeight.ExtraBold),
 )
 
 /** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */
