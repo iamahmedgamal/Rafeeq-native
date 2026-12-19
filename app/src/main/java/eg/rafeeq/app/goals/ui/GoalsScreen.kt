@@ -61,6 +61,14 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     var category by remember { mutableStateOf(GoalsStore.CATEGORIES.first()) }
     var dueText by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("all") }
+    // Which list the screen is showing. «الشهر» is the default because most goals are monthly; «قادم» answers the
+    // question the user actually asks («إيه الجاي»), and «الكل» is the old screen.
+    var tab by remember { mutableStateOf("month") }
+    var period by remember { mutableStateOf("month") }
+    var reminderOn by remember { mutableStateOf(false) }
+    var reminderTime by remember { mutableStateOf("") }
+    var reminderError by remember { mutableStateOf("") }
+    val nowMs = services.clock().toEpochMilli()
     var dueError by remember { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf<GoalsStore.Goal?>(null) }
     val titleFocus = remember { FocusRequester() }
@@ -69,6 +77,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         val kept = GoalsStore.withoutDeleted(next, store.get(GoalsStore.DELETED_KEY))
         items = kept
         store.set(GoalsStore.KEY, GoalsStore.write(kept, store.get(GoalsStore.DELETED_KEY)))
+        // One call keeps the alarms equal to the list: a goal switched off, finished or deleted stops ringing, and a
+        // goal added with a reminder starts. Same notifier and same re-arm path as the khatma reminder.
+        eg.rafeeq.app.goals.GoalReminders.sync(store, kept, services.notifier)
     }
 
     fun deleteGoal(doomed: GoalsStore.Goal) {
@@ -78,8 +89,17 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         save(next)
     }
 
+    // Milestones count everything ever finished; the header counts the list you are looking at. «أنجزت 10» earned
+    // from ten different months is still earned; «3 من 5» said about a whole year would be a different, wrong fact.
     val stats = GoalsStore.stats(items)
-    val visible = GoalsStore.visible(items, filter)
+    val scopeRows = when (tab) {
+        "month" -> GoalsStore.inPeriod(items, "month", nowMs)
+        "year" -> GoalsStore.inPeriod(items, "year", nowMs)
+        "upcoming" -> GoalsStore.upcoming(items, nowMs)
+        else -> items
+    }
+    val scopeStats = GoalsStore.stats(scopeRows)
+    val visible = GoalsStore.visible(scopeRows, filter)
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
@@ -108,13 +128,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("${stats.done}", fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = p.paper)
-                            Text(" / ${items.size}", fontSize = RafeeqType.title, color = p.paper.copy(alpha = 0.6f))
+                            Text("${scopeStats.done}", fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = p.paper)
+                            Text(" / ${scopeRows.size}", fontSize = RafeeqType.title, color = p.paper.copy(alpha = 0.6f))
                         }
                         Text(ExpensesChrome.tr("هدف تم إنجازه"), fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.7f))
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${stats.progress}%", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
+                        Text("${scopeStats.progress}%", fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
                         Text(ExpensesChrome.tr("نسبة التقدم"), fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.7f))
                     }
                 }
@@ -124,11 +144,18 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         .background(p.paper.copy(alpha = 0.15f))
                 ) {
                     Box(
-                        Modifier.fillMaxHeight().fillMaxWidth(stats.progress / 100f).background(p.mint)
+                        Modifier.fillMaxHeight().fillMaxWidth(scopeStats.progress / 100f).background(p.mint)
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(GoalsStore.activeLine(stats.active), fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.65f))
+                Text(
+                    when (tab) {
+                        "month" -> ExpensesChrome.tr("خلصت {done} من {total} أهداف الشهر ده", mapOf("done" to scopeStats.done, "total" to scopeRows.size))
+                        "year" -> ExpensesChrome.tr("خلصت {done} من {total} أهداف السنة دي", mapOf("done" to scopeStats.done, "total" to scopeRows.size))
+                        else -> GoalsStore.activeLine(scopeStats.active)
+                    },
+                    fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.65f)
+                )
             } else {
                 Spacer(Modifier.height(14.dp))
                 Text(
@@ -160,6 +187,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 for (cat in GoalsStore.CATEGORIES) {
                     RfChip(cat, selected = category == cat, onClick = { category = cat })
                 }
+            }
+            Spacer(Modifier.height(6.dp))
+            // The period decides which list the goal lands in. «الشهر» is the default: most goals are monthly.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                RfChip(ExpensesChrome.tr("الفترة: الشهر"), period == "month") { period = "month" }
+                RfChip(ExpensesChrome.tr("الفترة: السنة"), period == "year") { period = "year" }
+                RfChip(ExpensesChrome.tr("الفترة: مفتوح"), period == "open") { period = "open" }
             }
             Spacer(Modifier.height(6.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
@@ -199,6 +233,29 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Spacer(Modifier.height(4.dp))
                 Text(dueError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
+            Spacer(Modifier.height(6.dp))
+            // The reminder is the same daily alarm the khatma reminder uses, so it survives a reboot; the screen only
+            // decides which goals are armed (see GoalReminders: never a finished goal).
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                RfChip(ExpensesChrome.tr("تذكير يومي بالهدف"), reminderOn) {
+                    reminderOn = !reminderOn
+                    reminderError = ""
+                }
+                if (reminderOn) {
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedTextField(
+                        value = reminderTime,
+                        onValueChange = { reminderTime = it.filter { c -> c.isDigit() || c == ':' }.take(5); reminderError = "" },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        label = { Text(ExpensesChrome.tr("الساعة (مثال: 20:30)"), fontSize = RafeeqType.body) },
+                    )
+                }
+            }
+            if (reminderError.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(reminderError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
+            }
             Spacer(Modifier.height(10.dp))
             // Item 32: the button was grey and silent. It says what it is waiting for instead of being a dead control.
             if (title.isBlank()) {
@@ -216,12 +273,35 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         dueError = ExpensesChrome.tr("اكتب التاريخ بالشكل ده: يوم/شهر/سنة (مثال: 20/12/2026).")
                         return@RfButton
                     }
-                    save(GoalsStore.add(items, title, category, due, services.clock().toEpochMilli()))
+                    if (reminderOn && eg.rafeeq.app.worship.KhatmaReminder.parse(reminderTime) == null) {
+                        reminderError = ExpensesChrome.tr("الساعة مش مفهومة. اكتبها كده: 20:30")
+                        return@RfButton
+                    }
+                    save(
+                        GoalsStore.add(
+                            items, title, category, due, services.clock().toEpochMilli(),
+                            period = period,
+                            reminderEnabled = reminderOn,
+                            reminderTime = if (reminderOn) reminderTime else "",
+                        )
+                    )
                     title = ""
                     dueText = ""
                     dueError = ""
+                    reminderTime = ""
+                    reminderOn = false
                 }
             )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // Which list: the month you are in, the year, what is coming, or everything.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            RfChip(ExpensesChrome.tr("الشهر"), tab == "month") { tab = "month"; filter = "all" }
+            RfChip(ExpensesChrome.tr("السنة"), tab == "year") { tab = "year"; filter = "all" }
+            RfChip(ExpensesChrome.tr("قادم"), tab == "upcoming") { tab = "upcoming"; filter = "all" }
+            RfChip("الكل", tab == "all") { tab = "all"; filter = "all" }
         }
 
         Spacer(Modifier.height(12.dp))
@@ -247,7 +327,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brand)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            if (items.isNotEmpty()) "مفيش أهداف في الفلتر ده"
+                            if (items.isNotEmpty()) ExpensesChrome.tr("مفيش أهداف في الفلتر ده")
                             else "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.",
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                         )
@@ -258,7 +338,28 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     }
                 }
             } else {
+                var shownGroup: String? = null
                 for (goal in visible) {
+                    if (tab == "upcoming") {
+                        val due = GoalsStore.dueDay(goal.due)
+                        val today = java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                        val group = when {
+                            due == null -> "بعد كده"
+                            due.isBefore(today) -> "فات وقته"
+                            due == today -> "النهارده"
+                            else -> "بعد كده"
+                        }
+                        if (group != shownGroup) {
+                            shownGroup = group
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                ExpensesChrome.tr(group),
+                                fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
+                                // Overdue is the one group that is a warning, not a heading.
+                                color = if (group == "فات وقته") p.danger else p.mutedText,
+                            )
+                        }
+                    }
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically

@@ -61,6 +61,15 @@ object ExchangeRates {
 data class FxResult(val snapshot: JSONObject, val fromCache: Boolean, val stale: Boolean) {
     /** What the home strip reads. */
     val usd: Double? get() = snapshot.optJSONObject("rates")?.optDouble("USD")?.takeIf { it > 0 }
+
+    /**
+     * When the rate was published (the snapshot's `updatedAt`), not when we cached it. The strip prints the date
+     * beside an old rate, and a rate with no date is a guess: the CBE publishes Sunday–Thursday, so every Saturday
+     * the newest rate is already 48h old and the number alone would read as today's.
+     */
+    val updatedAt: Long? get() = (snapshot.opt("updatedAt") as? String)?.let {
+        try { java.time.Instant.parse(it).toEpochMilli() } catch (e: Exception) { null }
+    }
 }
 interface FxCache { fun read(): JSONObject?; fun write(snapshotWithTs: JSONObject) }
 /** The rate is public information: a signed-in token is sent when there is one, and a guest asks without one — the home strip must show the dollar beside the weather for everyone. */

@@ -31,6 +31,10 @@ object GoalsStore {
         Milestone(10, "خطوات كبيرة", "أنجزت 10 أهداف")
     )
 
+    /** «year» · «month» · «open» — which list the goal belongs to. Old rows load as «open»: guessing a period for
+     *  them would file them under a month nobody chose. */
+    val PERIODS = listOf("month", "year", "open")
+
     data class Goal(
         val id: String,
         val title: String,
@@ -38,7 +42,13 @@ object GoalsStore {
         val due: String,
         val done: Boolean,
         val createdAt: Long,
-        val completedAt: Long?
+        val completedAt: Long?,
+        val period: String = "open",
+        /** «2026» or «2026-12»; only a fallback anchor — see [effectivePeriodKey]. */
+        val periodKey: String = "",
+        val reminderEnabled: Boolean = false,
+        /** "HH:MM", empty when no reminder. */
+        val reminderTime: String = ""
     )
 
     data class Stats(
@@ -57,7 +67,11 @@ object GoalsStore {
             due = Json.string(row["due"]) ?: "",
             done = Json.bool(row["done"]) ?: false,
             createdAt = Json.number(row["createdAt"])?.toLong() ?: 0L,
-            completedAt = Json.number(row["completedAt"])?.toLong()
+            completedAt = Json.number(row["completedAt"])?.toLong(),
+            period = Json.string(row["period"])?.takeIf { it in PERIODS } ?: "open",
+            periodKey = Json.string(row["periodKey"]) ?: "",
+            reminderEnabled = Json.bool(row["reminderEnabled"]) ?: false,
+            reminderTime = Json.string(row["reminderTime"]) ?: ""
         )
     }
 
@@ -68,7 +82,11 @@ object GoalsStore {
         "due" to goal.due,
         "done" to goal.done,
         "createdAt" to goal.createdAt,
-        "completedAt" to goal.completedAt
+        "completedAt" to goal.completedAt,
+        "period" to goal.period,
+        "periodKey" to goal.periodKey,
+        "reminderEnabled" to goal.reminderEnabled,
+        "reminderTime" to goal.reminderTime
     )
 
     /**
@@ -119,9 +137,13 @@ object GoalsStore {
     }
 
     /** Goals.jsx:30-35 — blank titles are ignored; a new goal goes to the top. */
-    fun add(rows: List<Goal>, title: String?, category: String?, due: String?, nowMs: Long): List<Goal> {
+    fun add(
+        rows: List<Goal>, title: String?, category: String?, due: String?, nowMs: Long,
+        period: String = "month", reminderEnabled: Boolean = false, reminderTime: String = "",
+    ): List<Goal> {
         val trimmed = (title ?: "").trim()
         if (trimmed.isEmpty()) return rows
+        val p = period.takeIf { it in PERIODS } ?: "month"
         val goal = Goal(
             id = "goal_$nowMs",
             title = trimmed.take(100),
@@ -129,9 +151,62 @@ object GoalsStore {
             due = due ?: "",
             done = false,
             createdAt = nowMs,
-            completedAt = null
+            completedAt = null,
+            period = p,
+            periodKey = anchorKey(p, due ?: "", nowMs),
+            reminderEnabled = reminderEnabled && reminderTime.isNotBlank(),
+            reminderTime = reminderTime
         )
         return listOf(goal) + rows
+    }
+
+    /** The anchor a goal is filed under when it has no due date: this month or this year. */
+    fun anchorKey(period: String, dueIso: String, nowMs: Long): String {
+        val day = dueDay(dueIso) ?: java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        return when (period) {
+            "year" -> "%04d".format(day.year)
+            "month" -> "%04d-%02d".format(day.year, day.monthValue)
+            else -> ""
+        }
+    }
+
+    /**
+     * The period a goal is counted in. A goal with a due date is filed under the due date's own month or year,
+     * whatever its stored anchor says: moving the target from December to January moves the goal with it, so a
+     * «أهداف ديسمبر» tab can never list something due in January. The stored key is only the fallback for a goal
+     * with no date, which is why it cannot go stale.
+     */
+    fun effectivePeriodKey(goal: Goal): String {
+        val due = dueDay(goal.due) ?: return goal.periodKey
+        return when (goal.period) {
+            "year" -> "%04d".format(due.year)
+            "month" -> "%04d-%02d".format(due.year, due.monthValue)
+            else -> goal.periodKey
+        }
+    }
+
+    fun dueDay(iso: String): java.time.LocalDate? = try {
+        if (iso.isBlank()) null else java.time.LocalDate.parse(iso)
+    } catch (e: Exception) { null }
+
+    /** Goals in the month (or year) of [nowMs]. */
+    fun inPeriod(rows: List<Goal>, period: String, nowMs: Long): List<Goal> {
+        val now = java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        val want = when (period) {
+            "year" -> "%04d".format(now.year)
+            "month" -> "%04d-%02d".format(now.year, now.monthValue)
+            else -> return rows
+        }
+        return rows.filter { it.period == period && effectivePeriodKey(it) == want }
+    }
+
+    /** Open goals with a date, overdue first and then nearest: «إيه الجاي». */
+    fun upcoming(rows: List<Goal>, nowMs: Long): List<Goal> {
+        val today = java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        return rows.filter { !it.done }
+            .mapNotNull { g -> dueDay(g.due)?.let { it to g } }
+            .sortedWith(compareBy({ if (it.first.isBefore(today)) 0 else 1 }, { it.first }))
+            .map { it.second }
     }
 
     /** Goals.jsx:36 — flips done and stamps or clears completedAt. */

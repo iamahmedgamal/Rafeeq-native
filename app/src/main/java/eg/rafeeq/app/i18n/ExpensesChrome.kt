@@ -14,6 +14,23 @@ package eg.rafeeq.app.i18n
  */
 object ExpensesChrome {
     val en: Map<String, String> = mapOf(
+        "هدف النهاردة: {title}" to "Today's goal: {title}",
+        "لسه مفتوح. خطوة واحدة النهاردة وخلاص." to "Still open. One step today is enough.",
+        "الشهر" to "Month",
+        "السنة" to "Year",
+        "قادم" to "Upcoming",
+        "فات وقته" to "Overdue",
+        "النهارده" to "Today",
+        "بعد كده" to "Later",
+        "الفترة: الشهر" to "Period: month",
+        "الفترة: السنة" to "Period: year",
+        "الفترة: مفتوح" to "Period: open",
+        "تذكير يومي بالهدف" to "Daily reminder for this goal",
+        "الساعة (مثال: 20:30)" to "Time (for example 20:30)",
+        "خلصت {done} من {total} أهداف الشهر ده" to "Done {done} of {total} goals this month",
+        "خلصت {done} من {total} أهداف السنة دي" to "Done {done} of {total} goals this year",
+        "الساعة مش مفهومة. اكتبها كده: 20:30" to "That time is not readable. Write it like 20:30",
+        "تذكير الهدف شغال على الموبايل بعد ما تسمح بالإشعارات." to "The goal reminder runs on the phone once notifications are allowed.",
         "لسه مفيش مصروفات الشهر ده" to "No expenses this month yet",
         "ج.م" to "EGP",
         "جنيه" to "EGP",

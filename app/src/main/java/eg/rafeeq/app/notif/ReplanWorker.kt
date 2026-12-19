@@ -42,6 +42,13 @@ class ReplanWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     AndroidDailyNotifier(app).scheduleDaily(KhatmaReminder.NOTIF_ID, at.hour, at.minute, KhatmaReminder.TITLE, KhatmaReminder.BODY)
                 }
             }
+            // Goals carry their own reminders now, on this same daily-alarm path: re-arm the ones still open and
+            // cancel the ones that were finished or switched off while the app was closed.
+            val goals = eg.rafeeq.app.goals.GoalsStore.read(
+                store.get(eg.rafeeq.app.goals.GoalsStore.KEY),
+                store.get(eg.rafeeq.app.goals.GoalsStore.DELETED_KEY),
+            )
+            eg.rafeeq.app.goals.GoalReminders.sync(store, goals, AndroidDailyNotifier(app))
             Result.success()
         } catch (e: Exception) {
             Result.retry()

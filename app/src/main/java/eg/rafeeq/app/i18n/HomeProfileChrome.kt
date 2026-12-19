@@ -6,7 +6,9 @@ package eg.rafeeq.app.i18n
  * Entries: 728. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
-        "سعر الدولار مش متاح دلوقتي" to "The dollar rate is not available right now",
+        "سعر الدولار مش منشور" to "The dollar rate is not published",
+        "الدولار النهارده = {rate} جنيه" to "Dollar today = {rate} EGP",
+        "آخر سعر منشور = {rate} جنيه · {date}" to "Last published rate = {rate} EGP · {date}",
         "افتح البحث" to "Open search",
         // 17 Dec 2026: the home weather line. WMO code to label, shown beside the temperature and the city.
         "سماء صافية" to "Clear",

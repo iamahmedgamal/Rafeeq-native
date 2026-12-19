@@ -208,6 +208,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     var weather by remember { mutableStateOf<WeatherNow?>(null) }
     var usdRate by remember { mutableStateOf<Double?>(null) }
     var usdStale by remember { mutableStateOf(false) }
+    var usdUpdatedAt by remember { mutableStateOf<Long?>(null) }
     // Weather follows the prayer place, never a hardcoded Cairo: the old
     // null/null call always landed on Cairo's coordinates and label. The
     // place is resolvePlace() — the exact place the prayer card fetched
@@ -246,7 +247,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             cache = eg.rafeeq.app.fx.FxWiring.cache(services.store),
             backend = eg.rafeeq.app.fx.FxWiring.backend(services.http, services.auth)
         )
-        usdRate = fx?.usd; usdStale = fx?.stale == true
+        usdRate = fx?.usd; usdStale = fx?.stale == true; usdUpdatedAt = fx?.updatedAt
     }
     var searchOpen by remember { mutableStateOf(false) }
     var tourStep by remember { mutableStateOf(-1) }
@@ -257,7 +258,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         disabledTabs = remote.disabledIds(health),
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
-        expensesThisMonth = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, prayerNoTimesFailed = prayerFetchFailed,
+        expensesThisMonth = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, prayerNoTimesFailed = prayerFetchFailed,
         now = java.util.Date.from(now),
         isNewUser = firstSession && !eg.rafeeq.app.tutorial.TourData.done(services.store),
         isPro = showPro && entitlement.pro,

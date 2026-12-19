@@ -38,7 +38,7 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String, val s
  * Incomplete weather (blank city/label) is hidden, never a fake reading.
  */
 @Composable
-fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
+fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, usdUpdatedAt: Long? = null, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
@@ -80,8 +80,33 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
         Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(if (fxLabel.isNotEmpty()) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to (fxLabel))) + if (usdStale) HomeProfileChrome.tr(" · آخر سعر") else "" else HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي"),
+            Text(dollarLine(fxLabel, usdUpdatedAt),
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = 0.55f), maxLines = 1, softWrap = false)
         }
+    }
+}
+
+/**
+ * The dollar end of the strip, in three states told apart by the rate's own date.
+ *
+ * A number without its date is a guess. The CBE publishes Sunday to Thursday, so every Saturday the newest
+ * published rate is already more than 48 hours old: printed bare it reads as today's, and printed as «…» it reads as
+ * a bug. Between 48 and 96 hours the rate is still shown — with the day it was published on the same line — and past
+ * 96 hours, or with no rate at all, the strip says it is not published and stays visible.
+ */
+@Composable
+private fun dollarLine(fxLabel: String, updatedAt: Long?): String {
+    if (fxLabel.isEmpty()) return HomeProfileChrome.tr("سعر الدولار مش منشور")
+    val hours = updatedAt?.let { (System.currentTimeMillis() - it) / 3_600_000.0 }
+    return when {
+        hours == null || hours < 48 -> HomeProfileChrome.tr("الدولار النهارده = {rate} جنيه", mapOf("rate" to fxLabel))
+        hours < 96 -> {
+            val day = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            HomeProfileChrome.tr(
+                "آخر سعر منشور = {rate} جنيه · {date}",
+                mapOf("rate" to fxLabel, "date" to eg.rafeeq.app.transit.DateFormat.travelDay(day, java.time.LocalDate.now())),
+            )
+        }
+        else -> HomeProfileChrome.tr("سعر الدولار مش منشور")
     }
 }
