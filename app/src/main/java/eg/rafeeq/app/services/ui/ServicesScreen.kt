@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -224,7 +226,15 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         }
         }
         item {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
+        // A plain Row could not hold three chips: the third was measured against
+        // what was left, so the row squeezed and clipped a chip mid-word instead
+        // of scrolling (main, 2026-12-19, item 15: «شريحة الخدمة جنب الكل
+        // بتتداخل تحت الكل»). A fixed 12dp gap and horizontal scroll means a
+        // chip is only ever cut at the screen edge, never by its neighbour.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+        ) {
             RfChip(TransitServicesChrome.tr("الكل"), selected = query.isBlank() && selectedSource == null, onClick = { query = ""; selectedSource = null })
             RfChip(
                 if (selectedSource == null) TransitServicesChrome.tr("التصنيفات")
@@ -666,7 +676,9 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             LazyRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap),
-                contentPadding = PaddingValues(end = 32.dp),
+                // The end padding is exactly the fade's width, so at rest no
+                // chip ever sits under the opaque edge of the fade.
+                contentPadding = PaddingValues(end = 24.dp),
             ) {
                 item {
                     RfChip(TransitServicesChrome.tr("الكل"), selected = selectedSource == null, onClick = { selectedSource = null })
@@ -680,7 +692,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             val fadeTo = MaterialTheme.colorScheme.background
             val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
             Box(
-                Modifier.align(Alignment.CenterEnd).width(32.dp).height(FusionTokens.minTarget)
+                Modifier.align(Alignment.CenterEnd).width(24.dp).height(FusionTokens.minTarget)
                     .background(
                         Brush.horizontalGradient(
                             if (rtl) listOf(fadeTo, Color.Transparent) else listOf(Color.Transparent, fadeTo)
