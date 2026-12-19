@@ -1792,7 +1792,12 @@ set_lang dark ar
 restart_home
 navtab transit
 sleep 3; clear_overlays || true
-tapscroll "أسعار أتوبيسات" >/dev/null 2>&1 || tapscroll "أسعار قطارات" >/dev/null 2>&1 || true
+for _i in 1 2 3 4 5 6 7 8; do
+  dump; grep -qE 'أسعار (أتوبيسات|قطارات)' /tmp/ui.xml && break
+  adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true
+  sleep 2
+done
+tap "أسعار أتوبيسات" >/dev/null 2>&1 || tap "أسعار قطارات" >/dev/null 2>&1 || true
 sleep 5; clear_overlays || true
 probe 120-prices-ar 'أسعار (أتوبيسات|قطارات) ليوم' 25 'عينة' || true
 dump
@@ -1807,7 +1812,12 @@ set_lang dark ar
 restart_home
 navtab transit
 sleep 3; clear_overlays || true
-tapscroll "المواقف" >/dev/null 2>&1 || tap "المواقف" >/dev/null 2>&1 || true
+for _i in 1 2 3 4 5 6 7 8; do
+  dump; grep -qF 'المواقف' /tmp/ui.xml && break
+  adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true
+  sleep 2
+done
+tap "المواقف" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
 probe 130-terminals-ar 'المواقف والميكروباصات|كل موقف والخطوط' 20 'المواقف' || true
 tapfirst '^[\u0600-\u06FF][^|]{3,}$' 700 >/dev/null 2>&1 || true
@@ -1834,7 +1844,8 @@ done
 tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
 sleep 3; dump
 # أول صف ورقة في القائمة بيفتح صفحة الورقة نفسها
-tapfirst '^[\u0600-\u06FF][^|]{4,}$' 620 >/dev/null 2>&1 || true
+# الكارت بيتفتح ويوري «الأوراق المطلوبة»، وبعدين صف ورقة بيفتح صفحتها (هيكل 19 ديسمبر).
+tap "بطاقة الرقم القومي أو جواز السفر" >/dev/null 2>&1 || tapfirst '^[\u0600-\u06FF][^|]{6,}$' 620 >/dev/null 2>&1 || true
 sleep 3; clear_overlays || true
 probe 140-paper-where-ar 'تطلعها منين' 18 'إزاي تطلعها|بكام|مفيش عندنا مصدر' || true
 adb shell input swipe 585 1700 585 800 350 >/dev/null 2>&1 || true
