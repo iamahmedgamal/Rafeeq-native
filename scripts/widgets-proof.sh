@@ -64,7 +64,8 @@ stamp() { # stamp <png>
 # under a new name. The device file is deleted first, a capture that produces no new file is retried, and every
 # shot's hash goes in the log so a repeat is visible instead of silent.
 shot() {
-  local f="$OUT/$1.png" i h
+  local f="$OUT/$1.png" i
+  phase_allows "$1" || { log "shot $1: مش في مرحلة ${PHASE:-all}"; return 0; }
   adb shell rm -f /sdcard/s.png >/dev/null 2>&1
   for i in 1 2 3; do
     adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
@@ -193,6 +194,21 @@ PYTAPFIRST
 # وقت/عدّاد بس: تسلسل أرقام فيه نقطتين على الأقل (6:21 م، 1:10:07، ⁦22:30⁩). أرقام البيانات
 # (عدد المنتجات، عدد الرحلات) مش متجاهلة — دي محتوى الشاشة، والفرق فيها فرق حقيقي.
 clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
+# The phase's own list (main, 20 Dec): a phase run photographs its phase and nothing else. PHASE only chose the
+# expected names before, so every phase walked the whole sweep and the 15-minute cap cut it mid-way.
+PHASE_LIST=""
+case "${PHASE:-all}" in
+  all|"") PHASE_LIST="" ;;
+  *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
+esac
+PHASE_NAMES=""
+if [ -n "$PHASE_LIST" ] && [ -f "$PHASE_LIST" ]; then PHASE_NAMES=" $(tr '\n' ' ' < "$PHASE_LIST") "; fi
+phase_allows() { # phase_allows <name>
+  [ -z "$PHASE_NAMES" ] && return 0
+  case "$PHASE_NAMES" in *" $1 "*) return 0 ;; esac
+  return 1
+}
+
 have_shot() { # have_shot <name> — already captured on this hash (HAVE, space separated)
   [ -n "${HAVE:-}" ] || return 1
   case " ${HAVE} " in *" $1 "*) return 0 ;; esac
