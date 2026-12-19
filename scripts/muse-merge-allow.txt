@@ -193,3 +193,6 @@ app/src/main/java/eg/rafeeq/trains/TrainNotifCopy.kt  # new: the arrival/approac
 app/src/main/java/eg/rafeeq/trains/TrainTrackingService.kt  # no longer prefixes the arrival word itself
 app/src/test/java/eg/rafeeq/trains/TrainNotifCopyTest.kt  # new test guarding the copy
 app/src/test/java/eg/rafeeq/app/datapacks/DataPacksHashLaneTest.kt  # new: the data-pack hash lane invariants
+app/src/test/java/eg/rafeeq/app/worship/PrayersTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا، وفرع ميوز ماعندهوش — الملف عندنا مش ناقص عندها
+app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا، وفرع ميوز ماعندهوش
+app/src/test/java/parity/transit/BusDepartureIndexTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا، وفرع ميوز ماعندهوش
