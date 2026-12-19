@@ -60,7 +60,7 @@ class FirestoreSuggestionSender(
         val user = auth.user
         // The queue belongs to an account: the rules require the row's uid to be the caller's, and the web asks
         // for a signed-in person before writing. An anonymous session hears that plainly.
-        if (user == null || user.uid.isBlank() || user.email.isBlank()) return SuggestionSender.Outcome.SignIn
+        if (user == null || user.uid.isBlank() || user.email?.isBlank() != false) return SuggestionSender.Outcome.SignIn
 
         val text = SuggestionQueue.collapse(draft.text)
         val target = draft.target
@@ -113,7 +113,7 @@ class HttpBarcodeMissSender(
     override suspend fun report(code: String, name: String?, appVersion: String?): BarcodeMissQueue.Outcome {
         if (!BarcodeMissQueue.validCode(code)) return BarcodeMissQueue.Outcome.Failed
         val user = auth.user
-        if (user == null || user.uid.isBlank() || user.email.isBlank()) return BarcodeMissQueue.Outcome.SignIn
+        if (user == null || user.uid.isBlank() || user.email?.isBlank() != false) return BarcodeMissQueue.Outcome.SignIn
         val token = auth.idToken()
         if (token.isNullOrBlank()) return BarcodeMissQueue.Outcome.SignIn
         val body = JSONObject()

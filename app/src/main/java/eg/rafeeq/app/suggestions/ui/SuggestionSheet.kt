@@ -39,7 +39,9 @@ import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.mutedText
 import kotlinx.coroutines.launch
 
 /**
