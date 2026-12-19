@@ -676,7 +676,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 // way to reach the rest (shot 44-station-sheet, 19 Dec). They scroll inside a capped box
                 // now, so the card ends where the card ends and every station is reachable.
                 Column(
-                    Modifier.fillMaxWidth().heightIn(max = 320.dp)
+                    Modifier.fillMaxWidth().heightIn(max = 240.dp)
                         .verticalScroll(rememberScrollState()),
                 ) {
                 shown.forEachIndexed { index, candidate ->

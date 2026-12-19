@@ -294,8 +294,20 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
             // card said only «مصروفات», so the same number read as two different things on two screens).
             // Wrapping, not ellipsis (shot 60-home, 19 Dec): the card is half the screen, and one line gave
             // «مصروفات النها…» over «لسه مفيش م…» - two labels cut mid-word in the card a person opens most.
-            Text(HomeProfileChrome.tr("مصروفات النهارده"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 2)
-            Text(total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 } ?: HomeProfileChrome.tr("لسه مفيش مصروفات"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 3)
+            // One short word, one line (main, 19 Dec): the card is a fixed 104dp, so a label that wraps eats
+            // the height the number needs. «مصروفات النهارده» became «مصروفات النها…», then two wrapped lines
+            // and a value cut to «لسه / مفي…». The card says «مصروفات»; «النهارده» is the figure's meaning and
+            // the expenses screen states it.
+            Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+            val figure = total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 }
+            // The empty state is a sentence, not a number: it is drawn at body size so it fits the same 104dp
+            // card the number uses at title size, instead of being cut at the card's edge (main, 19 Dec).
+            Text(
+                figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
+                fontSize = if (figure == null) RafeeqType.body else RafeeqType.title,
+                lineHeight = RafeeqType.lineHeight(if (figure == null) RafeeqType.body else RafeeqType.title),
+                fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 2,
+            )
         }
         // 44dp visual (radius 14, matching the 40dp icon tiles' family)
         // inside a 48dp touch target with its own accessibility label,
