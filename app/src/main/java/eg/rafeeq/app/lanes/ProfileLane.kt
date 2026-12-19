@@ -87,16 +87,14 @@ object ProfileLane : LaneEntry {
         var adhanChoice by remember { mutableStateOf(AdhanSounds.loadChoice(services.store)) }
         var adhanPreviewId by rememberSaveable { mutableStateOf<String?>(null) }
         val adhanScope = rememberCoroutineScope()
-        // The recordings are bundled now (res/raw: ahmed_al_imadi, mishary_afasy_fajr, dua_after_adhan,
-        // the same files the site publishes), so a row is offered when its recording is really in the build -
-        // the real lookup, not the `{ _ -> true }` that offered rows for files that never shipped and left
-        // every pick silent. A recording the build does not carry can still be downloaded on pick
-        // (AdhanAudioStore), and if that fails the sheet says so instead of pretending.
+        // A row is offered only when its recording can actually play: AdhanAudioStore.isAvailable is the one
+        // rule for that - bundled in res/raw, or already downloaded to the device. There is no unconditional
+        // `true` anywhere on this path any more; a row that shows up here is a row that can sound.
         // Recomputed on every entry to the screen: the scheduling pass runs on open and every six hours, so
         // the line has to reflect this session, not the one before it.
         val adhanStatus = remember(ctx) { eg.rafeeq.app.notif.AdhanScheduleStatus.line(ctx) }
         val rawExists: (String) -> Boolean = remember(ctx) {
-            { rawName: String -> ctx.resources.getIdentifier(rawName, "raw", ctx.packageName) != 0 }
+            { rawName: String -> eg.rafeeq.app.notif.AdhanAudioStore.isAvailable(ctx, rawName) }
         }
         // Android 13+ needs the runtime notification permission before the test notification can post.
         val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->

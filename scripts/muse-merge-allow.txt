@@ -518,3 +518,4 @@ app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # تعليق با�
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # إصلاح كومبايل: buildMap<String,Double> + LocalContext خارج onClick
 app/src/main/java/eg/rafeeq/app/notif/AdhanAudioStore.kt  # عطل: الأذان الجوه الـAPK كان بيتبعت للشبكة والحفظ بيفشل (main، ٢٠ ديسمبر)
 app/src/test/java/eg/rafeeq/app/notif/AdhanAudioStoreTest.kt  # تست للحالة: raw موجود + مفيش نت → مفيش شبكة
+app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # rawExists بقى AdhanAudioStore.isAvailable الحقيقية + تعليق بيوصف الحاضر
