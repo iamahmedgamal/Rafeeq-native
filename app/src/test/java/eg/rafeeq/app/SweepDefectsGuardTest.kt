@@ -73,10 +73,16 @@ class SweepDefectsGuardTest {
         // 01-home: the fasting live line sat stuck to the prayer-card
         // image edge over the lit minaret.
         val hero = source("eg/rafeeq/app/ui/home/PrayerHero.kt")
+        // The card's own content inset: the Column that carries the card's minimum height pads 20dp. The old second
+        // assertion banned 16dp anywhere in the file, which is a different guard — the «حاول تاني» retry button
+        // inside the card pads 16dp and is not the card edge. Narrowed to the line that actually decides it.
         assertTrue(
             "prayer card content inset must be 20dp, not 16dp",
-            hero.contains(".padding(horizontal = 20.dp)"),
+            hero.contains("heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)"),
         )
-        assertFalse(hero.contains(".padding(horizontal = 16.dp)"))
+        assertFalse(
+            "the card's content inset must not be 16dp",
+            hero.contains("heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 16.dp)"),
+        )
     }
 }
