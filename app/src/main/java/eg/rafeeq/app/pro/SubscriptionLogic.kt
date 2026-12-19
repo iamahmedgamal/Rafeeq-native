@@ -38,7 +38,12 @@ object SubscriptionLogic {
     const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=eg.rafeeq.app"
     private val CAIRO = ZoneId.of("Africa/Cairo")
 
-    /** fmtDate: en-GB dd/MM/yyyy in Cairo time, "—" when empty, "Invalid Date" when unparsable (JS toLocaleDateString does not throw). */
+    /**
+     * fmtDate: the day in words in Cairo time («5 ديسمبر 2026»), "—" when empty, "Invalid Date" when
+     * unparsable (JS toLocaleDateString does not throw). This used to mirror the website's en-GB
+     * dd/MM/yyyy; main's written decision (19 Dec) unified the app on the Arabic month shape it already
+     * owns, Latin numerals only, and left the website on its own format.
+     */
     fun fmtDate(iso: String?): String {
         if (iso.isNullOrEmpty()) return "—"
         return try {
@@ -50,8 +55,9 @@ object SubscriptionLogic {
                     catch (e2: Exception) { java.time.LocalDate.parse(iso).atStartOfDay(CAIRO).toInstant() }
                 }
             val t = instant.atZone(CAIRO)
-            // Locale pinned: the default locale can print Arabic-Indic digits.
-            "%02d/%02d/%04d".format(java.util.Locale.US, t.dayOfMonth, t.monthValue, t.year)
+            // Latin numerals by construction: GregorianMonths.dateAr interpolates the ints and translates
+            // only the month name, so no locale can turn the digits Arabic-Indic.
+            eg.rafeeq.app.i18n.GregorianMonths.dateAr(t.dayOfMonth, t.monthValue, t.year) ?: "Invalid Date"
         } catch (e: Exception) { "Invalid Date" }
     }
 

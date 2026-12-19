@@ -29,7 +29,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /** One inbox entry. Times are epoch seconds, the shape tsSecs produces from the legacy timestamps. */
 data class InboxMsg(
@@ -54,9 +53,15 @@ object InboxHint {
     }
 }
 
-/** App.jsx tAgo: «دلوقتي», «12 د», «3 س», otherwise the date as dd/MM/yyyy. */
+/**
+ * App.jsx tAgo: «دلوقتي», «12 د», «3 س», otherwise the day in words.
+ *
+ * The old tail printed dd/MM/yyyy. Main's written decision (19 Dec): the app writes dates in the Arabic
+ * month shape the app already owns (DateFormat.ar, «4 ديسمبر 2026»), Latin numerals only, and the website
+ * keeps its own numeric format because it is a different surface. 04/12 reads as April to half the people
+ * who see it, and two shapes of one day on two screens of one app was a Muse finding.
+ */
 object InboxAgo {
-    private val DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     fun label(tsSeconds: Long?, nowSeconds: Long, zone: ZoneId = ZoneId.systemDefault()): String {
         if (tsSeconds == null || tsSeconds == 0L) return ""
         val d = nowSeconds - tsSeconds
@@ -64,7 +69,12 @@ object InboxAgo {
             d < 60 -> HomeProfileChrome.tr("دلوقتي")
             d < 3600 -> HomeProfileChrome.tr("{n} د", mapOf("n" to d / 60))
             d < 86400 -> HomeProfileChrome.tr("{n} س", mapOf("n" to d / 3600))
-            else -> DATE.format(Instant.ofEpochSecond(tsSeconds).atZone(zone))
+            else -> {
+                val d = Instant.ofEpochSecond(tsSeconds).atZone(zone).toLocalDate()
+                eg.rafeeq.app.transit.DateFormat.ar(
+                    "%04d-%02d-%02d".format(java.util.Locale.US, d.year, d.monthValue, d.dayOfMonth),
+                )
+            }
         }
     }
 }

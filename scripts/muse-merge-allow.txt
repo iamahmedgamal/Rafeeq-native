@@ -358,3 +358,8 @@ app/src/main/java/eg/rafeeq/app/widget/ExpenseQuickAddActivity.kt  # قرار ا
 app/src/main/java/eg/rafeeq/app/worship/qibla/QiblaScreen.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
 app/src/main/java/eg/rafeeq/app/worship/ui/ListenScreen.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
 app/src/main/java/eg/rafeeq/app/ui/theme/Palettes.kt  # أرقام المراجعة 19 ديسمبر للوضع الفاتح: #F6F8F5/#FFFFFF/#123F46/#526A68/#08756A
+# Motion tokens (Muse review, 19 Dec): the card press, both chips, the ask fab, the tab crossfade and the
+# trains fade now read their duration from RafeeqMotion, which snaps when the phone asks for reduced motion.
+app/src/main/java/eg/rafeeq/app/nav/AppHost.kt
+app/src/main/java/eg/rafeeq/app/ui/home/AskFab.kt
+app/src/main/java/eg/rafeeq/app/ui/kit/Motion.kt

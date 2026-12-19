@@ -294,12 +294,12 @@ object ManualPaymentRules {
     }
 }
 
-/** dd/MM/yyyy in Cairo time, the shape the rest of the app shows dates in. */
+/** «5 ديسمبر 2026» in Cairo time: the app's one date shape (main, 19 Dec), Latin numerals. */
 object ProDateFormat {
     private val CAIRO = java.time.ZoneId.of("Africa/Cairo")
     fun dmy(ms: Long): String {
         if (ms <= 0L) return ""
         val d = runCatching { java.time.Instant.ofEpochMilli(ms).atZone(CAIRO) }.getOrNull() ?: return ""
-        return String.format(Locale.US, "%02d/%02d/%04d", d.dayOfMonth, d.monthValue, d.year)
+        return eg.rafeeq.app.i18n.GregorianMonths.dateAr(d.dayOfMonth, d.monthValue, d.year) ?: ""
     }
 }
