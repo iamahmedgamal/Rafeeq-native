@@ -293,3 +293,4 @@ app/src/main/java/eg/rafeeq/app/ui/fusion/Fusion.kt  # كارت الرحلة «�
 app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # كارت الرحلة: المدة من الأوقات + أيقونة نوع الوسيلة في صف المقاعد (19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/ui/TripPlannerTab.kt  # مخطط الرحلة: الشرائح من جدول المدن المنشور، مفيش مدينة مكتوبة في الكود (باتش وكيل النقل، 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/ui/theme/Scales.kt  # سلم الطباعة ٦ درجات وأوزان ٤٠٠/٦٠٠/٨٠٠ (قرار ميوز، 19 ديسمبر)
+app/src/main/res/font/alexandria_ar_800.ttf  # Alexandria ExtraBold 800 (instance من الفاريابل فونت، OFL) — قرار ميوز: وزن حقيقي مش صناعي (19 ديسمبر)
