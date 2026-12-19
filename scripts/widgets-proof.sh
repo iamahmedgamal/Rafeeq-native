@@ -1910,7 +1910,9 @@ seed_studio_pack() {
   adb shell run-as "$PKG" mkdir -p files/datapacks/profileAssets >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/demo-profile-assets.json files/datapacks/profileAssets/demo1.json >/dev/null 2>&1 \
     || { log "studio: copy failed"; return 1; }
-  adb shell run-as "$PKG" sh -c 'echo -n demo1 > files/datapacks/profileAssets/current' >/dev/null 2>&1 \
+  # One quoted string: adb joins its arguments into a single remote command, so `sh -c echo -n demo1 > file`
+  # handed sh only "echo" and the redirect died with it (run 50476422959, «studio: pointer failed»).
+  adb shell "run-as $PKG sh -c 'echo -n demo1 > files/datapacks/profileAssets/current'" >/dev/null 2>&1 \
     || { log "studio: pointer failed"; return 1; }
   log "studio: demo pack seeded ($(wc -c < "$src") bytes)"
 }
@@ -1921,12 +1923,14 @@ studio_phase() {
   restart_home
   navtab account
   sleep 4; clear_overlays || true; dump; keep 160-account-studio
-  # «الملف الشخصي» opens the profile screen from the account tab; the studio sections sit under the header.
+  # The emulator has no Google account, so the account tab is the guest state: «سجّل دخولك | المتابعة بجوجل».
+  # The edit sheet and its studio sections are behind that wall and are NOT photographed here — the shot says
+  # what it shows, and the report says what it does not (the parent's decision, 19 Dec).
+  probe 160-account-studio 'سجّل دخولك' 24 || true
   tap "الملف الشخصي" >/dev/null 2>&1 || tap "تعديل الملف الشخصي" >/dev/null 2>&1 || tap "تعديل البروفايل" >/dev/null 2>&1 || true
-  sleep 3; clear_overlays || true
-  probe 160-profile-studio 'إطار النيل|وش ١|خلفية الليل' 24 || true
+  sleep 3; clear_overlays || true; dump
   adb shell input swipe 585 1700 585 900 350 >/dev/null 2>&1 || true; sleep 2; dump
-  probe 161-profile-studio-mid 'إطار الصحرا|وش ٢|خلفية النهار|الإطار' 24 || true
+  probe 161-profile-guest 'سجّل دخولك|باقات Pro' 24 || true
   log "done"
 }
 
