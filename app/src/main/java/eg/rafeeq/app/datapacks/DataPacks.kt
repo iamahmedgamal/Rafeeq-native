@@ -66,6 +66,27 @@ object DataPacks {
      */
     val DOCUMENT_PACK_IDS: Set<String> = setOf("prayerCard", "cardTemplates", "profileAssets", "customAvatars")
 
+    /**
+     * Data packs the live API may install by hash, in their own pointer file so the int pointer the bundled
+     * loaders read is never written over (the reason they were excluded before). The reader tries the hash
+     * install first, then the int diff, then the bundled asset — a corrupt or half-published pack falls back
+     * instead of blanking a screen.
+     *
+     * The publisher must send these in the bundled shape (the keys of data/*.json), not the flat rows[] shape
+     * the transitData pack carries; [DATA_PACK_SHAPE] is the gate that refuses anything else.
+     */
+    val HASH_DATA_PACK_IDS: Set<String> = setOf("services", "offices", "schools", "bus-data", "train-fares", "products")
+
+    /** One required top-level key per data pack: the shape check a publish must pass to be installed. */
+    private val DATA_PACK_SHAPE = mapOf(
+        "services" to "BUILTIN",
+        "offices" to null,
+        "schools" to null,
+        "bus-data" to "cta_lines",
+        "train-fares" to null,
+        "products" to null,
+    )
+
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published
     // hashes are 32. Anything else is not a version this device will fetch,
     // name a file after, or interpolate into a request URL.
@@ -134,6 +155,15 @@ object DataPacks {
      */
     fun readText(context: Context, id: String): String? {
         val pack = pack(id) ?: return null
+        // A hash install of a data pack wins over the int diff: it is the newest publish that passed the shape
+        // gate, and it lives in its own pointer so the int pointer below is still the bundled-data floor.
+        if (id in HASH_DATA_PACK_IDS) {
+            val hash = installedDataHash(context, id)
+            if (hash.isNotEmpty()) {
+                val text = runCatching { File(dir(context, id), "$hash.json").readText(Charsets.UTF_8) }.getOrNull()
+                if (text != null && runCatching { JSONObject(text) }.isSuccess) return text
+            }
+        }
         val version = runCatching { pointer(context, id).readText().trim().toInt() }.getOrNull()
         if (version != null && version > pack.bundledVersion) {
             val file = File(dir(context, id), "$version.json")
@@ -253,6 +283,56 @@ object DataPacks {
             true
         }.getOrElse {
             // Temps only: the old pointer and its data file stay untouched.
+            runCatching { temp.delete() }
+            runCatching { pointerTemp.delete() }
+            false
+        }
+    }
+
+    // ---- data packs by hash (their own pointer, never the int one) ----
+
+    private fun dataHashPointer(context: Context, id: String): File = File(dir(context, id), "current.hash")
+
+    /** Hash of the installed data pack [id], or "" when none is installed that way. */
+    fun installedDataHash(context: Context, id: String): String {
+        if (id !in HASH_DATA_PACK_IDS) return ""
+        return runCatching { dataHashPointer(context, id).readText().trim() }.getOrNull()
+            ?.takeIf { isDocumentHash(it) } ?: ""
+    }
+
+    /** The publish must carry the pack's own shape; a flat rows[] document is refused, not mapped. */
+    internal fun dataPackShapeOk(id: String, json: JSONObject): Boolean {
+        val required = DATA_PACK_SHAPE[id] ?: return true
+        return json.has(required)
+    }
+
+    /**
+     * Install a data pack published by hash. Same discipline as [installDocument]: validate whole, write and
+     * sync, rename over, flip the pointer last, keep the previous hash for rollback.
+     */
+    fun installHashData(context: Context, id: String, hash: String, text: String): Boolean {
+        if (id !in HASH_DATA_PACK_IDS || !isDocumentHash(hash)) return false
+        val json = runCatching { JSONObject(text) }.getOrNull() ?: return false
+        if (!dataPackShapeOk(id, json)) return false
+        if (!PackValidators.isValid(id, json)) return false
+        val directory = dir(context, id)
+        val temp = File(directory, "$hash.json.tmp")
+        val pointerTemp = File(directory, "current.hash.tmp")
+        val previous = installedDataHash(context, id)
+        return runCatching {
+            val target = File(directory, "$hash.json")
+            writeSynced(temp, text.toByteArray(Charsets.UTF_8))
+            check(renameOver(temp, target)) { "rename failed" }
+            writeSynced(pointerTemp, hash.toByteArray(Charsets.UTF_8))
+            check(renameOver(pointerTemp, dataHashPointer(context, id))) { "pointer rename failed" }
+            directory.listFiles()?.forEach { file ->
+                val name = file.name.removeSuffix(".json")
+                if (file.name.endsWith(".json") && isDocumentHash(name) && name != hash && name != previous) {
+                    file.delete()
+                }
+            }
+            true
+        }.getOrElse {
             runCatching { temp.delete() }
             runCatching { pointerTemp.delete() }
             false

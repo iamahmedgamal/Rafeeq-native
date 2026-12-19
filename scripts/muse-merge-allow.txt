@@ -192,3 +192,4 @@ app/src/main/java/eg/rafeeq/app/services/ServiceReminders.kt  # service_reminder
 app/src/main/java/eg/rafeeq/trains/TrainNotifCopy.kt  # new: the arrival/approaching/weekly copy, composed once
 app/src/main/java/eg/rafeeq/trains/TrainTrackingService.kt  # no longer prefixes the arrival word itself
 app/src/test/java/eg/rafeeq/trains/TrainNotifCopyTest.kt  # new test guarding the copy
+app/src/test/java/eg/rafeeq/app/datapacks/DataPacksHashLaneTest.kt  # new: the data-pack hash lane invariants
