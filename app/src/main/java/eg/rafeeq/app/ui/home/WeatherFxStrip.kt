@@ -98,19 +98,10 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
 private fun dollarLine(fxLabel: String, updatedAt: Long?): String {
     if (fxLabel.isEmpty()) return HomeProfileChrome.tr("سعر الدولار مش منشور")
     val hours = updatedAt?.let { (System.currentTimeMillis() - it) / 3_600_000.0 }
-    return when {
-        hours == null || hours < 48 -> HomeProfileChrome.tr("الدولار النهارده = {rate}", mapOf("rate" to fxLabel))
-        hours < 96 -> {
-            val day = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-            // Short on purpose: this line shares one row with the city and the weather, and the long form pushed the
-            // weather off the strip entirely (shot 60-home, 19 Dec). The date is what says the rate is not today's;
-            // the words «منشور =» and the year add width and no information, and the currency is named once by the
-            // «الدولار» in the row itself.
-            HomeProfileChrome.tr(
-                "آخر سعر {rate} · {date}",
-                mapOf("rate" to fxLabel, "date" to eg.rafeeq.app.transit.DateFormat.travelDayShort(day)),
-            )
-        }
-        else -> HomeProfileChrome.tr("سعر الدولار مش منشور")
-    }
+    // Ahmed, 19 Dec: «أنا مش عايز أعرف آخر سعر، عايز أعرف الجنيه بكام دولار… حاجة مختصرة جدا ما لهاش أي تفسيرات، لو
+    // حد داس عليها يظهر له كل الحاجات». One short chip: the rate and nothing else. The date and the words that
+    // explained it live in the sheet behind the tap, where they are wanted. A rate nobody has published for four days
+    // is the one exception — that is not a short chip, it is an answer we do not have.
+    return if (hours == null || hours < 96) HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to fxLabel))
+    else HomeProfileChrome.tr("سعر الدولار مش منشور")
 }
