@@ -114,6 +114,11 @@ fabcheck 60b-home-en
 set_lang dark ar
 shot_superjet 43-superjet 'سوبر جيت والشركات'
 shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 'القاهرة|Cairo'
+# 44e: نفس الشيت بعد سحبة صغيرة لتحت. الصورة الساكنة بتوريك صف أول مقطوع عند حافة الشاشة، ومش باين
+# منها إذا كان القطع من حافة العرض ولا الصف نفسه. السحبة بتفرّق بينهم: لو الصف كامل بعد السحبة،
+# المشكلة في المسافة اللي تحت آخر صف مش في الصف.
+adb shell input swipe 585 1750 585 1250 300 >/dev/null 2>&1; sleep 2; dump
+probe 44e-station-sheet-scrolled 'ابو تشت|ABU TISHT|محطة' 10 || true
 
 # ونفس الاتنين بالإنجليزي.
 set_lang dark en
