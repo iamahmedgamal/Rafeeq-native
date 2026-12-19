@@ -50,7 +50,8 @@ object SealPresence {
             }.getOrNull() ?: continue
             if (anySealedBytes(head)) return true
         }
-        val crashDir = File(context.filesDir, "crash-reports")
+        // The one name for the folder: CrashReports owns it, and a copy here would go stale silently.
+        val crashDir = File(context.filesDir, eg.rafeeq.app.core.CrashReports.DIR_NAME)
         val crash = crashDir.listFiles()?.firstOrNull { it.isFile && it.name.endsWith(".txt") } ?: return false
         val head = runCatching {
             crash.inputStream().use { input ->
