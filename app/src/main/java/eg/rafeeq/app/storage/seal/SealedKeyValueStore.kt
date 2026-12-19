@@ -105,15 +105,17 @@ class SealedKeyValueStore(
      * ciphertext under [LOST_PREFIX] + key, written once: a second overwrite must not replace the oldest
      * (and therefore the most complete) copy with a later one.
      *
-     * Cost: a string comparison on the normal path. The decrypt attempt only runs once this process has
-     * already seen an unreadable value, so a healthy device never pays for it.
+     * Cost: one decrypt attempt per write, on every device. A write happens only when the person saves
+     * something, and the alternative was a value tampered with in place slipping past on a device whose
+     * SealHealth had not flagged anything yet — the promise is that nothing is written over.
      */
     private fun keepWhatCannotBeOpened(key: String, seal: LocalSeal) {
         val raw = inner.get(key) ?: return
         if (!seal.isSealedText(raw)) return
-        val known = seenUnreadable.contains(key)
-        if (!known && !SealHealth.needsAttention()) return
-        if (!known && seal.openText(raw) !is LocalSeal.Opened.Unreadable) return
+        // Always try to open it, even on a device that looks healthy: a value tampered with in place is unreadable
+        // without SealHealth having flagged anything yet, and the promise is that nothing is written over. The cost
+        // is one decrypt per write, and a write happens only when the person saves something.
+        if (seal.openText(raw) !is LocalSeal.Opened.Unreadable) return
         val lostKey = LOST_PREFIX + key
         if (inner.get(lostKey) == null) inner.set(lostKey, raw)
         fail(key)

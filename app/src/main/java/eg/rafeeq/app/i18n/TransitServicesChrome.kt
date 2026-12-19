@@ -217,6 +217,8 @@ object TransitServicesChrome {
         "إزاي أطلعها؟" to "How do I get it issued?",
         // The paper page (19 Dec 2026): one paper's own answers — where it comes from, how it is issued, what it costs.
         "إزاي أطلع الورقة؟" to "How do I get this paper?",
+        "مش متحقق" to "Not verified",
+        "مش منشورة" to "Not published",
         "افتح صفحة الجهة" to "Open the authority's page",
         "تطلعها منين" to "Where it comes from",
         "إزاي تطلعها" to "How it is issued",

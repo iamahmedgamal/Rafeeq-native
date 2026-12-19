@@ -988,8 +988,11 @@ private fun FeeLine(fee: ServiceFee, readAt: String?, serviceSourceDate: String?
         when (fee.state) {
             "undated" -> Text(TransitServicesChrome.tr("صفحة بلا تاريخ"), fontSize = RafeeqType.caption, color = p.goldText)
             // Item 13 (2026-12-09): the fee state stays, the source name does not.
-            "unconfirmed" -> Text(TransitServicesChrome.tr("مش منشورة"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
-            "not_published" -> Text(TransitServicesChrome.tr("مش منشور"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            // The data's own sentence for these rows is «الرسم الحالي والإجمالي غير متحققين؛ راجع اللوحة المعلنة»:
+            // the authority does publish the figure, we have not confirmed it. Saying «مش منشورة» would be a claim
+            // we cannot prove, so the tag says what is true (Ahmed, 19 Dec).
+            "unconfirmed" -> Text(TransitServicesChrome.tr("مش متحقق"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
+            "not_published" -> Text(TransitServicesChrome.tr("مش منشورة"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             "missing" -> Text(TransitServicesChrome.tr("مفيش قيمة منشورة"), fontSize = RafeeqType.caption, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
         }
         // Ahmed 2026-12-14: no source/date filler beside fees — sources live only in

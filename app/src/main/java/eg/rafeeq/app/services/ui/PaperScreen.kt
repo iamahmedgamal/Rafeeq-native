@@ -213,8 +213,10 @@ private fun PaperFeeLine(fee: PaperFee) {
         }
         when (fee.state) {
             "undated" -> Text(TransitServicesChrome.tr("صفحة بلا تاريخ"), fontSize = RafeeqType.caption, color = p.goldText)
-            "unconfirmed" -> Text(TransitServicesChrome.tr("مش منشورة"), fontSize = RafeeqType.caption, color = p.mutedText)
-            "not_published" -> Text(TransitServicesChrome.tr("مش منشور"), fontSize = RafeeqType.caption, color = p.mutedText)
+            // Same rule as the service page: «unconfirmed» means the authority does publish the figure and we have
+            // not confirmed it, so the tag says «مش متحقق» — never «مش منشورة», which is a claim we cannot prove.
+            "unconfirmed" -> Text(TransitServicesChrome.tr("مش متحقق"), fontSize = RafeeqType.caption, color = p.mutedText)
+            "not_published" -> Text(TransitServicesChrome.tr("مش منشورة"), fontSize = RafeeqType.caption, color = p.mutedText)
             "missing" -> Text(TransitServicesChrome.tr("مفيش قيمة منشورة"), fontSize = RafeeqType.caption, color = p.mutedText)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))

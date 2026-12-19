@@ -166,3 +166,5 @@ app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # باتش الأورا�
 app/src/main/java/eg/rafeeq/app/services/ui/PaperScreen.kt  # صفحة الورقة: منين/إزاي/بكام + تاريخ عربي
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «افتح صفحة الجهة»
 app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # جدول الرسوم FEES: ٣٦ صف · ١٨ خدمة · ٨ فاضية بقصد
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # حالة الرسم: «مش متحقق» مش «مش منشورة» (ادعاء مش مثبت)
+app/src/main/java/eg/rafeeq/app/storage/seal/SealedKeyValueStore.kt  # «Nothing is written over»: محاولة فتح دايمًا قبل الكتابة
