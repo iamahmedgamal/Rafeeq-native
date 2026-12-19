@@ -150,7 +150,8 @@ private fun SheetHeader(product: Product) {
         product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
             ?.let { MutedText(it) }
         ProductVerdictBadge(product)
-        MutedText(ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)))
+        // The category is already a fact row below («التصنيف»), so the muted line here printed it twice — and for a
+        // record with no known category that read as «أخرى» twice on one screen (removal list v3, item 7).
         ProductSheetLogic.verdictNote(product, Strings.lang == "en")?.let { MutedText(it) }
         if (ProductSheetLogic.isBrandLevelRecord(product)) {
             MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.BRAND_LEVEL_NOTE))
