@@ -64,13 +64,10 @@ object PrayerCalendar {
         val clock = "${if (h12 == 0) 12 else h12}:$minute"
         if (lang == "en") return "$clock ${if (hour < 12) "AM" else "PM"}"
         // No zero padding (prayerCalendar.js:132, Muse 17 Dec): «4:52 ص», not «04:52 ص».
-        // Dhuhr reads «ظهرًا» on every surface (card, widget, worship rows, share):
-        // 11:52 is before noon, so «ص» is technically right and reads wrong.
-        val meridiem = when {
-            key == "Dhuhr" && Strings.lang != "en" -> "ظهرًا"
-            hour < 12 -> WorshipChrome.tr("ص")
-            else -> WorshipChrome.tr("م")
-        }
+        // Every time reads «ص» or «م» and nothing else (Ahmed, 19 Dec). Dhuhr used to say «ظهرًا» because 11:52 is
+        // before noon and «ص» reads wrong on its own — but a list where five rows say ص/م and one says «ظهرًا» reads
+        // as an inconsistency, and he asked for one form. Consistency wins: «11:52 ص».
+        val meridiem = if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
         return clock + " " + meridiem
     }
 

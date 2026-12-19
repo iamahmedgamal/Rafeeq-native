@@ -144,9 +144,23 @@ object ShareCards {
         )
     }
 
-    /** The text that travels with the image: the result in words, then the download link. */
-    fun shareText(spec: Spec): String {
+    /**
+     * The text that travels WITH the image (Ahmed, 19 Dec): one line and the link, nothing else.
+     *
+     * The image already carries the date, the place, every time and the download button. Repeating them underneath it
+     * made the same card arrive twice in one message, and the repeat is what he objected to — not the words in it.
+     * So this is «مواقيت الصلاة النهاردة — القاهرة», then the link on a line of its own where nothing can break it.
+     *
+     * [full] keeps the old text for the paths that send TEXT ONLY, where there is no image to carry anything.
+     */
+    fun shareText(spec: Spec, withImage: Boolean = true): String {
         if (!spec.renderable) return ""
+        val title = if (spec.english) "Prayer times today" else "مواقيت الصلاة النهاردة"
+        if (withImage) {
+            val place = spec.subtitle.takeIf { it.isNotBlank() }
+            val head = if (place != null) "$title — $place" else title
+            return head + "\n" + DOWNLOAD_URL
+        }
         val lines = mutableListOf("*${spec.title}* — " + if (spec.english) "Rafeeq" else "رفيق")
         if (spec.subtitle.isNotBlank()) lines += spec.subtitle
         spec.rows.forEach { row ->
