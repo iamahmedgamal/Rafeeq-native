@@ -42,6 +42,8 @@ import eg.rafeeq.app.ui.theme.mutedText
  * A service whose office list the app does not hold (civil registry, notary, civil status) shows no section at all:
  * those are a documented gap, and a section that cannot be filled is worse than no section.
  */
+private const val LIST_PAGE = 50
+
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: String) {
@@ -108,7 +110,24 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
         // and someone in Alexandria would never have seen theirs. The picker starts on every governorate the kind
         // actually has, and the list shows all of that governorate's offices.
         val governorates = remember(kind) { offices.map { it.governorate }.filter { it.isNotBlank() }.distinct() }
-        var pickedGov by remember(kind) { mutableStateOf<String?>(null) }
+        // The default is the governorate the app already believes the person is in — the city their prayers are
+        // worked out for, which is the only place the app stores it. When that city is not one of this kind's
+        // governorates (or nothing was ever picked), the filter starts on «كل المحافظات», never on a guess.
+        val homeGov = remember(kind) {
+            runCatching {
+                eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store))
+            }.getOrDefault("")
+        }
+        var pickedGov by remember(kind) {
+            mutableStateOf(
+                governorates.firstOrNull { it == homeGov }
+                    ?: governorates.firstOrNull { eg.rafeeq.app.services.ServiceCategory.norm(it) == eg.rafeeq.app.services.ServiceCategory.norm(homeGov) }
+            )
+        }
+        // Fifty rows a page, not five hundred and seventy-two in one column: the page is drawn whole, so «كل
+        // المحافظات» for insurance was 572 rows built at once. The count says what is left, so nothing disappears
+        // without a number.
+        var shownCount by remember(kind, pickedGov) { mutableStateOf(LIST_PAGE) }
         if (governorates.size > 1) {
             androidx.compose.foundation.layout.FlowRow(
                 Modifier.fillMaxWidth(),
@@ -121,9 +140,10 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
                 }
             }
         }
-        val shown = remember(kind, openList, pickedGov) {
-            (if (pickedGov == null) offices else offices.filter { it.governorate == pickedGov })
+        val inGov = remember(kind, offices, pickedGov) {
+            if (pickedGov == null) offices else offices.filter { it.governorate == pickedGov }
         }
+        val shown = remember(inGov, shownCount) { inGov.take(shownCount) }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             for (office in shown) {
                 Column(Modifier.fillMaxWidth()) {
@@ -142,8 +162,15 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
                     )
                 }
             }
+            if (shown.size < inGov.size) {
+                RfButtonSecondary(
+                    TransitServicesChrome.tr("شوف الباقي ({count})", mapOf("count" to (inGov.size - shown.size))),
+                    onClick = { shownCount += LIST_PAGE },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
+                )
+            }
             Text(
-                TransitServicesChrome.tr("{count} مكتب", mapOf("count" to shown.size)),
+                TransitServicesChrome.tr("{count} مكتب", mapOf("count" to inGov.size)),
                 fontSize = RafeeqType.caption, color = p.mutedText,
             )
         }

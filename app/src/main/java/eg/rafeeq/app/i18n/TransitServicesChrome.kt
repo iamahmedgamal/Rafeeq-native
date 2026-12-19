@@ -221,6 +221,7 @@ object TransitServicesChrome {
         "عمل وشركات" to "Work and companies",
         "المكاتب" to "Offices",
         "{count} مكتب" to "{count} offices",
+        "شوف الباقي ({count})" to "Show the rest ({count})",
         "افتح في الخرائط" to "Open in maps",
         "أول {count} مكتب من {total}" to "First {count} of {total} offices",
         "محتاج إذن الموقع عشان أحسب الأقرب. تقدر تشوف القايمة كلها." to "Location permission is needed to work out the nearest. The whole list is below.",
