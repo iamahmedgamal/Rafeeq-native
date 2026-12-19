@@ -31,3 +31,4 @@ parity.family.WeightChartGeometryTest
 parity.export.XlsxTest
 parity.export.FamilyWorkbooksTest
 parity.family.FamilyWorkbookRowsTest
+parity.transit.BusDepartureIndexTest

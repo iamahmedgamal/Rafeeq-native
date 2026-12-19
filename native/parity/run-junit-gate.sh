@@ -74,6 +74,7 @@ $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
   app/src/main/java/eg/rafeeq/app/family/ui/FamilyUi.kt app/src/main/java/eg/rafeeq/app/family/FamilyJson.kt \
   app/src/main/java/eg/rafeeq/app/export/Xlsx.kt app/src/main/java/eg/rafeeq/app/export/FamilyWorkbooks.kt \
   app/src/main/java/eg/rafeeq/app/vault/VaultCrypto.kt app/src/main/java/eg/rafeeq/app/vault/VaultRestore.kt \
+  app/src/main/java/eg/rafeeq/app/transit/bus/BusDepartureIndex.kt \
   $TEST_FILES
 # Every class the gate runs, from one file per lane under native/parity/classes/. A lane edits its own file,
 # so two lanes adding a test never touch the same line. `base.txt` is the set this tree shipped with.
