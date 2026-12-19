@@ -312,3 +312,4 @@ app/src/main/java/eg/rafeeq/app/services/Offices.kt  # قارئ بيانات ا�
 app/src/main/java/eg/rafeeq/app/services/ServiceCategory.kt  # تصنيف الخدمات لثمانية أقسام قصيرة بدل ٨٣ قسم بعناوين توثيق (مراجعة 19 ديسمبر)
 app/src/test/resources/i18n/homeprofile-keys.txt  # قايمة مفاتيح مرجعية لحارس القاموس (مراجعة 19 ديسمبر)
 app/src/test/resources/i18n/transitservices-keys.txt  # قايمة مفاتيح مرجعية لحارس القاموس (مراجعة 19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/ShareCardsTest.kt  # المواصفة اتغيّرت بقرار مكتوب 19 ديسمبر: المشاركة بالصورة = سطر واحد + لينك
