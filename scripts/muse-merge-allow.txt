@@ -410,3 +410,7 @@ app/src/main/java/eg/rafeeq/app/ui/home/HomePrayerText.kt
 app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt
 app/src/test/java/eg/rafeeq/app/DmyTimeTest.kt
 app/src/test/resources/i18n/homeprofile-keys.txt
+# FontSizeFloorTest: main's guard that nothing under 12sp is written again (19 Dec).
+app/src/test/java/eg/rafeeq/app/FontSizeFloorTest.kt
+app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # دمج عميق بمفتاح داخل مفتاح (قرار الأب 19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/datapacks/DataPackMergeTest.kt

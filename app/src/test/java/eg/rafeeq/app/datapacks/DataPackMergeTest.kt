@@ -18,7 +18,7 @@ class DataPackMergeTest {
 
     private val bundled = """
         {"LRT_AND_MONORAIL":[{"id":"lrt"},{"id":"monorail_east"},{"id":"monorail_west"}],
-         "METRO_LINES":{"line1":{}},"TRAIN_STATIONS":[{"name":"القاهرة"}]}
+         "METRO_LINES":{"line1":{},"line3":{}},"TRAIN_STATIONS":[{"name":"القاهرة"}]}
     """.trimIndent()
 
     @Test fun aPackThatDroppedAKeyCannotEmptyThatKey() {
@@ -32,6 +32,16 @@ class DataPackMergeTest {
         val installed = """{"METRO_LINES":{"line1":{},"line2":{},"line3":{}}}"""
         val merged = JSONObject(DataPacks.mergeInstalledText(bundled, installed, "transitData"))
         assertEquals("a key the pack carries is the pack's", 3, merged.getJSONObject("METRO_LINES").length())
+    }
+
+    @Test fun aPackWithAShorterObjectCannotDeleteTheRestOfIt() {
+        // The deep case: the pack carries METRO_LINES, but only two of the three lines. A key-level merge
+        // would replace the whole object and delete line3 - the same loss as dropping the key entirely.
+        val installed = """{"METRO_LINES":{"line1":{},"line2":{}}}"""
+        val merged = JSONObject(DataPacks.mergeInstalledText(bundled, installed, "transitData"))
+        val lines = merged.getJSONObject("METRO_LINES")
+        assertEquals("every line the bundle has must survive", 3, lines.length())
+        assertTrue("line3 comes from the bundle", lines.has("line3"))
     }
 
     @Test fun anEmptyOrBrokenPackLeavesTheBundledCopyWhole() {

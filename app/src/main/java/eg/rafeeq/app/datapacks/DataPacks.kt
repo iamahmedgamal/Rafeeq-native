@@ -252,14 +252,42 @@ object DataPacks {
         if (installed.isNullOrBlank()) return bundled
         val base = runCatching { JSONObject(bundled) }.getOrNull() ?: return installed
         val over = runCatching { JSONObject(installed) }.getOrNull() ?: return bundled
-        val missing = base.keys().asSequence().filter { !over.has(it) || over.isNull(it) }.toList()
+        val missing = mutableListOf<String>()
+        deepMerge(base, over, "", missing)
         if (missing.isNotEmpty()) {
             runCatching {
-                Log.w("DataPacks", "pack '$id' is missing top-level keys the bundled copy has, kept from the bundle: $missing")
+                Log.w("DataPacks", "pack '$id' is missing keys the bundled copy has, kept from the bundle: $missing")
             }
         }
-        over.keys().forEach { k -> base.put(k, over.get(k)) }
         return base.toString()
+    }
+
+    /**
+     * Overlay one JSON object on another, element by element.
+     *
+     * Key-level replacement is not enough: a pack that carries METRO_LINES with two lines would delete the
+     * other lines, and that is the same failure as a pack that dropped the key - a screen losing data it
+     * ships with. So objects merge key by key all the way down; the pack wins wherever it actually has a
+     * value, and the bundle fills every key it does not. Arrays and scalars are the pack's when present.
+     * Keys the pack is missing are collected (dotted path) for the warning.
+     */
+    private fun deepMerge(base: JSONObject, over: JSONObject, path: String, missing: MutableList<String>) {
+        val baseKeys = base.keys()
+        while (baseKeys.hasNext()) {
+            val k = baseKeys.next()
+            if (!over.has(k) || over.isNull(k)) missing += if (path.isEmpty()) k else "$path.$k"
+        }
+        val overKeys = over.keys()
+        while (overKeys.hasNext()) {
+            val k = overKeys.next()
+            val o = over.opt(k)
+            val b = base.opt(k)
+            if (o is JSONObject && b is JSONObject) {
+                deepMerge(b, o, if (path.isEmpty()) k else "$path.$k", missing)
+            } else if (o != null && !over.isNull(k)) {
+                base.put(k, o)
+            }
+        }
     }
 
     /**
