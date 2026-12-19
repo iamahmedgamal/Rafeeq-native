@@ -521,6 +521,10 @@ export const VARIANTS = {
  {
   "id": "child",
   "name": "جواز لمن أقل من 15 سنة",
+  // Item 19 (main, 10 Dec): the page publishes no fee for the under-15 passport, so the case says who sets it
+  // instead of borrowing the adult tariff that sits above it.
+  "feeUnpublished": true,
+  "feeNote": "الرسم بيتحدد من مصلحة الجوازات",
   "docs": [
    {"text":"شهادة الميلاد (الرقم القومي المميكنة)","citation":"الداخلية: المستندات اللازمة للحصول على جواز السفر","citationUrl":"https://moi.gov.eg/Passports/home/PassportRequiredPapers"},
    {"text":"شهادة القيد الدراسي للطلبة عن العام الحالي","citation":"الداخلية: المستندات اللازمة للحصول على جواز السفر","citationUrl":"https://moi.gov.eg/Passports/home/PassportRequiredPapers"},
@@ -532,6 +536,11 @@ export const VARIANTS = {
    "خد نموذج 29 المميكن (مجاني) واملا بياناته",
    "قدّم الأوراق واستلم حسب الخدمة المختارة"
   ],
+  // Native deviation from the web, kept on purpose (2026-12-19): the web says «بين 15 و16 سنة», but
+  // the Passports Department page says the national ID is required of whoever completed fifteen and
+  // the birth certificate for anyone under fifteen, with no 16 anywhere on it
+  // (https://moi.gov.eg/Passports/home/PassportRequiredPapers, read 2026-12-19). The 16 comes from a
+  // Cairo governorate news item, not from the authority. Ahmed's rule: no invented 16, so 15 stays.
   "note": "مستندات الولي وحضوره مش مذكورة في الصفحة الرسمية اللي قرأناها، فاسأل الجوازات عنهم. من أتم 15 سنة المطلوب بطاقة الرقم القومي حسب الصفحة."
  },
  {

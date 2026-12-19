@@ -341,6 +341,19 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     val casePicked = flow == null || pickedCase != null
     val docs = if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
     val steps = if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
+    // A case's own fee rows replace the service's rows when they publish a price: the lost-passport
+    // case must not print the 705 issue fee it does not pay, and the criminal-record in-person case
+    // must not print the 84 online-with-delivery row. A case whose rows are all «غير مؤكد» is older
+    // than the service's verified prices (variant checkedAt 2026-11-26 against a service
+    // sourceDate of 2026-12-08/09), so the verified rows stand and the case's own note says what is
+    // still unverified. Ahmed's rule is that an unsure price stays out, not that a verified one is
+    // thrown away. For the web's stricter rule (a case's rows always win) change the condition to
+    // caseFees.isNotEmpty().
+    val caseFees = variant?.fees.orEmpty()
+    val feeRows = if (caseFees.any { it.price != null }) caseFees else service.fees
+    // A case that publishes no fee at all says who sets it instead of borrowing the service
+    // tariff (the under-15 passport must not print the adult 705).
+    val feeUnpublished = variant?.feeUnpublished == true
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
     ScreenScaffold(TransitServicesChrome.tr("تفاصيل الخدمة"), nav, scroll = false, bottomClearance = false) {
@@ -496,22 +509,33 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         }
                     }
                 }
-                if (service.fees.isNotEmpty()) item {
+                if (feeUnpublished) item {
+                    SectionTitle(TransitServicesChrome.tr("الرسوم المنشورة"))
+                    RfCard {
+                        ArabicSourceLabel("التنبيه — المصدر بالعربية")
+                        Text(
+                            variant?.feeNote ?: TransitServicesChrome.tr("الرسم بيتحدد من مصلحة الجوازات"),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        )
+                    }
+                } else if (feeRows.isNotEmpty()) item {
                     SectionTitle(TransitServicesChrome.tr("الرسوم المنشورة"))
                     RfCard {
                         ArabicSourceLabel("أنواع الرسوم وقيمها — المصدر بالعربية")
                         // The type step is the fee-options step: with several fee rows the user picks a type
                         // first and sees its price; with one row there is no type to pick.
-                        if (service.fees.size > 1) {
+                        if (feeRows.size > 1) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                                service.fees.forEachIndexed { i, fee ->
-                                    RfChip(TransitServicesChrome.tr(fee.label), selected = i == typeIdx.coerceIn(service.fees.indices), onClick = { typeIdx = i })
+                                // دمج ١٩ ديسمبر: منطق الباتش (feeRows من كشف الحالة) + الترجمة بتاعتنا
+                                // (TransitServicesChrome.tr(fee.label)) — الاتنين لازم يفضلوا.
+                                feeRows.forEachIndexed { i, fee ->
+                                    RfChip(TransitServicesChrome.tr(fee.label), selected = i == typeIdx, onClick = { typeIdx = i })
                                 }
                             }
                             Spacer(Modifier.height(RafeeqSpacing.sm))
-                            FeeLine(service.fees[typeIdx.coerceIn(service.fees.indices)], service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle)
+                            FeeLine(feeRows[typeIdx.coerceIn(feeRows.indices)], service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle)
                         } else {
-                            service.fees.forEach { fee -> FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle) }
+                            feeRows.forEach { fee -> FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle) }
                         }
                         // Item 13 (2026-12-09): the fees stay, the source pointer moves to «مصادر المعلومات».
                         // Instinct 2026-12-09, answer 4: the DATES now show under each fee line above — the
