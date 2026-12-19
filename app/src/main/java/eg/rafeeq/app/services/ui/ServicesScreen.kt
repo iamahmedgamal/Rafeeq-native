@@ -997,17 +997,10 @@ private fun ChecklistCard(
                             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                 // Notes read as points, not as one paragraph (review, 19 Dec): a service note is
                                 // several separate facts — a condition, a fee caveat, a route — and a wall of running
-                                // text hides all of them. Each sentence gets its own line and a dot.
-                                @Composable fun points(text: String) {
-                                    for (line in notePoints(text)) {
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                                            Text("•", fontSize = RafeeqType.caption, color = p.mutedText)
-                                            Text(line, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
-                                        }
-                                    }
-                                }
-                                variant?.note?.takeIf { it.isNotBlank() }?.let { points(it) }
-                                if (service.note.isNotBlank()) points(service.note)
+                                // text hides all of them. NoteBullets already drew that; this page was the one place
+                                // still printing the paragraph.
+                                variant?.note?.takeIf { it.isNotBlank() }?.let { NoteBullets(it) }
+                                if (service.note.isNotBlank()) NoteBullets(service.note)
                             }
                         }
                     }
@@ -1096,11 +1089,17 @@ private fun saveRecent(services: AppServices, id: String) {
 @Composable
 internal fun OnlineBadge(status: eg.rafeeq.app.services.ServiceOnline.Status?) {
     val p = LocalRafeeq.current
+    val dark = eg.rafeeq.app.ui.theme.LocalIsDark.current
+    // The tint is the TEXT colour on a 14% wash of itself, so it has to clear 4.5:1 against that wash, not against the
+    // page: amber #F4B942 measured 1.64:1 and green #1E8E5A 3.49:1 (review, 19 Dec). Amber-700 and a deeper green
+    // clear it on the light wash; the dark theme keeps the light tones it already read with.
     val (label, tint) = when (status) {
-        eg.rafeeq.app.services.ServiceOnline.Status.ONLINE -> TransitServicesChrome.tr("أونلاين") to androidx.compose.ui.graphics.Color(0xFF1E8E5A)
+        eg.rafeeq.app.services.ServiceOnline.Status.ONLINE ->
+            TransitServicesChrome.tr("أونلاين") to if (dark) androidx.compose.ui.graphics.Color(0xFF6EDCAA) else androidx.compose.ui.graphics.Color(0xFF146B44)
         // Sun, not green and not red: the request starts online and ends at a counter, and either single colour
         // would be a half-truth.
-        eg.rafeeq.app.services.ServiceOnline.Status.ONLINE_THEN_VISIT -> TransitServicesChrome.tr("أونلاين ثم زيارة") to androidx.compose.ui.graphics.Color(0xFFF4B942)
+        eg.rafeeq.app.services.ServiceOnline.Status.ONLINE_THEN_VISIT ->
+            TransitServicesChrome.tr("أونلاين ثم زيارة") to if (dark) androidx.compose.ui.graphics.Color(0xFFFCD34D) else androidx.compose.ui.graphics.Color(0xFFB45309)
         eg.rafeeq.app.services.ServiceOnline.Status.VISIT -> TransitServicesChrome.tr("زيارة") to p.danger
         else -> return
     }
@@ -1131,9 +1130,3 @@ internal fun NoteBullets(text: String) {
         }
     }
 }
-
-/** A note as the points it is made of: sentence ends split it, and a single sentence stays one point. */
-internal fun notePoints(text: String): List<String> =
-    text.split(Regex("(?<=[.؟!])\\s+"))
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
