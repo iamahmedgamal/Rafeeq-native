@@ -20,6 +20,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # app/google-services.json is gitignored and no longer tracked (main, 20 Dec). The runner writes it from the
+      # repo secret; if the secret is ever missing the build fails here with a sentence that names the secret,
+      # instead of a gradle error nobody can act on.
+      - name: write google-services.json from the repo secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GOOGLE_SERVICES_JSON:-}" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON secret is missing from the repo. app/google-services.json is gitignored and no longer tracked, so this build would ship Google sign-in that can never work. Add the secret."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          python3 -c "import json;c=json.load(open('app/google-services.json'));print('google-services.json written for', c['client'][0]['client_info']['android_client_info']['package_name'])"
+
       - name: set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -39,12 +54,12 @@ jobs:
         id: assemble
         # Two channels, one app: both builds have to compile, because the only thing that differs is what
         # each one offers (the Play channel sells through Play only).
-        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace -PrequireGoogleServices=true ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       - name: unit tests
         id: tests
         # The sources are the same in both channels, so the suite runs on one of them rather than twice.
-        run: gradle :app:testWebsiteDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+        run: gradle :app:testWebsiteDebugUnitTest --stacktrace -PrequireGoogleServices=true ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       # Gradle prints a failure's class and line but not its message, so a red suite used to be a guessing
       # game from a 1000-line log. The reports carry expected/actual; they go up whenever the step ran.

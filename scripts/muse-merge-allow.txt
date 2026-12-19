@@ -489,3 +489,6 @@ app/src/main/java/eg/rafeeq/app/ui/home/TabBar.kt  # بند ١٣ من مواصف
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «آخر مقاعد · {n}» لبند ٩ (القديم بالكلمة يفضل للأتوبيس)
 app/src/main/java/eg/rafeeq/app/transit/bus/BusFallback.kt  # تعليق بس: نص حالة المقاعد بعد بند ٩
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ١٧ من مواصفة ميوز (٢٠ ديسمبر): سطر بحث برقم القطار/اسم المحطة جوه كارت البحث
+app/google-services.json  # أمان (main، ٢٠ ديسمبر): الملف كان متتبَّع في ريبو عام وهو المفروض gitignored — اتشال من الفهرس، والوركفلاوز بتكتبه من secret
+.github/workflows/build-check.yml  # نفس السبب: خطوة كتابة الملف من GOOGLE_SERVICES_JSON + -PrequireGoogleServices=true
+.github/workflows/android-release.yml  # نفس السبب: الكتابة من الـsecret بدل «الملف موجود على البرانش» + البوابة

@@ -41,15 +41,25 @@ jobs:
           test -d "$ANDROID_SDK_ROOT/build-tools/34.0.0" || { echo "::error::build-tools;34.0.0 is missing"; exit 1; }
           echo "android-34 and build-tools 34.0.0 present under $ANDROID_SDK_ROOT"
 
-      - name: Verify google-services.json on the branch
+      # The Firebase client config is NOT in the repo any more (main, 20 Dec): it was tracked in a public repo
+      # while app/build.gradle.kts already assumed it was gitignored. The runner writes it from the repo secret,
+      # prints only the package name, and fails loudly when the secret is missing - never with a vague gradle error.
+      - name: write google-services.json from the repo secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          test -f app/google-services.json || { echo "::error::app/google-services.json is missing from the branch."; exit 1; }
+          set -euo pipefail
+          if [ -z "${GOOGLE_SERVICES_JSON:-}" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON secret is missing from the repo. app/google-services.json is no longer tracked (it is gitignored); a release build without it ships with Google sign-in that can never work. Add the secret before releasing."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           python3 - <<'PY'
           import json
           cfg = json.load(open("app/google-services.json"))
           pkg = cfg["client"][0]["client_info"]["android_client_info"]["package_name"]
           assert pkg == "eg.rafeeq.app", f"google-services.json is for {pkg}, not eg.rafeeq.app"
-          print("google-services.json ok for", pkg)
+          print("google-services.json written for", pkg)
           PY
 
       - name: Unit tests (a red suite stops the build here)
@@ -101,7 +111,7 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS"
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           )
-          gradle "${args[@]}"
+          gradle "${args[@]}" -PrequireGoogleServices=true
 
       - name: Verify APK signing certificate matches published app
         env:
