@@ -3,6 +3,7 @@ package eg.rafeeq.app.transit.bus
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.RoutePrice
 import eg.rafeeq.app.transit.TransportPriceSource
+import eg.rafeeq.app.transit.TransportPrices
 
 /**
  * Fallback when a live endpoint fails: the bundled
@@ -27,8 +28,10 @@ import eg.rafeeq.app.transit.TransportPriceSource
  * - `startFrom` is the LOWEST price seen for that route+class on the
  *   sample day, excluding extra services — a starting price, never a
  *   fixed fare. The card renders the [RoutePrice] wording for it.
- * - Availability is ALWAYS uncertain: the snapshot is a price sample,
- *   not a seat count. Nothing here upgrades it to available/sold-out.
+ * - Availability is the operator's own published count (`seatsAvailable`), carried into the trip so the shared
+ *   [eg.rafeeq.app.transit.ui.SeatsChip] can draw it: a real 0 is «مفيش مقاعد», 1–9 «آخر مقاعد · N مقعد», 10+
+ *   «متبقي N مقعد», and a row the source published no count for draws no chip at all. The count is a reading, not
+ *   a live figure, so it never travels alone: the card prints the sample day beside the price (priceNoteAr).
  *
  * What the snapshot is NOT:
  * - Its per-row `sourceUrl` is the sampler's provenance (for SuperJet
@@ -107,7 +110,7 @@ object BusFallback {
             toName = toAr,
             fareEgp = startFrom,
             fareRoundTripEgp = null,
-            seatsLeft = null, // a price sample is never a seat count: always uncertain
+            seatsLeft = TransportPrices.seatsAvailable(row), // the operator's own published count; null stays null
             seatsTotal = null,
             bookable = false,
             originKind = BusTripOrigin.SNAPSHOT,
