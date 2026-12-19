@@ -2,7 +2,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="rtl">
+    android:layoutDirection="locale">
 
     <!-- The picture: the same image as the prayer card, cropped by this size's own shape
          (centerCrop), never a scaled copy of the card's crop. -->
@@ -25,7 +25,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layoutDirection="rtl"
+        android:layoutDirection="locale"
         android:orientation="horizontal">
 
         <TextView
@@ -45,7 +45,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layoutDirection="rtl"
+            android:layoutDirection="locale"
             android:gravity="end"
             android:orientation="vertical">
 
@@ -80,7 +80,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:layoutDirection="rtl"
+        android:layoutDirection="locale"
         android:baselineAligned="true"
         android:orientation="horizontal">
 
@@ -112,7 +112,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="1dp"
-        android:layoutDirection="rtl"
+        android:layoutDirection="locale"
         android:orientation="horizontal">
 
         <TextView
@@ -142,7 +142,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:layoutDirection="rtl"
+        android:layoutDirection="locale"
         android:orientation="horizontal">
 
         <LinearLayout

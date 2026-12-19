@@ -159,14 +159,15 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layoutDirection="rtl"
+            android:layoutDirection="locale"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_row_time_0"
                 android:textDirection="ltr"
-                android:layout_width="56dp"
+                android:layout_width="72dp"
+                android:ellipsize="none"
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -188,14 +189,15 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layoutDirection="rtl"
+            android:layoutDirection="locale"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_row_time_1"
                 android:textDirection="ltr"
-                android:layout_width="56dp"
+                android:layout_width="72dp"
+                android:ellipsize="none"
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -217,14 +219,15 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layoutDirection="rtl"
+            android:layoutDirection="locale"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_row_time_2"
                 android:textDirection="ltr"
-                android:layout_width="56dp"
+                android:layout_width="72dp"
+                android:ellipsize="none"
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -246,14 +249,15 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layoutDirection="rtl"
+            android:layoutDirection="locale"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_row_time_3"
                 android:textDirection="ltr"
-                android:layout_width="56dp"
+                android:layout_width="72dp"
+                android:ellipsize="none"
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -275,14 +279,15 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layoutDirection="rtl"
+            android:layoutDirection="locale"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_row_time_4"
                 android:textDirection="ltr"
-                android:layout_width="56dp"
+                android:layout_width="72dp"
+                android:ellipsize="none"
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -304,14 +309,15 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layoutDirection="rtl"
+            android:layoutDirection="locale"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/widget_row_time_5"
                 android:textDirection="ltr"
-                android:layout_width="56dp"
+                android:layout_width="72dp"
+                android:ellipsize="none"
                 android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
