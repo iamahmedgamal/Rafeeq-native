@@ -191,7 +191,7 @@ class SuperJetOwnApiTest {
         clock = clock.plusSeconds(20 * 60)
         val stale = cache.board("1", "7", date)
         assertEquals(SeatFreshness.STALE, stale.freshness)
-        assertEquals("آخر تحديث من 20 دقيقة · المقاعد غير مؤكدة — اتأكد وقت الحجز", stale.staleLabelAr(clock))
+        assertEquals("آخر تحديث من 20 دقيقة · راجع المحطة — المقاعد تتأكد وقت الحجز", stale.staleLabelAr(clock))
         assertEquals(49, stale.trips[0].seatsLeft)
     }
 

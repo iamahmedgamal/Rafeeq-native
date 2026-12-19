@@ -39,7 +39,7 @@ class LiveSeatsCardsTest {
         assertNull(boardChipLabel(trip(9), live, aged))
         assertNull(boardChipLabel(trip(0), live, aged))
         assertEquals(
-            "آخر تحديث من 16 دقيقة · المقاعد غير مؤكدة — اتأكد وقت الحجز",
+            "آخر تحديث من 16 دقيقة · راجع المحطة — المقاعد تتأكد وقت الحجز",
             live.staleLabelAr(aged),
         )
     }
@@ -47,11 +47,11 @@ class LiveSeatsCardsTest {
     @Test fun staleAgeReadsInHoursAndDaysNotThousandsOfMinutes() {
         val now = Instant.parse("2026-12-18T10:00:00Z")
         assertEquals(
-            "آخر تحديث من 3 ساعة · المقاعد غير مؤكدة — اتأكد وقت الحجز",
+            "آخر تحديث من 3 ساعة · راجع المحطة — المقاعد تتأكد وقت الحجز",
             board(LiveFreshness.STALE, now.minusSeconds(3 * 3600)).staleLabelAr(now),
         )
         assertEquals(
-            "آخر تحديث من 2 يوم · المقاعد غير مؤكدة — اتأكد وقت الحجز",
+            "آخر تحديث من 2 يوم · راجع المحطة — المقاعد تتأكد وقت الحجز",
             board(LiveFreshness.STALE, now.minusSeconds(2 * 24 * 3600)).staleLabelAr(now),
         )
         assertNull(boardChipLabel(trip(49), board(LiveFreshness.STALE, now.minusSeconds(3600)), now))
@@ -72,7 +72,7 @@ class LiveSeatsCardsTest {
     }
 
     @Test fun missingCountIsUncertainNeverSoldOut() {
-        assertEquals("المقاعد غير مؤكدة — اتأكد وقت الحجز", seatsLineAr(trip(null)))
+        assertEquals("راجع المحطة — المقاعد تتأكد وقت الحجز", seatsLineAr(trip(null)))
     }
 
     @Test fun knownCountWesternDigits() {
