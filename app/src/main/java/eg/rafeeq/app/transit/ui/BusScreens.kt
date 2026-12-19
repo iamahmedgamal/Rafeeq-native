@@ -624,12 +624,7 @@ private fun BusPlacePickerRow(
                 Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText, maxLines = 1)
                 Spacer(Modifier.size(8.dp))
                 Text(
-                    place?.let { pl ->
-                        pl.displayName + (if (Strings.lang == "en") pl.nameEn
-                            ?.removeSuffix(" EG")?.trim()
-                            ?.takeIf { it.isNotEmpty() && it != pl.displayName }
-                            ?.let { " ($it)" } else null) ?: ""
-                    } ?: TransitServicesChrome.tr("اختار محطة"),
+                    place?.label(Strings.lang == "en") ?: TransitServicesChrome.tr("اختار محطة"),
                     // The field sits on [actionSoft], which follows the theme: light mint on the light palettes,
                     // #1E4149 on the dark ones. [actionSoftText] is the ink for whichever one is in play — dark
                     // nile on light, paper on dark — so «القاهرة» reads on both (10.2:1 on the dark wash).
@@ -702,11 +697,7 @@ private fun BusPlacePickerRow(
                             // English name («الإسكندرية (Alexandria EG)»
                             // read as a second place); English mode shows
                             // it without the country-code suffix.
-                            candidate.displayName +
-                                (if (Strings.lang == "en") candidate.nameEn
-                                    ?.removeSuffix(" EG")?.trim()
-                                    ?.takeIf { it.isNotEmpty() && it != candidate.displayName }
-                                    ?.let { " ($it)" } else null) ?: "",
+                            candidate.label(Strings.lang == "en"),
                             fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                             maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )

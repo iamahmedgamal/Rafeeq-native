@@ -368,6 +368,9 @@ import eg.rafeeq.app.i18n.LanesChrome
                 .padding(
                     start = RafeeqSpacing.lg,
                     end = RafeeqSpacing.lg,
+                    // A top inset, because there was none: the first card started flush under the header row and
+                    // the 28sp total in «مصروفاتي» read as clipped from above (Ahmed's video, frame 70, 19 Dec).
+                    top = RafeeqSpacing.sm,
                     // A full-height list (bottomClearance = false) carries the
                     // clearance inside its own contentPadding instead, so its
                     // viewport reaches the tab bar: with the padding out here

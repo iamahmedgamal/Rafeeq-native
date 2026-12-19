@@ -79,7 +79,11 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // to scroll its content. Before this the scaffold got scroll = false and the sections carried their own
     // verticalScroll, and a swipe on the page background moved nothing (runner, 2026-12-16: five swipes, identical
     // bounds), so anything below the fold was unreachable.
-    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = false) {
+    // bottomClearance stays at the scaffold default: this screen used to opt out and write its own
+    // Spacer(84.dp), which is 12dp short of the scaffold's maxOf(96f, …) and put «اعرض الرحلات», «باقات المترو»
+    // and «احسب تكلفة مشوارك» under the tab bar (Ahmed's video, 19 Dec). One screen computing its own clearance is
+    // the bug; the scaffold owns it.
+    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains")) {
         // All eight sections stay visible in exactly three rows, every chip the same weight (Muse, 2026-12-19:
         // «شيل 1.85× وخليهم متساويين»). The old 1.85x on «المواقف» bought it one line at the price of two chips
         // that were visibly narrower than their neighbours in the same grid; the long label wraps to two lines
@@ -183,7 +187,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
             MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
-            Spacer(Modifier.height(84.dp)) // + the 12dp gap above = 96dp clear of the floating R
+            // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).
         }
         }
     }

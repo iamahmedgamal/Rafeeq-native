@@ -52,6 +52,20 @@ data class UnifiedBusPlace(
     /** The operators' own spelling of [regionKey], for the picker's «محطة في …» caption. */
     val regionName: String? = null,
 ) {
+    /**
+     * The place as one line of text.
+     *
+     * The field and the picker used to build this inline as `displayName + (if (english) nameEn…?.let { " ($it)" }
+     * else null) ?: ""`, and in Arabic the parenthesised part is null — `String + null` in Kotlin is the four
+     * letters n-u-l-l, so both read «الجيزةnull» and «الإسكندريةnull» (Ahmed's video, 19 Dec). The suffix is built
+     * first here, so the English name can only appear in English and only when there is one.
+     */
+    fun label(english: Boolean): String {
+        if (!english) return displayName
+        val en = nameEn?.removeSuffix(" EG")?.trim()?.takeIf { it.isNotEmpty() && it != displayName } ?: return displayName
+        return displayName + " (" + en + ")"
+    }
+
     fun placesFor(operatorId: String): List<BusPlace> = byOperator[operatorId].orEmpty()
     fun operatorIds(): Set<String> = byOperator.keys
     /**
