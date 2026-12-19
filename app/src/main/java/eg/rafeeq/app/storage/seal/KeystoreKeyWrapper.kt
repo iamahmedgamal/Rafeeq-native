@@ -117,6 +117,19 @@ object LocalSealProvider {
     fun status(): String = status
     fun detail(): String = detail
 
+    /**
+     * What to do when the app asks for the seal. Pulled out of [resolve] as a pure function so the lock-out
+     * recovery is testable without a Keystore: a device with a wrapped key is ready; a device without one
+     * that still holds live sealed data is locked out and gets no new key; a device whose only sealed values
+     * are the `rfq_lost:` copies of things it could not open is treated as new, so the seal starts again
+     * once the unreadable values have been replaced (see [SealPresence.anySealedValue]).
+     */
+    fun decision(hasWrappedKey: Boolean, hasLiveSealedData: Boolean): String = when {
+        hasWrappedKey -> STATUS_READY
+        hasLiveSealedData -> STATUS_LOCKED_OUT
+        else -> STATUS_NEW
+    }
+
     private fun resolve(context: Context): LocalSeal? {
         val wrapper = KeystoreKeyWrapper()
         val prefs = context.getSharedPreferences(KEY_PREFS, Context.MODE_PRIVATE)
@@ -131,7 +144,7 @@ object LocalSealProvider {
         // data: if it does, the key is gone (a lost Keystore, preferences restored without it) and making a
         // fresh one would show an empty app and let the first save write over data that was only unreadable.
         // That is a locked-out device, and it says so instead.
-        if (SealPresence.hasSealedData(context)) {
+        if (decision(hasWrappedKey = false, hasLiveSealedData = SealPresence.hasSealedData(context)) == STATUS_LOCKED_OUT) {
             status = STATUS_LOCKED_OUT
             detail = "sealed data on disk, no wrapped key"
             return null

@@ -25,9 +25,18 @@ object SealPresence {
     /** Files under filesDir that carry the seal's magic when sealed. */
     val FILE_NAMES = listOf("vault_docs.json")
 
-    /** The pure check on one preferences file's values. */
+    /**
+     * The pure check on one preferences file's values.
+     *
+     * A value kept aside under `rfq_lost:` is a copy of something this device could not open, not data the
+     * app still holds: counting it here would keep a locked-out device locked out forever, because the copy
+     * is sealed and the app never makes a new key while any sealed value is on disk. The copies stay on disk
+     * (nothing is written over unreadable data) but they no longer answer this question.
+     */
     fun anySealedValue(values: Map<String, *>): Boolean =
-        values.values.any { it is String && it.startsWith(LocalSeal.TEXT_PREFIX) }
+        values.any { (key, value) ->
+            !key.startsWith(SealedKeyValueStore.LOST_PREFIX) && value is String && value.startsWith(LocalSeal.TEXT_PREFIX)
+        }
 
     /** The pure check on one file's bytes. */
     fun anySealedBytes(bytes: ByteArray?): Boolean = LocalSeal.looksSealed(bytes)
