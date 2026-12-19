@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.kit.EmptyState
 import eg.rafeeq.app.ui.kit.ErrorState
@@ -1355,7 +1356,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
     var open by rememberSaveable { mutableStateOf(false) }
 
     // Cheapest fare per class across the whole board, so the section answers "what does AC 2 cost today?".
-    val perClass: Map<String, Double> = buildMap {
+    val perClass: List<Pair<String, Double>> = buildMap {
         for (t in priced) for (c in t.classes) {
             val fare = c.fareEgp ?: continue
             val seen = this[c.code]
