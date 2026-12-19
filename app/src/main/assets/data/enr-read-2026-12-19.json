@@ -1,0 +1,2632 @@
+{
+ "readAt": "2026-12-19T23:40:46+02:00",
+ "travelDate": "2026-12-20",
+ "source": "https://obs.enr.gov.eg/api/v1/tickets/search",
+ "note": "قراءة مباشرة من بوابة الهيئة القومية لسكك حديد مصر. المقاعد availableSeats لكل قطار وقت القراءة، والأسعار classesCostMap ÷ 100 (المصدر بالقروش). صف واحد لكل قطار مع قيامته ووصوله ودرجاته. [] معناها إن الهيئة ردّت ومفيش حاجة معروضة للبيع على الخط في اليوم ده — مش خطأ.",
+ "routes": {
+  "Cairo→Alexandria": {
+   "count": 25,
+   "trains": [
+    {
+     "train": "905",
+     "depart": "09:00",
+     "arrive": "11:30",
+     "seats": 225,
+     "stand": 4,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0,
+      300.0
+     ],
+     "durationMin": 150
+    },
+    {
+     "train": "911",
+     "depart": "10:00",
+     "arrive": "13:05",
+     "seats": 183,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 185
+    },
+    {
+     "train": "1211",
+     "depart": "10:10",
+     "arrive": "14:25",
+     "seats": 434,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 255
+    },
+    {
+     "train": "89",
+     "depart": "11:15",
+     "arrive": "13:55",
+     "seats": 53,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 160
+    },
+    {
+     "train": "913",
+     "depart": "12:00",
+     "arrive": "14:50",
+     "seats": 268,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 170
+    },
+    {
+     "train": "15",
+     "depart": "12:15",
+     "arrive": "16:00",
+     "seats": 270,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 225
+    },
+    {
+     "train": "2023",
+     "depart": "14:00",
+     "arrive": "16:30",
+     "seats": 379,
+     "stand": 0,
+     "startEgp": 300.0,
+     "classesEgp": [
+      300.0,
+      500.0
+     ],
+     "durationMin": 150
+    },
+    {
+     "train": "919",
+     "depart": "14:25",
+     "arrive": "18:05",
+     "seats": 224,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 220
+    },
+    {
+     "train": "917",
+     "depart": "15:00",
+     "arrive": "17:30",
+     "seats": 470,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 150
+    },
+    {
+     "train": "915",
+     "depart": "15:10",
+     "arrive": "18:15",
+     "seats": 189,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 185
+    },
+    {
+     "train": "21",
+     "depart": "15:25",
+     "arrive": "19:15",
+     "seats": 251,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 230
+    },
+    {
+     "train": "923",
+     "depart": "16:00",
+     "arrive": "19:25",
+     "seats": 201,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 205
+    },
+    {
+     "train": "23",
+     "depart": "16:30",
+     "arrive": "20:50",
+     "seats": 277,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 260
+    },
+    {
+     "train": "3023",
+     "depart": "17:00",
+     "arrive": "19:55",
+     "seats": 316,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 175
+    },
+    {
+     "train": "921",
+     "depart": "18:00",
+     "arrive": "20:35",
+     "seats": 260,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 155
+    },
+    {
+     "train": "2027",
+     "depart": "19:00",
+     "arrive": "21:30",
+     "seats": 414,
+     "stand": 0,
+     "startEgp": 300.0,
+     "classesEgp": [
+      300.0,
+      500.0
+     ],
+     "durationMin": 150
+    },
+    {
+     "train": "3009",
+     "depart": "19:10",
+     "arrive": "21:55",
+     "seats": 380,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 165
+    },
+    {
+     "train": "157",
+     "depart": "19:40",
+     "arrive": "22:50",
+     "seats": 85,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 190
+    },
+    {
+     "train": "931",
+     "depart": "20:15",
+     "arrive": "23:35",
+     "seats": 145,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 200
+    },
+    {
+     "train": "31",
+     "depart": "20:30",
+     "arrive": "00:15",
+     "seats": 270,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 225
+    },
+    {
+     "train": "927",
+     "depart": "21:10",
+     "arrive": "23:50",
+     "seats": 109,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0,
+      200.0
+     ],
+     "durationMin": 160
+    },
+    {
+     "train": "17",
+     "depart": "21:20",
+     "arrive": "00:25",
+     "seats": 392,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 185
+    },
+    {
+     "train": "29",
+     "depart": "21:30",
+     "arrive": "01:35",
+     "seats": 291,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 245
+    },
+    {
+     "train": "935",
+     "depart": "22:30",
+     "arrive": "01:05",
+     "seats": 62,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 155
+    },
+    {
+     "train": "3007",
+     "depart": "23:00",
+     "arrive": "01:40",
+     "seats": 97,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 160
+    }
+   ],
+   "empty": false
+  },
+  "Alexandria→Cairo": {
+   "count": 25,
+   "trains": [
+    {
+     "train": "3024",
+     "depart": "09:15",
+     "arrive": "12:10",
+     "seats": 265,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 175
+    },
+    {
+     "train": "1212",
+     "depart": "09:25",
+     "arrive": "13:35",
+     "seats": 336,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 250
+    },
+    {
+     "train": "910",
+     "depart": "10:00",
+     "arrive": "12:40",
+     "seats": 202,
+     "stand": 0,
+     "startEgp": 200.0,
+     "classesEgp": [
+      200.0
+     ],
+     "durationMin": 160
+    },
+    {
+     "train": "132",
+     "depart": "10:20",
+     "arrive": "14:20",
+     "seats": 237,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 240
+    },
+    {
+     "train": "912",
+     "depart": "11:00",
+     "arrive": "13:55",
+     "seats": 151,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 175
+    },
+    {
+     "train": "164",
+     "depart": "12:00",
+     "arrive": "15:15",
+     "seats": 112,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 195
+    },
+    {
+     "train": "914",
+     "depart": "13:00",
+     "arrive": "16:20",
+     "seats": 33,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 200
+    },
+    {
+     "train": "2024",
+     "depart": "14:00",
+     "arrive": "16:30",
+     "seats": 200,
+     "stand": 0,
+     "startEgp": 300.0,
+     "classesEgp": [
+      300.0,
+      500.0
+     ],
+     "durationMin": 150
+    },
+    {
+     "train": "24",
+     "depart": "14:30",
+     "arrive": "18:40",
+     "seats": 270,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 250
+    },
+    {
+     "train": "916",
+     "depart": "15:00",
+     "arrive": "17:30",
+     "seats": 148,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0,
+      300.0
+     ],
+     "durationMin": 150
+    },
+    {
+     "train": "922",
+     "depart": "15:30",
+     "arrive": "18:50",
+     "seats": 143,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 200
+    },
+    {
+     "train": "196",
+     "depart": "15:40",
+     "arrive": "19:00",
+     "seats": 44,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 200
+    },
+    {
+     "train": "118",
+     "depart": "17:10",
+     "arrive": "22:20",
+     "seats": 160,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 310
+    },
+    {
+     "train": "88",
+     "depart": "17:50",
+     "arrive": "20:35",
+     "seats": 18,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 165
+    },
+    {
+     "train": "32",
+     "depart": "18:20",
+     "arrive": "22:25",
+     "seats": 230,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 245
+    },
+    {
+     "train": "2026",
+     "depart": "18:50",
+     "arrive": "21:20",
+     "seats": 178,
+     "stand": 0,
+     "startEgp": 300.0,
+     "classesEgp": [
+      300.0,
+      500.0
+     ],
+     "durationMin": 150
+    },
+    {
+     "train": "928",
+     "depart": "19:00",
+     "arrive": "21:50",
+     "seats": 146,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 170
+    },
+    {
+     "train": "1088",
+     "depart": "19:20",
+     "arrive": "22:00",
+     "seats": 20,
+     "stand": 0,
+     "startEgp": 200.0,
+     "classesEgp": [
+      200.0
+     ],
+     "durationMin": 160
+    },
+    {
+     "train": "1130",
+     "depart": "19:30",
+     "arrive": "22:15",
+     "seats": 227,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 165
+    },
+    {
+     "train": "1008",
+     "depart": "19:50",
+     "arrive": "22:55",
+     "seats": 160,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 185
+    },
+    {
+     "train": "2008",
+     "depart": "20:00",
+     "arrive": "22:40",
+     "seats": 104,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 160
+    },
+    {
+     "train": "1902",
+     "depart": "20:10",
+     "arrive": "23:35",
+     "seats": 94,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 205
+    },
+    {
+     "train": "28",
+     "depart": "20:20",
+     "arrive": "00:15",
+     "seats": 312,
+     "stand": 0,
+     "startEgp": 65.0,
+     "classesEgp": [
+      65.0
+     ],
+     "durationMin": 235
+    },
+    {
+     "train": "3006",
+     "depart": "21:45",
+     "arrive": "00:25",
+     "seats": 107,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 160
+    },
+    {
+     "train": "934",
+     "depart": "22:15",
+     "arrive": "00:50",
+     "seats": 47,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      220.0
+     ],
+     "durationMin": 155
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Aswan": {
+   "count": 19,
+   "trains": [
+    {
+     "train": "80",
+     "depart": "09:00",
+     "arrive": "02:05",
+     "seats": 147,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 1025
+    },
+    {
+     "train": "1004",
+     "depart": "09:30",
+     "arrive": "23:10",
+     "seats": 207,
+     "stand": 0,
+     "startEgp": 250.0,
+     "classesEgp": [
+      250.0
+     ],
+     "durationMin": 820
+    },
+    {
+     "train": "2010",
+     "depart": "10:00",
+     "arrive": "22:55",
+     "seats": 129,
+     "stand": 7,
+     "startEgp": 320.0,
+     "classesEgp": [
+      320.0,
+      490.0,
+      700.0
+     ],
+     "durationMin": 775
+    },
+    {
+     "train": "982",
+     "depart": "12:00",
+     "arrive": "02:25",
+     "seats": 228,
+     "stand": 0,
+     "startEgp": 320.0,
+     "classesEgp": [
+      320.0,
+      490.0
+     ],
+     "durationMin": 865
+    },
+    {
+     "train": "164",
+     "depart": "15:30",
+     "arrive": "07:40",
+     "seats": 48,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 970
+    },
+    {
+     "train": "2006",
+     "depart": "17:15",
+     "arrive": "06:00",
+     "seats": 324,
+     "stand": 0,
+     "startEgp": 550.0,
+     "classesEgp": [
+      550.0
+     ],
+     "durationMin": 765
+    },
+    {
+     "train": "2012",
+     "depart": "17:30",
+     "arrive": "06:20",
+     "seats": 210,
+     "stand": 0,
+     "startEgp": 250.0,
+     "classesEgp": [
+      250.0
+     ],
+     "durationMin": 770
+    },
+    {
+     "train": "188",
+     "depart": "18:00",
+     "arrive": "10:25",
+     "seats": 107,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 985
+    },
+    {
+     "train": "1014",
+     "depart": "18:35",
+     "arrive": "08:35",
+     "seats": 150,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 840
+    },
+    {
+     "train": "2030",
+     "depart": "19:00",
+     "arrive": "06:40",
+     "seats": 133,
+     "stand": 0,
+     "startEgp": 750.0,
+     "classesEgp": [
+      750.0,
+      1000.0
+     ],
+     "durationMin": 700
+    },
+    {
+     "train": "988",
+     "depart": "19:10",
+     "arrive": "07:50",
+     "seats": 265,
+     "stand": 0,
+     "startEgp": 250.0,
+     "classesEgp": [
+      250.0
+     ],
+     "durationMin": 760
+    },
+    {
+     "train": "1012",
+     "depart": "20:20",
+     "arrive": "11:15",
+     "seats": 206,
+     "stand": 0,
+     "startEgp": 250.0,
+     "classesEgp": [
+      250.0
+     ],
+     "durationMin": 895
+    },
+    {
+     "train": "2014",
+     "depart": "21:00",
+     "arrive": "09:40",
+     "seats": 285,
+     "stand": 0,
+     "startEgp": 550.0,
+     "classesEgp": [
+      550.0
+     ],
+     "durationMin": 760
+    },
+    {
+     "train": "88",
+     "depart": "21:25",
+     "arrive": "11:30",
+     "seats": 0,
+     "stand": 27,
+     "startEgp": 320.0,
+     "classesEgp": [
+      320.0,
+      490.0
+     ],
+     "durationMin": 845
+    },
+    {
+     "train": "90",
+     "depart": "22:10",
+     "arrive": "14:35",
+     "seats": 146,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 985
+    },
+    {
+     "train": "1088",
+     "depart": "22:20",
+     "arrive": "12:00",
+     "seats": 6,
+     "stand": 0,
+     "startEgp": 550.0,
+     "classesEgp": [
+      550.0
+     ],
+     "durationMin": 820
+    },
+    {
+     "train": "2008",
+     "depart": "23:00",
+     "arrive": "11:45",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 320.0,
+     "classesEgp": [
+      320.0,
+      490.0
+     ],
+     "durationMin": 765
+    },
+    {
+     "train": "1008",
+     "depart": "23:15",
+     "arrive": "12:30",
+     "seats": 50,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 795
+    },
+    {
+     "train": "996",
+     "depart": "23:25",
+     "arrive": "13:30",
+     "seats": 26,
+     "stand": 7,
+     "startEgp": 320.0,
+     "classesEgp": [
+      320.0,
+      490.0,
+      700.0
+     ],
+     "durationMin": 845
+    }
+   ],
+   "empty": false
+  },
+  "Alexandria→Aswan": {
+   "count": 7,
+   "trains": [
+    {
+     "train": "164",
+     "depart": "12:00",
+     "arrive": "07:40",
+     "seats": 176,
+     "stand": 0,
+     "startEgp": 175.0,
+     "classesEgp": [
+      175.0
+     ],
+     "durationMin": 1180
+    },
+    {
+     "train": "88",
+     "depart": "17:50",
+     "arrive": "11:30",
+     "seats": 200,
+     "stand": 0,
+     "startEgp": 430.0,
+     "classesEgp": [
+      430.0,
+      630.0
+     ],
+     "durationMin": 1060
+    },
+    {
+     "train": "1088",
+     "depart": "19:20",
+     "arrive": "12:00",
+     "seats": 35,
+     "stand": 0,
+     "startEgp": 700.0,
+     "classesEgp": [
+      700.0
+     ],
+     "durationMin": 1000
+    },
+    {
+     "train": "1008",
+     "depart": "19:50",
+     "arrive": "12:30",
+     "seats": 204,
+     "stand": 0,
+     "startEgp": 175.0,
+     "classesEgp": [
+      175.0
+     ],
+     "durationMin": 1000
+    },
+    {
+     "train": "2008",
+     "depart": "20:00",
+     "arrive": "11:45",
+     "seats": 127,
+     "stand": 0,
+     "startEgp": 430.0,
+     "classesEgp": [
+      430.0,
+      630.0
+     ],
+     "durationMin": 945
+    },
+    {
+     "train": "1902",
+     "depart": "20:10",
+     "arrive": "13:20",
+     "seats": 67,
+     "stand": 0,
+     "startEgp": 430.0,
+     "classesEgp": [
+      430.0,
+      630.0
+     ],
+     "durationMin": 1030
+    },
+    {
+     "train": "3006",
+     "depart": "21:45",
+     "arrive": "13:30",
+     "seats": 309,
+     "stand": 0,
+     "startEgp": 310.0,
+     "classesEgp": [
+      310.0
+     ],
+     "durationMin": 945
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Luxor": {
+   "count": 23,
+   "trains": [
+    {
+     "train": "80",
+     "depart": "09:00",
+     "arrive": "22:10",
+     "seats": 28,
+     "stand": 0,
+     "startEgp": 120.0,
+     "classesEgp": [
+      120.0
+     ],
+     "durationMin": 790
+    },
+    {
+     "train": "1004",
+     "depart": "09:30",
+     "arrive": "19:35",
+     "seats": 45,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0
+     ],
+     "durationMin": 605
+    },
+    {
+     "train": "2010",
+     "depart": "10:00",
+     "arrive": "19:10",
+     "seats": 10,
+     "stand": 7,
+     "startEgp": 290.0,
+     "classesEgp": [
+      290.0,
+      410.0,
+      580.0
+     ],
+     "durationMin": 550
+    },
+    {
+     "train": "158",
+     "depart": "10:35",
+     "arrive": "22:25",
+     "seats": 30,
+     "stand": 0,
+     "startEgp": 120.0,
+     "classesEgp": [
+      120.0
+     ],
+     "durationMin": 710
+    },
+    {
+     "train": "982",
+     "depart": "12:00",
+     "arrive": "22:55",
+     "seats": 12,
+     "stand": 0,
+     "startEgp": 290.0,
+     "classesEgp": [
+      290.0,
+      410.0
+     ],
+     "durationMin": 655
+    },
+    {
+     "train": "160",
+     "depart": "12:15",
+     "arrive": "00:10",
+     "seats": 208,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0
+     ],
+     "durationMin": 715
+    },
+    {
+     "train": "986",
+     "depart": "14:00",
+     "arrive": "00:45",
+     "seats": 90,
+     "stand": 0,
+     "startEgp": 290.0,
+     "classesEgp": [
+      290.0,
+      410.0
+     ],
+     "durationMin": 645
+    },
+    {
+     "train": "164",
+     "depart": "15:30",
+     "arrive": "03:25",
+     "seats": 22,
+     "stand": 0,
+     "startEgp": 120.0,
+     "classesEgp": [
+      120.0
+     ],
+     "durationMin": 715
+    },
+    {
+     "train": "2006",
+     "depart": "17:15",
+     "arrive": "02:50",
+     "seats": 19,
+     "stand": 0,
+     "startEgp": 400.0,
+     "classesEgp": [
+      400.0
+     ],
+     "durationMin": 575
+    },
+    {
+     "train": "2012",
+     "depart": "17:30",
+     "arrive": "03:10",
+     "seats": 39,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0
+     ],
+     "durationMin": 580
+    },
+    {
+     "train": "188",
+     "depart": "18:00",
+     "arrive": "06:45",
+     "seats": 29,
+     "stand": 0,
+     "startEgp": 120.0,
+     "classesEgp": [
+      120.0
+     ],
+     "durationMin": 765
+    },
+    {
+     "train": "1014",
+     "depart": "18:35",
+     "arrive": "05:05",
+     "seats": 50,
+     "stand": 0,
+     "startEgp": 120.0,
+     "classesEgp": [
+      120.0
+     ],
+     "durationMin": 630
+    },
+    {
+     "train": "2030",
+     "depart": "19:00",
+     "arrive": "03:40",
+     "seats": 13,
+     "stand": 0,
+     "startEgp": 550.0,
+     "classesEgp": [
+      550.0,
+      880.0
+     ],
+     "durationMin": 520
+    },
+    {
+     "train": "988",
+     "depart": "19:10",
+     "arrive": "04:35",
+     "seats": 32,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0
+     ],
+     "durationMin": 565
+    },
+    {
+     "train": "976",
+     "depart": "20:00",
+     "arrive": "06:15",
+     "seats": 170,
+     "stand": 0,
+     "startEgp": 290.0,
+     "classesEgp": [
+      290.0,
+      410.0
+     ],
+     "durationMin": 615
+    },
+    {
+     "train": "1012",
+     "depart": "20:20",
+     "arrive": "07:40",
+     "seats": 39,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0
+     ],
+     "durationMin": 680
+    },
+    {
+     "train": "2014",
+     "depart": "21:00",
+     "arrive": "06:30",
+     "seats": 34,
+     "stand": 0,
+     "startEgp": 400.0,
+     "classesEgp": [
+      400.0
+     ],
+     "durationMin": 570
+    },
+    {
+     "train": "88",
+     "depart": "21:25",
+     "arrive": "08:00",
+     "seats": 0,
+     "stand": 27,
+     "startEgp": 290.0,
+     "classesEgp": [
+      290.0,
+      410.0
+     ],
+     "durationMin": 635
+    },
+    {
+     "train": "90",
+     "depart": "22:10",
+     "arrive": "10:40",
+     "seats": 47,
+     "stand": 0,
+     "startEgp": 120.0,
+     "classesEgp": [
+      120.0
+     ],
+     "durationMin": 750
+    },
+    {
+     "train": "1088",
+     "depart": "22:20",
+     "arrive": "08:45",
+     "seats": 0,
+     "stand": 6,
+     "startEgp": 400.0,
+     "classesEgp": [
+      400.0
+     ],
+     "durationMin": 625
+    },
+    {
+     "train": "2008",
+     "depart": "23:00",
+     "arrive": "08:20",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 290.0,
+     "classesEgp": [
+      290.0,
+      410.0
+     ],
+     "durationMin": 560
+    },
+    {
+     "train": "1008",
+     "depart": "23:15",
+     "arrive": "09:05",
+     "seats": 30,
+     "stand": 0,
+     "startEgp": 120.0,
+     "classesEgp": [
+      120.0
+     ],
+     "durationMin": 590
+    },
+    {
+     "train": "996",
+     "depart": "23:25",
+     "arrive": "09:30",
+     "seats": 0,
+     "stand": 31,
+     "startEgp": 290.0,
+     "classesEgp": [
+      290.0,
+      410.0,
+      580.0
+     ],
+     "durationMin": 605
+    }
+   ],
+   "empty": false
+  },
+  "Alexandria→Luxor": {
+   "count": 8,
+   "trains": [
+    {
+     "train": "164",
+     "depart": "12:00",
+     "arrive": "03:25",
+     "seats": 48,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 925
+    },
+    {
+     "train": "88",
+     "depart": "17:50",
+     "arrive": "08:00",
+     "seats": 3,
+     "stand": 8,
+     "startEgp": 390.0,
+     "classesEgp": [
+      390.0,
+      560.0
+     ],
+     "durationMin": 850
+    },
+    {
+     "train": "1088",
+     "depart": "19:20",
+     "arrive": "08:45",
+     "seats": 2,
+     "stand": 0,
+     "startEgp": 550.0,
+     "classesEgp": [
+      550.0
+     ],
+     "durationMin": 805
+    },
+    {
+     "train": "1008",
+     "depart": "19:50",
+     "arrive": "09:05",
+     "seats": 28,
+     "stand": 0,
+     "startEgp": 150.0,
+     "classesEgp": [
+      150.0
+     ],
+     "durationMin": 795
+    },
+    {
+     "train": "2008",
+     "depart": "20:00",
+     "arrive": "08:20",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 390.0,
+     "classesEgp": [
+      390.0,
+      560.0
+     ],
+     "durationMin": 740
+    },
+    {
+     "train": "1902",
+     "depart": "20:10",
+     "arrive": "10:05",
+     "seats": 5,
+     "stand": 0,
+     "startEgp": 390.0,
+     "classesEgp": [
+      390.0,
+      560.0
+     ],
+     "durationMin": 835
+    },
+    {
+     "train": "3006",
+     "depart": "21:45",
+     "arrive": "10:20",
+     "seats": 18,
+     "stand": 0,
+     "startEgp": 250.0,
+     "classesEgp": [
+      250.0
+     ],
+     "durationMin": 755
+    },
+    {
+     "train": "934",
+     "depart": "22:15",
+     "arrive": "11:00",
+     "seats": 125,
+     "stand": 0,
+     "startEgp": 390.0,
+     "classesEgp": [
+      390.0,
+      560.0
+     ],
+     "durationMin": 765
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Sohag": {
+   "count": 24,
+   "trains": [
+    {
+     "train": "982",
+     "depart": "12:00",
+     "arrive": "19:05",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 425
+    },
+    {
+     "train": "160",
+     "depart": "12:15",
+     "arrive": "20:35",
+     "seats": 16,
+     "stand": 0,
+     "startEgp": 180.0,
+     "classesEgp": [
+      180.0
+     ],
+     "durationMin": 500
+    },
+    {
+     "train": "998",
+     "depart": "13:00",
+     "arrive": "20:15",
+     "seats": 113,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 435
+    },
+    {
+     "train": "186",
+     "depart": "13:30",
+     "arrive": "21:40",
+     "seats": 69,
+     "stand": 0,
+     "startEgp": 180.0,
+     "classesEgp": [
+      180.0
+     ],
+     "durationMin": 490
+    },
+    {
+     "train": "986",
+     "depart": "14:00",
+     "arrive": "21:05",
+     "seats": 8,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 425
+    },
+    {
+     "train": "992",
+     "depart": "15:00",
+     "arrive": "21:55",
+     "seats": 1,
+     "stand": 7,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 415
+    },
+    {
+     "train": "164",
+     "depart": "15:30",
+     "arrive": "22:55",
+     "seats": 0,
+     "stand": 948,
+     "startEgp": 100.0,
+     "classesEgp": [
+      100.0
+     ],
+     "durationMin": 445
+    },
+    {
+     "train": "990",
+     "depart": "16:00",
+     "arrive": "00:25",
+     "seats": 150,
+     "stand": 0,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 505
+    },
+    {
+     "train": "2006",
+     "depart": "17:15",
+     "arrive": "23:40",
+     "seats": 1,
+     "stand": 0,
+     "startEgp": 300.0,
+     "classesEgp": [
+      300.0
+     ],
+     "durationMin": 385
+    },
+    {
+     "train": "2012",
+     "depart": "17:30",
+     "arrive": "00:10",
+     "seats": 23,
+     "stand": 0,
+     "startEgp": 180.0,
+     "classesEgp": [
+      180.0
+     ],
+     "durationMin": 400
+    },
+    {
+     "train": "188",
+     "depart": "18:00",
+     "arrive": "02:45",
+     "seats": 50,
+     "stand": 0,
+     "startEgp": 100.0,
+     "classesEgp": [
+      100.0
+     ],
+     "durationMin": 525
+    },
+    {
+     "train": "1014",
+     "depart": "18:35",
+     "arrive": "01:45",
+     "seats": 47,
+     "stand": 0,
+     "startEgp": 100.0,
+     "classesEgp": [
+      100.0
+     ],
+     "durationMin": 430
+    },
+    {
+     "train": "2030",
+     "depart": "19:00",
+     "arrive": "01:05",
+     "seats": 4,
+     "stand": 0,
+     "startEgp": 400.0,
+     "classesEgp": [
+      400.0,
+      710.0
+     ],
+     "durationMin": 365
+    },
+    {
+     "train": "988",
+     "depart": "19:10",
+     "arrive": "01:25",
+     "seats": 32,
+     "stand": 0,
+     "startEgp": 180.0,
+     "classesEgp": [
+      180.0
+     ],
+     "durationMin": 375
+    },
+    {
+     "train": "976",
+     "depart": "20:00",
+     "arrive": "02:55",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 415
+    },
+    {
+     "train": "1012",
+     "depart": "20:20",
+     "arrive": "04:10",
+     "seats": 20,
+     "stand": 0,
+     "startEgp": 180.0,
+     "classesEgp": [
+      180.0
+     ],
+     "durationMin": 470
+    },
+    {
+     "train": "2014",
+     "depart": "21:00",
+     "arrive": "03:25",
+     "seats": 17,
+     "stand": 0,
+     "startEgp": 300.0,
+     "classesEgp": [
+      300.0
+     ],
+     "durationMin": 385
+    },
+    {
+     "train": "88",
+     "depart": "21:25",
+     "arrive": "04:20",
+     "seats": 0,
+     "stand": 27,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 415
+    },
+    {
+     "train": "890",
+     "depart": "22:00",
+     "arrive": "04:45",
+     "seats": 244,
+     "stand": 0,
+     "startEgp": 180.0,
+     "classesEgp": [
+      180.0
+     ],
+     "durationMin": 405
+    },
+    {
+     "train": "90",
+     "depart": "22:10",
+     "arrive": "06:00",
+     "seats": 39,
+     "stand": 0,
+     "startEgp": 100.0,
+     "classesEgp": [
+      100.0
+     ],
+     "durationMin": 470
+    },
+    {
+     "train": "1088",
+     "depart": "22:20",
+     "arrive": "05:25",
+     "seats": 0,
+     "stand": 6,
+     "startEgp": 300.0,
+     "classesEgp": [
+      300.0
+     ],
+     "durationMin": 425
+    },
+    {
+     "train": "2008",
+     "depart": "23:00",
+     "arrive": "05:05",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0
+     ],
+     "durationMin": 365
+    },
+    {
+     "train": "1008",
+     "depart": "23:15",
+     "arrive": "06:05",
+     "seats": 14,
+     "stand": 0,
+     "startEgp": 100.0,
+     "classesEgp": [
+      100.0
+     ],
+     "durationMin": 410
+    },
+    {
+     "train": "996",
+     "depart": "23:25",
+     "arrive": "06:15",
+     "seats": 0,
+     "stand": 31,
+     "startEgp": 230.0,
+     "classesEgp": [
+      230.0,
+      330.0,
+      460.0
+     ],
+     "durationMin": 410
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Qena": {
+   "count": 19,
+   "trains": [
+    {
+     "train": "982",
+     "depart": "12:00",
+     "arrive": "21:45",
+     "seats": 4,
+     "stand": 0,
+     "startEgp": 260.0,
+     "classesEgp": [
+      260.0,
+      390.0
+     ],
+     "durationMin": 585
+    },
+    {
+     "train": "160",
+     "depart": "12:15",
+     "arrive": "23:07",
+     "seats": 20,
+     "stand": 0,
+     "startEgp": 210.0,
+     "classesEgp": [
+      210.0
+     ],
+     "durationMin": 652
+    },
+    {
+     "train": "986",
+     "depart": "14:00",
+     "arrive": "23:40",
+     "seats": 27,
+     "stand": 0,
+     "startEgp": 260.0,
+     "classesEgp": [
+      260.0,
+      390.0
+     ],
+     "durationMin": 580
+    },
+    {
+     "train": "164",
+     "depart": "15:30",
+     "arrive": "01:45",
+     "seats": 7,
+     "stand": 0,
+     "startEgp": 115.0,
+     "classesEgp": [
+      115.0
+     ],
+     "durationMin": 615
+    },
+    {
+     "train": "2006",
+     "depart": "17:15",
+     "arrive": "01:55",
+     "seats": 11,
+     "stand": 0,
+     "startEgp": 350.0,
+     "classesEgp": [
+      350.0
+     ],
+     "durationMin": 520
+    },
+    {
+     "train": "2012",
+     "depart": "17:30",
+     "arrive": "02:15",
+     "seats": 27,
+     "stand": 0,
+     "startEgp": 210.0,
+     "classesEgp": [
+      210.0
+     ],
+     "durationMin": 525
+    },
+    {
+     "train": "188",
+     "depart": "18:00",
+     "arrive": "05:30",
+     "seats": 30,
+     "stand": 0,
+     "startEgp": 115.0,
+     "classesEgp": [
+      115.0
+     ],
+     "durationMin": 690
+    },
+    {
+     "train": "1014",
+     "depart": "18:35",
+     "arrive": "04:07",
+     "seats": 30,
+     "stand": 0,
+     "startEgp": 115.0,
+     "classesEgp": [
+      115.0
+     ],
+     "durationMin": 572
+    },
+    {
+     "train": "2030",
+     "depart": "19:00",
+     "arrive": "02:50",
+     "seats": 15,
+     "stand": 0,
+     "startEgp": 500.0,
+     "classesEgp": [
+      500.0,
+      770.0
+     ],
+     "durationMin": 470
+    },
+    {
+     "train": "988",
+     "depart": "19:10",
+     "arrive": "03:40",
+     "seats": 11,
+     "stand": 0,
+     "startEgp": 210.0,
+     "classesEgp": [
+      210.0
+     ],
+     "durationMin": 510
+    },
+    {
+     "train": "976",
+     "depart": "20:00",
+     "arrive": "05:15",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 260.0,
+     "classesEgp": [
+      260.0,
+      390.0
+     ],
+     "durationMin": 555
+    },
+    {
+     "train": "1012",
+     "depart": "20:20",
+     "arrive": "06:35",
+     "seats": 30,
+     "stand": 0,
+     "startEgp": 210.0,
+     "classesEgp": [
+      210.0
+     ],
+     "durationMin": 615
+    },
+    {
+     "train": "2014",
+     "depart": "21:00",
+     "arrive": "05:40",
+     "seats": 13,
+     "stand": 0,
+     "startEgp": 350.0,
+     "classesEgp": [
+      350.0
+     ],
+     "durationMin": 520
+    },
+    {
+     "train": "88",
+     "depart": "21:25",
+     "arrive": "06:57",
+     "seats": 0,
+     "stand": 27,
+     "startEgp": 260.0,
+     "classesEgp": [
+      260.0,
+      390.0
+     ],
+     "durationMin": 572
+    },
+    {
+     "train": "90",
+     "depart": "22:10",
+     "arrive": "09:40",
+     "seats": 25,
+     "stand": 0,
+     "startEgp": 115.0,
+     "classesEgp": [
+      115.0
+     ],
+     "durationMin": 690
+    },
+    {
+     "train": "1088",
+     "depart": "22:20",
+     "arrive": "07:45",
+     "seats": 0,
+     "stand": 6,
+     "startEgp": 350.0,
+     "classesEgp": [
+      350.0
+     ],
+     "durationMin": 565
+    },
+    {
+     "train": "2008",
+     "depart": "23:00",
+     "arrive": "07:25",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 260.0,
+     "classesEgp": [
+      260.0,
+      390.0
+     ],
+     "durationMin": 505
+    },
+    {
+     "train": "1008",
+     "depart": "23:15",
+     "arrive": "08:10",
+     "seats": 19,
+     "stand": 0,
+     "startEgp": 115.0,
+     "classesEgp": [
+      115.0
+     ],
+     "durationMin": 535
+    },
+    {
+     "train": "996",
+     "depart": "23:25",
+     "arrive": "08:35",
+     "seats": 0,
+     "stand": 31,
+     "startEgp": 260.0,
+     "classesEgp": [
+      260.0,
+      390.0,
+      550.0
+     ],
+     "durationMin": 550
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Minia": {
+   "count": 25,
+   "trains": [
+    {
+     "train": "982",
+     "depart": "12:00",
+     "arrive": "15:20",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0
+     ],
+     "durationMin": 200
+    },
+    {
+     "train": "160",
+     "depart": "12:15",
+     "arrive": "16:15",
+     "seats": 19,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0
+     ],
+     "durationMin": 240
+    },
+    {
+     "train": "998",
+     "depart": "13:00",
+     "arrive": "16:35",
+     "seats": 4,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0
+     ],
+     "durationMin": 215
+    },
+    {
+     "train": "186",
+     "depart": "13:30",
+     "arrive": "17:45",
+     "seats": 3,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0
+     ],
+     "durationMin": 255
+    },
+    {
+     "train": "986",
+     "depart": "14:00",
+     "arrive": "17:20",
+     "seats": 0,
+     "stand": 27,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0
+     ],
+     "durationMin": 200
+    },
+    {
+     "train": "162",
+     "depart": "14:15",
+     "arrive": "18:50",
+     "seats": 88,
+     "stand": 0,
+     "startEgp": 75.0,
+     "classesEgp": [
+      75.0
+     ],
+     "durationMin": 275
+    },
+    {
+     "train": "992",
+     "depart": "15:00",
+     "arrive": "18:30",
+     "seats": 0,
+     "stand": 24,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0
+     ],
+     "durationMin": 210
+    },
+    {
+     "train": "164",
+     "depart": "15:30",
+     "arrive": "19:05",
+     "seats": 7,
+     "stand": 0,
+     "startEgp": 75.0,
+     "classesEgp": [
+      75.0
+     ],
+     "durationMin": 215
+    },
+    {
+     "train": "990",
+     "depart": "16:00",
+     "arrive": "20:00",
+     "seats": 0,
+     "stand": 24,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0
+     ],
+     "durationMin": 240
+    },
+    {
+     "train": "972",
+     "depart": "16:20",
+     "arrive": "21:00",
+     "seats": 80,
+     "stand": 0,
+     "startEgp": 75.0,
+     "classesEgp": [
+      75.0
+     ],
+     "durationMin": 280
+    },
+    {
+     "train": "2006",
+     "depart": "17:15",
+     "arrive": "20:20",
+     "seats": 0,
+     "stand": 32,
+     "startEgp": 225.0,
+     "classesEgp": [
+      225.0
+     ],
+     "durationMin": 185
+    },
+    {
+     "train": "2012",
+     "depart": "17:30",
+     "arrive": "20:40",
+     "seats": 21,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0
+     ],
+     "durationMin": 190
+    },
+    {
+     "train": "872",
+     "depart": "17:45",
+     "arrive": "21:25",
+     "seats": 48,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0
+     ],
+     "durationMin": 220
+    },
+    {
+     "train": "188",
+     "depart": "18:00",
+     "arrive": "22:40",
+     "seats": 40,
+     "stand": 0,
+     "startEgp": 75.0,
+     "classesEgp": [
+      75.0
+     ],
+     "durationMin": 280
+    },
+    {
+     "train": "1014",
+     "depart": "18:35",
+     "arrive": "22:28",
+     "seats": 49,
+     "stand": 0,
+     "startEgp": 75.0,
+     "classesEgp": [
+      75.0
+     ],
+     "durationMin": 233
+    },
+    {
+     "train": "2030",
+     "depart": "19:00",
+     "arrive": "22:00",
+     "seats": 1,
+     "stand": 0,
+     "startEgp": 350.0,
+     "classesEgp": [
+      350.0,
+      500.0
+     ],
+     "durationMin": 180
+    },
+    {
+     "train": "988",
+     "depart": "19:10",
+     "arrive": "22:20",
+     "seats": 18,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0
+     ],
+     "durationMin": 190
+    },
+    {
+     "train": "976",
+     "depart": "20:00",
+     "arrive": "23:15",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0
+     ],
+     "durationMin": 195
+    },
+    {
+     "train": "1012",
+     "depart": "20:20",
+     "arrive": "23:50",
+     "seats": 28,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0
+     ],
+     "durationMin": 210
+    },
+    {
+     "train": "2014",
+     "depart": "21:00",
+     "arrive": "00:00",
+     "seats": 3,
+     "stand": 0,
+     "startEgp": 225.0,
+     "classesEgp": [
+      225.0
+     ],
+     "durationMin": 180
+    },
+    {
+     "train": "88",
+     "depart": "21:25",
+     "arrive": "00:55",
+     "seats": 0,
+     "stand": 27,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0
+     ],
+     "durationMin": 210
+    },
+    {
+     "train": "890",
+     "depart": "22:00",
+     "arrive": "01:10",
+     "seats": 36,
+     "stand": 0,
+     "startEgp": 140.0,
+     "classesEgp": [
+      140.0
+     ],
+     "durationMin": 190
+    },
+    {
+     "train": "90",
+     "depart": "22:10",
+     "arrive": "02:15",
+     "seats": 36,
+     "stand": 0,
+     "startEgp": 75.0,
+     "classesEgp": [
+      75.0
+     ],
+     "durationMin": 245
+    },
+    {
+     "train": "1008",
+     "depart": "23:15",
+     "arrive": "02:25",
+     "seats": 31,
+     "stand": 0,
+     "startEgp": 75.0,
+     "classesEgp": [
+      75.0
+     ],
+     "durationMin": 190
+    },
+    {
+     "train": "996",
+     "depart": "23:25",
+     "arrive": "02:45",
+     "seats": 5,
+     "stand": 0,
+     "startEgp": 170.0,
+     "classesEgp": [
+      170.0,
+      230.0,
+      320.0
+     ],
+     "durationMin": 200
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Tanta": {
+   "count": 29,
+   "trains": [
+    {
+     "train": "967",
+     "depart": "09:30",
+     "arrive": "11:00",
+     "seats": 115,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 90
+    },
+    {
+     "train": "911",
+     "depart": "10:00",
+     "arrive": "11:16",
+     "seats": 95,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 76
+    },
+    {
+     "train": "1211",
+     "depart": "10:10",
+     "arrive": "11:55",
+     "seats": 80,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 105
+    },
+    {
+     "train": "89",
+     "depart": "11:15",
+     "arrive": "12:17",
+     "seats": 0,
+     "stand": 27,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 62
+    },
+    {
+     "train": "913",
+     "depart": "12:00",
+     "arrive": "13:02",
+     "seats": 102,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 62
+    },
+    {
+     "train": "15",
+     "depart": "12:15",
+     "arrive": "13:46",
+     "seats": 160,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 91
+    },
+    {
+     "train": "949",
+     "depart": "13:10",
+     "arrive": "14:40",
+     "seats": 148,
+     "stand": 0,
+     "startEgp": 50.0,
+     "classesEgp": [
+      50.0
+     ],
+     "durationMin": 90
+    },
+    {
+     "train": "919",
+     "depart": "14:25",
+     "arrive": "15:51",
+     "seats": 82,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 86
+    },
+    {
+     "train": "915",
+     "depart": "15:10",
+     "arrive": "16:27",
+     "seats": 101,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 77
+    },
+    {
+     "train": "21",
+     "depart": "15:25",
+     "arrive": "17:05",
+     "seats": 106,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 100
+    },
+    {
+     "train": "1191",
+     "depart": "15:50",
+     "arrive": "18:30",
+     "seats": 158,
+     "stand": 0,
+     "startEgp": 50.0,
+     "classesEgp": [
+      50.0
+     ],
+     "durationMin": 160
+    },
+    {
+     "train": "923",
+     "depart": "16:00",
+     "arrive": "17:26",
+     "seats": 68,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 86
+    },
+    {
+     "train": "807",
+     "depart": "16:20",
+     "arrive": "17:50",
+     "seats": 45,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 90
+    },
+    {
+     "train": "23",
+     "depart": "16:30",
+     "arrive": "18:20",
+     "seats": 141,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 110
+    },
+    {
+     "train": "3023",
+     "depart": "17:00",
+     "arrive": "18:10",
+     "seats": 152,
+     "stand": 0,
+     "startEgp": 50.0,
+     "classesEgp": [
+      50.0
+     ],
+     "durationMin": 70
+    },
+    {
+     "train": "921",
+     "depart": "18:00",
+     "arrive": "19:02",
+     "seats": 110,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 62
+    },
+    {
+     "train": "809",
+     "depart": "18:25",
+     "arrive": "19:55",
+     "seats": 47,
+     "stand": 52,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0,
+      50.0
+     ],
+     "durationMin": 90
+    },
+    {
+     "train": "3009",
+     "depart": "19:10",
+     "arrive": "20:18",
+     "seats": 119,
+     "stand": 0,
+     "startEgp": 50.0,
+     "classesEgp": [
+      50.0
+     ],
+     "durationMin": 68
+    },
+    {
+     "train": "969",
+     "depart": "19:20",
+     "arrive": "20:50",
+     "seats": 61,
+     "stand": 0,
+     "startEgp": 50.0,
+     "classesEgp": [
+      50.0
+     ],
+     "durationMin": 90
+    },
+    {
+     "train": "157",
+     "depart": "19:40",
+     "arrive": "20:59",
+     "seats": 17,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 79
+    },
+    {
+     "train": "931",
+     "depart": "20:15",
+     "arrive": "21:42",
+     "seats": 120,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 87
+    },
+    {
+     "train": "31",
+     "depart": "20:30",
+     "arrive": "21:59",
+     "seats": 160,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 89
+    },
+    {
+     "train": "927",
+     "depart": "21:10",
+     "arrive": "22:12",
+     "seats": 30,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0,
+      125.0
+     ],
+     "durationMin": 62
+    },
+    {
+     "train": "17",
+     "depart": "21:20",
+     "arrive": "22:31",
+     "seats": 140,
+     "stand": 0,
+     "startEgp": 50.0,
+     "classesEgp": [
+      50.0
+     ],
+     "durationMin": 71
+    },
+    {
+     "train": "29",
+     "depart": "21:30",
+     "arrive": "23:05",
+     "seats": 160,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 95
+    },
+    {
+     "train": "935",
+     "depart": "22:30",
+     "arrive": "23:32",
+     "seats": 0,
+     "stand": 33,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 62
+    },
+    {
+     "train": "925",
+     "depart": "22:40",
+     "arrive": "23:55",
+     "seats": 286,
+     "stand": 0,
+     "startEgp": 110.0,
+     "classesEgp": [
+      110.0,
+      130.0
+     ],
+     "durationMin": 75
+    },
+    {
+     "train": "3007",
+     "depart": "23:00",
+     "arrive": "00:02",
+     "seats": 40,
+     "stand": 0,
+     "startEgp": 50.0,
+     "classesEgp": [
+      50.0
+     ],
+     "durationMin": 62
+    },
+    {
+     "train": "35",
+     "depart": "23:10",
+     "arrive": "01:00",
+     "seats": 269,
+     "stand": 0,
+     "startEgp": 40.0,
+     "classesEgp": [
+      40.0
+     ],
+     "durationMin": 110
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Damietta": {
+   "count": 1,
+   "trains": [
+    {
+     "train": "969",
+     "depart": "19:20",
+     "arrive": "00:00",
+     "seats": 221,
+     "stand": 0,
+     "startEgp": 90.0,
+     "classesEgp": [
+      90.0
+     ],
+     "durationMin": 280
+    }
+   ],
+   "empty": false
+  },
+  "Cairo→Suez": {
+   "count": 0,
+   "trains": [],
+   "empty": true
+  }
+ }
+}
