@@ -47,7 +47,9 @@ object DateFormat {
         // worse than a missing year the reader can infer from «النهارده».
         val year = if (date.year == today.year) "" else " " + eg.rafeeq.app.core.ArabicDigits.of(date.year)
         val stamp = "${eg.rafeeq.app.core.ArabicDigits.of(date.dayOfMonth)} $month$year"
-        return if (date == today) TransitServicesChrome.tr("النهارده، {date}", mapOf("date" to stamp)) else stamp
+        // Today is «النهارده» and nothing else (shot 43-superjet on eae557f9, 19 Dec): the chip is one third of a row
+        // and «النهارده، 19 ديسمبر» still ended in «19 د…». A date that is today does not need to be told twice.
+        return if (date == today) TransitServicesChrome.tr("النهارده") else stamp
     }
 
     /** dateFormat.js:124 arDate - «24 نوفمبر 2026»: a day in words, because 24/11 reads as April to half the people who see it. */
