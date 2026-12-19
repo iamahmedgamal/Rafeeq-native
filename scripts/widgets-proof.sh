@@ -66,6 +66,23 @@ stamp() { # stamp <png>
 shot() {
   local f="$OUT/$1.png" i
   phase_allows "$1" || { log "shot $1: مش في مرحلة ${PHASE:-all}"; return 0; }
+  # A lane's intro sheet («صلاتك / فهمت») is not the screen. Run 50555637268 filed the sheet as
+  # 160-mushaf-page-ar and 161-mushaf-tafsir-ar: the probe's own tap missed it and the frame was saved
+  # under a screen's name. The sheet is closed here, and a frame that still carries it is not taken.
+  local _i
+  for _i in 1 2 3; do
+    dump
+    if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null || grep -qF "GOT IT" /tmp/ui.xml 2>/dev/null; then
+      tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
+      sleep 2
+    else
+      break
+    fi
+  done
+  if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null; then
+    log "shot $1: الشيت التعريفي لسه مفتوح — مش هتصوّر"
+    return 1
+  fi
   adb shell rm -f /sdcard/s.png >/dev/null 2>&1
   for i in 1 2 3; do
     adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
