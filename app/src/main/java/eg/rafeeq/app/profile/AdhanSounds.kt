@@ -59,7 +59,7 @@ object AdhanSounds {
         AdhanSound(
             id = "ahmed_al_imadi", label = "أذان أحمد العيمادي", labelEn = "Adhan — Ahmed Al-Imadi",
             shortLabel = "العيمادي",
-            file = "ahmed_al_imadi.ogg", seconds = 178, prayers = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+            file = "ahmed_al_imadi.ogg", seconds = 178, prayers = eg.rafeeq.app.worship.Prayers.KEYS
         ),
         AdhanSound(
             id = "mishary_afasy_fajr", label = "أذان مشاري العفاسي — الفجر", labelEn = "Adhan — Mishary Alafasy (Fajr)",
@@ -70,7 +70,7 @@ object AdhanSounds {
             id = "dua_after_adhan", label = "دعاء بعد الأذان", labelEn = "Dua after the adhan",
             shortLabel = "الدعاء",
             file = "dua_after_adhan.ogg", seconds = 23,
-            prayers = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"), afterOnly = true
+            prayers = eg.rafeeq.app.worship.Prayers.KEYS, afterOnly = true
         )
     )
 
