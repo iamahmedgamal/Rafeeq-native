@@ -899,7 +899,9 @@ clear_overlays || true
 # من غير مهلة كان بيسيب الشاشة على طول لما التطبيق لسه بيرجع من الخلفية، والرن 50536283102 صوّر
 # درج التطبيقات (Search/Gallery/Home) وسمّاه حسابي. مهلة 20 بتستنى رجوع التطبيق للمقدمة.
 probe 50-account 'حسابي|الاشتراك' 20 || true
-if tap "رفيق Pro" "Pro" "الباقات" "اشترك" "ترقية"; then
+# The row is called «باقات Pro» (ProfileScreen.kt:90) - «Pro» alone never matched it, so 51/51b
+  # photographed nothing on 50540452885. The full row name comes first now.
+  if tap "باقات Pro" "رفيق Pro" "Pro" "الباقات" "اشترك" "ترقية"; then
   sleep 4; clear_overlays || true
   probe 51-subscription 'الباقات|رفيق Pro|اشترك' 12 || true
   adb shell input swipe 585 1700 585 900 400; sleep 2
