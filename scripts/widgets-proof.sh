@@ -85,6 +85,16 @@ type_text() { # type_text <text> [tries] — ASCII only (input text cannot carry
     # والتطبيق بيبقى صح — بيدوّر على اللي اتكتب فعلًا ويقول «مفيش نتائج».
     for (( i=0; i<40; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
     sleep 1
+    # رن 50411160198: الخانة كانت بتتراكم («spiroroca» بدل «spiro»، «nutellallallaroroca» بدل «nutella»)
+    # لأن مفاتيح المسح راحت لخانة مش متفوّسة. بنتأكد إن الخانة فاضية فعلًا قبل الكتابة، ومسح تاني لو لأ.
+    dump
+    if [ -n "$(field_text_any)" ]; then
+      log "type_text: الخانة مش فاضية «$(field_text_any | tr '\n' '|')» — مسح تاني"
+      tapclass EditText >/dev/null 2>&1 || true
+      sleep 1
+      for (( i=0; i<40; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+      sleep 1
+    fi
     adb shell input text "$want" >/dev/null 2>&1 || true
     sleep 2
     dump
@@ -1347,7 +1357,9 @@ for n in root.iter('node'):
         best = tuple(map(int, m.groups()))
 if not best: raise SystemExit(1)
 x1, y1, x2, y2 = best
-print(360, min(y2 + 140, 2050))
+# +140 كان بيقع على شريط التصنيفات (الشرائح تحت هيدر النتايج مباشرة) فالضغطة بتغيّر الفلتر
+# والشيت ما بيفتحش (رن 50411160198: 91/92/93 كلهم). +320 بينزّل تحت الشرائح لأول كارت.
+print(360, min(y2 + 320, 2050))
 PYCARD
 ) || true
   # رن 50367845871: الضغط بالإحداثيات وقع على شريط التصنيفات وغيّر الفلتر (النتائج 16 ← 0).
@@ -1383,6 +1395,13 @@ elif [ -n "${xy:-}" ]; then
     log "products_sheet $1: هيدر النتايج مش موجود — مفيش ضغط"
   fi
   sleep 6
+  # لو الشيت ما فتحش لسه، نجرب أعمق تحت (كارت تاني) قبل ما نحكم على اللقطة.
+  dump
+  if ! grep -qE 'حقوقك كمستهلك|Your consumer rights' /tmp/ui.xml; then
+    log "products_sheet $1: الشيت ما فتحش — ضغطة أعمق"
+    adb shell input tap 360 $(( ${cy:-1070} + 240 )) >/dev/null 2>&1 || true
+    sleep 6
+  fi
   probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
   badge "$1-badge.txt" "$3"
 }
