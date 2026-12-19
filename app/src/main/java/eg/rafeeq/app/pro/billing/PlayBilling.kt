@@ -7,7 +7,10 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.ProductDetailsResponseListener
+import com.android.billingclient.api.QueryProductDetailsResult
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
@@ -126,9 +129,13 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         }
     }
 
+    // Play Billing Library 8 removed the no-argument enablePendingPurchases(). Pro is a subscription, so
+    // the one-time-product flag is what that call used to mean (Google documents the two as equivalent);
+    // prepaid plans are not sold here, so that flag stays off. Pending purchases stay enabled, which is
+    // what the PENDING branch in purchasesListener above relies on.
     private val client: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(purchasesListener)
-        .enablePendingPurchases()
+        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
 
     override suspend fun connect() {
@@ -171,24 +178,40 @@ class PlayBillingGateway(context: Context) : BillingGateway {
                 }
             ).build()
         return suspendCancellableCoroutine { cont ->
-            client.queryProductDetailsAsync(params) { result, details ->
-                if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-                    if (cont.isActive) cont.resume(emptyList())
-                    return@queryProductDetailsAsync
+            // The listener is written out rather than passed as a lambda: this module compiles with Kotlin
+            // 1.9 and the billing artifact is the Java one on purpose, so nothing here depends on Kotlin
+            // metadata the library was built with.
+            client.queryProductDetailsAsync(
+                params,
+                object : ProductDetailsResponseListener {
+                    override fun onProductDetailsResponse(
+                        result: BillingResult,
+                        queried: QueryProductDetailsResult,
+                    ) {
+                        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                            if (cont.isActive) cont.resume(emptyList())
+                            return
+                        }
+                        // PBL 8 answers with QueryProductDetailsResult instead of a bare list: the products
+                        // Play replied for are productDetailsList, and one it could not fetch is reported
+                        // beside them (unfetchedProductList) rather than failing the whole call. Prices
+                        // still come only from here, never from code.
+                        val details = queried.productDetailsList
+                        productDetailsById = details.associateBy { it.productId }
+                        val products = details.map { d ->
+                            val offer = d.subscriptionOfferDetails?.firstOrNull()
+                            val phase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull()
+                            BillingProduct(
+                                productId = d.productId,
+                                title = d.title,
+                                formattedPrice = phase?.formattedPrice ?: "",
+                                billingPeriodIso = phase?.billingPeriod,
+                            )
+                        }.filter { it.formattedPrice.isNotBlank() }
+                        if (cont.isActive) cont.resume(products)
+                    }
                 }
-                productDetailsById = details.associateBy { it.productId }
-                val products = details.map { d ->
-                    val offer = d.subscriptionOfferDetails?.firstOrNull()
-                    val phase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull()
-                    BillingProduct(
-                        productId = d.productId,
-                        title = d.title,
-                        formattedPrice = phase?.formattedPrice ?: "",
-                        billingPeriodIso = phase?.billingPeriod,
-                    )
-                }.filter { it.formattedPrice.isNotBlank() }
-                if (cont.isActive) cont.resume(products)
-            }
+            )
         }
     }
 
