@@ -690,9 +690,8 @@ private fun BusPlacePickerRow(
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
                 // Every governorate the operator lists reach, then «كل المحافظات» to clear the filter. The list is
                 // scrolled sideways rather than wrapped so the field and its rows stay on one screen.
-                // edge-gate: allow a one-line strip of governorate chips, each a whole word and never split by the
-                // scroll itself; wrapping it to FlowRow is the follow-up (main, 19 Dec: the APK at 5:15 first).
                 Row(
+                    // edge-gate: allow a one-line strip of governorate chips, each a whole word; FlowRow is the follow-up
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                 ) {
