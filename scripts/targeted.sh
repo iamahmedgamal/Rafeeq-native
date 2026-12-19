@@ -43,19 +43,21 @@ shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result
   for _t in 1 2 3; do
     dump
     tapclass EditText >/dev/null 2>&1 || true; sleep 1
-    adb shell input text "shubra" >/dev/null 2>&1 || true
+    # «بنها» مش «شبرا»: شبرا مش من الـ٣٩ محطة القابلة للحجز أصلاً، فالقايمة كانت صح وهي فاضية والبروب
+    # هو اللي كان غلط (رن 50495848238). بنها موجودة (BANHA · 5194) وبتثبت نفس الحاجة: لاتيني يطلّع عربي.
+    adb shell input text "banha" >/dev/null 2>&1 || true
     sleep 2; dump
-    if ! grep -qE 'اكتب اسم المحطة|Type a station name' /tmp/ui.xml; then typed=1; break; fi
+    if ! grep -qE 'اكتب اسم المحطة|Type the station name|Type a station name' /tmp/ui.xml; then typed=1; break; fi
     log "$2: الخانة لسه فاضية بعد المحاولة $_t"
     for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
     sleep 1
   done
-  [ "$typed" = 1 ] && log "$2: الخانة استلمت shubra" || log "$2: الكتابة ما ثبتتش"
+  [ "$typed" = 1 ] && log "$2: الخانة استلمت banha" || log "$2: الكتابة ما ثبتتش"
   sleep 3; dump
-  if ! tapfirst 'شبرا|Shubra' 0; then
+  if ! tapfirst 'بنها|Banha|BANHA' 0; then
     for _i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
     sleep 2; dump
-    for _i in 1 2 3 4; do if tapfirst 'شبرا|Shubra' 0; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
+    for _i in 1 2 3 4; do if tapfirst 'بنها|Banha|BANHA' 0; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
   fi
   sleep 4
   probe "$2" "$4" 15 || true
@@ -76,11 +78,11 @@ fabcheck 60b-home-en
 # المواصلات: سوبر جيت وشيت المحطة، بالعربي.
 set_lang dark ar
 shot_superjet 43-superjet 'سوبر جيت والشركات'
-shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 'شبرا'
+shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 'بنها'
 
 # ونفس الاتنين بالإنجليزي.
 set_lang dark en
 shot_superjet 43b-superjet-en 'SuperJet and companies'
-shot_station 44c-station-sheet-en 44d-station-search-en 'Type a station name' 'Shubra|شبرا'
+shot_station 44c-station-sheet-en 44d-station-search-en 'Type the station name' 'Banha|بنها'
 
 log "targeted done: $(date -u +%H:%M:%SZ)"
