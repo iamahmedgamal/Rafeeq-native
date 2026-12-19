@@ -1,0 +1,495 @@
+{
+ "note": "Cases produced by running the live legacy modules (src/utils/suggestions.js, src/utils/barcodeMiss.js at iamahmedgamal/Rafeeq) in node on 2026-12-19, then checked in. The Kotlin port must answer the same.",
+ "now": 1797696378000,
+ "day": 20806,
+ "shortHash": [
+  {
+   "text": "",
+   "expect": "ztntfp"
+  },
+  {
+   "text": "a",
+   "expect": "r9wi7g"
+  },
+  {
+   "text": "hello",
+   "expect": "m3bicr"
+  },
+  {
+   "text": "اقتراح عام",
+   "expect": "ut9ctq"
+  },
+  {
+   "text": "6223000350065",
+   "expect": "vlb8bn"
+  },
+  {
+   "text": "suggestion",
+   "expect": "08cy6l"
+  }
+ ],
+ "subject": [
+  {
+   "target": {
+    "kind": "product",
+    "id": "6223000350065"
+   },
+   "payload": {
+    "gtin": "6223000350065",
+    "name": "جبنة"
+   },
+   "expect": "g6223000350065"
+  },
+  {
+   "target": {
+    "kind": "product",
+    "id": ""
+   },
+   "payload": {
+    "name": "  جهينة لبن  "
+   },
+   "expect": "nجهينةلبن"
+  },
+  {
+   "target": {
+    "kind": "route",
+    "id": "line-954"
+   },
+   "payload": {},
+   "expect": "tline-954"
+  },
+  {
+   "target": {
+    "kind": "app",
+    "id": ""
+   },
+   "payload": {},
+   "expect": ""
+  },
+  {
+   "target": {
+    "kind": "product",
+    "id": "x"
+   },
+   "payload": {
+    "gtin": "12-34 56"
+   },
+   "expect": "g123456"
+  }
+ ],
+ "docId": [
+  {
+   "uid": "uidA1",
+   "type": "product",
+   "target": {
+    "kind": "product",
+    "id": "6223000350065",
+    "label": "جبنة"
+   },
+   "payload": {
+    "gtin": "6223000350065",
+    "name": "جبنة"
+   },
+   "text": "منتج ناقص من الدليل",
+   "now": 1797696378000,
+   "expect": "uidA1_20806_product_product_g6223000350065"
+  },
+  {
+   "uid": "uidA1",
+   "type": "general",
+   "target": {
+    "kind": "app",
+    "id": "",
+    "label": ""
+   },
+   "payload": {},
+   "text": "أفكار للتطبيق",
+   "now": 1797696378000,
+   "expect": "uidA1_20806_general_app_c124an"
+  },
+  {
+   "uid": "uidA1",
+   "type": "edit",
+   "target": {
+    "kind": "route",
+    "id": "line-954",
+    "label": "خط ٩٥٤"
+   },
+   "payload": {},
+   "text": "المسار غلط",
+   "now": 1797696378000,
+   "expect": "uidA1_20806_edit_route_tline-954"
+  },
+  {
+   "uid": "uid-A_B.9",
+   "type": "error",
+   "target": {
+    "kind": "service",
+    "id": "passport office",
+    "label": "مكتب"
+   },
+   "payload": {},
+   "text": "العنوان اتغير",
+   "now": 1797696378000,
+   "expect": "uid-A_B9_20806_error_service_tpassportoffice"
+  },
+  {
+   "uid": "uidA1",
+   "type": "general",
+   "target": {
+    "kind": "app",
+    "id": ""
+   },
+   "payload": {},
+   "text": "أفكار للتطبيق",
+   "now": 1797782778000,
+   "expect": "uidA1_20807_general_app_c124an"
+  },
+  {
+   "uid": "uidA1",
+   "type": "general",
+   "target": {
+    "kind": "app",
+    "id": ""
+   },
+   "payload": {},
+   "text": "فكرة تانية خالص",
+   "now": 1797696378000,
+   "expect": "uidA1_20806_general_app_6rrj0v"
+  }
+ ],
+ "problem": [
+  {
+   "type": "",
+   "text": "نص",
+   "target": {
+    "kind": "app"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "اختار نوع الاقتراح الأول"
+  },
+  {
+   "type": "general",
+   "text": "   ",
+   "target": {
+    "kind": "app"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "اكتب الاقتراح في سطر واضح"
+  },
+  {
+   "type": "general",
+   "text": "اب",
+   "target": {
+    "kind": "app"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "اكتب الاقتراح في سطر واضح"
+  },
+  {
+   "type": "general",
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "target": {
+    "kind": "app"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "الاقتراح أطول من 1000 حرف"
+  },
+  {
+   "type": "general",
+   "text": "اقتراح واضح",
+   "target": {
+    "kind": "nope"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "حدّد الاقتراح عن إيه"
+  },
+  {
+   "type": "general",
+   "text": "اقتراح واضح",
+   "target": {},
+   "payload": {},
+   "name": "",
+   "expect": "حدّد الاقتراح عن إيه"
+  },
+  {
+   "type": "edit",
+   "text": "الخط ده اتغير",
+   "target": {
+    "kind": "route",
+    "id": ""
+   },
+   "payload": {},
+   "name": "",
+   "expect": "اختار الحاجة اللي عايز تعدّلها"
+  },
+  {
+   "type": "error",
+   "text": "المعلومة غلط",
+   "target": {
+    "kind": "service"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "اختار الحاجة اللي عايز تعدّلها"
+  },
+  {
+   "type": "edit",
+   "text": "الخط ده اتغير",
+   "target": {
+    "kind": "route",
+    "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "مرجع الحاجة اللي بتتكلم عنها طويل"
+  },
+  {
+   "type": "general",
+   "text": "اقتراح واضح",
+   "target": {
+    "kind": "app",
+    "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "payload": {},
+   "name": "",
+   "expect": "اسم الحاجة اللي بتتكلم عنها طويل"
+  },
+  {
+   "type": "general",
+   "text": "اقتراح واضح",
+   "target": {
+    "kind": "app"
+   },
+   "payload": {},
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "expect": "الاسم أطول من الحد"
+  },
+  {
+   "type": "product",
+   "text": "منتج ناقص",
+   "target": {
+    "kind": "product",
+    "id": "6223000350065"
+   },
+   "payload": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "name": "",
+   "expect": "فيه قيمة في الاقتراح طويلة عن الحد"
+  },
+  {
+   "type": "product",
+   "text": "منتج ناقص",
+   "target": {
+    "kind": "product",
+    "id": "6223000350065"
+   },
+   "payload": {
+    "name": "جبنة",
+    "gtin": "6223000350065"
+   },
+   "name": "",
+   "expect": ""
+  },
+  {
+   "type": "general",
+   "text": "اقتراح واضح",
+   "target": {
+    "kind": "app"
+   },
+   "payload": {},
+   "name": "",
+   "expect": ""
+  },
+  {
+   "type": "general",
+   "text": "  اقتراح   فيه   مسافات  ",
+   "target": {
+    "kind": "app"
+   },
+   "payload": {},
+   "name": "",
+   "expect": ""
+  }
+ ],
+ "countLabel": [
+  {
+   "count": 0,
+   "expect": ""
+  },
+  {
+   "count": 1,
+   "expect": "بلاغ واحد"
+  },
+  {
+   "count": 2,
+   "expect": "بلاغين"
+  },
+  {
+   "count": 3,
+   "expect": "3 بلاغات"
+  },
+  {
+   "count": 7,
+   "expect": "7 بلاغات"
+  },
+  {
+   "count": 12,
+   "expect": "12 بلاغات"
+  }
+ ],
+ "validMiss": [
+  {
+   "code": "12345678",
+   "expect": true
+  },
+  {
+   "code": "1234567",
+   "expect": false
+  },
+  {
+   "code": "12345678901234",
+   "expect": true
+  },
+  {
+   "code": "123456789012345",
+   "expect": false
+  },
+  {
+   "code": "12a45678",
+   "expect": false
+  },
+  {
+   "code": "",
+   "expect": false
+  },
+  {
+   "code": " 12345678 ",
+   "expect": false
+  }
+ ],
+ "reportName": [
+  {
+   "value": null,
+   "expect": ""
+  },
+  {
+   "value": "",
+   "expect": ""
+  },
+  {
+   "value": "  جهينة   لبن ",
+   "expect": "جهينة لبن"
+  },
+  {
+   "value": "12345",
+   "expect": ""
+  },
+  {
+   "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "expect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "value": "جبنة 123",
+   "expect": "جبنة 123"
+  }
+ ],
+ "missState": [
+  {
+   "result": "sent",
+   "expect": "sent"
+  },
+  {
+   "result": "skipped",
+   "expect": "already"
+  },
+  {
+   "result": "signin",
+   "expect": "signin"
+  },
+  {
+   "result": "failed",
+   "expect": "failed"
+  },
+  {
+   "result": "other",
+   "expect": "failed"
+  }
+ ],
+ "silentState": [
+  {
+   "result": "sent",
+   "expect": "sent"
+  },
+  {
+   "result": "skipped",
+   "expect": "already"
+  },
+  {
+   "result": "signin",
+   "expect": ""
+  },
+  {
+   "result": "failed",
+   "expect": ""
+  }
+ ],
+ "types": {
+  "product": "منتج ناقص",
+  "edit": "تعديل على بيانات موجودة",
+  "error": "معلومة غلط",
+  "general": "اقتراح عام"
+ },
+ "typeKeys": [
+  "product",
+  "edit",
+  "error",
+  "general"
+ ],
+ "targetKinds": [
+  "product",
+  "route",
+  "service",
+  "school",
+  "app"
+ ],
+ "targetLabels": {
+  "product": "منتج",
+  "route": "خط مواصلات",
+  "service": "خدمة",
+  "school": "مدرسة",
+  "app": "التطبيق"
+ },
+ "statuses": {
+  "pending": "مستني المراجعة",
+  "accepted": "مقبول",
+  "rejected": "مرفوض",
+  "discarded": "مشطوب"
+ },
+ "rejectReasons": {
+  "duplicate": "مكرر",
+  "no_source": "مفيش مصدر",
+  "wrong": "غير صحيح",
+  "out_of_scope": "خارج نطاق رفيق",
+  "other": "سبب تاني"
+ },
+ "limits": {
+  "textMin": 5,
+  "textMax": 1000,
+  "nameMax": 80,
+  "targetIdMax": 120,
+  "targetLabelMax": 120,
+  "sourceMin": 10,
+  "sourceMax": 300,
+  "noteMax": 300,
+  "payloadValueMax": 120
+ },
+ "defaultPoints": 20,
+ "maxPoints": 100
+}

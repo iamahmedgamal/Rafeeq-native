@@ -73,6 +73,9 @@ fun ProductSheetContent(
     product: Product,
     reporter: ProductReporter?,
     onBack: () -> Unit,
+    // The suggestion queue, opened on this product as a correction — the web opens the same sheet from its product
+    // sheet with initialType="edit" (ProductSheet.jsx:133). Null in a build with no Firebase config.
+    suggestions: eg.rafeeq.app.suggestions.SuggestionWiring? = null,
 ) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
@@ -108,6 +111,21 @@ fun ProductSheetContent(
         // never a link beside every row; licence stays in «حسابي» > «مصادر المعلومات».
         RightsCard()
         ReportCard(product, reporter)
+        // «اقترح تعديل» on the row the person is looking at: the target carries the record's own id (the barcode
+        // when the record has one), so the reviewer opens what was corrected instead of a message about a name.
+        suggestions?.let {
+            eg.rafeeq.app.suggestions.ui.SuggestionQueueCard(
+                sender = it.sender,
+                source = it.source,
+                unavailableLine = ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_UNAVAILABLE),
+                initialType = "edit",
+                target = eg.rafeeq.app.suggestions.SuggestionQueue.Target(
+                    kind = "product",
+                    id = product.id ?: product.gtin ?: "",
+                    label = ProductLogic.displayName(product.name),
+                ),
+            )
+        }
     }
 }
 

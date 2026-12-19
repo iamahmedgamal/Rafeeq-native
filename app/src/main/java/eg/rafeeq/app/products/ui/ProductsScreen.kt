@@ -147,6 +147,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         }
     }
 
+    // The suggestion queue's backends: a barcode the directory cannot place is reported by itself, and the
+    // counter lives on the server (see eg.rafeeq.app.suggestions). Same guard as the change-report backend above.
+    val suggestions = remember(services, context) {
+        eg.rafeeq.app.suggestions.SuggestionWiring.of(services, context)
+    }
+
     fun handleCode(raw: String) {
         selectedKey = null
         when (val result = BarcodeLogic.lookup(products, raw)) {
@@ -193,7 +199,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             return@ScreenScaffold
         }
         selected?.let { product ->
-            ProductSheetContent(product, reporter) { selectedKey = null }
+            ProductSheetContent(product, reporter, { selectedKey = null }, suggestions)
             return@ScreenScaffold
         }
         LazyColumn(
@@ -353,7 +359,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     }
                     lookupNote?.let { note -> MutedText(ProductsSearchAssistantChrome.tr(note)) }
                     unknownCode?.let { code ->
-                        UnknownBarcodeCard(code, reporter)
+                        UnknownBarcodeCard(code, reporter, suggestions)
                     }
                 }
             }
@@ -586,7 +592,11 @@ private fun EmptyProducts(title: String, body: String) {
  * 5/day device cap shared with change reports).
  */
 @Composable
-private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
+private fun UnknownBarcodeCard(
+    code: String,
+    reporter: ProductReporter?,
+    suggestions: eg.rafeeq.app.suggestions.SuggestionWiring? = null,
+) {
     var name by rememberSaveable(code) { mutableStateOf("") }
     var state by rememberSaveable(code) { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -636,6 +646,15 @@ private fun UnknownBarcodeCard(code: String, reporter: ProductReporter?) {
             else -> null
         }
         message?.let { MutedText(it) }
+        // The report the person did not ask for: one quiet line, and only when it landed.
+        suggestions?.let {
+            eg.rafeeq.app.suggestions.ui.UnknownBarcodeAutoReport(
+                code = code,
+                sender = it.barcodeSender,
+                store = it.sentCodes,
+                appVersion = eg.rafeeq.app.BuildConfig.VERSION_NAME,
+            )
+        }
     }
 }
 

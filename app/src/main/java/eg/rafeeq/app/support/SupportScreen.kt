@@ -70,6 +70,11 @@ fun SupportScreen(
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // The suggestion queue's backends (19 Dec 2026): Firestore for the row, the app's own HTTP seam for the
+    // barcode counter. Null in a build with no Firebase config, and the card says so.
+    val suggestions = remember(services, ctx) {
+        eg.rafeeq.app.suggestions.SuggestionWiring.of(services, ctx)
+    }
 
     // The body is one lambda so both frames render exactly the same content.
     // With an onBack the screen takes the shared ScreenScaffold frame
@@ -225,6 +230,15 @@ fun SupportScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) { Text(HomeProfileChrome.tr(if (sending) "بنبعت…" else "إرسال"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
             }
+        }
+
+        if (showList) {
+            Spacer(Modifier.height(RafeeqSpacing.md))
+            eg.rafeeq.app.suggestions.ui.SuggestionQueueCard(
+                sender = suggestions.sender,
+                source = suggestions.source,
+                unavailableLine = HomeProfileChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_UNAVAILABLE),
+            )
         }
 
         if (showList && savedNote.isNotEmpty()) {
