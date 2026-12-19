@@ -40,8 +40,8 @@ class TransportPricesTest {
           "trainsByDate":{
             "2026-12-21":{"travelDate":"2026-12-21","fetchedAt":"2026-12-20","rows":300,
               "readStartedAt":"2026-12-20T01:21:12+02:00","readFinishedAt":"2026-12-20T01:39:14+02:00",
-              "files":[{"name":"train-1221-01.json","rows":200,"sha256":"AA"},
-                       {"name":"train-1221-02.json","rows":100,"sha256":"BB"}]},
+              "files":[{"name":"train-1221-01.json","rows":200,"sha256":"AA","originAr":"القاهرة","origin":"Cairo"},
+                       {"name":"train-1221-02.json","rows":100,"sha256":"BB","originAr":"الإسكندرية","origin":"Alexandria"}]},
             "2026-12-20":{"travelDate":"2026-12-20","fetchedAt":"2026-12-20","rows":500,
               "readFinishedAt":"2026-12-20T00:53+02:00",
               "files":[{"name":"train-1220-01.json","rows":400,"sha256":"CC"}]},
@@ -57,6 +57,10 @@ class TransportPricesTest {
         assertEquals(listOf("2026-12-21", "2026-12-20", "2026-12-19"), idx.trainDates())
         val d21 = idx.trainSet("2026-12-21")!!
         assertEquals(listOf("train-1221-01.json", "train-1221-02.json"), d21.files.map { it.file })
+        // A labelled day can offer an origin picker; the labels come from the entry, not from the file name.
+        assertEquals(listOf("القاهرة", "الإسكندرية"), d21.files.map { it.origin })
+        assertTrue(d21.labelled)
+        assertEquals(listOf("2026-12-21"), idx.trainDatesPickable())
         assertEquals(300, d21.files.sumOf { it.rows })
         assertTrue(d21.complete)
         assertEquals(0, d21.rowGap)
@@ -68,6 +72,8 @@ class TransportPricesTest {
         val d20 = idx.trainSet("2026-12-20")!!
         assertTrue(!d20.complete)
         assertEquals(100, d20.rowGap)
+        // 20 Dec has no origin labels in this fixture, so it is not offered as a pickable day even when complete.
+        assertTrue(!d20.labelled)
         assertTrue(!idx.trainDayComplete("2026-12-20"))
         // No recorded clock means no clock, not a time borrowed from the date.
         assertEquals("", idx.trainSet("2026-12-19")!!.fetchedTo)

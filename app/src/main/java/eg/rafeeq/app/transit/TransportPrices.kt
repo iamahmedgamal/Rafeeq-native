@@ -64,6 +64,8 @@ object TransportPrices {
         val complete: Boolean,
         /** Rows the set promises minus rows its files promise; negative means the files promise more than the set. */
         val rowGap: Int,
+        /** True when every file entry names its origin, so the day can offer an origin picker. */
+        val labelled: Boolean,
     )
 
     /** One bus travel day's set, in the index's own order. */
@@ -109,6 +111,9 @@ object TransportPrices {
         /** The train travel dates the index carries, in its own order. */
         fun trainDates(): List<String> = trainSets.map { it.date }
 
+        /** The days a picker may offer: complete, and with every file naming its origin. */
+        fun trainDatesPickable(): List<String> = trainSets.filter { it.complete && it.labelled }.map { it.date }
+
         /** A day whose files do not add up is shown as incomplete, never as a complete day with a hole in it. */
         fun trainDayComplete(date: String): Boolean = trainSet(date)?.complete ?: trainSets.isEmpty()
     }
@@ -150,8 +155,13 @@ object TransportPrices {
                     val f = raw as? JMap ?: return@mapNotNull null
                     val name = T.strOr(f["name"]).trim()
                     if (name.isEmpty()) return@mapNotNull null
+                    // A file entry may carry the origin's own name (originAr/origin). When it does, the day's
+                    // origin picker can be built from files[] alone; when it does not, the file name is kept as a
+                    // placeholder and the set reports that it has no labels - a day with no labels is not offered
+                    // as a pickable day, because a picker that lists file names is worse than no picker.
+                    val label = T.strOr(f["originAr"]).ifEmpty { T.strOr(f["origin"]) }.trim()
                     Origin(
-                        name, name,
+                        label.ifEmpty { name }, name,
                         (f["rows"] as? Double)?.toInt() ?: 0,
                         emptyList(),
                         T.strOr(f["sha256"]).trim().lowercase(),
@@ -163,6 +173,7 @@ object TransportPrices {
                 // arithmetic above decides. A set with no files at all is incomplete, never an empty-but-fine day.
                 val completeFlag = set["complete"] as? Boolean
                 val complete = completeFlag ?: (files.isNotEmpty() && listed == promised)
+                val labelled = files.isNotEmpty() && files.all { it.origin != it.file }
                 TrainSet(
                     date = date,
                     travelDate = sd.travelDate.ifEmpty { date },
@@ -173,6 +184,7 @@ object TransportPrices {
                     files = files,
                     complete = complete,
                     rowGap = promised - listed,
+                    labelled = labelled,
                 )
             }
         } ?: emptyList()
