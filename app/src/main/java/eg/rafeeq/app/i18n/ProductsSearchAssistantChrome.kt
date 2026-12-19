@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * stopwords, or matching regexes, which stay Arabic so matching keeps working.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 355 (289 generated from one source for both surfaces; 13 barcode/report entries
+ * Entries: 353 (289 generated from one source for both surfaces; 13 barcode/report entries
  * added native-side 17 Dec 2026 for the BarcodeLogic/ProductSheetLogic constants; 22 product-sheet
  * fact/category/alternatives labels added native-side 17 Dec 2026, kept from our tree because
  * Muse's bundle predates them — web mirror owed).
@@ -172,7 +172,6 @@ object ProductsSearchAssistantChrome {
         "تحميل قرارات التصنيف" to "Load classification decisions",
         "تصحيح للسجل: " to "Correction for record: ",
         "تصفح كل الخدمات" to "Browse all services",
-        "تصنيف غير مؤكد" to "Unconfirmed classification",
         "تقدر تبعت اسم منتج ورابط مصدره لرادار، ويتضاف للدليل بعد المراجعة والنشر." to "Send a product name and its source to Radar for review and publication.",
         "تقصد «{label}»؟" to "Did you mean “{label}”?",
         "تمام" to "OK",
@@ -275,7 +274,7 @@ object ProductsSearchAssistantChrome {
         "مسح الكل" to "Delete all",
         "مش في قائمة المقاطعة" to "Not boycotted",
         "مش مقاطعة {count}" to "Not boycotted {count}",
-        "مش في قائمة المقاطعة — غير مؤكد {count}" to "Not on the boycott list — not confirmed {count}",
+        "باقي المنتجات {count}" to "Other products {count}",
         "مصحف رفيق" to "Rafeeq Mushaf",
         "مصدر الحملة" to "Campaign source",
         "مصدر القرار القديم" to "Earlier decision source",
@@ -369,7 +368,7 @@ object ProductsSearchAssistantChrome {
         "حاول تحل المشكلة وديًا مع مكان الشراء الأول." to "Try to settle the problem amicably with the place of purchase first.",
         "لو ما اتحلتش، روح لأقرب جمعية لحماية المستهلك." to "If that does not settle it, go to the nearest consumer protection association.",
         "بعدها قدّم شكوى لجهاز حماية المستهلك (الخط الساخن {hotline}) وارفق صورة من الفاتورة." to "Then file a complaint with the Consumer Protection Agency (hotline {hotline}) and attach a photo of the receipt.",
-        "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
+        "التغطية جزئية، وغياب الحكم على منتج مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and having no verdict on a product is not a ruling for or against a boycott.",
         // 18 Dec 2026: the directory licence notice, kept as parts so each part is a key of its own.
         "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. " to "The guide shows products that have sources, the date each was reviewed, and the alternatives available in every record. ",
         "عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " to "A product not appearing as boycotted does not mean it is not boycotted. ",
@@ -380,7 +379,6 @@ object ProductsSearchAssistantChrome {
         "{n} رسالة" to "{n} messages",
         // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
         "مش مقاطعة" to "Not boycotted",
-        "مش في قائمة المقاطعة — غير مؤكد" to "Not on the boycott list — not confirmed",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "{count} رسالة" to "{count} messages",
     )

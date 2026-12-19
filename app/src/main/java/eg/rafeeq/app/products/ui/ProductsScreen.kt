@@ -217,9 +217,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // chip cut mid-word is never the only scroll cue). The
                 // verdict counts ride on the chips themselves
                 // (listed + reviewed + remainder = the «الكل» chip), so
-                // the three states still add up in the open and the
-                // remainder wording still never sounds like a clean
-                // bill. Manual barcode entry is its labelled chip in
+                // the counts still add up in the open. The remainder
+                // chip is «باقي المنتجات» — a plain remainder, never an
+                // uncertain verdict and never a clean bill (Ahmed,
+                // relayed 2026-12-19); those products stay visible and
+                // searchable under «الكل» exactly as before. Manual barcode entry is its labelled chip in
                 // the same row: tapping it expands the same field +
                 // button under the row, so no function is removed — it
                 // just stops costing ~64dp before the first product for
@@ -286,7 +288,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         item {
                             RfChip(
                                 ProductsSearchAssistantChrome.tr(
-                                    "مش في قائمة المقاطعة — غير مؤكد {count}",
+                                    "باقي المنتجات {count}",
                                     mapOf("count" to (products.size - listedCount - reviewedCount)),
                                 ),
                                 classification == CLASS_UNCLASSIFIED,
@@ -501,17 +503,17 @@ private fun productKey(product: Product): String =
 
 /**
  * One product, clearly: its own image (or the clean placeholder), name, one meta
- * line, and the verdict badge under the name — «مقاطعة» in solid red, or the calm
- * «مش في قائمة المقاطعة». The barcode lives on the sheet, not cluttering every card.
+ * line, and — only when a settled verdict exists — the verdict badge under the
+ * name: «مقاطعة» in solid red, or «مش في قائمة المقاطعة» in green. A product
+ * with no settled verdict shows NO badge (Ahmed, relayed 2026-12-19: yes/no
+ * with source, «غير مؤكد» forbidden) and stays in the list and search as-is.
+ * The barcode lives on the sheet, not cluttering every card.
  *
  * Fusion measurements: FusionPanel surface (radius 18, 16dp sides), the
  * 48dp / radius-12 logo slot, a >=65dp row, 12dp gaps — and the verdict
- * badge stays under the name, where the long unconfirmed label («Not on
- * the boycott list — not confirmed» / «التصنيف غير مؤكد», the majority
- * state here) wraps instead of squeezing the name column as a trailing
- * pill would at 320dp in English. [ProductImage]'s own tile already
- * switches to dark Nile for light artwork, so no second white slot.
- * Verdict wording and colours are untouched (ProductVerdictBadge).
+ * badge stays under the name instead of squeezing the name column as a
+ * trailing pill would at 320dp in English. [ProductImage]'s own tile
+ * already switches to dark Nile for light artwork, so no second white slot.
  */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {

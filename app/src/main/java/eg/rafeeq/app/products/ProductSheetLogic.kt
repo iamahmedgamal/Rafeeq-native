@@ -55,36 +55,32 @@ object ProductSheetLogic {
     /**
      * Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else.
      *
-     * English (Muse decision, 2026-12-17): "Boycotted" / "Not boycotted"
-     * for the two settled states. The unconfirmed state is NOT a clean
-     * bill, so it never says "Not boycotted": it keeps the not-on-the-list
-     * wording plus "not confirmed". Pure [english] flag instead of the
-     * chrome dictionary, because the dictionary's «مقاطعة» -> "Boycott"
-     * is the filter-chip noun and must not change; this stays unit-testable
-     * without the Strings global. Arabic strings are unchanged.
+     * Ahmed (relayed by Instinct, 2026-12-19): a verdict is yes or no,
+     * with its source; «غير مؤكد» is forbidden. A product with no settled
+     * verdict gets NO badge at all (null here) — it stays in the directory
+     * and in search exactly as before, unclassified by us and unlabelled.
+     * English: "Boycotted" / "Not boycotted" for the two settled states.
+     * Pure [english] flag instead of the chrome dictionary, because the
+     * dictionary's «مقاطعة» -> "Boycott" is the filter-chip noun and must
+     * not change; this stays unit-testable without the Strings global.
      */
-    fun verdictLabel(product: Product, english: Boolean = false): String =
+    fun verdictLabel(product: Product, english: Boolean = false): String? =
         when {
             isListed(product) -> if (english) "Boycotted" else "مقاطعة"
             product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" ->
                 if (english) "Not boycotted" else "مش في قائمة المقاطعة"
-            else -> if (english) "Not on the boycott list — not confirmed" else "التصنيف غير مؤكد"
+            else -> null
         }
 
     /**
      * The sentence under the badge. Not-listed keeps the hedge so it never
      * reads as a clean bill; listed states the sourced-claim framing.
-     * English keeps the same hedge ("that doesn't mean it isn't
-     * boycotted") in both not-listed states, unconfirmed included.
+     * No settled verdict -> no badge and no note (null): the sheet shows
+     * the product's facts and sources only, never an uncertain verdict.
      */
-    fun verdictNote(product: Product, english: Boolean = false): String =
+    fun verdictNote(product: Product, english: Boolean = false): String? =
         if (!isListed(product) && (product.classification != ProductLogic.CLASS_REVIEWED || product.verdict != "no")) {
-            if (english) {
-                "There isn't enough data to confirm the classification — " +
-                    "that doesn't mean it isn't boycotted."
-            } else {
-                "مفيش بيانات كفاية لتأكيد التصنيف."
-            }
+            null
         } else if (isListed(product)) {
             if (english) {
                 "This classification is reported, not a ruling by Rafeeq."
@@ -194,7 +190,7 @@ object ProductSheetLogic {
             ProductsSearchAssistantChrome.tr("المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار.")
 
     val LICENCE_COVERAGE_NOTE =
-        ProductsSearchAssistantChrome.tr("التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها.")
+        ProductsSearchAssistantChrome.tr("التغطية جزئية، وغياب الحكم على منتج مش حكم بالمقاطعة أو عدمها.")
 
     // ---- Change report, legacy contract (productRights + barcodeMiss) ----
 

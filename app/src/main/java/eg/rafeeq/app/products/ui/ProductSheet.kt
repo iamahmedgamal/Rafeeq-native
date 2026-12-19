@@ -22,8 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import eg.rafeeq.app.ui.theme.calmCard
-import eg.rafeeq.app.ui.theme.calmCardAccent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,7 +93,8 @@ fun ProductSheetContent(
         ShareResultButton(ProductsSearchAssistantChrome.tr("شارك بطاقة المنتج"), kind = "product") {
             ShareCards.product(
                 name = ProductLogic.displayName(product.name),
-                verdict = ProductSheetLogic.verdictLabel(product, Strings.lang == "en"),
+                // No settled verdict -> blank, and ShareCards omits the verdict row.
+                verdict = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: "",
                 category = ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)),
                 origin = product.origin ?: "",
                 alternatives = product.alternatives.map { it.name },
@@ -152,7 +151,7 @@ private fun SheetHeader(product: Product) {
             ?.let { MutedText(it) }
         ProductVerdictBadge(product)
         MutedText(ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)))
-        MutedText(ProductSheetLogic.verdictNote(product, Strings.lang == "en"))
+        ProductSheetLogic.verdictNote(product, Strings.lang == "en")?.let { MutedText(it) }
         if (ProductSheetLogic.isBrandLevelRecord(product)) {
             MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.BRAND_LEVEL_NOTE))
         }
@@ -161,23 +160,20 @@ private fun SheetHeader(product: Product) {
 
 @Composable
 internal fun ProductVerdictBadge(product: Product) {
-    val p = LocalRafeeq.current
+    // Ahmed (relayed 2026-12-19): yes/no with source only. No settled
+    // verdict -> no badge at all, and no empty row left behind (the
+    // parents' spacedBy arrangement simply has one child fewer).
+    val label = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: return
     val listed = ProductSheetLogic.isListed(product)
-    val reviewed = product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no"
-    val fill = when {
-        listed -> Color(0xFFB42318)
-        reviewed -> Color(0xFF11643E)
-        else -> p.calmCard
-    }
     Box(
         Modifier.clip(RoundedCornerShape(10.dp))
-            .background(fill)
+            .background(if (listed) Color(0xFFB42318) else Color(0xFF11643E))
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
-            ProductSheetLogic.verdictLabel(product, Strings.lang == "en"),
+            label,
             fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
-            color = if (listed || reviewed) Color.White else p.calmCardAccent,
+            color = Color.White,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
     }

@@ -756,7 +756,7 @@ dump
 if tapscroll "دليل المنتجات"; then
   sleep 18
   clear_overlays || true
-  if probe 62-products 'مش في قائمة المقاطعة [0-9]+' 20 || { clear_overlays || true; probe 62-products 'مش في قائمة المقاطعة [0-9]+' 20; }; then
+  if probe 62-products 'باقي المنتجات [0-9]+' 20 || { clear_overlays || true; probe 62-products 'باقي المنتجات [0-9]+' 20; }; then
     python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
@@ -768,9 +768,9 @@ def num(pat):
     return None
 total = num(r'^الكل (\d+)$')
 boycott = num(r'^مقاطعة (\d+)$')
-reviewed = num(r'^مش في قائمة المقاطعة (\d+)$')
-unclassified = num(r'^لسه ما اتصنّفوش\s*(\d+)$')
-line = 'الكل=%s مقاطعة=%s مش في القائمة=%s لسه ما اتصنّفوش=%s' % (total, boycott, reviewed, unclassified)
+reviewed = num(r'^مش مقاطعة (\d+)$')
+unclassified = num(r'^باقي المنتجات (\d+)$')
+line = 'الكل=%s مقاطعة=%s مش مقاطعة=%s باقي المنتجات=%s' % (total, boycott, reviewed, unclassified)
 if None in (total, boycott, reviewed, unclassified):
     line += ' | أرقام ناقصة على الشاشة'
 else:
@@ -1025,8 +1025,8 @@ sub_shot 89-sub-light light ar
 sub_shot 90-sub-en dark en
 
 # ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
-# verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
-# confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
+# verdictLabel(product, english) بيطلع Boycotted / Not boycotted بس؛ اللي مالوش حكم
+# (أحمد ١٩ ديسمبر: مفيش «غير مؤكد») مالوش باجد أصلًا — لقطة ٩٣ لازم تثبت الغياب. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
 # (reviewed/no)، Nutella (unknown) — مش أسماء مخترعة.
 # اللقطة بتحط شرطها على عنصر موجود في الشيت بس («حقوقك كمستهلك»)، والحكم بيتأكد من نفس الشجرة
 # في ملف جانبها — لأن الباجد نفسه مرسوم على كروت الدليل كمان، فلو كان هو الشرط اللقطة تقدر تبقى
@@ -1085,7 +1085,8 @@ PYCARD
 set_lang dark en
 products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
 products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
-products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# 93: منتج بلا حكم — الباجد لازم يبقى غايب، فالمتوقع في 93-...-badge.txt هو «مش موجود».
+products_sheet 93-sheet-en-noverdict "nutella" 'Boycotted|Not boycotted|not confirmed'
 # (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
 # لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
 # اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.

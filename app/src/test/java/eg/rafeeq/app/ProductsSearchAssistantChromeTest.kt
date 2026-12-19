@@ -35,9 +35,9 @@ class ProductsSearchAssistantChromeTest {
                 ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to "164")),
             )
             assertEquals(
-                "Not on the boycott list — not confirmed 6189",
+                "Other products 6189",
                 ProductsSearchAssistantChrome.tr(
-                    "مش في قائمة المقاطعة — غير مؤكد {count}",
+                    "باقي المنتجات {count}",
                     mapOf("count" to "6189"),
                 ),
             )
