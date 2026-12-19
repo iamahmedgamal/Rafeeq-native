@@ -87,10 +87,14 @@ object ProfileLane : LaneEntry {
         var adhanChoice by remember { mutableStateOf(AdhanSounds.loadChoice(services.store)) }
         var adhanPreviewId by rememberSaveable { mutableStateOf<String?>(null) }
         val adhanScope = rememberCoroutineScope()
-        // The catalogue is offered in full: a recording downloads once when picked
-        // (AdhanAudioStore) and then plays offline. The default row stays selected
-        // until the user picks a recording — nothing downloads or sounds by itself.
-        val rawExists: (String) -> Boolean = remember { { _: String -> true } }
+        // The recordings are bundled now (res/raw: ahmed_al_imadi, mishary_afasy_fajr, dua_after_adhan,
+        // the same files the site publishes), so a row is offered when its recording is really in the build -
+        // the real lookup, not the `{ _ -> true }` that offered rows for files that never shipped and left
+        // every pick silent. A recording the build does not carry can still be downloaded on pick
+        // (AdhanAudioStore), and if that fails the sheet says so instead of pretending.
+        val rawExists: (String) -> Boolean = remember(ctx) {
+            { rawName: String -> ctx.resources.getIdentifier(rawName, "raw", ctx.packageName) != 0 }
+        }
         // Android 13+ needs the runtime notification permission before the test notification can post.
         val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) notifActions.testNotification()

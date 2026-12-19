@@ -420,3 +420,7 @@ app/src/main/java/eg/rafeeq/app/community/CommunityLogic.kt
 # Crash hardening on «حسابي» (main, 19 Dec): a key stored under another type by an older version made
 # getString throw ClassCastException on the main thread. Reads now fail into SealHealth instead.
 app/src/main/java/eg/rafeeq/app/storage/SealedPrefs.kt
+# The three adhan recordings are bundled now (same files the site publishes, taken from iamahmedgamal/
+# Rafeeq at 1089f85), and the picker's rawExists does a real resource lookup instead of saying yes to
+# every name (main, 19 Dec).
+app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt
