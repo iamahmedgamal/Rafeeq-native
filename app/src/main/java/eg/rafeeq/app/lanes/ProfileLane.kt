@@ -151,9 +151,12 @@ object ProfileLane : LaneEntry {
         val urlOpener = eg.rafeeq.app.core.rememberUrlOpener()
         LaunchedEffect(au?.uid) {
             if (au == null) { delState = ""; return@LaunchedEffect }
-            val tok = services.auth.idToken()
-            val r = try { services.http.postJson("/api/account", org.json.JSONObject().put("action", "deletion_status"), if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap()) } catch (e: Exception) { null }
-            val req = r?.optJSONObject("request")
+            // One implementation of the account-deletion calls, shared with its test (main, 20 Dec): the lane
+            // used to hand-write three copies of this, so a fix landed in one and was missed in the others.
+            val req = eg.rafeeq.app.profile.AccountDeletionRequest.status(
+                token = { services.auth.idToken() },
+                http = { path, body, headers -> try { services.http.postJson(path, body, headers) } catch (e: Exception) { null } },
+            )
             delState = req?.optString("state") ?: ""
             delScheduled = req?.optString("scheduledFor")?.take(10) ?: ""
         }
@@ -284,15 +287,14 @@ object ProfileLane : LaneEntry {
             hasDriveBackup = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store) != null,
             onDeleteConfirmed = { driveToo ->
                 scope.launch {
-                    val tok = services.auth.idToken()
                     // Queue, not instant delete: recorded now, executed after 7 days, cancellable until then.
                     // Nothing is wiped or signed out here, and the Drive folder is not touched yet: cancelling
                     // must leave the account exactly as it was. vaultDecision records the person's choice.
-                    val body = org.json.JSONObject().put("action", "request_deletion").put("confirm", true)
-                        .put("source", "app").put("vaultDecision", if (driveToo) "delete" else "keep")
-                    val r = try {
-                        services.http.postJson("/api/account", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
-                    } catch (e: Exception) { null }
+                    val r = eg.rafeeq.app.profile.AccountDeletionRequest.request(
+                        vaultDecision = if (driveToo) "delete" else "keep",
+                        token = { services.auth.idToken() },
+                        http = { path, body, headers -> try { services.http.postJson(path, body, headers) } catch (e: Exception) { null } },
+                    )
                     val sent = r?.optBoolean("ok") == true
                     if (sent) {
                         delState = r?.optJSONObject("request")?.optString("state") ?: "requested"
@@ -346,11 +348,13 @@ object ProfileLane : LaneEntry {
                         eg.rafeeq.app.ui.kit.RfButtonSecondary(LanesChrome.tr("إلغاء طلب الحذف"), onClick = {
                             scope.launch {
                                 delCancelMsg = ""
-                                val tok = services.auth.idToken()
-                                val r = try { services.http.postJson("/api/account", org.json.JSONObject().put("action", "cancel_deletion"), if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap()) } catch (e: Exception) { null }
                                 // A failed cancel must say so: silence here reads as success
                                 // while the 7-day clock keeps running.
-                                if (r?.optBoolean("ok") == true) delState = "cancelled"
+                                val cancelled = eg.rafeeq.app.profile.AccountDeletionRequest.cancel(
+                                    token = { services.auth.idToken() },
+                                    http = { path, body, headers -> try { services.http.postJson(path, body, headers) } catch (e: Exception) { null } },
+                                )
+                                if (cancelled) delState = "cancelled"
                                 else delCancelMsg = LanesChrome.tr("تعذر إلغاء طلب الحذف. الطلب لسه مسجل وهيتنفذ في معاده لو ما اتلغاش. جرّب تاني أو الغيه من الموقع.")
                             }
                         })

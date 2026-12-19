@@ -108,7 +108,9 @@ fun ProfileHost(
             SectionTitle(HomeProfileChrome.tr("طلب حذف الحساب"))
             MutedText(HomeProfileChrome.tr("حسابك وبياناتك على الجهاز زي ما هما لحد يوم التنفيذ."))
             Spacer(Modifier.height(6.dp))
-            MutedText(if (deleteOutcome.requestSent) HomeProfileChrome.tr("طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من حسابي أو من الموقع.") else HomeProfileChrome.tr("الطلب ما اتسجلش، وحسابك زي ما هو. حاول تاني أو كمّل من صفحة حذف الحساب."))
+            // One sentence, owned by the tested object (main, 20 Dec): the same outcome used to be written twice,
+            // here and in AccountDeletionRequest.outcomeTextAr, so the two could drift apart.
+            MutedText(AccountDeletionRequest.outcomeTextAr(deleteOutcome.requestSent))
             Spacer(Modifier.height(6.dp))
             MutedText(HomeProfileChrome.tr("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب."))
             Spacer(Modifier.height(6.dp))

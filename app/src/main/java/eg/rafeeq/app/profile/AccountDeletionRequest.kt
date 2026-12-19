@@ -32,6 +32,50 @@ object AccountDeletionRequest {
         }
     }
 
+    /**
+     * The two other calls the lane used to write inline: reading the request's state, and cancelling it.
+     *
+     * Same rule as [send] - the token is read here, a failure is a failure, and the caller is never told a
+     * request went through when it did not. The lane supplies its own http; tests supply fakes.
+     */
+    suspend fun post(
+        action: String,
+        token: suspend () -> String?,
+        body: org.json.JSONObject = org.json.JSONObject(),
+        http: suspend (path: String, body: org.json.JSONObject, headers: Map<String, String>) -> org.json.JSONObject?,
+    ): org.json.JSONObject? {
+        val tok = try { token() } catch (e: Exception) { null } ?: return null
+        if (tok.isBlank()) return null
+        return try {
+            http(PATH, body.put("action", action), mapOf("Authorization" to "Bearer $tok"))
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** The request object as the server reports it, or null when there is none / the read failed. */
+    suspend fun status(
+        token: suspend () -> String?,
+        http: suspend (path: String, body: org.json.JSONObject, headers: Map<String, String>) -> org.json.JSONObject?,
+    ): org.json.JSONObject? = post(STATUS_ACTION, token, org.json.JSONObject(), http)?.optJSONObject("request")
+
+    /** The delete request itself: recorded now, executed after seven days, cancellable until then. */
+    suspend fun request(
+        vaultDecision: String,
+        token: suspend () -> String?,
+        http: suspend (path: String, body: org.json.JSONObject, headers: Map<String, String>) -> org.json.JSONObject?,
+    ): org.json.JSONObject? = post(
+        ACTION, token,
+        org.json.JSONObject().put("confirm", true).put("source", "app").put("vaultDecision", vaultDecision),
+        http,
+    )
+
+    /** Cancelling before execution. True only when the server confirmed it. */
+    suspend fun cancel(
+        token: suspend () -> String?,
+        http: suspend (path: String, body: org.json.JSONObject, headers: Map<String, String>) -> org.json.JSONObject?,
+    ): Boolean = post(CANCEL_ACTION, token, org.json.JSONObject(), http)?.optBoolean("ok") == true
+
     fun outcomeTextAr(requestSent: Boolean): String =
         if (requestSent)
             HomeProfileChrome.tr("طلبك مسجل، هيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ من هنا أو من الموقع.")

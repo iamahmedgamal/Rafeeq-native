@@ -478,3 +478,7 @@ app/src/test/resources/community_fx.json  # نصوص خطأ الفيد بالع�
 # بتفضل مدمجة ومعروضة كاختيار في إعدادات الصلاة.
 app/src/main/java/eg/rafeeq/app/profile/AdhanSounds.kt
 app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt
+# Account-deletion calls go through the tested object (main, 20 Dec): ProfileLane's three hand-written copies
+# and ProfileHost's duplicate sentence now come from AccountDeletionRequest.
+app/src/main/java/eg/rafeeq/app/profile/AccountDeletionRequest.kt
+app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt
