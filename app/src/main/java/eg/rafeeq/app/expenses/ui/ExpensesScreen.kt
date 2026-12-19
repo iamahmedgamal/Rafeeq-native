@@ -228,7 +228,9 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             if (period != null) MutedText(ExpensesChrome.tr("من {start} لحد {end}", mapOf("start" to ExpensesLog.fmtDay(period.start), "end" to ExpensesLog.fmtDay(lastDay))))
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Nothing spent yet: two «0.00» columns say the same nothing twice, and the card already carries the
+            // month's 0.00 above and «لسه مفيش مصروفات في الشهر ده» below (Muse removal list, item 9).
+            if (sum.spent > 0.0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
                     MutedText(ExpensesChrome.tr("النهارده"))
                     Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(sum.today)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
