@@ -289,6 +289,28 @@ object ProductLogic {
      * then «مقاطعة» before «مش في قائمة المقاطعة», then name. Searching: the
      * closest name first (exact, then prefix, then contains), then verdict, name.
      */
+    /**
+     * THE classification predicate: the chip's count, the list's filter, the
+     * badge and the share card all read this one function. Two places had
+     * their own reading of "no verdict" and the directory printed a number
+     * next to a badge that counted something else (Muse, 2026-12-19, item 13:
+     * «فلترا مش مقاطعة وباقي المنتجات مش على نفس شرط الباجد»).
+     *
+     * CLASS_UNCLASSIFIED ("unclassified") is the remainder: anything that is
+     * neither listed nor reviewed — including a future pack's unknown label.
+     * It is never a verdict, so nothing may render it as one.
+     */
+    fun matchesClassification(product: Product, classification: String): Boolean = when (classification) {
+        CLASS_ALL -> true
+        CLASS_LISTED -> product.classification == CLASS_LISTED
+        CLASS_REVIEWED -> product.classification == CLASS_REVIEWED
+        else -> product.classification != CLASS_LISTED && product.classification != CLASS_REVIEWED
+    }
+
+    /** The number on a chip: the same predicate the chip's filter selects with. */
+    fun countFor(products: List<Product>, classification: String): Int =
+        products.count { matchesClassification(it, classification) }
+
     fun filter(
         products: List<Product>,
         query: String,
@@ -296,7 +318,7 @@ object ProductLogic {
         category: String,
     ): List<Product> {
         val matched = products.filter { product ->
-            (classification == CLASS_ALL || product.classification == classification) &&
+            matchesClassification(product, classification) &&
                 (category == CATEGORY_ALL || product.category == category) &&
                 matchesQuery(product, query)
         }

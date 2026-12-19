@@ -146,7 +146,12 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
 fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     if (!open) return
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose), contentAlignment = Alignment.BottomCenter) {
+        // The sheet window is edge-to-edge: without these two the panel sat against the status
+        // bar at the top and its last row (the domain line) slid under the navigation bar
+        // (Muse, 2026-12-19: «شيت المصادر لازق بشريط النظام والدومين متغطي»). Insets go on the
+        // host box, so a tall panel is measured inside the bars instead of under them, and the
+        // panel keeps its own 32dp bottom breathing space above the gesture area.
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).statusBarsPadding().navigationBarsPadding().clickable(onClick = onClose), contentAlignment = Alignment.BottomCenter) {
             PfSheetPanel(title, onClose, Modifier.heightIn(max = 640.dp).clickable(enabled = false) {}, content = content)
         }
     }

@@ -167,16 +167,19 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         scanning = false
     }
 
+    // One call, one predicate: the list, the chips and their numbers all come
+    // from ProductLogic.matchesClassification (item 13). The old branch filtered
+    // the remainder by hand here, so the chip could count a different set than
+    // the list showed.
     val results = remember(products, query, classification, category) {
-        if (classification == CLASS_UNCLASSIFIED) {
-            ProductLogic.filter(products, query, ProductLogic.CLASS_ALL, category)
-                .filter {
-                    it.classification != ProductLogic.CLASS_LISTED &&
-                        it.classification != ProductLogic.CLASS_REVIEWED
-                }
-        } else {
-            ProductLogic.filter(products, query, classification, category)
-        }
+        ProductLogic.filter(products, query, classification, category)
+    }
+    // The number beside a filter is the size of the set that filter selects
+    // under the current search and category (item 14: «الكل» printed the whole
+    // catalogue while the search showed fewer). With no search this is the
+    // catalogue: 211 + 164 + 6189 = 6564.
+    val countBase = remember(products, query, category) {
+        ProductLogic.filter(products, query, ProductLogic.CLASS_ALL, category)
     }
     val filterListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
@@ -227,8 +230,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // just stops costing ~64dp before the first product for
                 // everyone who never types a code (search itself
                 // already matches barcode digits).
-                val listedCount = products.count { it.classification == ProductLogic.CLASS_LISTED }
-                val reviewedCount = products.count { it.classification == ProductLogic.CLASS_REVIEWED }
+                // Every number below is ProductLogic.countFor over the same
+                // base the list is drawn from, so chip == filter == number.
+                val allCount = countBase.size
+                val listedCount = ProductLogic.countFor(countBase, ProductLogic.CLASS_LISTED)
+                val reviewedCount = ProductLogic.countFor(countBase, ProductLogic.CLASS_REVIEWED)
+                val remainderCount = ProductLogic.countFor(countBase, CLASS_UNCLASSIFIED)
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -269,7 +276,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     ChipScrollRow(filterListState) {
                         item {
                             RfChip(
-                                ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to products.size)),
+                                ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to allCount)),
                                 classification == ProductLogic.CLASS_ALL,
                             ) { classification = ProductLogic.CLASS_ALL }
                         }
@@ -289,7 +296,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             RfChip(
                                 ProductsSearchAssistantChrome.tr(
                                     "باقي المنتجات {count}",
-                                    mapOf("count" to (products.size - listedCount - reviewedCount)),
+                                    mapOf("count" to remainderCount),
                                 ),
                                 classification == CLASS_UNCLASSIFIED,
                             ) { classification = CLASS_UNCLASSIFIED }

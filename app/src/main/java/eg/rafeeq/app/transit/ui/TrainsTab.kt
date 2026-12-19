@@ -36,8 +36,6 @@ private fun JMap.s(k: String) = T.strOr(this[k])
     // Fusion gap between cards; the screen margin is the scaffold's 16dp.
     Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
         EnrDatedSamples(repo)
-        Amber(TransitServicesChrome.tr("الدليل السابق ومحطاته، غير مراجع بالكامل"))
-        Amber(TransitServicesChrome.tr("الدليل اللي تحت فيه مواعيد قديمة أو متعارضة — العينات المؤرخة فوق هي المرجع، واتأكد قبل الحجز."))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(periods) { (k, l) -> TChip(l, period == k) { period = k } } }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(TransitServicesChrome.tr(c.s("label")), cls == c.s("id")) { cls = c.s("id") } } }
         FusionPanel {
@@ -50,6 +48,8 @@ private fun JMap.s(k: String) = T.strOr(this[k])
             val enrEngine = remember(from, to) { TransitLiveWiring.enrEngine({ from }, { to }) }
             LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — سكك حديد مصر"), enrEngine, "enr", from, to)
         }
+        Amber(TransitServicesChrome.tr("الدليل السابق ومحطاته، غير مراجع بالكامل"))
+        Amber(TransitServicesChrome.tr("الدليل اللي تحت فيه مواعيد قديمة أو متعارضة — العينات المؤرخة فوق هي المرجع، واتأكد قبل الحجز."))
         if (rows.isEmpty()) Muted(TransitServicesChrome.tr("مفيش قطارات مطابقة للبحث ده."))
         rows.forEach { (i, leg) -> val t = trains[i]
             val flag = repo.enr.recordFlag(t)

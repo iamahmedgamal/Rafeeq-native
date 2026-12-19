@@ -116,7 +116,12 @@ object ShareCards {
 
     fun product(name: String, verdict: String, category: String, origin: String, alternatives: List<String>, english: Boolean = false): Spec {
         val rows = mutableListOf<Row>()
-        if (verdict.isNotBlank()) rows += Row(if (english) "Verdict" else "الحكم", verdict)
+        // A product with no settled verdict shares no verdict line AND no
+        // verdict footnote: the footnote used to print «الحكم حسب بيانات رفيق
+        // وقت المشاركة» under a card that carried no verdict at all, which
+        // reads as a verdict by implication (Muse, 2026-12-19, item 11).
+        val hasVerdict = verdict.isNotBlank()
+        if (hasVerdict) rows += Row(if (english) "Verdict" else "الحكم", verdict)
         if (category.isNotBlank()) rows += Row(if (english) "Category" else "التصنيف", category)
         // Origin/alternative values are Arabic record data: labelled, not translated.
         if (origin.isNotBlank()) rows += Row(if (english) "Origin (Arabic source)" else "المنشأ", origin)
@@ -128,11 +133,12 @@ object ShareCards {
             rows = rows,
             // EN footnote carries the hedge so "Not boycotted" never
             // travels as an unqualified clean bill.
-            footnote = if (english) {
-                "Verdict from Rafeeq data at share time; it may change. " +
+            footnote = when {
+                !hasVerdict -> if (english) "Data from Rafeeq's product guide at share time; it may change."
+                               else "البيانات من دليل رفيق وقت المشاركة، وممكن تتحدث."
+                english -> "Verdict from Rafeeq data at share time; it may change. " +
                     "Not being on the boycott list doesn't mean it isn't boycotted."
-            } else {
-                "الحكم حسب بيانات رفيق وقت المشاركة، وممكن يتحدث."
+                else -> "الحكم حسب بيانات رفيق وقت المشاركة، وممكن يتحدث."
             },
             english = english,
         )

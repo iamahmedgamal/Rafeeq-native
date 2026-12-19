@@ -102,7 +102,11 @@ import eg.rafeeq.app.ui.theme.selectedText
             Spacer(Modifier.width(6.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(max = 320.dp)) {
+        // The station picker opened as a two-row strip (Muse, 2026-12-19): the popup was only as
+        // tall as the room under the anchor, so a list of every station read as two options. A
+        // floor of five rows (240dp) makes it a list; the ceiling keeps it on one screen and the
+        // popup still flips above the field when the field sits low.
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(min = 220.dp, max = 320.dp).heightIn(min = 240.dp, max = 400.dp)) {
             options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = { onSelect(o); open = false }) }
         }
     }
