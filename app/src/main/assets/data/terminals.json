@@ -7,14 +7,15 @@
   "fares": "مفيش أجرة في الداتا: تعريفة المحافظة في حقل tariff بحالتها وصفحتها، والأرقام مش منقولة.",
   "counts": {
    "terminals": 323,
-   "joined": 239,
-   "name": 75,
+   "joined": 252,
+   "name": 88,
    "geo150": 39,
    "name_union": 72,
    "geo_union": 53,
-   "unjoined": 84,
-   "lines": 677,
-   "droppedBeyond1km": 15
+   "unjoined": 71,
+   "lines": 703,
+   "droppedBeyond1km": 15,
+   "joinedByHandReview": 13
   }
  },
  "lines": {
@@ -694,7 +695,33 @@
   "P_O_14_IG027": "الحي العاشر (مدينة نصر) - المنيب",
   "CTA_M_161": "الكيلو أربعة و نص - كوبري عرابي",
   "dzTiXNOiyKbSpiehbFk-a": "Hanuvil - Train Station (El-Shohada Square)",
-  "P_O_14_IC076": "المرج الجديد - ليلة القدر"
+  "P_O_14_IC076": "المرج الجديد - ليلة القدر",
+  "CTA_83": "أم بيومي (منطي) - عمرو بن العاص",
+  "CTA_1021": "الحي الثامن (مدينة نصر) - التبة - امبابة",
+  "ctcoGGvDNd93MT5czSIi7": "الوراق - مساكن الشروق",
+  "CTA_M_201": "التجنيد (الرماية) - الوراق",
+  "XXk6QOM27EiINNJVOjcue": "التجنيد (الرماية) - ميدان الجيزة",
+  "y-_-0L2mPQ5hq9U3U_Nk3": "التجنيد (الرماية) - ميدان الحجاز",
+  "P_O_14_IG012": "الوراق - عبد المنعم رياض",
+  "P_O_14_GZ017": "الوراق - ميدان الجيزة",
+  "P_O_14_QA006": "ابو زعبل - الخانكة",
+  "CTA_531": "أم بيومي (منطي) - العتبة",
+  "d-Goa1xpnuFiRnI_5i9Uy": "التجنيد (الرماية) - كلية الزراعة (جامعة القاهرة)",
+  "ghUS4XUgfmpDNLCwwFfTq": "الحي الثامن (مدينة نصر) - التبة - العتبة",
+  "U12iA-JAJn3HecabkdSeW": "الوراق - امبابة",
+  "llujnjcOUaGBRa_Jecss3": "El-Awayed - El-Sa'ah (Clock Square)",
+  "COOP_GZ029": "التجنيد (الرماية) - ميدان الجيزة",
+  "9Ge1SSHI5IgHaGIK61A7q": "Abo Soliman - El-Sa'ah (Clock Square)",
+  "CTA_900": "التجنيد (الرماية) - عبد المنعم رياض",
+  "AsBiwEEcVj3jrx8lh9jms": "أم بيومي (منطي) - العتبة",
+  "d1tk5YD606wPnGF4CLm4i": "El-Mawqaf El-Geded - Sidi Gabir",
+  "P_O_14_IG039": "العتبة - الوراق",
+  "8RI-aNmJq8pcth5IxMf8T": "ابو زعبل - المرج الجديد",
+  "CTA_65": "الحي الثامن (مدينة نصر) - التبة - عمرو بن العاص",
+  "9vBFhlX-T17hM_HD2xuxr": "التجنيد (الرماية) - المؤسسة",
+  "BV3Lpd-u_IqoQTTAGrXsT": "التجنيد (الرماية) - العتبة",
+  "lwOCQWwxGYT5NrsJbZAqU": "ابو زعبل - السلام (العاشر من رمضان الجديد)",
+  "Z2RSwdOqb-nYzFdq9dXUL": "المؤسسة - الوراق"
  },
  "terminals": [
   {
@@ -706,10 +733,13 @@
    "kind": "موقف",
    "lat": 31.227972,
    "lng": 29.983343,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "9Ge1SSHI5IgHaGIK61A7q",
+    "llujnjcOUaGBRa_Jecss3"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -721,7 +751,8 @@
     "pageUrl": "http://www.alexandria.gov.eg/MainPage/DispAlex_2017.aspx?ID=17665",
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
-   }
+   },
+   "matchedStop": "Abu Suliman"
   },
   {
    "id": "tfc_alex_15",
@@ -1361,10 +1392,13 @@
    "kind": "موقف",
    "lat": 31.17733,
    "lng": 29.915595,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "d1tk5YD606wPnGF4CLm4i",
+    "tv4mLSYvBC5Q4aSnL5h83"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -1376,7 +1410,8 @@
     "pageUrl": "http://www.alexandria.gov.eg/MainPage/DispAlex_2017.aspx?ID=17665",
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
-   }
+   },
+   "matchedStop": "El Mawqaf El Geded"
   },
   {
    "id": "tfc_alex_24",
@@ -2113,10 +2148,12 @@
    "kind": "موقف",
    "lat": 31.208397,
    "lng": 29.964648,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "kdziSzfhBj4JiBeVoloxo"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -2128,7 +2165,8 @@
     "pageUrl": "http://www.alexandria.gov.eg/MainPage/DispAlex_2017.aspx?ID=17665",
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
-   }
+   },
+   "matchedStop": "Green Plaza"
   },
   {
    "id": "tfc_alex_34",
@@ -2587,10 +2625,14 @@
    "kind": "موقف",
    "lat": 30.146885,
    "lng": 31.251169,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "AsBiwEEcVj3jrx8lh9jms",
+    "CTA_531",
+    "CTA_83"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -2602,7 +2644,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Om Bayoumi Station"
   },
   {
    "id": "tfc_gcr_195",
@@ -2839,10 +2882,14 @@
    "kind": "موقف",
    "lat": 30.251092,
    "lng": 31.352708,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "8RI-aNmJq8pcth5IxMf8T",
+    "P_O_14_QA006",
+    "lwOCQWwxGYT5NrsJbZAqU"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -2854,7 +2901,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Abou Zaabal"
   },
   {
    "id": "tfc_gcr_127",
@@ -3515,10 +3563,20 @@
    "kind": "موقف",
    "lat": 29.98075,
    "lng": 31.110727,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "9vBFhlX-T17hM_HD2xuxr",
+    "BV3Lpd-u_IqoQTTAGrXsT",
+    "COOP_GZ029",
+    "CTA_1118",
+    "CTA_900",
+    "CTA_M_201",
+    "XXk6QOM27EiINNJVOjcue",
+    "d-Goa1xpnuFiRnI_5i9Uy",
+    "y-_-0L2mPQ5hq9U3U_Nk3"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -3530,7 +3588,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Tagneed"
   },
   {
    "id": "tfc_gcr_60",
@@ -3679,10 +3738,14 @@
    "kind": "موقف",
    "lat": 30.059867,
    "lng": 31.380246,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "CTA_1021",
+    "CTA_65",
+    "ghUS4XUgfmpDNLCwwFfTq"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -3694,7 +3757,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Al Tabba (Nasr City)"
   },
   {
    "id": "tfc_gcr_124",
@@ -5505,10 +5569,12 @@
    "kind": "موقف",
    "lat": 30.037539,
    "lng": 31.372483,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "P_O_14_IC050"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -5520,7 +5586,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Waha Garage (Nasr City)"
   },
   {
    "id": "tfc_gcr_154",
@@ -5560,10 +5627,21 @@
    "kind": "موقف",
    "lat": 30.110643,
    "lng": 31.209523,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "P_O_14_GZ016",
+    "P_O_14_GZ017",
+    "P_O_14_IG012",
+    "P_O_14_IG039",
+    "SI9aO3R9Vl4yBxUdPoO7K",
+    "U12iA-JAJn3HecabkdSeW",
+    "Z2RSwdOqb-nYzFdq9dXUL",
+    "ctcoGGvDNd93MT5czSIi7",
+    "qF9eq082_adr4tlPXHbat",
+    "r2vpERz_TL7ahX5F7dvh9"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -5575,7 +5653,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Al Warraq Station"
   },
   {
    "id": "tfc_gcr_238",
@@ -6057,10 +6136,12 @@
    "kind": "موقف",
    "lat": 30.111106,
    "lng": 31.196777,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "wYawpUlAxZrHlVxizOLid"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -6072,7 +6153,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Jazirat Mohamed"
   },
   {
    "id": "tfc_gcr_346",
@@ -6760,10 +6842,14 @@
    "kind": "موقف",
    "lat": 30.072565,
    "lng": 31.341743,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "3Yvct3Jc-AgCLWnx8iJb-",
+    "M72HU9kmUJZ6FhQHG_GpP",
+    "P_O_14_CA082"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -6775,7 +6861,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "City Stars Mall"
   },
   {
    "id": "tfc_gcr_200",
@@ -7462,10 +7549,12 @@
    "kind": "موقف",
    "lat": 29.983695,
    "lng": 31.316516,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "30QI2WFsvNrXncGOrD-Yl"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -7477,7 +7566,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Carrefour Maadi (Ring Rd.)"
   },
   {
    "id": "tfc_gcr_128",
@@ -8984,10 +9074,12 @@
    "kind": "موقف",
    "lat": 29.922428,
    "lng": 30.94085,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "BOX_6O028"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -8999,7 +9091,8 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "matchedStop": "Masaken Othman"
   },
   {
    "id": "tfc_gcr_225",
