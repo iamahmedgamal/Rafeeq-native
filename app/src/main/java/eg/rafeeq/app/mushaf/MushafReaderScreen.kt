@@ -405,7 +405,7 @@ fun MushafReaderScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(colors.bg)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -415,7 +415,25 @@ fun MushafReaderScreen(
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption)
                 )
                 if (onRetryAyahinfo != null) {
-                    TextButton(onClick = onRetryAyahinfo, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                    // Muse, 2026-12-19: «نزّلها» read as a lost word, not a button — a TextButton draws no
+                    // edge, so the only action in the banner looked like part of the sentence. It is now the
+                    // same bordered chip the top bar uses (48dp tall, 13dp radius, icon + word), so the one
+                    // thing you can press in this banner looks pressable.
+                    OutlinedButton(
+                        onClick = onRetryAyahinfo,
+                        colors = outlinedColors,
+                        shape = RoundedCornerShape(13.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Icon(
+                            painterResource(eg.rafeeq.app.R.drawable.lucide_download),
+                            contentDescription = null,
+                            tint = colors.accentText,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
                         Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
                     }
                 }
