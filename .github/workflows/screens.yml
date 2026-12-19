@@ -28,7 +28,7 @@ on:
         required: false
         default: ""
       shots:
-        description: "all | targeted | day | mushaf | night | english | enlight | sheets | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3"
+        description: "all | targeted | day | mushaf | night | english | enlight | sheets | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4"
         required: false
         default: "all"
       app_sha:
@@ -206,6 +206,7 @@ jobs:
             proof) LIST=scripts/expected-proof.txt ;;
             proof2) LIST=scripts/expected-proof2.txt ;;
             proof3) LIST=scripts/expected-proof3.txt ;;
+            proof4) LIST=scripts/expected-proof4.txt ;;
             delta) LIST=scripts/expected-delta.txt ;;
             enlight) LIST=scripts/expected-enlight.txt ;;
             sheets) LIST=scripts/expected-sheets.txt ;;
