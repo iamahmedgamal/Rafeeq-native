@@ -1757,6 +1757,21 @@ case_one ar 110-case "شهادة الميلاد المميكنة" 'اختار ح
 case_one en 112-case "شهادة الميلاد المميكنة" 'Choose your situation' 'Required Documents' 'مولود جديد'
 log "done"
 }
+# ============ ١٢) أسعار النقل من المنشور (١٩ ديسمبر) ============
+# اللوحة بقت تقرا الـindex من الموقع بدل الـasset، واللي المستخدم بيشوفه هو سطر التاريخ.
+# اللقطة بتحمل السطر، واللوج بيطبع التاريخ اللي على الشاشة عشان يتقارن بالمنشور (19/12/2026).
+prices_phase() {
+set_lang dark ar
+restart_home
+navtab transit
+sleep 3; clear_overlays || true
+tapscroll "أسعار أتوبيسات" >/dev/null 2>&1 || tapscroll "أسعار قطارات" >/dev/null 2>&1 || true
+sleep 5; clear_overlays || true
+probe 120-prices-ar 'أسعار (أتوبيسات|قطارات) ليوم' 25 'عينة' || true
+dump
+log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
+log "done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1770,6 +1785,7 @@ case "${PHASE:-all}" in
   diag2) diag2_phase ;;
   checklist) checklist_phase ;;
   caseflows) caseflows_phase ;;
+  prices) prices_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
