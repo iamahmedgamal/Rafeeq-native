@@ -27,6 +27,28 @@ class LrtCalculatorDataTest {
         assertTrue(ids.containsAll(listOf("lrt", "monorail_east", "monorail_west")))
     }
 
+    @Test fun theLivePackShapeCannotBlankTheTransitScreens() {
+        // The pack that is live today, byte for byte in shape: schemaVersion, class, version, publishedAt, rows
+        // and nothing else. No network key, no metro lines, no train stations.
+        val live = """{"schemaVersion":1,"class":"transitData","version":7,"publishedAt":"2026-12-10T10:00:00Z","rows":[]}"""
+        val merged = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(bundled().toString(), live, "transitData")
+        val data = TransitData(eg.rafeeq.app.transit.T.jmap(eg.rafeeq.app.transit.MiniJson.parse(merged)))
+        assertTrue("the three networks must survive the live pack", data.lrtAndMonorail.size >= 3)
+        assertTrue("metro lines must survive the live pack", data.metroLines.keys().hasNext())
+        val route = data.solveLrtOrMonorailRoute("lrt", "عدلي منصور", "مدينة الفنون والثقافة")
+        assertNotNull("the calculator must still solve on the live pack shape", route)
+        assertNotNull("with a fare, not just a station count", route?.fare)
+    }
+
+    @Test fun anEmptyPackAndANonJsonPackLeaveEveryKeyFromTheBundle() {
+        for (bad in listOf("""{}""", "not json at all", "")) {
+            val merged = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(bundled().toString(), bad, "transitData")
+            val data = TransitData(eg.rafeeq.app.transit.T.jmap(eg.rafeeq.app.transit.MiniJson.parse(merged)))
+            assertTrue("pack '$bad' must not remove the networks", data.lrtAndMonorail.size >= 3)
+            assertTrue("pack '$bad' must not remove the metro", data.metroLines.keys().hasNext())
+        }
+    }
+
     @Test fun aThinPackStillSolvesTheCalculatorsDefaultPair() {
         // Exactly what a pack published before LRT_AND_MONORAIL existed looks like.
         val merged = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(
