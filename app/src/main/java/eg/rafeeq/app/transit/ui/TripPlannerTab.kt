@@ -25,8 +25,15 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun TripPlannerTab(repo: TransitRepo) {
-    var from by rememberSaveable { mutableStateOf("القاهرة") }
-    var to by rememberSaveable { mutableStateOf("سوهاج") }
+    // No city is written in this screen (Ahmed, 19 Dec: «جرجا» was an example, not the goal). Both ends start
+    // EMPTY, so the screen never plans a trip nobody asked for, and the quick picks below come from the published
+    // city table instead of a list typed into the code.
+    var from by rememberSaveable { mutableStateOf("") }
+    var to by rememberSaveable { mutableStateOf("") }
+    val quickPickContext = androidx.compose.ui.platform.LocalContext.current
+    val quickPickCities = remember(quickPickContext) {
+        eg.rafeeq.app.transit.bus.quickCities(eg.rafeeq.app.transit.bus.GovernoratePickData.load(quickPickContext).cityTable)
+    }
     var timeText by rememberSaveable { mutableStateOf("") }
     val atMinutes = remember(timeText) {
         val latin = timeText.trim().map { ch ->
@@ -53,9 +60,11 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                 SearchField(from, { from = it }, tr("مدينة أو محطة"))
                 Bold(tr("رايح فين؟"))
                 SearchField(to, { to = it }, tr("مدينة أو محطة"))
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("سوهاج", "الإسكندرية", "الأقصر", "الغردقة").forEach { city ->
-                        TChip(tr(city), to == city) { to = city }
+                if (quickPickCities.isNotEmpty()) {
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        quickPickCities.forEach { city ->
+                            TChip(tr(city), to == city) { to = city }
+                        }
                     }
                 }
                 Bold(tr("عايز تتحرك حوالين الساعة كام؟"))

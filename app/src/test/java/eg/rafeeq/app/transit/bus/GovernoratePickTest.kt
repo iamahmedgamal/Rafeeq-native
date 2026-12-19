@@ -99,4 +99,30 @@ class GovernoratePickTest {
         assertEquals(null, table[normaliseBusPlaceName("سيشل امواج")]?.governorate)
         assertTrue(table.values.all { it.city.isNotBlank() })
     }
+
+    // ── the trip planner's quick picks come from the table, not from code ────────────────────────────────
+
+    @Test
+    fun quickPicksComeFromTheTableWithTheMostServedFirst() {
+        val table = mapOf(
+            normaliseBusPlaceName("القاهرة") to CityGovernorate("القاهرة", "القاهرة", "s", null, listOf("GoBus", "Super Jet")),
+            normaliseBusPlaceName("الغردقة") to CityGovernorate("الغردقة", "البحر الأحمر", "s", null, listOf("GoBus", "Super Jet")),
+            normaliseBusPlaceName("أسوان") to CityGovernorate("أسوان", "أسوان", "s", null, listOf("Super Jet")),
+            normaliseBusPlaceName("دهب") to CityGovernorate("دهب", "جنوب سيناء", "s", null, listOf("GoBus")),
+            normaliseBusPlaceName("سيشل امواج") to CityGovernorate("سيشل امواج", null, null, "مفيش مطابقة", listOf("GoBus")),
+        )
+        // Two-operator cities first, then one-operator ones; inside a group the order is the app's existing string
+        // ordering (the same plain sortedBy the picker already uses), and the unlinked city never appears.
+        assertEquals(listOf("الغردقة", "القاهرة", "أسوان", "دهب"), quickCities(table))
+        assertEquals(listOf("الغردقة", "القاهرة"), quickCities(table, limit = 2))
+        assertTrue(quickCities(table).none { it == "سيشل امواج" })
+    }
+
+    @Test
+    fun quickPicksAreEmptyWhenTheTableHasNoGovernoratedCity() {
+        val table = mapOf(
+            normaliseBusPlaceName("سيشل امواج") to CityGovernorate("سيشل امواج", null, null, null),
+        )
+        assertTrue(quickCities(table).isEmpty())
+    }
 }
