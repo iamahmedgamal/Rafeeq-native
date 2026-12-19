@@ -8,7 +8,10 @@ object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         "سعر الدولار مش منشور" to "The dollar rate is not published",
         "الدولار النهارده = {rate}" to "Dollar today = {rate}",
+        "الدولار" to "Dollar",
         "الدولار = {rate}" to "Dollar = {rate}",
+        "آخر تحديث: {date}" to "Last updated: {date}",
+        "سفر وفلوس" to "Travel and money",
         "آخر سعر {rate} · {date}" to "Last rate {rate} · {date}",
         "افتح البحث" to "Open search",
         // 17 Dec 2026: the home weather line. WMO code to label, shown beside the temperature and the city.

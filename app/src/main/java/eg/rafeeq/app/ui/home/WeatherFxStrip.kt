@@ -23,6 +23,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.mutedText
 
 data class WeatherNow(val city: String, val tempC: Int, val label: String, val stale: Boolean = false)
 
@@ -104,4 +105,50 @@ private fun dollarLine(fxLabel: String, updatedAt: Long?): String {
     // is the one exception — that is not a short chip, it is an answer we do not have.
     return if (hours == null || hours < 96) HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to fxLabel))
     else HomeProfileChrome.tr("سعر الدولار مش منشور")
+}
+
+/**
+ * What the dollar chip opens (Ahmed, 19 Dec): the rate, when it was published, and the way into «سفر وفلوس». The strip
+ * itself carries one short line and no explanations; the explanations are here, where he asked for them. Gold is not
+ * on this sheet because the app holds no gold source — a number invented here would be the worst kind of decoration.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOpenAbroad: () -> Unit) {
+    val p = LocalRafeeq.current
+    val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = p.paper) {
+        Column(
+            Modifier.fillMaxWidth().padding(RafeeqSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+        ) {
+            Text(
+                HomeProfileChrome.tr("الدولار"),
+                fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
+                fontWeight = FontWeight.ExtraBold, color = p.ink,
+            )
+            val rate = ExchangeDisplay.rateLabel(usdRate)
+            Text(
+                if (rate.isEmpty()) HomeProfileChrome.tr("سعر الدولار مش منشور")
+                else HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to rate)),
+                fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
+                fontWeight = FontWeight.ExtraBold, color = if (rate.isEmpty()) p.mutedText else p.brand,
+            )
+            if (updatedAt != null) {
+                val at = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.systemDefault())
+                Text(
+                    HomeProfileChrome.tr("آخر تحديث: {date}", mapOf(
+                        "date" to eg.rafeeq.app.transit.DateFormat.travelDayShort(at.toLocalDate())
+                    )),
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    color = p.mutedText,
+                )
+            }
+            eg.rafeeq.app.ui.kit.RfButton(
+                text = HomeProfileChrome.tr("سفر وفلوس"),
+                onClick = { onClose(); onOpenAbroad() },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }

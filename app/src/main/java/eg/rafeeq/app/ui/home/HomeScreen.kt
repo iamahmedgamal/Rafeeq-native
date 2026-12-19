@@ -129,7 +129,12 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             } else {
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
             }
-            WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
+            var fxSheet by remember { mutableStateOf(false) }
+            WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, onFx = { fxSheet = true }, onPlace = { onOpen("worship") })
+            if (fxSheet) {
+                // The chip is one short line; the detail it asks for is a sheet, not a screen away.
+                FxDetailsSheet(usdRate = usdRate, updatedAt = usdUpdatedAt, onClose = { fxSheet = false }, onOpenAbroad = { onOpen("abroad") })
+            }
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
             if ("expenses" !in disabledTabs) ExpensesHomeCard(expensesThisMonth, onClick = { onOpen("expenses") }, onAdd = { onOpen("expenses:add") })
