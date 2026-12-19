@@ -283,3 +283,5 @@ app/src/main/java/eg/rafeeq/app/transit/bus/BusModels.kt  # snapshotDepartAt: و
 app/src/test/java/eg/rafeeq/app/transit/bus/BusPlaceLabelTest.kt  # تست حارس من باتش وكيل النقل: اسم المحطة ما يطبعش «null» (19 ديسمبر)
 app/src/test/java/eg/rafeeq/app/transit/bus/GovernoratePickTest.kt  # تست من باتش وكيل النقل: «من»/«إلى» بالمحافظة (19 ديسمبر)
 app/src/test/java/eg/rafeeq/app/transit/bus/BusStationExpansionTest.kt  # تست من باتش وكيل النقل: توسيع مدينة سوبر جيت لمحطاتها (19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/transit/bus/GovernoratePick.kt  # منطق المحافظات من باتش وكيل النقل (19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/transit/bus/GovernoratePickData.kt  # بيانات المحافظات من باتش وكيل النقل (19 ديسمبر)
