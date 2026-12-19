@@ -859,7 +859,7 @@ private fun BusOperatorGroupSection(
                         BusAmber(
                             TransitServicesChrome.tr("الموقع ما ردّش، فدي عينة محفوظة مش رحلات حية: أسعار يوم ") +
                                 DateFormat.dmy(state.travelDate) +
-                                TransitServicesChrome.tr(". التوافر غير مؤكد، والمواعيد مش مذكورة في العينة."),
+                                TransitServicesChrome.tr(". التوافر يتأكد وقت الحجز، والمواعيد مش مذكورة في العينة."),
                         )
                     }
                     filterBusTripsByDepartAfter(state.trips, afterMinutes).forEach { trip ->
@@ -1090,7 +1090,7 @@ private fun BusSeatMapView(map: BusSeatMap) {
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
         BusMuted(
             TransitServicesChrome.tr("فاضي: {free} من {total} مقعد", mapOf("free" to (map.free), "total" to (map.total))) +
-                (if (map.unknown > 0) TransitServicesChrome.tr(" · {unknown} غير مؤكد", mapOf("unknown" to (map.unknown))) else ""),
+                (if (map.unknown > 0) TransitServicesChrome.tr(" · {unknown} يتأكد وقت الحجز", mapOf("unknown" to (map.unknown))) else ""),
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
@@ -1121,6 +1121,6 @@ private fun BusSeatMapView(map: BusSeatMap) {
                     }
                 }
         }
-        BusMuted(TransitServicesChrome.tr("المقاعد دي لحظة القراءة بس — ممكن تتغير. الأخضر فاضي، والرمادي محجوز، والذهبي غير مؤكد."))
+        BusMuted(TransitServicesChrome.tr("المقاعد دي لحظة القراءة بس — ممكن تتغير. الأخضر فاضي، والرمادي محجوز، والذهبي يتأكد وقت الحجز."))
     }
 }

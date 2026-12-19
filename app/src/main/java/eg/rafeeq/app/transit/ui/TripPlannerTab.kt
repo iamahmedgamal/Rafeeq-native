@@ -87,7 +87,7 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         Bold("${tr("قطار")} ${T.strOr(row["no"])} · ${T.strOr(row["type"])}", 13)
                         if (t.nextAfterDesired) SoftPill(tr("أقرب قيام بعد وقتك"))
-                        else if (T.truthy(row["unconfirmed"])) SoftPill(tr("غير مؤكد"))
+                        else if (T.truthy(row["unconfirmed"])) SoftPill(tr("راجع المحطة"))
                     }
                     Body("${t.boardAt} ${routeArrow()} ${t.alightAt}", bold = true)
                     Muted("${tr(if (t.boardIsOrigin) "قيام" else "قيام أول الخط")} ${T.strOr(row["dep"])} · ${tr(if (t.alightIsTerminus) "وصول" else "وصول آخر الخط")} ${T.strOr(row["arr"])}")

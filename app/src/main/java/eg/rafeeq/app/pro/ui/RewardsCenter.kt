@@ -71,7 +71,7 @@ private fun rewardTitle(row: Reward): String =
     if (eg.rafeeq.app.i18n.Strings.lang == "en" && row.titleEn.isNotBlank()) row.titleEn else row.title
 
 object NoRewardsApi : RewardsApi {
-    private val FAIL: String get() = ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال.")
+    private val FAIL: String get() = ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. أعد التحميل قبل أي استبدال.")
     override suspend fun store(): RewardsResult<RewardsStore> = RewardsResult.Err(FAIL)
     override suspend fun board(period: String): RewardsResult<List<BoardRow>> = RewardsResult.Err(FAIL)
     override suspend fun setVisible(visible: Boolean): RewardsResult<Unit> = RewardsResult.Err(FAIL)
@@ -162,7 +162,7 @@ fun RewardsCenter(
                     Text(ProTravelChrome.tr("سجّل دخول بجوجل عشان تتابع نقاطك."), fontSize = 14.sp, color = ink)
                 } else {
                     if (storeError) {
-                        Text(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال."), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                        Text(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. أعد التحميل قبل أي استبدال."), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
                         Btn(ProTravelChrome.tr("إعادة التحميل"), brand, ink, false) { storeAttempt += 1 }
                         if (fallbackCatalog.isNotEmpty()) {
                             Text(ProTravelChrome.tr("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)

@@ -100,7 +100,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 // Instinct 2026-12-09, answer 4: the SOURCE date under the fare, plus our reading date.
                 // No structured source date exists for these rows, so it renders «غير مذكور» — never
                 // guessed; the reading date is the row's fareVerifiedAt.
-                Muted((if (T.truthy(it["scheduleVerifiedAt"])) TransitServicesChrome.tr("الموعد المسجّل") else TransitServicesChrome.tr("موعد غير مؤكد (اتأكد من الشركة)")) + ": " + it.s("schedule").ifEmpty { TransitServicesChrome.tr("راجع الشركة") })
+                Muted((if (T.truthy(it["scheduleVerifiedAt"])) TransitServicesChrome.tr("الموعد المسجّل") else TransitServicesChrome.tr("موعد من الدليل (اتأكد من الشركة)")) + ": " + it.s("schedule").ifEmpty { TransitServicesChrome.tr("راجع الشركة") })
                 RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l) }
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
                 if (T.truthy(it["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات الخط من الدليل — اتأكد من الشركة قبل التحرك."))
@@ -246,9 +246,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 }
                 // Ahmed 2026-12-14: fare source/date/note live in «حسابي» > «مصادر المعلومات», not on the card.
                 if (T.truthy(b["note"])) Muted(b.s("note"))
-                if (b["contentEdit"] != null) ManualEntryNote(b, TransitServicesChrome.tr("تعديل يدوي غير مؤكد"), "")
-                if (T.truthy(b["unconfirmed"]) && b["contentEdit"] == null) Amber(TransitServicesChrome.tr("بيانات الخط غير مؤكدة رسمياً — اتأكد من التشغيل قبل التحرك."))
-                if (b["currentOperationConfirmed"] == false) Muted(if (b["contentEdit"] != null) TransitServicesChrome.tr("التشغيل الحالي غير مؤكد، راجع الجهة قبل التحرك.") else TransitServicesChrome.tr("مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي."))
+                if (b["contentEdit"] != null) ManualEntryNote(b, TransitServicesChrome.tr("تعديل يدوي — راجع الجهة"), "")
+                if (T.truthy(b["unconfirmed"]) && b["contentEdit"] == null) Amber(TransitServicesChrome.tr("بيانات الخط من الدليل — اتأكد من التشغيل قبل التحرك."))
+                if (b["currentOperationConfirmed"] == false) Muted(if (b["contentEdit"] != null) TransitServicesChrome.tr("راجع الجهة قبل التحرك للتشغيل الحالي.") else TransitServicesChrome.tr("مسار في وثيقة مؤرخة، مش تأكيد تشغيل حالي."))
             }
         }
         if (idx.size > shownCount) SmallButton(TransitServicesChrome.tr("عرض خطوط أكتر ({remaining} باقي)", mapOf("remaining" to (idx.size - shownCount))), { shownCount += 60 })
@@ -350,7 +350,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 }
             }
             val ver = h["verification"] as? Map<*, *>
-            if (T.truthy(h["unconfirmed"]) && ver?.get("status") != "official") Amber(TransitServicesChrome.tr("بيانات الموقف غير مؤكدة رسمياً — اتأكد من تشغيل الخطوط قبل التحرك."))
+            if (T.truthy(h["unconfirmed"]) && ver?.get("status") != "official") Amber(TransitServicesChrome.tr("بيانات الموقف من الدليل — اتأكد من تشغيل الخطوط قبل التحرك."))
             if (T.truthy(h["note"])) Muted(h.s("note"))
         }
     }

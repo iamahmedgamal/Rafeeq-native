@@ -127,7 +127,7 @@ object ProTravelChrome {
         "تعذر إتمام الشراء دلوقتي" to "The purchase could not be completed right now",
         "خطأ" to "Error",
         "تعذر الاتصال بالخادم" to "Could not connect to the server",
-        "تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال." to "Your balance and rewards could not be loaded. The balance is unconfirmed; reload before redeeming anything.",
+        "تعذر تحميل رصيدك والمكافآت. أعد التحميل قبل أي استبدال." to "Your balance and rewards could not be loaded. The balance is unconfirmed; reload before redeeming anything.",
         "تعذر تحميل رصيدك والمكافآت." to "Your balance and rewards could not be loaded.",
         "تعذر تحميل الترتيب." to "The leaderboard could not be loaded.",
         "تعذر إتمام العملية. جرّب تاني." to "The action could not be completed. Try again.",

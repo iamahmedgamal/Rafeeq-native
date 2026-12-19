@@ -19,7 +19,7 @@ object CatalogEvidence {
     fun label(state: String): String = when (state) {
         "recorded" -> TransitServicesChrome.tr("مراجعة مسجّلة")
         "stale" -> TransitServicesChrome.tr("مراجعة قديمة · محتاجة تحديث")
-        else -> TransitServicesChrome.tr("غير مؤكد")
+        else -> TransitServicesChrome.tr("راجع الجهة")
     }
 
     private val ISO = Regex("^\\d{4}-\\d{2}-\\d{2}$")
