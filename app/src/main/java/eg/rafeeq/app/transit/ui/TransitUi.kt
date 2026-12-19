@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Canvas
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
@@ -179,17 +180,23 @@ import androidx.compose.foundation.border
     onSelect: (String) -> Unit,
     label: (String) -> String = { it },
 ) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        TransitPlaceField(title, selected, placeholder, onClick = { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(max = 320.dp)) {
-            options.forEach { o ->
-                DropdownMenuItem(
-                    text = { Text(label(o), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    onClick = { onSelect(o); open = false },
-                )
-            }
+    // Muse, 20 Dec (items 13 and 40): the transit screens had three visual languages for one field - an empty
+    // box with a faint chevron here, floating text there, a filled field on SuperJet - and three shapes of swap
+    // button. This is now the same row SelectField draws, with the field's own title above it, so every transit
+    // field reads the same and looks tappable: a border, a bold value (or the placeholder in muted ink), a
+    // chevron, and a 48dp target.
+    val p = LocalRafeeq.current
+    Column(Modifier.fillMaxWidth()) {
+        if (title.isNotEmpty()) {
+            Text(
+                title,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = p.mutedText,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
         }
+        SelectField(options = options, selected = selected, onSelect = onSelect, label = { o -> if (o.isEmpty()) placeholder else label(o) }, modifier = Modifier.fillMaxWidth())
     }
 }
 

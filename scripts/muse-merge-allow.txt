@@ -544,3 +544,5 @@ app/src/main/java/eg/rafeeq/app/ui/kit/SourcesSheet.kt  # أولوية ١ عند
 app/src/main/java/eg/rafeeq/app/**/**: ٢٥ موضع حبر بـp.brand بدل p.brandText (تباين ٢٫٧٤:١ ← ١١٫١٨:١ في الليلي)  # أولوية ١ عند ميوز: نص/شيفرون باهت — قياس رقمي
 app/src/main/java/eg/rafeeq/app/share/ShareCardImage.kt  # حبر brandText بدل brand: 2.74:1 ← 11.18:1 على #0F292D، تحت حد 3:1 (ميوز أولوية ١)
 app/src/main/java/eg/rafeeq/app/tutorial/Tour.kt  # نفس السبب المقيس: حبر brand على خلفية ليلية = 2.74:1
+docs/data/microbus-2026-12-20.json  # بيانات ميكروباص: ٨٥٨ خط · ١٣٨٨٩ وقفة · ٧٥٦ موقف · ترددات · صفر أجرة (TfC، مش لايف)
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # بند ١٣+٤٠: حقل اختيار واحد في المواصلات بدل ثلاث لغات بصرية
