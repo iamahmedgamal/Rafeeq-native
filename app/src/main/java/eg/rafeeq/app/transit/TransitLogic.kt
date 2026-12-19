@@ -32,6 +32,13 @@ object DateFormat {
      * «2026-12-19» and the SuperJet card printed «19-12-2026», two shapes of the same day on two tabs of one
      * screen, and neither is how a date is written in Arabic (main, 19 Dec). One function, both cards.
      */
+    /** «17 ديسمبر» — the day and month alone, for a line that has no room for the year. */
+    fun travelDayShort(date: java.time.LocalDate): String {
+        val month = eg.rafeeq.app.i18n.GregorianMonths.of(date.monthValue)?.let { ExpensesChrome.tr(it) }
+            ?: date.monthValue.toString()
+        return "${eg.rafeeq.app.core.ArabicDigits.of(date.dayOfMonth)} $month"
+    }
+
     fun travelDay(date: java.time.LocalDate, today: java.time.LocalDate): String {
         val month = eg.rafeeq.app.i18n.GregorianMonths.of(date.monthValue)?.let { ExpensesChrome.tr(it) }
             ?: date.monthValue.toString()
