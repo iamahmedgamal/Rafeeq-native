@@ -6,11 +6,27 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Ahmed's rule: a recorded adhan is opt-in; the default alert never changes by itself. */
+/**
+ * The default adhan.
+ *
+ * SPEC CHANGED ON PURPOSE (main's decision, 19 Dec): a person who has never chosen starts on the full
+ * recording - Ahmed Al-Imadi for the five prayers, Mishary Alafasy for Fajr - because the app now carries
+ * those recordings in res/raw. The short voice alert is the fallback the service and the receiver post when
+ * a recording cannot play, not the default. The earlier rule ("a recording is opt-in") was written when the
+ * APK carried no recording at all; this replaces it.
+ */
 class AdhanDefaultTest {
-    @Test fun defaultChoiceIsNoRecording() {
-        assertEquals(AdhanSounds.ADHAN_NONE, AdhanSounds.AdhanChoice().sound)
-        assertNull(AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Fajr"))
+    @Test fun aNewPersonStartsOnTheFullRecording() {
+        assertEquals("ahmed_al_imadi", AdhanSounds.AdhanChoice().sound)
+        assertEquals("mishary_afasy_fajr", AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Fajr")?.id)
+        assertEquals("ahmed_al_imadi", AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Dhuhr")?.id)
+    }
+
+    @Test fun theStoredChoiceStillWins() {
+        // Somebody who picked the short alert keeps it: the default only applies when nothing is stored.
+        val chosen = AdhanSounds.sanitizeAdhanChoice(AdhanSounds.AdhanChoice(sound = AdhanSounds.ADHAN_NONE))
+        assertEquals(AdhanSounds.ADHAN_NONE, chosen.sound)
+        assertNull(AdhanSounds.soundForPrayer(chosen, "Fajr"))
     }
 
     @Test fun catalogueIsTheThreeRecordingsWithDownloadUrls() {

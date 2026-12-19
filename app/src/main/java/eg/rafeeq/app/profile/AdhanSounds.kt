@@ -35,6 +35,10 @@ object AdhanSounds {
 
     const val ADHAN_NONE = "none"
 
+    /** The default recording, and Fajr's own (main, 19 Dec). */
+    const val DEFAULT_SOUND = "ahmed_al_imadi"
+    val DEFAULT_PER_PRAYER: Map<String, String> = mapOf("Fajr" to "mishary_afasy_fajr")
+
     /** The choice key — its own key on purpose (see the class doc). */
     const val ADHAN_CHOICE_KEY = "rfq_adhan_sound_v1"
 
@@ -94,8 +98,18 @@ object AdhanSounds {
         return if (all != null && appliesTo(all, prayerKey)) all else null
     }
 
-    /** The choice: one recording for every prayer, plus per-prayer overrides. */
-    data class AdhanChoice(val sound: String = ADHAN_NONE, val perPrayer: Map<String, String> = emptyMap())
+    /**
+     * The choice: one recording for every prayer, plus per-prayer overrides.
+     *
+     * Main's decision (19 Dec): a person who has never chosen starts on the full recording — Ahmed Al-Imadi
+     * for the five prayers and Mishary Alafasy for Fajr — because the app now carries those recordings. The
+     * short voice alert is the fallback, not the default: it is what plays when a recording cannot (missing
+     * file, failed playback), which the service and the receiver both guarantee.
+     */
+    data class AdhanChoice(
+        val sound: String = DEFAULT_SOUND,
+        val perPrayer: Map<String, String> = DEFAULT_PER_PRAYER,
+    )
 
     /**
      * Sanitizes a stored choice: an unknown id — or the after-only dua as a

@@ -440,3 +440,7 @@ app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt
 app/src/main/java/eg/rafeeq/app/transit/GovernorateTerminals.kt
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitCatalogScreens.kt
 app/src/test/resources/i18n/transitservices-keys.txt
+# Default adhan = the full recording (main's decision, 19 Dec). The old test pinned "opt-in"; it is
+# rewritten with the decision written in its own comment.
+app/src/main/java/eg/rafeeq/app/profile/AdhanSounds.kt
+app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt
