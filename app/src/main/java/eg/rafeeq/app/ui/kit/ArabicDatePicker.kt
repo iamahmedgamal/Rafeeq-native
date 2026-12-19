@@ -2,6 +2,7 @@ package eg.rafeeq.app.ui.kit
 
 import android.content.res.Configuration
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -21,6 +22,7 @@ import java.util.Locale
  * sitting at the far LEFT of its row. The configuration here is what the picker reads its month names, weekday
  * letters, buttons and grid direction from, so it is set around the picker alone and nothing else changes.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
     if (Strings.lang != "ar") {
