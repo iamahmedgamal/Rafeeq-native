@@ -59,13 +59,17 @@ object DataPackUpdater {
             }
             // Data packs (bus lines, train fares, services, products) in their own hash pointer: the int pointer
             // the bundled loaders read is never touched, so a publish here cannot drop an installed int diff.
-            // A publish in the wrong shape is refused by installHashData, not mapped by guesswork.
+            // A publish in the wrong shape is refused by installHashData, not mapped by guesswork — and a
+            // refusal counts as a failure, so the check is not stamped and the next start tries again.
             for (pack in DataPacks.REGISTRY.filter { it.id in DataPacks.HASH_DATA_PACK_IDS }) {
                 val hash = apiPacks.optString(pack.id, "").trim()
                 if (hash.isEmpty() || !DataPacks.isDocumentHash(hash)) continue
                 if (hash == DataPacks.installedDataHash(context, pack.id)) continue
-                val body = http.getJson("/api/account?action=pack&name=${pack.id}&v=$hash") ?: continue
-                DataPacks.installHashData(context, pack.id, hash, body.toString())
+                val body = http.getJson("/api/account?action=pack&name=${pack.id}&v=$hash")
+                if (body == null) { failedApi++; continue }
+                // A refused or failed hash install counts as a failure too: stamping the check as done would make
+                // the next attempt wait out the whole interval on a pack that never landed.
+                if (DataPacks.installHashData(context, pack.id, hash, body.toString())) installedApi++ else failedApi++
             }
             // Stamp only when nothing failed: a failed pack retries next start
             // instead of waiting out the whole check interval.

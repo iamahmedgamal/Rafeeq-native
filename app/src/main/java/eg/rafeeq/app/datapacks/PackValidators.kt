@@ -21,6 +21,11 @@ object PackValidators {
         // The studio document is rejected whole when one asset is wrong, exactly as the web and the publish
         // endpoint decide it, so a bad publish never replaces the last good one on a device.
         "profileAssets" -> eg.rafeeq.app.profile.ProfileAssetsLogic.studio(documentOf(json)) != null
+        // customAvatars, and the six data packs (services, offices, schools, bus-data, train-fares, products),
+        // fall through to true on purpose. Their gate is DataPacks.installHashData: the shape of the row array
+        // and a published row count that may not be thinner than the bundled file. A per-field validator here
+        // would be a second opinion that the installer then has to agree with, and the installer is the one that
+        // decides whether a screen still renders.
         "customAvatars" -> true
         else -> true
     }

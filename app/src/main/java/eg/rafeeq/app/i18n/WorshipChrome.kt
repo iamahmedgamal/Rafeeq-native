@@ -572,6 +572,7 @@ object WorshipChrome {
         "النغمة الافتراضية للموبايل" to "The phone's default tone",
         "حان الآن وقت صلاة {p}" to "It is time for {p} prayer",
         "حان الآن وقت الصلاة" to "It is time for prayer",
+        "إشعار من رفيق" to "Notification from Rafeeq",
         "تنبيه صامت شغّال بنجاح!" to "Silent alert is working!",
         "حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!" to "It is time for the Fajr adhan — notifications are working!",
         "الإذن مقفول — فعّل الإشعارات من إعدادات الموبايل." to "Permission is off — turn on notifications in your phone settings.",

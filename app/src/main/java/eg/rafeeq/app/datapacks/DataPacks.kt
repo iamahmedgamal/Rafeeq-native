@@ -81,7 +81,12 @@ object DataPacks {
      * The array that carries each data pack's rows, and therefore the shape a publish must arrive in. A publish
      * is refused when that key is missing, when it is not an array, or when it holds fewer rows than the copy in
      * the APK: the cloud copy today is a handful of corrections, and letting it win would empty the screen rather
-     * than freeze it. A correction-only publish is not an update to this lane.
+     * than freeze it.
+     *
+     * This is a decision, not an oversight: the hash lane replaces a pack whole. A correction-only publish — a
+     * handful of fixed rows over a full bundled file — is refused by design, because the app has no per-id merge
+     * for these six and a thin document would blank the screen. Merging by id is a separate change (a delta lane),
+     * and until it exists a correction cannot travel through this one.
      */
     private val DATA_PACK_ROWS = mapOf(
         "services" to "BUILTIN",
