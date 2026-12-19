@@ -339,20 +339,18 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // Guest (or an account without an email): the rules would refuse the
         // read, so say what is needed and offer the sign-in, nothing else.
         ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
-            EmptyState(CommunityGate.SIGN_IN_TITLE, CommunityGate.SIGN_IN_HINT) {
-                RfButton(CommunityGate.SIGN_IN_BUTTON, {
-                    if (!signInBusy) {
-                        signInBusy = true
-                        scope.launch {
-                            val token = runCatching { services.googlePicker.idToken() }.getOrNull()
-                            val signedIn = token != null && runCatching { services.auth.signInWithGoogle(token) }.getOrDefault(false)
-                            signInBusy = false
-                            canRead = CommunityGate.canRead(services.auth.user?.email)
-                            // No picker / refused: the account screen owns the full sign-in.
-                            if (!signedIn || !canRead) nav.open("profile")
-                        }
+            CommunityGuest(signInBusy) {
+                if (!signInBusy) {
+                    signInBusy = true
+                    scope.launch {
+                        val token = runCatching { services.googlePicker.idToken() }.getOrNull()
+                        val signedIn = token != null && runCatching { services.auth.signInWithGoogle(token) }.getOrDefault(false)
+                        signInBusy = false
+                        canRead = CommunityGate.canRead(services.auth.user?.email)
+                        // No picker / refused: the account screen owns the full sign-in.
+                        if (!signedIn || !canRead) nav.open("profile")
                     }
-                }, enabled = !signInBusy)
+                }
             }
         }
         return

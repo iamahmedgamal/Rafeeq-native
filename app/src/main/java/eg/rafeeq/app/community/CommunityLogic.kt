@@ -181,9 +181,9 @@ object Rooms {
  */
 object CommunityGate {
     val SIGN_IN_TITLE get() = CommunityChrome.tr("سجّل دخولك عشان تشوف مشاركات المجتمع وتشارك")
-    val SIGN_IN_BUTTON get() = CommunityChrome.tr("سجّل دخولك")
-    /** Guest empty state: why sign-in, and the one next step after it. */
-    val SIGN_IN_HINT get() = CommunityChrome.tr("المشاركات والتعليقات للأعضاء المسجّلين بس. سجّل دخولك بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك.")
+    val SIGN_IN_BUTTON get() = CommunityChrome.tr("المتابعة بجوجل")
+    /** Guest empty state: the one continuation of the title, not the title again. */
+    val SIGN_IN_HINT get() = CommunityChrome.tr("بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك.")
     val LOADING_POSTS get() = CommunityChrome.tr("جارٍ تحميل المشاركات...")
     val LOADING_SAVED get() = CommunityChrome.tr("جارٍ تحميل المشاركات المحفوظة...")
     val LOADING_COMMENTS get() = CommunityChrome.tr("جارٍ تحميل التعليقات...")
