@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.theme
 
-// GENERATED from index.css by gen_theme.mjs. Do not edit by hand.
+// Generated from index.css by gen_theme.mjs, then hand-tuned where the design review measured a value (19 Dec): the
+// light side of «classic» and the secondary text tone carry the review's own numbers, recorded beside them below.
 import androidx.compose.ui.graphics.Color
 
 data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color,
@@ -52,7 +53,9 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
 
 object RafeeqThemes {
   val all: Map<String, RafeeqPalette> = mapOf(
-    "classic" to RafeeqPalette(Color(0xFF0F766E), Color(0xFF7EDAC7), Color(0xFF123F46), Color(0xFFF4F7F6), Color(0xFFDCE6E3), Color(0xFFBDE5D9), Color(0xFFE4F2EE), Color(0xFF172A2E), Color(0xFF091D20), Color(0xFF0F292D), Color(0xFF2C4E54), Color(0xFFF4B942)),
+    // The light side of the default theme, on the review numbers (19 Dec): paper #F6F8F5, surface #FFFFFF,
+    // primary text #123F46, secondary #526A68, primary action #08756A. The dark side is unchanged.
+    "classic" to RafeeqPalette(Color(0xFF08756A), Color(0xFF7EDAC7), Color(0xFF123F46), Color(0xFFF6F8F5), Color(0xFFDCE6E3), Color(0xFFBDE5D9), Color(0xFFE4F2EE), Color(0xFF123F46), Color(0xFF091D20), Color(0xFF0F292D), Color(0xFF2C4E54), Color(0xFFF4B942)),
     "royal_gold" to RafeeqPalette(Color(0xFF8B5E13), Color(0xFFF0C46E), Color(0xFF202A36), Color(0xFFF8F5EE), Color(0xFFDCE6E3), Color(0xFFECD8AC), Color(0xFFF6ECD6), Color(0xFF172A2E), Color(0xFF12161C), Color(0xFF1C222B), Color(0xFF323A46), Color(0xFFF4B942)),
     "emerald_night" to RafeeqPalette(Color(0xFF047857), Color(0xFF6EDCAA), Color(0xFF064E3B), Color(0xFFF0F8F4), Color(0xFFDCE6E3), Color(0xFFB4E6CD), Color(0xFFDCF4E9), Color(0xFF172A2E), Color(0xFF041A14), Color(0xFF092A21), Color(0xFF164638), Color(0xFFF4B942)),
     "midnight_indigo" to RafeeqPalette(Color(0xFF0369A1), Color(0xFF7DC8F5), Color(0xFF1E3A8A), Color(0xFFF2F6FC), Color(0xFFDCE6E3), Color(0xFFBED6F5), Color(0xFFE0ECFC), Color(0xFF172A2E), Color(0xFF0A142C), Color(0xFF112042), Color(0xFF243864), Color(0xFFF4B942)),

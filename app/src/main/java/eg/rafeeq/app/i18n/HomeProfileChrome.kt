@@ -320,6 +320,7 @@ object HomeProfileChrome {
         "أذونات التطبيق" to "App permissions",
         "الموقع والإشعارات والبطارية" to "Location, notifications and battery",
         "المظهر والاهتزاز" to "Appearance and vibration",
+        "المظهر" to "Appearance",
         "الوضع" to "Mode",
         "فاتح" to "Light",
         "غامق" to "Dark",
