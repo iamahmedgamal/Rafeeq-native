@@ -261,7 +261,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          */
         /** The selected picture itself (dashboard file, else the default preset), decoded small. */
         private fun backgroundBitmap(context: Context): Bitmap? {
-            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val raw = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
                 .getString(KEY_BG, "").orEmpty().trim()
             val presetRes = PrayerCardBackground.presetDrawable(raw)
             if (presetRes != null) {
@@ -358,12 +358,12 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
             applySavedLang(context)
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
             // Heal a snapshot an older writer stored (blank place / Egypt place on a device
             // zone) before anything draws: clock, state and alarm all read the healed zone,
             // so a Cairo device never draws American time from a stale America/Los_Angeles.
             val snapshot = PrayerWidgetLogic.healed(
-                parse(prefs.getString(KEY_SNAPSHOT, null)), TimeZone.getDefault().id
+                parse(prefs.getStringOrNull(KEY_SNAPSHOT)), TimeZone.getDefault().id
             )
             val now = System.currentTimeMillis()
             val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)

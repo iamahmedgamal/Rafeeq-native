@@ -166,6 +166,18 @@ fun ProfileScreen(
             PfRow(R.drawable.lucide_log_out, HomeProfileChrome.tr("تسجيل خروج"), { actions.signOut() }, showChevron = false)
             PfRow(R.drawable.lucide_trash_2, HomeProfileChrome.tr("حذف حسابي وبياناتي"), onDeleteAccount, hint = HomeProfileChrome.tr("نهائي ومش بيرجع"), danger = true, showChevron = false, last = true)
         }
+        // A system state, not a design element: the device key could not open some of the data this app
+        // keeps on the phone. One line, the same caption style as the build number, and only when true.
+        if (eg.rafeeq.app.storage.seal.SealHealth.needsAttention()) {
+            Text(
+                HomeProfileChrome.tr("في داتا محلية مش قادرة تتفتح على الجهاز ده"),
+                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, bottom = RafeeqSpacing.sm),
+                fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                textAlign = TextAlign.Center,
+                color = p.danger,
+            )
+        }
         Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.md), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         // Inside the scroll, in both frames: the one FAB clearance,
         // 96dp in total. The version line's own 12dp bottom padding is

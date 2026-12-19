@@ -3,7 +3,7 @@ package eg.rafeeq.app.i18n
 /** Home + profile English dictionary (Ahmed, 17 Dec 2026), keyed by the Arabic source string;
  * templates use {name} placeholders filled by [tr] after lookup. An untranslated string stays
  * visibly Arabic and fails the coverage test. Web mirror: src/utils/homeProfileI18n.js.
- * Entries: 701. */
+ * Entries: 728. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         // 17 Dec 2026: the home weather line. WMO code to label, shown beside the temperature and the city.
@@ -60,6 +60,7 @@ object HomeProfileChrome {
         "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار" to "Offline Mushaf after the first download, prayer times and adhkar",
         "فاتورتك بكام؟" to "How much is your bill?",
         "حاسبة شرائح الكهرباء والمياه" to "Electricity and water tier calculator",
+        "في داتا محلية مش قادرة تتفتح على الجهاز ده" to "Some local data on this device can't be opened",
         "الخزنة" to "The Vault",
         "مستنداتك بقفل" to "Your documents, locked",
         "مدارس ولادك" to "Your kids' schools",

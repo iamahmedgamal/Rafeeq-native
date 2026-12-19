@@ -67,7 +67,7 @@ object MushafPackDownloader {
         val diskStore = MushafDiskStore(File(context.filesDir, "mushaf"))
         val cache = MushafCache(diskStore)
         val cachedBefore = cache.countCachedPages()
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
         val installedVersion = prefs.getInt(KEY_VERSION, 0)
         val manifestVersion = manifestVersion()
 
@@ -115,8 +115,7 @@ object MushafPackDownloader {
             cached, MushafConfig.TOTAL_PAGES, installedVersion, manifestVersion, failed,
         )
         if (version > installedVersion) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putInt(KEY_VERSION, version).apply()
+            eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS).putInt(KEY_VERSION, version)
         }
         _state.value =
             if (cached >= MushafConfig.TOTAL_PAGES && failed <= 0) State.Complete(cached)

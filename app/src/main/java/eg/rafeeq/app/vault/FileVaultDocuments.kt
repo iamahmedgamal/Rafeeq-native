@@ -1,5 +1,6 @@
 package eg.rafeeq.app.vault
 
+import eg.rafeeq.app.storage.seal.LocalSeal
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -23,12 +24,22 @@ class VaultDocumentsUnreadableException(cause: Throwable? = null) :
  * Rows are the same maps the screen stores; newest first like MemoryVaultDocuments.
  * This is the native stand-in for the web app's IndexedDB store: it does not read an old IndexedDB (migration is device-only work).
  */
-class FileVaultDocuments(private val file: File) : VaultDocuments {
+class FileVaultDocuments(
+    private val file: File,
+    /**
+     * The device seal. When present the file is ciphertext on disk (the rows themselves were already
+     * sealed with the vault PIN; this hides the ids, the dates and how many documents there are, and it
+     * puts the file under the same key as the rest of the app's data). Null keeps the plain file, which
+     * is what the tests and a device without a usable Keystore get.
+     */
+    private val seal: LocalSeal? = null,
+) : VaultDocuments {
     private fun read(): MutableList<Map<String, Any?>> {
         if (!file.exists()) return mutableListOf()
         return try {
             if (!file.isFile) throw IOException("Vault documents path is not a file")
-            val a = JSONArray(file.readText())
+            val text = openText()
+            val a = JSONArray(text)
             val out = ArrayList<Map<String, Any?>>(a.length())
             for (i in 0 until a.length()) {
                 val row = a.optJSONObject(i)
@@ -40,6 +51,25 @@ class FileVaultDocuments(private val file: File) : VaultDocuments {
             throw e
         } catch (e: Exception) {
             throw VaultDocumentsUnreadableException(e)
+        }
+    }
+
+    /**
+     * The file's bytes as text. A sealed file that will not open is [VaultDocumentsUnreadableException],
+     * never an empty vault: the same rule this class already follows for a corrupt plain file, because
+     * the next put/delete would otherwise replace it with a nearly empty one.
+     */
+    private fun openText(): String {
+        val bytes = file.readBytes()
+        val seal = seal ?: return String(bytes, Charsets.UTF_8)
+        return when (val opened = seal.openBytes(bytes)) {
+            is LocalSeal.Opened.Bytes -> String(opened.bytes, Charsets.UTF_8)
+            // An empty file was never a valid document list; keep failing on it the way the plain path does.
+            LocalSeal.Opened.Missing -> ""
+            is LocalSeal.Opened.Unreadable -> throw VaultDocumentsUnreadableException(
+                IllegalStateException("vault documents file did not open: ${opened.detail}")
+            )
+            else -> ""
         }
     }
 
@@ -66,9 +96,10 @@ class FileVaultDocuments(private val file: File) : VaultDocuments {
         file.parentFile?.mkdirs()
         val tmp = File(file.path + ".tmp")
         try {
-            val bytes = JSONArray().also { a -> rows.forEach { a.put(toJson(it)) } }
+            val plain = JSONArray().also { a -> rows.forEach { a.put(toJson(it)) } }
                 .toString()
                 .toByteArray(Charsets.UTF_8)
+            val bytes = seal?.sealBytes(plain) ?: plain
             FileOutputStream(tmp).use { out ->
                 out.write(bytes)
                 out.flush()

@@ -287,23 +287,21 @@ internal object TripReminderGuard {
     private const val PREFS = "rafeeq_trip_reminders_fired"
 
     fun claim(context: Context, trainNumber: String, date: LocalDate): Boolean {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
         val key = "fired:$trainNumber:$date"
         synchronized(this) {
             if (prefs.contains(key)) return false
             // Prune stale claims (older than a week) while we are here.
             val today = LocalDate.now(CAIRO_ZONE)
-            val stale = prefs.all.keys.filter { k ->
+            val stale = prefs.keys().filter { k ->
                 k.removePrefix("fired:").substringAfterLast(":").let { d ->
                     runCatching { LocalDate.parse(d) }.getOrNull()?.isBefore(today.minusDays(7)) ?: false
                 }
             }
-            val editor = prefs.edit()
-            stale.forEach { editor.remove(it) }
-            editor.putLong(key, System.currentTimeMillis())
+            stale.forEach { prefs.remove(it) }
             // commit(), not apply(): the claim has to be visible before the
             // notification is posted, or the other trigger fires as well.
-            return editor.commit()
+            return prefs.putLong(key, System.currentTimeMillis(), commit = true)
         }
     }
 }

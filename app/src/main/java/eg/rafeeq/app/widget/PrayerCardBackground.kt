@@ -36,7 +36,7 @@ object PrayerCardBackground {
 
     /** The stored choice the card and widget both draw: "preset:<id>", "file:<path>", or "". */
     fun stored(context: Context): String =
-        context.getSharedPreferences(PrayerWidgetProvider.PREFS, Context.MODE_PRIVATE)
+        eg.rafeeq.app.storage.SealedPrefs.of(context, PrayerWidgetProvider.PREFS)
             .getString(PrayerWidgetProvider.KEY_BG, "").orEmpty().trim()
 
     /**
@@ -101,8 +101,8 @@ object PrayerCardBackground {
         // The uploaded-image path is constant, so a changed image with the
         // same stored value must still refresh the widget.
         if (value != stored(context) || imageChanged) {
-            context.getSharedPreferences(PrayerWidgetProvider.PREFS, Context.MODE_PRIVATE)
-                .edit().putString(PrayerWidgetProvider.KEY_BG, value).apply()
+            eg.rafeeq.app.storage.SealedPrefs.of(context, PrayerWidgetProvider.PREFS)
+                .putString(PrayerWidgetProvider.KEY_BG, value)
             PrayerWidgetProvider.refreshAll(context)
         }
     }
