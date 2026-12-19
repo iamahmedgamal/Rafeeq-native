@@ -657,12 +657,9 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             contentPadding = PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
-        item {
-            Text(
-                TransitServicesChrome.tr("كل الأوراق والخطوات والرسوم في مكان واحد — علّم على اللي جهّزته."),
-                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
-            )
-        }
+        // No description line here: the card that opened this screen already carried that sentence, so the
+        // screen printed the same paragraph twice in a row (Muse removal list, item 6). The header title above
+        // is the one title.
         if (Strings.lang == "en" && filtered.isNotEmpty()) item {
             ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية")
         }
