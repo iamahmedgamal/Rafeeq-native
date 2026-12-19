@@ -628,8 +628,12 @@ private fun BusPlacePickerRow(
     LaunchedEffect(expanded) { if (expanded) runCatching { bringIntoView.bringIntoView() } }
     Column(Modifier.bringIntoViewRequester(bringIntoView)) {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+        // The map action used to sit INSIDE this field's own clickable area — a button inside a button, so a tap
+        // meant to open the map could open the station list instead (Muse, 2026-12-19: «زر خريطة … داخل زر»).
+        // It is a sibling 48dp target beside the field now: same line, no extra row, no nesting.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(12.dp))
                 .background(p.actionSoft)
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
@@ -651,19 +655,6 @@ private fun BusPlacePickerRow(
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                if (onDirections != null) {
-                    // Inside the field, not a 40dp row under it: two direction rows
-                    // pushed «اعرض الرحلات» below the fold (Muse review, 16 Dec).
-                    Text(
-                        TransitServicesChrome.tr("الخريطة"),
-                        color = p.brandText, fontWeight = FontWeight.Bold,
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        maxLines = 1,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onDirections() }
-                            .heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically)
-                            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
-                    )
-                }
                 trailing?.invoke()
                 // Selection chevron: the field opens a picker, and now it
                 // says so (screenshot review 2026-12-17).
@@ -673,6 +664,25 @@ private fun BusPlacePickerRow(
                     modifier = Modifier.size(18.dp),
                 )
             }
+        }
+        if (onDirections != null) {
+            // Same line as the field (the 16 Dec review kept it off its own row), but its own 48dp target with
+            // its own edge, so it reads and behaves as a button beside the field, never as part of it.
+            Box(
+                Modifier.padding(start = RafeeqSpacing.xs).height(48.dp).widthIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp)).background(p.actionSoft)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDirections() }
+                    .padding(horizontal = RafeeqSpacing.sm),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    TransitServicesChrome.tr("الخريطة"),
+                    color = p.brandText, fontWeight = FontWeight.Bold,
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    maxLines = 1,
+                )
+            }
+        }
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
