@@ -125,17 +125,16 @@ fun ExpensesExportCard(services: AppServices, rows: List<ExpensesLog.Expense>, p
             RfButton(
                 text = if (busy == "csv") ExpensesChrome.tr("جاري تجهيز الملف...") else ExpensesChrome.tr("تصدير المصروفات كملف CSV"),
                 onClick = { shareCsv() },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(50.dp),
                 enabled = busy.isEmpty()
             )
             RfButtonSecondary(
                 text = if (busy == "pdf") ExpensesChrome.tr("جاري تجهيز الملف...") else ExpensesChrome.tr("تقرير المصروفات الشهري PDF"),
                 onClick = { sharePdf() },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(50.dp),
                 enabled = busy.isEmpty()
             )
             if (error.isNotEmpty()) Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.danger)
         }
-        Spacer(Modifier.height(2.dp))
     }
 }
