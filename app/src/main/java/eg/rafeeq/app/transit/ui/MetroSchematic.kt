@@ -100,6 +100,9 @@ fun MetroSchematic(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(p.mintWash)
+                        // edge-gate: allow — a metro line is wider than a 320dp frame by nature; the strip is the
+                        // content, and scrolling it end to end is how a rider reads a line. Nothing is cut off: the
+                        // scroll is the control, and every station is reachable by dragging.
                         .horizontalScroll(rememberScrollState())
                         .padding(vertical = RafeeqSpacing.sm),
                 ) {
@@ -129,8 +132,8 @@ fun MetroSchematic(
         }
         Text(
             TransitServicesChrome.tr("النقط الكبيرة محطات تبادلية — اضغط على أي محطة لاختيارها."),
-            fontSize = 11.sp,
-            lineHeight = 15.sp,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
             color = p.mutedText,
         )
     }
@@ -158,8 +161,8 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
         Spacer(Modifier.height(4.dp))
         Text(
             name,
-            fontSize = 10.sp,
-            lineHeight = 13.sp,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
             textAlign = TextAlign.Center,
             color = if (interchange) p.brandText else p.nile,
             fontWeight = if (interchange) FontWeight.Bold else FontWeight.Medium,

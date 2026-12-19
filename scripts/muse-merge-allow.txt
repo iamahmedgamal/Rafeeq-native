@@ -536,3 +536,4 @@ scripts/screens.sh  # لقطة الرسم التخطيطي للمترو (43-metr
 app/src/main/assets/data/transportPrices.index.json  # باصات ٢٠/١٢: ٩٣ أصل، ١٢٥٥ صف، الافتراضي ٢٠، total ٥٧٠٢
 app/src/main/assets/data/transportPrices/bus/bus-1220-*.json  # ٩٣ ملف باصات لقراءة ٢٠ ديسمبر
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # ٧ تثبيتات اتحركت للافتراضي الجديد ٢٠/١٢ (مراجَعة ضد الداتا)
+app/src/main/res/raw/transit_data.json  # تراجع: إضافة محطة/ترتيب امتداد ٢٠٢٤ كسرت تطابق المترو مع الويب القديم (ModelParityTest/SolverParityTest)
