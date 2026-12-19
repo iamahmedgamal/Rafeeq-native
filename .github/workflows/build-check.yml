@@ -32,18 +32,17 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Each step runs even if the other fails, so one failure never hides the other. The verdict step at the
-      # end is what turns the job red.
+      # No continue-on-error (main, 19 Dec): a tick on a step must mean it passed, never merely that it ran. A red
+      # compile stops the job here, because tests on code that does not compile prove nothing — and the day this was
+      # hidden, three commits sat on main with a broken build and a green-looking run page.
       - name: assembleDebug
         id: assemble
-        continue-on-error: true
         # Two channels, one app: both builds have to compile, because the only thing that differs is what
         # each one offers (the Play channel sells through Play only).
         run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       - name: unit tests
         id: tests
-        continue-on-error: true
         # The sources are the same in both channels, so the suite runs on one of them rather than twice.
         run: gradle :app:testWebsiteDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
