@@ -467,3 +467,6 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Surfaces.kt  # ملف ميت — اتح
 app/src/main/java/eg/rafeeq/app/worship/ArabicNumerals.kt  # ملف ميت — اتحذف
 app/src/main/java/eg/rafeeq/app/worship/PrayerCalendarFetch.kt  # ملف ميت — اتحذف
 app/src/test/java/parity/export/XlsxTest.kt  # تست الملف الميت — اتحذف معاه
+app/src/main/java/eg/rafeeq/app/products/ProductDirectory.kt  # مفيش أي استخدام في التطبيق — اتحذف مع التست بتاعه (قرار الأب 19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/products/ProductDirectoryTest.kt  # تست لدوال مش مستخدمة — اتحذف معاها
+app/src/test/java/eg/rafeeq/app/worship/ArabicNumeralsTest.kt  # تكرار لـArabicDigits — اتحذف
