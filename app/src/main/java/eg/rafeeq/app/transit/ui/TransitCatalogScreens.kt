@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.transit.bus.BusBoardHost
@@ -130,22 +129,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 }
 
 
-/** Drawn swap glyph (two vertical arrows) — trains/SuperJet/metro pattern. */
-@Composable private fun PublicSwapGlyph(color: Color) {
-    Canvas(Modifier.size(20.dp)) {
-        val w = size.width
-        val h = size.height
-        val stroke = 2.dp.toPx()
-        val head = 4.dp.toPx()
-        drawLine(color, Offset(w * 0.68f, h * 0.82f), Offset(w * 0.68f, h * 0.18f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f - head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f + head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.18f), Offset(w * 0.32f, h * 0.82f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f - head, h * 0.86f - head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f + head, h * 0.86f - head), stroke, StrokeCap.Round)
-    }
-}
-
 /** Mint status pill for route numbers / verified fares; gold is reserved for the next prayer. */
 @Composable private fun GoldPill(text: String) {
     val p = LocalRafeeq.current
@@ -153,34 +136,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         fontWeight = FontWeight.ExtraBold, color = p.statusBadgeText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-}
-
-/** Tappable from/to field; chosen state uses the Roles selected* extensions. */
-@Composable private fun PlaceField(label: String, value: String, onClick: () -> Unit) {
-    val p = LocalRafeeq.current
-    val chosen = value.isNotEmpty()
-    // One row, the same anatomy as TransitUi.SelectField (item 7): the label
-    // and the value sat stacked in a 12dp box while every other picker on the
-    // screen was a single 48dp row with a chevron, so this one read as a
-    // different control. Same 48dp floor, same 12dp radius, same chevron slot.
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
-            .background(if (chosen) p.selectedFill else paperBg())
-            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(label, fontSize = 12.sp, lineHeight = 18.sp,
-            color = if (chosen) p.selectedText else mutedColor(), maxLines = 1)
-        Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = 12.sp,
-            lineHeight = 18.sp, fontWeight = FontWeight.Bold,
-            // Two lines, as before the reshape: a long place name wrapped rather
-            // than ellipsised, and the row's 48dp floor only grows when it must.
-            color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f))
-        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-    }
 }
 
 /** Searchable place picker over the catalog's own endpoints and stops. */
@@ -239,18 +194,12 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 TransitBand(TransitServicesChrome.tr("النقل العام"), TransitServicesChrome.tr("ميني باص وأتوبيسات بأرقام خطوطها."))
-                PlaceField(TransitServicesChrome.tr("هتركب من"), from) { picker = "from" }
+                TransitPlaceField(TransitServicesChrome.tr("هتركب من"), from, TransitServicesChrome.tr("اختار مكان")) { picker = "from" }
+                // The one swap button (Muse, 2026-12-19): SuperJet/LRT and the bus finder drew their own.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    Box(
-                        Modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
-                            .background(p.selectedFill)
-                            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
-                            .clickable { val t = from; from = to; to = t }
-                            .semantics { contentDescription = TransitServicesChrome.tr("بدّل المكانين") },
-                        contentAlignment = Alignment.Center,
-                    ) { PublicSwapGlyph(color = p.selectedText) }
+                    TransitSwapButton(TransitServicesChrome.tr("بدّل المكانين")) { val t = from; from = to; to = t }
                 }
-                PlaceField(TransitServicesChrome.tr("هتنزل في"), to) { picker = "to" }
+                TransitPlaceField(TransitServicesChrome.tr("هتنزل في"), to, TransitServicesChrome.tr("اختار مكان")) { picker = "to" }
                 // FlowRow, not LazyRow: a lazy row inside this scrolling
                 // card measured at a clipped height and the card border
                 // cut the chips in half (sweep 09-buses). Three chips

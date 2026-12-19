@@ -43,8 +43,12 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 }
             Inner {
                 Bold(TransitServicesChrome.tr("حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)"), 12)
-                SelectField(stations, from, { from = it }, { TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
-                SelectField(stations, to, { to = it }, { TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
+                TransitSelectField(TransitServicesChrome.tr("من"), TransitServicesChrome.tr("اختار محطة"), stations, selected = from, onSelect = { from = it }) { TransitServicesChrome.tr(it) }
+                // The swap button every other from/to pair has (Muse, 2026-12-19: «غيابه في LRT»).
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { val t = from; from = to; to = t }
+                }
+                TransitSelectField(TransitServicesChrome.tr("إلى"), TransitServicesChrome.tr("اختار محطة"), stations, selected = to, onSelect = { to = it }) { TransitServicesChrome.tr(it) }
                 if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
                 else if (solved != null) {
                     if (solved.fare != null) BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م")))) else SoftPill(TransitServicesChrome.tr("التذكرة: غير مؤكدة رسميًا"))
@@ -96,8 +100,11 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                     }
                 }
             }
-            SelectField(names(net), from, { from = it }, { TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
-            SelectField(names(net), to, { to = it }, { TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
+            TransitSelectField(TransitServicesChrome.tr("من"), TransitServicesChrome.tr("اختار محطة"), names(net), selected = from, onSelect = { from = it }) { TransitServicesChrome.tr(it) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { val t = from; from = to; to = t }
+            }
+            TransitSelectField(TransitServicesChrome.tr("إلى"), TransitServicesChrome.tr("اختار محطة"), names(net), selected = to, onSelect = { to = it }) { TransitServicesChrome.tr(it) }
             if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
             else if (solved != null) Inner {
                 if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م"))))

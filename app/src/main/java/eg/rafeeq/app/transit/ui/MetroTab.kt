@@ -98,20 +98,12 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 if (repo.metroStations.isEmpty()) {
                     Muted(TransitServicesChrome.tr("محطات المترو مش متاحة في النسخة دي لسه، فاختيار المحطة مش ظاهر. المسار والأجرة هيشتغلوا أول ما المحطات تتضاف."))
                 } else {
-                StationButton(TransitServicesChrome.tr("محطة الركوب"), from) { picker = "from" }
-                // Independent round swap between the fields, same pattern
-                // as SuperJet: a text row read as a third field action.
+                TransitPlaceField(TransitServicesChrome.tr("محطة الركوب"), from, TransitServicesChrome.tr("اختر محطة")) { picker = "from" }
+                // The one swap button (Muse, 2026-12-19), centred between the two fields.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    Box(
-                        Modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
-                            .background(p.selectedFill)
-                            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
-                            .clickable { val t = from; from = to; to = t }
-                            .semantics { contentDescription = TransitServicesChrome.tr("بدّل المحطتين") },
-                        contentAlignment = Alignment.Center,
-                    ) { SwapGlyph(color = p.selectedText) }
+                    TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { val t = from; from = to; to = t }
                 }
-                StationButton(TransitServicesChrome.tr("محطة النزول"), to) { picker = "to" }
+                TransitPlaceField(TransitServicesChrome.tr("محطة النزول"), to, TransitServicesChrome.tr("اختر محطة")) { picker = "to" }
                 }
             }
         }
@@ -207,56 +199,6 @@ private const val RECENT_KEY = "rfq_metro_recent"
     )
     picker?.let { which ->
         StationPicker(repo, includeLine4, title = if (which == "from") TransitServicesChrome.tr("اختر محطة الركوب") else TransitServicesChrome.tr("اختر محطة النزول"), onPick = { if (which == "from") from = it else to = it; picker = null }, onClose = { picker = null })
-    }
-}
-
-@Composable private fun StationButton(label: String, value: String, onClick: () -> Unit) {
-    val p = LocalRafeeq.current
-    val chosen = value.isNotEmpty()
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(if (chosen) p.selectedFill else paperBg())
-            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick).padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
-    ) {
-        Text(
-            label,
-            color = if (chosen) p.selectedText else mutedColor(),
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-        )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                value.ifEmpty { TransitServicesChrome.tr("اختر محطة") },
-                color = tx(),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = RafeeqType.body,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            // Selection chevron: the field opens a picker and says so.
-            Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
-        }
-    }
-}
-
-
-/** Drawn swap glyph (two vertical arrows) — no text-as-icon, no new drawable. */
-@Composable
-private fun SwapGlyph(color: Color) {
-    Canvas(Modifier.size(20.dp)) {
-        val w = size.width
-        val h = size.height
-        val stroke = 2.dp.toPx()
-        val head = 4.dp.toPx()
-        // Up arrow on the right, down arrow on the left.
-        drawLine(color, Offset(w * 0.68f, h * 0.82f), Offset(w * 0.68f, h * 0.18f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f - head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f + head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.18f), Offset(w * 0.32f, h * 0.82f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f - head, h * 0.86f - head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f + head, h * 0.86f - head), stroke, StrokeCap.Round)
     }
 }
 

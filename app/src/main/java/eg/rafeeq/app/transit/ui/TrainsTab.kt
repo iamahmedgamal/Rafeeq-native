@@ -49,8 +49,14 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(repo.trainClasses) { c -> TChip(TransitServicesChrome.tr(c.s("label")), cls == c.s("id"), Modifier.widthIn(min = 96.dp)) { cls = c.s("id") } } }
         FusionPanel {
             SmallButton(TransitServicesChrome.tr("موقع الحجز الرسمي (سكك حديد مصر) ↗"), { uri.openUri("https://obs.enr.gov.eg") }, filled = true)
-            SelectField(stationOpts, from, { from = it }, { if (it == "all") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to TransitServicesChrome.tr(it))) })
-            SelectField(stationOpts, to, { to = it }, { if (it == "all") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to TransitServicesChrome.tr(it))) })
+            // Same field as metro and SuperJet (Muse, 2026-12-19: «قطارات نصوص عائمة»): a labelled tile, not a
+            // bare «من: الكل» row. The options still open in the inline dropdown they always did.
+            TransitSelectField(TransitServicesChrome.tr("من"), TransitServicesChrome.tr("اختار محطة"), stationOpts, selected = from, onSelect = { from = it }) {
+                if (it == "all") TransitServicesChrome.tr("الكل") else TransitServicesChrome.tr(it)
+            }
+            TransitSelectField(TransitServicesChrome.tr("إلى"), TransitServicesChrome.tr("اختار محطة"), stationOpts, selected = to, onSelect = { to = it }) {
+                if (it == "all") TransitServicesChrome.tr("الكل") else TransitServicesChrome.tr(it)
+            }
             SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث برقم القطار أو المحطة أو الدرجة (مثال: 2023، تالجو، بشتيل، أسيوط)..."))
         }
         if (from != "all" && to != "all") {

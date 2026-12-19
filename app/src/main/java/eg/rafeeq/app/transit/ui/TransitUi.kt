@@ -23,6 +23,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.rafeeqCard
@@ -96,6 +101,97 @@ import eg.rafeeq.app.ui.theme.selectedText
         // 12dp picker, so the two read as different controls.
         shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor()))
+}
+
+/**
+ * The one from/to field of the transit lane (Muse, 2026-12-19: «ثلاث لغات بصرية لحقل الاختيار … الإصلاح: مكوّن
+ * حقل واحد»). Metro drew a labelled tile with an ExtraBold value, trains drew a bare «من: الكل» row with a faint
+ * chevron, SuperJet drew a filled tile — three languages for the same control, on the same screen family. This
+ * is the one: a labelled tile that says what it is on top and what is chosen under it, the same ▾ in the same
+ * place, and the same chosen/unchosen colours from the theme's selected* tokens.
+ */
+@Composable internal fun TransitPlaceField(label: String, value: String, placeholder: String, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val chosen = value.isNotEmpty()
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+            .background(if (chosen) p.selectedFill else paperBg())
+            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+    ) {
+        Text(label, color = if (chosen) p.selectedText else mutedColor(),
+            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(value.ifEmpty { placeholder }, color = if (chosen) p.selectedText else tx(),
+                fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
+            Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold,
+                fontSize = RafeeqType.body)
+        }
+    }
+}
+
+/**
+ * The one swap button (Muse, 2026-12-19: «ثلاثة أشكال لزر التبديل وغيابه في LRT»): a 48dp round button between
+ * the two fields, the same size and the same drawn glyph wherever a from/to pair exists. No text-as-icon, no new
+ * drawable — the glyph is six lines on a canvas, as it already was in three places.
+ */
+@Composable internal fun TransitSwapButton(description: String, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    Box(
+        Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(p.selectedFill)
+            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { TransitSwapGlyph(color = p.selectedText) }
+}
+
+/** Two vertical arrows: up on the right, down on the left. */
+@Composable private fun TransitSwapGlyph(color: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 2.dp.toPx()
+        val head = 4.dp.toPx()
+        drawLine(color, Offset(w * 0.68f, h * 0.82f), Offset(w * 0.68f, h * 0.18f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f - head, h * 0.14f + head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f + head, h * 0.14f + head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.32f, h * 0.18f), Offset(w * 0.32f, h * 0.82f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f - head, h * 0.86f - head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f + head, h * 0.86f - head), stroke, StrokeCap.Round)
+    }
+}
+
+/**
+ * A from/to field whose options open in a dropdown under it, drawn with [TransitPlaceField] so the trains and the
+ * rail calculator stop speaking a third language (Muse, 2026-12-19: «قطارات نصوص عائمة»). Behaviour is the old
+ * SelectField's: the same inline menu, the same option list, the same «الكل» sentinel — only the closed field
+ * changed.
+ */
+@Composable internal fun TransitSelectField(
+    title: String,
+    placeholder: String,
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    label: (String) -> String = { it },
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TransitPlaceField(title, selected, placeholder, onClick = { open = true })
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(max = 320.dp)) {
+            options.forEach { o ->
+                DropdownMenuItem(
+                    text = { Text(label(o), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    onClick = { onSelect(o); open = false },
+                )
+            }
+        }
+    }
 }
 
 /** Dropdown replacing the legacy <select>. `prefix` is the legacy option prefix ("من: "), `allLabel` shows for the first "الكل" entry. */
