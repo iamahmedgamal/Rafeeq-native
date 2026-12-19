@@ -376,3 +376,6 @@ app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # قرار الأب 19 ديس�
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt
 app/src/test/resources/i18n/transitservices-keys.txt
+# DataPackMergeTest: pins main's decision that an installed pack is overlaid on the bundle, never
+# swapped in whole (shot 45-lrt-tab lost LRT_AND_MONORAIL that way on 19 Dec).
+app/src/test/java/eg/rafeeq/app/datapacks/DataPackMergeTest.kt
