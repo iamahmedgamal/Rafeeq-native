@@ -524,3 +524,4 @@ app/src/main/assets/data/transportPrices/train/*.json  # ٣٩ chunk لقراءة
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيتات اتحركت مع البيانات (١٩/١٢، 20881، معرّفات صفوف جديدة)
 app/src/test/java/eg/rafeeq/app/transit/ui/SeatsChipLabelTest.kt  # قرار ميوز بند ٩: النص بلا كلمة «مقعد»
 app/src/test/java/eg/rafeeq/app/transit/ui/LiveSeatsCardsTest.kt  # نفس القرار
+app/src/main/res/raw/transit_data.json  # «جامعة الدول» موجودة بلا خط وبلا إحداثي + ترتيب امتداد ٢٠٢٤ على الخط الثالث
