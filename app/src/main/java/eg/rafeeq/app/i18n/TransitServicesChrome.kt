@@ -220,6 +220,7 @@ object TransitServicesChrome {
         "مرافق وتموين" to "Utilities and supply",
         "عمل وشركات" to "Work and companies",
         "المكاتب" to "Offices",
+        "مكاتب {kind} مش مسجّلة عندنا لسه." to "Our {kind} offices are not listed yet.",
         "{count} مكتب" to "{count} offices",
         "شوف الباقي ({count})" to "Show the rest ({count})",
         "افتح في الخرائط" to "Open in maps",

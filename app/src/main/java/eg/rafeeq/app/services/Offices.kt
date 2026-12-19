@@ -35,6 +35,10 @@ object Offices {
         INSURANCE("insurance", "التأمينات", true),
         PASSPORT("passport", "الجوازات", false),
         TAX("tax", "الضرائب", false),
+        // Documented gaps, named so the service page can say so out loud instead of hiding the block (Ahmed,
+        // 19 Dec): the app holds no civil-registry and no notary office list.
+        CIVIL("civil", "الأحوال المدنية", false),
+        NOTARY("notary", "الشهر العقاري", false),
     }
 
     @Volatile private var cached: List<Office>? = null
@@ -91,6 +95,13 @@ object Offices {
             hay.contains("insurance") && !hay.contains("health") -> Kind.INSURANCE
             hay.contains("تأمين") && !hay.contains("صحي") -> Kind.INSURANCE
             hay.contains("tax") || hay.contains("ضريب") -> Kind.TAX
+            // A health certificate issued about a marriage is a health service, not a civil-registry office.
+            hay.contains("صحي") -> null
+            hay.contains("civil") || hay.contains("احوال") || hay.contains("سجل مدني") || hay.contains("قومي") ||
+                hay.contains("ميلاد") || hay.contains("زواج") || hay.contains("طلاق") || hay.contains("وفاة") ||
+                hay.contains("عائلي") || hay.contains("اقامة") -> Kind.CIVIL
+            hay.contains("notary") || hay.contains("توثيق") || hay.contains("شهر عقاري") || hay.contains("توكيل") ||
+                hay.contains("عقار") || hay.contains("تصرفات") -> Kind.NOTARY
             else -> null
         }
     }

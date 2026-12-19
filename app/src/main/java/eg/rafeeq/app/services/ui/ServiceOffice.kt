@@ -51,7 +51,6 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
     val p = LocalRafeeq.current
     val kind = remember(serviceId, serviceName) { Offices.kindFor(serviceId, serviceName) } ?: return
     val offices = remember(kind) { Offices.of(context, kind) }
-    if (offices.isEmpty()) return
     var nearest by remember(kind) { mutableStateOf<Pair<Offices.Office, Double>?>(null) }
     var failure by remember(kind) { mutableStateOf<String?>(null) }
     var openList by remember(kind) { mutableStateOf(false) }
@@ -59,6 +58,15 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
 
     Spacer(Modifier.height(RafeeqSpacing.sm))
     Text(TransitServicesChrome.tr("المكاتب"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+    if (offices.isEmpty()) {
+        // The kind is known and the list is not (Ahmed, 19 Dec): say it plainly. A hidden block reads as «there are
+        // no offices», and a nearest button over an empty list would open a directory with nothing of this kind.
+        Text(
+            TransitServicesChrome.tr("مكاتب {kind} مش مسجّلة عندنا لسه.", mapOf("kind" to kind.labelAr)),
+            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
+        )
+        return
+    }
     if (kind.located) {
         RfButton(
             TransitServicesChrome.tr("أقرب مكتب"),

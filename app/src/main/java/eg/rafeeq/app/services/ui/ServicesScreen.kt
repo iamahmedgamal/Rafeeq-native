@@ -215,11 +215,9 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             }
           }
         }
-        item {
-        // One primary action; the rest are secondary so the eye lands
-        // on a single next step instead of three equal buttons.
-        RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight))
-        }
+        // «أقرب مكتب» is not a directory-wide action (Ahmed, 19 Dec): nearest of WHICH kind? The question only has
+        // an answer inside a service page, where the kind is the service's own. «مشاويري» and «دليل مواقع المكاتب»
+        // stay — those two really are general.
         item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
             RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
