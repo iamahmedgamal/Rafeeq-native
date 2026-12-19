@@ -30,6 +30,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import eg.rafeeq.app.i18n.LanesChrome
+import androidx.compose.ui.graphics.asImageBitmap
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.kit.RfCard
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Column
 
 /**
  * Lane H: «بطاقة اليوم». Today's card from [DailyCardDeck] (same Cairo day the home
@@ -153,10 +161,8 @@ object CardsLane : LaneEntry {
                                 Text(LanesChrome.tr("دي الصورة اللي هتتحفظ"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
                                 val bitmap = remember(card.id) {
                                     runCatching {
-                                        android.graphics.BitmapFactory.decodeByteArray(
-                                            DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY), 0,
-                                            DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY).size,
-                                        ).asImageBitmap()
+                                        val bytes = DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY)
+                                        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size).asImageBitmap()
                                     }.getOrNull()
                                 }
                                 if (bitmap != null) androidx.compose.foundation.Image(
