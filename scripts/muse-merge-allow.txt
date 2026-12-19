@@ -371,3 +371,8 @@ app/src/test/java/eg/rafeeq/app/SubscriptionLogicTest.kt
 app/src/test/resources/inbox_ago_cases.json
 app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # قرار الأب 19 ديسمبر: تاريخ عربي واحد في التطبيق
 app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # قرار الأب 19 ديسمبر: تاريخ عربي واحد في التطبيق
+# Shot 41b-trains-scrolled (56476504): the chips said «اليوم/غدًا» while the app says «النهارده/بكرة»،
+# and 40-transit: three metro lines were dead ends with no step. Both rewritten on 19 Dec.
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt
+app/src/test/resources/i18n/transitservices-keys.txt

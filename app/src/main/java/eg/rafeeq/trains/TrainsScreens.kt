@@ -504,18 +504,22 @@ fun TrainsSearchCard(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
-                // Two chips on the real dates, beside the picker and never instead of it (Muse, 19 Dec): «اليوم
-                // 20 ديسمبر» and «غدًا 21 ديسمبر». The picker stays for any other day.
+                // Two chips on the real dates, beside the picker and never instead of it (Muse, 19 Dec).
+                // Shot 41b-trains-scrolled on 56476504 printed «اليوم 19 ديسمبر» and «غدًا 20 ديسمبر» while the
+                // rest of the app says «النهارده» and «بكرة» (the prayer table, the «دي رحلات بكرة» line on this
+                // same screen). Two words for today on two screens of one app, and «غدًا» with a tanween Muse
+                // had already flagged. The chips now use the app's own two words; the picker stays for any
+                // other day.
                 run {
                     val today = LocalDate.now(CAIRO_ZONE)
                     val tomorrow = today.plusDays(1)
                     eg.rafeeq.app.ui.kit.RfChip(
-                        TransitServicesChrome.tr("اليوم {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(today))),
+                        TransitServicesChrome.tr("النهارده {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(today))),
                         selected = date == today,
                         onClick = { onRouteChange(from, to, today) },
                     )
                     eg.rafeeq.app.ui.kit.RfChip(
-                        TransitServicesChrome.tr("غدًا {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(tomorrow))),
+                        TransitServicesChrome.tr("بكرة {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(tomorrow))),
                         selected = date == tomorrow,
                         onClick = { onRouteChange(from, to, tomorrow) },
                     )

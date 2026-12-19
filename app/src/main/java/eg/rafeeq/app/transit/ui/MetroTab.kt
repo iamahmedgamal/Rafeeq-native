@@ -96,7 +96,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 // Item 4: the station list is empty in this build, so the two pickers were two empty boxes asking to
                 // be pressed and answering with nothing. They leave the screen until there are stations to choose.
                 if (repo.metroStations.isEmpty()) {
-                    Muted(TransitServicesChrome.tr("محطات المترو مش متاحة في النسخة دي لسه، فاختيار المحطة مش ظاهر. المسار والأجرة هيشتغلوا أول ما المحطات تتضاف."))
+                    Muted(TransitServicesChrome.tr("مفيش محطات مترو محفوظة على الجهاز، فمش هنقدر نحسب مسار من هنا. افتح «خريطة المترو» تحت واختار محطتك منها."))
                 } else {
                 TransitPlaceField(TransitServicesChrome.tr("محطة الركوب"), from, TransitServicesChrome.tr("اختر محطة")) { picker = "from" }
                 // The one swap button (Muse, 2026-12-19), centred between the two fields.
@@ -153,7 +153,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         if (panel == "subs") RfCard {
             Bold(TransitServicesChrome.tr("اشتراكات المترو وقطار العاصمة الرسمية (شهري / ربع سنوي / سنوي)"), 12)
             SmallButton(TransitServicesChrome.tr("دليل الاشتراكات PDF ↗"), { uri.openUri("https://files2.mobilitycairo.com/s3fs-public/documents/V2024.05.14%20V1_%20Subscription%20Guide%20.pdf") })
-            if (repo.subscriptions.isEmpty()) Muted(TransitServicesChrome.tr("باقات المترو مش متاحة في النسخة دي لسه."))
+            if (repo.subscriptions.isEmpty()) Muted(TransitServicesChrome.tr("أسعار الباقات مش محفوظة على الجهاز — الأرقام الرسمية في دليل الاشتراكات فوق."))
             repo.subscriptions.forEach { g -> Inner {
                 Bold(T.strOr(g["group"]), 12)
                 T.jmaps(g["items"]).forEach { it2 ->
@@ -167,7 +167,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             RfCard {
                         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to TransitServicesChrome.tr("الخط الأول"), "line2" to TransitServicesChrome.tr("الخط الثاني"), "line3" to TransitServicesChrome.tr("الخط الثالث")).forEach { (k, l) -> TChip(l, tl == k) { tl = k } } }
                 val lineStations = repo.metroStations.filter { T.jlist(it["lines"]).contains(tl) }
-                if (lineStations.isEmpty()) Muted(TransitServicesChrome.tr("محطات الخط ده مش متاحة في النسخة دي لسه."))
+                if (lineStations.isEmpty()) Muted(TransitServicesChrome.tr("مفيش محطات محفوظة للخط ده على الجهاز — جرّب خط تاني من فوق."))
                 lineStations.forEach { s ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Dot(lineColorOf(tl)); Spacer(Modifier.width(8.dp)); Bold(T.strOr(s["name"]), 12, modifier = Modifier.weight(1f), maxLines = 2); if (T.jlist(s["lines"]).size > 1) { Spacer(Modifier.width(6.dp)); SoftPill(TransitServicesChrome.tr("محطة تبادلية")) } } }
             }
