@@ -137,7 +137,7 @@ fun ProfileScreen(
                 // lucide_moon_star.xml — only lucide_moon and lucide_star — so the star is the
                 // distinct night-sky marker. If lucide_moon_star.xml is ever added, swap it in.)
                 PfSegment(themeMode, onThemeMode, listOf(Triple("light", HomeProfileChrome.tr("فاتح"), R.drawable.lucide_sun), Triple("dark", HomeProfileChrome.tr("غامق"), R.drawable.lucide_moon), Triple("amoled", HomeProfileChrome.tr("أسود"), R.drawable.lucide_star), Triple("system", HomeProfileChrome.tr("تلقائي"), R.drawable.lucide_settings_2)))
-                Text(HomeProfileChrome.tr("اللغة / Language"), Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                Text(HomeProfileChrome.tr("اللغة"), Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 PfSegment(lang, onLang, listOf(Triple("ar", HomeProfileChrome.tr("العربية"), null), Triple("en", "English", null)))
                 Text(HomeProfileChrome.tr("قوة الاهتزاز"), Modifier.padding(top = RafeeqSpacing.xs), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 PfSegment(hapticLevel, onHaptic, HAPTIC_LEVELS.map { Triple(it.first, it.second, null) })

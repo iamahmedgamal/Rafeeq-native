@@ -399,3 +399,14 @@ app/src/test/java/eg/rafeeq/app/SubscriptionLogicTest.kt
 # Train card, Muse's three corrections on the compact mock (19 Dec): 12-hour clock, one title
 # «قطار 2025 · القاهرة ← الإسكندرية», and «الأولى 500 ج.م · التانية 300 ج.م» in one order.
 app/src/test/resources/dmy_cases.json  # قرار الأب 19 ديسمبر: التاريخ العربي في سطر المساعد، والساعة زي ما هي
+# Reviewer's text decisions (main, 19 Dec): NotifSheet's «بتوصل دايماً», ProTravelChrome's manual-review
+# line, LiveSeatsCards' «؟» time, HomePrayerText's double «غدًا», ProfileScreen's «اللغة / Language»,
+# HomeProfileChrome's «(Widgets)», and DmyTimeTest's expectations in the Arabic date shape.
+app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt
+app/src/main/java/eg/rafeeq/app/profile/ProfileScreen.kt
+app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt
+app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt
+app/src/main/java/eg/rafeeq/app/ui/home/HomePrayerText.kt
+app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt
+app/src/test/java/eg/rafeeq/app/DmyTimeTest.kt
+app/src/test/resources/i18n/homeprofile-keys.txt

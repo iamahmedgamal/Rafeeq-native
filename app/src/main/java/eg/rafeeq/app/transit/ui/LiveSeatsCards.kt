@@ -224,9 +224,9 @@ fun LiveSeatsBoardCard(
                 FusionTripCard(
                     title = trip.className?.takeIf { it.isNotBlank() } ?: titleAr,
                     startTime = tripClockAr(trip.departAt)
-                        ?: TransitServicesChrome.tr("؟"),
+                        ?: TransitServicesChrome.tr("الوقت مش منشور"),
                     endTime = tripClockAr(trip.arriveAt, referenceIso = trip.departAt)
-                        ?: TransitServicesChrome.tr("؟"),
+                        ?: TransitServicesChrome.tr("الوقت مش منشور"),
                     fromPlace = trip.fromName,
                     toPlace = trip.toName,
                     priceLabel = fareEgpAr(trip.fareEgp)

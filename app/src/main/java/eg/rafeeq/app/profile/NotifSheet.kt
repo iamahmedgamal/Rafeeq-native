@@ -380,7 +380,7 @@ fun NotifSheetBody(
 
         Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.night else p.paper) {
             Text(
-                HomeProfileChrome.tr("مواقيت الصلاة وتذكيراتك اللي ضبطتها بنفسك بتوصل دايماً. ") + if (policy.enabled)
+                HomeProfileChrome.tr("مواقيت الصلاة وتذكيراتك اللي ضبطتها بنفسك بتوصل طول ما الإشعارات مسموحة والتطبيق مش موقّف من إعدادات الموبايل. ") + if (policy.enabled)
                     HomeProfileChrome.tr("النصائح والتذكيرات الاختيارية بتتوقف في ساعات الهدوء، وبحد أقصى {policy_maxPerDay} في اليوم.", mapOf("policy_maxPerDay" to (policy.maxPerDay)))
                 else HomeProfileChrome.tr("النصائح الاختيارية موقوفة حالياً من إعدادات رفيق."),
                 Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText,
