@@ -101,3 +101,8 @@ app/src/main/res/layout/rafeeq_widget_radio.xml  # تخطيط ودجت الإذ�
 app/src/main/res/values/strings_widget.xml  # نصوص الودجت
 app/src/main/res/xml/rafeeq_widget_radio_info.xml  # بيانات ودجت الإذاعة
 app/src/test/java/eg/rafeeq/app/widget/RadioWidgetTest.kt  # ١٤ تست للودجت
+app/src/main/java/eg/rafeeq/app/expenses/ExpensesExport.kt  # تصدير المصروفات CSV/PDF (باتش export-csv-pdf 6f735eec) — ميوز مالهاش نسخة
+app/src/main/java/eg/rafeeq/app/expenses/ExpensesPdf.kt  # نفس الباتش: PdfDocument بنفس أسلوب VaultPdf
+app/src/main/java/eg/rafeeq/app/expenses/ui/ExpensesExportCard.kt  # نفس الباتش: الكارت بنفس بوابة الويب (Pro + فيه سجل)
+app/src/main/java/eg/rafeeq/app/expenses/ui/ExpensesScreen.kt  # نفس الباتش: سطر واحد بيدخل الكارت
+app/src/main/java/eg/rafeeq/app/i18n/ExpensesChrome.kt  # نفس الباتش: ١٠ نصوص إنجليزية
