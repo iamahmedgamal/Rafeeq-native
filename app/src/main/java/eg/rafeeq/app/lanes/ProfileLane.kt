@@ -52,7 +52,8 @@ object ProfileLane : LaneEntry {
             val uid = au?.uid
             profileDoc = if (uid == null) null else runCatching { communityRepo.loadProfile(uid).profile }.getOrNull()
         }
-        val user = au?.let { ProfileLogic.userFromProfile(it.email ?: "", it.uid, it.name, profileDoc) }        var notifMsg by rememberSaveable { mutableStateOf("") }
+        val user = au?.let { ProfileLogic.userFromProfile(it.email ?: "", it.uid, it.name, profileDoc) }
+        var notifMsg by rememberSaveable { mutableStateOf("") }
         // What a confirmed deletion request actually did. Null until one is confirmed.
         var delOutcome by remember { mutableStateOf<DeleteOutcome?>(null) }
         var delState by remember { mutableStateOf("") }
