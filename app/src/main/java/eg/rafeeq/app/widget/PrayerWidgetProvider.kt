@@ -321,6 +321,19 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             } catch (_: Exception) { bitmap }
         }
 
+        /**
+         * The widget's own ground: Nile Night into the brand teal, generated here so the widget never depends on a
+         * picture and never looks like a photo frame on the home screen (Muse, 19 Dec).
+         */
+        private fun applyIdentityGradient(context: Context, views: RemoteViews, imageId: Int) {
+            val gradient = Bitmap.createBitmap(2, 256, Bitmap.Config.ARGB_8888)
+            val paint = Paint().apply {
+                shader = LinearGradient(0f, 0f, 0f, 256f, 0xFF0B2B30.toInt(), 0xFF123F46.toInt(), Shader.TileMode.CLAMP)
+            }
+            Canvas(gradient).drawRect(0f, 0f, 2f, 256f, paint)
+            views.setImageViewBitmap(imageId, gradient)
+        }
+
         private fun applyBackground(context: Context, views: RemoteViews, imageId: Int, bitmap: Bitmap?) {
             if (bitmap != null) views.setImageViewBitmap(imageId, bitmap)
             else views.setImageViewResource(imageId, DEFAULT_BG)
@@ -440,12 +453,14 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // status bar; prayer times keep the place's zone. A Cairo widget on a
             // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
             views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault())))
+            // The widget carries Rafeeq's own identity, not a photograph (Muse, 19 Dec): a widget sits on someone's
+            // home screen next to their own wallpaper, and a picture inside it competed with it. The home card keeps
+            // the dashboard-chosen background; only the widget draws the brand gradient.
             if (size == WidgetSize.TALL) {
-                if (bgBitmap != null) views.setImageViewBitmap(R.id.widget_hero, bgBitmap)
-                else views.setImageViewResource(R.id.widget_hero, DEFAULT_BG)
-                applyTallGradient(context, views, bgBitmap)
+                views.setImageViewResource(R.id.widget_hero, DEFAULT_BG)
+                applyIdentityGradient(context, views, R.id.widget_gradient_bg)
             } else {
-                applyBackground(context, views, R.id.widget_bg, bgBitmap)
+                applyIdentityGradient(context, views, R.id.widget_bg)
             }
 
             when (state) {
