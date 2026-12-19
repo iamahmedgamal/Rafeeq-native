@@ -42,7 +42,11 @@ object DateFormat {
     fun travelDay(date: java.time.LocalDate, today: java.time.LocalDate): String {
         val month = eg.rafeeq.app.i18n.GregorianMonths.of(date.monthValue)?.let { ExpensesChrome.tr(it) }
             ?: date.monthValue.toString()
-        val stamp = "${eg.rafeeq.app.core.ArabicDigits.of(date.dayOfMonth)} $month ${eg.rafeeq.app.core.ArabicDigits.of(date.year)}"
+        // The year is printed only when it is not this one: «النهارده، 19 ديسمبر» fits the SuperJet chip, while
+        // «النهارده، 19 ديسمبر 2026» was cut to «19 دي» in Ahmed's video (frame 150, 19 Dec) — a clipped word is
+        // worse than a missing year the reader can infer from «النهارده».
+        val year = if (date.year == today.year) "" else " " + eg.rafeeq.app.core.ArabicDigits.of(date.year)
+        val stamp = "${eg.rafeeq.app.core.ArabicDigits.of(date.dayOfMonth)} $month$year"
         return if (date == today) TransitServicesChrome.tr("النهارده، {date}", mapOf("date" to stamp)) else stamp
     }
 
