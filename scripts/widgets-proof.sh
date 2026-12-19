@@ -1716,142 +1716,34 @@ tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
 probe 100-checklist-empty-ar 'علّم على اللي جهّزته|قائمة الأوراق' 20 'جهّزت' || true
 # خدمة بأوراق كتير وملهاش حالات: «تصديق المستندات من الخارجية» (٧ أوراق)
-# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
-# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  dump
-  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+# المسار الصح (هيكل 19 ديسمبر): «قائمة الأوراق» → خدمة → «اختار حالتك» → صف ورقة.
+# اختيار الحالة جزء من التصميم: الورق بيختلف حسب الحالة، والمستخدم بيدوسها الأول.
+tapscroll "تصريح السفر" >/dev/null 2>&1 || tapfirst '^(استخراج|تجديد|تصريح)' 400 >/dev/null 2>&1 || true
 sleep 3; dump
-for _k in 1 2 3 4 5; do
-  dump
-  tapcheckable 0 || log "checklist: مفيش مربع تعلّم رقم $_k"
-  sleep 1
-done
-dump
-probe 101-checklist-half-ar 'جهّزت 5 من 7' 15 'الأوراق' || true
-# نفس العلامة على شاشة الخدمة: نرجع للدليل ونفتح نفس الخدمة
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
-sleep 2; clear_overlays || true
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
-  dump
-  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
-sleep 4; dump
-probe 102-service-shared-ar 'جهّزت 5 من 7' 20 'الأوراق المطلوبة' || true
-# وبالإنجليزي: نفس القائمة ونفس العلامة
-set_lang dark en
-restart_home
-navtab paper
-sleep 3; clear_overlays || true
-tapscroll "Documents checklist" >/dev/null 2>&1 || true
-sleep 4; clear_overlays || true
-probe 103-checklist-empty-en 'Documents checklist' 20 'prepared' || true
-# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
-# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  dump
-  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+tap "موظف أو عامل" >/dev/null 2>&1 || tap "طالب" >/dev/null 2>&1 || true
 sleep 3; dump
-probe 104-checklist-half-en "You've prepared 5 of 7" 15 'Documents' || true
-log "done"
-}
-# ============ ١١) حالات الخدمات (١٩ ديسمبر) ============
-# ١٨ خدمة و٥٩ حالة اتوصلوا من الويب. اللقطة بتثبت حاجتين: خدمة كانت من غير حالات بقى عندها
-# «اختار حالتك»، وإن اختيار حالة بيكشف أوراقها وخطواتها ورسومها. شهادة الميلاد كانت من غير حالات.
-caseflows_phase() {
-case_one() { # case_one <lang> <name-prefix> <service-name> <picker-text> <docs-text> <label>
-  set_lang dark "$1"
-  restart_home
-  navtab paper
-  sleep 3; clear_overlays || true
-  tapscroll "$3" >/dev/null 2>&1 || true
-  sleep 3; dump
-  tapx "^$3$" >/dev/null 2>&1 || tap "$3" >/dev/null 2>&1 || true
-  sleep 4; clear_overlays || true
-  probe "$2-picker-$1" "$4" 20 "$3" || true
-  tapfirst "^$6" 0 >/dev/null 2>&1 || true
-  sleep 4; dump
-  probe "$2-reveal-$1" "$5" 20 "$6" || true
-}
-case_one ar 110-case "شهادة الميلاد المميكنة" 'اختار حالتك' 'الأوراق المطلوبة' 'مولود جديد'
-case_one en 112-case "شهادة الميلاد المميكنة" 'Choose your situation' 'Required Documents' 'مولود جديد'
-log "done"
-}
-# ============ ١٢) أسعار النقل من المنشور (١٩ ديسمبر) ============
-# اللوحة بقت تقرا الـindex من الموقع بدل الـasset، واللي المستخدم بيشوفه هو سطر التاريخ.
-# اللقطة بتحمل السطر، واللوج بيطبع التاريخ اللي على الشاشة عشان يتقارن بالمنشور (19/12/2026).
-prices_phase() {
-set_lang dark ar
-restart_home
-navtab transit
-sleep 3; clear_overlays || true
-for _i in 1 2 3 4 5 6 7 8; do
-  dump; grep -qE 'أسعار (أتوبيسات|قطارات)' /tmp/ui.xml && break
-  adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true
-  sleep 2
-done
-tap "أسعار أتوبيسات" >/dev/null 2>&1 || tap "أسعار قطارات" >/dev/null 2>&1 || true
-sleep 5; clear_overlays || true
-probe 120-prices-ar 'أسعار (أتوبيسات|قطارات) ليوم' 25 'عينة' || true
-dump
-log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
-log "done"
-}
-# ============ ١٣) مواقف الجمهورية (١٩ ديسمبر) ============
-# ٣٣٨ موقف من GTFS المنشور. اللقطة بتفتح قايمة المواقف وتدوس أول موقف، فاللي بيتشوف هو الكارت
-# نفسه: الاسم والمدينة والخطوط والمصدر.
-terminals_phase() {
-set_lang dark ar
-restart_home
-navtab transit
-sleep 3; clear_overlays || true
-for _i in 1 2 3 4 5 6 7 8; do
-  dump; grep -qF 'المواقف' /tmp/ui.xml && break
-  adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true
-  sleep 2
-done
-tap "المواقف" >/dev/null 2>&1 || true
-sleep 4; clear_overlays || true
-probe 130-terminals-ar 'المواقف والميكروباصات|كل موقف والخطوط' 20 'المواقف' || true
-tapfirst '^[\u0600-\u06FF][^|]{3,}$' 700 >/dev/null 2>&1 || true
-sleep 3; dump
-probe 131-terminal-card-ar 'المصدر|الخطوط|موقف' 15 'الإسكندرية|القاهرة|الجيزة' || true
-log "done"
-}
-# ============ ١٤) صفحة الورقة (١٩ ديسمبر) ============
-# الورقة بقى ليها صفحة: «تطلعها منين / إزاي تطلعها / بكام» بنفس ترتيب الويب. اللقطة بتوصلها من
-# قائمة الأوراق: خدمة «تصديق المستندات من الخارجية» (٧ أوراق)، وبعدين أول صف ورقة بيفتح صفحتها.
-papers_phase() {
-set_lang dark ar
-restart_home
-navtab paper
-sleep 3; clear_overlays || true
-tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
-sleep 4; clear_overlays || true
-# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
-# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  dump
-  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
-sleep 3; dump
-# أول صف ورقة في القائمة بيفتح صفحة الورقة نفسها
-# الكارت بيتفتح ويوري «الأوراق المطلوبة»، وبعدين صف ورقة بيفتح صفحتها (هيكل 19 ديسمبر).
-tap "بطاقة الرقم القومي أو جواز السفر" >/dev/null 2>&1 || tapfirst '^[\u0600-\u06FF][^|]{6,}$' 620 >/dev/null 2>&1 || true
+# أول صف ورقة تحت «الأوراق المطلوبة» — مش شريحة حالة ومش عنوان
+xy=$(python3 - /tmp/ui.xml <<'PY2'
+import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+nodes = list(r.iter('node'))
+seen = False
+for n in nodes:
+    t = (n.get('text') or '').strip()
+    if t == 'الأوراق المطلوبة':
+        seen = True
+        continue
+    if not seen:
+        continue
+    if n.get('clickable') == 'true' and t and len(t) > 3 and n.get('bounds'):
+        b = n.get('bounds')
+        x1, y1 = b.split('][')[0].strip('[').split(',')
+        x2, y2 = b.split('][')[1].strip(']').split(',')
+        print(int((int(x1) + int(x2)) / 2), int((int(y1) + int(y2)) / 2))
+        break
+PY2
+)
+if [ -n "$xy" ]; then set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1 || true; fi
 sleep 3; clear_overlays || true
 probe 140-paper-where-ar 'تطلعها منين' 18 'إزاي تطلعها|بكام|مفيش عندنا مصدر' || true
 adb shell input swipe 585 1700 585 800 350 >/dev/null 2>&1 || true
