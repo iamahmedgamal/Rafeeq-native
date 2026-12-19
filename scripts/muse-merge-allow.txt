@@ -337,3 +337,23 @@ app/src/test/java/eg/rafeeq/app/transit/ui/LiveSeatsCardsTest.kt  # قرار ا�
 app/src/main/java/eg/rafeeq/app/pro/ui/RewardsCenter.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في نص المستخدم
 app/src/main/java/eg/rafeeq/app/transit/CatalogEvidence.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» بقى «راجع الجهة»
 app/src/main/java/eg/rafeeq/trains/TrainsViewModel.kt  # بند الأب 19 ديسمبر: بعد ١٩:٠٠ بيع نفس اليوم قفل فالشاشة تفتح على بكرة وتقول كده
+app/src/main/java/eg/rafeeq/app/cards/DailyCardTile.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/community/ui/CommentThread.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/community/ui/DeleteSheet.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/community/ui/ProfileSheet.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/community/ui/ReportSheet.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/lanes/BillsLane.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/lanes/EmergencyLane.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/pro/ui/ProCards.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/pro/ui/ProPaywall.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/pro/ui/SubscriptionCard.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/profile/ProfileSheets.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/search/ui/SearchSheet.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/sync/ui/SyncStatusCard.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/transit/ui/CommunityTransit.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/ui/kit/ConfirmModal.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/ui/kit/OfflineNotice.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/ui/kit/SourcesSheet.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/widget/ExpenseQuickAddActivity.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/worship/qibla/QiblaScreen.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
+app/src/main/java/eg/rafeeq/app/worship/ui/ListenScreen.kt  # قرار الأب 19 ديسمبر: ٨٠٠ اتنزل من السكيل (٦٠٠ عناوين و٧٠٠ أرقام)
