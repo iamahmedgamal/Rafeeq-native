@@ -1716,10 +1716,14 @@ tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
 probe 100-checklist-empty-ar 'علّم على اللي جهّزته|قائمة الأوراق' 20 'جهّزت' || true
 # خدمة بأوراق كتير وملهاش حالات: «تصديق المستندات من الخارجية» (٧ أوراق)
-# بالبحث مش بالسحب: خانة البحث في قائمة الأوراق بترشّح الخدمة، وبعدين كارت واحد بيتفك.
-tapclass EditText >/dev/null 2>&1 || true; sleep 1
-type_text "البطاقة الضريبية" 1 || true
-sleep 3; clear_overlays || true
+# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
+# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  dump
+  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
 tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
 sleep 3; dump
 for _k in 1 2 3 4 5; do
@@ -1749,10 +1753,14 @@ sleep 3; clear_overlays || true
 tapscroll "Documents checklist" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
 probe 103-checklist-empty-en 'Documents checklist' 20 'prepared' || true
-# بالبحث مش بالسحب: خانة البحث في قائمة الأوراق بترشّح الخدمة، وبعدين كارت واحد بيتفك.
-tapclass EditText >/dev/null 2>&1 || true; sleep 1
-type_text "البطاقة الضريبية" 1 || true
-sleep 3; clear_overlays || true
+# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
+# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  dump
+  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
 tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
 sleep 3; dump
 probe 104-checklist-half-en "You've prepared 5 of 7" 15 'Documents' || true
@@ -1831,10 +1839,14 @@ navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
-# بالبحث مش بالسحب: خانة البحث في قائمة الأوراق بترشّح الخدمة، وبعدين كارت واحد بيتفك.
-tapclass EditText >/dev/null 2>&1 || true; sleep 1
-type_text "البطاقة الضريبية" 1 || true
-sleep 3; clear_overlays || true
+# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
+# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  dump
+  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
 tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
 sleep 3; dump
 # أول صف ورقة في القائمة بيفتح صفحة الورقة نفسها
@@ -1865,6 +1877,21 @@ sleep 3; clear_overlays || true
 probe 142-paper-where-en 'Where it comes from' 18 'How it is issued|How much' || true
 log "done"
 }
+avatar_phase() {
+  set_lang light ar
+  restart_home
+  navtab account
+  sleep 4; clear_overlays || true; dump; keep 150-account-tab-ar
+  shot 150-account-tab-ar
+  # رأس البروفايل في تاب حسابي بيفتح شاشة الملف الشخصي (قرار الوالد: الأفاتار من التطبيق مش Paparazzi)
+  tap "الملف الشخصي" >/dev/null 2>&1 || tap "تعديل الملف الشخصي" >/dev/null 2>&1 || tap "تعديل البروفايل" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; dump; keep 151-profile-ar
+  shot 151-profile-ar
+  tap "الصورة الشخصية" >/dev/null 2>&1 || tap "الأفاتار" >/dev/null 2>&1 || tap "تغيير الصورة" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; dump; keep 152-avatar-ar
+  shot 152-avatar-ar
+  log "done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1881,6 +1908,7 @@ case "${PHASE:-all}" in
   prices) prices_phase ;;
   terminals) terminals_phase ;;
   papers) papers_phase ;;
+  avatar) avatar_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.
