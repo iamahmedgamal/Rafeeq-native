@@ -63,6 +63,31 @@ shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result
   probe "$2" "$4" 15 || true
 }
 
+# ٧٠ فورم المصروفات: زرار «أضف» بتاع التصنيف المخصص (عيب «أضف» المقطوع، ١٩ ديسمبر).
+shot_expenses_form() {
+  restart_home
+  tapx 'المصروفات|Expenses' >/dev/null 2>&1 || tapfirst 'المصروفات|Expenses' >/dev/null 2>&1 || true
+  sleep 4; dump
+  for _i in 1 2 3 4 5 6 7 8; do
+    grep -qE 'إضافة تصنيف مخصص|Add a custom category' /tmp/ui.xml && break
+    adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1; sleep 2; dump
+  done
+  probe 70-expenses-form 'إضافة تصنيف مخصص|Add a custom category' 15 || true
+}
+
+# ٧١ منتقي التاريخ: نصه بقى عربي بلغة التطبيق (قرار ١٩ ديسمبر).
+shot_date_picker() {
+  restart_home; transit_home || true
+  if chip_tap 'سوبر جيت|SuperJet'; then
+    sleep 5
+    tapx 'يوم السفر|Travel date' >/dev/null 2>&1 || tapfirst 'يوم السفر|Travel date' >/dev/null 2>&1 || true
+    sleep 3
+    probe 71-date-picker 'تاريخ|ديسمبر|Select date|December' 15 || true
+  else
+    log "PROBE FAILED 71-date-picker: شريحة سوبر جيت مش ظاهرة"
+  fi
+}
+
 log "targeted run: $(date -u +%H:%M:%SZ)"
 
 # الرئيسية: عربي وإنجليزي (المصروفات + سطر الجو + ممر الفاب).
@@ -84,5 +109,10 @@ shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 
 set_lang dark en
 shot_superjet 43b-superjet-en 'SuperJet and companies'
 shot_station 44c-station-sheet-en 44d-station-search-en 'Type the station name' 'Banha|بنها'
+
+# المصروفات ومنتقي التاريخ — بنود دفعة ١.
+set_lang dark ar
+shot_expenses_form
+shot_date_picker
 
 log "targeted done: $(date -u +%H:%M:%SZ)"
