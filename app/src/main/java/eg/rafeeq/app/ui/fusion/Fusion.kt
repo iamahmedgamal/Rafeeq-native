@@ -153,14 +153,6 @@ fun FusionLineRow(
 }
 
 /**
- * One trip ticket: title, departure and arrival over their places with the
- * 2dp rail between them, then the seat status and the price. [statusLabel]
- * is localised by the caller and must say "unconfirmed" when the source has
- * no seat count (pass the real count only when the source provides one);
- * [priceLabel] is the published price exactly as the source states it.
- */
-@Composable
-/**
  * The one trip card. Every vehicle renders it: a large departure and a large arrival with the travel time over the
  * line between them, then the operator beside the icon of its vehicle type, the seats and the price (Ahmed, 19 Dec —
  * «خط الرحلة»). The icon follows the MODE, not the company: Super Jet, Go Bus, Blue Bus and High Jet all draw the
