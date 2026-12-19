@@ -444,3 +444,7 @@ app/src/test/resources/i18n/transitservices-keys.txt
 # rewritten with the decision written in its own comment.
 app/src/main/java/eg/rafeeq/app/profile/AdhanSounds.kt
 app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt
+# Crash report escape hatch (main, 19 Dec): the share intent carries NEW_TASK, the card is only cleared when
+# a chooser actually opened, and «اعرض التقرير» shows the full text selectable and copyable.
+app/src/main/java/eg/rafeeq/app/core/CrashBanner.kt
+app/src/main/java/eg/rafeeq/app/i18n/LanesChrome.kt

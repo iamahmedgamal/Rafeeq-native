@@ -3,6 +3,11 @@ package eg.rafeeq.app.core
 import eg.rafeeq.app.i18n.LanesChrome
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
+import eg.rafeeq.app.ui.theme.cardSurface
+import eg.rafeeq.app.ui.theme.mutedText
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +47,8 @@ fun CrashBanner(modifier: Modifier = Modifier) {
     val pal = LocalRafeeq.current
     var file by remember { mutableStateOf<File?>(null) }
     var shown by remember { mutableStateOf(false) }
+    var shareFailed by remember { mutableStateOf(false) }
+    var showReport by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (!shown) {
             shown = true
@@ -77,17 +84,36 @@ fun CrashBanner(modifier: Modifier = Modifier) {
             color = pal.brass,
             modifier = Modifier.clickable {
                 val report = CrashReports.text(ctx, pending)
-                CrashReports.markOffered(ctx, pending)
-                file = null
-                runCatching {
+                // The card is only cleared when a chooser actually opened (Ahmed, 19 Dec: he tapped «شارك»,
+                // the card vanished and no share sheet appeared - the intent was swallowed by runCatching and
+                // the report was marked offered, so there was no way left to get it out).
+                val launched = runCatching {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_SUBJECT, LanesChrome.tr("رفيق — تقرير إغلاق"))
                         putExtra(Intent.EXTRA_TEXT, report)
                     }
-                    ctx.startActivity(Intent.createChooser(send, LanesChrome.tr("مشاركة تقرير الإغلاق")))
+                    // The context here can be the application, not an Activity, and an implicit activity start
+                    // from one needs this flag or it throws ActivityNotFoundException.
+                    val chooser = Intent.createChooser(send, LanesChrome.tr("مشاركة تقرير الإغلاق"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ctx.startActivity(chooser)
+                    true
+                }.getOrDefault(false)
+                if (launched) {
+                    CrashReports.markOffered(ctx, pending)
+                    file = null
+                } else {
+                    shareFailed = true
                 }
             }.padding(start = 12.dp),
+        )
+        androidx.compose.material3.Text(
+            LanesChrome.tr("اعرض التقرير"),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = pal.brass,
+            modifier = Modifier.clickable { showReport = true }.padding(start = 12.dp),
         )
         androidx.compose.material3.Icon(
             androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_x),
@@ -99,5 +125,55 @@ fun CrashBanner(modifier: Modifier = Modifier) {
                 file = null
             }.padding(start = 8.dp).size(16.dp),
         )
+    }
+
+    // A report nobody can get out is not a report. When the share sheet refuses to open, the card says so and
+    // offers the text itself: full, selectable, copyable, so it can be photographed or copied by hand.
+    if (shareFailed) {
+        androidx.compose.material3.Text(
+            LanesChrome.tr("مفيش تطبيق بيقبل مشاركة التقرير. دوس «اعرض التقرير» وانسخه."),
+            fontSize = 12.sp,
+            color = Color.White,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    }
+    if (showReport) {
+        val report = remember(pending) { CrashReports.text(ctx, pending) }
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showReport = false }) {
+            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = pal.cardSurface) {
+                androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
+                    androidx.compose.material3.Text(
+                        LanesChrome.tr("تقرير الإغلاق"),
+                        fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.ink,
+                    )
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
+                    androidx.compose.foundation.rememberScrollState().let { scroll ->
+                        androidx.compose.foundation.layout.Box(Modifier.heightIn(max = 360.dp).verticalScroll(scroll)) {
+                            androidx.compose.foundation.text.selection.SelectionContainer {
+                                androidx.compose.material3.Text(report, fontSize = 12.sp, color = pal.ink)
+                            }
+                        }
+                    }
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
+                    androidx.compose.foundation.layout.Row {
+                        androidx.compose.material3.Text(
+                            LanesChrome.tr("انسخ"),
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brass,
+                            modifier = Modifier.clickable {
+                                runCatching {
+                                    val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                    cm.setPrimaryClip(android.content.ClipData.newPlainText("rafeeq-crash", report))
+                                }
+                            }.padding(8.dp),
+                        )
+                        androidx.compose.material3.Text(
+                            LanesChrome.tr("إغلاق"),
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.mutedText,
+                            modifier = Modifier.clickable { showReport = false }.padding(8.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
