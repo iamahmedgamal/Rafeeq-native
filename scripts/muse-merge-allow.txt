@@ -424,3 +424,6 @@ app/src/main/java/eg/rafeeq/app/storage/SealedPrefs.kt
 # Rafeeq at 1089f85), and the picker's rawExists does a real resource lookup instead of saying yes to
 # every name (main, 19 Dec).
 app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt
+app/src/main/res/raw/ahmed_al_imadi.ogg  # نفس ملف الموقع (iamahmedgamal/Rafeeq, 1089f85) — الأذان بقى مدمج
+app/src/main/res/raw/mishary_afasy_fajr.ogg  # نفس ملف الموقع — أذان الفجر
+app/src/main/res/raw/dua_after_adhan.ogg  # نفس ملف الموقع — دعاء بعد الأذان
