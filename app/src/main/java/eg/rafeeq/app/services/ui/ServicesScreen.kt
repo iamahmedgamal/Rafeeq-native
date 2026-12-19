@@ -998,7 +998,7 @@ private fun ChecklistCard(
                                 // Notes read as points, not as one paragraph (review, 19 Dec): a service note is
                                 // several separate facts — a condition, a fee caveat, a route — and a wall of running
                                 // text hides all of them. Each sentence gets its own line and a dot.
-                                fun points(text: String) {
+                                @Composable fun points(text: String) {
                                     for (line in notePoints(text)) {
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                                             Text("•", fontSize = RafeeqType.caption, color = p.mutedText)
