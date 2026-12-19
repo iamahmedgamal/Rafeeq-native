@@ -221,6 +221,16 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     MutedText(ExpensesChrome.tr("إعدادات بداية الشهر"))
                 }
             }
+            // Zero spend is not a figure (removal list v3, item 8): «0.00» in display size read as a computed
+            // number, and it was printed three times with «ج.م» apart from it. With nothing spent the card says
+            // so once, and the figures come back the moment there is data.
+            if (sum.spent <= 0.0) {
+                Text(
+                    ExpensesChrome.tr("لسه مفيش مصروفات الشهر ده"),
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    fontWeight = FontWeight.Bold, color = onInk(),
+                )
+            } else {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.ExtraBold, color = onAccent())
                 Spacer(Modifier.width(6.dp))
@@ -237,6 +247,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     MutedText(ExpensesChrome.tr("متوسط اليوم"))
                     Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(dailyAverage)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = onInk())
                 }
+            }
             }
             if (budgetLimit != null) {
                 val remaining = budgetLimit - sum.spent
