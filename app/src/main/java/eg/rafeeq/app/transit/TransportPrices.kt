@@ -39,8 +39,12 @@ object TransportPrices {
 
     /** The read dates one section may claim: a set read across two days carries a range, not one day. */
     data class Dates(val travelDate: String, val fetchedAt: String, val fetchedFrom: String = "", val fetchedTo: String = "") {
-        fun readFrom(): String = fetchedFrom.ifEmpty { fetchedAt }
-        fun readTo(): String = fetchedTo.ifEmpty { fetchedAt }
+        /** The day the read happened on; a set that carries a clock keeps it in [readFromTime]. */
+        fun readFrom(): String = fetchedFrom.ifEmpty { fetchedAt }.take(10)
+        fun readTo(): String = fetchedTo.ifEmpty { fetchedAt }.take(10)
+        /** The clock the read started at, when the set recorded one - empty when it did not. */
+        fun readFromTime(): String = fetchedFrom.takeIf { it.length > 10 } ?: ""
+        fun readToTime(): String = fetchedTo.takeIf { it.length > 10 } ?: ""
         fun singleReadDay(): Boolean = readFrom().isEmpty() || readFrom() == readTo()
     }
 
@@ -148,7 +152,13 @@ object TransportPrices {
     /** One set's dates, from the set itself; a set read across two days carries fetchedFrom/fetchedTo. */
     private fun setDates(v: Any?): Dates {
         val m = v as? JMap ?: return Dates("", "")
-        return Dates(T.strOr(m["travelDate"]), T.strOr(m["fetchedAt"]), T.strOr(m["fetchedFrom"]), T.strOr(m["fetchedTo"]))
+        // The set records when it was READ, which is not the day it travels and not the price date: a 21 December
+        // set read on the 20th carries readStartedAt/readFinishedAt with a clock (main, 20 Dec). The clock is the
+        // only honest reading time; priceFetchedAt is a date, and a set with no recorded time has none - it must
+        // not be given one.
+        val from = T.strOr(m["readStartedAt"]).ifEmpty { T.strOr(m["fetchedFrom"]) }
+        val to = T.strOr(m["readFinishedAt"]).ifEmpty { T.strOr(m["fetchedTo"]) }
+        return Dates(T.strOr(m["travelDate"]), T.strOr(m["fetchedAt"]), from, to)
     }
 
     /**

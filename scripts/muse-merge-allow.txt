@@ -560,3 +560,4 @@ app/src/main/java/eg/rafeeq/app/transit/bus/BusRepository.kt  # نفس النص
 app/src/main/java/eg/rafeeq/trains/TrainsRepository.kt  # «مش عارف دلوقتي» بدل «التوافر مش متأكد»
 app/src/main/java/eg/rafeeq/trains/TrainsModels.kt  # كومنت بس
 scripts/screens.sh  # مرحلة الرن بقت تحدّد اللي بيتصوّر، مش بس اللي بيتطلب — والـday اتقسمت day1/day2
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # وقت القراءة من readStartedAt/readFinishedAt مش من priceFetchedAt
