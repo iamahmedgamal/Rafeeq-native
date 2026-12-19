@@ -244,6 +244,9 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     // Item 7 (Muse, 20 Dec): once a board is on screen the search card folds away and the day summary stays;
     // «تعديل» reopens the same card in place. One card, never a second copy and never a sheet.
     var editing by rememberSaveable { mutableStateOf(true) }
+    // Item 6 (Muse, 20 Dec, option أ): the last two routes actually searched, shown above the card. Tapping one
+    // fills the search and stops - it never searches on its own.
+    var recent by remember { mutableStateOf(RecentTrainSearches.read(context)) }
     var sortName by rememberSaveable { mutableStateOf(TrainSort.NEAREST.name) }
     val sortMode = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
     var dayPartKey by rememberSaveable { mutableStateOf("") }
@@ -303,7 +306,11 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                     onDayPartChange = { dayPartKey = it?.key ?: "" },
                     sort = sortMode,
                     onSortChange = { sortName = it.name },
-                    onSearch = { editing = false },
+                    onSearch = {
+                        editing = false
+                        RecentTrainSearches.record(context, from?.id, to?.id)
+                        recent = RecentTrainSearches.read(context)
+                    },
                 )
             }
         }
@@ -350,7 +357,18 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 // Item 16 (Muse, 20 Dec): the class row belongs with the results, not above the header — it now
                 // sits under the day counters and above the filter row, and «الكل» is its first chip and the
                 // default, so the row never opens on a filtered board.
-                if (classes.size > 1) {
+                if (recent.isNotEmpty()) {
+            item {
+                RecentTripsSection(
+                    trips = recent,
+                    onPick = { f, t ->
+                        viewModel.fillRoute(f, t, date)
+                        editing = true
+                    },
+                )
+            }
+        }
+        if (classes.size > 1) {
                     item {
                         ClassChips(
                             classes = classes, selected = selectedClass,
@@ -708,6 +726,12 @@ fun TrainsSearchCard(
                         selected = date == today.plusDays(1),
                         onClick = { onRouteChange(from, to, today.plusDays(1)); showDatePicker = false },
                     )
+                    // «الأسبوع» = the same weekday next week (Muse, 20 Dec), not a range and not a scroll.
+                    RfChip(
+                        TransitServicesChrome.tr("الأسبوع {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(today.plusDays(7)))),
+                        selected = date == today.plusDays(7),
+                        onClick = { onRouteChange(from, to, today.plusDays(7)); showDatePicker = false },
+                    )
                 }
                 // Item 15: the part of the day lives here, under the date shortcuts, and the chosen part shows on
                 // the departure chip. Muse fixed the edges (4-7 / 7-12 / 12-17 / 17-24).
@@ -831,6 +855,69 @@ fun TrainsSearchCard(
                     }
                 }
                 Spacer(Modifier.height(RafeeqSpacing.md))
+            }
+        }
+    }
+}
+
+/**
+ * «آخر مشاويرك» (item 6, Muse's option أ): the two routes the person last searched, and nothing else. Tapping a
+ * row puts the route back in the search card without searching - the button stays theirs to press. No dates, no
+ * results and no home/work chips: the section says only what the app actually recorded.
+ */
+@Composable
+fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrStation, EnrStation) -> Unit) {
+    val p = LocalRafeeq.current
+    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+        Text(
+            TransitServicesChrome.tr("آخر مشاويرك"),
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            color = p.mutedText,
+            modifier = Modifier.padding(top = RafeeqSpacing.md),
+        )
+        RfCard {
+            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                trips.forEachIndexed { index, (from, to) ->
+                    if (index > 0) {
+                        androidx.compose.material3.HorizontalDivider(color = p.line)
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(from, to) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier.size(32.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(p.mintWash),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.lucide_train),
+                                contentDescription = null,
+                                tint = p.brandText,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Spacer(Modifier.size(RafeeqSpacing.sm))
+                        Text(
+                            TransitServicesChrome.tr("قطار") + " · " +
+                                TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to from.displayName(), "to" to to.displayName())),
+                            modifier = Modifier.weight(1f),
+                            fontSize = 13.sp,
+                            lineHeight = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Icon(
+                            painterResource(R.drawable.lucide_chevron_left),
+                            contentDescription = null,
+                            tint = p.mutedText,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
             }
         }
     }

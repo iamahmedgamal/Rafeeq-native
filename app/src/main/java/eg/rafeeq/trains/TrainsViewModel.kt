@@ -92,6 +92,16 @@ class TrainsViewModel(
         loadBoard()
     }
 
+    /**
+     * Fills the route without searching (item 6): tapping a recent trip puts the two stations and the day back in
+     * the search card and stops there - the person presses «اعرض القطارات» when they mean it. [setRoute] loads.
+     */
+    fun fillRoute(from: EnrStation?, to: EnrStation?, date: LocalDate) {
+        _from.value = from
+        _to.value = to
+        _date.value = date
+    }
+
     fun swapStations() {
         val f = _from.value
         _from.value = _to.value
