@@ -22,7 +22,7 @@ object HomeProfileChrome {
         "الرسائل والدعم" to "Messages and support",
         "الإشعارات والأخبار" to "Notifications and news",
         "البحث في رفيق" to "Search Rafeeq",
-        "خدمة، منتج، محطة، سورة…" to "A service, product, station, surah…",
+        "خدمة، مدرسة، منتج، محطة، سورة…" to "A service, school, product, station, surah…",
         "اسأل رفيق" to "Ask Rafeeq",
         "بنجهّز دليل رفيق…" to "Preparing the Rafeeq guide…",
         "محرم" to "Muharram",
