@@ -106,33 +106,30 @@ import androidx.compose.foundation.border
 }
 
 /**
- * The one from/to field of the transit lane (Muse, 2026-12-19: «ثلاث لغات بصرية لحقل الاختيار … الإصلاح: مكوّن
- * حقل واحد»). Metro drew a labelled tile with an ExtraBold value, trains drew a bare «من: الكل» row with a faint
- * chevron, SuperJet drew a filled tile — three languages for the same control, on the same screen family. This
- * is the one: a labelled tile that says what it is on top and what is chosen under it, the same ▾ in the same
- * place, and the same chosen/unchosen colours from the theme's selected* tokens.
+ * The one from/to field of the transit lane (Muse, 2026-12-19: «ثلاث لغات بصرية لحقل الاختيار … مكوّن حقل واحد»).
+ *
+ * One row, 48dp, radius 12: the label, the chosen value, then the chevron — the anatomy main already settled on
+ * for the trains picker, applied to every mode so metro, trains, SuperJet and LRT/BRT draw the same control.
+ * Decision (Main, 2026-12-19): a labelled tile stacked the label above the value and cost ~28dp to repeat what
+ * the row already says, and two shapes on one screen read as a mistake rather than a choice.
  */
 @Composable internal fun TransitPlaceField(label: String, value: String, placeholder: String, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val chosen = value.isNotEmpty()
-    Column(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .background(if (chosen) p.selectedFill else paperBg())
-            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, color = if (chosen) p.selectedText else mutedColor(),
-            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(value.ifEmpty { placeholder }, color = if (chosen) p.selectedText else tx(),
-                fontWeight = FontWeight.ExtraBold, fontSize = RafeeqType.body,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f))
-            Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold,
-                fontSize = RafeeqType.body)
-        }
+        Text(label, fontSize = 12.sp, lineHeight = 18.sp,
+            color = if (chosen) p.selectedText else mutedColor(), maxLines = 1)
+        Text(value.ifEmpty { placeholder }, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+            color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f))
+        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 
