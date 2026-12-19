@@ -326,7 +326,18 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     var city by rememberSaveable { mutableStateOf("الكل") }
     var q by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf<ArrayList<String>>(arrayListOf()) }
-    val hubs = remember(repo) { repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Cairo's stands come from the bundled catalog; the governorate terminals (Greater Cairo + Alexandria) come from
+    // the published terminal layers, in the same row shape, so one card, one set of city chips and one search serve
+    // both. A row the join could not place simply has no line count (GovernorateTerminals).
+    // Parsed on IO, never on Main: the asset is 338 rows and its parse is not a frame's work.
+    val governorate by produceState(initialValue = emptyList<JMap>(), ctx) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { GovernorateTerminals.load(ctx) }
+    }
+    val hubs = remember(repo, governorate) {
+        repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } +
+            governorate.mapIndexed { i, h -> Hubs.normalize(h, 1000 + i) }
+    }
     val cities = remember(hubs) { PublicTransitLogic.standCities(hubs) }
     val f = hubs.filter { Hubs.matchesCity(it, city) && Hubs.matchesSearch(it, q) }
     val yards = repo.gizaYards
