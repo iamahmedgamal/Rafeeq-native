@@ -585,6 +585,22 @@ object WorshipChrome {
         "بعد {hours}{minutes} د" to "in {hours}{minutes}m",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "صفحة {page}" to "Page {page}",
+        // 19 Dec 2026: the scheduled reminders carry their words from scheduling time, so an English
+        // app posted Arabic notifications. NotifReceiver.post now translates them at fire time.
+        "ابدأ يومك بذكر الله." to "Start your day with the remembrance of God.",
+        "اختم نهارك بذكر الله." to "Close your day with the remembrance of God.",
+        "أذكار قبل النوم" to "Before sleep",
+        "أذكار النوم والوضوء قبل ما تنام." to "Sleep and ablution remembrances before you sleep.",
+        "تذكير بصيام غدًا الاثنين" to "Fasting tomorrow, Monday",
+        "غدًا الاثنين يوم تُعرض فيه الأعمال على الله." to "Tomorrow is Monday, a day when deeds are presented to God.",
+        "تذكير بصيام غدًا الخميس" to "Fasting tomorrow, Thursday",
+        "جهّز نية الصيام والسحور." to "Make your intention to fast and prepare suhoor.",
+        "جمعة مباركة · سورة الكهف" to "Blessed Friday · Surat Al-Kahf",
+        "من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين." to "Whoever reads Surat Al-Kahf on Friday, light shines for him between the two Fridays.",
+        "آخر ساعة من عصر الجمعة" to "The last hour of Friday afternoon",
+        "صلّي على النبي ﷺ وادعي." to "Send blessings on the Prophet and make dua.",
+        "ورقك وفواتيرك" to "Your paperwork and bills",
+        "راجع أوراق أي مصلحة حكومية، أو احسب فاتورة الكهرباء والمياه." to "Review any government office's papers, or calculate the electricity and water bill.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

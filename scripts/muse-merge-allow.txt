@@ -45,3 +45,7 @@ app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٧ مفاتيح
 app/src/test/java/eg/rafeeq/app/services/ServiceChecklistTest.kt  # جديد: تستات الحساب (النسبة، مفتاح التخزين، العدّاد، «ورقها كامل»)
 app/src/main/java/eg/rafeeq/app/tutorial/TutorialSheet.kt  # الترجمة (١٩ ديسمبر): الشرح بيترجم عنوانه وعنوانه الفرعي وخطواته وقت الرسم، فالإنجليزي ما بيفتحش شرح عربي
 app/src/test/java/eg/rafeeq/app/HomeProfileChromeTest.kt  # مثبّت عدد قاموس الرئيسية اتحرك ٧٠١ → ٧٢٧ بسبب ٢٦ نص واجهة للشرح، بتعليق مكتوب
+app/src/main/java/eg/rafeeq/app/community/FirestoreCommunityRepository.kt  # الترجمة (١٩ ديسمبر): ١٦ رسالة خطأ/تأكيد كانت بترجع عربي، بقت عبر CommunityChrome.tr
+app/src/main/java/eg/rafeeq/app/i18n/CommunityChrome.kt  # ١٤ مفتاح إنجليزي لرسائل المجتمع (٢ منهم كانوا موجودين)
+app/src/main/java/eg/rafeeq/app/notif/NotifReceiver.kt  # الإشعارات بتتترجم وقت الإرسال من اللغة المخزنة، مش وقت الجدولة
+app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # ١٤ مفتاح إنجليزي لقوالب الإشعارات (أذكار، صيام، جمعة، ورقك وفواتيرك)
