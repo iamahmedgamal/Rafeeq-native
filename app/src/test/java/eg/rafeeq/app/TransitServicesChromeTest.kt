@@ -14,7 +14,14 @@ class TransitServicesChromeTest {
         // after this pin was set; the count stays pinned so a silent shrink or a copy-paste storm still fails here.
         // 1550 -> 1551: the fee-state wording («مش متحقق») arrived after the last pin; «مش منشورة» was already
         // in the dictionary, so its second copy was folded away rather than counted twice.
-        assertTrue("entries ${TransitServicesChrome.en.size}", TransitServicesChrome.en.size >= 1551)
+        // A count is not a guard (review, 19 Dec): with «size >= 1551» this dictionary could lose 32 keys and stay
+        // green, because new keys paid for the lost ones. The reference list is the set of keys it is expected to
+        // carry; a missing key is red, an added key is free.
+        val reference = javaClass.classLoader!!
+            .getResourceAsStream("i18n/transitservices-keys.txt")!!
+            .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
+        val missing = reference - TransitServicesChrome.en.keys
+        assertTrue("مفاتيح اختفت من TransitServicesChrome: ${missing.sorted().take(20)}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))

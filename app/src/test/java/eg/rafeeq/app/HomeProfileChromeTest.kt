@@ -10,10 +10,15 @@ import org.junit.Test
 /** Home + profile dictionary wired at call sites: complete, clean English, same count as web mirror. */
 class HomeProfileChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        // 701 -> 727: the section guides (19 Dec) are rendered through tr() at the render site,
-        // so their 26 interface strings joined this dictionary. The cleanliness checks below
-        // still run over every entry.
-        assertTrue("entries ${HomeProfileChrome.en.size}", HomeProfileChrome.en.size >= 739)
+        // A COUNT CANNOT CATCH A LOST KEY (review, 19 Dec): with «size >= 739» the dictionary could lose 13 entries
+        // and the suite stayed green, because new keys paid for the lost ones. The reference list below is the set of
+        // keys this dictionary is expected to carry; every one of them must still be there. A key ADDED later is
+        // free, a key that DISAPPEARS is red — which is the failure this test exists for.
+        val reference = javaClass.classLoader!!
+            .getResourceAsStream("i18n/homeprofile-keys.txt")!!
+            .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
+        val missing = reference - HomeProfileChrome.en.keys
+        assertTrue("مفاتيح اختفت من HomeProfileChrome: ${missing.sorted().take(20)}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in HomeProfileChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))

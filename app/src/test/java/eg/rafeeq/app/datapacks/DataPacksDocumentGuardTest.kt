@@ -14,7 +14,11 @@ import org.junit.Test
 class DataPacksDocumentGuardTest {
 
     @Test fun documentPacksAreTheOnesTheDashboardPublishes() {
-        // SPEC CHANGED, 19 Dec, by a written decision (main): the set is the four packs the live manifest actually
+        // SPEC CHANGED, 19 Dec, by a written decision (main) — this is a decision, not a correction: services,
+        // transitData and officesData are bundled in the APK AND published as documents. That is deliberate. Their
+        // loaders read the installed document first and fall back to the bundled copy, so a publish is an update
+        // rather than a replacement with nothing behind it, and the int-version pointer is simply no longer used for
+        // them. The set is the packs the live manifest actually
         // publishes — prayerCard, cardTemplates, services, transitData — checked against
         // /api/account?action=pack_manifest on 19 Dec. profileAssets and customAvatars left the set because the
         // dashboard never publishes them: the app was waiting for two publishes that never come while dropping the
