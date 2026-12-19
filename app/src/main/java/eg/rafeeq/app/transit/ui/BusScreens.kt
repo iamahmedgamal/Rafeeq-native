@@ -80,7 +80,6 @@ import eg.rafeeq.app.transit.bus.BusViewModel
 import eg.rafeeq.app.transit.bus.UnifiedBusPlace
 import eg.rafeeq.app.transit.bus.GovernoratePickData
 import eg.rafeeq.app.transit.bus.availability
-import eg.rafeeq.app.transit.bus.GovernoratePickData
 import eg.rafeeq.app.transit.bus.busPlaceLabel
 import eg.rafeeq.app.transit.bus.buildGovernorateIndex
 import eg.rafeeq.app.transit.bus.filterBusTripsByDepartAfter
