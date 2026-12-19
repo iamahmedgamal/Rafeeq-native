@@ -38,6 +38,7 @@ jobs:
             --tests '*ProfileHeaderStudioShotTest*' \
             --tests '*ProfileEditStudioShotTest*' \
             --tests '*ExpensesExportShotTest*' \
+            --tests '*ManualProShotTest*' \
             --tests '*ProfileShotTest*' --stacktrace
 
       # Paparazzi names a golden <package>_<Class>_<snapshot>.png, so the glob carries the class name.
@@ -49,5 +50,6 @@ jobs:
             app/src/test/snapshots/images/*pf_header_studio_*.png
             app/src/test/snapshots/images/*pf_edit_studio_*.png
             app/src/test/snapshots/images/*exp_export_*.png
+            app/src/test/snapshots/images/*pro_manual_*.png
             app/src/test/snapshots/images/*pf_profile_*.png
           if-no-files-found: error

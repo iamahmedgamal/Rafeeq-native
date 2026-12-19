@@ -106,7 +106,7 @@ object ManualPro {
 
     const val NEED_PLAN = "اختار الباقة الأول"
     const val NEED_METHOD = "اختار حوّلت على إيه"
-    const val NEED_SCREENSHOT = "ارفع صورة التحويل الأول"
+    const val NEED_SCREENSHOT = "لازم صورة التحويل قبل ما نبعت"
     /**
      * The picked image does not fit the request document at any compression. Refused, never truncated: half a data URL
      * is a corrupt image that arrives looking like proof and cannot be opened, which is worse than a refusal.
