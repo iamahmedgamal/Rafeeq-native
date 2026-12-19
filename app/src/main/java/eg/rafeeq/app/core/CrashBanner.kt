@@ -76,7 +76,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.ExtraBold,
             color = pal.brass,
             modifier = Modifier.clickable {
-                val report = CrashReports.text(ctx, pending)
+                val report = CrashReports.text(pending)
                 CrashReports.markOffered(ctx, pending)
                 file = null
                 runCatching {

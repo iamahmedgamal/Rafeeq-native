@@ -108,8 +108,8 @@ object PrayerWidgetPush {
         } catch (error: Exception) {
             snapshotJson
         }
-        eg.rafeeq.app.storage.SealedPrefs.of(context, PrayerWidgetProvider.PREFS)
-            .putString(PrayerWidgetProvider.KEY_SNAPSHOT, healedJson)
+        context.getSharedPreferences(PrayerWidgetProvider.PREFS, Context.MODE_PRIVATE)
+            .edit().putString(PrayerWidgetProvider.KEY_SNAPSHOT, healedJson).apply()
         PrayerWidgetProvider.refreshAll(context)
         return true
     }

@@ -61,21 +61,21 @@ class AndroidDailyNotifier(private val ctx: Context) : DailyNotifier {
         return PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private fun store() = eg.rafeeq.app.storage.SealedPrefs.of(ctx, PREFS)
+    private fun store() = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun persist(id: Int, hour: Int, minute: Int, title: String, body: String) {
         try {
-            val all = JSONObject(store().getString(KEY, "{}"))
+            val all = JSONObject(store().getString(KEY, "{}") ?: "{}")
             all.put(id.toString(), JSONObject().put("h", hour).put("m", minute).put("t", title).put("b", body))
-            store().putString(KEY, all.toString())
+            store().edit().putString(KEY, all.toString()).apply()
         } catch (e: Exception) { }
     }
 
     private fun forget(id: Int) {
         try {
-            val all = JSONObject(store().getString(KEY, "{}"))
+            val all = JSONObject(store().getString(KEY, "{}") ?: "{}")
             all.remove(id.toString())
-            store().putString(KEY, all.toString())
+            store().edit().putString(KEY, all.toString()).apply()
         } catch (e: Exception) { }
     }
 
@@ -90,7 +90,7 @@ class AndroidDailyNotifier(private val ctx: Context) : DailyNotifier {
          */
         fun rearmAll(ctx: Context) {
             try {
-                val raw = eg.rafeeq.app.storage.SealedPrefs.of(ctx, PREFS).getStringOrNull(KEY) ?: return
+                val raw = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return
                 val all = JSONObject(raw)
                 val notifier = AndroidDailyNotifier(ctx)
                 val ids = all.keys()

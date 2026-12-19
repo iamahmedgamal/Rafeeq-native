@@ -30,9 +30,7 @@ object ScreenTrace {
  */
 object CrashReports {
 
-    /** The folder under filesDir. Public because the seal's migration sweep walks it. */
-    const val DIR_NAME = "crash-reports"
-    private const val DIR = DIR_NAME
+    private const val DIR = "crash-reports"
     private const val MAX_KEPT = 3
     private const val MAX_CHARS = 64_000
     private const val OFFERED = ".offered"
@@ -85,12 +83,7 @@ object CrashReports {
             appendLine(error.stackTraceToString())
         }.take(MAX_CHARS)
         val file = File(dir(context), "crash-$stamp.txt".replace(' ', '_').replace(':', '-'))
-        // Sealed like the rest of the app's local data: a stack trace names the screens the person used.
-        // If the seal cannot be built here, the report is written plain rather than lost - a report the
-        // person can still choose to share is worth more than a silent gap.
-        val bytes = body.toByteArray(Charsets.UTF_8)
-        val seal = eg.rafeeq.app.storage.seal.LocalSealProvider.of(context)
-        file.writeBytes(seal?.sealBytes(bytes) ?: bytes)
+        file.writeText(body)
         // Keep the newest few, and nothing else: a phone that crashes in a loop must not fill its own storage.
         dir(context).listFiles()?.filter { it.extension == "txt" }?.sortedByDescending { it.name }
             ?.drop(MAX_KEPT)?.forEach { runCatching { it.delete() } }
@@ -107,15 +100,5 @@ object CrashReports {
         runCatching { file.renameTo(File(dir(context), file.name + OFFERED)) }
     }
 
-    /** The report as text: opened when it was sealed by [write], read as it is when it was written plain. */
-    fun text(context: Context, file: File): String = runCatching {
-        val bytes = file.readBytes()
-        val seal = eg.rafeeq.app.storage.seal.LocalSealProvider.of(context)
-            ?: return@runCatching String(bytes, Charsets.UTF_8)
-        when (val opened = seal.openBytes(bytes)) {
-            is eg.rafeeq.app.storage.seal.LocalSeal.Opened.Bytes -> String(opened.bytes, Charsets.UTF_8)
-            // A report that does not open is not shown as base64 noise in the banner.
-            else -> ""
-        }
-    }.getOrDefault("")
+    fun text(file: File): String = runCatching { file.readText() }.getOrDefault("")
 }

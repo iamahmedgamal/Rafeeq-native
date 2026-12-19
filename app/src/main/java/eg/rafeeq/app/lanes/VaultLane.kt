@@ -12,13 +12,7 @@ object VaultLane : LaneEntry {
     override val tabId = "vault"
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
         val ctx = androidx.compose.ui.platform.LocalContext.current
-        // Sealed with the device key like the rest of the local data; the vault PIN still seals the documents themselves.
-        val docs = androidx.compose.runtime.remember {
-            eg.rafeeq.app.vault.FileVaultDocuments(
-                java.io.File(ctx.filesDir, "vault_docs.json"),
-                eg.rafeeq.app.storage.seal.LocalSealProvider.of(ctx)
-            )
-        }
+        val docs = androidx.compose.runtime.remember { eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(ctx.filesDir, "vault_docs.json")) }
         // The Drive backup, and the sign-in it needs: the same picker the account screen uses, asked for here
         // because the vault is where the Drive scope first matters.
         val drive = androidx.compose.runtime.remember { eg.rafeeq.app.vault.drive.AndroidVaultDrive(ctx) }

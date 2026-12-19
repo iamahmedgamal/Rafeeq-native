@@ -36,7 +36,7 @@ object PrayerCardBackground {
 
     /** The stored choice the card and widget both draw: "preset:<id>", "file:<path>", or "". */
     fun stored(context: Context): String =
-        eg.rafeeq.app.storage.SealedPrefs.of(context, PrayerWidgetProvider.PREFS)
+        context.getSharedPreferences(PrayerWidgetProvider.PREFS, Context.MODE_PRIVATE)
             .getString(PrayerWidgetProvider.KEY_BG, "").orEmpty().trim()
 
     /**
