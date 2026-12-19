@@ -14,7 +14,7 @@ class ShareCardsTest {
         )
         assertTrue(spec.renderable)
         assertEquals(6, spec.rows.size)
-        val text = ShareCards.shareText(spec)
+        val text = ShareCards.shareText(spec, withImage = false)
         assertTrue(text.contains("الفجر: 05:12 ص"))
         assertTrue(text.contains("القاهرة"))
         assertTrue(text.endsWith("حمّل رفيق مجانًا: https://rafeeq-eg.pages.dev/"))
@@ -23,7 +23,7 @@ class ShareCardsTest {
     @Test fun emptyResultIsNeverShared() {
         assertFalse(ShareCards.prayer("القاهرة", "", emptyList()).renderable)
         assertFalse(ShareCards.servicePapers("جواز السفر", emptyList()).renderable)
-        assertEquals("", ShareCards.shareText(ShareCards.Spec("x", "", rows = emptyList())))
+        assertEquals("", ShareCards.shareText(ShareCards.Spec("x", "", rows = emptyList()), withImage = false))
     }
 
     @Test fun servicePapersAreNumberedAndCapped() {
@@ -32,7 +32,7 @@ class ShareCardsTest {
         assertEquals(ShareCards.MAX_ROWS, spec.rows.size)
         assertTrue(spec.truncated)
         assertTrue(spec.rows.all { it.numbered })
-        val text = ShareCards.shareText(spec)
+        val text = ShareCards.shareText(spec, withImage = false)
         assertTrue(text.contains("1. ورقة 1"))
         assertTrue(text.contains("والباقي جوه التطبيق"))
         assertFalse(text.contains("ورقة 10"))
@@ -46,12 +46,12 @@ class ShareCardsTest {
         )
         assertTrue(train.renderable)
         assertTrue(train.title.contains("قطار 15"))
-        assertTrue(ShareCards.shareText(train).contains("قيام: 12:15"))
+        assertTrue(ShareCards.shareText(train, withImage = false).contains("قيام: 12:15"))
 
         val metro = ShareCards.metro("المعادي", "الاستاد", "15 ج.م", "17", "35 د", "مباشر بدون تبديل")
         assertTrue(metro.renderable)
         assertEquals("المعادي ← الاستاد", metro.title)
-        assertTrue(ShareCards.shareText(metro).contains(ShareCards.DOWNLOAD_URL))
+        assertTrue(ShareCards.shareText(metro, withImage = false).contains(ShareCards.DOWNLOAD_URL))
     }
 
     @Test fun productCardAndSafeFileName() {
@@ -59,7 +59,7 @@ class ShareCardsTest {
             "لبن جهينة", "مش في قائمة المقاطعة", "ألبان", "مصر", listOf("لبن المراعي"),
         )
         assertTrue(spec.renderable)
-        assertTrue(ShareCards.shareText(spec).contains("الحكم: مش في قائمة المقاطعة"))
+        assertTrue(ShareCards.shareText(spec, withImage = false).contains("الحكم: مش في قائمة المقاطعة"))
         assertEquals("rafeeq-prayer.png", ShareCards.fileName("prayer"))
         assertEquals("rafeeq-etcpasswd.png", ShareCards.fileName("../etc/passwd"))
         assertEquals("rafeeq-card.png", ShareCards.fileName("///"))
@@ -75,7 +75,7 @@ class ShareCardsTest {
         assertTrue(spec.rows.any { it.label == "Origin (Arabic source)" })
         assertTrue(spec.rows.any { it.label == "Alternative (Arabic source)" })
         assertTrue(spec.footnote.contains("doesn't mean it isn't boycotted"))
-        val text = ShareCards.shareText(spec)
+        val text = ShareCards.shareText(spec, withImage = false)
         assertTrue(text.contains("Verdict: Not boycotted"))
         assertTrue(text.endsWith("Download Rafeeq free: https://rafeeq-eg.pages.dev/"))
     }
@@ -85,9 +85,27 @@ class ShareCardsTest {
         val spec = ShareCards.servicePapers("جواز السفر", docs, "مكتب الجوازات", english = true)
         assertEquals("Documents (Arabic source)", spec.tag)
         assertTrue(spec.footnote.contains("shown in Arabic as researched"))
-        val text = ShareCards.shareText(spec)
+        val text = ShareCards.shareText(spec, withImage = false)
         assertTrue(text.contains("1. ورقة 1"))
         assertTrue(text.contains("and the rest is in the app"))
         assertTrue(text.endsWith("Download Rafeeq free: https://rafeeq-eg.pages.dev/"))
+    }
+
+    /**
+     * The text that travels WITH the image (Ahmed, 19 Dec): one line and the link, nothing repeated. The image already
+     * carries the times, the date and the button, so the old full text arrived as the same card twice.
+     */
+    @Test fun textBesideTheImageIsOneLineAndTheLink() {
+        val spec = ShareCards.prayer(
+            "القاهرة", "الخميس 17 ديسمبر 2026",
+            listOf("الفجر" to "05:12 ص", "الظهر" to "11:51 ص"),
+        )
+        val text = ShareCards.shareText(spec)
+        val lines = text.lines()
+        assertEquals(2, lines.size)
+        assertEquals("مواقيت الصلاة النهاردة — القاهرة", lines[0])
+        assertEquals(ShareCards.DOWNLOAD_URL, lines[1])
+        assertTrue("the times must not repeat beside the picture", !text.contains("05:12"))
+        assertTrue("the link stands alone, so nothing can break it", !lines[1].contains(" "))
     }
 }

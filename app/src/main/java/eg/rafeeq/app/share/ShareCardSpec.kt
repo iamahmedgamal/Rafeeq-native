@@ -155,11 +155,18 @@ object ShareCards {
      */
     fun shareText(spec: Spec, withImage: Boolean = true): String {
         if (!spec.renderable) return ""
-        val title = if (spec.english) "Prayer times today" else "مواقيت الصلاة النهاردة"
         if (withImage) {
-            val place = spec.subtitle.takeIf { it.isNotBlank() }
-            val head = if (place != null) "$title — $place" else title
-            return head + "\n" + DOWNLOAD_URL
+            // The prayer card is the one that arrives as an image with times on it, so its line names the card and the
+            // place and nothing else. Any other card names itself by its title. The date never appears here: the
+            // picture carries it.
+            val isPrayer = spec.tag.contains("مواقيت") || spec.tag.contains("Prayer")
+            val head = when {
+                isPrayer && spec.english -> "Prayer times today"
+                isPrayer -> "مواقيت الصلاة النهاردة"
+                else -> spec.title
+            }
+            val place = spec.subtitle.takeIf { it.isNotBlank() && isPrayer }
+            return (if (place != null) "$head — $place" else head) + "\n" + DOWNLOAD_URL
         }
         val lines = mutableListOf("*${spec.title}* — " + if (spec.english) "Rafeeq" else "رفيق")
         if (spec.subtitle.isNotBlank()) lines += spec.subtitle
