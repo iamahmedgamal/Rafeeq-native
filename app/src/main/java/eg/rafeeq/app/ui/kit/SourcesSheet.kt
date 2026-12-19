@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -109,6 +110,10 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
         Column(
             Modifier.fillMaxWidth()
                 .padding(horizontal = RafeeqSpacing.lg)
+                // Muse, 20 Dec (priority 1, single-screen): the last source row sat against the system navigation
+                // bar and the domain line under it was covered. The sheet is a bottom sheet, so it has to clear the
+                // navigation inset itself - a fixed 24dp pad knows nothing about a gesture bar.
+                .navigationBarsPadding()
                 .padding(bottom = RafeeqSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         ) {

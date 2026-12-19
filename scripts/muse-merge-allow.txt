@@ -540,3 +540,4 @@ app/src/main/res/raw/transit_data.json  # تراجع: إضافة محطة/ترت
 app/src/main/assets/data/transportPrices.index.json  # نصوص meta بتوصف الملف صح: خمس مجموعات باص، الافتراضي ٢٠/١٢، ٢٠/١٢ موجودة بـ١٢٥٥
 app/src/main/assets/data/transportPrices.index.json  # قطارات ٢١/١٢: trains.dates ثلاثة تواريخ، ١٩٩٢٤ صف، origins/total زي ما هم
 app/src/main/assets/data/transportPrices/train/train-1221-*.json  # ٣٩ chunk لقراءة ٢١ ديسمبر
+app/src/main/java/eg/rafeeq/app/ui/kit/SourcesSheet.kt  # أولوية ١ عند ميوز: ورقة المصادر كانت ملتصقة بشريط تنقل النظام — navigationBarsPadding
