@@ -298,3 +298,6 @@ app/src/main/java/eg/rafeeq/app/services/ServiceOnline.kt  # جدول شارة �
 app/src/main/assets/data/services-online.json  # ١٠٣ خدمة حيّة بحالة أونلاين/زيارة ومصدرها وتاريخ قراءتها (بيانات الأب، 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/TransitRepo.kt  # يقرا باكدج transitData المنشور قبل res/raw (بند الداتا المتجمّدة، 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/services/ServiceCatalog.kt  # يقرا باكدج services المنشور قبل المدمج (بند الداتا المتجمّدة، 19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/ui/home/HomeModel.kt  # كارت «سفر وفلوس» رجع للرئيسية بعد جدول الدول الموثّق (19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/abroad/Countries.kt  # جدول الدول والعملات (ISO 4217 + CLDR، 20 دولة، بيانات الأب 19 ديسمبر)
+app/src/main/assets/data/countries.json  # جدول الدول والعملات المنشور (بيانات الأب، 19 ديسمبر)
