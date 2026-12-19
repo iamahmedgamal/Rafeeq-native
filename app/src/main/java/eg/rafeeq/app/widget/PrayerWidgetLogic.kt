@@ -156,23 +156,14 @@ object PrayerWidgetLogic {
         return out
     }
 
-    /**
-     * "17:04" becomes "5:04 م" (no leading zero, Ahmed 2026-12-17); a missing time becomes "",
-     * never a placeholder. Dhuhr reads «ظهرًا» like the prayer card, never «11:52 ص»:
-     * before noon «ص» is technically right and reads wrong (screenshot 7089cae9).
-     */
-    fun formatTime(value: String, key: String? = null): String {
+    /** "17:04" becomes "5:04 م" (no leading zero, Ahmed 2026-12-17); a missing time becomes "", never a placeholder. */
+    fun formatTime(value: String): String {
         val total = minutes(value)
         if (total < 0) return ""
         val hour = (total / 60) % 24
         val minute = total % 60
         val clock = String.format(Locale.US, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
-        val meridiem = when {
-            key == KEY_DHUHR && Strings.lang != "en" -> "ظهرًا"
-            hour < 12 -> WorshipChrome.tr("ص")
-            else -> WorshipChrome.tr("م")
-        }
-        return ArabicDigits.of(clock) + " " + meridiem
+        return ArabicDigits.of(clock) + " " + if (hour < 12) WorshipChrome.tr("ص") else WorshipChrome.tr("م")
     }
 
     /**
@@ -192,15 +183,6 @@ object PrayerWidgetLogic {
         val month = parts[1].toIntOrNull() ?: return null
         val day = parts[2].toIntOrNull() ?: return null
         if (month !in 1..12 || day !in 1..31) return null
-        // Reject impossible dates (31 Feb) instead of letting a lenient
-        // Calendar silently roll them into the next month.
-        val leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-        val daysInMonth = when (month) {
-            2 -> if (leap) 29 else 28
-            4, 6, 9, 11 -> 30
-            else -> 31
-        }
-        if (day > daysInMonth) return null
         return Triple(year, month, day)
     }
 
@@ -215,14 +197,12 @@ object PrayerWidgetLogic {
         val calendar = Calendar.getInstance(zone, Locale.US)
         calendar.clear()
         calendar.set(parsed.first, parsed.second - 1, parsed.third, (total / 60) % 24, total % 60, 0)
-        // Calendar days, not fixed 24h spans: a wall-clock prayer time on the
-        // next day stays at that wall time across a DST change.
-        calendar.add(Calendar.DAY_OF_MONTH, total / 1440)
+        var millis = calendar.timeInMillis + (total / 1440) * 24L * 60L * 60L * 1000L
         val sunrise = minutes(day.sunrise)
         if ((key == KEY_MAGHRIB || key == KEY_ISHA) && sunrise >= 0 && total < sunrise) {
-            calendar.add(Calendar.DAY_OF_MONTH, 1)
+            millis += 24L * 60L * 60L * 1000L
         }
-        return calendar.timeInMillis
+        return millis
     }
 
     fun dateKeyOf(millis: Long, zone: TimeZone): String {
@@ -274,16 +254,19 @@ object PrayerWidgetLogic {
         if (totalMinutes <= 0) return ""
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        val hoursPart = if (hours > 0) WorshipChrome.tr("{h} س ", mapOf("h" to (hours))) else ""
-        return ArabicDigits.of(WorshipChrome.tr("بعد {hours}{minutes} د", mapOf("hours" to (hoursPart), "minutes" to (minutes))))
+        val hoursPart = if (hours > 0) WorshipChrome.tr("{h}س ", mapOf("h" to (hours))) else ""
+        return ArabicDigits.of(WorshipChrome.tr("بعد {hours}{minutes}د", mapOf("hours" to (hoursPart), "minutes" to (minutes))))
     }
 
-    /** «الأحد 16 ديسمبر» in the place's own zone, Western digits. No year: the widget date line already carries the Hijri year, and both dates plus the countdown crowded one row. */
+    /** «الأحد 16 ديسمبر 2026» in the place's own zone, Western digits. */
     fun gregorianDate(nowMillis: Long, zone: TimeZone): String {
-        val locale = if (Strings.lang == "en") Locale.US else Locale("ar", "EG")
-        val format = SimpleDateFormat("EEEE d MMMM", locale)
+        // The widget speaks the interface language: an English home shows an English date,
+        // not an Arabic one with the chrome around it translated (Muse, 2026-12-17 shot).
+        val english = Strings.lang == "en"
+        val format = SimpleDateFormat("EEEE d MMMM yyyy", if (english) Locale.US else Locale("ar", "EG"))
         format.timeZone = zone
-        return ArabicDigits.of(format.format(Date(nowMillis)))
+        val text = format.format(Date(nowMillis))
+        return if (english) text else ArabicDigits.of(text)
     }
 
     /**
@@ -337,7 +320,7 @@ object PrayerWidgetLogic {
                 WidgetRow(
                     key = key,
                     label = label,
-                    time = formatTime(day.time(key), key),
+                    time = formatTime(day.time(key)),
                     isNext = nextIsToday && key == nextKey,
                     isPast = at != null && at <= nowMillis,
                     isEvent = key == KEY_SUNRISE
@@ -509,7 +492,7 @@ object PrayerWidgetLogic {
                 WidgetRow(
                     key = key,
                     label = if (key == KEY_DHUHR && isFridayLabel(todayKey, zone)) WorshipChrome.tr("الجمعة") else (PRAYER_LABELS[key] ?: ""),
-                    time = formatTime(today.time(key), key),
+                    time = formatTime(today.time(key)),
                     isNext = best == today && key == bestKey
                 )
             }
@@ -535,7 +518,7 @@ object PrayerWidgetLogic {
             polar = isPolar(today),
             rows = rows,
             nextLabel = PRAYER_LABELS[bestKey] ?: "",
-            nextTime = formatTime(best.time(bestKey), bestKey),
+            nextTime = formatTime(best.time(bestKey)),
             nextAtMillis = bestAt,
             dhikr = dhikr,
             previousAtMillis = previousAt,

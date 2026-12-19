@@ -81,7 +81,7 @@ object WorshipHelpers {
             return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("صيام غدًا الاثنين") else WorshipChrome.tr("صيام غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غدًا الاثنين") else WorshipChrome.tr("غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }

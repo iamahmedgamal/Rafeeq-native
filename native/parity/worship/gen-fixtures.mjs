@@ -9,7 +9,10 @@
 // compare.mjs diffs the two maps. Every value is a plain string so neither side needs
 // a JSON parser or a serialization library.
 //
-// Run from the repo root:  node native/parity/worship/gen-fixtures.mjs
+// Run from the repo root:  node native/parity/worship/gen-fixtures.mjs [--write]
+// WITHOUT --write it writes only native/parity/worship/out/. WITH --write it ALSO overwrites the fixture
+// the parity test reads, app/src/test/resources/worship/js.json — so the tree's committed snapshot is
+// replaced by today's legacy output. That is a deliberate act, not a side effect.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -401,7 +404,13 @@ fs.writeFileSync(path.join(genDir, 'WorshipCases.kt'), ktFile)
 fs.writeFileSync(path.join(outDir, 'js.json'), JSON.stringify(js, null, 0) + '\n')
 fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/worship'), { recursive: true })
 fs.mkdirSync(path.resolve(repo, 'app/src/test/resources/expenses'), { recursive: true })
-fs.copyFileSync(path.join(outDir, 'js.json'), path.resolve(repo, 'app/src/test/resources/worship/js.json'))
+// This line writes over the fixture the parity test reads — a generator run used to replace the
+// committed 1638-case snapshot with whatever the vendored legacy produces today (1600 cases, 50 moved
+// values) without anyone noticing. So the overwrite is opt-in: pass --write. Without it the run only
+// fills out/ and the tree stays untouched.
+const write = process.argv.includes('--write')
+if (write) fs.copyFileSync(path.join(outDir, 'js.json'), path.resolve(repo, 'app/src/test/resources/worship/js.json'))
+else console.log('app/src/test/resources/worship/js.json NOT touched (pass --write to overwrite the committed fixture)')
 const familiesSummary = families.map(f => `${f}=${cases.filter(c => c.family === f).length}`).join(' ')
 fs.writeFileSync(path.join(outDir, 'families.txt'), familiesSummary + '\n')
 console.log(`wrote ${Object.keys(js).length} cases: ${familiesSummary}`)

@@ -43,9 +43,8 @@ object SearchItems {
             items += SearchItem("الخدمات", s.name, "دليل الخدمات الحكومية", "service:${s.id}")
         }
         for (name in stations(transitJson, "METRO_STATIONS")) {
-            // Latin keyword only where the app's own dictionary holds the
-            // station's Latin name («حلوان» → Helwan); the rest stay
-            // Arabic-only rather than carrying a guessed spelling.
+            // Latin keywords from the documented station table
+            // («حلوان» → Helwan); no station carries a guessed spelling.
             items += SearchItem(
                 "المواصلات", "${ProductsSearchAssistantChrome.tr("محطة")} $name", "مترو الأنفاق", "transit",
                 "metro station محطة مترو ${SearchAliases.latinName(name)}",

@@ -70,6 +70,9 @@ class WorshipParityTest {
             val got = actual[key] ?: "<missing>"
             if (norm(got) != norm(expected)) mismatches += "$key\n  legacy: $expected\n  kotlin: $got"
         }
+        // Gradle keeps the assertion message out of the job log, so the list is printed too:
+        // the next reader has to see which case drifted without a local JVM.
+        if (mismatches.isNotEmpty()) println("PARITY-MISMATCHES:\n" + mismatches.joinToString("\n"))
         assertEquals(mismatches.joinToString("\n"), 0, mismatches.size)
     }
 }

@@ -289,6 +289,8 @@ object StationLatinNames {
         return found.joinToString(" ")
     }
 
+    private fun Char.isArabicLetter(): Boolean = this in '\u0621'..'\u064A'
+
     /** Arabic names whose documented Latin spelling contains [latinWord]
      *  ("shubra" -> شبرا، شبرا الخيمة…), so a Latin query reaches Arabic
      *  titles that carry no Latin keywords of their own. */
@@ -300,5 +302,4 @@ object StationLatinNames {
         }.map { it.key }
     }
 
-    private fun Char.isArabicLetter(): Boolean = this in '\u0621'..'\u064A'
 }

@@ -146,3 +146,9 @@ app/src/main/java/eg/rafeeq/app/support/TicketRules.kt  # import ناقص لـHo
 app/src/main/java/eg/rafeeq/app/transit/MetroFare.kt  # import ناقص لـTransitServicesChrome (كان بيكسر الكومبايل)
 app/src/test/java/parity/worship/WorshipParityTest.kt  # توثيق التباعد المتعمد التاني (إملاء غدًا) في هيدر الحارس
 app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt  # نص بند الدفع بصيغة أحمد: Pay the way that suits you
+app/src/main/java/eg/rafeeq/app/search/SearchIndex.kt  # دخل بالدمج من main (بحث لاتيني بيستخدم arabicForLatin)
+app/src/main/java/eg/rafeeq/app/search/SearchItems.kt  # دخل بالدمج من main
+app/src/main/java/eg/rafeeq/app/search/StationLatinNames.kt  # دمج main + رجّعنا arabicForLatin اللي SearchIndex بينادي عليها
+app/src/main/java/eg/rafeeq/app/worship/WirdResume.kt  # قرار أحمد: قالبين + شيل «سورة » + قاموس العبادة
+app/src/test/java/eg/rafeeq/app/SearchNormTest.kt  # تست شبرا بتاعنا (main مسحه)
+app/src/test/java/parity/worship/WorshipParityFamiliesTest.kt  # تستات عائلات parity من main

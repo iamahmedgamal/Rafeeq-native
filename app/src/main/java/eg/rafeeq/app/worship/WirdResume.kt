@@ -191,6 +191,9 @@ object WirdResumeReader {
     /** Short label for the home card, e.g. «صفحة 42 · سورة البقرة». */
     fun wirdResumeLabel(resume: WirdResume?): String {
         if (resume == null || resume.page == 0) return ""
+        // The stored name sometimes arrives as «سورة البقرة», so the label is stripped before it goes into a
+        // template that already says «سورة» — otherwise the line reads «صورة سورة البقرة». Both dictionaries
+        // carry these two keys with the same placeholders; the lane decides, and this file is the worship lane.
         val surah = cleanText(resume.surahName, 40).removePrefix("سورة ").trim()
         return if (surah.isNotEmpty()) {
             WorshipChrome.tr("صفحة {page} · سورة {surah}", mapOf("page" to resume.page, "surah" to surah))

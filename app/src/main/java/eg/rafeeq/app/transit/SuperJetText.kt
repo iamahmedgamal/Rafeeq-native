@@ -20,7 +20,8 @@ fun superJetNoteText(n: JMap?, meta: JMap): String? {
         "empty" -> TransitServicesChrome.tr("بحث موقع الحجز الرسمي ليوم {travel} رجّع نتيجة فاضية للخط ده. ده مش دليل إن الخط موقوف، راجع الموقع لتاريخ رحلتك.", mapOf("travel" to travel))
         "catalog" -> TransitServicesChrome.tr("المدينة دي مش مسجلة كمدينة رئيسية في موقع الحجز الرسمي، فمفيش سعر مؤكد من هناك.")
         // when used as an expression needs to be exhaustive; an unknown kind prints nothing rather than
-        // borrowing another kind's sentence.
+        // borrowing another kind's sentence. Ahmed's rule (19 Dec): صفر أحسن من معلومة غلط — a new kind
+        // that needs a sentence is added to this `when` explicitly, never given the catalog line by default.
         else -> null
     }
 }
