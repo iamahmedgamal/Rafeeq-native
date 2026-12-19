@@ -1947,6 +1947,21 @@ proof_phase() {
   sleep 4; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
   log "proof done"
 }
+proof2_phase() {
+  # قارئ المصحف: الرن اللي فات وقف على تولتيب أول فتح «المصحف بيتحمّل أول مرة…». بنقفل التولتيب الأول،
+  # وبعدين نفتح المصحف ونستنى التحميل، وبعدها ورقة التفسير.
+  set_lang light ar
+  restart_home
+  navtab prayer
+  sleep 3; dump
+  tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
+  sleep 2; dump
+  tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
+  sleep 15; dump; keep 160-mushaf-page-ar; shot 160-mushaf-page-ar
+  tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
+  sleep 5; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
+  log "proof2 done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1964,6 +1979,7 @@ case "${PHASE:-all}" in
   terminals) terminals_phase ;;
   papers) papers_phase ;;
   proof) proof_phase ;;
+  proof2) proof2_phase ;;
   avatar) avatar_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
