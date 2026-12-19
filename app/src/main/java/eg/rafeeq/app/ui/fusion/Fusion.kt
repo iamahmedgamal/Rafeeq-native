@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -135,9 +137,11 @@ fun FusionLineRow(
     Row(rowModifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         if (leading != null) leading()
         Column(Modifier.weight(1f)) {
+            // The operator's own line stays available to the reader and to TalkBack, but the eye lands on the times:
+            // the card is a departure board first (spec: «خط الرحلة»).
             Text(
-                title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                fontWeight = FontWeight.Bold, color = p.onCardText, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                title, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = FontWeight.Bold, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (!subtitle.isNullOrBlank()) Text(
                 subtitle, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -156,6 +160,15 @@ fun FusionLineRow(
  * [priceLabel] is the published price exactly as the source states it.
  */
 @Composable
+/**
+ * The one trip card. Every vehicle renders it: a large departure and a large arrival with the travel time over the
+ * line between them, then the operator beside the icon of its vehicle type, the seats and the price (Ahmed, 19 Dec —
+ * «خط الرحلة»). The icon follows the MODE, not the company: Super Jet, Go Bus, Blue Bus and High Jet all draw the
+ * coach icon, because the person is comparing how they travel, not who drives it.
+ */
+enum class TripMode { TRAIN, COACH, METRO, CITY_BUS }
+
+@Composable
 fun FusionTripCard(
     title: String,
     startTime: String,
@@ -164,6 +177,10 @@ fun FusionTripCard(
     toPlace: String,
     priceLabel: String,
     statusLabel: String,
+    /** «2س 25د» over the line. Null leaves the line bare rather than printing a guess. */
+    durationLabel: String? = null,
+    /** The vehicle the icon follows; the operator's own name stays in [title]. */
+    mode: TripMode = TripMode.CITY_BUS,
     // Null when the source carried no booking link: the ticket is then a
     // plain surface, never a dead button that swallows the tap.
     onClick: (() -> Unit)? = null,
@@ -194,8 +211,22 @@ fun FusionTripCard(
                     )
                     Text(fromPlace, fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Box(Modifier.width(40.dp).height(2.dp).background(p.brand), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(p.brand))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!durationLabel.isNullOrBlank()) {
+                        Text(
+                            durationLabel, fontSize = RafeeqType.caption,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
+                        Box(Modifier.weight(1f).height(2.dp).background(p.brand))
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
+                    }
                 }
                 Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
                     Text(
@@ -206,6 +237,13 @@ fun FusionTripCard(
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(modeIcon(mode)),
+                    contentDescription = null,
+                    tint = p.mutedText,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.size(RafeeqSpacing.xs))
                 Text(
                     statusLabel, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     color = p.mutedText, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -230,4 +268,11 @@ fun FusionTripCard(
             color = rafeeqCard(), border = border, shape = shape,
         ) { body() }
     }
+}
+
+/** The icon of the vehicle, never of the company: one coach icon covers every coach operator. */
+internal fun modeIcon(mode: TripMode): Int = when (mode) {
+    TripMode.TRAIN -> eg.rafeeq.app.R.drawable.lucide_train
+    TripMode.COACH, TripMode.CITY_BUS -> eg.rafeeq.app.R.drawable.lucide_bus
+    TripMode.METRO -> eg.rafeeq.app.R.drawable.lucide_tram_front
 }

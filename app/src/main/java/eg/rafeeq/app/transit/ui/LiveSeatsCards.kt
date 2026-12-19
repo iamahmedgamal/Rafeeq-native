@@ -36,6 +36,7 @@ import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.fusion.FusionTripCard
 import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.fusion.TripMode
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -228,6 +229,8 @@ fun LiveSeatsBoardCard(
                     priceLabel = fareEgpAr(trip.fareEgp)
                         ?: TransitServicesChrome.tr("السعر غير مذكور"),
                     statusLabel = boardSeatsLine(trip, effective),
+                    durationLabel = tripDurationAr(trip.departAt, trip.arriveAt),
+                    mode = tripModeOf(result.operator),
                     onClick = booking?.let { url -> { openBooking(url) } },
                 )
             }
@@ -267,4 +270,34 @@ fun MetroFareTiersLine(legLines: List<String?>) {
             MutedText(TransitServicesChrome.tr("الأجرة دي بالشرائح المنشورة — اتأكد من المحطة قبل الركوب."))
         }
     }
+}
+
+/**
+ * «2س 25د» between the two published times, or null when either is missing — the card leaves the line bare rather
+ * than printing a guess. A trip that lands after midnight is measured across the day, not read as negative.
+ */
+internal fun tripDurationAr(departAt: String?, arriveAt: String?): String? {
+    val start = departAt?.let { runCatching { java.time.LocalDateTime.parse(it) }.getOrNull() } ?: return null
+    val end = arriveAt?.let { runCatching { java.time.LocalDateTime.parse(it) }.getOrNull() } ?: return null
+    var minutes = java.time.Duration.between(start, end).toMinutes()
+    if (minutes < 0) minutes += 24 * 60
+    if (minutes <= 0) return null
+    val hours = minutes / 60
+    val rest = minutes % 60
+    return when {
+        hours > 0 && rest > 0 -> "${hours}س ${rest}د"
+        hours > 0 -> "${hours}س"
+        else -> "${rest}د"
+    }
+}
+
+/** The icon follows the vehicle type, never the company (Ahmed, 19 Dec): every coach operator is one coach icon. */
+internal fun tripModeOf(operator: String): TripMode = when (operator) {
+    "enr" -> TripMode.TRAIN
+    eg.rafeeq.app.transit.bus.BusOperatorIds.SUPERJET,
+    eg.rafeeq.app.transit.bus.BusOperatorIds.GOBUS,
+    eg.rafeeq.app.transit.bus.BusOperatorIds.HIGHJET,
+    eg.rafeeq.app.transit.bus.BusOperatorIds.WHITEBUS,
+    eg.rafeeq.app.transit.bus.BusOperatorIds.BLUEBUS -> TripMode.COACH
+    else -> TripMode.CITY_BUS
 }
