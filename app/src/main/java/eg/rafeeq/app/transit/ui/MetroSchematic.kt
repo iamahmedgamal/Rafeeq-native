@@ -100,9 +100,9 @@ fun MetroSchematic(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(p.mintWash)
-                        // edge-gate: allow — a metro line is wider than a 320dp frame by nature; the strip is the
-                        // content, and scrolling it end to end is how a rider reads a line. Nothing is cut off: the
-                        // scroll is the control, and every station is reachable by dragging.
+                        // A metro line is wider than a 320dp frame by nature; the strip is the content, and
+                        // scrolling it end to end is how a rider reads a line. Every station is reachable.
+                        // edge-gate: allow
                         .horizontalScroll(rememberScrollState())
                         .padding(vertical = RafeeqSpacing.sm),
                 ) {
