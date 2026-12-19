@@ -414,3 +414,6 @@ app/src/test/resources/i18n/homeprofile-keys.txt
 app/src/test/java/eg/rafeeq/app/FontSizeFloorTest.kt
 app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # دمج عميق بمفتاح داخل مفتاح (قرار الأب 19 ديسمبر)
 app/src/test/java/eg/rafeeq/app/datapacks/DataPackMergeTest.kt
+# Community review 2 (main, 19 Dec): provider error codes leave the screen for the log, and a post whose
+# date cannot be read stays editable by its author instead of locking with no reason.
+app/src/main/java/eg/rafeeq/app/community/CommunityLogic.kt

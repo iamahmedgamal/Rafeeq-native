@@ -161,7 +161,10 @@ object PostEdit {
     }
     fun allowed(createdAt: Any?, isPro: Boolean, now: Double): Boolean {
         if (isPro) return true
-        val c = toMs(createdAt); if (!c.isFinite()) return false
+        // An unreadable createdAt used to lock the button for good with no explanation. A post whose date we
+        // cannot read is not a post the author should be unable to fix: the edit stays available, and the
+        // screen says why the fifteen-minute window cannot be checked (review 2, 19 Dec).
+        val c = toMs(createdAt); if (!c.isFinite()) return true
         val age = now - c
         return age >= -60000 && age <= FREE_MINUTES * 60000
     }
@@ -212,8 +215,11 @@ object FeedError {
         // through CommunityChrome so Strings.lang decides at display time.
         val base = if (en) "Could not load the feed." else CommunityChrome.tr("المشاركات ما اتحمّلتش.")
         return when (code) {
-            "failed-precondition" -> base + if (en) " The feed index is not ready yet (failed-precondition)." else CommunityChrome.tr(" فهرس المشاركات لسه مش جاهز (failed-precondition).")
-            "permission-denied" -> base + if (en) " Read access was denied (permission-denied). The cause is not confirmed. Loaded posts are kept; retry." else CommunityChrome.tr(" القراءة اترفضت (permission-denied). السبب مش مؤكد. المشاركات المحمّلة محفوظة؛ حاول تاني.")
+            // The provider's error code is a log detail, not a sentence for a person (review 2, 19 Dec):
+            // «(failed-precondition)» and «(permission-denied)» were reaching the screen in English inside an
+            // Arabic feed. The Arabic explanation stays; the code goes to the log at the call site.
+            "failed-precondition" -> base + if (en) " The feed is still being prepared." else CommunityChrome.tr(" الفهرس لسه بيتجهّز.")
+            "permission-denied" -> base + if (en) " Reading the feed was refused. Loaded posts are kept; try again." else CommunityChrome.tr(" القراءة اترفضت. المشاركات المحمّلة محفوظة؛ حاول تاني.")
             "unavailable" -> base + if (en) " Check your connection." else CommunityChrome.tr(" اتأكد من الاتصال بالنت.")
             else -> base + if (en) " Try again." else CommunityChrome.tr(" حاول تاني.")
         }

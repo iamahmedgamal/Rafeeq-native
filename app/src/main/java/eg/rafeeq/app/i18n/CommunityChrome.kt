@@ -116,6 +116,8 @@ object CommunityChrome {
         "المزيد" to "More",
         "المشاركات ما اتحمّلتش دلوقتي. حاول تاني بعد شوية." to "Posts could not load right now. Try again in a bit.",
         "المشاركات ما اتحمّلتش." to "Could not load the feed.",
+        " الفهرس لسه بيتجهّز." to " The feed is still being prepared.",
+        " القراءة اترفضت. المشاركات المحمّلة محفوظة؛ حاول تاني." to " Reading the feed was refused. Loaded posts are kept; try again.",
         "المشاركات ما اتحمّلتش. سجّل دخولك بحسابك وحاول تاني." to "Posts could not load. Sign in with your account and try again.",
         "المشاركات والتعليقات للأعضاء المسجّلين بس." to "Posts and comments are for signed-in members only.",
         "بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك." to "With your Google account, then pick a room and ask or share your experience.",
