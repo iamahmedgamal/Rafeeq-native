@@ -334,3 +334,5 @@ app/src/main/java/eg/rafeeq/app/transit/liveseats/LiveSeats.kt  # قرار ال�
 app/src/main/java/eg/rafeeq/trains/TrainsModels.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
 app/src/test/java/eg/rafeeq/app/transit/bus/SuperJetOwnApiTest.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
 app/src/test/java/eg/rafeeq/app/transit/ui/LiveSeatsCardsTest.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/main/java/eg/rafeeq/app/pro/ui/RewardsCenter.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في نص المستخدم
+app/src/main/java/eg/rafeeq/app/transit/CatalogEvidence.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» بقى «راجع الجهة»
