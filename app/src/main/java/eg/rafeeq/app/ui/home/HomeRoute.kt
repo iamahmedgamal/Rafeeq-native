@@ -258,7 +258,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         disabledTabs = remote.disabledIds(health),
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
-        expensesThisMonth = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, prayerNoTimesFailed = prayerFetchFailed,
+        expensesToday = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, prayerNoTimesFailed = prayerFetchFailed,
         now = java.util.Date.from(now),
         isNewUser = firstSession && !eg.rafeeq.app.tutorial.TourData.done(services.store),
         isPro = showPro && entitlement.pro,
