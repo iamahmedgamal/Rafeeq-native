@@ -68,11 +68,15 @@ object DataPacks {
      * future caller can cross the two pointer schemes.
      */
     val DOCUMENT_PACK_IDS: Set<String> = setOf(
-        "prayerCard", "cardTemplates", "profileAssets", "customAvatars",
+        "prayerCard", "cardTemplates",
         // services and transitData are published by the dashboard as hash-versioned documents, and until they were
         // named here the publish reached the server and stopped: the updater only installs ids in this set, so every
         // data update since 12 December was fetched, verified and dropped (main, 19 Dec). Their loaders read through
         // readInstalledText, which understands the hash pointer.
+        //
+        // profileAssets and customAvatars were named here and are NOT in the live manifest (checked 19 Dec:
+        // appContent, prayerCard, brandReference, services, cardTemplates, transitData), so the app was waiting for
+        // two publishes that never come while dropping the two that do. They are out of the set.
         "services", "transitData",
     )
 

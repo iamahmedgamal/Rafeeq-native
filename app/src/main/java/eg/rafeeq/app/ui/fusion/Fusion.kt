@@ -265,6 +265,9 @@ fun FusionTripCard(
 /** The icon of the vehicle, never of the company: one coach icon covers every coach operator. */
 internal fun modeIcon(mode: TripMode): Int = when (mode) {
     TripMode.TRAIN -> eg.rafeeq.app.R.drawable.lucide_train
-    TripMode.COACH, TripMode.CITY_BUS -> eg.rafeeq.app.R.drawable.lucide_bus
+    // A coach and a city bus are two different vehicles to a person choosing one (main, 19 Dec): the coach keeps
+    // Lucide's side-on bus, the city bus takes the front-on one, so the four modes are four shapes.
+    TripMode.COACH -> eg.rafeeq.app.R.drawable.lucide_bus
+    TripMode.CITY_BUS -> eg.rafeeq.app.R.drawable.lucide_bus_front
     TripMode.METRO -> eg.rafeeq.app.R.drawable.lucide_tram_front
 }
