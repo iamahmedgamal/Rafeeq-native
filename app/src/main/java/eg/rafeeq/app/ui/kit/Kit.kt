@@ -404,17 +404,18 @@ import eg.rafeeq.app.i18n.LanesChrome
     val elapsedColor = if (onPhoto || dark) Color(0xFFF4B942) else p.goldText
     val remainingColor = if (onPhoto || dark) Color(0xFFBDE5D9) else p.brand
     val elapsed = elapsedFraction.coerceIn(0f, 1f)
-    val elapsedWeight = elapsed.coerceIn(0.03f, 0.97f)
-    Row(
-        modifier.fillMaxWidth().height(6.dp)
+    // One bar, two tones (Muse, 2026-12-19: «التقدّم يبدو شريطين»). It used to be a Row of two rounded pills
+    // with a 3dp gap, so the elapsed and remaining halves read as two separate bars with a hole between them,
+    // and neither ended where the other began. Now it is one rounded track with the elapsed share drawn over
+    // it: the fill grows from the start edge, the join is a clean edge, and the shape is one bar at any value.
+    Box(
+        modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(remainingColor)
             .semantics {
                 if (description != null) contentDescription = description
                 progressBarRangeInfo = ProgressBarRangeInfo(elapsed, 0f..1f)
             },
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(elapsedColor))
-        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(remainingColor))
+        if (elapsed > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(elapsed).background(elapsedColor))
     }
 }
 
