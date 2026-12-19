@@ -10,6 +10,31 @@ mkdir -p "$OUT"
 # اللوج بيتكتب في ملف جوه مجلد اللقطات كمان: مخرجات سكربت الإيميوليتور مش بتوصل للوج بتاع
 # GitHub (رن 50168385709 طلع من غير سطر واحد من السكربت)، فمن غير الملف ده السبب بيبقى مجهول.
 log() { echo "[wproof] $*"; [ -n "${OUT:-}" ] && printf '%s\n' "[wproof] $*" >> "$OUT/run.log" 2>/dev/null; true; }
+
+restart_home() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  # monkey returned without launching anything on 19 Dec (the logcat never mentioned eg.rafeeq at all and the
+  # resumed activity stayed the launcher). The launcher intent is named explicitly now, and the wait is a poll
+  # on the resumed activity instead of a fixed sleep.
+  # ما بينرميش مخرَج الإطلاق: هو اللي بيقول ليه التطبيق مش بيرجع (19 Dec — ثلاثة رنّات وأحنا بنخمّن).
+  {
+    echo "== pm list packages | grep rafeeq"; adb shell pm list packages 2>&1 | grep -i rafeeq
+    echo "== am start"; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" 2>&1
+    echo "== monkey fallback"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -5
+    echo "== logcat after launch"; adb logcat -d 2>/dev/null | tail -40
+    echo "== resumed"; adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -3
+  } > "${OUT:-/tmp}/launch.txt" 2>&1 || true
+  local i
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 2
+    adb shell dumpsys activity activities 2>/dev/null | grep -q "topResumedActivity.*$PKG" && break
+  done
+  # Which activity is actually resumed after the relaunch — the log has to say whether the app came back or
+  # the launcher did (19 Dec: five phases found the app drawer instead of the app).
+  log "resumed after restart: $(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')"
+  clear_overlays || true
+}
+
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 # كل لقطة بتطبع الهاش اللي اتبنت منه في ركنها، من السكربت نفسه — عشان الصورة تبقى دليل قايم
 # بذاته مش محتاجة تقرير جنبها (ميوز، ١٨ ديسمبر). لو مفيش ImageMagick على الماكينة بنكتب ملف
@@ -1171,29 +1196,6 @@ longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/de
 # بخطة بديلة مجرّبة في نفس الوركفلو: monkey -p ... LAUNCHER (هي اللي بتفتح 00-first-run).
 # الفتح بـmonkey مش بـam start: نفس الطريقة اللي الوركفلو بيفتح بيها 00-first-run، وبتنجح كل مرة.
 # رن 50347661325 (دلتا): products_sheet رجع بفشل والشاشة كانت اللانشر — التطبيق ما فتحش من am start.
-restart_home() {
-  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  # monkey returned without launching anything on 19 Dec (the logcat never mentioned eg.rafeeq at all and the
-  # resumed activity stayed the launcher). The launcher intent is named explicitly now, and the wait is a poll
-  # on the resumed activity instead of a fixed sleep.
-  # ما بينرميش مخرَج الإطلاق: هو اللي بيقول ليه التطبيق مش بيرجع (19 Dec — ثلاثة رنّات وأحنا بنخمّن).
-  {
-    echo "== pm list packages | grep rafeeq"; adb shell pm list packages 2>&1 | grep -i rafeeq
-    echo "== am start"; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" 2>&1
-    echo "== monkey fallback"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -5
-    echo "== logcat after launch"; adb logcat -d 2>/dev/null | tail -40
-    echo "== resumed"; adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -3
-  } > "${OUT:-/tmp}/launch.txt" 2>&1 || true
-  local i
-  for i in 1 2 3 4 5 6 7 8; do
-    sleep 2
-    adb shell dumpsys activity activities 2>/dev/null | grep -q "topResumedActivity.*$PKG" && break
-  done
-  # Which activity is actually resumed after the relaunch — the log has to say whether the app came back or
-  # the launcher did (19 Dec: five phases found the app drawer instead of the app).
-  log "resumed after restart: $(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')"
-  clear_overlays || true
-}
 
 # 81: المصادر — «حسابي» ← «مصادر المعلومات»
 restart_home
