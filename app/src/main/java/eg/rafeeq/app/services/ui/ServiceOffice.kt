@@ -70,7 +70,7 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
                         failure = TransitServicesChrome.tr("مقدرتش أحدد موقعك دلوقتي. القايمة كلها تحت.")
                         return@launch
                     }
-                    nearest = Offices.nearest(offices, fix.lat, fix.lon)
+                    nearest = Offices.nearest(offices, fix.lat, fix.lng)
                     failure = if (nearest == null) TransitServicesChrome.tr("مفيش مكتب بإحداثي رسمي في القايمة.") else null
                 }
             },
