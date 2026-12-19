@@ -231,6 +231,8 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         // of scrolling (main, 2026-12-19, item 15: «شريحة الخدمة جنب الكل
         // بتتداخل تحت الكل»). A fixed 12dp gap and horizontal scroll means a
         // chip is only ever cut at the screen edge, never by its neighbour.
+        // edge-gate: allow صف شرائح الفلترة — بيسكرول كامل بمسافة ١٢dp، فالشريحة بتتقصّ على حرف الشاشة بس
+        // ومش بتدخل تحت اللي جنبها؛ البديل FlowRow بيكسر الصف على سطرين وياخد مساحة من القائمة.
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap),
