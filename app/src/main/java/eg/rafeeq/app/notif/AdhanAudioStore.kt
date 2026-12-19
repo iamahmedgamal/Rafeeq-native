@@ -32,15 +32,29 @@ object AdhanAudioStore {
 
     /** Bundled raw resource or downloaded file — either can play. */
     fun isAvailable(ctx: Context, rawName: String): Boolean =
-        isReady(ctx, rawName) ||
-            ctx.resources.getIdentifier(rawName, "raw", ctx.packageName) != 0
+        isReady(ctx, rawName) || isBundled(ctx, rawName)
+
+    /** True when the recording ships inside the APK (res/raw), which needs no network at all. */
+    fun isBundled(ctx: Context, rawName: String): Boolean =
+        ctx.resources.getIdentifier(rawName, "raw", ctx.packageName) != 0
+
+    /**
+     * Whether [ensure] has to touch the network: never when the recording is in the APK or already on disk.
+     *
+     * This is the seam the test pins. The bug it fixes: ensure() only ever looked at the downloaded file, so a
+     * recording sitting in res/raw still sent the app to the site, and the site's /audio/adhan/ path answers 404 -
+     * so picking a full adhan failed with «تعذر تنزيل صوت الأذان» and, because saving the choice was gated on that
+     * success, the choice was never stored at all. The recording was in the user's hands the whole time.
+     */
+    fun needsNetwork(isBundled: Boolean, isDownloaded: Boolean): Boolean = !isBundled && !isDownloaded
 
     /**
      * Downloads [rawName] if needed. Verifies the OggS magic so an HTML
      * error page can never be saved and scheduled as an adhan.
      */
     suspend fun ensure(ctx: Context, rawName: String): Boolean {
-        if (isReady(ctx, rawName)) return true
+        // Bundled first: a recording inside the APK is ready now, offline, with nothing to download.
+        if (!needsNetwork(isBundled(ctx, rawName), isReady(ctx, rawName))) return true
         return withContext(Dispatchers.IO) {
             val target = file(ctx, rawName)
             val tmp = File(target.parentFile, "$rawName.ogg.part")
