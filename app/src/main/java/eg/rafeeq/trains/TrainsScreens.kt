@@ -490,6 +490,16 @@ fun TrainsSearchCard(
             // Full width, no side lane for the FAB (Ahmed, 2026-12-18):
             // bottom clearance at the end of the scroll is the only
             // clearance; the date/time row keeps the card's full width.
+            // After 19:00 the tab opens on tomorrow, and says so instead of showing an empty list on a closed day.
+            run {
+                val cairoNow = java.time.ZonedDateTime.now(CAIRO_ZONE)
+                if (cairoNow.hour >= 19 && date == cairoNow.toLocalDate().plusDays(1)) {
+                    Text(
+                        TransitServicesChrome.tr("بيع نفس اليوم قفل — دي رحلات بكرة"),
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
+                    )
+                }
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),

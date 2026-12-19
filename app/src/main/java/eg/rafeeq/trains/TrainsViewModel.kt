@@ -49,7 +49,12 @@ class TrainsViewModel(
     private val _to = MutableStateFlow(EnrStations.findById("606535384603557938")) // الإسكندرية
     val to: StateFlow<EnrStation?> = _to.asStateFlow()
 
-    private val _date = MutableStateFlow(LocalDate.now(CAIRO_ZONE))
+    /**
+     * The day the tab opens on. Same-day sales close in the evening (the live read of 19 Dec came back empty after
+     * Maghrib), so from 19:00 the tab opens on tomorrow and says why — a tab that opens on a day whose sale has
+     * closed shows an empty list and reads as broken. Any date the person picks still wins.
+     */
+    private val _date = MutableStateFlow(defaultTravelDate())
     val date: StateFlow<LocalDate> = _date.asStateFlow()
 
     /** Class filter chips: only the classes THIS answer actually carries. */
@@ -203,3 +208,7 @@ class TrainsViewModel(
         runCatching { TrainsAutomations.cancelTripReminder(context) }
     }
 }
+
+/** 19:00 in Cairo: same-day rail sale has closed, so the tab opens on tomorrow. */
+internal fun defaultTravelDate(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now(CAIRO_ZONE)): java.time.LocalDate =
+    if (now.hour >= 19) now.toLocalDate().plusDays(1) else now.toLocalDate()
