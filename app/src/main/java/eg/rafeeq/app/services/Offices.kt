@@ -86,7 +86,10 @@ object Offices {
         return when {
             hay.contains("passport") || hay.contains("جواز") -> Kind.PASSPORT
             hay.contains("traffic") || hay.contains("driving") || hay.contains("مرور") || hay.contains("رخصة") -> Kind.TRAFFIC
-            hay.contains("insurance") || hay.contains("تأمين") -> Kind.INSURANCE
+            // «التأمين الصحي الشامل» is a health service, not a social-insurance office: matching on «تأمين» alone sent
+            // it to the social-insurance list (review, 19 Dec).
+            hay.contains("insurance") && !hay.contains("health") -> Kind.INSURANCE
+            hay.contains("تأمين") && !hay.contains("صحي") -> Kind.INSURANCE
             hay.contains("tax") || hay.contains("ضريب") -> Kind.TAX
             else -> null
         }

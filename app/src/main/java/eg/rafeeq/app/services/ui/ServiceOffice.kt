@@ -103,7 +103,26 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
         modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
     )
     if (openList) {
-        val shown = remember(kind, openList) { offices.take(40) }
+        // A governorate filter instead of a hard 40-row cut (review, 19 Dec): tax has 323 offices and insurance 572,
+        // and someone in Alexandria would never have seen theirs. The picker starts on every governorate the kind
+        // actually has, and the list shows all of that governorate's offices.
+        val governorates = remember(kind) { offices.map { it.governorate }.filter { it.isNotBlank() }.distinct() }
+        var pickedGov by remember(kind) { mutableStateOf<String?>(null) }
+        if (governorates.size > 1) {
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                eg.rafeeq.app.ui.kit.RfChip(TransitServicesChrome.tr("كل المحافظات"), selected = pickedGov == null, onClick = { pickedGov = null })
+                for (gov in governorates) {
+                    eg.rafeeq.app.ui.kit.RfChip(gov, selected = pickedGov == gov, onClick = { pickedGov = if (pickedGov == gov) null else gov })
+                }
+            }
+        }
+        val shown = remember(kind, openList, pickedGov) {
+            (if (pickedGov == null) offices else offices.filter { it.governorate == pickedGov })
+        }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             for (office in shown) {
                 Column(Modifier.fillMaxWidth()) {
@@ -122,8 +141,8 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
                     )
                 }
             }
-            if (offices.size > shown.size) Text(
-                TransitServicesChrome.tr("أول {count} مكتب من {total}", mapOf("count" to shown.size, "total" to offices.size)),
+            Text(
+                TransitServicesChrome.tr("{count} مكتب", mapOf("count" to shown.size)),
                 fontSize = RafeeqType.caption, color = p.mutedText,
             )
         }

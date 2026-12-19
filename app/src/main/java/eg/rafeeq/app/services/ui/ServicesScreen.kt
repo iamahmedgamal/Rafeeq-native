@@ -281,7 +281,13 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             // The directory reads as sections, not one flat run of 103 rows (main, 19 Dec): every category keeps its
             // heading and its own rows, so a person can find «الجوازات» by eye instead of filtering chip by chip. A
             // search or a picked chip still gives one plain result list — there the grouping would only get in the way.
-            filtered.groupBy { it.source.ifBlank { TransitServicesChrome.tr("خدمات تانية") } }
+            // Eight short headings, in a fixed order (review, 19 Dec): grouping by `source` produced 83 sections for
+            // 107 services with 96-character headings, which is the wall of text the grouping was meant to remove.
+            filtered.groupBy { eg.rafeeq.app.services.ServiceCategory.of(it.id, it.name) }
+                .toList()
+                .sortedBy { (section, _) ->
+                    eg.rafeeq.app.services.ServiceCategory.order.indexOf(section).let { if (it < 0) 99 else it }
+                }
                 .forEach { (section, rows) ->
                     item(key = "section:$section") {
                         SectionTitle(TransitServicesChrome.tr(section))
