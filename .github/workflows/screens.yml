@@ -28,7 +28,7 @@ on:
         required: false
         default: ""
       shots:
-        description: "all | targeted | day | mushaf | night | english | enlight | sheets | delta | checklist | caseflows | prices | terminals"
+        description: "all | targeted | day | mushaf | night | english | enlight | sheets | delta | checklist | caseflows | prices | terminals | papers"
         required: false
         default: "all"
       app_sha:
@@ -201,6 +201,7 @@ jobs:
             caseflows) LIST=scripts/expected-caseflows.txt ;;
             prices) LIST=scripts/expected-prices.txt ;;
             terminals) LIST=scripts/expected-terminals.txt ;;
+            papers) LIST=scripts/expected-papers.txt ;;
             delta) LIST=scripts/expected-delta.txt ;;
             enlight) LIST=scripts/expected-enlight.txt ;;
             sheets) LIST=scripts/expected-sheets.txt ;;

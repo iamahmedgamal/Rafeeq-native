@@ -1788,6 +1788,33 @@ sleep 3; dump
 probe 131-terminal-card-ar 'المصدر|الخطوط|موقف' 15 'الإسكندرية|القاهرة|الجيزة' || true
 log "done"
 }
+# ============ ١٤) صفحة الورقة (١٩ ديسمبر) ============
+# الورقة بقى ليها صفحة: «تطلعها منين / إزاي تطلعها / بكام» بنفس ترتيب الويب. اللقطة بتوصلها من
+# قائمة الأوراق: خدمة «تصديق المستندات من الخارجية» (٧ أوراق)، وبعدين أول صف ورقة بيفتح صفحتها.
+papers_phase() {
+set_lang dark ar
+restart_home
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+  dump
+  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+sleep 3; dump
+# أول صف ورقة في القائمة بيفتح صفحة الورقة نفسها
+tapfirst '^[\u0600-\u06FF][^|]{4,}$' 620 >/dev/null 2>&1 || true
+sleep 3; clear_overlays || true
+probe 140-paper-where-ar 'تطلعها منين' 18 'إزاي تطلعها|بكام|مفيش عندنا مصدر' || true
+adb shell input swipe 585 1700 585 800 350 >/dev/null 2>&1 || true
+sleep 2
+probe 141-paper-fee-ar 'بكام|مفيش رسم منشور' 18 'مش منشور|ج.م' || true
+log "done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1803,6 +1830,7 @@ case "${PHASE:-all}" in
   caseflows) caseflows_phase ;;
   prices) prices_phase ;;
   terminals) terminals_phase ;;
+  papers) papers_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة

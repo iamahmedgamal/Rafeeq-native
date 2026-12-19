@@ -162,3 +162,6 @@ app/src/main/java/eg/rafeeq/app/transit/TransportPriceStore.kt  # mainThread() �
 app/src/main/java/eg/rafeeq/app/weather/WeatherSource.kt  # كود WMO سالب = «غائم جزئياً» زي ما التست بيقيس
 app/src/test/resources/expenses/smart-cases.json  # صف «تحويل» بقى other بقرار أحمد (متنوعات وتحويلات)
 app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # توثيق التصحيح المتزامن في هيدر الحارس
+app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # باتش الأوراق: ٣٧ قاعدة و١٠٥ صف جهة و١٩ «مش منشور»
+app/src/main/java/eg/rafeeq/app/services/ui/PaperScreen.kt  # صفحة الورقة: منين/إزاي/بكام + تاريخ عربي
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «افتح صفحة الجهة»

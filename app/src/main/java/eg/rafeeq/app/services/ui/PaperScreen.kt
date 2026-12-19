@@ -19,7 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.services.GovernmentService
@@ -64,7 +67,11 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
             }
             return@ScreenScaffold
         }
-        val issuerId = PaperGuide.issuerId(paper, service.id)
+        // What the row is comes first: a photocopy, a form, a field and a sentence about the service are not
+        // documents, and only a document has an issuing authority (19 Dec 2026).
+        val kind = PaperGuide.classify(paper, service.id)
+        val looked = kind.looked ?: PaperGuide.looked(paper)
+        val issuerId = if (kind.kind == "issued") kind.serviceId else null
         val issuer = issuerId?.let { id -> catalog.firstOrNull { it.id == id } }
         val record = issuer?.let {
             PaperGuide.of(
@@ -72,8 +79,26 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
                 fees = it.fees.map { fee -> PaperFee(fee.label, fee.price, fee.state) },
             )
         }
-        val facts = PaperGuide.facts(record)
+        // The issuing body answers the papers the catalogue has no page for; a photocopy of a document the person
+        // already holds points at the original, so its authority is the original's.
+        val authority = if (record == null) (kind.authority ?: if (kind.kind == "copy") PaperGuide.authority(paper) else null) else null
+        val facts = PaperGuide.facts(record, authority)
         val caseName = variant?.name
+        val notADocument = kind.kind == "self" || kind.kind == "data" || kind.kind == "note"
+        val kindLine = when (kind.kind) {
+            "self" -> PaperGuide.SELF_LINE
+            "data" -> PaperGuide.DATA_LINE
+            "note" -> PaperGuide.NOTE_LINE
+            else -> null
+        }
+        val context = LocalContext.current
+        val openPage: (String) -> Unit = { url ->
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (_: Exception) {
+                // A device with no browser is not a reason to crash the page; the citation stays on screen.
+            }
+        }
 
         RfCard {
             Text(paper, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.ExtraBold)
@@ -84,63 +109,85 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
             )
         }
 
-        SectionTitle(TransitServicesChrome.tr("تطلعها منين"))
-        RfCard {
-            Text(
-                if (facts.gapWhere) TransitServicesChrome.tr(PaperGuide.WHERE_UNKNOWN) else facts.where,
-                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            )
+        if (notADocument && kindLine != null) {
+            RfCard {
+                Text(
+                    TransitServicesChrome.tr(kindLine),
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                )
+            }
         }
 
-        SectionTitle(TransitServicesChrome.tr("إزاي تطلعها"))
-        RfCard {
-            if (facts.online.isNotBlank()) {
-                Text(facts.online, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+        if (!notADocument) {
+            SectionTitle(TransitServicesChrome.tr("تطلعها منين"))
+            RfCard {
+                val whereText = when {
+                    kind.kind == "copy" -> TransitServicesChrome.tr(PaperGuide.COPY_LINE) +
+                        if (facts.where.isNotBlank()) " " + TransitServicesChrome.tr(PaperGuide.ORIGINAL_LINE) + facts.where else ""
+                    facts.gapWhere && looked != null -> TransitServicesChrome.tr(
+                        PaperGuide.LOOKED_LINE,
+                        mapOf("date" to eg.rafeeq.app.transit.TransitLogic.ar(looked.checkedAt), "reason" to looked.reason),
+                    )
+                    facts.gapWhere -> TransitServicesChrome.tr(PaperGuide.WHERE_UNKNOWN)
+                    else -> facts.where
+                }
+                Text(whereText, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
             }
-            if (facts.steps.isNotEmpty()) {
-                if (facts.online.isNotBlank()) Spacer(Modifier.height(RafeeqSpacing.sm))
-                // The numbered step row is ServiceDetail's own shape, so the two screens cannot drift.
-                facts.steps.forEachIndexed { stepIndex, step ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                        Box(
-                            Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text("${stepIndex + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+
+            SectionTitle(TransitServicesChrome.tr("إزاي تطلعها"))
+            RfCard {
+                if (facts.online.isNotBlank()) {
+                    Text(facts.online, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                }
+                if (facts.steps.isNotEmpty()) {
+                    if (facts.online.isNotBlank()) Spacer(Modifier.height(RafeeqSpacing.sm))
+                    // The numbered step row is ServiceDetail's own shape, so the two screens cannot drift.
+                    facts.steps.forEachIndexed { stepIndex, step ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+                            Box(
+                                Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("${stepIndex + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(9.dp))
+                            Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
                         }
-                        Spacer(Modifier.width(9.dp))
-                        Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
                     }
                 }
+                if (facts.gapHow && kind.kind != "copy") {
+                    Text(
+                        TransitServicesChrome.tr(PaperGuide.HOW_UNKNOWN),
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    )
+                }
             }
-            if (facts.gapHow) {
-                Text(
-                    TransitServicesChrome.tr(PaperGuide.HOW_UNKNOWN),
-                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                )
+
+            SectionTitle(TransitServicesChrome.tr("بكام"))
+            RfCard {
+                if (facts.fees.isEmpty()) {
+                    Text(
+                        TransitServicesChrome.tr(PaperGuide.FEE_UNKNOWN),
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    )
+                } else {
+                    facts.fees.forEach { fee -> PaperFeeLine(fee) }
+                }
             }
         }
 
-        SectionTitle(TransitServicesChrome.tr("بكام"))
-        RfCard {
-            if (facts.fees.isEmpty()) {
-                Text(
-                    TransitServicesChrome.tr(PaperGuide.FEE_UNKNOWN),
-                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                )
-            } else {
-                facts.fees.forEach { fee -> PaperFeeLine(fee) }
-            }
-        }
-
-        if (record != null) {
-            RfButton(
+        when {
+            record != null -> RfButton(
                 TransitServicesChrome.tr("افتح خدمة {name} كاملة", mapOf("name" to record.name)),
                 onClick = { nav.push("service:${record.id}") },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             )
-        } else {
-            RfButton(
+            authority != null && authority.url.isNotBlank() -> RfButton(
+                TransitServicesChrome.tr("افتح صفحة الجهة"),
+                onClick = { openPage(authority.url) },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            )
+            else -> RfButton(
                 TransitServicesChrome.tr("افتح صفحة الخدمة اللي بتطلبها"),
                 onClick = { nav.push("service:${service.id}") },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
