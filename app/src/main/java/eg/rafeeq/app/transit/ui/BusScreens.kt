@@ -771,7 +771,14 @@ private fun BusOperatorGroupSection(
             else -> when (val state = group.state) {
                 null, BusBoardState.Idle, BusBoardState.Loading -> Unit
                 is BusBoardState.Live -> {
-                    val shown = filterBusTripsByDepartAfter(state.trips, afterMinutes)
+                    // A route can carry 25 trips (Ahmed's 2026-12-20 data). Three rules, and no new shape for the
+                    // two-trip route: the board says how many there are, the departure order is the list's order
+                    // (sortBusTrips upstream), and one row of hour chips reaches any of them without scrolling
+                    // past every card. A short route draws no chips at all.
+                    val byTime = filterBusTripsByDepartAfter(state.trips, afterMinutes)
+                    val hours = busDepartureHours(byTime)
+                    var hour by rememberSaveable { mutableStateOf<Int?>(null) }
+                    val shown = hour?.let { h -> byTime.filter { busDepartMinutesOfDay(it.departAt)?.div(60) == h } } ?: byTime
                     when {
                         state.trips.isEmpty() -> RfCard {
                             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -791,6 +798,25 @@ private fun BusOperatorGroupSection(
                         }
                         else -> {
                             BusMuted(TransitServicesChrome.tr("الرحلات دي مقروءة دلوقتي من موقع الشركة — المقاعد ممكن تتغير."))
+                            BusMuted(TransitServicesChrome.tr("{n} رحلة في المسار ده", mapOf("n" to ltr("${byTime.size}"))))
+                            if (hours.size > 1) {
+                                FlowRow(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                                    verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                                ) {
+                                    TChip(TransitServicesChrome.tr("كل الساعات"), hour == null, maxLines = 1) { hour = null }
+                                    hours.forEach { h ->
+                                        TChip(TransitServicesChrome.tr("{hour} · {n}", mapOf("hour" to ltr("${h.hour}"), "n" to ltr("${h.count}"))), hour == h.hour, maxLines = 1) {
+                                            hour = if (hour == h.hour) null else h.hour
+                                        }
+                                    }
+                                }
+                            }
+                            val timeless = busTimelessCount(byTime)
+                            if (timeless > 0 && hour == null) {
+                                BusMuted(TransitServicesChrome.tr("و{count} رحلة من غير وقت قيام في القراءة دي.", mapOf("count" to ltr("$timeless"))))
+                            }
                             // How many trips the model actually holds for this company: the board showed one
                             // card while GoBus's answer for one station pair alone carried four.
                             // The trips are part of the screen's own scroll (design decision, Muse 2026-12-16):
