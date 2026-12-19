@@ -41,6 +41,14 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
     override var playing: Boolean = false
         private set
 
+    /**
+     * The playing position and the track's length, for the home-screen widget's indicator.
+     * Both answer 0 when nothing is prepared (a live stream has no length), so a reader never
+     * has to know the player's state to ask.
+     */
+    val positionMs: Long get() = runCatching { player?.currentPosition?.toLong() ?: 0L }.getOrDefault(0L)
+    val durationMs: Long get() = runCatching { player?.duration?.toLong() ?: 0L }.getOrDefault(0L)
+
     override fun play(url: String, title: String, onError: (String) -> Unit, onPrepared: () -> Unit) {
         stop()
         val gen = ++generation
