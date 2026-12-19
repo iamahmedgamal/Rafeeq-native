@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
 import eg.rafeeq.app.R
-import eg.rafeeq.app.transit.TransportPriceAssets
+import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.bus.BusWiring
 import org.json.JSONArray
 import org.json.JSONObject
@@ -429,7 +429,7 @@ object TrainsGraph {
             repository(context),
             fareBands(context),
             BusWiring.repository(context),
-            TransportPriceAssets.load(context),
+            TransportPriceStore.load(context),
         )
 }
 

@@ -24,7 +24,18 @@ object TransportPrices {
     const val INDEX_ASSET = "data/transportPrices.index.json"
     fun chunkAsset(mode: String, file: String) = "data/transportPrices/$mode/$file"
 
-    data class Origin(val origin: String, val file: String, val rows: Int, val destinations: List<String>)
+    /**
+     * One origin's chunk file. `sha256` is the digest the published index carries for that file (trains carry it
+     * today, buses do not yet); empty means the index published none, and the reader then verifies the chunk by its
+     * declared row count and its own dates instead.
+     */
+    data class Origin(
+        val origin: String,
+        val file: String,
+        val rows: Int,
+        val destinations: List<String>,
+        val sha256: String = "",
+    )
 
     /** The read dates one section may claim: a set read across two days carries a range, not one day. */
     data class Dates(val travelDate: String, val fetchedAt: String, val fetchedFrom: String = "", val fetchedTo: String = "") {
@@ -46,7 +57,13 @@ object TransportPrices {
         /** The trains' own dates; never the bus pair. */
         val trainsDates: Dates = Dates("", ""),
         /** The first bus set's dates (with its read range); the same pair `travelDate`/`fetchedAt` carry. */
-        val busesDates: Dates = Dates("", "")
+        val busesDates: Dates = Dates("", ""),
+        /**
+         * The totals the index publishes for each side, or 0 when it publishes none. The batch gate compares them
+         * with the rows its own origins promise, so a publish that lost a whole set is refused rather than shown.
+         */
+        val busesTotal: Int = 0,
+        val trainsTotal: Int = 0,
     ) {
         fun origins(mode: String): List<Origin> = if (mode == "train") trains else buses
 
@@ -74,7 +91,8 @@ object TransportPrices {
         Origin(
             origin, file,
             (m["rows"] as? Double)?.toInt() ?: 0,
-            (m["destinations"] as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+            (m["destinations"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+            T.strOr(m["sha256"]).trim().lowercase()
         )
     } ?: emptyList()
 
@@ -106,14 +124,22 @@ object TransportPrices {
             val travelDate = busesDates.travelDate.ifEmpty { trainsDates.travelDate }
             val fetchedAt = busesDates.fetchedAt.ifEmpty { trainsDates.fetchedAt }
             if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
-            return Index(travelDate, fetchedAt, trainOrigins, firstBus?.origins ?: emptyList(), busSets, trainsDates, busesDates)
+            return Index(
+                travelDate, fetchedAt, trainOrigins, firstBus?.origins ?: emptyList(), busSets, trainsDates, busesDates,
+                (busesObj["total"] as? Double)?.toInt() ?: 0,
+                (trainsObj["total"] as? Double)?.toInt() ?: 0,
+            )
         }
         // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.
         val travelDate = T.strOr(meta["travelDate"])
         val fetchedAt = T.strOr(meta["fetchedAt"])
         if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
         val dates = Dates(travelDate, fetchedAt)
-        return Index(travelDate, fetchedAt, trainOrigins, originsOf(busesObj["origins"]), emptyList(), dates, dates)
+        return Index(
+            travelDate, fetchedAt, trainOrigins, originsOf(busesObj["origins"]), emptyList(), dates, dates,
+            (busesObj["total"] as? Double)?.toInt() ?: 0,
+            (trainsObj["total"] as? Double)?.toInt() ?: 0,
+        )
     }
 
     /** One set's dates, from the set itself; a set read across two days carries fetchedFrom/fetchedTo. */

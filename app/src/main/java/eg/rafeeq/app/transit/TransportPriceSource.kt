@@ -4,8 +4,9 @@ import android.content.Context
 import eg.rafeeq.app.core.ArabicDigits.latinDigits
 
 /**
- * Where the dated-price panel reads its snapshot from. Production reads the bundled assets; the shot test reads the
- * same files from the project tree, so a render shows the shipped numbers rather than invented rows.
+ * Where the dated-price panel reads its snapshot from. Production reads [TransportPriceStore]: the snapshot the site
+ * publishes, cached on disk and verified, with the bundled assets as its offline floor. The shot test reads those
+ * same bundled files from the project tree, so a render shows the shipped numbers rather than invented rows.
  */
 interface TransportPriceSource {
     /** The snapshot index. Throws when the asset is missing or not the shape this panel reads. */
@@ -48,22 +49,9 @@ class TransportPriceAssets private constructor(private val ctx: Context) : Trans
         val key = "$mode/$file"
         synchronized(memory) { memory[key] }?.let { return it }
         val raw = MiniJson.parse(text(TransportPrices.chunkAsset(mode, file)))
-        val parsed = (raw as? List<*>)?.mapNotNull { it as? JMap }
-            ?.map { row -> row.mapValues { (k, v) -> latinDigitsDeep(v, k) } } ?: emptyList()
+        val parsed = latinDigitsRows((raw as? List<*>)?.mapNotNull { it as? JMap } ?: emptyList())
         synchronized(memory) { memory[key] = parsed }
         return parsed
-    }
-
-    // Display conversion only: the bundled chunk keeps its source digits.
-    // Identity/link values are never rewritten.
-    private fun latinDigitsDeep(value: Any?, key: String): Any? = when (value) {
-        is String ->
-            if (key in NON_DISPLAY_KEYS || value.startsWith("http")) value else latinDigits(value)
-        is List<*> -> value.map { latinDigitsDeep(it, key) }
-        is Map<*, *> -> value.entries.associate { (k, v) ->
-            k to latinDigitsDeep(v, k as? String ?: "")
-        }
-        else -> value
     }
 
     private fun text(asset: String): String =
@@ -72,7 +60,6 @@ class TransportPriceAssets private constructor(private val ctx: Context) : Trans
     companion object {
         /** Legacy kept its own unbounded Map plus four localStorage entries; six is enough for a session's lookups. */
         private const val MAX_CACHED_CHUNKS = 6
-        private val NON_DISPLAY_KEYS = setOf("id", "url", "link", "href", "file", "gtin")
 
         @Volatile private var cached: TransportPriceAssets? = null
 
@@ -80,4 +67,22 @@ class TransportPriceAssets private constructor(private val ctx: Context) : Trans
             cached ?: TransportPriceAssets(ctx.applicationContext).also { cached = it }
         }
     }
+}
+
+// Display conversion only: a chunk keeps its source digits, whether it was read from the APK or downloaded.
+// Identity/link values are never rewritten. One implementation, because a downloaded row and a bundled row are
+// printed by the same row renderer and must read the same.
+internal val NON_DISPLAY_KEYS = setOf("id", "url", "link", "href", "file", "gtin")
+
+internal fun latinDigitsRows(rows: List<JMap>): List<JMap> =
+    rows.map { row -> row.mapValues { (k, v) -> latinDigitsDeep(v, k) } }
+
+internal fun latinDigitsDeep(value: Any?, key: String): Any? = when (value) {
+    is String ->
+        if (key in NON_DISPLAY_KEYS || value.startsWith("http")) value else latinDigits(value)
+    is List<*> -> value.map { latinDigitsDeep(it, key) }
+    is Map<*, *> -> value.entries.associate { (k, v) ->
+        k to latinDigitsDeep(v, k as? String ?: "")
+    }
+    else -> value
 }

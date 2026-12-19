@@ -151,6 +151,11 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
       }.getOrDefault(0)
     )
+    // Transport prices (2026-12-19): the dated snapshot the site publishes — one small index plus one chunk per
+    // origin — is fetched here, verified, and kept on disk, so a dashboard/site publish reaches a phone without a
+    // new APK. Same shape as the packs above: off the main thread, throttled to six hours, never per screen, and
+    // the copy inside the APK stays the floor when there is no network or the published batch does not verify.
+    eg.rafeeq.app.transit.TransportPriceStore.refreshAsync(applicationContext)
     // Mushaf pack: not in the APK, and NOT started here / not downloaded at
     // app launch (Muse review 2026-12-14) — the 604 pages start on first
     // opening the Mushaf itself (the Mushaf section / reader host call

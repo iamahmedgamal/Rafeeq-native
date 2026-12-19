@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.RoutePrice
-import eg.rafeeq.app.transit.TransportPriceAssets
+import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.app.transit.TransportPrices
 import eg.rafeeq.app.ui.kit.ErrorStateCompact
@@ -59,7 +59,7 @@ fun TransportPricesPanel(
     val ctx = LocalContext.current
     // The failure copy already said «جرّب تاني» with nothing to press, so the retry it promises is now real.
     var reload by remember { mutableStateOf(0) }
-    val src = source ?: remember(ctx, reload) { TransportPriceAssets.load(ctx) }
+    val src = source ?: remember(ctx, reload) { TransportPriceStore.load(ctx) }
     // Production (no injected source): the index read/parse runs on IO via
     // produceState, never on Main at first entry. An injected source
     // (screenshot tests / fakes) stays synchronous so a shot renders the
