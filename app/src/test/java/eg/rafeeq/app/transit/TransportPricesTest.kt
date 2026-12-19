@@ -30,6 +30,53 @@ class TransportPricesTest {
     private fun rows(mode: String, file: String): List<JMap> =
         (MiniJson.parse(text(TransportPrices.chunkAsset(mode, file))) as List<*>).filterIsInstance<JMap>()
 
+    @Test fun theDatedTrainSetsAreReadFromTheirOwnFileLists() {
+        // main, 20 Dec (live on 21 Dec): meta.sets.trainsByDate[date] = { travelDate, fetchedAt, rows, files[] }.
+        // A synthetic index, because the bundled asset does not carry files[] yet: the file names come from
+        // files[] as published - never built from the date - and a day counts as complete only when its files add
+        // up to the set's own row count.
+        val json = """
+        {"meta":{"sets":{"trains":{"travelDate":"2026-12-19","fetchedAt":"2026-12-18"},
+          "trainsByDate":{
+            "2026-12-21":{"travelDate":"2026-12-21","fetchedAt":"2026-12-20","rows":300,
+              "readStartedAt":"2026-12-20T01:21:12+02:00","readFinishedAt":"2026-12-20T01:39:14+02:00",
+              "files":[{"name":"train-1221-01.json","rows":200,"sha256":"AA"},
+                       {"name":"train-1221-02.json","rows":100,"sha256":"BB"}]},
+            "2026-12-20":{"travelDate":"2026-12-20","fetchedAt":"2026-12-20","rows":500,
+              "readFinishedAt":"2026-12-20T00:53+02:00",
+              "files":[{"name":"train-1220-01.json","rows":400,"sha256":"CC"}]},
+            "2026-12-19":{"travelDate":"2026-12-19","fetchedAt":"2026-12-18","rows":150,
+              "files":[{"name":"train-1219-01.json","rows":150,"sha256":"DD"}]}}},
+          "travelDateBuses":"2026-12-20","fetchedAtBuses":"2026-12-20",
+          "travelDate":"2026-12-20","fetchedAt":"2026-12-20"},
+         "buses":{"origins":[],"total":0},
+         "trains":{"origins":[{"origin":"القاهرة","file":"train-1219-01.json","rows":150}],"total":150}}
+        """.trimIndent()
+        val idx = TransportPrices.index(MiniJson.parse(json))!!
+
+        assertEquals(listOf("2026-12-21", "2026-12-20", "2026-12-19"), idx.trainDates())
+        val d21 = idx.trainSet("2026-12-21")!!
+        assertEquals(listOf("train-1221-01.json", "train-1221-02.json"), d21.files.map { it.file })
+        assertEquals(300, d21.files.sumOf { it.rows })
+        assertTrue(d21.complete)
+        assertEquals(0, d21.rowGap)
+        // The clock is the set's own read time, never the travel date and never the price date.
+        assertEquals("2026-12-20T01:21:12+02:00", d21.fetchedFrom)
+        assertEquals("2026-12-20T01:39:14+02:00", d21.fetchedTo)
+        assertEquals("2026-12-20", d21.fetchedAt)
+        // A set that lists fewer rows than it promises is incomplete, and says by how much.
+        val d20 = idx.trainSet("2026-12-20")!!
+        assertTrue(!d20.complete)
+        assertEquals(100, d20.rowGap)
+        assertTrue(!idx.trainDayComplete("2026-12-20"))
+        // No recorded clock means no clock, not a time borrowed from the date.
+        assertEquals("", idx.trainSet("2026-12-19")!!.fetchedTo)
+        assertEquals("2026-12-20T00:53+02:00", d20.fetchedTo)
+        // The flat list the screens read stays on the day the index publishes in trains.origins (19 Dec).
+        assertEquals("2026-12-19", idx.datesFor("train").travelDate)
+        assertEquals(listOf("train-1219-01.json"), idx.trains.map { it.file })
+    }
+
     @Test fun theIndexCarriesTheSnapshotDates() {
         // Multi-set snapshot: the kept scalar pair is the FIRST bus set's; each kind claims its own dates.
         // The default bus set is the newest complete one (main, 20 Dec), so the kept scalar pair is 20 Dec.

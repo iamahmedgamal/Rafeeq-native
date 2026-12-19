@@ -48,6 +48,24 @@ object TransportPrices {
         fun singleReadDay(): Boolean = readFrom().isEmpty() || readFrom() == readTo()
     }
 
+    /**
+     * One train travel day's set. `files` is the set's own list, read as written: a file's name is never derived
+     * from the date, because a set may be published in more than one chunk and only the index knows how it was cut.
+     */
+    data class TrainSet(
+        val date: String,
+        val travelDate: String,
+        val fetchedAt: String,
+        val fetchedFrom: String,
+        val fetchedTo: String,
+        val rows: Int,
+        val files: List<Origin>,
+        /** True only when every file in `files` is listed and the listed rows add up to the set's own total. */
+        val complete: Boolean,
+        /** Rows the set promises minus rows its files promise; negative means the files promise more than the set. */
+        val rowGap: Int,
+    )
+
     /** One bus travel day's set, in the index's own order. */
     data class BusSet(val date: String, val travelDate: String, val fetchedAt: String, val fetchedFrom: String, val fetchedTo: String, val total: Int, val origins: List<Origin>)
 
@@ -68,6 +86,8 @@ object TransportPrices {
          */
         val busesTotal: Int = 0,
         val trainsTotal: Int = 0,
+        /** One set per train travel date, in the index's own order; empty on an index that predates the sets. */
+        val trainSets: List<TrainSet> = emptyList(),
     ) {
         fun origins(mode: String): List<Origin> = if (mode == "train") trains else buses
 
@@ -82,6 +102,15 @@ object TransportPrices {
 
         /** The travel dates the bus picker offers, in the index's own order. */
         fun busDates(): List<String> = busSets.map { it.date }
+
+        /** The train set for one travel date, or null when the index does not carry that day. */
+        fun trainSet(date: String): TrainSet? = trainSets.firstOrNull { it.date == date }
+
+        /** The train travel dates the index carries, in its own order. */
+        fun trainDates(): List<String> = trainSets.map { it.date }
+
+        /** A day whose files do not add up is shown as incomplete, never as a complete day with a hole in it. */
+        fun trainDayComplete(date: String): Boolean = trainSet(date)?.complete ?: trainSets.isEmpty()
     }
 
     /** Legacy `kind==='train'?'train':'bus'`. */
@@ -109,6 +138,44 @@ object TransportPrices {
         val trainsObj = r["trains"] as? JMap ?: return null
         val trainOrigins = originsOf(trainsObj["origins"])
         val busSetsRaw = busesObj["sets"] as? JMap
+        // The dated train sets (main, 20 Dec, live on 21 Dec): each day lists its own files as {name, rows, sha256}.
+        // The file list is read exactly as published - a name is never built from the date - and a day whose files
+        // do not add up to the set's own row count is carried as incomplete rather than as a complete day.
+        val trainSets = ((sets?.get("trainsByDate")) as? JMap)?.let { byDate ->
+            byDate.keys.mapNotNull { key ->
+                val date = key.toString()
+                val set = byDate[key] as? JMap ?: return@mapNotNull null
+                val sd = setDates(set)
+                val files = (set["files"] as? List<*>)?.mapNotNull { raw ->
+                    val f = raw as? JMap ?: return@mapNotNull null
+                    val name = T.strOr(f["name"]).trim()
+                    if (name.isEmpty()) return@mapNotNull null
+                    Origin(
+                        name, name,
+                        (f["rows"] as? Double)?.toInt() ?: 0,
+                        emptyList(),
+                        T.strOr(f["sha256"]).trim().lowercase(),
+                    )
+                } ?: emptyList()
+                val promised = (set["rows"] as? Double)?.toInt() ?: files.sumOf { it.rows }
+                val listed = files.sumOf { it.rows }
+                // `complete` is not published yet; when it arrives it is believed, and when it is absent the
+                // arithmetic above decides. A set with no files at all is incomplete, never an empty-but-fine day.
+                val completeFlag = set["complete"] as? Boolean
+                val complete = completeFlag ?: (files.isNotEmpty() && listed == promised)
+                TrainSet(
+                    date = date,
+                    travelDate = sd.travelDate.ifEmpty { date },
+                    fetchedAt = sd.fetchedAt,
+                    fetchedFrom = sd.fetchedFrom,
+                    fetchedTo = sd.fetchedTo,
+                    rows = promised,
+                    files = files,
+                    complete = complete,
+                    rowGap = promised - listed,
+                )
+            }
+        } ?: emptyList()
         if (busSetsRaw != null) {
             // Multi-set shape (current snapshot): one bus set per travel date, in `buses.dates` order.
             val dates = (busesObj["dates"] as? List<*>)?.filterIsInstance<String>() ?: emptyList()
@@ -126,6 +193,9 @@ object TransportPrices {
             val busesDates = firstBus?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }
                 ?: setDates(sets?.get("buses")).takeIf { it.travelDate.isNotEmpty() }
                 ?: Dates(T.strOr(meta["travelDateBuses"]), T.strOr(meta["fetchedAtBuses"]))
+            // The flat `trains` list and the train dates stay exactly as the index publishes them (19 December,
+            // main's contract): the dated sets are carried beside them for the day picker, and switching the
+            // screen to them is its own change, not a side effect of reading the file.
             val trainsDates = setDates(sets?.get("trains")).takeIf { it.travelDate.isNotEmpty() }
                 ?: Dates(T.strOr(meta["travelDateTrains"]), T.strOr(meta["fetchedAtTrains"]))
             val travelDate = busesDates.travelDate.ifEmpty { trainsDates.travelDate }
@@ -135,6 +205,7 @@ object TransportPrices {
                 travelDate, fetchedAt, trainOrigins, firstBus?.origins ?: emptyList(), busSets, trainsDates, busesDates,
                 (busesObj["total"] as? Double)?.toInt() ?: 0,
                 (trainsObj["total"] as? Double)?.toInt() ?: 0,
+                trainSets,
             )
         }
         // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.
@@ -146,6 +217,7 @@ object TransportPrices {
             travelDate, fetchedAt, trainOrigins, originsOf(busesObj["origins"]), emptyList(), dates, dates,
             (busesObj["total"] as? Double)?.toInt() ?: 0,
             (trainsObj["total"] as? Double)?.toInt() ?: 0,
+            trainSets,
         )
     }
 
