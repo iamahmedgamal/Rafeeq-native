@@ -2,6 +2,8 @@ package eg.rafeeq.app.community.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -28,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +43,7 @@ import eg.rafeeq.app.community.GlyphPrim
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.i18n.CommunityChrome
+import eg.rafeeq.app.profile.LocalProfileCatalog
 
 private fun parseColor(s: String?, fg: Color, accent: Color): Color? = when {
     s == null || s == "none" -> null
@@ -124,6 +128,12 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
         return
     }
     val av = CommunityProfile.getAvatarById(avatarId)
+    // Studio assets and custom avatars are images, not glyphs: when the profile carries one, the image is the
+    // avatar and the ring gives way to the published frame image. A built-in id resolves to null and nothing
+    // about the drawing below changes.
+    val catalog = LocalProfileCatalog.current
+    val avatarImage = catalog.image(avatarId, "avatar")
+    val frameImage = catalog.image(frameId, "frame")
     val (w, c, offset) = ringFor(frameId, av.vipOnly, isPro)
     val gap = if (offset) 2.dp else 0.dp
     val animated = isPro && av.anim != null
@@ -134,10 +144,17 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     )
     val bob = if (animated && av.anim == "float") (phase - 0.5f) * 3f else 0f
     val ringAlpha = if (animated && av.anim == "pulse") 0.45f + 0.55f * phase else 1f
-    Box(Modifier.padding(gap).size(dim).border(BorderStroke(w, c.copy(alpha = ringAlpha)), CircleShape).clip(CircleShape).background(Color(av.bg)).semantics { contentDescription = CommunityChrome.tr(av.label) }) {
-        Canvas(Modifier.size(dim)) {
-            val k = minOf(this.size.width, this.size.height) / 40f
-            withTransform({ translate(0f, bob * k); scale(k, k, Offset.Zero) }) { drawGlyph(av.shape, Color(av.fg), Color(av.accent)) }
+    Box(Modifier.padding(gap).size(dim).then(if (frameImage == null) Modifier.border(BorderStroke(w, c.copy(alpha = ringAlpha)), CircleShape) else Modifier).clip(CircleShape).background(Color(av.bg)).semantics { contentDescription = CommunityChrome.tr(av.label) }) {
+        if (avatarImage != null) {
+            Image(avatarImage, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            Canvas(Modifier.size(dim)) {
+                val k = minOf(this.size.width, this.size.height) / 40f
+                withTransform({ translate(0f, bob * k); scale(k, k, Offset.Zero) }) { drawGlyph(av.shape, Color(av.fg), Color(av.accent)) }
+            }
+        }
+        if (frameImage != null) {
+            Image(frameImage, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
         }
     }
 }

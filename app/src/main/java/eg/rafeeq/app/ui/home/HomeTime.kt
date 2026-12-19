@@ -10,6 +10,17 @@ object HomeTime {
         return "%d:%02d:%02d".format(Locale.US, seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 
+    /**
+     * Hours and minutes, no seconds. The home card ticked every second and
+     * printed a stopwatch (Muse, 2026-12-19: «عدّاد بالثواني»); a countdown to
+     * a prayer is read in minutes, and a per-second redraw is noise on a card
+     * whose point is calm. Rounds up, so the last minute never reads 0:00.
+     */
+    fun countdownMinutes(now: Long, target: Long): String {
+        val minutes = ((target - now).coerceAtLeast(0L) + 59_999L) / 60_000L
+        return "%d:%02d".format(Locale.US, minutes / 60, minutes % 60)
+    }
+
     fun remaining(now: Long, start: Long?, target: Long): Float? {
         if (start == null || start >= target) return null
         return ((target - now).toDouble() / (target - start)).coerceIn(0.0, 1.0).toFloat()

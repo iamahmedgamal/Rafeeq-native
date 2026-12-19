@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -261,6 +262,14 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(FusionTokens.panelRadius), color = pfCard(), border = BorderStroke(1.dp, line)) {
         Column {
             Box(Modifier.fillMaxWidth().background(p.nile)) {
+                // A studio background sits behind the header at 40% over the brand colour (App.jsx:899-900), so the
+                // name and the avatar keep their contrast; no background means the plain brand panel as before.
+                val headerBackground = eg.rafeeq.app.profile.LocalProfileCatalog.current.image(u.backgroundId, "background")
+                if (headerBackground != null) androidx.compose.foundation.Image(
+                    headerBackground, contentDescription = null,
+                    modifier = Modifier.matchParentSize().alpha(0.4f),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
                 Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
                     Column(Modifier.weight(1f)) {

@@ -133,9 +133,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(16.dp))
         if (next != null) {
-            val nowMs = homeClock(1000L) { System.currentTimeMillis() }
+            // 20s, not 1s: the timer prints minutes now, so a per-second tick
+            // redrew the whole card for a digit that does not change.
+            val nowMs = homeClock(20_000L) { System.currentTimeMillis() }
             val target = next.at.toEpochMilli()
-            val timer = HomeTime.countdown(nowMs, target)
+            val timer = HomeTime.countdownMinutes(nowMs, target)
             val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val stack = maxWidth.value < 300f * scale
@@ -165,7 +167,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                             fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFFBDE5D9), maxLines = 1,
                         )
-                        Text(timer, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                        // 24sp, was 32: the prayer name is the card's one
+                        // headline; a 32sp timer beside it made two equal
+                        // focal points (Muse, 2026-12-19: «٣ مراكز انتباه»).
+                        Text(timer, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
                             style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                             modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
                     }
@@ -193,13 +198,25 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().heightIn(min = 28.dp), contentAlignment = Alignment.CenterStart) {
                 val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
-                val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine ?: place
+                val liveLine = HomePrayerText.liveLine(fastingTitle, today)
+                val line = liveLine ?: dateLine ?: place
                 if (line != null) {
                     val parts = line.split(" · ", limit = 2)
                     Text(androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                     }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                }
+                // The day and the Hijri date are on the card even when a
+                // fasting or occasion line takes the live line's place: the
+                // card used to drop them the moment there was another line
+                // (Muse, 2026-12-19: «من غير يوم ولا تاريخ هجري»).
+                if (dateLine != null && liveLine != null) {
+                    Text(
+                        dateLine, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold,
+                        color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    )
                 }
             }
             // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within

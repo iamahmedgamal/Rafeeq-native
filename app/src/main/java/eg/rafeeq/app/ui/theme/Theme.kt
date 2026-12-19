@@ -111,8 +111,14 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
     // screen's own background — night in dark, paper in light — and their icons flip with it, so a
     // dark screen never sits under a white strip. One place, so every screen follows.
     SystemBars(dark = dark, background = if (dark) p.night else p.paper)
+    // The studio assets and custom avatars ride two document packs; they are read once here so every avatar
+    // on every screen can draw them, and a device that never received a publish gets the empty catalog.
+    val profileCatalog = remember(uriContext) { eg.rafeeq.app.profile.ProfileCatalog.load(uriContext) }
     CompositionLocalProvider(LocalLayoutDirection provides if (lang == "en") LayoutDirection.Ltr else LayoutDirection.Rtl, LocalUriHandler provides safeUriHandler) {
-        CompositionLocalProvider(LocalRafeeq provides p, LocalIsDark provides dark) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
+        CompositionLocalProvider(
+            LocalRafeeq provides p, LocalIsDark provides dark,
+            eg.rafeeq.app.profile.LocalProfileCatalog provides profileCatalog,
+        ) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
     }
 }
 

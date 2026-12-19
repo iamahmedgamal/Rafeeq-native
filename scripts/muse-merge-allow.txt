@@ -122,3 +122,23 @@ app/src/main/java/eg/rafeeq/app/transit/ui/EnrDatedSamples.kt  # إصلاحات 
 app/src/main/java/eg/rafeeq/app/transit/ui/TrainsTab.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
 app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # بند ١٢: نص الرخصة بلا علامات تنصيص + مفتاحه الإنجليزي (نفس عدد المفاتيح)
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # بند ١٢: نص الرخصة من المصدر، مش وسم
+app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # بند ٩: حجز ١٦٤dp تحت الزرار العايم عبر EdgeClearance
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # بند ٩: نفس حجز الـEdgeClearance في ٣ مواضع
+app/src/main/java/eg/rafeeq/app/ui/home/HomeTime.kt  # بند ٣: عدّاد الثواني اتشال من وقت الصلاة
+app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # بند ٣: مركز انتباه واحد + اليوم والتاريخ الهجري دايمًا ظاهرين
+app/src/main/java/eg/rafeeq/app/profile/ProfileAssets.kt  # الأفاتار المخصص: نقل قواعد profileAssets.js وcosmetics.js
+app/src/main/java/eg/rafeeq/app/profile/ProfileCatalog.kt  # الأفاتار المخصص: قراءة حزم profileAssets/customAvatars وفك تشفير الصور
+app/src/main/java/eg/rafeeq/app/profile/EditProfile.kt  # الأفاتار المخصص: ترتيب ميوز (أصل مقفول → Pro، أصل اتشال → الافتراضي، صورة مش بتحمل → بلاطة)
+app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt  # الأفاتار المخصص: backgroundId بيتبعت حقيقي
+app/src/main/java/eg/rafeeq/app/profile/ProfileLogic.kt  # الأفاتار المخصص: دمج users/{uid} في هيدر الحساب + اسم احتياطي كبيانات
+app/src/main/java/eg/rafeeq/app/profile/ProfileScreen.kt  # الأفاتار المخصص: الهيدر بيرسم الأصل والخلفية
+app/src/main/java/eg/rafeeq/app/community/ui/AvatarView.kt  # الأفاتار المخصص: بيرسم الصورة المخصصة
+app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # الأفاتار المخصص: profileAssets و customAvatars في DOCUMENT_PACK_IDS
+app/src/main/java/eg/rafeeq/app/datapacks/PackValidators.kt  # الأفاتار المخصص: تحقق الحزمتين
+app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # الأفاتار المخصص: قراءة users/{uid} من FirestoreCommunityRepository وإعادة القراءة بعد الحفظ
+app/src/main/java/eg/rafeeq/app/ui/theme/Theme.kt  # الأفاتار المخصص: ألوان/إطارات الاستوديو
+app/src/test/java/parity/profile/ProfileAssetsTest.kt  # الأفاتار المخصص: ٨ تستات قواعد الأصول
+app/src/test/java/parity/profile/ProfileUserMergeTest.kt  # الأفاتار المخصص: ٥ تستات دمج users/{uid}
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileHeaderStudioShotTest.kt  # لقطة هيدر بخلفية وأفاتار استوديو (إثبات إن الاختيار بيظهر)

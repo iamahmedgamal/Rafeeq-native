@@ -205,7 +205,10 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             // 95-directory-en, measured 96px margins vs 48px elsewhere).
             contentPadding = PaddingValues(
                 top = RafeeqSpacing.sm,
-                bottom = 96.dp, // clear of the floating R button
+                // 96dp was 68dp short of the FAB: EdgeClearance needs offset 84 +
+                // touch 48 + gap 32 = 164 (Muse, 2026-12-19, item 9: «زرار عايم
+                // فوق نص»). Same formula the rest of the app uses, not a new number.
+                bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp,
             ),
             // Fusion gap between list items.
             verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),

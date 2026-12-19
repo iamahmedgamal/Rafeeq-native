@@ -184,7 +184,7 @@ object ProductSheetLogic {
     val LICENCE_NOTICE =
         ProductsSearchAssistantChrome.tr("الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. ") +
             ProductsSearchAssistantChrome.tr("عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. ") +
-            ProductsSearchAssistantChrome.tr("منتجات «معندناش معلومات كفاية لتحديد موقفها» (الاسم والباركود والعلامة) فيها معلومات من ") +
+            ProductsSearchAssistantChrome.tr("منتجات معندناش معلومات كفاية لتحديد موقفها، فمش بنحط عليها أي حكم. (الاسم والباركود والعلامة) فيها معلومات من ") +
             ProductsSearchAssistantChrome.tr("Open Food Facts (ومعاه مشروعيه الشقيقين: Open Beauty Facts و Open Products Facts)، ") +
             ProductsSearchAssistantChrome.tr("المتاحة تحت رخصة ODbL 1.0. ") +
             ProductsSearchAssistantChrome.tr("المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار.")

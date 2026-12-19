@@ -31,8 +31,28 @@ object ProfileLane : LaneEntry {
         var au by remember { mutableStateOf(services.auth.user) }
         var gBusy by rememberSaveable { mutableStateOf(false) }
         var gErr by rememberSaveable { mutableStateOf("") }
-        val user = au?.let { ProfileUser(email = it.email ?: "", uid = it.uid, displayName = it.name, referralCode = ProfileLogic.referralCodeForUid(it.uid)) }
-        var notifMsg by rememberSaveable { mutableStateOf("") }
+        // The account header shows the community profile — avatar, frame, background, name — not just the
+        // sign-in. Without this read the sheet saved an appearance the header never showed: it kept av_1 and
+        // the default frame whatever the member picked, because ProfileUser was built from the auth alone.
+        val ctxForProfile = androidx.compose.ui.platform.LocalContext.current
+        val communityRepo = remember {
+            try {
+                if (com.google.firebase.FirebaseApp.getApps(ctxForProfile).isNotEmpty()) {
+                    eg.rafeeq.app.community.FirestoreCommunityRepository(
+                        com.google.firebase.firestore.FirebaseFirestore.getInstance(),
+                        com.google.firebase.auth.FirebaseAuth.getInstance()
+                    )
+                } else eg.rafeeq.app.community.NoBackendCommunityRepository
+            } catch (e: Exception) { eg.rafeeq.app.community.NoBackendCommunityRepository }
+        }
+        var profileDoc by remember { mutableStateOf<Map<String, Any?>?>(null) }
+        var profileRefresh by remember { mutableStateOf(0) }
+        // Re-read on sign-in change and after a successful save, so the header shows what was just saved.
+        androidx.compose.runtime.LaunchedEffect(au?.uid, profileRefresh) {
+            val uid = au?.uid
+            profileDoc = if (uid == null) null else runCatching { communityRepo.loadProfile(uid).profile }.getOrNull()
+        }
+        val user = au?.let { ProfileLogic.userFromProfile(it.email ?: "", it.uid, it.name, profileDoc) }        var notifMsg by rememberSaveable { mutableStateOf("") }
         // What a confirmed deletion request actually did. Null until one is confirmed.
         var delOutcome by remember { mutableStateOf<DeleteOutcome?>(null) }
         var delState by remember { mutableStateOf("") }
@@ -226,20 +246,22 @@ object ProfileLane : LaneEntry {
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
             versionName = eg.rafeeq.app.BuildConfig.VERSION_NAME, buildNo = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
             notifPrefs = prefs, notifPolicy = policy, remoteAudio = remote,
-            editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, "unspecified", it.nameColor) },
+            editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, "unspecified", it.nameColor, it.backgroundId) },
             editBusy = editBusy, editMessage = editMsg,
             onSaveProfile = { d ->
                 if (user != null && !editBusy) scope.launch {
                     editBusy = true; editMsg = ""
                     val tok = services.auth.idToken()
                     val body = org.json.JSONObject().put("action", "update_profile").put("displayName", d.displayName).put("username", d.username)
-                        .put("avatarId", d.avatarId).put("frameId", d.frameId).put("backgroundId", "").put("gender", d.gender).put("nameColor", d.nameColor)
+                        .put("avatarId", d.avatarId).put("frameId", d.frameId).put("backgroundId", d.backgroundId).put("gender", d.gender).put("nameColor", d.nameColor)
                     // A failed save says «تعذر الحفظ» like every other refusal; an exception here would close the
                     // profile screen on someone whose signal dropped mid-edit.
                     val r = try {
                         services.http.postJson("/api/community", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
                     } catch (e: Exception) { null }
-                    editMsg = if (r?.optBoolean("ok") == true) eg.rafeeq.app.i18n.HomeProfileChrome.tr("تم حفظ ملفك وتحديث منشوراتك بنجاح.") else ProfileSaveErrors.message(r?.optString("code"), r?.optInt("minUsernameLen", -1)?.takeIf { it > 0 })
+                    val ok = r?.optBoolean("ok") == true
+                    editMsg = if (ok) eg.rafeeq.app.i18n.HomeProfileChrome.tr("تم حفظ ملفك وتحديث منشوراتك بنجاح.") else ProfileSaveErrors.message(r?.optString("code"), r?.optInt("minUsernameLen", -1)?.takeIf { it > 0 })
+                    if (ok) profileRefresh += 1
                     editBusy = false
                 }
             },

@@ -83,7 +83,7 @@ fun ProductSheetContent(
             // (Ahmed, 2026-12-18: full width, 16dp both sides, no shift).
             .padding(
                 top = RafeeqSpacing.md,
-                bottom = 96.dp, // clear of the floating R button
+                bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp,
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {

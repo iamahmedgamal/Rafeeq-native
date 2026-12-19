@@ -292,7 +292,7 @@ object ProductsSearchAssistantChrome {
         "من بيانات رفيق" to "From Rafeeq data",
         "منتج غير معروف" to "Unknown product",
         "منتج مش مسجّل عندنا" to "Not in our records",
-        "منتجات «معندناش معلومات كفاية لتحديد موقفها» (الاسم والباركود والعلامة) فيها معلومات من " to "Items marked as not having enough information to determine their boycott status (name, barcode, brand) contain information from ",
+        "منتجات معندناش معلومات كفاية لتحديد موقفها، فمش بنحط عليها أي حكم. (الاسم والباركود والعلامة) فيها معلومات من " to "Products we don't have enough information to classify carry no verdict at all. (Name, barcode, brand) contain information from ",
         "مواقف الميكروباص" to "Microbus stands",
         "مواقف وميكروباص" to "Terminals & microbuses",
         "مواقيت الصلاة" to "Prayer times",
