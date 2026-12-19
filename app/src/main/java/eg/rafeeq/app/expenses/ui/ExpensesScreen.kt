@@ -266,9 +266,20 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 Spacer(Modifier.height(10.dp))
                 MutedText(ExpensesChrome.tr("آخر 7 أيام"))
                 Spacer(Modifier.height(4.dp))
+                // A chart with an axis (main, 19 Dec): seven bars and seven day numbers with no scale read as a
+                // broken control rather than a chart — you could not tell whether the tallest bar was 5 pounds or
+                // 500. The tallest day is labelled at the top of its own bar, and a hairline is the zero line the
+                // bars stand on. Nothing is invented: the label is the real total of the tallest day.
                 Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     for (day in daily) {
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                            if (day.total > 0 && day.total == maxDaily) {
+                                Text(
+                                    ExpensesLog.fmtMoney(day.total),
+                                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                    color = onInk(), maxLines = 1,
+                                )
+                            }
                             Box(
                                 Modifier.fillMaxWidth()
                                     .height((8 + 40 * (day.total / maxDaily)).dp)
@@ -280,6 +291,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         }
                     }
                 }
+                Spacer(Modifier.height(2.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(if (dark) p.nightLine else p.line))
             }
             if (settings) {
                 Spacer(Modifier.height(8.dp))
