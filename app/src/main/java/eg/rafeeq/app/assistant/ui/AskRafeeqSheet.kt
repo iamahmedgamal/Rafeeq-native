@@ -167,7 +167,7 @@ fun AskRafeeqSheet(
                         itemsIndexed(chats) { _, c ->
                             Column(Modifier.fillMaxWidth().clickable { chatId = c.id; messages = listOf(welcome) + c.messages; view = "chat" }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
                                 Text(c.title.ifEmpty { ProductsSearchAssistantChrome.tr("محادثة") }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                                Text("ltr(DmyTime.format(c.updatedAt)) + " · " + ltr(ProductsSearchAssistantChrome.tr("{n} رسالة", mapOf("n" to c.messages.size)))", Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                Text(ltr(DmyTime.format(c.updatedAt)) + " · " + ltr(ProductsSearchAssistantChrome.tr("{n} رسالة", mapOf("n" to c.messages.size))), Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                             HorizontalDivider(color = line)
                         }
