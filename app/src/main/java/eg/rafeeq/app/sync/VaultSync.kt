@@ -72,6 +72,52 @@ object VaultSync {
     }
 
     /**
+     * The restore journal: what the vault held before a restore started clearing it.
+     *
+     * A restore replaces the vault wholesale - clear, then write, then the lock. The rollback in [applyPayload]
+     * covers an exception, but not the process being killed between the clear and the writes: the vault is then
+     * empty and nothing on disk says why. So the rows and the lock that are about to be replaced are written here
+     * first, and the journal is removed only once every new row is stored. [recoverInterruptedRestore] puts them
+     * back on the next open. (This is what a constant named JOURNAL_KEY used to imply without a journal behind it.)
+     */
+    const val JOURNAL_KEY = "rfq_vault_restore_journal_v1"
+
+    private fun writeJournal(store: KeyValueStore, meta: VaultMeta?, rows: List<Map<String, Any?>>) {
+        store.set(JOURNAL_KEY, Json.write(linkedMapOf<String, Any?>("v" to 1, "meta" to meta?.toMap(), "docs" to rows)))
+    }
+
+    private fun clearJournal(store: KeyValueStore) = store.remove(JOURNAL_KEY)
+
+    /**
+     * Puts back the vault a killed restore was replacing, and answers whether it did. Runs before anything reads
+     * the documents on the vault screen, and at the start of [applyPayload] so a second attempt starts from the
+     * vault that existed rather than from the half-written one.
+     *
+     * Nothing is touched when the journal is absent, unreadable, or when the documents file cannot be read at all:
+     * an unreadable file is not an empty vault to write into.
+     */
+    fun recoverInterruptedRestore(store: KeyValueStore, docs: VaultDocuments): Boolean {
+        val raw = store.get(JOURNAL_KEY) ?: return false
+        val root = Json.asObject(Json.parse(raw)) ?: return false
+        val rows = Json.asArray(root["docs"]) ?: return false
+        val restored = rows.mapNotNull { Json.asObject(it) }
+        if (restored.size != rows.size) return false
+        val meta = root["meta"]?.let { VaultMeta.from(it) }
+        val lock = VaultLock(store)
+        return try {
+            docs.clear()
+            for (row in restored) docs.put(row)
+            if (meta != null) lock.saveMeta(meta) else lock.removeMeta()
+            clearJournal(store)
+            true
+        } catch (_: VaultDocumentsUnreadableException) {
+            false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
      * Applies a downloaded vault payload: structural checks only, no PIN, no
      * decryption. A sealed row is checked the way [VaultRestore.boxOK] checks it;
      * a plain row is refused outright. Anything malformed refuses
@@ -117,6 +163,9 @@ object VaultSync {
         // kept until every new row is stored, and a failure puts them back.
         // The new lock is saved last, so it never points at documents that
         // are not there yet.
+        // A restore killed by a previous crash is undone before this one starts, so the vault being replaced is
+        // the one that existed, not the half-written remains of the last attempt.
+        recoverInterruptedRestore(store, docs)
         val oldMeta = lock.meta()
         // A corrupt local file is not an empty vault to replace. Fail before
         // clear() so the only local copy remains exactly as it was.
@@ -125,6 +174,9 @@ object VaultSync {
         } catch (_: VaultDocumentsUnreadableException) {
             return VaultApplyResult(false, 0, "local_vault_unreadable")
         }
+        // On disk before the first destructive step: a process killed between clear() and the writes leaves an
+        // empty vault, and this is the only thing that can put it back.
+        writeJournal(store, oldMeta, oldRows)
         try {
             docs.clear()
             for (row in checked) docs.put(row)
@@ -137,8 +189,11 @@ object VaultSync {
             } catch (_: Exception) {
                 return VaultApplyResult(false, 0, "restore_incomplete")
             }
+            clearJournal(store)
             return VaultApplyResult(false, 0, "restore_failed")
         }
+        // Every new row is stored and the lock is saved: the journal has nothing left to protect.
+        clearJournal(store)
         return VaultApplyResult(true, checked.size)
     }
 }

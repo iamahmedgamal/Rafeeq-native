@@ -124,6 +124,8 @@ fun VaultScreen(
     // blocks every add/import/backup/restore path below.
     val initialDocs = remember {
         try {
+            // A restore killed mid-write left its journal behind: put the vault back before it is read.
+            eg.rafeeq.app.sync.VaultSync.recoverInterruptedRestore(services.store, docs)
             docs.list() to false
         } catch (_: VaultDocumentsUnreadableException) {
             emptyList<Map<String, Any?>>() to true
