@@ -1,5 +1,6 @@
 package eg.rafeeq.app.products
 
+import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 /**
  * Barcode lookup — batch 3 pure logic (no Android, unit-tested).
  *
