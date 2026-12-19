@@ -13,20 +13,32 @@ import org.junit.Test
  */
 class DataPacksDocumentGuardTest {
 
-    @Test fun documentPacksAreExactlyTheTwoUnbundledOnes() {
-        // 19 Dec: the avatar studio ships its two packs the same way prayerCard and cardTemplates ship — from
-        // the server, never bundled — so the set is four. The rule this test exists for is unchanged: no hash
-        // pointer may land on a pack that is baked into the APK.
-        assertEquals(setOf("prayerCard", "cardTemplates", "profileAssets", "customAvatars"), DataPacks.DOCUMENT_PACK_IDS)
+    @Test fun documentPacksAreTheOnesTheDashboardPublishes() {
+        // SPEC CHANGED, 19 Dec, by a written decision (main): the set is the four packs the live manifest actually
+        // publishes — prayerCard, cardTemplates, services, transitData — checked against
+        // /api/account?action=pack_manifest on 19 Dec. profileAssets and customAvatars left the set because the
+        // dashboard never publishes them: the app was waiting for two publishes that never come while dropping the
+        // two that do, so every services and transitData update since 12 December was fetched, verified and thrown
+        // away. The rule this test exists for is unchanged: a document pack must be registered, and its loader must
+        // read the installed document with a real floor under it.
+        assertEquals(
+            setOf("prayerCard", "cardTemplates", "services", "transitData"),
+            DataPacks.DOCUMENT_PACK_IDS,
+        )
         for (id in DataPacks.DOCUMENT_PACK_IDS) {
             val pack = DataPacks.pack(id)
             assertTrue("$id must be registered", pack != null)
-            // No bundled asset: the floor is code (Azhar / bundled deck), so a
-            // hash pointer here can never shadow bundled data.
-            assertEquals(null, pack!!.bundledAsset)
         }
-        // Bundled packs stay on the int-version scheme.
-        for (id in listOf("services", "offices", "schools", "bus-data", "train-fares", "products")) {
+        // Packs that ship no bundled copy keep code as their floor; the two data packs fall back to the asset the
+        // APK carries, which is what makes a publish an update rather than a replacement with nothing behind it.
+        for (id in listOf("prayerCard", "cardTemplates")) {
+            assertEquals("$id ships no bundled copy", null, DataPacks.pack(id)!!.bundledAsset)
+        }
+        for (id in listOf("services", "transitData")) {
+            assertTrue("$id is published by the dashboard", id in DataPacks.DOCUMENT_PACK_IDS)
+        }
+        // Bundled packs that are not published as documents stay on the int-version scheme.
+        for (id in listOf("offices", "schools", "bus-data", "train-fares", "products")) {
             assertFalse("$id must not be a document pack", id in DataPacks.DOCUMENT_PACK_IDS)
             assertTrue(DataPacks.pack(id)!!.bundledAsset != null)
         }

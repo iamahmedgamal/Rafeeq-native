@@ -48,13 +48,15 @@ class HomeModelTest {
     }
 
     @Test fun userOrderRespected() {
-        // A stored order puts the tiles the person moved to the front and loses none of the rest. It used to be
-        // written with «abroad», which left the home with its tile (12 Dec 2026) - a stored order that still names a
-        // tile which no longer exists is the case worth protecting, so the order is written with two live ids and the
-        // removed one is asserted gone rather than assumed gone.
-        val ordered = ids(order = listOf("vault", "services", "abroad"))
+        // A stored order puts the tiles the person moved to the front and loses none of the rest. A stored order that
+        // still names a tile which no longer exists is the case worth protecting, so the order carries a live pair
+        // plus an id no build has ever had, and that id is asserted gone rather than assumed gone.
+        // SPEC CHANGED, 19 Dec, by a written decision (main): «سفر وفلوس» is a live tile again — the documented
+        // country table behind it arrived (20 countries, ISO 4217 + CLDR), so the card returns to the home screen.
+        val ordered = ids(order = listOf("vault", "services", "a-tile-no-build-has"))
         assertEquals(listOf("vault", "services"), ordered.take(2))
-        assertTrue("a tile that left the home is not placed from a stored order", "abroad" !in ordered)
+        assertTrue("an unknown id is not placed from a stored order", "a-tile-no-build-has" !in ordered)
         assertTrue("every remaining tile is still there", ordered.containsAll(ids()))
+        assertTrue("سفر وفلوس is back on the home", "abroad" in ids())
     }
 }
