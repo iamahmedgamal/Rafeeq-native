@@ -304,3 +304,5 @@ app/src/main/assets/data/countries.json  # جدول الدول والعملات 
 app/src/main/res/drawable/lucide_bus_front.xml  # أيقونة أتوبيس المدينة المنفصلة عن أتوبيس السفر (Lucide bus-front، ISC)
 app/src/main/java/eg/rafeeq/app/lanes/CardsLane.kt  # معاينة الصورة قبل الحفظ (قرار أحمد، 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/i18n/LanesChrome.kt  # مفاتيح إنجليزية لمعاينة الحفظ (19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/HomeModelTest.kt  # المواصفة اتغيّرت بقرار مكتوب 19 ديسمبر: «سفر وفلوس» رجع تايل على الرئيسية بعد جدول الدول
+app/src/test/java/eg/rafeeq/app/datapacks/DataPacksDocumentGuardTest.kt  # المواصفة اتغيّرت بقرار مكتوب 19 ديسمبر: باكدجات المستندات = اللي السيرفر بينشرهم فعلًا
