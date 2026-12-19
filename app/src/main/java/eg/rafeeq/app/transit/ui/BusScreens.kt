@@ -608,7 +608,8 @@ private fun BusPlacePickerRow(
     val bringIntoView = remember { BringIntoViewRequester() }
     LaunchedEffect(expanded) { if (expanded) runCatching { bringIntoView.bringIntoView() } }
     Column(Modifier.bringIntoViewRequester(bringIntoView)) {
-        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+        // One row shape with the label inside it, as the metro and LRT pickers draw it (main, 19 Dec): the label
+        // above the field made the SuperJet card a second shape for the same choice.
         // The map action used to sit INSIDE this field's own clickable area — a button inside a button, so a tap
         // meant to open the map could open the station list instead (Muse, 2026-12-19: «زر خريطة … داخل زر»).
         // It is a sibling 48dp target beside the field now: same line, no extra row, no nesting.
@@ -620,6 +621,8 @@ private fun BusPlacePickerRow(
             contentAlignment = Alignment.CenterStart,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, fontSize = 12.sp, lineHeight = 18.sp, color = p.mutedText, maxLines = 1)
+                Spacer(Modifier.size(8.dp))
                 Text(
                     place?.let { pl ->
                         pl.displayName + (if (Strings.lang == "en") pl.nameEn
