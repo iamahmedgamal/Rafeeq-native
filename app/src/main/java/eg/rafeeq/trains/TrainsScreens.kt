@@ -282,14 +282,6 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 onNumberQueryChange = { numberQuery = it },
             )
         }
-        if (classes.size > 1) {
-            item {
-                ClassChips(
-                    classes = classes, selected = selectedClass,
-                    onSelect = { viewModel.setClassFilter(it) },
-                )
-            }
-        }
         when (val s = state) {
             // With both stations chosen the search card's own button is the
             // next step; an empty state telling the rider to choose stations
@@ -322,6 +314,17 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                         hiddenByFilter = (s.board.onSale.size - shown.size) +
                             (s.board.timetableOnly.size - timetableShown.size),
                     )
+                }
+                // Item 16 (Muse, 20 Dec): the class row belongs with the results, not above the header — it now
+                // sits under the day counters and above the filter row, and «الكل» is its first chip and the
+                // default, so the row never opens on a filtered board.
+                if (classes.size > 1) {
+                    item {
+                        ClassChips(
+                            classes = classes, selected = selectedClass,
+                            onSelect = { viewModel.setClassFilter(it) },
+                        )
+                    }
                 }
                 // The available-only filter lives in the ViewModel but had no
                 // toggle anywhere in the UI; it sits here, under the header.
