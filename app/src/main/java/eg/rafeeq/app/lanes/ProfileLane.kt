@@ -92,6 +92,9 @@ object ProfileLane : LaneEntry {
         // the real lookup, not the `{ _ -> true }` that offered rows for files that never shipped and left
         // every pick silent. A recording the build does not carry can still be downloaded on pick
         // (AdhanAudioStore), and if that fails the sheet says so instead of pretending.
+        // Recomputed on every entry to the screen: the scheduling pass runs on open and every six hours, so
+        // the line has to reflect this session, not the one before it.
+        val adhanStatus = remember(ctx) { eg.rafeeq.app.notif.AdhanScheduleStatus.line(ctx) }
         val rawExists: (String) -> Boolean = remember(ctx) {
             { rawName: String -> ctx.resources.getIdentifier(rawName, "raw", ctx.packageName) != 0 }
         }
@@ -243,6 +246,7 @@ object ProfileLane : LaneEntry {
             return
         }
         ProfileHost(
+            adhanStatus = adhanStatus,
             nav = nav,
             actions = profileActions,
             startSheet = route,

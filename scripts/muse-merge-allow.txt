@@ -427,3 +427,11 @@ app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt
 app/src/main/res/raw/ahmed_al_imadi.ogg  # نفس ملف الموقع (iamahmedgamal/Rafeeq, 1089f85) — الأذان بقى مدمج
 app/src/main/res/raw/mishary_afasy_fajr.ogg  # نفس ملف الموقع — أذان الفجر
 app/src/main/res/raw/dua_after_adhan.ogg  # نفس ملف الموقع — دعاء بعد الأذان
+# Adhan delivery, gates 1 and 5 plus the honest status line (main, 19 Dec): the service never ends
+# silently, the scheduling pass records what it wrote, and «تنبيهات الصلاة» shows that line.
+app/src/main/java/eg/rafeeq/app/notif/RafeeqAdhanService.kt
+app/src/main/java/eg/rafeeq/app/notif/PrayerScheduler.kt
+app/src/main/java/eg/rafeeq/app/notif/AdhanScheduleStatus.kt
+app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt
+app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt
+app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt

@@ -54,8 +54,12 @@ class RafeeqAdhanService : Service() {
 
     private fun startAdhan(intent: Intent) {
         releasePlayer()
-        val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() } ?: run { finish(); return }
-        if (!AdhanAudioStore.isAvailable(this, rawName)) { finish(); return }
+        val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() }
+            ?: run { postPlainAndFinish(intent); return }
+        // The recording can go missing between scheduling and firing (a cleared cache, a file the build never
+        // carried). Finishing here without a word is what made a prayer arrive as nothing at all - the plain
+        // notification now posts first, so the prayer is still announced.
+        if (!AdhanAudioStore.isAvailable(this, rawName)) { postPlainAndFinish(intent); return }
         afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
         val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن وقت الصلاة")
         val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: "الأذان"
@@ -63,6 +67,26 @@ class RafeeqAdhanService : Service() {
         NotifChannels.ensure(this)
         startForeground(FGS_ID, playingNotification(title, soundLabel))
         playNamed(rawName, onEnd = { onAdhanEnded(title) })
+    }
+
+    /**
+     * Posts the ordinary prayer notification and ends the service.
+     *
+     * Three paths reach here - no recording name, a recording that is not on the device, and a playback
+     * that threw - and all three used to call finish() alone. A person then got no sound, no notification
+     * and no explanation for a prayer they were waiting on.
+     */
+    private fun postPlainAndFinish(intent: Intent) {
+        runCatching {
+            val id = intent.getIntExtra(AdhanAlarmReceiver.EXTRA_ID, 0)
+            val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() }
+                ?: WorshipChrome.tr("حان الآن وقت الصلاة")
+            val channel = intent.getStringExtra(AdhanAlarmReceiver.EXTRA_CHANNEL)
+                ?.takeIf { it.isNotEmpty() }
+                ?: NotifChannels.PRAYERS.first().third
+            NotifReceiver.post(this, id, title, channel)
+        }
+        finish()
     }
 
     /** The adhan ended: the dua after it, when bundled — otherwise stop. */
@@ -105,7 +129,9 @@ class RafeeqAdhanService : Service() {
             mp.start()
         } catch (e: Exception) {
             android.util.Log.w("RafeeqAdhan", "could not play adhan $rawName", e)
-            finish()
+            // Same rule as the missing file: a failed playback is still a prayer that has come in, so the
+            // plain notification posts before the service ends. Silence is the one outcome nobody can read.
+            postPlainAndFinish(intent)
         }
     }
 

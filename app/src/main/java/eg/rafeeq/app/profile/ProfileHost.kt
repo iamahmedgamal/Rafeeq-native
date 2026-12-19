@@ -55,6 +55,8 @@ fun ProfileHost(
      * trains paragraph — the section is never empty.
      */
     trainsSources: TrainsSourcesProvider? = null,
+    /** One line from AdhanScheduleStatus: the last scheduling pass, or why it failed. */
+    adhanStatus: String = "",
     /** The host's Nav, passed through to [ProfileScreen] so it renders in the shared
      *  [ScreenScaffold] frame (title «حسابي», home logo, back). Null keeps the old frame. */
     nav: Nav? = null, lang: String = "ar", onLang: (String) -> Unit = {},
@@ -76,7 +78,8 @@ fun ProfileHost(
     if (notifPrefs != null && notifPolicy != null) PfSheet(sheet == "notif", HomeProfileChrome.tr("تنبيهات الصلاة"), { sheet = null }) {
         NotifSheetBody(notifPrefs, notifPolicy, remoteAudio, notifMessage, notifPreviewPlaying, notifTestBusy, onNotifChange, notifActions,
             alarmNote = alarmNote, onFixAlarms = onFixAlarms,
-            adhanChoice = adhanChoice, onAdhanChange = onAdhanChange, adhanPreviewId = adhanPreviewId, rawExists = rawExists)
+            adhanChoice = adhanChoice, onAdhanChange = onAdhanChange, adhanPreviewId = adhanPreviewId, rawExists = rawExists,
+            adhanStatus = adhanStatus)
     }
     if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile, onOpenPro = onSubscribe) }
     PfSheet(sheet == "themes", HomeProfileChrome.tr("ثيمات الألوان"), { sheet = null }) {

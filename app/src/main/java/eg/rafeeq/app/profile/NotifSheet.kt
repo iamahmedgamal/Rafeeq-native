@@ -175,6 +175,8 @@ fun NotifSheetBody(
     /** The recorded-adhan choice (own key `rfq_adhan_sound_v1`), its saver, the id currently previewing, and the raw-resource lookup that hides rows whose recording is not bundled. */
     adhanChoice: AdhanSounds.AdhanChoice = AdhanSounds.AdhanChoice(), onAdhanChange: (AdhanSounds.AdhanChoice) -> Unit = {},
     adhanPreviewId: String? = null, rawExists: (String) -> Boolean = { false },
+    /** What the last scheduling pass wrote, one line (AdhanScheduleStatus). Empty when nothing was written yet. */
+    adhanStatus: String = "",
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     var timeEdit by rememberSaveable { mutableStateOf<String?>(null) }
@@ -272,6 +274,17 @@ fun NotifSheetBody(
             // opt-in and no update switches a recording on by itself. A row is
             // offered ONLY when its recording is actually bundled in this build
             // (the React HEAD-probe rule, via a raw-resource lookup here).
+            // The truth about scheduling, in the same sheet that promises the adhan: when the plan was last
+            // written, how many alarms it holds, and how many of them carry a recording. Silence was the only
+            // evidence before, and silence is indistinguishable from a phone that scheduled nothing.
+            if (adhanStatus.isNotBlank()) {
+                Text(
+                    adhanStatus,
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    color = p.mutedText,
+                    modifier = Modifier.padding(top = RafeeqSpacing.sm),
+                )
+            }
             if (prefs.adhanStyle != "silent") {
                 val available = AdhanSounds.availableSounds(rawExists)
                 val afterDua = AdhanSounds.availableAfterDua(rawExists)

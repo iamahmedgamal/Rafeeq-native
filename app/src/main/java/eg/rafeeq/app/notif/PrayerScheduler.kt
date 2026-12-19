@@ -94,6 +94,9 @@ object PrayerScheduler {
     fun schedule(ctx: Context, planned: List<Planned>, prefs: NotifPrefs) {
         NotifChannels.ensure(ctx)
         cancelAll(ctx)
+        var exact = 0
+        var inexact = 0
+        var adhanAlarms = 0
         for (p in planned) {
             val label = PRAYERS.first { it.first == p.prayer }.second
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
@@ -102,13 +105,18 @@ object PrayerScheduler {
                 // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
                 // this prayer. The receiver posts that same notification itself when the recording cannot play
                 // (late, missing, or the service refused), so the user never loses the alert.
-                AdhanScheduler.scheduleOne(ctx, p, channel, title)
+                adhanAlarms++
+                if (AdhanScheduler.scheduleOne(ctx, p, channel, title)) exact++ else inexact++
             } else {
                 val pi = pending(ctx, p.id, title, channel)
                 // One shared decision, so a phone without the exact-alarm grant still gets the alarm, just not exact.
-                eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)
+                if (eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)) exact++ else inexact++
             }
         }
+        // One line the person can read in «تنبيهات الصلاة»: when the plan was last written, how many days it
+        // covers and how many alarms it holds. Without it, a phone that scheduled nothing looks exactly like a
+        // phone that is working, and the only way to find out was a prayer arriving in silence.
+        AdhanScheduleStatus.record(ctx, planned.size, adhanAlarms, exact, inexact)
     }
 }
 
