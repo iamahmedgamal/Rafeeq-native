@@ -277,3 +277,6 @@ app/src/main/java/eg/rafeeq/app/goals/GoalsStore.kt  # period + تذكير عل�
 app/src/main/java/eg/rafeeq/app/goals/ui/GoalsScreen.kt  # تابات الشهر/السنة/قادم/الكل + حقل التذكير (قرار أحمد 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/notif/ReplanWorker.kt  # بيعيد جدولة تذكيرات الأهداف مع الختمة (19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/bus/BusFallback.kt  # seatsLeft من العدّاد المنشور بدل null (باتش وكيل النقل، 19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/transit/bus/BusRepositoryTest.kt  # اختبار مواعيد القيامة من باتش وكيل النقل (19 ديسمبر)
+app/src/test/java/eg/rafeeq/app/transit/bus/SnapshotDepartAtTest.kt  # اختبار جديد: snapshotDepartAt من باتش وكيل النقل (19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/transit/bus/BusModels.kt  # snapshotDepartAt: وقت قيامة الصف من earliestDeparture (باتش وكيل النقل، 19 ديسمبر)
