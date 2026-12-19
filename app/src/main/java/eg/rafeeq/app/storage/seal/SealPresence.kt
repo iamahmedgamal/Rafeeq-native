@@ -23,6 +23,8 @@ object SealPresence {
         "rafeeq_local",
         "rafeeq_products",
         "rafeeq_widget",
+        "rafeeq_widget_radio",  // the radio widget's state and its failure line
+        "transport_prices",     // the transport price refresh stamp
         "rafeeq_daily_notifs",
         "hijri_months",
         "datapacks",
