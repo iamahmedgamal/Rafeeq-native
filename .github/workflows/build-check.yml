@@ -14,6 +14,13 @@ on:
         type: boolean
         default: false
 
+# One live run per branch (main, 20 Dec): the queue held eight runs across eight throwaway branches and the
+# newest head waited behind all of them. A newer push to the same branch now cancels the run it supersedes;
+# a different branch keeps its own group, so a run is only cancelled by a newer commit to the same branch.
+concurrency:
+  group: build-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
