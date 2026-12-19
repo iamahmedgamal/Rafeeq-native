@@ -983,7 +983,15 @@ fun ClassChips(classes: List<String>, selected: String, onSelect: (String) -> Un
 }
 
 @Composable
-fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShown: Int, timetableShown: Int, hiddenByFilter: Int = 0) {
+fun DayBoardHeader(
+    fromName: String,
+    toName: String,
+    date: LocalDate,
+    onSaleShown: Int,
+    timetableShown: Int,
+    hiddenByFilter: Int = 0,
+    onEdit: (() -> Unit)? = null,
+) {
     // Only what is on screen is counted, and timetable-only trains are
     // never folded into the result count: they are named separately as
     // not on sale. Anything a filter hid is stated, not silently dropped
@@ -1005,12 +1013,27 @@ fun DayBoardHeader(fromName: String, toName: String, date: LocalDate, onSaleShow
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
         // The result names its own route and day: counts alone left the reader
         // to scroll back to the search card to know what these trains are for.
-        Text(
-            TransitServicesChrome.tr("قطارات {from} ← {to}", mapOf("from" to fromName, "to" to toName)),
-            fontWeight = FontWeight.Bold, fontSize = RafeeqType.title,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                TransitServicesChrome.tr("قطارات {from} ← {to}", mapOf("from" to fromName, "to" to toName)),
+                modifier = Modifier.weight(1f),
+                fontWeight = FontWeight.Bold, fontSize = RafeeqType.title,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            // Item 7 (Muse, 20 Dec): «تعديل» sits on the route line and reopens the search card in place -
+            // never a sheet, never a second copy of the card.
+            onEdit?.let {
+                TextButton(onClick = it, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(
+                        TransitServicesChrome.tr("تعديل"),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = LocalRafeeq.current.brandText,
+                    )
+                }
+            }
+        }
         Text(eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)), fontSize = RafeeqType.caption, color = androidx.compose.ui.graphics.Color.Unspecified)
         Text(
             if (parts.isEmpty()) TransitServicesChrome.tr("مفيش رحلات معروضة") else parts.joinToString(" · "),

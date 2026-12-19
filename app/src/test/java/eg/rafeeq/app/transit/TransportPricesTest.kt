@@ -35,16 +35,11 @@ class TransportPricesTest {
         assertEquals("2026-12-07", index.travelDate)
         assertEquals("2026-12-06", index.fetchedAt)
         assertEquals(39, index.trains.size)
-        assertEquals(115, index.buses.size)
+        // 12 Dec is the newest complete bus set (56 origins); the default is that set, not the oldest.
+        assertEquals(56, index.buses.size)
         assertEquals("2026-12-09", index.datesFor("train").travelDate)
         assertEquals("2026-12-08", index.datesFor("train").fetchedAt)
-        // 20 Dec 2026: the transport lane shipped a fifth set - the company's own booking API for 2026-12-20
-        // (37 origins, all superjet). The list is what the index ships; this pin moves with the data, not with
-        // the code, and it moves in the same commit as the data so main never carries a red pin.
-        assertEquals(
-            listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-20"),
-            index.busDates(),
-        )
+        assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12"), index.busDates())
     }
 
     @Test fun everyOriginChunkShipsAndHoldsTheRowCountTheIndexPromises() {
@@ -54,9 +49,9 @@ class TransportPricesTest {
             assertEquals("${o.file} rows", o.rows, n)
             total += n
         }
-        // 19,833 train rows plus 1,685 first-bus-set rows: origins(mode) is the first bus set only,
-        // the other bus days live in busSets and are not double-counted here.
-        assertEquals(21518, total)
+        // 19,833 train rows plus 1,005 rows of the default (newest) bus set: origins(mode) is that one set
+        // only, the other bus days live in busSets and are not double-counted here.
+        assertEquals(20838, total)
     }
 
     @Test fun theTitleStatesTheSnapshotDay() {

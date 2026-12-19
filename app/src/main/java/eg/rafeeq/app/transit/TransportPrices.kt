@@ -115,7 +115,10 @@ object TransportPrices {
                 BusSet(d, sd.travelDate, sd.fetchedAt, sd.fetchedFrom, sd.fetchedTo, (s["total"] as? Double)?.toInt() ?: 0, originsOf(s["origins"]))
             }
             if (busSets.isEmpty() && trainOrigins.isEmpty()) return null
-            val firstBus = busSets.firstOrNull()
+            // The default bus set is the NEWEST travel date, not the first in `dates` (main, 20 Dec): the picker
+            // keeps its chronological order, but a screen that opens on the oldest day in the file shows the
+            // stalest prices while a fresher set sits right next to it.
+            val firstBus = busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()
             val busesDates = firstBus?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }
                 ?: setDates(sets?.get("buses")).takeIf { it.travelDate.isNotEmpty() }
                 ?: Dates(T.strOr(meta["travelDateBuses"]), T.strOr(meta["fetchedAtBuses"]))

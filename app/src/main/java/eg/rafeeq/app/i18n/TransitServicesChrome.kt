@@ -1094,6 +1094,7 @@ object TransitServicesChrome {
         "مفيش مقاعد" to "No seats",
         "آخر مقاعد · {n}" to "Last seats · {n}",
         "رقم القطار أو اسم المحطة" to "Train number or station",
+        "تعديل" to "Edit",
         "الأقرب في المغادرة" to "Nearest departure",
         "الأسرع" to "Fastest",
         "الأرخص" to "Cheapest",
