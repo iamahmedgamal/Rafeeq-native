@@ -314,3 +314,4 @@ app/src/test/resources/i18n/homeprofile-keys.txt  # قايمة مفاتيح مر
 app/src/test/resources/i18n/transitservices-keys.txt  # قايمة مفاتيح مرجعية لحارس القاموس (مراجعة 19 ديسمبر)
 app/src/test/java/eg/rafeeq/app/ShareCardsTest.kt  # المواصفة اتغيّرت بقرار مكتوب 19 ديسمبر: المشاركة بالصورة = سطر واحد + لينك
 app/src/test/java/eg/rafeeq/app/worship/PrayerTodayTest.kt  # المواصفة اتغيّرت بقرار مكتوب 19 ديسمبر: كل الأوقات ص/م بلا «ظهرًا»
+app/src/test/java/eg/rafeeq/app/ServiceCategoryTest.kt  # تست التصنيف الجديد: الخدمات التسعة اللي المراجعة سمّتها، وقايمة «خدمات تانية»، وإن كل قسم بيرجّعه المصنّف موجود في ترتيب الشاشة (مراجعة 19 ديسمبر)
