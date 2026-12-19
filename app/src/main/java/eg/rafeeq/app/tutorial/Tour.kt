@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
@@ -52,7 +53,7 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
     val ink = p.onCardText
     Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
         Column(Modifier.padding(24.dp)) {
-            Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brand)
+            Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
             Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
             Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = p.mutedText)
             // 44dp targets with a button role: these were 12sp text with

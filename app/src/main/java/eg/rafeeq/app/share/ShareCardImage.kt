@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -291,13 +292,13 @@ fun ShareResultButton(
     ) {
         Text(
             if (busy) "جاري تجهيز الكارت…" else label,
-            fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = p.brand,
+            fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = p.brandText,
         )
     }
     if (failed) {
         Text(
             "الكارت ما اتجهزش. جرّب تاني.",
-            fontSize = 12.sp, lineHeight = 18.sp, color = p.brand,
+            fontSize = 12.sp, lineHeight = 18.sp, color = p.brandText,
             modifier = Modifier.padding(top = 4.dp),
         )
     }

@@ -542,3 +542,5 @@ app/src/main/assets/data/transportPrices.index.json  # قطارات ٢١/١٢: t
 app/src/main/assets/data/transportPrices/train/train-1221-*.json  # ٣٩ chunk لقراءة ٢١ ديسمبر
 app/src/main/java/eg/rafeeq/app/ui/kit/SourcesSheet.kt  # أولوية ١ عند ميوز: ورقة المصادر كانت ملتصقة بشريط تنقل النظام — navigationBarsPadding
 app/src/main/java/eg/rafeeq/app/**/**: ٢٥ موضع حبر بـp.brand بدل p.brandText (تباين ٢٫٧٤:١ ← ١١٫١٨:١ في الليلي)  # أولوية ١ عند ميوز: نص/شيفرون باهت — قياس رقمي
+app/src/main/java/eg/rafeeq/app/share/ShareCardImage.kt  # حبر brandText بدل brand: 2.74:1 ← 11.18:1 على #0F292D، تحت حد 3:1 (ميوز أولوية ١)
+app/src/main/java/eg/rafeeq/app/tutorial/Tour.kt  # نفس السبب المقيس: حبر brand على خلفية ليلية = 2.74:1
