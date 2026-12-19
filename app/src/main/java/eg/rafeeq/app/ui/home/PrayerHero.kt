@@ -158,8 +158,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         Text(
                             timer,
                             fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFBDE5D9),
+                            // The countdown is the last thing in the row: without its own share of the width it ran
+                            // past the card's edge instead of wrapping or shortening (19 Dec screenshot).
                             maxLines = 1,
-                            modifier = Modifier.semantics {
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false).semantics {
                                 contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer)))
                             },
                         )

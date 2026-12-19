@@ -539,7 +539,7 @@ fun BusBoardScreen(vm: BusViewModel) {
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) { Text(TransitServicesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold) }
             },
-        ) { DatePicker(state = pickerState) }
+        ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = pickerState) }
     }
     if (showTimePicker) {
         val timeState = rememberTimePickerState(

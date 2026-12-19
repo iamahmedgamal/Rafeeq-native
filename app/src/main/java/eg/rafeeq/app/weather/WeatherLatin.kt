@@ -69,6 +69,11 @@ object WeatherLatin {
      */
     fun display(arabic: String, english: Boolean, dictionary: (String) -> String = { it }): String {
         if (!english) return arabic
+        // Already English: the label can arrive translated (the condition is a dictionary key, so in the English
+        // build it is «Clear» before it reaches here). Transliterating Latin inserted a vowel after the leading
+        // consonant and «Clear» printed as «Calear» on the English home strip (19 Dec screenshot). Nothing to do
+        // to a string that carries no Arabic.
+        if (arabic.none { it.code in 0x0600..0x06FF }) return arabic
         val fromDict = dictionary(arabic)
         // A dictionary value that still carries Arabic is not an English
         // display string; fall through to the tables/transliteration.

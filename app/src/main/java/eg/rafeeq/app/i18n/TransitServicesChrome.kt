@@ -1082,7 +1082,7 @@ object TransitServicesChrome {
         "ملقيناش خدمة بالاسم ده" to "We couldn't find a service with that name",
         "ملوي" to "Mallawi",
         "مميز" to "Premium",
-        "من" to "of",
+        "من" to "From",
         "من {station}: {hint}" to "From {station}: {hint}",
         "من بحث الشركة الرسمي، بيتغير ويتشال أول ما اليوم يعدّي." to "from the company's official search; it changes and is removed once the day passes.",
         "من شريط العنوان فوق: اضغط على علامة القفل واسمح بالموقع، وبعدين اضغط الزرار ده تاني." to "In the address bar above, tap the padlock icon, allow location, then tap this button again.",

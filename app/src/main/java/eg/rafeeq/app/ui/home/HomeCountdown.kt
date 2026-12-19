@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.home
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
+import eg.rafeeq.app.i18n.Strings
 
 /**
  * The prayer card's countdown in words (Muse, 2026-12-19: «عدّاد بالكلمات بلا ثوانٍ»).
@@ -20,6 +21,14 @@ object HomeCountdown {
         val total = (left + 30_000L) / 60_000L
         val hours = total / 60L
         val rest = total % 60L
+        // English says it short: the card's row already carries the prayer name and the time chip, and «9 hours and
+        // 12 minutes» ran off the card («9 hours and», 19 Dec screenshot). «9h 12m» is the whole countdown in the
+        // room the row has.
+        if (Strings.lang == "en") return when {
+            hours == 0L -> rest.toString() + "m"
+            rest == 0L -> hours.toString() + "h"
+            else -> hours.toString() + "h " + rest + "m"
+        }
         return when {
             hours == 0L -> minuteWords(rest)
             rest == 0L -> hourWords(hours)

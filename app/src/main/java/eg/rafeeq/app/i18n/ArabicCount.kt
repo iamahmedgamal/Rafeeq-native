@@ -20,11 +20,19 @@ object ArabicCount {
         else -> many
     }
 
-    fun stations(n: Int): String = of(n, "محطة", "محطتين", "محطات", "محطة")
-    fun trips(n: Int): String = of(n, "رحلة", "رحلتين", "رحلات", "رحلة")
-    fun trains(n: Int): String = of(n, "قطار", "قطارين", "قطارات", "قطارًا")
-    fun minutes(n: Int): String = of(n, "دقيقة", "دقيقتين", "دقائق", "دقيقة")
-    fun seats(n: Int): String = of(n, "مقعد", "مقعدين", "مقاعد", "مقعدًا")
-    fun results(n: Int): String = of(n, "نتيجة", "نتيجتين", "نتائج", "نتيجة")
-    fun stops(n: Int): String = of(n, "موقف", "موقفين", "مواقف", "موقفًا")
+    /**
+     * English has two forms, not four, and it says them here rather than through the dictionary: the caller asks for
+     * the counted noun and then translates it, and the Arabic 11+ form is the SINGULAR («39 محطة»), which the
+     * dictionary answers with «station» — the English station sheet read «39 station» (19 Dec screenshot). A word
+     * that is already English comes back from the dictionary unchanged, so callers need no special case.
+     */
+    private fun en(n: Int, one: String, many: String): String = if (n == 1) one else many
+
+    fun stations(n: Int): String = if (Strings.lang == "en") en(n, "station", "stations") else of(n, "محطة", "محطتين", "محطات", "محطة")
+    fun trips(n: Int): String = if (Strings.lang == "en") en(n, "trip", "trips") else of(n, "رحلة", "رحلتين", "رحلات", "رحلة")
+    fun trains(n: Int): String = if (Strings.lang == "en") en(n, "train", "trains") else of(n, "قطار", "قطارين", "قطارات", "قطارًا")
+    fun minutes(n: Int): String = if (Strings.lang == "en") en(n, "minute", "minutes") else of(n, "دقيقة", "دقيقتين", "دقائق", "دقيقة")
+    fun seats(n: Int): String = if (Strings.lang == "en") en(n, "seat", "seats") else of(n, "مقعد", "مقعدين", "مقاعد", "مقعدًا")
+    fun results(n: Int): String = if (Strings.lang == "en") en(n, "result", "results") else of(n, "نتيجة", "نتيجتين", "نتائج", "نتيجة")
+    fun stops(n: Int): String = if (Strings.lang == "en") en(n, "stop", "stops") else of(n, "موقف", "موقفين", "مواقف", "موقفًا")
 }

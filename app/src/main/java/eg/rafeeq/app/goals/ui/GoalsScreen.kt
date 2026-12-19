@@ -227,7 +227,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         }) { Text(ExpensesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
                     },
                     dismissButton = { TextButton(onClick = { showDuePicker = false }) { Text(ExpensesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold) } },
-                ) { DatePicker(state = duePicker) }
+                ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = duePicker) }
             }
             if (dueError.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
