@@ -10,6 +10,7 @@ import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.util.FailureText
 import org.json.JSONObject
 import kotlinx.coroutines.tasks.await
+import eg.rafeeq.app.i18n.CommunityChrome
 
 /**
  * Community backend: Firestore for reads, the server API for every write
@@ -110,7 +111,7 @@ class FirestoreCommunityRepository(
         asOfficial: Boolean
     ): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (title.isBlank() || body.isBlank()) return "اكتب عنواناً ونصاً للمنشور أولاً."
+        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنواناً ونصاً للمنشور أولاً.")
         return apiWrite(
             writeBody(
                 "create_post",
@@ -118,7 +119,7 @@ class FirestoreCommunityRepository(
                 "title" to title.trim(), "body" to body.trim(),
                 "asOfficialRafeeq" to asOfficial
             ),
-            "تعذّر نشر المنشور، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر نشر المنشور، حاول مرة أخرى.")
         )
     }
 
@@ -127,7 +128,7 @@ class FirestoreCommunityRepository(
         // The server vote toggles: voting 1 again withdraws the like.
         return apiWrite(
             writeBody("vote", "targetType" to "post", "postId" to postId, "vote" to 1),
-            "تعذّر تسجيل الإعجاب، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر تسجيل الإعجاب، حاول مرة أخرى.")
         )
     }
 
@@ -135,7 +136,7 @@ class FirestoreCommunityRepository(
         if (auth.currentUser == null) return SIGNED_OUT_AR
         return apiWrite(
             writeBody("bookmark", "postId" to postId),
-            "تعذّر حفظ المنشور، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر حفظ المنشور، حاول مرة أخرى.")
         )
     }
 
@@ -145,7 +146,7 @@ class FirestoreCommunityRepository(
         body: String
     ): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (body.isBlank()) return "اكتب تعليقاً أولاً."
+        if (body.isBlank()) return CommunityChrome.tr("اكتب تعليقاً أولاً.")
         return apiWrite(
             writeBody(
                 "create_comment",
@@ -153,7 +154,7 @@ class FirestoreCommunityRepository(
                 "parentCommentId" to (parentCommentId ?: ""),
                 "body" to body.trim()
             ),
-            "تعذّر إضافة التعليق، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر إضافة التعليق، حاول مرة أخرى.")
         )
     }
 
@@ -196,13 +197,13 @@ class FirestoreCommunityRepository(
         vote: Int
     ): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (vote !in -1..1) return "تصويت غير صالح."
+        if (vote !in -1..1) return CommunityChrome.tr("تصويت غير صالح.")
         return apiWrite(
             writeBody(
                 "vote", "targetType" to "comment",
                 "postId" to postId, "commentId" to commentId, "vote" to vote
             ),
-            "تعذّر تسجيل التصويت، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر تسجيل التصويت، حاول مرة أخرى.")
         )
     }
 
@@ -213,13 +214,13 @@ class FirestoreCommunityRepository(
                 "delete_item", "targetType" to "comment",
                 "postId" to postId, "commentId" to commentId
             ),
-            "تعذّر حذف التعليق، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر حذف التعليق، حاول مرة أخرى.")
         )
     }
 
     override suspend fun editPost(postId: String, title: String, body: String): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (title.isBlank() || body.isBlank()) return "اكتب عنواناً ونصاً للمنشور أولاً."
+        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنواناً ونصاً للمنشور أولاً.")
         // The server enforces the free 15-minute window / Pro any time and
         // stamps editedAt; the UI gate alone was never the rule.
         return apiWrite(
@@ -227,7 +228,7 @@ class FirestoreCommunityRepository(
                 "edit_own_post", "postId" to postId,
                 "title" to title.trim(), "body" to body.trim()
             ),
-            "تعذّر تعديل المنشور، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر تعديل المنشور، حاول مرة أخرى.")
         )
     }
 
@@ -235,7 +236,7 @@ class FirestoreCommunityRepository(
         if (auth.currentUser == null) return SIGNED_OUT_AR
         return apiWrite(
             writeBody("delete_item", "targetType" to "post", "postId" to postId),
-            "تعذّر حذف المنشور، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر حذف المنشور، حاول مرة أخرى.")
         )
     }
 
@@ -297,10 +298,10 @@ class FirestoreCommunityRepository(
                 "commentId" to (commentId ?: ""),
                 "reason" to reason
             ),
-            "تعذّر إرسال البلاغ، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر إرسال البلاغ، حاول مرة أخرى.")
         )
         return if (err == null) CommunityRepository.ReportOutcome(
-            accepted = true, message = "تم إرسال البلاغ، شكراً لك."
+            accepted = true, message = CommunityChrome.tr("تم إرسال البلاغ، شكراً لك.")
         ) else CommunityRepository.ReportOutcome(false, message = err)
     }
 
@@ -313,14 +314,14 @@ class FirestoreCommunityRepository(
             snap.getString("acceptedCommentId")?.takeIf { it.isNotBlank() }
                 ?: snap.getString("bestAnswerId")?.takeIf { it.isNotBlank() }
         } catch (e: Exception) { null }
-        if (target.isNullOrBlank()) return if (commentId == null) null else "تعذّر اختيار أفضل إجابة، حاول مرة أخرى."
+        if (target.isNullOrBlank()) return if (commentId == null) null else CommunityChrome.tr("تعذّر اختيار أفضل إجابة، حاول مرة أخرى.")
         return apiWrite(
             writeBody(
                 "best_answer", "postId" to postId,
                 "commentId" to target,
                 "unselect" to (commentId == null)
             ),
-            "تعذّر اختيار أفضل إجابة، حاول مرة أخرى."
+            CommunityChrome.tr("تعذّر اختيار أفضل إجابة، حاول مرة أخرى.")
         )
     }
 
