@@ -25,7 +25,7 @@ import java.time.LocalDate
  */
 
 enum class LiveFreshness { LIVE, STALE, UNAVAILABLE }
-enum class SeatsState { KNOWN, SOLD_OUT, UNCERTAIN }
+enum class SeatsState { KNOWN, SOLD_OUT, UNCERTAIN, STANDING_ONLY }
 
 data class LiveTrip(
     val id: String,
@@ -40,11 +40,16 @@ data class LiveTrip(
     val fareEgp: Double? = null,
     val seatsLeft: Int? = null,
     val seatsTotal: Int? = null,
+    /** Standing places the source still offers. 0 seats with standing left is NOT a sold-out train. */
+    val standingLeft: Int? = null,
     val bookingUrl: String? = null,
 ) {
     val seatsState: SeatsState
         get() = when {
             seatsLeft == null || seatsLeft < 0 -> SeatsState.UNCERTAIN
+            // Zero seats is only sold out when there is no standing left either (Ahmed, 19 Dec: trains with 0
+            // seats and standing available were reading as «نفدت»).
+            seatsLeft == 0 && (standingLeft ?: 0) > 0 -> SeatsState.STANDING_ONLY
             seatsLeft == 0 -> SeatsState.SOLD_OUT
             else -> SeatsState.KNOWN
         }

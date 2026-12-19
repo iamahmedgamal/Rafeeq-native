@@ -80,10 +80,11 @@ internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
  * «غير مؤكدة» instead of an old number dressed as live.
  */
 internal fun boardChipLabel(trip: LiveTrip, result: LiveSeatsResult, now: Instant): String? =
-    if (result.effectiveFreshness(now) == LiveFreshness.LIVE) seatsChipLabel(trip.seatsLeft) else null
+    if (result.effectiveFreshness(now) == LiveFreshness.LIVE) seatsChipLabel(trip.seatsLeft, trip.standingLeft) else null
 
 /** Arabic seats line for one live trip; Western digits. */
 fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
+    SeatsState.STANDING_ONLY -> TransitServicesChrome.tr("مفيش مقاعد — فيه وقوف ({n})", mapOf("n" to (trip.standingLeft ?: 0)))
     SeatsState.SOLD_OUT -> TransitServicesChrome.tr("نفدت المقاعد")
     SeatsState.UNCERTAIN -> TransitServicesChrome.tr("راجع المحطة — المقاعد تتأكد وقت الحجز")
     SeatsState.KNOWN -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to (trip.seatsLeft)))
@@ -95,8 +96,10 @@ fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
  * null — chip hidden — when the source carried no count. Missing is
  * never dressed as zero.
  */
-fun seatsChipLabel(seats: Int?): String? = when {
+fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
     seats == null || seats < 0 -> null
+    // Zero seats with standing left is a train you can still board, and the chip says so instead of «مفيش مقاعد».
+    seats == 0 && (standing ?: 0) > 0 -> TransitServicesChrome.tr("وقوف متاح · {n}", mapOf("n" to (standing ?: 0)))
     seats == 0 -> TransitServicesChrome.tr("مفيش مقاعد")
     seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n} مقعد", mapOf("n" to seats))
     else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))

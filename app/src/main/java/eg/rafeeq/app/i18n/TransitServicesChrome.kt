@@ -232,6 +232,8 @@ object TransitServicesChrome {
         "التوافر من رد الحجز بس — مش معناه إن التذاكر نفدت" to "Availability comes from the booking answer only — it does not mean tickets are sold out.",
         "بيانات القطار من الدليل — راجع موقع الحجز الرسمي لتاريخ رحلتك." to "This train’s details come from the guide — check the official booking site for your travel date.",
         "السعر الحالي غير موثق" to "The current price is undocumented",
+        "مفيش مقاعد — فيه وقوف ({n})" to "No seats left — standing available ({n})",
+        "وقوف متاح · {n}" to "Standing available · {n}",
         "مكاتب {kind} مش مسجّلة عندنا لسه." to "Our {kind} offices are not listed yet.",
         "{count} مكتب" to "{count} offices",
         "شوف الباقي ({count})" to "Show the rest ({count})",
