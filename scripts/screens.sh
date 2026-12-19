@@ -77,6 +77,26 @@ dismiss_intro() {
 }
 
 # capture NAME EXPECT... — capture only if the hierarchy holds one of the expected strings.
+# The phase's own name list, when the run asked for a phase: a phase run photographs its phase and nothing
+# else. Before this, PHASE only decided which names the job's check demanded - the script still walked the
+# whole sweep, so a phase run spent its 15 minutes on the same shots as every other phase and got cut at the
+# cap (run 50553571182 stopped at 15:00).
+PHASE_LIST=""
+case "${PHASE:-all}" in
+  all|"") PHASE_LIST="" ;;
+  *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
+esac
+PHASE_NAMES=""
+if [ -n "$PHASE_LIST" ] && [ -f "$PHASE_LIST" ]; then
+  PHASE_NAMES=" $(tr '\n' ' ' < "$PHASE_LIST") "
+  log "phase $PHASE: $(grep -c . "$PHASE_LIST") لقطة متوقعة"
+fi
+phase_allows() { # phase_allows <name> — is this shot part of the phase the run asked for
+  [ -z "$PHASE_NAMES" ] && return 0
+  case "$PHASE_NAMES" in *" $1 "*) return 0 ;; esac
+  return 1
+}
+
 # have_shot <name> — already captured on this hash (HAVE, space separated). A phase run that has the shot
 # skips it instead of spending an emulator minute on a frame it already owns; the workflow's expected-name
 # check drops the same names, so a skipped shot is not reported missing.
@@ -87,6 +107,7 @@ have_shot() {
 }
 capture() {
   local name=$1; shift
+  if ! phase_allows "$name"; then log "SKIPPED $name (مش في مرحلة ${PHASE:-all})"; return 0; fi
   if have_shot "$name"; then log "SKIPPED $name (موجودة على الهاش)"; return 0; fi
   dismiss_intro
   dump
@@ -115,6 +136,8 @@ capture() {
 # record how many text nodes the hierarchy held, so the report says what was actually on screen.
 capture_any() {
   local name=$1
+  if ! phase_allows "$name"; then log "SKIPPED $name (مش في مرحلة ${PHASE:-all})"; return 0; fi
+  if have_shot "$name"; then log "SKIPPED $name (موجودة على الهاش)"; return 0; fi
   dismiss_intro
   dump
   local n
