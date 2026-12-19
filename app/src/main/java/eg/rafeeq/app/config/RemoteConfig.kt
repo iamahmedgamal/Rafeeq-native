@@ -121,7 +121,7 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
             if (id !in REMOTE_SECTION_IDS) continue
             val row = sectionsJson.optJSONObject(id) ?: return null
             val state = (row.opt("state") as? String) ?: "active"
-            if (state !in listOf("active", "maintenance", "hidden")) return null
+            if (state !in LIVE_STATES) return null
             val enabled = if (row.has("enabled")) row.optBoolean("enabled", true) else state == "active"
             sections[id] = RemoteSection(
                 enabled = enabled || id in REMOTE_ALWAYS_ENABLED,

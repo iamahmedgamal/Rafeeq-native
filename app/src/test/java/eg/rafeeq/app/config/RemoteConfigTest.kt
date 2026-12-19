@@ -16,6 +16,19 @@ class RemoteConfigTest {
         assertTrue(cfg.visibleCatalog().isEmpty())
     }
 
+    /**
+     * The section states are the live-control states, not a second copy of them: a dashboard value the
+     * live-control reader accepts must not be dropped by the config reader, and a typo must not slip through
+     * one of the two. Pins both directions against the shared list.
+     */
+    @Test fun sectionStatesAreTheSharedLiveStates() {
+        for (state in LIVE_STATES) {
+            val cfg = remoteConfig(JSONObject("""{"schemaVersion":1,"sections":{"transit":{"state":"$state"}}}"""))
+            assertEquals(state, cfg!!.section("transit").state)
+        }
+        assertNull(remoteConfig(JSONObject("""{"schemaVersion":1,"sections":{"transit":{"state":"paused"}}}""")))
+    }
+
     @Test fun disabledSectionGatesAndAlwaysVisibleSurvives() {
         val cfg = remoteConfig(JSONObject(
             """{"schemaVersion":1,"sections":{
