@@ -40,6 +40,8 @@ class RafeeqAdhanService : Service() {
 
     private var player: MediaPlayer? = null
     private var afterRawName: String? = null
+    /** The start intent, kept for the failure path: playNamed runs outside onStartCommand. */
+    private var startIntent: Intent? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -54,6 +56,7 @@ class RafeeqAdhanService : Service() {
 
     private fun startAdhan(intent: Intent) {
         releasePlayer()
+        startIntent = intent
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() }
             ?: run { postPlainAndFinish(intent); return }
         // The recording can go missing between scheduling and firing (a cleared cache, a file the build never
@@ -131,7 +134,8 @@ class RafeeqAdhanService : Service() {
             android.util.Log.w("RafeeqAdhan", "could not play adhan $rawName", e)
             // Same rule as the missing file: a failed playback is still a prayer that has come in, so the
             // plain notification posts before the service ends. Silence is the one outcome nobody can read.
-            postPlainAndFinish(intent)
+            // startIntent, not `intent`: this function runs from the MediaPlayer callback, outside onStartCommand.
+            startIntent?.let { postPlainAndFinish(it) } ?: finish()
         }
     }
 
