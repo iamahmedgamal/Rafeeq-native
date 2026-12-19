@@ -158,6 +158,27 @@ adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; settle
 # Tabs, right to left: الرئيسية، ورقك، مواصلات، صلاتك، حسابي
 tap_frac 0.70 0.905; capture 02-waraq "خلص ورقك" "دليل الخدمات" "دوّر على خدمة"
 tap_frac 0.50 0.905; capture 03-transit "أروح إزاي" "مترو" "المواصلات"
+# The metro schematic (Muse, 20 Dec): the transit tab opens on its sub-route chips, then the metro panel's
+# «خريطة المترو» chip, then «رسم تخطيطي». Each step is a labelled tap so a missing control is logged as a skip
+# instead of photographing whatever happened to be on screen.
+if tap_label "مترو"; then
+  sleep 2
+  if tap_label "خريطة المترو"; then
+    sleep 2
+    if tap_label "رسم تخطيطي"; then
+      sleep 2
+      capture 43-metro-schematic "رسم تخطيطي" "الصورة" || true
+      adb shell input swipe 585 1400 585 900 300; sleep 1
+      capture 43b-metro-schematic-scrolled "رسم تخطيطي" || true
+    else
+      log "SKIPPED 43-metro-schematic (no رسم تخطيطي control in the map panel)"
+    fi
+  else
+    log "SKIPPED 43-metro-schematic (no خريطة المترو chip)"
+  fi
+else
+  log "SKIPPED 43-metro-schematic (no مترو chip on the transit tab)"
+fi
 tap_frac 0.30 0.905; capture 04-worship "صلاتك" "المصحف" "مواقيت"
 tap_frac 0.10 0.905; capture 05-account "حسابي" "الحساب" "الإعدادات"
 
