@@ -77,5 +77,17 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             // because it is a door, not a field; the least it can do is say what it opens).
             if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B))
         }
+        // The far end of the pill was empty because it is a door, not a field (Muse, 2026-12-19: «(ب) شيفرون
+        // صغير»). A small chevron there says «this opens something», and nothing else: it is not a clear button
+        // and not an input, and it adds no second target — the whole pill is still the one tap.
+        if (onOpen != null) Icon(
+            painterResource(
+                if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+                    R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right
+            ),
+            contentDescription = null,
+            tint = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B),
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
