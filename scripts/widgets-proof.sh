@@ -1962,6 +1962,43 @@ proof2_phase() {
   sleep 5; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
   log "proof2 done"
 }
+proof3_phase() {
+  # «جهّزت ٥ من ٧»: خمس ضغطات على خمس بنود مختلفة. المربعات تحت الشاشة، فبعد كل علامة بنسحب شوية
+  # عشان البند اللي بعده يبان، وبعدين بندوس أول مربع مش متعلّم.
+  set_lang light ar
+  restart_home
+  navtab paper
+  sleep 3; clear_overlays || true
+  for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    dump
+    grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+    adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+  sleep 4; dump
+  # ننزل لحد أول مربع تعلّم
+  for _s in 1 2 3 4 5 6; do
+    dump
+    python3 - /tmp/ui.xml <<'PYCHK' && break
+import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+sys.exit(0 if any((n.get('checkable') or '') == 'true' for n in r.iter('node')) else 1)
+PYCHK
+    adb shell input swipe 585 1600 585 1100 300 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  for _k in 1 2 3 4 5; do
+    dump
+    tapcheckable 0 || log "proof3: مفيش مربع مش متعلّم في الخطوة $_k"
+    sleep 1
+    # نسحب سطرين لتحت عشان البند اللي بعده يدخل الشاشة
+    adb shell input swipe 585 1600 585 1250 300 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  sleep 2; dump; keep 101-checklist-half-ar; shot 101-checklist-half-ar
+  log "proof3 done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1980,6 +2017,7 @@ case "${PHASE:-all}" in
   papers) papers_phase ;;
   proof) proof_phase ;;
   proof2) proof2_phase ;;
+  proof3) proof3_phase ;;
   avatar) avatar_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
