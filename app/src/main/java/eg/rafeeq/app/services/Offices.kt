@@ -81,12 +81,23 @@ object Offices {
     fun of(context: Context, kind: Kind): List<Office> = all(context).filter { it.type == kind.key }
 
     /**
+     * Services whose answer is a published figure, not a place to go. A numbers service that showed «أقرب مكتب»
+     * and a 572-office list was answering a question nobody asked (review, 19 Dec: the social-insurance wage limits
+     * are read, not visited). Named one by one so the rule stays a claim about these services.
+     */
+    private val readOnlyServices = setOf("social-insurance-limits")
+
+    /**
      * Which office kind a service points at, or null when the app holds no office list for it. The service catalogue
      * names its own kind, and the four here are the four the data covers — everything else (civil registry, notary,
      * civil status) is a documented gap and shows no section.
      */
     fun kindFor(serviceId: String, name: String): Kind? {
         val hay = (serviceId + " " + name).lowercase()
+        if (serviceId in readOnlyServices) return null
+        // A court service filed by a lawyer is not a civil-registry visit, even though «إقامة دعوى» carries the same
+        // letters as «الإقامة» (review, 19 Dec): the lawyer rows get no office block at all.
+        if (hay.contains("محام") || hay.contains("lawyer") || hay.contains("دعوى")) return null
         return when {
             hay.contains("passport") || hay.contains("جواز") -> Kind.PASSPORT
             hay.contains("traffic") || hay.contains("driving") || hay.contains("مرور") || hay.contains("رخصة") -> Kind.TRAFFIC
@@ -99,7 +110,7 @@ object Offices {
             hay.contains("صحي") -> null
             hay.contains("civil") || hay.contains("احوال") || hay.contains("سجل مدني") || hay.contains("قومي") ||
                 hay.contains("ميلاد") || hay.contains("زواج") || hay.contains("طلاق") || hay.contains("وفاة") ||
-                hay.contains("عائلي") || hay.contains("اقامة") -> Kind.CIVIL
+                hay.contains("عائلي") || hay.contains("محل الاقامة") -> Kind.CIVIL
             hay.contains("notary") || hay.contains("توثيق") || hay.contains("شهر عقاري") || hay.contains("توكيل") ||
                 hay.contains("عقار") || hay.contains("تصرفات") -> Kind.NOTARY
             else -> null
