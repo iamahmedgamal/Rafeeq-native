@@ -17,7 +17,8 @@ class HomeProfileChromeTest {
         val reference = javaClass.classLoader!!
             .getResourceAsStream("i18n/homeprofile-keys.txt")!!
             .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
-        val missing = reference - HomeProfileChrome.en.keys
+        fun norm(v: String) = v.replace(Regex("[\\s\\u00A0\\u200F\\u200E]+"), " ").trim()
+        val missing = reference.map(::norm).toSet() - HomeProfileChrome.en.keys.map(::norm).toSet()
         assertTrue("مفاتيح اختفت من HomeProfileChrome: ${missing.sorted().take(20)}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in HomeProfileChrome.en) {

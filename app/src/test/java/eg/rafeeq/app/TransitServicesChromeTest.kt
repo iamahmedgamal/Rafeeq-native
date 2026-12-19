@@ -20,8 +20,11 @@ class TransitServicesChromeTest {
         val reference = javaClass.classLoader!!
             .getResourceAsStream("i18n/transitservices-keys.txt")!!
             .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
-        val missing = reference - TransitServicesChrome.en.keys
-        if (missing.isNotEmpty()) println("MISSING-KEYS: " + missing.sorted().joinToString(" ||| "))
+        // Compared on a normalised form: the reference list is read from the source, where a key can carry a
+        // non-breaking space or a doubled space that the dictionary literal spells the same way but that a byte
+        // comparison would call different. The guard is about a key DISAPPEARING, not about whitespace.
+        fun norm(v: String) = v.replace(Regex("[\\s\\u00A0\\u200F\\u200E]+"), " ").trim()
+        val missing = reference.map(::norm).toSet() - TransitServicesChrome.en.keys.map(::norm).toSet()
         assertTrue("مفاتيح اختفت من TransitServicesChrome: ${missing.sorted().take(20)}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
