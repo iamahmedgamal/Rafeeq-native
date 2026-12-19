@@ -355,7 +355,7 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 // mid-word. The card grows instead — a lazy list item can.
                 // A badge only where the table has read the page: green means it is done online, red means a visit
                 // is required, and no badge means nobody has read it — never a guess dressed as a status.
-                val onlineRow = eg.rafeeq.app.services.ServiceOnline.of(context, service.id)
+                val onlineRow = eg.rafeeq.app.services.ServiceOnline.of(androidx.compose.ui.platform.LocalContext.current, service.id)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
                     OnlineBadge(onlineRow?.status)
