@@ -10,7 +10,8 @@
    "linked": "the Arabic name matches AND the distance is <=150 m - the microbus line is attached to that terminal",
    "review": "same name but farther than 150 m, or the names differ with a single terminal within 150 m - kept as a gap with its reason, never merged on a guess",
    "newTerminal": "an unmatched endpoint with 5 or more lines, or whose name says «موقف» - added as a terminal entity with its published coordinates",
-   "stopNotTerminal": "an unmatched endpoint with 1-4 lines and no terminal name - it stays a stop inside the microbus line, not a terminal"
+   "stopNotTerminal": "an unmatched endpoint with 1-4 lines and no terminal name - it stays a stop inside the microbus line, not a terminal",
+   "sameNameTerminals": "two different coordinates are two different terminals, whatever the name (main, 20 Dec): they stay separate with their published coordinates and the shown name is split by the nearest named point the data itself carries (a microbus stop name within 600 m, unique inside its same-name cluster, a street/bridge/station word preferred); a terminal with no such point keeps its published name and is flagged needsReview - no name is invented"
   },
   "counts": {
    "microbusEndpoints": 756,
@@ -3910,7 +3911,10 @@
     "xHDTuKEcNGya_6TEqky9R-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 11 lines"
+   "basis": "microbus line endpoint with 11 lines",
+   "displayName": "كوبري ارض خضر للمشاة (شبرا الخيمة)",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - left under its published name rather than inventing one"
   },
   {
    "id": "mbt-b672912236",
@@ -3979,7 +3983,13 @@
     "zXpyM9xY7G9LBl-J7BFVC-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 9 lines"
+   "basis": "microbus line endpoint with 9 lines",
+   "displayName": "محطة سكة حديد رمسيس — المستشفى القبطي",
+   "qualifier": {
+    "name": "المستشفى القبطي",
+    "distanceM": 418,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-9439b8d85a",
@@ -4023,7 +4033,13 @@
     "sK63J6jAOvBBc3IX-hjeh-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 8 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 8 lines and a name that says موقف",
+   "displayName": "موقف السلام (موقف العاشر) — العاشر من رمضان",
+   "qualifier": {
+    "name": "العاشر من رمضان",
+    "distanceM": 242,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-9d7b2d8c53",
@@ -4147,7 +4163,13 @@
     "yAI6yQ2LBxm7IO1KMcmR0-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 6 lines"
+   "basis": "microbus line endpoint with 6 lines",
+   "displayName": "إمبابة — كبدة البرنس (أمبابة)",
+   "qualifier": {
+    "name": "كبدة البرنس (أمبابة)",
+    "distanceM": 275,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-7318fa7073",
@@ -4227,7 +4249,10 @@
     "xHDTuKEcNGya_6TEqky9R-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 6 lines"
+   "basis": "microbus line endpoint with 6 lines",
+   "displayName": "كوبري ارض خضر للمشاة (شبرا الخيمة)",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - left under its published name rather than inventing one"
   },
   {
    "id": "mbt-2bf2e91baf",
@@ -4247,7 +4272,13 @@
     "ne9Df9bfGqa0RrCaPqNTA-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 6 lines"
+   "basis": "microbus line endpoint with 6 lines",
+   "displayName": "ماجرا العيون (صلاح سالم) — نادي الابطال ( عين الصيرة)",
+   "qualifier": {
+    "name": "نادي الابطال ( عين الصيرة)",
+    "distanceM": 256,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-91d0f3f49b",
@@ -4286,7 +4317,13 @@
     "wVSEsc9QL4aBYHVv-Spy9-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines"
+   "basis": "microbus line endpoint with 5 lines",
+   "displayName": "إمبابة — شارع ترعة الساحل",
+   "qualifier": {
+    "name": "شارع ترعة الساحل",
+    "distanceM": 554,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-890f9e3f79",
@@ -4362,7 +4399,13 @@
     "ne9Df9bfGqa0RrCaPqNTA-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines"
+   "basis": "microbus line endpoint with 5 lines",
+   "displayName": "ماجرا العيون (صلاح سالم) — ادارة المرور (عين الصيرة)",
+   "qualifier": {
+    "name": "ادارة المرور (عين الصيرة)",
+    "distanceM": 578,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-b6e4c2b639",
@@ -4381,7 +4424,13 @@
     "vPxZODNW0MlX1OZFVTl8e-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines"
+   "basis": "microbus line endpoint with 5 lines",
+   "displayName": "محطة سكة حديد رمسيس — شارع احمد عرابي",
+   "qualifier": {
+    "name": "شارع احمد عرابي",
+    "distanceM": 521,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-84d048e6b2",
@@ -4419,7 +4468,10 @@
     "Z2RSwdOqb-nYzFdq9dXUL-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 5 lines and a name that says موقف",
+   "displayName": "موقف الوراق",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - left under its published name rather than inventing one"
   },
   {
    "id": "mbt-933a54a499",
@@ -4438,7 +4490,10 @@
     "Z2RSwdOqb-nYzFdq9dXUL-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 5 lines and a name that says موقف",
+   "displayName": "موقف الوراق",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - left under its published name rather than inventing one"
   },
   {
    "id": "mbt-757c82bb8c",
@@ -4474,7 +4529,13 @@
     "P_O_14_IC066-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 4 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 4 lines and a name that says موقف",
+   "displayName": "موقف السلام (موقف العاشر) — سلام النهضة",
+   "qualifier": {
+    "name": "سلام النهضة",
+    "distanceM": 99,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-6b5b6cb735",
@@ -4492,7 +4553,13 @@
     "Rh-QBHyvCmHYpwBY-voEg-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 4 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 4 lines and a name that says موقف",
+   "displayName": "موقف السلام إسكندرية — شارع طابا مع شارع 6 أكتوبر (السلام)",
+   "qualifier": {
+    "name": "شارع طابا مع شارع 6 أكتوبر (السلام)",
+    "distanceM": 459,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-917b8ad109",
@@ -4572,7 +4639,13 @@
     "kchlu_YSoCWiXIfcmzM2n-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 1 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 1 lines and a name that says موقف",
+   "displayName": "موقف السلام (موقف العاشر) — محطة العاشر من رمضان القديمة",
+   "qualifier": {
+    "name": "محطة العاشر من رمضان القديمة",
+    "distanceM": 178,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-e7acf8032b",
@@ -4587,7 +4660,10 @@
     "P_O_14_CA160-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 1 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 1 lines and a name that says موقف",
+   "displayName": "موقف السلام إسكندرية",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - left under its published name rather than inventing one"
   },
   {
    "id": "mbt-a468a058fc",
@@ -4602,7 +4678,13 @@
     "XJQVWOM0aIFhA0CTFaprI-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 1 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 1 lines and a name that says موقف",
+   "displayName": "موقف سوق العبور — سوق العبور البوابة الجنوبية",
+   "qualifier": {
+    "name": "سوق العبور البوابة الجنوبية",
+    "distanceM": 334,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-96f5d60b35",
@@ -4617,7 +4699,13 @@
     "XJQVWOM0aIFhA0CTFaprI-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 1 lines and a name that says موقف"
+   "basis": "microbus line endpoint with 1 lines and a name that says موقف",
+   "displayName": "موقف سوق العبور — هايكستب",
+   "qualifier": {
+    "name": "هايكستب",
+    "distanceM": 487,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   }
  ],
  "stopsNotTerminals": [
