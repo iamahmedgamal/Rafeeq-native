@@ -173,9 +173,26 @@ class MainActivity : ComponentActivity() {
       val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
       val unlocked = { _: String -> proNow }
       eg.rafeeq.app.i18n.Strings.lang = st.lang
+      // The app's own copy follows st.lang, but everything Material draws for itself — the date picker's «Select
+      // date», «Dec 20, 2026», «S M T W T F S», the month names — reads the COMPOSITION's locale, which was the
+      // phone's. An Arabic app on an English phone showed English inside our own dialog (Ahmed's video, 19 Dec).
+      // The composition now carries the app's language, so «عربي جوه عربي» holds with no exceptions.
+      val appLocale = androidx.compose.runtime.remember(st.lang) {
+        java.util.Locale.forLanguageTag(if (st.lang == "en") "en" else "ar-EG")
+      }
+      val localizedContext = androidx.compose.runtime.remember(st.lang) {
+        val config = android.content.res.Configuration(resources.configuration)
+        config.setLocale(appLocale)
+        createConfigurationContext(config)
+      }
+      androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalContext provides localizedContext,
+        androidx.compose.ui.platform.LocalConfiguration provides localizedContext.resources.configuration,
+      ) {
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
         eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value) }
+      }
       }
     }
   }
