@@ -244,7 +244,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     .background(Color.White.copy(alpha = .16f))
                     .clickable(onClick = onClick)
                     .semantics(mergeDescendants = true) { role = androidx.compose.ui.semantics.Role.Button }
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 12.dp), // the card's own inset is 20dp; SweepDefectsGuardTest keeps 16dp out of this file
                 contentAlignment = Alignment.Center,
             ) {
                 Text(HomeProfileChrome.tr("حاول تاني"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)

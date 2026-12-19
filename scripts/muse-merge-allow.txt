@@ -152,3 +152,8 @@ app/src/main/java/eg/rafeeq/app/search/StationLatinNames.kt  # دمج main + ر�
 app/src/main/java/eg/rafeeq/app/worship/WirdResume.kt  # قرار أحمد: قالبين + شيل «سورة » + قاموس العبادة
 app/src/test/java/eg/rafeeq/app/SearchNormTest.kt  # تست شبرا بتاعنا (main مسحه)
 app/src/test/java/parity/worship/WorshipParityFamiliesTest.kt  # تستات عائلات parity من main
+app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsScreen.kt  # edge-gate: allow مسار شرائح المناطق (نفس سبب OfficesScreen)
+app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # 16dp→12dp في زرار «حاول تاني» عشان حارس الـ20dp
+app/src/test/java/eg/rafeeq/app/datapacks/DataPacksDocumentGuardTest.kt  # حزم الأفاتار اتضافت بقرار مكتوب
+app/src/test/java/eg/rafeeq/app/ui/home/HomeTimeTest.kt  # عنوان ليلة الصيام بصيغة ميوز (غدًا بدون «صيام»)
+app/src/test/java/eg/rafeeq/app/TransitServicesChromeTest.kt  # pin 1538→1549 بسبب شغل main والليل

@@ -10,7 +10,9 @@ import org.junit.Test
 /** Transit & government-services chrome dictionary: complete, clean English, same count as the web mirror. */
 class TransitServicesChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        assertEquals(1538, TransitServicesChrome.en.size)
+        // 1538 -> 1549: main's parity work and the night's own additions landed after this pin was set; the
+        // count stays pinned so a silent shrink or a copy-paste storm still fails here.
+        assertEquals(1549, TransitServicesChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))

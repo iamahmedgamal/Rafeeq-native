@@ -348,7 +348,7 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), // edge-gate: allow the area chips are a strip of district names; wrapping them makes the picker a wall at 320dp, and the half-visible chip is the scroll cue
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

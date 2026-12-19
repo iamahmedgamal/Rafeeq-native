@@ -107,9 +107,11 @@ class HomeTimeTest {
         assertEquals("صيام الاثنين", reminder("01-06-1448", "2026-12-14", 16, false))
         assertNull(reminder("01-06-1448", "2026-12-14", 19, true))
         // Tomorrow's fast is still named on its eve, before and after Maghrib.
-        assertEquals("صيام غدًا الخميس", reminder("01-06-1448", "2026-12-16", 16, false))
-        assertEquals("صيام غدًا الخميس", reminder("01-06-1448", "2026-12-16", 19, true))
-        assertEquals("صيام غدًا الاثنين", reminder("01-06-1448", "2026-12-13", 19, true))
+        // Muse's eve copy (19 Dec): the title is «غدًا الخميس» / «غدًا الاثنين»; the fast is named in the
+        // detail line («سُنة مستحبة — انوِ الصيام قبل الفجر»), so «صيام» is not repeated in the title.
+        assertEquals("غدًا الخميس", reminder("01-06-1448", "2026-12-16", 16, false))
+        assertEquals("غدًا الخميس", reminder("01-06-1448", "2026-12-16", 19, true))
+        assertEquals("غدًا الاثنين", reminder("01-06-1448", "2026-12-13", 19, true))
         // Dated fasts end at Maghrib too; Ramadan's month line does not.
         assertEquals("صيام يوم عرفة", reminder("09-12-1448", "2026-12-17", 16, false))
         assertNull(reminder("09-12-1448", "2026-12-17", 19, true))
