@@ -55,6 +55,7 @@ class ServiceCategoryTest {
             "تسجيل محامٍ",
             "تحديث بيانات كارنية النقابة الخاص بالمحامي",
             "طلب فتوى",
+            "إقامة دعوى مدنية بتوكيل عن مدعين (للمحامين)",
         )
         val rows = catalogue()
         val strays = (0 until rows.length()).map { rows.getJSONObject(it) }
