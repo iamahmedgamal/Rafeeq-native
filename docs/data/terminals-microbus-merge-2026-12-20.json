@@ -13,7 +13,8 @@
    "newTerminal": "an unmatched endpoint with 5 or more lines, or whose name says «موقف» - added as a terminal entity with its published coordinates",
    "stopNotTerminal": "an unmatched endpoint with 1 to 4 lines and no terminal name - it stays a stop inside the microbus line, not a terminal",
    "duplicateNames": "a shared name is never merged: two coordinates are two entities. Each carries duplicateName and sameNameIds with the distance, so the screen can tell them apart by the nearest landmark; one with no landmark to tell it apart stays needsReview",
-   "duplicateNamesDisplay": "the shown name is split by a landmark the data itself carries: the nearest named microbus stop within 600 m that no other terminal of the same name uses, a street/bridge/station word preferred. A terminal with no such point keeps its published name and carries needsReview - no name is invented, and the coordinates are never merged"
+   "duplicateNamesDisplay": "the shown name is split by a landmark the data itself carries: the nearest named microbus stop within 600 m that no other terminal of the same name uses, a street/bridge/station word preferred. A terminal with no such point keeps its published name and carries needsReview - no name is invented, and the coordinates are never merged",
+   "mergeUnder50m": "two new terminals whose names are equal after normalisation AND whose distance is under 50 m are one terminal: GPS noise on one point, not two places. Recorded in meta.merges"
   },
   "counts": {
    "microbusEndpoints": 756,
@@ -21,15 +22,18 @@
    "linkedExactName": 151,
    "linkedNormalisedName": 29,
    "needsReview": 203,
-   "newTerminals": 39,
+   "newTerminals": 33,
    "stopsNotTerminals": 334,
    "existingTerminals": 338,
    "greaterCairoTerminals": 280,
-   "newTerminalsWithMoqafName": 15,
+   "newTerminalsWithMoqafName": 11,
    "newTerminalsFiveOrMoreLines": 28,
-   "stopsWith1To4Lines": 334
+   "stopsWith1To4Lines": 334,
+   "newTerminalsBeforeMerge": 39,
+   "mergedPairs": 6,
+   "newTerminalsWithMoqafNameBeforeMerge": 15
   },
-  "note": "الدمج بيضيف روابط ومش بيمسح موقف موجود. التطبيع حل 29 حالة كانت فجوة. الباقي فجوة بسببها مكتوب. المواقف الجديدة بإحداثيها المنشور. نقاط التوقف مابتدخلش المواقف.",
+  "note": "الدمج بيضيف روابط ومش بيمسح موقف موجود. 180 طرف مربوط بموقف موجود (151 باسم مطابق و29 بعد تطبيع الاسم). 203 فجوة سببها مكتوب. 39 طرف اتأهلوا كمواقف جديدة، دمجنا منهم 6 أزواج أقل من 50 متر بنفس الاسم بعد التطبيع فبقوا 33 موقف. 334 نقطة توقف مابتدخلش المواقف. الـ756 كلهم محسوبين. مفيش أجرة.",
   "noFares": true,
   "duplicateNameGroups": [
    {
@@ -58,17 +62,6 @@
     ]
    },
    {
-    "name": "محطة سكة حديد رمسيس",
-    "count": 2,
-    "ids": [
-     "mbt-7d82cdf62a",
-     "mbt-b6e4c2b639"
-    ],
-    "pairDistances": [
-     15
-    ]
-   },
-   {
     "name": "إمبابة",
     "count": 2,
     "ids": [
@@ -78,50 +71,86 @@
     "pairDistances": [
      406
     ]
+   }
+  ],
+  "merges": [
+   {
+    "name": "محطة سكة حديد رمسيس",
+    "keptId": "mbt-7d82cdf62a",
+    "mergedIds": [
+     "mbt-b6e4c2b639"
+    ],
+    "distancesM": [
+     15
+    ],
+    "rule": "same name after normalisation AND every pair under 50 m - GPS noise on one point, not two terminals",
+    "linesAfterMerge": 14,
+    "clearedFields": "duplicateName, sameNameIds, qualifier and displayName were dropped from the survivor: they existed only to tell it apart from the twin that is gone"
+   },
+   {
+    "name": "البنوك (التجمع الخامس)",
+    "keptId": "mbt-7318fa7073",
+    "mergedIds": [
+     "mbt-9448da2a76"
+    ],
+    "distancesM": [
+     42
+    ],
+    "rule": "same name after normalisation AND every pair under 50 m - GPS noise on one point, not two terminals",
+    "linesAfterMerge": 7,
+    "clearedFields": "duplicateName, sameNameIds, qualifier and displayName were dropped from the survivor: they existed only to tell it apart from the twin that is gone"
    },
    {
     "name": "ماجرا العيون (صلاح سالم)",
-    "count": 2,
-    "ids": [
-     "mbt-2bf2e91baf",
+    "keptId": "mbt-2bf2e91baf",
+    "mergedIds": [
      "mbt-7ea3bdfac1"
     ],
-    "pairDistances": [
+    "distancesM": [
      31
-    ]
+    ],
+    "rule": "same name after normalisation AND every pair under 50 m - GPS noise on one point, not two terminals",
+    "linesAfterMerge": 11,
+    "clearedFields": "duplicateName, sameNameIds, qualifier and displayName were dropped from the survivor: they existed only to tell it apart from the twin that is gone"
    },
    {
     "name": "موقف الوراق",
-    "count": 2,
-    "ids": [
-     "mbt-eba3ba4c06",
-     "mbt-933a54a499"
+    "keptId": "mbt-933a54a499",
+    "mergedIds": [
+     "mbt-eba3ba4c06"
     ],
-    "pairDistances": [
+    "distancesM": [
      17
-    ]
+    ],
+    "rule": "same name after normalisation AND every pair under 50 m - GPS noise on one point, not two terminals",
+    "linesAfterMerge": 10,
+    "clearedFields": "duplicateName, sameNameIds, qualifier and displayName were dropped from the survivor: they existed only to tell it apart from the twin that is gone"
    },
    {
     "name": "موقف السلام إسكندرية",
-    "count": 2,
-    "ids": [
-     "mbt-6b5b6cb735",
+    "keptId": "mbt-6b5b6cb735",
+    "mergedIds": [
      "mbt-e7acf8032b"
     ],
-    "pairDistances": [
+    "distancesM": [
      12
-    ]
+    ],
+    "rule": "same name after normalisation AND every pair under 50 m - GPS noise on one point, not two terminals",
+    "linesAfterMerge": 5,
+    "clearedFields": "duplicateName, sameNameIds, qualifier and displayName were dropped from the survivor: they existed only to tell it apart from the twin that is gone"
    },
    {
     "name": "موقف سوق العبور",
-    "count": 2,
-    "ids": [
-     "mbt-a468a058fc",
-     "mbt-96f5d60b35"
+    "keptId": "mbt-96f5d60b35",
+    "mergedIds": [
+     "mbt-a468a058fc"
     ],
-    "pairDistances": [
+    "distancesM": [
      9
-    ]
+    ],
+    "rule": "same name after normalisation AND every pair under 50 m - GPS noise on one point, not two terminals",
+    "linesAfterMerge": 2,
+    "clearedFields": "duplicateName, sameNameIds, qualifier and displayName were dropped from the survivor: they existed only to tell it apart from the twin that is gone"
    }
   ]
  },
@@ -4192,6 +4221,34 @@
    "basis": "microbus line endpoint with 14 lines"
   },
   {
+   "id": "mbt-7d82cdf62a",
+   "hub": "محطة سكة حديد رمسيس",
+   "kind": "موقف",
+   "city": "القاهرة الكبرى",
+   "governorate": "",
+   "lat": 30.06196,
+   "lon": 31.24802,
+   "lineCount": 14,
+   "lineIds": [
+    "5l1G65qweO5GdBQpfy1EM-1",
+    "AsoLzlPVywndjqDIeorpb-0",
+    "AsoLzlPVywndjqDIeorpb-1",
+    "GT_lXm70bMWn54RrTwB2R-0",
+    "GT_lXm70bMWn54RrTwB2R-1",
+    "P_O_14_CA086-0",
+    "P_O_14_CA151-1",
+    "P_O_14_CA154-0",
+    "P_O_14_CA155-0",
+    "P_O_14_IC023-0",
+    "dbjKnrgfrSA1JY3LJPYuQ-0",
+    "vPxZODNW0MlX1OZFVTl8e-0",
+    "vPxZODNW0MlX1OZFVTl8e-1",
+    "zXpyM9xY7G9LBl-J7BFVC-0"
+   ],
+   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
+   "basis": "microbus line endpoint with 9 lines"
+  },
+  {
    "id": "mbt-e54b49020a",
    "hub": "كوبري ارض خضر للمشاة (شبرا الخيمة)",
    "kind": "موقف",
@@ -4223,6 +4280,57 @@
     }
    ],
    "displayName": "كوبري ارض خضر للمشاة (شبرا الخيمة)",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
+  },
+  {
+   "id": "mbt-2bf2e91baf",
+   "hub": "ماجرا العيون (صلاح سالم)",
+   "kind": "موقف",
+   "city": "القاهرة الكبرى",
+   "governorate": "",
+   "lat": 30.01828,
+   "lon": 31.25178,
+   "lineCount": 11,
+   "lineIds": [
+    "BamKiGYQ3P_xZETsNX1a5-0",
+    "BamKiGYQ3P_xZETsNX1a5-1",
+    "P_O_14_CA019-0",
+    "THrQu8qlfqIVjyIOU9nsp-0",
+    "THrQu8qlfqIVjyIOU9nsp-1",
+    "fwS4JbFtp5dtGtwMGqXBH-0",
+    "fwS4JbFtp5dtGtwMGqXBH-1",
+    "hdBN4uzpUjTGN0vKzf9kW-0",
+    "hdBN4uzpUjTGN0vKzf9kW-1",
+    "ne9Df9bfGqa0RrCaPqNTA-0",
+    "ne9Df9bfGqa0RrCaPqNTA-1"
+   ],
+   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
+   "basis": "microbus line endpoint with 6 lines"
+  },
+  {
+   "id": "mbt-933a54a499",
+   "hub": "موقف الوراق",
+   "kind": "موقف",
+   "city": "القاهرة الكبرى",
+   "governorate": "",
+   "lat": 30.10708,
+   "lon": 31.21341,
+   "lineCount": 10,
+   "lineIds": [
+    "9JtrrWplRidMq_w6-6Bs8-1",
+    "P_O_14_GZ016-0",
+    "P_O_14_GZ016-1",
+    "P_O_14_GZ017-0",
+    "P_O_14_GZ017-1",
+    "P_O_14_IG012-1",
+    "P_O_14_IG039-0",
+    "P_O_14_IG039-1",
+    "Z2RSwdOqb-nYzFdq9dXUL-0",
+    "Z2RSwdOqb-nYzFdq9dXUL-1"
+   ],
+   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
+   "basis": "microbus line endpoint with 5 lines and a name that says موقف",
    "needsReview": true,
    "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
   },
@@ -4271,42 +4379,6 @@
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
    "basis": "microbus line endpoint with 9 lines"
-  },
-  {
-   "id": "mbt-7d82cdf62a",
-   "hub": "محطة سكة حديد رمسيس",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.06196,
-   "lon": 31.24802,
-   "lineCount": 9,
-   "lineIds": [
-    "5l1G65qweO5GdBQpfy1EM-1",
-    "AsoLzlPVywndjqDIeorpb-0",
-    "GT_lXm70bMWn54RrTwB2R-0",
-    "P_O_14_CA086-0",
-    "P_O_14_CA151-1",
-    "P_O_14_IC023-0",
-    "dbjKnrgfrSA1JY3LJPYuQ-0",
-    "vPxZODNW0MlX1OZFVTl8e-1",
-    "zXpyM9xY7G9LBl-J7BFVC-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 9 lines",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-b6e4c2b639",
-     "distanceM": 15
-    }
-   ],
-   "displayName": "محطة سكة حديد رمسيس — المستشفى القبطي",
-   "qualifier": {
-    "name": "المستشفى القبطي",
-    "distanceM": 418,
-    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
-   }
   },
   {
    "id": "mbt-9439b8d85a",
@@ -4368,6 +4440,27 @@
     "distanceM": 242,
     "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
    }
+  },
+  {
+   "id": "mbt-7318fa7073",
+   "hub": "البنوك (التجمع الخامس)",
+   "kind": "موقف",
+   "city": "القاهرة الكبرى",
+   "governorate": "",
+   "lat": 30.01657,
+   "lon": 31.42785,
+   "lineCount": 7,
+   "lineIds": [
+    "P_O_14_IC001-0",
+    "P_O_14_IC001-1",
+    "P_O_14_IC020-0",
+    "P_O_14_IC021-0",
+    "P_O_14_IC022-0",
+    "P_O_14_IC023-0",
+    "P_O_14_IC023-1"
+   ],
+   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
+   "basis": "microbus line endpoint with 6 lines"
   },
   {
    "id": "mbt-9d7b2d8c53",
@@ -4507,26 +4600,6 @@
    }
   },
   {
-   "id": "mbt-7318fa7073",
-   "hub": "البنوك (التجمع الخامس)",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.01657,
-   "lon": 31.42785,
-   "lineCount": 6,
-   "lineIds": [
-    "P_O_14_IC001-0",
-    "P_O_14_IC001-1",
-    "P_O_14_IC020-0",
-    "P_O_14_IC021-0",
-    "P_O_14_IC022-0",
-    "P_O_14_IC023-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 6 lines"
-  },
-  {
    "id": "mbt-e3b3d49470",
    "hub": "الطريق الدائري الأوسطي",
    "kind": "موقف",
@@ -4595,39 +4668,6 @@
    "displayName": "كوبري ارض خضر للمشاة (شبرا الخيمة)",
    "needsReview": true,
    "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
-  },
-  {
-   "id": "mbt-2bf2e91baf",
-   "hub": "ماجرا العيون (صلاح سالم)",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.01828,
-   "lon": 31.25178,
-   "lineCount": 6,
-   "lineIds": [
-    "BamKiGYQ3P_xZETsNX1a5-1",
-    "P_O_14_CA019-0",
-    "THrQu8qlfqIVjyIOU9nsp-1",
-    "fwS4JbFtp5dtGtwMGqXBH-0",
-    "hdBN4uzpUjTGN0vKzf9kW-0",
-    "ne9Df9bfGqa0RrCaPqNTA-1"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 6 lines",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-7ea3bdfac1",
-     "distanceM": 31
-    }
-   ],
-   "displayName": "ماجرا العيون (صلاح سالم) — نادي الابطال ( عين الصيرة)",
-   "qualifier": {
-    "name": "نادي الابطال ( عين الصيرة)",
-    "distanceM": 256,
-    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
-   }
   },
   {
    "id": "mbt-91d0f3f49b",
@@ -4739,70 +4779,6 @@
    "basis": "microbus line endpoint with 5 lines"
   },
   {
-   "id": "mbt-7ea3bdfac1",
-   "hub": "ماجرا العيون (صلاح سالم)",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.018,
-   "lon": 31.25176,
-   "lineCount": 5,
-   "lineIds": [
-    "BamKiGYQ3P_xZETsNX1a5-0",
-    "THrQu8qlfqIVjyIOU9nsp-0",
-    "fwS4JbFtp5dtGtwMGqXBH-1",
-    "hdBN4uzpUjTGN0vKzf9kW-1",
-    "ne9Df9bfGqa0RrCaPqNTA-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-2bf2e91baf",
-     "distanceM": 31
-    }
-   ],
-   "displayName": "ماجرا العيون (صلاح سالم) — ادارة المرور (عين الصيرة)",
-   "qualifier": {
-    "name": "ادارة المرور (عين الصيرة)",
-    "distanceM": 578,
-    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
-   }
-  },
-  {
-   "id": "mbt-b6e4c2b639",
-   "hub": "محطة سكة حديد رمسيس",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.06187,
-   "lon": 31.24814,
-   "lineCount": 5,
-   "lineIds": [
-    "AsoLzlPVywndjqDIeorpb-1",
-    "GT_lXm70bMWn54RrTwB2R-1",
-    "P_O_14_CA154-0",
-    "P_O_14_CA155-0",
-    "vPxZODNW0MlX1OZFVTl8e-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-7d82cdf62a",
-     "distanceM": 15
-    }
-   ],
-   "displayName": "محطة سكة حديد رمسيس — شارع احمد عرابي",
-   "qualifier": {
-    "name": "شارع احمد عرابي",
-    "distanceM": 521,
-    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
-   }
-  },
-  {
    "id": "mbt-84d048e6b2",
    "hub": "مركز شرطة السلام الاول",
    "kind": "موقف",
@@ -4822,62 +4798,23 @@
    "basis": "microbus line endpoint with 5 lines"
   },
   {
-   "id": "mbt-eba3ba4c06",
-   "hub": "موقف الوراق",
+   "id": "mbt-6b5b6cb735",
+   "hub": "موقف السلام إسكندرية",
    "kind": "موقف",
    "city": "القاهرة الكبرى",
    "governorate": "",
-   "lat": 30.10707,
-   "lon": 31.21323,
+   "lat": 30.17853,
+   "lon": 31.4208,
    "lineCount": 5,
    "lineIds": [
-    "9JtrrWplRidMq_w6-6Bs8-1",
-    "P_O_14_GZ016-0",
-    "P_O_14_GZ017-0",
-    "P_O_14_IG039-0",
-    "Z2RSwdOqb-nYzFdq9dXUL-1"
+    "P_O_14_CA015-1",
+    "P_O_14_CA160-0",
+    "P_O_14_CA160-1",
+    "P_O_14_CA167-1",
+    "Rh-QBHyvCmHYpwBY-voEg-0"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines and a name that says موقف",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-933a54a499",
-     "distanceM": 17
-    }
-   ],
-   "displayName": "موقف الوراق",
-   "needsReview": true,
-   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
-  },
-  {
-   "id": "mbt-933a54a499",
-   "hub": "موقف الوراق",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.10708,
-   "lon": 31.21341,
-   "lineCount": 5,
-   "lineIds": [
-    "P_O_14_GZ016-1",
-    "P_O_14_GZ017-1",
-    "P_O_14_IG012-1",
-    "P_O_14_IG039-1",
-    "Z2RSwdOqb-nYzFdq9dXUL-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines and a name that says موقف",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-eba3ba4c06",
-     "distanceM": 17
-    }
-   ],
-   "displayName": "موقف الوراق",
-   "needsReview": true,
-   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
+   "basis": "microbus line endpoint with 4 lines and a name that says موقف"
   },
   {
    "id": "mbt-757c82bb8c",
@@ -4933,37 +4870,6 @@
    }
   },
   {
-   "id": "mbt-6b5b6cb735",
-   "hub": "موقف السلام إسكندرية",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.17853,
-   "lon": 31.4208,
-   "lineCount": 4,
-   "lineIds": [
-    "P_O_14_CA015-1",
-    "P_O_14_CA160-1",
-    "P_O_14_CA167-1",
-    "Rh-QBHyvCmHYpwBY-voEg-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 4 lines and a name that says موقف",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-e7acf8032b",
-     "distanceM": 12
-    }
-   ],
-   "displayName": "موقف السلام إسكندرية — شارع طابا مع شارع 6 أكتوبر (السلام)",
-   "qualifier": {
-    "name": "شارع طابا مع شارع 6 أكتوبر (السلام)",
-    "distanceM": 459,
-    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
-   }
-  },
-  {
    "id": "mbt-917b8ad109",
    "hub": "موقف امبابة",
    "kind": "موقف",
@@ -5014,16 +4920,17 @@
    "basis": "microbus line endpoint with 2 lines and a name that says موقف"
   },
   {
-   "id": "mbt-9448da2a76",
-   "hub": "موقف البنوك (التجمع الخامس)",
+   "id": "mbt-96f5d60b35",
+   "hub": "موقف سوق العبور",
    "kind": "موقف",
    "city": "القاهرة الكبرى",
    "governorate": "",
-   "lat": 30.01695,
-   "lon": 31.42785,
-   "lineCount": 1,
+   "lat": 30.1633,
+   "lon": 31.46575,
+   "lineCount": 2,
    "lineIds": [
-    "P_O_14_IC023-1"
+    "XJQVWOM0aIFhA0CTFaprI-0",
+    "XJQVWOM0aIFhA0CTFaprI-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
    "basis": "microbus line endpoint with 1 lines and a name that says موقف"
@@ -5057,87 +4964,6 @@
    "qualifier": {
     "name": "محطة العاشر من رمضان القديمة",
     "distanceM": 178,
-    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
-   }
-  },
-  {
-   "id": "mbt-e7acf8032b",
-   "hub": "موقف السلام إسكندرية",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.17846,
-   "lon": 31.42089,
-   "lineCount": 1,
-   "lineIds": [
-    "P_O_14_CA160-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 1 lines and a name that says موقف",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-6b5b6cb735",
-     "distanceM": 12
-    }
-   ],
-   "displayName": "موقف السلام إسكندرية",
-   "needsReview": true,
-   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
-  },
-  {
-   "id": "mbt-a468a058fc",
-   "hub": "موقف سوق العبور",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.16326,
-   "lon": 31.46567,
-   "lineCount": 1,
-   "lineIds": [
-    "XJQVWOM0aIFhA0CTFaprI-0"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 1 lines and a name that says موقف",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-96f5d60b35",
-     "distanceM": 9
-    }
-   ],
-   "displayName": "موقف سوق العبور — سوق العبور البوابة الجنوبية",
-   "qualifier": {
-    "name": "سوق العبور البوابة الجنوبية",
-    "distanceM": 334,
-    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
-   }
-  },
-  {
-   "id": "mbt-96f5d60b35",
-   "hub": "موقف سوق العبور",
-   "kind": "موقف",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
-   "lat": 30.1633,
-   "lon": 31.46575,
-   "lineCount": 1,
-   "lineIds": [
-    "XJQVWOM0aIFhA0CTFaprI-1"
-   ],
-   "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 1 lines and a name that says موقف",
-   "duplicateName": true,
-   "sameNameIds": [
-    {
-     "id": "mbt-a468a058fc",
-     "distanceM": 9
-    }
-   ],
-   "displayName": "موقف سوق العبور — هايكستب",
-   "qualifier": {
-    "name": "هايكستب",
-    "distanceM": 487,
     "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
    }
   }
