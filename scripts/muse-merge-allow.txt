@@ -50,3 +50,5 @@ app/src/main/java/eg/rafeeq/app/i18n/CommunityChrome.kt  # ١٤ مفتاح إن�
 app/src/main/java/eg/rafeeq/app/notif/NotifReceiver.kt  # الإشعارات بتتترجم وقت الإرسال من اللغة المخزنة، مش وقت الجدولة
 app/src/main/java/eg/rafeeq/app/assistant/ui/AskRafeeqSheet.kt  # إصلاح بناء: ميوز عندها سطر مكسور (نص الكود جوّه string) في 51aceafc — نسختنا الصح اللي عدّت البيلد
 app/src/main/java/eg/rafeeq/app/transit/SuperJetText.kt  # إصلاح بناء: when بلا شروط عندها (اتشالت شروط الفروع) — نسختنا فيها "quote"/"empty"/"catalog"/else
+app/src/main/java/eg/rafeeq/app/services/ServiceCaseFlows.kt  # نقل حالات الخدمات من الويب (باتش db063233، ١٨ خدمة و٥٩ حالة) — ميوز مالهاش نسخة منها
+app/src/main/java/eg/rafeeq/app/pro/billing/PlayBilling.kt  # Play Billing 8.3.0 (باتش fff3c096): 7.1.1 مرفوض عند الرفع للمتجر من ١ نوفمبر ٢٠٢٦
