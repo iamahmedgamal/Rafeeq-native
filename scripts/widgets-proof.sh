@@ -1926,11 +1926,13 @@ studio_phase() {
   # The emulator has no Google account, so the account tab is the guest state: «سجّل دخولك | المتابعة بجوجل».
   # The edit sheet and its studio sections are behind that wall and are NOT photographed here — the shot says
   # what it shows, and the report says what it does not (the parent's decision, 19 Dec).
-  probe 160-account-studio 'سجّل دخولك' 24 || true
-  tap "الملف الشخصي" >/dev/null 2>&1 || tap "تعديل الملف الشخصي" >/dev/null 2>&1 || tap "تعديل البروفايل" >/dev/null 2>&1 || true
-  sleep 3; clear_overlays || true; dump
-  adb shell input swipe 585 1700 585 900 350 >/dev/null 2>&1 || true; sleep 2; dump
-  probe 161-profile-guest 'سجّل دخولك|باقات Pro' 24 || true
+  # First view: the guest card and the Google button, and whether the FAB sits over the permissions card.
+  probe 160-account-top 'سجّل دخولك' 24 || true
+  # End of the screen: a section cut behind the nav bar is the whole of Muse's P1 item, so the last row is
+  # scrolled into view and photographed. Four swipes, then the probe waits for a row that only exists at the end.
+  for _i in 1 2 3 4; do adb shell input swipe 585 1900 585 700 300 >/dev/null 2>&1 || true; sleep 1; done
+  dump
+  probe 161-account-end 'جولة سريعة في رفيق|أذونات التطبيق|حذف الحساب' 24 || true
   log "done"
 }
 
