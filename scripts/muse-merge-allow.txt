@@ -363,3 +363,11 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Palettes.kt  # أرقام المراج�
 app/src/main/java/eg/rafeeq/app/nav/AppHost.kt
 app/src/main/java/eg/rafeeq/app/ui/home/AskFab.kt
 app/src/main/java/eg/rafeeq/app/ui/kit/Motion.kt
+# Date unification (main's written decision, 19 Dec): the app prints a day in the Arabic month shape it
+# already owns, Latin numerals, website untouched, and the two pinned test files were rewritten on purpose
+# with the reason in the test's own comment.
+app/src/main/java/eg/rafeeq/app/pro/SubscriptionLogic.kt
+app/src/test/java/eg/rafeeq/app/SubscriptionLogicTest.kt
+app/src/test/resources/inbox_ago_cases.json
+app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # قرار الأب 19 ديسمبر: تاريخ عربي واحد في التطبيق
+app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # قرار الأب 19 ديسمبر: تاريخ عربي واحد في التطبيق
