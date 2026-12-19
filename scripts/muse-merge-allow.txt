@@ -52,3 +52,23 @@ app/src/main/java/eg/rafeeq/app/assistant/ui/AskRafeeqSheet.kt  # إصلاح ب�
 app/src/main/java/eg/rafeeq/app/transit/SuperJetText.kt  # إصلاح بناء: when بلا شروط عندها (اتشالت شروط الفروع) — نسختنا فيها "quote"/"empty"/"catalog"/else
 app/src/main/java/eg/rafeeq/app/services/ServiceCaseFlows.kt  # نقل حالات الخدمات من الويب (باتش db063233، ١٨ خدمة و٥٩ حالة) — ميوز مالهاش نسخة منها
 app/src/main/java/eg/rafeeq/app/pro/billing/PlayBilling.kt  # Play Billing 8.3.0 (باتش fff3c096): 7.1.1 مرفوض عند الرفع للمتجر من ١ نوفمبر ٢٠٢٦
+app/src/main/java/eg/rafeeq/app/MainActivity.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/core/AndroidDailyNotifier.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/core/CrashBanner.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/core/CrashReports.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/lanes/VaultLane.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/products/ProductReport.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/PrefsStore.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/SealedPrefs.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/KeystoreKeyWrapper.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/LocalSeal.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/SealMigration.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/SealSweep.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/SealedKeyValueStore.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/vault/FileVaultDocuments.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/widget/PrayerCardBackground.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/widget/PrayerWidgetPush.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/FileVaultDocumentsSealTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/storage/seal/LocalSealTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/storage/seal/SealSweepTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/storage/seal/SealedKeyValueStoreTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
