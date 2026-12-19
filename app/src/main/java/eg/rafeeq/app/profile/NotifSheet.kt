@@ -55,9 +55,11 @@ val SMART_MODE_OPTIONS = listOf(
 
 object NotifCopy {
     val SILENT get() = HomeProfileChrome.tr("الوضع صامت حالياً.")
-    val AUDIO_FAIL get() = HomeProfileChrome.tr("تعذر تشغيل الصوت، تأكد من رفع صوت الجهاز.")
+    // One line for one failure, and it says both halves: what happened, and the one thing to do about it. The
+    // second wording («تأكد من رفع صوت الموبايل») said the same instruction in different words two lines down,
+    // and nothing called it (Muse removal list).
+    val AUDIO_FAIL get() = HomeProfileChrome.tr("تعذر تشغيل الصوت، ارفع صوت الموبايل.")
     val TONE_OK get() = HomeProfileChrome.tr("تم تشغيل نغمة الإشعار")
-    val TONE_FAIL get() = HomeProfileChrome.tr("تأكد من رفع صوت الموبايل.")
     val PREPARING get() = HomeProfileChrome.tr("جاري تجهيز إشعار تجريبي...")
     val TEST_FAIL get() = HomeProfileChrome.tr("فشل الاختبار: ")
     val FALLBACK get() = HomeProfileChrome.tr("حاول مرة أخرى.")
