@@ -21,9 +21,11 @@ class HomeModelTest {
         val plain = ids()
         val labelled = ids(labels = mapOf("services" to "ورقك الجديد"))
         assertEquals(plain, labelled)
-        // «الطوارئ» leads the grid and is always visible (17 Dec 2026).
-        assertEquals("emergency", plain.first())
-        assertEquals(listOf("emergency", "offices", "goals"), plain.filter { it in setOf("offices", "goals", "emergency") })
+        // SPEC CHANGED, 19 Dec, by a written decision (Ahmed's own order, 27 Nov): «الطوارئ» is LAST, not first. A
+        // grid that opens on emergencies tells every person the app is about emergencies; the sections people come
+        // for lead, and the emergency door stays reachable at the end. emergencyIsTheLastTile pins that.
+        assertEquals("emergency", plain.last())
+        assertEquals(listOf("offices", "goals", "emergency"), plain.filter { it in setOf("offices", "goals", "emergency") })
     }
 
     @Test fun configChangesLabelsAndDisabledOnly() {
