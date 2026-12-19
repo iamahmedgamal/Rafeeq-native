@@ -88,11 +88,13 @@ class TransportPricesTest {
         assertEquals("enr-1015-606535391364776023-606534187276566625-1210059-2026-12-19", T.strOr(shown.last()["id"]))
         val times = shown.map { T.strOr(it["departAr"]) }
         assertEquals(times.sorted(), times)
+        // The 19 December read carries no trainTypeAr at all (the 9 December one carried it on 400 of these 432
+        // rows), so the head line is the number and the class only. See the regression note in the commit.
         assertEquals(
-            "قطار 187 · ثالثة تهوية · ثالثة تهوية", TransportPrices.headLine("train", shown.first())
+            "قطار 187 · ثالثة تهوية", TransportPrices.headLine("train", shown.first())
         )
         assertEquals(
-            "ابوتشت ← القاهره · 01:29 ← 10:55 · 566 دقيقة", TransportPrices.routeLine("train", shown.first())
+            "ابوتشت ← القاهره · 01:29 ← 11:30 · 601 دقيقة", TransportPrices.routeLine("train", shown.first())
         )
     }
 
@@ -117,7 +119,13 @@ class TransportPricesTest {
         assertEquals("Super Jet (Arab Union for Land Transport)", TransportPrices.headLine("bus", blank))
         val train = HashMap(TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train").first())
             .apply { put("serviceClassAr", TransitCommunity.SERVICE_CLASS_NONE) }
-        assertEquals("قطار 187 · ثالثة تهوية", TransportPrices.headLine("train", train))
+        assertEquals("قطار 187", TransportPrices.headLine("train", train))
+    }
+
+    @Test fun aRowThatCarriesATrainTypeStillPrintsIt() {
+        val row = HashMap(TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train").first())
+            .apply { put("trainTypeAr", "تالجو") }
+        assertEquals("قطار 187 · تالجو · ثالثة تهوية", TransportPrices.headLine("train", row))
     }
 
     @Test fun aDestinationWithNoRowsShowsTheLegacyEmptyLineRatherThanNothing() {
