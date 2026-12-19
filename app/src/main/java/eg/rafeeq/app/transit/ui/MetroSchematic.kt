@@ -36,7 +36,6 @@ import eg.rafeeq.app.transit.T
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.mintWash
 import eg.rafeeq.app.ui.theme.mutedText
 
 /**
@@ -100,7 +99,7 @@ fun MetroSchematic(
                 Box(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(mintWash)
+                        .background(p.mintWash)
                         .horizontalScroll(rememberScrollState())
                         .padding(vertical = RafeeqSpacing.sm),
                 ) {
