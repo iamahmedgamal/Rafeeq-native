@@ -76,6 +76,7 @@ These are public or non-personal, and sealing them would cost read speed or a de
   on every scroll, and they are public content.
 - `files/adhan/*.ogg` — downloaded adhan recordings (public).
 - `shared_prefs/hijri_months.xml` — the Dar al-Ifta month table (public file).
+- `files/transportPrices/*` — the published transport price files the app caches (public data).
 - `files/prayer-card-bg.webp` — the dashboard's published card picture (a marketing asset, not the
   person's photo; the picker only ever writes what the dashboard published).
 - `shared_prefs/rafeeq_local_keys.xml` — holds nothing but the wrapped data key; it cannot be sealed

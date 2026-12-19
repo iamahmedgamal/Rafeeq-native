@@ -33,6 +33,12 @@ object SealMigration {
         "rafeeq_products",  // product reports the person wrote
         "rafeeq_widget",    // the prayer snapshot (place, times) and the card choice
         "rafeeq_daily_notifs",
+        "hijri_months",     // public month table
+        "datapacks",        // version counters
+        "mushaf_pack",
+        "rafeeq_trip_reminders_fired",
+        "rafeeq_widget_radio",  // the radio widget's state and its failure line
+        "transport_prices",     // the transport price refresh stamp
     )
 
     /** Files under filesDir that hold user data (the vault list is at the root, the crash reports in their folder). */

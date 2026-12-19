@@ -28,6 +28,8 @@ object SealPresence {
         "datapacks",
         "mushaf_pack",
         "rafeeq_trip_reminders_fired",
+        "rafeeq_widget_radio",
+        "transport_prices",
     )
 
     /** Files under filesDir that carry the seal's magic when sealed. */

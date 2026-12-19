@@ -50,6 +50,16 @@ class SealSweepTest {
         assertFalse("an already sealed file is not rewritten", SealSweep.sealFile(file, seal))
     }
 
+    @Test fun theSweepAndTheLockedOutCheckCoverTheSameFiles() {
+        // Two lists, one job: the sweep seals what is there, the presence check decides whether a device with
+        // no key is locked out. A file in one and not the other means either plain values that never get
+        // sealed, or a device that looks new while it holds sealed data.
+        assertEquals(SealPresence.PREF_FILES.toSet(), SealMigration.PREF_FILES.toSet())
+        for (name in listOf("rafeeq_local", "rafeeq_widget", "rafeeq_widget_radio", "transport_prices", "hijri_months", "datapacks", "mushaf_pack", "rafeeq_trip_reminders_fired")) {
+            assertTrue("the sweep must cover $name", SealMigration.PREF_FILES.contains(name))
+        }
+    }
+
     @Test fun aFileThatCannotBeSealedIsLeftAlone() {
         val file = File.createTempFile("vault", ".json").also { it.delete() }
         assertFalse("a missing file is not an error", SealSweep.sealFile(file, seal))
