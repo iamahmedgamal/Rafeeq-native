@@ -9,6 +9,7 @@ object HomeProfileChrome {
         "سعر الدولار مش منشور" to "The dollar rate is not published",
         "الدولار النهارده = {rate}" to "Dollar today = {rate}",
         "الدولار" to "Dollar",
+        "عملات وتأشيرات وسفارات" to "Currencies, visas and embassies",
         "الدولار = {rate}" to "Dollar = {rate}",
         "آخر تحديث: {date}" to "Last updated: {date}",
         "سفر وفلوس" to "Travel and money",

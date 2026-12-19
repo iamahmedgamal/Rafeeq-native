@@ -62,6 +62,27 @@ object AbroadLane : LaneEntry {
             // dollar used to open only the visa-prep form (sweep tile).
             FxRatesCard(services)
 
+            // The documented table the card was waiting for (19 Dec): what each country's money is called, and the
+            // day the table was read. A currency with no published symbol shows its name instead.
+            val countries = eg.rafeeq.app.abroad.Countries.all(androidx.compose.ui.platform.LocalContext.current)
+            if (countries.isNotEmpty()) {
+                SectionTitle(ProTravelChrome.tr("الدول وعملاتها"))
+                RfCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        countries.forEach { row ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(row.nameAr, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp,
+                                    fontWeight = FontWeight.SemiBold, color = if (dark) palette.paper else palette.ink)
+                                Text(row.money, fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
+                                    color = if (dark) palette.mint else palette.brand)
+                                Spacer(Modifier.width(8.dp))
+                                Text(row.currencyCode, fontSize = 12.sp, lineHeight = 18.sp, color = palette.muted)
+                            }
+                        }
+                    }
+                }
+            }
+
             SectionTitle(ProTravelChrome.tr("رايح فين؟"))
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
                 modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(ProTravelChrome.tr("اسم البلد")) }, placeholder = { Text(ProTravelChrome.tr("مثال: ألمانيا")) })

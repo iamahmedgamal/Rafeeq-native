@@ -33,8 +33,9 @@ object HomeModel {
         Base("schools", HomeProfileChrome.tr("مدارس ولادك"), HomeProfileChrome.tr("بوابات ومواقع"), R.drawable.lucide_graduation_cap),
         Base("offices", HomeProfileChrome.tr("دليل المكاتب"), HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"), R.drawable.lucide_map_pin),
         Base("goals", HomeProfileChrome.tr("أهدافك"), HomeProfileChrome.tr("وفّر وحقّق هدفك"), R.drawable.lucide_target),
-        // «سفر وفلوس» is not on the home screen until there is a documented country table behind it. The lane and
-        // its code stay where they are; nothing is offered that a person would open and find empty.
+        // «سفر وفلوس» was held back until a documented country table existed behind it. It exists now (20 countries,
+        // ISO 4217 + CLDR, 19 Dec), so the card goes back on the home screen with the table as its floor.
+        Base("abroad", HomeProfileChrome.tr("سفر وفلوس"), HomeProfileChrome.tr("عملات وتأشيرات وسفارات"), R.drawable.lucide_globe),
     )
 
     /** i18nData.js ar card_<id>_t / _d, the strings the user actually sees. */
@@ -57,7 +58,7 @@ object HomeModel {
 
     /** One default order for the home (Instinct item 6): the two lists disagreed, so the order a user saw
      * depended on which code path built it. This is the order users actually saw before the merge. */
-    private val DEFAULT_ORDER = listOf("emergency", "services", "worship", "transit", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals")
+    private val DEFAULT_ORDER = listOf("emergency", "services", "worship", "transit", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals", "abroad")
 
     /** One grid system for the home, view mode and edit mode alike: all 14 tiles EQUAL size,
      * 3 columns, icon + title, no description (Instinct: 2-col with desc = 7 rows of scroll;

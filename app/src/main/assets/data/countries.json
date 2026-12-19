@@ -1,0 +1,228 @@
+{
+ "generated_at": "2026-12-19",
+ "sources": {
+  "ISO_4217": {
+   "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+   "publisher": "SIX Group (ناشر قائمة ISO 4217 الرسمية)",
+   "list_published": "2026-09-17",
+   "read_date": "2026-12-19"
+  },
+  "CLDR_numbers_ar": {
+   "url": "https://unpkg.com/cldr-numbers-modern/main/ar/currencies.json",
+   "publisher": "Unicode CLDR cldr-numbers-modern (v45)",
+   "read_date": "2026-12-19"
+  },
+  "CLDR_territories_ar": {
+   "url": "https://unpkg.com/cldr-localenames-modern/main/ar/territories.json",
+   "publisher": "Unicode CLDR cldr-localenames-modern",
+   "read_date": "2026-12-19"
+  },
+  "CLDR_territories_en": {
+   "url": "https://unpkg.com/cldr-localenames-modern/main/en/territories.json",
+   "publisher": "Unicode CLDR cldr-localenames-modern",
+   "read_date": "2026-12-19"
+  }
+ },
+ "countries": [
+  {
+   "iso2": "SA",
+   "name_ar": "المملكة العربية السعودية",
+   "name_en": "Saudi Arabia",
+   "currency_code": "SAR",
+   "currency_name_ar": "ريال سعودي",
+   "currency_name_en": "Saudi Riyal",
+   "currency_symbol": "ر.س.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "AE",
+   "name_ar": "الإمارات العربية المتحدة",
+   "name_en": "United Arab Emirates",
+   "currency_code": "AED",
+   "currency_name_ar": "درهم إماراتي",
+   "currency_name_en": "UAE Dirham",
+   "currency_symbol": "د.إ.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "KW",
+   "name_ar": "الكويت",
+   "name_en": "Kuwait",
+   "currency_code": "KWD",
+   "currency_name_ar": "دينار كويتي",
+   "currency_name_en": "Kuwaiti Dinar",
+   "currency_symbol": "د.ك.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "QA",
+   "name_ar": "قطر",
+   "name_en": "Qatar",
+   "currency_code": "QAR",
+   "currency_name_ar": "ريال قطري",
+   "currency_name_en": "Qatari Rial",
+   "currency_symbol": "ر.ق.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "BH",
+   "name_ar": "البحرين",
+   "name_en": "Bahrain",
+   "currency_code": "BHD",
+   "currency_name_ar": "دينار بحريني",
+   "currency_name_en": "Bahraini Dinar",
+   "currency_symbol": "د.ب.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "OM",
+   "name_ar": "عُمان",
+   "name_en": "Oman",
+   "currency_code": "OMR",
+   "currency_name_ar": "ريال عماني",
+   "currency_name_en": "Rial Omani",
+   "currency_symbol": "ر.ع.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "JO",
+   "name_ar": "الأردن",
+   "name_en": "Jordan",
+   "currency_code": "JOD",
+   "currency_name_ar": "دينار أردني",
+   "currency_name_en": "Jordanian Dinar",
+   "currency_symbol": "د.أ.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "LB",
+   "name_ar": "لبنان",
+   "name_en": "Lebanon",
+   "currency_code": "LBP",
+   "currency_name_ar": "جنيه لبناني",
+   "currency_name_en": "Lebanese Pound",
+   "currency_symbol": "ل.ل.",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "TR",
+   "name_ar": "تركيا",
+   "name_en": "Türkiye",
+   "currency_code": "TRY",
+   "currency_name_ar": "ليرة تركية",
+   "currency_name_en": "Turkish Lira",
+   "currency_symbol": "",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "DE",
+   "name_ar": "ألمانيا",
+   "name_en": "Germany",
+   "currency_code": "EUR",
+   "currency_name_ar": "يورو",
+   "currency_name_en": "Euro",
+   "currency_symbol": "€",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "IT",
+   "name_ar": "إيطاليا",
+   "name_en": "Italy",
+   "currency_code": "EUR",
+   "currency_name_ar": "يورو",
+   "currency_name_en": "Euro",
+   "currency_symbol": "€",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "FR",
+   "name_ar": "فرنسا",
+   "name_en": "France",
+   "currency_code": "EUR",
+   "currency_name_ar": "يورو",
+   "currency_name_en": "Euro",
+   "currency_symbol": "€",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "GB",
+   "name_ar": "المملكة المتحدة",
+   "name_en": "United Kingdom",
+   "currency_code": "GBP",
+   "currency_name_ar": "جنيه إسترليني",
+   "currency_name_en": "Pound Sterling",
+   "currency_symbol": "UK£",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "US",
+   "name_ar": "الولايات المتحدة",
+   "name_en": "United States",
+   "currency_code": "USD",
+   "currency_name_ar": "دولار أمريكي",
+   "currency_name_en": "US Dollar",
+   "currency_symbol": "US$",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "CA",
+   "name_ar": "كندا",
+   "name_en": "Canada",
+   "currency_code": "CAD",
+   "currency_name_ar": "دولار كندي",
+   "currency_name_en": "Canadian Dollar",
+   "currency_symbol": "CA$",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "GR",
+   "name_ar": "اليونان",
+   "name_en": "Greece",
+   "currency_code": "EUR",
+   "currency_name_ar": "يورو",
+   "currency_name_en": "Euro",
+   "currency_symbol": "€",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "CY",
+   "name_ar": "قبرص",
+   "name_en": "Cyprus",
+   "currency_code": "EUR",
+   "currency_name_ar": "يورو",
+   "currency_name_en": "Euro",
+   "currency_symbol": "€",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "MY",
+   "name_ar": "ماليزيا",
+   "name_en": "Malaysia",
+   "currency_code": "MYR",
+   "currency_name_ar": "رينغيت ماليزي",
+   "currency_name_en": "Malaysian Ringgit",
+   "currency_symbol": "",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "CN",
+   "name_ar": "الصين",
+   "name_en": "China",
+   "currency_code": "CNY",
+   "currency_name_ar": "يوان صيني",
+   "currency_name_en": "Yuan Renminbi",
+   "currency_symbol": "CN¥",
+   "read_date": "2026-12-19"
+  },
+  {
+   "iso2": "RU",
+   "name_ar": "روسيا",
+   "name_en": "Russia",
+   "currency_code": "RUB",
+   "currency_name_ar": "روبل روسي",
+   "currency_name_en": "Russian Ruble",
+   "currency_symbol": "",
+   "read_date": "2026-12-19"
+  }
+ ]
+}

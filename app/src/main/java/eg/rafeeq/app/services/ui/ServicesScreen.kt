@@ -1066,6 +1066,9 @@ internal fun OnlineBadge(status: eg.rafeeq.app.services.ServiceOnline.Status?) {
     val p = LocalRafeeq.current
     val (label, tint) = when (status) {
         eg.rafeeq.app.services.ServiceOnline.Status.ONLINE -> TransitServicesChrome.tr("أونلاين") to androidx.compose.ui.graphics.Color(0xFF1E8E5A)
+        // Sun, not green and not red: the request starts online and ends at a counter, and either single colour
+        // would be a half-truth.
+        eg.rafeeq.app.services.ServiceOnline.Status.ONLINE_THEN_VISIT -> TransitServicesChrome.tr("أونلاين ثم زيارة") to androidx.compose.ui.graphics.Color(0xFFF4B942)
         eg.rafeeq.app.services.ServiceOnline.Status.VISIT -> TransitServicesChrome.tr("زيارة") to p.danger
         else -> return
     }

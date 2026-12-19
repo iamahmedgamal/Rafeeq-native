@@ -208,6 +208,7 @@ object TransitServicesChrome {
         "اختار محطة" to "Pick a station",
         "أونلاين" to "Online",
         "زيارة" to "Visit",
+        "أونلاين ثم زيارة" to "Online, then a visit",
         "أماكن مش مربوطة بمحافظة — بتظهر هنا عشان تلاقيها، مش مخفية." to "Places with no governorate — shown here so you can find them, not hidden.",
         "اختار محطة الركوب" to "Choose your boarding station",
         "اختار محطة الركوب والنزول، وهنحسب المسار والأجرة وعدد المحطات." to "Choose your boarding and alighting stations, and we'll calculate the route, fare, and number of stations.",

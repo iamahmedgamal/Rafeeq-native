@@ -211,6 +211,7 @@ object ProTravelChrome {
         "سفر وفلوس" to "Travel and money",
         "أسعار العملات، وتجهيز ورقك قبل السفر." to "Currency rates, and getting your documents ready before you travel.",
         "رايح فين؟" to "Where are you going?",
+        "الدول وعملاتها" to "Countries and their money",
         "اسم البلد" to "Country name",
         "مثال: ألمانيا" to "Example: Germany",
         "غرض السفر" to "Purpose of travel",

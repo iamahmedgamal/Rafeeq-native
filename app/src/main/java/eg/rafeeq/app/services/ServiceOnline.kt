@@ -15,7 +15,7 @@ import org.json.JSONArray
  * the table was built, and the other 91 carry an older reading. Showing «متحقق النهاردة» on those would be a lie.
  */
 object ServiceOnline {
-    enum class Status { ONLINE, VISIT, UNKNOWN }
+    enum class Status { ONLINE, ONLINE_THEN_VISIT, VISIT, UNKNOWN }
 
     data class Row(val status: Status, val source: String, val readAt: String, val why: String, val verifiedToday: Boolean)
 
@@ -34,12 +34,18 @@ object ServiceOnline {
                         val o = array.optJSONObject(i) ?: continue
                         val id = o.optString("service_id").trim()
                         if (id.isEmpty()) continue
+                        val why = o.optString("why")
                         val status = when (o.optString("status").trim().lowercase()) {
                             "online" -> Status.ONLINE
-                            "visit" -> Status.VISIT
+                            // A «زيارة» row whose own reason says the request starts online is not a red badge: the
+                            // person can begin it from home and only turns up to sign. Seven rows read that way
+                            // (notary, powers of attorney, the travel permit, the family travel declaration, the
+                            // lost-licence replacement), and a red badge on them says «you must go there» about a
+                            // service they can start on the sofa (main, 19 Dec).
+                            "visit" -> if (why.contains("أونلاين") || why.contains("إلكتروني")) Status.ONLINE_THEN_VISIT else Status.VISIT
                             else -> Status.UNKNOWN
                         }
-                        put(id, Row(status, o.optString("source"), o.optString("readAt"), o.optString("why"), o.optBoolean("verifiedToday")))
+                        put(id, Row(status, o.optString("source"), o.optString("readAt"), why, o.optBoolean("verifiedToday")))
                     }
                 }
             }.getOrDefault(emptyMap()).also { cached = it }
