@@ -41,6 +41,12 @@ on:
         description: "لينك APK جاهز (اختياري) — لو موجود، البناء بيتخطّى والملف ده هو اللي بيتثبّت"
         required: false
         default: ""
+      # نفس فكرة apk_url بس لـartifact جوه ريبو خاص: الـartifact مش لينك قابل للتحميل من غير توكن، فبناخد
+      # رقم الرن وننزّله بـgh. apk_url زي ما هو — الإضافة جنبه مش بدله.
+      apk_run_id:
+        description: "رقم رن فيه artifact لـAPK (اختياري) — بديل apk_url للريبو الخاص"
+        required: false
+        default: ""
 
 concurrency:
   # بالمرحلة مش بالفرع: الرنات المتوازية على نفس الهاش (إنجليزي/إنجليزي فاتح/شيتات/مصحف/دلتا/ليلي)
@@ -85,7 +91,7 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: assemble ${{ inputs.flavor || 'website' }} debug
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
         env:
           FLAVOR: ${{ inputs.flavor || 'website' }}
         run: gradle ":app:assemble${FLAVOR^}Debug" --stacktrace -PrequireGoogleServices=true
@@ -93,7 +99,7 @@ jobs:
       # how many tests passed. They never block the screenshots (continue-on-error),
       # because a red test is reported, not hidden by a missing artifact.
       - name: unit tests
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
         continue-on-error: true
         run: |
           set +e
@@ -114,11 +120,23 @@ jobs:
                       print(f"FAILED {tc.get('classname')}.{tc.get('name')}")
           EOF
       - name: apk path and size
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
         run: |
           ls -l app/build/outputs/apk/*/debug/*.apk | tee apk-info.txt
           sha256sum app/build/outputs/apk/*/debug/*.apk | tee -a apk-info.txt
       # كل لقطة لازم يبقى الهاش مطبوع عليها (Muse, 18 Dec)، والـrunner مش فيه ImageMagick.
+      - name: fetch the APK from a finished run
+        if: inputs.apk_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk"
+          gh run download "${{ inputs.apk_run_id }}" -R "${{ github.repository }}" -D "$RUNNER_TEMP/apk"
+          apk=$(find "$RUNNER_TEMP/apk" -name '*.apk' -print -quit)
+          test -n "$apk" || { echo "::error::run ${{ inputs.apk_run_id }} carries no APK artifact"; exit 1; }
+          echo "APK_PATH=$apk" >> "$GITHUB_ENV"
+          sha256sum "$apk"
+
       - name: image tools for the hash stamp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
       - name: enable KVM
@@ -140,6 +158,7 @@ jobs:
           # هاش كود التطبيق آخر كوميت لمس app/ أو src/ — كوميتات الهارنس ما بتحرّكهوش (ميوز، ١٨ ديسمبر).
           APP_SHA: ${{ inputs.app_sha }}
           APK_URL: ${{ inputs.apk_url }}
+          APK_PATH: ${{ env.APK_PATH }}
         with:
           api-level: 34
           target: default
@@ -153,7 +172,9 @@ jobs:
             adb shell wm density 480
             adb shell wm size | tee shots/size.txt
             adb shell wm density | tee -a shots/size.txt
-            if [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL"; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
+            if [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL";
+            elif [ -n "${APK_PATH:-}" ]; then cp "$APK_PATH" /tmp/prebuilt.apk;
+            else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
             sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt
             adb install -r /tmp/prebuilt.apk | tee shots/install.txt
             adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
