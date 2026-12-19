@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -335,7 +336,13 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 // No line cap: the 2-line ellipsis cut long names/descriptions
                 // mid-word. The card grows instead — a lazy list item can.
-                Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
+                // A badge only where the table has read the page: green means it is done online, red means a visit
+                // is required, and no badge means nobody has read it — never a guess dressed as a status.
+                val onlineRow = eg.rafeeq.app.services.ServiceOnline.of(context, service.id)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+                    OnlineBadge(onlineRow?.status)
+                }
                 // Polish (2026-12-10): the source title lived here — sources live only in
                 // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
@@ -1048,4 +1055,27 @@ private fun loadRecent(services: AppServices): List<String> = runCatching {
 private fun saveRecent(services: AppServices, id: String) {
     val next = (listOf(id) + loadRecent(services).filter { it != id }).take(5)
     services.store.set(RECENT_KEY, JSONArray(next).toString())
+}
+
+/**
+ * The online / visit badge (Ahmed, 19 Dec). Green: the service is done online. Red: it needs a visit. Nothing at all
+ * when the table has no row or its row says unknown — an unread service is not an «أوفلاين» service.
+ */
+@Composable
+internal fun OnlineBadge(status: eg.rafeeq.app.services.ServiceOnline.Status?) {
+    val p = LocalRafeeq.current
+    val (label, tint) = when (status) {
+        eg.rafeeq.app.services.ServiceOnline.Status.ONLINE -> TransitServicesChrome.tr("أونلاين") to androidx.compose.ui.graphics.Color(0xFF1E8E5A)
+        eg.rafeeq.app.services.ServiceOnline.Status.VISIT -> TransitServicesChrome.tr("زيارة") to p.danger
+        else -> return
+    }
+    Text(
+        label,
+        fontSize = RafeeqType.caption,
+        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+        fontWeight = FontWeight.Bold,
+        color = tint,
+        maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
