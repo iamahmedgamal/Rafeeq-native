@@ -179,6 +179,7 @@
 
             <TextView
                 android:id="@+id/widget_row_time_0"
+                android:textDirection="ltr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -211,6 +212,7 @@
 
             <TextView
                 android:id="@+id/widget_row_time_1"
+                android:textDirection="ltr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -243,6 +245,7 @@
 
             <TextView
                 android:id="@+id/widget_row_time_2"
+                android:textDirection="ltr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -275,6 +278,7 @@
 
             <TextView
                 android:id="@+id/widget_row_time_3"
+                android:textDirection="ltr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -307,6 +311,7 @@
 
             <TextView
                 android:id="@+id/widget_row_time_4"
+                android:textDirection="ltr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -339,6 +344,7 @@
 
             <TextView
                 android:id="@+id/widget_row_time_5"
+                android:textDirection="ltr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
