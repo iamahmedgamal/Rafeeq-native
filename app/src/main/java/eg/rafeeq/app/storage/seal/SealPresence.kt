@@ -19,18 +19,8 @@ import java.io.File
 object SealPresence {
 
     /** The preferences files that can hold sealed strings. */
-    val PREF_FILES = listOf(
-        "rafeeq_local",
-        "rafeeq_products",
-        "rafeeq_widget",
-        "rafeeq_daily_notifs",
-        "hijri_months",
-        "datapacks",
-        "mushaf_pack",
-        "rafeeq_trip_reminders_fired",
-        "rafeeq_widget_radio",
-        "transport_prices",
-    )
+    /** The same list the sweep uses; one home for it is the point (see [SealedPrefsFiles]). */
+    val PREF_FILES: List<String> = SealedPrefsFiles.ALL
 
     /** Files under filesDir that carry the seal's magic when sealed. */
     val FILE_NAMES = listOf("vault_docs.json")

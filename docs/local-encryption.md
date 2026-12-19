@@ -119,6 +119,13 @@ so before assuming it.
    that loses power mid-write keeps the last complete file.
 3. A marker (`rfq_seal_migrated_v1`) is written last; later launches skip the sweep.
 
+The list of files lives in one place, `SealedPrefsFiles.ALL`, because two readers depend on it: the sweep
+seals what is there, and the locked-out check decides whether a device without a key is new or locked out.
+Two lists drifted on 19 Dec: one of them named `transport_prices` while the store's own constant says
+`transportPrices`, so the real file was outside the sweep and the list claimed coverage it did not have.
+`scripts/seal-list-guard.py` now compares the list with the code in both directions (a sealed file that is
+not listed, and a listed name no code uses), and `scripts/pre-push-check.py` runs it.
+
 `SealSweep.sweep` / `SealSweep.sealFile` are the pure half and are covered by unit tests
 (`SealSweepTest`).
 

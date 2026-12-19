@@ -28,18 +28,8 @@ object SealMigration {
     const val MARKER = "rfq_seal_migrated_v1"
 
     /** The preferences files this app keeps personal data in. */
-    val PREF_FILES = listOf(
-        "rafeeq_local",     // expenses, goals, chats, worship log, trips, settings, vault lock
-        "rafeeq_products",  // product reports the person wrote
-        "rafeeq_widget",    // the prayer snapshot (place, times) and the card choice
-        "rafeeq_daily_notifs",
-        "hijri_months",     // public month table
-        "datapacks",        // version counters
-        "mushaf_pack",
-        "rafeeq_trip_reminders_fired",
-        "rafeeq_widget_radio",  // the radio widget's state and its failure line
-        "transport_prices",     // the transport price refresh stamp
-    )
+    /** The one list; see [SealedPrefsFiles]. Kept as a name here because the sweep is what reads it. */
+    val PREF_FILES: List<String> = SealedPrefsFiles.ALL
 
     /** Files under filesDir that hold user data (the vault list is at the root, the crash reports in their folder). */
     const val VAULT_DOCS = "vault_docs.json"

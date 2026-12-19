@@ -290,6 +290,15 @@ for line in _seal.stdout.splitlines():
     if line.startswith("  "):
         problems.append("seal-guard: " + line.strip())
 
+# 8. The seal's list of preferences files against the files the code actually seals. A name spelled
+#    differently from the store's own constant (`transportPrices` vs `transport_prices`) leaves the real
+#    file outside the sweep while the list looks complete, and the test that repeated the same string
+#    agreed with it. scripts/seal-list-guard.py compares both directions.
+_list = subprocess.run([sys.executable, str(ROOT / "scripts" / "seal-list-guard.py")], capture_output=True, text=True)
+for line in _list.stdout.splitlines():
+    if line.startswith("  "):
+        problems.append("seal-list-guard: " + line.strip())
+
 print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked} | "
       f"exempt matching/data literals (not translation debt): {exempt_literals}")
 if problems:

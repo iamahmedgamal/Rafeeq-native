@@ -3,6 +3,7 @@ package eg.rafeeq.app.storage.seal
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -50,14 +51,16 @@ class SealSweepTest {
         assertFalse("an already sealed file is not rewritten", SealSweep.sealFile(file, seal))
     }
 
-    @Test fun theSweepAndTheLockedOutCheckCoverTheSameFiles() {
-        // Two lists, one job: the sweep seals what is there, the presence check decides whether a device with
-        // no key is locked out. A file in one and not the other means either plain values that never get
-        // sealed, or a device that looks new while it holds sealed data.
-        assertEquals(SealPresence.PREF_FILES.toSet(), SealMigration.PREF_FILES.toSet())
-        for (name in listOf("rafeeq_local", "rafeeq_widget", "rafeeq_widget_radio", "transport_prices", "hijri_months", "datapacks", "mushaf_pack", "rafeeq_trip_reminders_fired")) {
-            assertTrue("the sweep must cover $name", SealMigration.PREF_FILES.contains(name))
-        }
+    @Test fun theSweepAndTheLockedOutCheckUseOneList() {
+        // One list, two readers: the sweep seals what is there, the presence check decides whether a device
+        // without a key is locked out. The names live in SealedPrefsFiles.ALL and nowhere else, so this test
+        // asserts the wiring rather than repeating strings that could drift from the code — the spellings
+        // themselves are checked against the stores by scripts/seal-list-guard.py.
+        assertSame(SealedPrefsFiles.ALL, SealMigration.PREF_FILES)
+        assertSame(SealedPrefsFiles.ALL, SealPresence.PREF_FILES)
+        assertTrue("the app's own store must be swept", SealMigration.PREF_FILES.contains("rafeeq_local"))
+        assertTrue("a file named for a store that does not exist would claim coverage it lacks",
+            SealMigration.PREF_FILES.none { it.isBlank() })
     }
 
     @Test fun aFileThatCannotBeSealedIsLeftAlone() {
