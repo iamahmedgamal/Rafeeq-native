@@ -2021,6 +2021,29 @@ proof4_phase() {
   sleep 5; dump; keep 150-signin-flow-ar; shot 150-signin-flow-ar
   log "proof4 done"
 }
+before1_phase() {
+  # لقطات «قبل» لأولويات ميوز ١ و٢، على 8374c209، قبل أي إصلاح.
+  set_lang light ar
+  restart_home
+  sleep 3; clear_overlays || true; dump; keep 200-home-first-ar; shot 200-home-first-ar
+  # قطار ٢٠٠٨: خانة البحث بتاخد أرقام، فبنكتبه وبنصوّر النتيجة زي ما هي (شيب المقاعد أو غيابه).
+  navtab transit
+  sleep 3; dump
+  tap "قطارات" >/dev/null 2>&1 || tapfirst 'قطار' 300 >/dev/null 2>&1 || true
+  sleep 3; dump
+  type_text "2008" 1 || log "before1: البحث مشدّش 2008"
+  sleep 5; dump; keep 201-train-2008-ar; shot 201-train-2008-ar
+  # ورقة المصادر: من كارت منتج
+  restart_home
+  sleep 2
+  tap "المنتجات" >/dev/null 2>&1 || tapfirst 'المنتجات' 400 >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  tapfirst '^[\u0600-\u06FF][^|]{4,}$' 500 >/dev/null 2>&1 || true
+  sleep 4; dump; keep 202-product-sheet-ar; shot 202-product-sheet-ar
+  tap "المصادر" >/dev/null 2>&1 || tapfirst 'مصادر' 300 >/dev/null 2>&1 || true
+  sleep 3; dump; keep 203-sources-sheet-ar; shot 203-sources-sheet-ar
+  log "before1 done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -2041,6 +2064,7 @@ case "${PHASE:-all}" in
   proof2) proof2_phase ;;
   proof3) proof3_phase ;;
   proof4) proof4_phase ;;
+  before1) before1_phase ;;
   avatar) avatar_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
