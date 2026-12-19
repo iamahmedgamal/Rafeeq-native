@@ -415,30 +415,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
         }
 
-        if (!startAdd && sum.cats.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            RfCard {
-                SectionTitle(ExpensesChrome.tr("راحت فين؟"))
-                for (c in sum.cats) {
-                    val cat = ExpensesLog.catOf(c.id)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CatIcon(c.id, 14)
-                            Spacer(Modifier.width(4.dp))
-                            Text(catLabel(c.id, customCats), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onInk())
-                        }
-                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(c.total)}\u2069")), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
-                        val frac = maxOf(4, Math.round(c.total / maxCat * 100)).coerceIn(0, 100) / 100f
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(p.brand))
-                    }
-                    Spacer(Modifier.height(8.dp))
-                }
-            }
-        }
-
+        // The log comes straight after the chart, before the category breakdown (main, 19 Dec): the number, the
+        // week, then what was actually spent — the three things a person opens this screen for, above the fold.
         if (!startAdd) {
         Spacer(Modifier.height(10.dp))
         RfCard {
@@ -500,6 +478,30 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
         }
         }
+        if (!startAdd && sum.cats.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            RfCard {
+                SectionTitle(ExpensesChrome.tr("راحت فين؟"))
+                for (c in sum.cats) {
+                    val cat = ExpensesLog.catOf(c.id)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CatIcon(c.id, 14)
+                            Spacer(Modifier.width(4.dp))
+                            Text(catLabel(c.id, customCats), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onInk())
+                        }
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(c.total)}\u2069")), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
+                        val frac = maxOf(4, Math.round(c.total / maxCat * 100)).coerceIn(0, 100) / 100f
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(p.brand))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
+        }
+
 
         if (!startAdd) {
         Spacer(Modifier.height(10.dp))
