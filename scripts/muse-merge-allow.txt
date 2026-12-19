@@ -548,3 +548,4 @@ docs/data/microbus-2026-12-20.json  # بيانات ميكروباص: ٨٥٨ خط
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # بند ١٣+٤٠: حقل اختيار واحد في المواصلات بدل ثلاث لغات بصرية
 app/src/main/java/eg/rafeeq/app/ui/kit/Kit.kt  # بند ٣: الحالة المختارة بقت وزن مختلف (ExtraBold/Medium) مش لون بس
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # بند ١٣: حقول المترو بقت TransitSelectField + بند ١١: «{n} دقيقة» بدل حرف «د»
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شرط main: القراءة بل وقتها، والفشل بيقول «مش عارف دلوقتي»

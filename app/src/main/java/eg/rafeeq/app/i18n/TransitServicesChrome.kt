@@ -591,6 +591,11 @@ object TransitServicesChrome {
         "المقاعد دي لحظة القراءة بس — ممكن تتغير. الأخضر فاضي، والرمادي محجوز، والذهبي غير مؤكد." to "These seats are as of the moment they were read only — they may change. Green is free, grey is booked, and gold is unconfirmed.",
         "المقاعد غير مؤكدة — اتأكد وقت الحجز" to "Seats unconfirmed — check when booking",
         "المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز." to "Seats can change after the read, so confirm when booking.",
+        // The reading is stamped with its clock (main, 20 Dec): a count with no time reads as a standing fact.
+        "معرفناش نقرا التوافر." to "We could not read availability.",
+        "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز." to "Read at {time} · seats can change after that, so confirm when booking.",
+        // A failed read names its own state instead of a bare «غير مؤكد» or an English reason code.
+        "مش عارف دلوقتي — الحجز الرسمي مردّش. جرّب تاني بعد شوية، أو راجع الحجز الرسمي بنفسك. ({reason})" to "I don't know right now — the official booking did not answer. Try again shortly, or check the official booking yourself. ({reason})",
         "المكاتب والخدمات القريبة" to "Nearby offices and services",
         "المكان على الخرائط" to "Place on maps",
         "المكان: " to "Place: ",

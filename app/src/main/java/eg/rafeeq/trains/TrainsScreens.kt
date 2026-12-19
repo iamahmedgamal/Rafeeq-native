@@ -1338,7 +1338,16 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                             )
                         }
-                        Text(TransitServicesChrome.tr("المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        // The reading is a moment, not a fact: the count is stamped with the clock it was
+                        // taken at, in Cairo time, so a person can see how old the answer is (main, 20 Dec —
+                        // one reading per train, with its time).
+                        Text(
+                            TransitServicesChrome.tr(
+                                "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز.",
+                                mapOf("time" to ltr(answer.readAt.atZone(CAIRO_ZONE).format(TIME_FORMAT))),
+                            ),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        )
                     }
                     is SeatAvailability.NotFound -> Text(
                         TransitServicesChrome.tr("راجع المحطة — القطار ده مش في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت."),
@@ -1355,7 +1364,10 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         // "bad json") — failureText turns it into the Arabic
                         // sentence the user can act on, or keeps an Arabic
                         // server message as it is.
-                        TransitServicesChrome.tr("راجع الحجز — {reason} مفيش رقم بنعرضه.", mapOf("reason" to FailureText.failureText(answer.reason, Strings.lang, TransitServicesChrome.tr("معرفناش نقرا التوافر دلوقتي.")))),
+                        TransitServicesChrome.tr(
+                            "مش عارف دلوقتي — الحجز الرسمي مردّش. جرّب تاني بعد شوية، أو راجع الحجز الرسمي بنفسك. ({reason})",
+                            mapOf("reason" to FailureText.failureText(answer.reason, Strings.lang, TransitServicesChrome.tr("معرفناش نقرا التوافر."))),
+                        ),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
