@@ -51,7 +51,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 TransitSelectField(TransitServicesChrome.tr("إلى"), TransitServicesChrome.tr("اختار محطة"), stations, selected = to, onSelect = { to = it }) { TransitServicesChrome.tr(it) }
                 if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
                 else if (solved != null) {
-                    if (solved.fare != null) BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م")))) else SoftPill(TransitServicesChrome.tr("التذكرة: غير مؤكدة رسميًا"))
+                    if (solved.fare != null) BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م")))) else SoftPill(TransitServicesChrome.tr("التذكرة: راجع المحطة"))
                     Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12)
                     if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, TransitServicesChrome.tr("ترددي BRT: {from} ← {to}", mapOf("from" to (from), "to" to (to))), solved.fare.toDouble()) })
                 }

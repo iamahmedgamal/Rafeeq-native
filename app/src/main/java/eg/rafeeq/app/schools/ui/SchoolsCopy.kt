@@ -33,7 +33,7 @@ object SchoolsCopy {
     fun heading(count: Int?): String = if (count == null) HEADING else "$HEADING ($count)"
     fun cardAddress(address: String): String = TransitServicesChrome.tr("العنوان: {address}", mapOf("address" to address))
     fun cardFees(fees: String): String = TransitServicesChrome.tr("مصروفات استرشادية: {fees} · راجع المدرسة", mapOf("fees" to fees))
-    fun cardPhone(phone: String): String = TransitServicesChrome.tr("التليفون: {phone} (غير مؤكد)", mapOf("phone" to "\u2066$phone\u2069"))
+    fun cardPhone(phone: String): String = TransitServicesChrome.tr("التليفون: {phone} — اتأكد قبل ما تروح", mapOf("phone" to "\u2066$phone\u2069"))
     fun syncStamp(time: String): String = TransitServicesChrome.tr("· آخر تحديث {time}", mapOf("time" to time))
 
     /** "<type> · <area>", either part dropped when empty. Place names go through the hamza dictionary (display only). */
@@ -69,7 +69,7 @@ object SchoolsCopy {
     val NEAREST_BUSY: String get() = TransitServicesChrome.tr("جاري التحديد...")
     val NEAREST_DENIED: String get() = TransitServicesChrome.tr("مش قادرين نحدد موقعك دلوقتي.")
     val NEAREST_EMPTY: String get() = TransitServicesChrome.tr("الدليل مفيهوش مدارس بإحداثيات متاحة.")
-    val NEAREST_HINT: String get() = TransitServicesChrome.tr("الترتيب بالمسافة التقريبية. إحداثيات كتير من المدارس غير مؤكدة، فاتأكد من العنوان قبل ما تروح.")
+    val NEAREST_HINT: String get() = TransitServicesChrome.tr("الترتيب بالمسافة التقريبية. إحداثيات كتير من المدارس تقريبية، فاتأكد من العنوان قبل ما تروح.")
     val DOCS_HEADING: String get() = TransitServicesChrome.tr("أوراق التجهيز والتنبيهات (علّم على الأوراق فقط):")
     val FLOW_HEADING: String get() = TransitServicesChrome.tr("اختار حالتك:")
     val STEPS_HEADING: String get() = TransitServicesChrome.tr("الخطوات:")

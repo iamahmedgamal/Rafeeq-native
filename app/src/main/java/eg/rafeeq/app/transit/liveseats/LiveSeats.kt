@@ -79,7 +79,7 @@ data class LiveSeatsResult(
         LiveFreshness.LIVE -> null
         LiveFreshness.UNAVAILABLE -> TransitServicesChrome.tr("المقاعد مش متاحة دلوقتي")
         LiveFreshness.STALE -> staleAgeLabelAr(fetchedAt, now) + " · " +
-            TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+            TransitServicesChrome.tr("راجع المحطة — المقاعد تتأكد وقت الحجز")
     }
 }
 

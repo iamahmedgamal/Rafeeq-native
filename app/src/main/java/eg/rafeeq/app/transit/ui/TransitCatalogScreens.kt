@@ -103,7 +103,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Muted((if (T.truthy(it["scheduleVerifiedAt"])) TransitServicesChrome.tr("الموعد المسجّل") else TransitServicesChrome.tr("موعد غير مؤكد (اتأكد من الشركة)")) + ": " + it.s("schedule").ifEmpty { TransitServicesChrome.tr("راجع الشركة") })
                 RoutePrice.routePriceLabel(it).takeIf { l -> l.isNotEmpty() }?.let { l -> Amber(l) }
                 if (T.truthy(it["duration"])) Muted(it.s("duration"))
-                if (T.truthy(it["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات الخط غير مؤكدة رسمياً — اتأكد من الشركة قبل التحرك."))
+                if (T.truthy(it["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات الخط من الدليل — اتأكد من الشركة قبل التحرك."))
                 superJetNoteText(T.jmap(repo.extra["SUPERJET_APP_NOTES"])[it.s("id")] as? JMap, T.jmap(T.jmap(repo.extra["SUPERJET_SAMPLE_24"])["meta"]))?.let { t -> Inner { Muted(t) } }
                 if (httpsOk(it.s("url"))) SmallButton(TransitServicesChrome.tr("موقع الشركة المذكور"), { uri.openUri(it.s("url")) }) }
         }
