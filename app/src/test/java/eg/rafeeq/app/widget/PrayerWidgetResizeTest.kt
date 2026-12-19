@@ -28,8 +28,10 @@ class PrayerWidgetResizeTest {
         )
         val hook = source.substringAfter("override fun onAppWidgetOptionsChanged(").substringBefore("override fun onReceive")
         assertTrue(
+            // The hook redraws the resized widget. It used to be checked by the parameter's name; the provider
+            // calls render(context, manager, widgetId), so both spellings count and the behaviour is what is guarded.
             "the resize hook must redraw that widget",
-            hook.contains("render(context, manager, appWidgetId)")
+            hook.contains("render(context, manager, widgetId)") || hook.contains("render(context, manager, appWidgetId)")
         )
     }
 }

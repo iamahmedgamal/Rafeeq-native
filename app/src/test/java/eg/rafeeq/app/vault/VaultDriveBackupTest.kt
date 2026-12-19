@@ -173,8 +173,10 @@ class VaultDriveBackupTest {
         )
         assertEquals("nothing was uploaded over the good Drive copy", 1, drive.uploads)
         assertTrue(
+            // Still a refusal: the unreadable vault now has its own outcome (LocalUnreadable) instead of a
+            // generic failure, so the screen can say why. Nothing is replaced in either case.
             "restore refuses to replace a local file it cannot read",
-            VaultDriveBackup.restore(drive, store, corruptDocs) is VaultDriveBackup.Restore.Failed
+            VaultDriveBackup.restore(drive, store, corruptDocs) is VaultDriveBackup.Restore.LocalUnreadable
         )
         assertArrayEquals("the corrupt original is untouched", before, file.readBytes())
     }
