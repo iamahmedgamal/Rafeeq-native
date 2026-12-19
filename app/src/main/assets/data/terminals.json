@@ -7,17 +7,17 @@
   "fares": "مفيش أجرة في الداتا: تعريفة المحافظة في حقل tariff بحالتها وصفحتها، والأرقام مش منقولة.",
   "counts": {
    "terminals": 323,
-   "joined": 289,
-   "name": 125,
+   "joined": 292,
+   "name": 128,
    "geo150": 39,
    "name_union": 72,
    "geo_union": 53,
-   "unjoined": 34,
-   "lines": 777,
+   "unjoined": 31,
+   "lines": 779,
    "droppedBeyond1km": 15,
    "joinedByHandReview": 13,
    "nameAr": 147,
-   "joinedByTransliteration": 5
+   "joinedByTransliteration": 8
   },
   "gapReasons": {
    "near_stop_name_differs": "أقرب نهاية خط جوّه 150 متر، بس اسمها مش اسم الموقف (مثال: كوبري، ميدان تاني، وحدة محلية).",
@@ -802,7 +802,9 @@
   "4xf9KaKYJRkSlWjtAzeER": "El-Awayed - Victoria station",
   "EWmI2x176BtYHecDIWm2H": "Bahary (Ras Al-Tin) - Street 45",
   "D7IwqxPBMcEQiGv3sjC3s": "El-Awayed - Victoria station",
-  "BKzwbCqAolUfyoXfpTwIC": "El-Sa'ah (Clock Square) - Sidi Gabir"
+  "BKzwbCqAolUfyoXfpTwIC": "El-Sa'ah (Clock Square) - Sidi Gabir",
+  "P_O_14_CA162": "أول مكرم عبيد - الحي الثامن (مدينة نصر) - التبة",
+  "HgOOTYudP9JvGMJLgyyjz": "ميدان الجيزة - ميدان الكيت كات"
  },
  "terminals": [
   {
@@ -3122,10 +3124,12 @@
    "kind": "موقف",
    "lat": 30.06875,
    "lng": 31.343787,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "P_O_14_CA162"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -3138,9 +3142,10 @@
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
    },
-   "nearestEndM": 54,
-   "nearestEndStop": "Awwal Makram Ebeid",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "Awwal Makram Ebeid",
+   "matchedStopAr": "أول فيصل",
+   "matchedStopDistanceM": 54,
+   "joinEvidence": "الاسم المنشور بالإنجليزي للوقفة (Awwal Makram Ebeid) هو نفس اسم الموقف (Awwel Makram Ebeid) — ترانسليتريشن للاسم العربي «أول مكرم عبيد» — على بعد 54 متر (تحت 150 متر). اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_gcr_134",
@@ -11115,10 +11120,12 @@
    "kind": "موقف",
    "lat": 30.066328,
    "lng": 31.213559,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "HgOOTYudP9JvGMJLgyyjz"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -11131,9 +11138,10 @@
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
    },
-   "nearestEndM": 15,
-   "nearestEndStop": "Kit Kat Square",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "Kit Kat Square",
+   "matchedStopAr": "ميدان كيت كات",
+   "matchedStopDistanceM": 15,
+   "joinEvidence": "الاسم المنشور بالإنجليزي للوقفة (Kit Kat Square) هو نفس اسم الموقف (Kit Kat Square) — ترانسليتريشن للاسم العربي «ميدان الكيت كات» — على بعد 15 متر (تحت 150 متر). اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_gcr_342",
@@ -11307,10 +11315,12 @@
    "kind": "موقف",
    "lat": 30.04592,
    "lng": 31.130052,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "P_O_14_GZ032"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -11323,9 +11333,10 @@
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
    },
-   "nearestEndM": 91,
-   "nearestEndStop": "Nahia",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "Nahia",
+   "matchedStopAr": "ناهية",
+   "matchedStopDistanceM": 91,
+   "joinEvidence": "الاسم المنشور بالإنجليزي للوقفة (Nahia) هو نفس اسم الموقف (Nahia) — ترانسليتريشن للاسم العربي «ناهيا» — على بعد 91 متر (تحت 150 متر). اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_gcr_160",
