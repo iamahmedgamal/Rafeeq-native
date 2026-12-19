@@ -178,28 +178,20 @@ fun filterBusTripsByDepartAfter(trips: List<BusTrip>, afterMinutes: Int?): List<
     }
 }
 
-/** One entry of the board's departure index: the wall-clock hour and how many trips leave in it. */
-data class BusDepartureHour(val hour: Int, val count: Int)
-
 /**
- * The board's departure index (Ahmed, 2026-12-20 data: one route can carry 25 trips — «المسار اللي فيه ٢٥ كارت
- * ما يبقش تمرير أعمى»). The hours that actually have trips, in departure order, each with its count, so the
- * screen can say how many there are and let a finger reach one without scrolling past twenty-five cards.
- * Timeless rows (snapshot boards carry no departure times) never get an hour; [busTimelessCount] counts them so
- * the screen can say that honestly instead of inventing a slot.
+ * The board's departure index over [trips] — the rule itself lives in [BusDepartureIndex], which carries no model
+ * and no Android, so it is unit-tested on its own.
  */
-fun busDepartureHours(trips: List<BusTrip>): List<BusDepartureHour> =
-    trips.mapNotNull { busDepartMinutesOfDay(it.departAt)?.div(60) }
-        .groupingBy { it }.eachCount()
-        .toSortedMap()
-        .map { (hour, count) -> BusDepartureHour(hour, count) }
+fun busDepartureHours(trips: List<BusTrip>): List<BusDepartureHour> = BusDepartureIndex.hours(trips.map { it.departAt })
 
 /** Trips that leave in [hour] (wall clock). Timeless rows never match an hour. */
-fun busTripsInHour(trips: List<BusTrip>, hour: Int): List<BusTrip> =
-    trips.filter { busDepartMinutesOfDay(it.departAt)?.div(60) == hour }
+fun busTripsInHour(trips: List<BusTrip>, hour: Int): List<BusTrip> {
+    val at = BusDepartureIndex.positionsInHour(trips.map { it.departAt }, hour)
+    return at.map { trips[it] }
+}
 
 /** Rows the board cannot place on a clock at all — never hidden, never given a made-up hour. */
-fun busTimelessCount(trips: List<BusTrip>): Int = trips.count { busDepartMinutesOfDay(it.departAt) == null }
+fun busTimelessCount(trips: List<BusTrip>): Int = BusDepartureIndex.timeless(trips.map { it.departAt })
 
 /** Departure order, timeless rows last, then cheapest first. Never reorders equal keys unstably. */
 fun sortBusTrips(trips: List<BusTrip>): List<BusTrip> =
