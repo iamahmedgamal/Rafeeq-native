@@ -297,3 +297,4 @@ app/src/main/res/font/alexandria_ar_800.ttf  # Alexandria ExtraBold 800 (instanc
 app/src/main/java/eg/rafeeq/app/services/ServiceOnline.kt  # جدول شارة أونلاين/زيارة لكل خدمة حيّة (بيانات الأب، 19 ديسمبر)
 app/src/main/assets/data/services-online.json  # ١٠٣ خدمة حيّة بحالة أونلاين/زيارة ومصدرها وتاريخ قراءتها (بيانات الأب، 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/TransitRepo.kt  # يقرا باكدج transitData المنشور قبل res/raw (بند الداتا المتجمّدة، 19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/services/ServiceCatalog.kt  # يقرا باكدج services المنشور قبل المدمج (بند الداتا المتجمّدة، 19 ديسمبر)
