@@ -35,7 +35,12 @@ class TransitRepo(val root: JMap, val extra: JMap) {
         fun load(context: Context): TransitRepo = cached ?: synchronized(this) {
             cached ?: run {
                 fun read(id: Int) = context.resources.openRawResource(id).bufferedReader(Charsets.UTF_8).use { it.readText() }
-                TransitRepo(T.jmap(MiniJson.parse(read(R.raw.transit_data))), T.jmap(MiniJson.parse(read(R.raw.transit_extra)))).also { cached = it }
+                // A dashboard publish first (hash-versioned document), res/raw as the floor — the same order
+                // ServiceCatalog reads in. Until the pack was named in DOCUMENT_PACK_IDS the publish was installed
+                // and never read (main, 19 Dec).
+                val installed = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "transitData")
+                val transitText = installed ?: read(R.raw.transit_data)
+                TransitRepo(T.jmap(MiniJson.parse(transitText)), T.jmap(MiniJson.parse(read(R.raw.transit_extra)))).also { cached = it }
             }
         }
     }

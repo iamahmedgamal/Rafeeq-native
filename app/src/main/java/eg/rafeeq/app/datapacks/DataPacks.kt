@@ -51,6 +51,9 @@ object DataPacks {
         Pack("bus-data", "data/bus-data.json"),
         Pack("train-fares", "data/train-fares.json"),
         Pack("products", "data/products.json"),
+        // transitData ships in res/raw (a build-specific id, not an asset path), so this row carries no bundled
+        // asset: a dashboard publish installs as a document and the loader falls back to res/raw when none has.
+        Pack("transitData", null),
         // transit_data / transit_extra are res/raw today; they join once their
         // loaders read through here (raw ids are build-specific, asset paths are not).
     )
@@ -64,7 +67,14 @@ object DataPacks {
      * The restriction lives here, not only in the updater's loop, so no
      * future caller can cross the two pointer schemes.
      */
-    val DOCUMENT_PACK_IDS: Set<String> = setOf("prayerCard", "cardTemplates", "profileAssets", "customAvatars")
+    val DOCUMENT_PACK_IDS: Set<String> = setOf(
+        "prayerCard", "cardTemplates", "profileAssets", "customAvatars",
+        // services and transitData are published by the dashboard as hash-versioned documents, and until they were
+        // named here the publish reached the server and stopped: the updater only installs ids in this set, so every
+        // data update since 12 December was fetched, verified and dropped (main, 19 Dec). Their loaders read through
+        // readInstalledText, which understands the hash pointer.
+        "services", "transitData",
+    )
 
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published
     // hashes are 32. Anything else is not a version this device will fetch,

@@ -60,7 +60,11 @@ object ServiceCatalog {
     }
 
     private fun loadFresh(context: Context): List<GovernmentService> = runCatching {
-        val text = eg.rafeeq.app.datapacks.DataPacks.readText(context, "services")
+        // readInstalledText first: a dashboard publish arrives as a hash-versioned document, and readText only
+        // understands the int-version pointer over the bundled copy — so the publish was installed and then never
+        // read (main, 19 Dec).
+        val text = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "services")
+            ?: eg.rafeeq.app.datapacks.DataPacks.readText(context, "services")
             ?: context.assets.open("data/services.json").bufferedReader().use { it.readText() }
         val root = JSONObject(text)
         val rows = root.optJSONArray("BUILTIN") ?: JSONArray()
