@@ -277,6 +277,23 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                 Text(TransitServicesChrome.tr("ملقيناش خدمة بالاسم ده"), fontWeight = FontWeight.Bold)
                 Text(TransitServicesChrome.tr("جرّب كلمة تانية أو اسم الجهة."), fontSize = RafeeqType.caption)
             }
+        } else if (query.isBlank() && selectedSource == null) {
+            // The directory reads as sections, not one flat run of 103 rows (main, 19 Dec): every category keeps its
+            // heading and its own rows, so a person can find «الجوازات» by eye instead of filtering chip by chip. A
+            // search or a picked chip still gives one plain result list — there the grouping would only get in the way.
+            filtered.groupBy { it.source.ifBlank { TransitServicesChrome.tr("خدمات تانية") } }
+                .forEach { (section, rows) ->
+                    item(key = "section:$section") {
+                        SectionTitle(TransitServicesChrome.tr(section))
+                    }
+                    items(rows, key = { it.id }) { service ->
+                        Column {
+                            AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                                ServiceListCard(service) { nav.push("service:${service.id}") }
+                            }
+                        }
+                    }
+                }
         } else {
             items(filtered, key = { it.id }) { service ->
                 // A lazy item is not a ColumnScope, and AnimatedVisibility here is the ColumnScope overload.
@@ -593,10 +610,12 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 Spacer(Modifier.height(8.dp))
                 RfCard {
                     ArabicSourceLabel("الملاحظات — المصدر بالعربية")
-                    if (variant?.note?.isNotBlank() == true) Text(variant.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                    // Bullets, not a paragraph (main, 19 Dec): a note is a list of things to know, and a wall of
+                    // text in a caption size is the one shape nobody reads. One sentence per line, marked.
+                    if (variant?.note?.isNotBlank() == true) NoteBullets(variant.note)
                     if (service.note.isNotBlank()) {
                         if (variant?.note?.isNotBlank() == true) Spacer(Modifier.height(RafeeqSpacing.sm))
-                        Text(service.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        NoteBullets(service.note)
                     }
                 }
             }
@@ -1081,4 +1100,21 @@ internal fun OnlineBadge(status: eg.rafeeq.app.services.ServiceOnline.Status?) {
         maxLines = 1,
         modifier = Modifier.clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 2.dp),
     )
+}
+
+/**
+ * A note as its sentences, one per line with a mark (main, 19 Dec): the notes are lists of conditions, and a single
+ * paragraph of them reads as a wall. The text is never rewritten — only split where the source already ended a
+ * sentence — so nothing is added and nothing is lost.
+ */
+@Composable
+internal fun NoteBullets(text: String) {
+    val p = LocalRafeeq.current
+    val parts = text.split(Regex("(?<=[.،؛])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (part in parts) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("•", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText)
+            Text(part, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
+        }
+    }
 }
