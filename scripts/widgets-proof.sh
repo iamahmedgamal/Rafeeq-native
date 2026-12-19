@@ -1999,6 +1999,28 @@ PYCHK
   sleep 2; dump; keep 101-checklist-half-ar; shot 101-checklist-half-ar
   log "proof3 done"
 }
+proof4_phase() {
+  # (أ) ورقة التفسير: أوفرلاي النظام «Viewing full screen» لازم يتقفل الأول، وإلا اللمسة بتضيع عليه.
+  set_lang light ar
+  restart_home
+  navtab prayer
+  sleep 3; dump
+  tap "فهمت" >/dev/null 2>&1 || true
+  tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
+  sleep 12; dump
+  tap "GOT IT" >/dev/null 2>&1 || tap "Got it" >/dev/null 2>&1 || tap "حسناً" >/dev/null 2>&1 || true
+  sleep 2; dump
+  tap "تفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 1200 >/dev/null 2>&1 || true
+  sleep 4; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
+  # (ب) شاشة تسجيل الدخول: مش بنسجّل دخول، بنصوّر الطريق اللي التطبيق بيعرضه.
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+  sleep 2
+  navtab account
+  sleep 4; clear_overlays || true; dump
+  tap "المتابعة بجوجل" >/dev/null 2>&1 || tap "سجّل دخولك" >/dev/null 2>&1 || true
+  sleep 5; dump; keep 150-signin-flow-ar; shot 150-signin-flow-ar
+  log "proof4 done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -2018,6 +2040,7 @@ case "${PHASE:-all}" in
   proof) proof_phase ;;
   proof2) proof2_phase ;;
   proof3) proof3_phase ;;
+  proof4) proof4_phase ;;
   avatar) avatar_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
