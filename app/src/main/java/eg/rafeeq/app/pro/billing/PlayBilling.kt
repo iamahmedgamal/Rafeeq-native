@@ -7,7 +7,6 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
-import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
@@ -127,12 +126,9 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         }
     }
 
-    // Play Billing Library 8 removed the no-argument enablePendingPurchases(). Pro is a subscription, so the
-    // one-time-product flag is what that call used to mean (Google documents the two as equivalent); prepaid
-    // plans are not sold here, so that flag stays off.
     private val client: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(purchasesListener)
-        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+        .enablePendingPurchases()
         .build()
 
     override suspend fun connect() {
@@ -175,16 +171,11 @@ class PlayBillingGateway(context: Context) : BillingGateway {
                 }
             ).build()
         return suspendCancellableCoroutine { cont ->
-            client.queryProductDetailsAsync(params) { result, queried ->
+            client.queryProductDetailsAsync(params) { result, details ->
                 if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                     if (cont.isActive) cont.resume(emptyList())
                     return@queryProductDetailsAsync
                 }
-                // PBL 8 answers with QueryProductDetailsResult instead of a bare list: the products Play
-                // replied for are productDetailsList, and one it could not fetch is reported beside them
-                // (unfetchedProductList) rather than failing the whole call. Prices still come only from
-                // here, never from code.
-                val details = queried.productDetailsList
                 productDetailsById = details.associateBy { it.productId }
                 val products = details.map { d ->
                     val offer = d.subscriptionOfferDetails?.firstOrNull()
