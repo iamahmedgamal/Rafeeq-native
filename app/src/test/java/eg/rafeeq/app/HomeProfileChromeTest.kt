@@ -19,7 +19,7 @@ class HomeProfileChromeTest {
             .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
         fun norm(v: String) = v.replace(Regex("[\\s\\u00A0\\u200F\\u200E]+"), " ").trim()
         val missing = reference.map(::norm).toSet() - HomeProfileChrome.en.keys.map(::norm).toSet()
-        assertTrue("مفاتيح اختفت من HomeProfileChrome: ${missing.sorted().take(20)}", missing.isEmpty())
+        assertTrue("مفاتيح اختفت من HomeProfileChrome: ${missing.sorted().joinToString(" ||| ")}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in HomeProfileChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))
