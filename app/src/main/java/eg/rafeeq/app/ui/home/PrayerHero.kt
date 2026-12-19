@@ -201,11 +201,13 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 }
             }
             if (dateLine != null && occasion != null) {
+                // Muse, 2026-12-19: the occasion line is 12sp normal, like the Ramadan run-up — the date
+                // keeps the card's one bold secondary line and nothing below it competes with the live line.
                 val parts = occasion.split(" · ", limit = 2)
                 Text(androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
-                    if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942).copy(alpha = 0.85f))); append(parts[0]); pop()
+                    if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White.copy(alpha = 0.85f))); append(parts[1]); pop() }
+                }, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             }
             // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within
