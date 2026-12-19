@@ -145,3 +145,4 @@ app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileHeaderStudioShotTest.kt  # ل
 app/src/main/java/eg/rafeeq/app/support/TicketRules.kt  # import ناقص لـHomeProfileChrome (كان بيكسر الكومبايل)
 app/src/main/java/eg/rafeeq/app/transit/MetroFare.kt  # import ناقص لـTransitServicesChrome (كان بيكسر الكومبايل)
 app/src/test/java/parity/worship/WorshipParityTest.kt  # توثيق التباعد المتعمد التاني (إملاء غدًا) في هيدر الحارس
+app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt  # نص بند الدفع بصيغة أحمد: Pay the way that suits you

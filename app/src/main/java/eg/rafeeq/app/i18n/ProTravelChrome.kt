@@ -70,7 +70,7 @@ object ProTravelChrome {
         "مش قادرين نوصل لجوجل بلاي دلوقتي" to "We can't reach Google Play right now",
         "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "Subscriptions in this version go through Google Play. Make sure you're online and signed in to your Google account on this device, then try again. If you subscribed before, restore your purchases with the button below.",
         "1 · اختر الباقة" to "1 · Choose a plan",
-        "2 · ادفع بالطريقة اللي تناسبك" to "2 · Pay your way",
+        "2 · ادفع بالطريقة اللي تناسبك" to "2 · Pay the way that suits you",
         "3 · ارفع صورة التحويل" to "3 · Upload the transfer screenshot",
         "مختارة" to "Selected",
         "اضغط للاختيار" to "Tap to select",
