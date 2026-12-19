@@ -89,3 +89,6 @@ app/src/main/java/eg/rafeeq/app/i18n/VaultChrome.kt  # سطر مرآة الخز�
 app/src/main/java/eg/rafeeq/app/transit/GovernorateTerminals.kt  # مواقف الجمهورية (باتش 62aefc5b) — ميوز مالهاش نسخة
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitCatalogScreens.kt  # المواقف دخلت شاشة كتالوج النقل (باتش 62aefc5b)
 app/src/test/java/eg/rafeeq/app/transit/GovernorateTerminalsTest.kt  # تستات المواقف (٨) من باتش 62aefc5b
+app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # شاشة الورقة (باتش papers-native 15b1124f) — ميوز مالهاش نسخة
+app/src/main/java/eg/rafeeq/app/services/ui/PaperScreen.kt  # شاشة الورقة: نفس أشكال ServiceDetail بالحرف (باتش 15b1124f)
+app/src/test/java/eg/rafeeq/app/PaperGuideTest.kt  # تستات جدول الورقة ← الخدمة (باتش 15b1124f)
