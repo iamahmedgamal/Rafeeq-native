@@ -14,28 +14,15 @@ import eg.rafeeq.app.i18n.WorshipChrome
  * accepted when formatting, and the wall-clock conversion goes through the zone.
  */
 object PrayerCalendar {
-    val PRAYER_KEYS = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+    val PRAYER_KEYS = Prayers.KEYS
     /**
      * Worship.jsx:800. The times card lists six rows, sunrise among them; Worship.jsx:801 fardNames is the five
      * that are prayed, and that shorter list is what the "x / 5 فروض" tracker counts. The port had only the five
      * and used them for both, so الشروق disappeared from the times card.
      */
-    val TIMES_LIST get() = listOf(
-        "Fajr" to WorshipChrome.tr("الفجر"),
-        "Sunrise" to WorshipChrome.tr("الشروق"),
-        "Dhuhr" to WorshipChrome.tr("الظهر"),
-        "Asr" to WorshipChrome.tr("العصر"),
-        "Maghrib" to WorshipChrome.tr("المغرب"),
-        "Isha" to WorshipChrome.tr("العشاء")
-    )
+    val TIMES_LIST get() = Prayers.KEYS_WITH_SUNRISE.map { it to WorshipChrome.tr(Prayers.arabicOf(it)) }
 
-    val PRAYER_LIST get() = listOf(
-        "Fajr" to WorshipChrome.tr("الفجر"),
-        "Dhuhr" to WorshipChrome.tr("الظهر"),
-        "Asr" to WorshipChrome.tr("العصر"),
-        "Maghrib" to WorshipChrome.tr("المغرب"),
-        "Isha" to WorshipChrome.tr("العشاء")
-    )
+    val PRAYER_LIST get() = Prayers.KEYS.map { it to WorshipChrome.tr(Prayers.arabicOf(it)) }
     val EGYPT: ZoneId = ZoneId.of("Africa/Cairo")
 
     private val DATE_KEY = Regex("^\\d{4}-\\d{2}-\\d{2}$")

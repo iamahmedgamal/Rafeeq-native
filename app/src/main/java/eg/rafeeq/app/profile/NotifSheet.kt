@@ -38,7 +38,7 @@ import eg.rafeeq.app.ui.theme.subtleText
 
 val ADHAN_STYLE_OPTIONS = listOf("voice" to HomeProfileChrome.tr("تنبيه صوتي باسم الصلاة"), "silent" to HomeProfileChrome.tr("تنبيه صامت"))
 val APP_TONE_OPTIONS = listOf("default" to HomeProfileChrome.tr("النغمة الافتراضية للموبايل"))
-val PRAYER_ROWS = listOf("Fajr" to HomeProfileChrome.tr("الفجر"), "Dhuhr" to HomeProfileChrome.tr("الظهر"), "Asr" to HomeProfileChrome.tr("العصر"), "Maghrib" to HomeProfileChrome.tr("المغرب"), "Isha" to HomeProfileChrome.tr("العشاء"))
+val PRAYER_ROWS = eg.rafeeq.app.worship.Prayers.KEYS.map { it to HomeProfileChrome.tr(eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it)) }
 val PRAYER_MODE_OPTIONS = listOf("adhan" to HomeProfileChrome.tr("صوت"), "silent" to HomeProfileChrome.tr("صامت"), "off" to HomeProfileChrome.tr("إيقاف"))
 /** HEALTH_FEATURES is false on this build, so the family advice row is not offered. */
 val SMART_CAT_ROWS = listOf(

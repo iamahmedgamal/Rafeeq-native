@@ -28,14 +28,15 @@ import android.os.Build
 object NotifChannels {
     fun withVibSuffix(id: String, vib: Boolean) = if (vib) id else "${id}_novib"
 
-    /** prayer key, Arabic label, channel prefix. */
-    val PRAYERS = listOf(
-        Triple("Fajr", "الفجر", "rafeeq_prayer_voice_fajr_v7"),
-        Triple("Dhuhr", "الظهر", "rafeeq_prayer_voice_dhuhr_v7"),
-        Triple("Asr", "العصر", "rafeeq_prayer_voice_asr_v7"),
-        Triple("Maghrib", "المغرب", "rafeeq_prayer_voice_maghrib_v7"),
-        Triple("Isha", "العشاء", "rafeeq_prayer_voice_isha_v7"),
-    )
+    /**
+     * prayer key, Arabic label, channel prefix. The keys and names come from
+     * [eg.rafeeq.app.worship.Prayers]; the prefix is derived from the key, which is the same string the five
+     * channels have always used (fajr, dhuhr, asr, maghrib, isha). A channel id is permanent once a phone has
+     * it, so the derivation is pinned by a test rather than trusted.
+     */
+    val PRAYERS = eg.rafeeq.app.worship.Prayers.KEYS.map {
+        Triple(it, eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it), "rafeeq_prayer_voice_${it.lowercase()}_v7")
+    }
 
     /** The v6 ids, created with no custom sound; deleted on upgrade. */
     private val LEGACY_PRAYER_CHANNELS = listOf(

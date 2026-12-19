@@ -30,7 +30,8 @@ object NotifPrefsStore {
     const val KEY = "rfq_notif_prefs"
     const val REMOTE_AUDIO_KEY = "rfq_remote_audio_cfg"
     const val MIGRATION_KEY = "rfq_notif_migrated_v2_10"
-    val PRAYER_KEYS = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+    /** The five keys live in [eg.rafeeq.app.worship.Prayers]; this name stays for the callers that use it. */
+    val PRAYER_KEYS = eg.rafeeq.app.worship.Prayers.KEYS
     val ADVICE_CATS = listOf("smartAdhkar", "smartFasting", "smartServices", "smartFamily", "smartGeneral")
     private val ADVICE_CAT_DEFAULTS = mapOf("smartAdhkar" to "silent", "smartFasting" to "silent", "smartServices" to "off", "smartFamily" to "off", "smartGeneral" to "off")
     val APP_TONE_IDS = listOf("tone1", "tone2", "tone3", "tone4", "tone5", "tone6", "default")

@@ -47,7 +47,7 @@ enum class HighLatitudeRule(
 }
 
 object HighLatitude {
-    private val ORDER = listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
+    private val ORDER = Prayers.KEYS_WITH_SUNRISE
 
     private fun minutesOf(value: String?): Int? {
         // Anchored to a real clock value (24:xx is a next-day sunset): an

@@ -25,7 +25,8 @@ import java.time.ZoneId
 object PrayerScheduler {
     const val BASE_ID = 9200
     const val DAYS = 7
-    val PRAYERS = listOf("Fajr" to "الفجر", "Dhuhr" to "الظهر", "Asr" to "العصر", "Maghrib" to "المغرب", "Isha" to "العشاء")
+    /** Key and untranslated name come from [eg.rafeeq.app.worship.Prayers]; the alarm ids stay here. */
+    val PRAYERS = eg.rafeeq.app.worship.Prayers.KEYS.map { it to eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it) }
 
     /**
      * [adhanRawName] is the bundled raw-resource name (without the extension) of the recording to play for this
