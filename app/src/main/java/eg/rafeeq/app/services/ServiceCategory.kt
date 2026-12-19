@@ -10,6 +10,9 @@ package eg.rafeeq.app.services
  * «خدمات تانية», which is a real answer and not a guess.
  */
 object ServiceCategory {
+    /** The bucket that is a real answer, not a guess: a form with no section of its own. */
+    const val OTHER = "خدمات تانية"
+
     /** The order the sections appear in: the ones people come for first. */
     val order = listOf(
         "جوازات وسفر",
@@ -24,9 +27,6 @@ object ServiceCategory {
         "عمل وشركات",
         OTHER,
     )
-
-    /** The bucket that is a real answer, not a guess: a form with no section of its own. */
-    const val OTHER = "خدمات تانية"
 
     /**
      * The words each section is read by. They are matched against a normalised text, so the rule says «رقم قومي»
