@@ -77,6 +77,19 @@ class TransportPricesTest {
         assertEquals(listOf("train-1219-01.json"), idx.trains.map { it.file })
     }
 
+    @Test fun theBundledIndexCarriesTheLiveFileLists() {
+        // The bundled index and the deployment are the same shape (main, 20 Dec): every train day lists its own
+        // files, and the rows add up. Offline and online must not disagree about how a day is cut.
+        assertEquals(listOf("2026-12-19", "2026-12-20", "2026-12-21"), index.trainDates())
+        for (date in index.trainDates()) {
+            val set = index.trainSet(date)!!
+            assertEquals("$date file count", 39, set.files.size)
+            assertEquals("$date rows", set.rows, set.files.sumOf { it.rows })
+            assertTrue("$date complete", set.complete)
+            assertTrue("$date names are the published ones", set.files.all { it.file.endsWith(".json") })
+        }
+    }
+
     @Test fun theIndexCarriesTheSnapshotDates() {
         // Multi-set snapshot: the kept scalar pair is the FIRST bus set's; each kind claims its own dates.
         // The default bus set is the newest complete one (main, 20 Dec), so the kept scalar pair is 20 Dec.

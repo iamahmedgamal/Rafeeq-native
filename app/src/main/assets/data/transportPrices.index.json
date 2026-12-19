@@ -71,7 +71,204 @@
      "fetchedAt": "2026-12-18",
      "fetchedFrom": "2026-12-18",
      "fetchedTo": "2026-12-18",
-     "rows": 19876
+     "rows": 19876,
+     "files": [
+      {
+       "name": "train-01.json",
+       "rows": 432,
+       "sha256": "f1dadeca98fef5e127e8f0610b4d82e599584e8424ae7e5182f4256e093b8e04"
+      },
+      {
+       "name": "train-02.json",
+       "rows": 582,
+       "sha256": "ea539f7956a7d8dd2fe164720344fc39c2a10e1caf6a92d2f7b7708231618625"
+      },
+      {
+       "name": "train-03.json",
+       "rows": 535,
+       "sha256": "cdcc72ef1decc8043b69f5f027bf60895739455fc556dc4a62a193724e79a372"
+      },
+      {
+       "name": "train-04.json",
+       "rows": 596,
+       "sha256": "87d9024ef0154a3aae43b5a4781b1fe3c3b735ea8e1f5713250c74524999efb2"
+      },
+      {
+       "name": "train-05.json",
+       "rows": 893,
+       "sha256": "f3d67ae80e8c379fda84174e4850275d45f1f0484d87fb159c858208ce111857"
+      },
+      {
+       "name": "train-06.json",
+       "rows": 567,
+       "sha256": "5f281c8b52b2a7528cd706ec099253831e7d263a33cd99a7652a27218cdf51ef"
+      },
+      {
+       "name": "train-07.json",
+       "rows": 735,
+       "sha256": "16a45248ae83c4d3bc7bdea43371046c687904f99576656219773df5678023e1"
+      },
+      {
+       "name": "train-08.json",
+       "rows": 430,
+       "sha256": "fe7d8a5b76bb4d60779b13126383d854af37ae7ac9446082c3525e5f261fdeb6"
+      },
+      {
+       "name": "train-09.json",
+       "rows": 917,
+       "sha256": "5b9c0dfa399bf01709436289db6124b4433faca431730b2b5f24e22d11f7abf3"
+      },
+      {
+       "name": "train-10.json",
+       "rows": 74,
+       "sha256": "c9e3911303bece836b286249b3f6405dafc11a2dfa36aba6c5e3fa7f3776cfbc"
+      },
+      {
+       "name": "train-11.json",
+       "rows": 1243,
+       "sha256": "17f799d975d75c17b6009ce900f5e4fb08a8e04a84a2c8cafc10dc6f4cecdf0d"
+      },
+      {
+       "name": "train-12.json",
+       "rows": 401,
+       "sha256": "6dadb2e1f076d299766dc4b583a815982b853317ee839fa53ec99f2a335e9e5b"
+      },
+      {
+       "name": "train-13.json",
+       "rows": 63,
+       "sha256": "6c65955590792e396c6839ccfde81e249c3f8dbb6b9e28a3ba83188d50eb4bf1"
+      },
+      {
+       "name": "train-14.json",
+       "rows": 847,
+       "sha256": "3293b52505d49faddd7a83060914c7fd0898e6c49ab2dcdc8f0b8a1aa49c0252"
+      },
+      {
+       "name": "train-15.json",
+       "rows": 245,
+       "sha256": "83eedf06e8fb9f1d55806301d61c6e8c69c39ead3893027cc0b8cc46a4561069"
+      },
+      {
+       "name": "train-16.json",
+       "rows": 261,
+       "sha256": "cc8dc9d4a044f070ae5dad3c22bf24e1c80c0ca31ef08f113f8cef98c3b7fddc"
+      },
+      {
+       "name": "train-17.json",
+       "rows": 432,
+       "sha256": "07cce30ee414f8a9e283bf8152a261e7fa726648e9aa360d93f84be42d856e82"
+      },
+      {
+       "name": "train-18.json",
+       "rows": 749,
+       "sha256": "fe9c12514abec8a8fde52ea4cde450e5859730e40ecdec25ea3d3a1950f2a3a5"
+      },
+      {
+       "name": "train-19.json",
+       "rows": 268,
+       "sha256": "97844c9a087a06f9857874c0e8bb0d9798358b86476a44abf751f68527373308"
+      },
+      {
+       "name": "train-20.json",
+       "rows": 54,
+       "sha256": "ef8cb51afa229b1883f255a33b7448961e99b5fdf6ff711008ab058281ee5692"
+      },
+      {
+       "name": "train-21.json",
+       "rows": 605,
+       "sha256": "8646731d5734872628a6281eb2108e1cfad7359fce60065bcbfddf3d730ae105"
+      },
+      {
+       "name": "train-22.json",
+       "rows": 391,
+       "sha256": "bb09f2f455e7df4c7e78e07d9d03e4e62d57ead65d745e1d8c7c93b86f25b507"
+      },
+      {
+       "name": "train-23.json",
+       "rows": 401,
+       "sha256": "36c2d9c10ef2543eb168335c89a91c85dc93ebda34dae6b7e30a4d80f13bc56f"
+      },
+      {
+       "name": "train-24.json",
+       "rows": 35,
+       "sha256": "c8e12da89f037ee57b72d26951f83a78e40add1fcff25fa76629d359656d34af"
+      },
+      {
+       "name": "train-25.json",
+       "rows": 843,
+       "sha256": "2c432da6e51305e8a4fcbf92e0c7d1708fd42620c02fdbfaa98209b48c851a58"
+      },
+      {
+       "name": "train-26.json",
+       "rows": 562,
+       "sha256": "41e9f5e842d98c94e835db54ff96b68ae94bc0579201f4fdfd745fa78603c609"
+      },
+      {
+       "name": "train-27.json",
+       "rows": 887,
+       "sha256": "53d6f6a5dd534ca04c1f71079ac8054251e9264959f6e5381075f54abd5b5d60"
+      },
+      {
+       "name": "train-28.json",
+       "rows": 601,
+       "sha256": "5950f420ac3023364f0bb2d84e51d8157147273b7a4c3a99f7d7c1b4c3f25de1"
+      },
+      {
+       "name": "train-29.json",
+       "rows": 590,
+       "sha256": "11bbf99af7f23075980d3c545fc02ae988eebaf401df24cf4fe70cc52dd9e7fb"
+      },
+      {
+       "name": "train-30.json",
+       "rows": 611,
+       "sha256": "ddc387d420a95bf247a8dcc8ef6fc0014935a3b5b9cf0ed0fbaae4410bc9b6d9"
+      },
+      {
+       "name": "train-31.json",
+       "rows": 735,
+       "sha256": "1c564066c48ac7f644897af31447dc899ccebfb03d26c5f528bda440ff876520"
+      },
+      {
+       "name": "train-32.json",
+       "rows": 457,
+       "sha256": "d298d73ced03e480f2f9819644bae8598f964468c17d12e0fbac3c978bbdc07d"
+      },
+      {
+       "name": "train-33.json",
+       "rows": 251,
+       "sha256": "a2d9c085aaafab5041326676926d371b1b1abf64e7e39f9a6cdb167bf4d715ee"
+      },
+      {
+       "name": "train-34.json",
+       "rows": 241,
+       "sha256": "f9d34395965377a83240b4c12bd503be84e36a85776742fb137b9acc9777f169"
+      },
+      {
+       "name": "train-35.json",
+       "rows": 456,
+       "sha256": "8ee0d7efe575e1b7d5fdd9930cb5e8d4843aeaded85b8bfc6fb8c8ac9cf4665b"
+      },
+      {
+       "name": "train-36.json",
+       "rows": 582,
+       "sha256": "31c1746b37f9438bf1764e1bb7621258cb30048b5ec5401bcb4661ee97343e93"
+      },
+      {
+       "name": "train-37.json",
+       "rows": 484,
+       "sha256": "67da916ecb41587909c6d598fdfc147c5e57c3ef4fa3425fbbad13494496bc46"
+      },
+      {
+       "name": "train-38.json",
+       "rows": 62,
+       "sha256": "3aeedfc95dfd93f1290a4c45ca600acb6a27fb0311ecb3a434c3fc79341bd4cd"
+      },
+      {
+       "name": "train-39.json",
+       "rows": 758,
+       "sha256": "ff047ec90983bf3e641bc7598c3d68ba6869975161fc4db9d4a0e6d8ded5d686"
+      }
+     ]
     },
     "2026-12-20": {
      "travelDate": "2026-12-20",
@@ -79,7 +276,204 @@
      "fetchedFrom": "2026-12-20",
      "fetchedTo": "2026-12-20",
      "rows": 9919,
-     "readFinishedAt": "2026-12-20T00:53+02:00"
+     "readFinishedAt": "2026-12-20T00:53+02:00",
+     "files": [
+      {
+       "name": "train-1220-01.json",
+       "rows": 171,
+       "sha256": "776fb8c933053924f03eac0a4ea5bd0704d200e74a897fa1102cfdbb62e60d5d"
+      },
+      {
+       "name": "train-1220-02.json",
+       "rows": 274,
+       "sha256": "d0193e506482e8a5a0421d8deee7a43951673a421983eb8b577813e520696b26"
+      },
+      {
+       "name": "train-1220-03.json",
+       "rows": 260,
+       "sha256": "387da209df4bbd0d6cc7937f11e13446b72567e78bcbf50b5eec13bf08767eeb"
+      },
+      {
+       "name": "train-1220-04.json",
+       "rows": 361,
+       "sha256": "b0aecee67145dd4b2c1e77e89b92086b9df950cf09e439667342127831c6a0e6"
+      },
+      {
+       "name": "train-1220-05.json",
+       "rows": 417,
+       "sha256": "a27419ce24f428d6b3b590ad1be6efa2c5f04e491981b9e52c6b234df9e32c32"
+      },
+      {
+       "name": "train-1220-06.json",
+       "rows": 345,
+       "sha256": "a6bffd4c451a188c193a6567d2efd0d0c4867449e88a41f00f6548b1a5844c03"
+      },
+      {
+       "name": "train-1220-07.json",
+       "rows": 252,
+       "sha256": "6815a8a49cd0e2e5984ce3d4cab622b3392e4a59c492748d0e8a140b3e98a0b3"
+      },
+      {
+       "name": "train-1220-08.json",
+       "rows": 186,
+       "sha256": "308136d31cb84013dc810bf4a40b89bd2d8e80431db5acbdee3dd403c05cf2e9"
+      },
+      {
+       "name": "train-1220-09.json",
+       "rows": 505,
+       "sha256": "a0b6ba287a517baed55b203c998b7b9f3159ba5329e26b1bd763f6819a66df64"
+      },
+      {
+       "name": "train-1220-10.json",
+       "rows": 36,
+       "sha256": "895e71eac6504ad166d4dd045cb6aa989d70bab9309e240e22f6f01958583e46"
+      },
+      {
+       "name": "train-1220-11.json",
+       "rows": 683,
+       "sha256": "681a2eff0bc68006cd18a0f85d32f5cec04dd08e0eeb79f3a7cbd45b3bc375ce"
+      },
+      {
+       "name": "train-1220-12.json",
+       "rows": 193,
+       "sha256": "3082139fa8ff7f73ac24a996304799a79a5af5c558665db3f25c2b84040a6992"
+      },
+      {
+       "name": "train-1220-13.json",
+       "rows": 26,
+       "sha256": "aa136fe2f1384c8b9d17aaaea8edcecd57951da342590eac5e222fd09a46a12f"
+      },
+      {
+       "name": "train-1220-14.json",
+       "rows": 446,
+       "sha256": "fa39604b9aca4ae625c1c44c3cd12c78c12944b11c3292c6c8a000df11c19717"
+      },
+      {
+       "name": "train-1220-15.json",
+       "rows": 130,
+       "sha256": "cb3dfe8c51ae32d11f9fd286593715b5de5a175b20746e9f517f4f92a1a94469"
+      },
+      {
+       "name": "train-1220-16.json",
+       "rows": 147,
+       "sha256": "88363f23741603a7d91f3a0e62fcecf718e1c582a63f7d9997ce3136c55715d6"
+      },
+      {
+       "name": "train-1220-17.json",
+       "rows": 255,
+       "sha256": "07082870e7665dff5915a9b6e577ac6b53d0a32a72fe4498b7effb9c0115350c"
+      },
+      {
+       "name": "train-1220-18.json",
+       "rows": 389,
+       "sha256": "6e1c6dbf86ae5edd59bb8903d081b145f8c2155e70d3771e871f0615c7c56b91"
+      },
+      {
+       "name": "train-1220-19.json",
+       "rows": 142,
+       "sha256": "7c7c4a7365fb30a51b79673539ca0e1b633b8afd95457d1e255df6daeae59b5b"
+      },
+      {
+       "name": "train-1220-20.json",
+       "rows": 29,
+       "sha256": "69b705af146aad66e83ea7094157f33fcac843ed320158d7581cfbe9204fb1a8"
+      },
+      {
+       "name": "train-1220-21.json",
+       "rows": 270,
+       "sha256": "cb241c0c35e6f8411674e6d6979bb82167059cb6c2ac8d82349996ee2721822d"
+      },
+      {
+       "name": "train-1220-22.json",
+       "rows": 172,
+       "sha256": "6dab55b7749fddb35f11c1ce8f4ce3f9ae9fe861620ae760f4d2717e0211bdb8"
+      },
+      {
+       "name": "train-1220-23.json",
+       "rows": 225,
+       "sha256": "739d4f81f5721bc718961b04b720aef9531b422f9d5b6095e87818e9d71d3a40"
+      },
+      {
+       "name": "train-1220-24.json",
+       "rows": 24,
+       "sha256": "b514cd81962f803f5883fc1da3bf80da1aaf4aa24492db0219e07c7b5552ef0f"
+      },
+      {
+       "name": "train-1220-25.json",
+       "rows": 356,
+       "sha256": "91321090f18b96519592068f6d2439fa68b1ddb133500b0576d1faf769099947"
+      },
+      {
+       "name": "train-1220-26.json",
+       "rows": 339,
+       "sha256": "ab898eca911d5dd588560c9f8435654f2c4569b0922d591e7df197db71b57c3b"
+      },
+      {
+       "name": "train-1220-27.json",
+       "rows": 464,
+       "sha256": "672c7eed206603fa272137ceffc64eab3f9ae1d3d21132944212891ed72df3c9"
+      },
+      {
+       "name": "train-1220-28.json",
+       "rows": 306,
+       "sha256": "09de22ac978cb2044172bc42fd5e11301e3e75492f0cf5decac90b823a60d68a"
+      },
+      {
+       "name": "train-1220-29.json",
+       "rows": 368,
+       "sha256": "8a446b72c9344533c5d474e62fefabe475efcba6a5964be52b7a3659f77b30cb"
+      },
+      {
+       "name": "train-1220-30.json",
+       "rows": 298,
+       "sha256": "bb582165d158576d946cb6f5c796218fe8f10e3b902d413469d4a392445184b2"
+      },
+      {
+       "name": "train-1220-31.json",
+       "rows": 271,
+       "sha256": "806d3d45d5c1ddad83d1dc3708b8a1f8ab1943b1a99fb05292be4da94086a3b4"
+      },
+      {
+       "name": "train-1220-32.json",
+       "rows": 149,
+       "sha256": "abac59d5ef78b282c4dcbb871670de378b759f8467ca8954208c43af9f3b529d"
+      },
+      {
+       "name": "train-1220-33.json",
+       "rows": 153,
+       "sha256": "c7e049f53ffc45af464a5789c6c45c2ab5a48832cd98e85c66e9351d914e9fb6"
+      },
+      {
+       "name": "train-1220-34.json",
+       "rows": 140,
+       "sha256": "95aca19f03fd6254282fb5e49ed6df8588d54aa770803b7bd937c9b2c57f498e"
+      },
+      {
+       "name": "train-1220-35.json",
+       "rows": 243,
+       "sha256": "310da9e76f824c656004251679f633542753f93c03e83e8769638f7c8c6b899c"
+      },
+      {
+       "name": "train-1220-36.json",
+       "rows": 317,
+       "sha256": "ed6d9f14b85f3d68c5e27bb7dd46848f849fa3ca9f9a2f7f17a4e7d64c2df06d"
+      },
+      {
+       "name": "train-1220-37.json",
+       "rows": 252,
+       "sha256": "e1747d0bf51caaafa15c65bc71ead35c5da4f427aadce18d41262bd327d20ff5"
+      },
+      {
+       "name": "train-1220-38.json",
+       "rows": 26,
+       "sha256": "5a61636a0406c70a8e3e27f0100fd60693a10a398e745420b35b89b1552820db"
+      },
+      {
+       "name": "train-1220-39.json",
+       "rows": 299,
+       "sha256": "fccfc9eb6b8cc9c4efbb80ede88710e0cb76fe87753310f2c57b2eeab1f66893"
+      }
+     ]
     },
     "2026-12-21": {
      "travelDate": "2026-12-21",
@@ -88,7 +482,204 @@
      "fetchedTo": "2026-12-20",
      "rows": 19924,
      "readStartedAt": "2026-12-20T01:21:12+02:00",
-     "readFinishedAt": "2026-12-20T01:39:14+02:00"
+     "readFinishedAt": "2026-12-20T01:39:14+02:00",
+     "files": [
+      {
+       "name": "train-1221-01.json",
+       "rows": 432,
+       "sha256": "c2d0a2e9e1e3fe5fe0bd80a929f07983be1c297f41fba5af1f8aa38a0be60a5d"
+      },
+      {
+       "name": "train-1221-02.json",
+       "rows": 593,
+       "sha256": "aa1fdd1bcb74816aa4805948f85a240e93761f0b578384dba18d39b6cf278384"
+      },
+      {
+       "name": "train-1221-03.json",
+       "rows": 535,
+       "sha256": "0a4ab93e47148dcadf3ddf8e15fdb4d9e432712cee191702f5f102f6edafafcc"
+      },
+      {
+       "name": "train-1221-04.json",
+       "rows": 607,
+       "sha256": "59fa77c66fc958858fa3bea90bf1f80bdbec31667fc608022390d1314491f561"
+      },
+      {
+       "name": "train-1221-05.json",
+       "rows": 895,
+       "sha256": "ae8ea3dded5de69c9ecac584c232a0c8a49e7336d17e631a5b1d38c9ac4a1117"
+      },
+      {
+       "name": "train-1221-06.json",
+       "rows": 564,
+       "sha256": "7f3ce0f819f2cdd076891e2bdf8bf70a8b1fc5bc886e2867f4df4d5956c903cf"
+      },
+      {
+       "name": "train-1221-07.json",
+       "rows": 746,
+       "sha256": "4f446d5c1fc8001ec01020dd216641226b9e23e68f2cfdcee4fabb08ae488c4c"
+      },
+      {
+       "name": "train-1221-08.json",
+       "rows": 430,
+       "sha256": "b94099229e925bc1906e4ff665a49d242de3bff4222a0b49f9eaabf313125a3f"
+      },
+      {
+       "name": "train-1221-09.json",
+       "rows": 915,
+       "sha256": "98928a1c561e2d1f1f2ab8508d787383f2c56a3c632750d976b6636b7c9f0881"
+      },
+      {
+       "name": "train-1221-10.json",
+       "rows": 74,
+       "sha256": "581b6acfec141d5ce94cdd2c7ec683ae1541b988321b67c9e99b25b257c5e44f"
+      },
+      {
+       "name": "train-1221-11.json",
+       "rows": 1242,
+       "sha256": "11acb50e683880229be8b104d1b9cd1cf11230f6ed541ce5e4df017b7ad16b91"
+      },
+      {
+       "name": "train-1221-12.json",
+       "rows": 401,
+       "sha256": "ba4ce7d4f039c73a82799063ed7d2eed80e9620778416eef1c7bb647056fecd5"
+      },
+      {
+       "name": "train-1221-13.json",
+       "rows": 63,
+       "sha256": "eb93442363d1281c8ed47556506f7b8986a22a3c247aef3ac7d88673e2b84d70"
+      },
+      {
+       "name": "train-1221-14.json",
+       "rows": 847,
+       "sha256": "e12eafc4450d28326cdf5fdf9e7e9762c5a8dc1c5db612b7c1ba8785f87da570"
+      },
+      {
+       "name": "train-1221-15.json",
+       "rows": 245,
+       "sha256": "1bbb79ec0590d73433199c06c60b2e61bd450056c8830d024efc133a59f91716"
+      },
+      {
+       "name": "train-1221-16.json",
+       "rows": 261,
+       "sha256": "2b2027eb41dc5855fd26789c27302387fb515830510589ad2ca22aac7d7e1980"
+      },
+      {
+       "name": "train-1221-17.json",
+       "rows": 432,
+       "sha256": "e8bf3a242f63fbbb405ad8e05ad5177ecd39ff99ffe51669d5c55fc2d2e8527d"
+      },
+      {
+       "name": "train-1221-18.json",
+       "rows": 749,
+       "sha256": "320b61f862c30ec37f8d237b6c2683203b511df207ca6a9ba13df7e4e36f2c35"
+      },
+      {
+       "name": "train-1221-19.json",
+       "rows": 268,
+       "sha256": "38211e9fcf2a2dbb6897622937a2b6931e5fe52149333268bf904d4857cf9f0e"
+      },
+      {
+       "name": "train-1221-20.json",
+       "rows": 54,
+       "sha256": "9c8bc371886636834a5948541ad23869d94d5e745645881579279f66736aa022"
+      },
+      {
+       "name": "train-1221-21.json",
+       "rows": 605,
+       "sha256": "d3ff0198db7c098cc7e84186272f91d2c827aad29484187e78610be1558cfb1b"
+      },
+      {
+       "name": "train-1221-22.json",
+       "rows": 391,
+       "sha256": "6c528b10021c3c7501ae2ffeb8500b95872ddc7d8144ad56b2a98f95f279f525"
+      },
+      {
+       "name": "train-1221-23.json",
+       "rows": 401,
+       "sha256": "38c1dbdbe3b048cb54fd847c4edf8eea8e435e1224eada11eeb3dcf4f40a0851"
+      },
+      {
+       "name": "train-1221-24.json",
+       "rows": 35,
+       "sha256": "cd91766a386769df3b96bac3412d8b869c31eb9c2ca8df2977c4ba845227778a"
+      },
+      {
+       "name": "train-1221-25.json",
+       "rows": 844,
+       "sha256": "27ae0a2d6e9f455c3b0e08c76d0b0b74ef141fddba1ff7c9411f6cb652dda13a"
+      },
+      {
+       "name": "train-1221-26.json",
+       "rows": 560,
+       "sha256": "a9b58872a8d6dcc429eee46ca8d45726a0867f9e130fd56402dedab67748ec4a"
+      },
+      {
+       "name": "train-1221-27.json",
+       "rows": 886,
+       "sha256": "80974567dd7fd4a3ffc47fb7d8bf4deb5e0bc390c72f8c51ff33b1bf323f049f"
+      },
+      {
+       "name": "train-1221-28.json",
+       "rows": 601,
+       "sha256": "d53868cc48e37414237184f9a9d31b0cffc9e99cc5638a9312033ffbf26c5d9c"
+      },
+      {
+       "name": "train-1221-29.json",
+       "rows": 589,
+       "sha256": "048a1b897e38c5d77b01956ad46e73ff4a788fd0ec6fed70c55e09fc343f3de6"
+      },
+      {
+       "name": "train-1221-30.json",
+       "rows": 611,
+       "sha256": "6328b3c748e3d6e0a003df49ced15fcc903ab2c4bd40d293c1ce325abf790f16"
+      },
+      {
+       "name": "train-1221-31.json",
+       "rows": 746,
+       "sha256": "390fdda2a60fa4e81b86add409d20c95daef3b61c2482a56b948a7d4e2e7780d"
+      },
+      {
+       "name": "train-1221-32.json",
+       "rows": 457,
+       "sha256": "67a083302ac988e10d6b4ddc4488b248be5a00aaef22e14aba3a223c4db8329c"
+      },
+      {
+       "name": "train-1221-33.json",
+       "rows": 251,
+       "sha256": "b16477b567919c88f2d15a7818290ee93d5bc0f460f534a652f756aa93672bd0"
+      },
+      {
+       "name": "train-1221-34.json",
+       "rows": 241,
+       "sha256": "30b82c2c2251baba0bcdf312c6734c257bf183c4f856f960261291ea3979d027"
+      },
+      {
+       "name": "train-1221-35.json",
+       "rows": 456,
+       "sha256": "3b00e2b03f1b1aeeee3f96c60ab111d2cdf18271bedd5b63a4863c9703112fd3"
+      },
+      {
+       "name": "train-1221-36.json",
+       "rows": 593,
+       "sha256": "799abda1f21c6a8992cd3cfbd31e3c631a96552e610bcf657ce822b44feb8488"
+      },
+      {
+       "name": "train-1221-37.json",
+       "rows": 484,
+       "sha256": "7448553a438816d57bfca573a4a48d25ad5e9f383880c9b08db28cfc2b3ff43c"
+      },
+      {
+       "name": "train-1221-38.json",
+       "rows": 62,
+       "sha256": "67052ba507889d1b64d60b8545479dc7a1c346e4b667907149bb3c6f55bb7272"
+      },
+      {
+       "name": "train-1221-39.json",
+       "rows": 758,
+       "sha256": "d40a2d71309fe8dbae8be55b39a0fd1d9c2822f450a1a419e8f1f982ed9164f3"
+      }
+     ]
     }
    }
   },

@@ -27,6 +27,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/checkout@v4
+      # The bundled price index must be the same shape as the published one: on 20 Dec the live file carried
+      # files[] for every train day while the bundled one did not, so the app offline and the app online read
+      # two different files. The sync copies the file lists in before the build; a network failure is a warning,
+      # not a red build, because the reader tolerates their absence either way.
+      - name: sync the price index's file lists from the published one
+        run: python3 scripts/sync-prices-files.py || echo "::warning::the published index could not be read; the bundled file lists are unchanged"
+
       # app/google-services.json is gitignored and no longer tracked (main, 20 Dec). The runner writes it from the
       # repo secret; if the secret is ever missing the build fails here with a sentence that names the secret,
       # instead of a gradle error nobody can act on.

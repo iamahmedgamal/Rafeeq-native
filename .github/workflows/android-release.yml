@@ -17,6 +17,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The bundled price index must be the same shape as the published one (main, 20 Dec): the live file carried
+      # files[] for every train day while the bundled one did not. The sync copies the file lists in before the
+      # build; a network failure is a warning, not a red build - the reader tolerates their absence either way.
+      - name: sync the price index's file lists from the published one
+        run: python3 scripts/sync-prices-files.py || echo "::warning::the published index could not be read; the bundled file lists are unchanged"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
