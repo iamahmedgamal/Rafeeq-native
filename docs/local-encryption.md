@@ -19,12 +19,20 @@ exports.
 | `shared_prefs/rafeeq_products.xml` | the product reports a person wrote, and the daily cap | `SealedPrefs` |
 | `shared_prefs/rafeeq_widget.xml` | the prayer snapshot (place, times) and the card choice | `SealedPrefs` |
 | `shared_prefs/rafeeq_daily_notifs.xml` | the armed daily (khatma) reminders | `SealedPrefs` |
-| `shared_prefs/hijri_months.xml`, `datapacks.xml`, `mushaf_pack.xml`, `rafeeq_trip_reminders_fired.xml` | public month table, version counters, fire-once timestamps | `SealedPrefs` (no raw `getSharedPreferences(...).edit()` is left in the app) |
+| `shared_prefs/hijri_months.xml`, `datapacks.xml`, `mushaf_pack.xml`, `rafeeq_trip_reminders_fired.xml`, `transport_prices.xml` | public month table, version counters, fire-once timestamps, the transport refresh stamp | `SealedPrefs` (no raw `getSharedPreferences(...).edit()` is left in the app) |
+| `shared_prefs/rafeeq_widget_radio.xml` | the radio widget's pending/playing state and its failure line | `SealedPrefs` |
 | `files/vault_docs.json` | the vault's document list: ids, dates, count, and the PIN-sealed rows | `FileVaultDocuments(file, seal)` |
 | `files/crash-reports/*.txt` | the last crash, with the screens the person was on | `CrashReports` |
 
 Values written by an older build are still read: a value without the seal's prefix is handed back
 untouched, and the one-time sweep below seals it. Nothing disappears on upgrade.
+
+**Read and write must be on the same side of the seal.** A file written sealed and read raw does not fail
+loudly: it reads as a value nobody wrote, and the screen draws its empty or default state over data that is
+there. The prayer widget was exactly that for one merge (the snapshot written through `SealedPrefs`, read
+through `getSharedPreferences`), so the rule is checked as a whole rather than per file:
+`grep -rn "\.edit()\|getSharedPreferences" app/src/main | grep -v "/storage/"` must be empty, and a new
+preferences file is sealed from the first line that touches it.
 
 ## Key and format
 

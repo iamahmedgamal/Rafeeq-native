@@ -89,8 +89,9 @@ class RadioWidgetProvider : AppWidgetProvider() {
         /** How often the position bar is redrawn while a surah plays; a live sweep needs no wake-ups. */
         private const val TICK_MS = 15_000L
 
+        /** Sealed like every other preferences file: the failure line can carry a server name or a URL. */
         private fun prefs(context: Context) =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
 
         private fun remainingWidgets(context: Context): Int {
             val manager = AppWidgetManager.getInstance(context) ?: return 0
@@ -184,7 +185,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val connecting = pendingAt > 0L && SystemClock.elapsedRealtime() - pendingAt < PENDING_WINDOW_MS
             if (connecting) {
                 // The tap that cancels a start still in flight, exactly as the screen's own button does.
-                prefs.edit().putLong(KEY_PENDING_AT, 0L).apply()
+                prefs.putLong(KEY_PENDING_AT, 0L)
                 ListenPlayback.player?.stop()
                 ListenPlayback.clear()
                 ListenPlaybackService.stop(context)
@@ -208,11 +209,9 @@ class RadioWidgetProvider : AppWidgetProvider() {
         private fun playRadio(context: Context, server: Int, attemptsLeft: Int) {
             val prefs = prefs(context)
             val name = WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
-            prefs.edit()
-                .putLong(KEY_PENDING_AT, SystemClock.elapsedRealtime())
-                .putString(KEY_FAILED, "")
-                .putInt(KEY_SERVER, server)
-                .apply()
+            prefs.putLong(KEY_PENDING_AT, SystemClock.elapsedRealtime())
+            prefs.putString(KEY_FAILED, "")
+            prefs.putInt(KEY_SERVER, server)
             val player = ListenPlayback.obtain(context)
             player.play(
                 WorshipData.RADIO_FALLBACKS[server], name,
@@ -220,15 +219,14 @@ class RadioWidgetProvider : AppWidgetProvider() {
                     if (message.isNotEmpty() && attemptsLeft > 1) {
                         playRadio(context, (server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1)
                     } else {
-                        prefs.edit()
-                            .putLong(KEY_PENDING_AT, 0L)
-                            .putString(KEY_FAILED, message)
-                            .apply()
+                        prefs.putLong(KEY_PENDING_AT, 0L)
+                        prefs.putString(KEY_FAILED, message)
                         refreshAll(context)
                     }
                 },
                 onPrepared = {
-                    prefs.edit().putLong(KEY_PENDING_AT, 0L).putString(KEY_FAILED, "").apply()
+                    prefs.putLong(KEY_PENDING_AT, 0L)
+                    prefs.putString(KEY_FAILED, "")
                     ListenPlayback.mark(name, radio = true)
                     ListenPlaybackService.start(context, name)
                     refreshAll(context)
@@ -238,7 +236,8 @@ class RadioWidgetProvider : AppWidgetProvider() {
         }
 
         private fun stop(context: Context) {
-            prefs(context).edit().putLong(KEY_PENDING_AT, 0L).putString(KEY_FAILED, "").apply()
+            prefs(context).putLong(KEY_PENDING_AT, 0L)
+            prefs(context).putString(KEY_FAILED, "")
             ListenPlayback.player?.stop()
             ListenPlayback.clear()
             ListenPlaybackService.stop(context)

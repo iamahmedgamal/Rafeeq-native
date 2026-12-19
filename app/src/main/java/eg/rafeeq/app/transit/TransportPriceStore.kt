@@ -28,10 +28,10 @@ interface TransportPriceStamp {
     fun write(now: Long)
 }
 
-class PrefsTransportPriceStamp(private val prefs: SharedPreferences) : TransportPriceStamp {
+class PrefsTransportPriceStamp(private val prefs: eg.rafeeq.app.storage.SealedPrefs) : TransportPriceStamp {
     override fun last(): Long = prefs.getLong(KEY_LAST_REFRESH, 0L)
     override fun write(now: Long) {
-        prefs.edit().putLong(KEY_LAST_REFRESH, now).apply()
+        prefs.putLong(KEY_LAST_REFRESH, now)
     }
 
     private companion object {
@@ -256,7 +256,7 @@ class TransportPriceStore private constructor(
                 assets = TransportPriceAssets.load(app),
                 disk = TransportPriceDisk(File(app.filesDir, "transportPrices")),
                 http = UrlConnectionTransportPriceHttp(),
-                stamp = PrefsTransportPriceStamp(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)),
+                stamp = PrefsTransportPriceStamp(eg.rafeeq.app.storage.SealedPrefs.of(app, PREFS)),
                 clock = { System.currentTimeMillis() },
             ).also { cached = it }
         }
