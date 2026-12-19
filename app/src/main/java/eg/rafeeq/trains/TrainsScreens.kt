@@ -10,6 +10,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -669,6 +671,14 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     fontSize = RafeeqType.caption, color = p.mutedText,
                     modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                 )
+                // The rows used to be a bare Column inside the card, with no cap and no scroll of their
+                // own: with 39 stations the last row was cut in half by the card's edge and there was no
+                // way to reach the rest (shot 44-station-sheet, 19 Dec). They scroll inside a capped box
+                // now, so the card ends where the card ends and every station is reachable.
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 320.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
                 shown.forEachIndexed { index, candidate ->
                     val isSelected = candidate.id == station?.id
                     Row(
@@ -707,6 +717,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     if (index < shown.lastIndex) {
                         Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine.copy(alpha = 0.5f)))
                     }
+                }
                 }
                 if (matches.isEmpty()) {
                     Text(
