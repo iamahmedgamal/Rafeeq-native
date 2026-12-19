@@ -69,7 +69,10 @@ android {
       // 458: the site APK has to install over 457, which is what is on the phone today. playVersionCode stays at
       // 453, so the Play flavour is still 454 and the "Play one ahead" rule needs a playVersionCode bump before
       // the next Play upload (parent's call, 19 Dec).
-      versionCode = 458
+      // Every published build takes the next number: an APK with the same versionCode as the one already on a
+      // phone is never offered as an update, so a repeated number means the build shipped and nobody can receive
+      // it. 458 went out on 18 and 19 December for that reason (main, 19 Dec).
+      versionCode = 459
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
