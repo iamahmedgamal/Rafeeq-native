@@ -197,3 +197,6 @@ app/src/screenshotTest/kotlin/eg/rafeeq/app/ExpensesExportShotTest.kt  # new: no
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileEditStudioShotTest.kt  # new: not in Muse's tree; proves the edit sheet with the catalog injected
 app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # manual subscription patch (5c60c308): plan cards, PayPal, send summary
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ManualProShotTest.kt  # new: not in Muse's tree; proves the manual page with a filled state
+app/src/main/java/eg/rafeeq/app/notif/AdhanAlarmReceiver.kt  # the adhan fallback passes the prayer body instead of leaning on an empty default
+app/src/main/java/eg/rafeeq/app/notif/PrayerScheduler.kt  # same: the prayer notification carries its own body
+app/src/main/java/eg/rafeeq/app/notif/NotifReceiver.kt  # DEFAULT_BODY is a neutral body, not an empty string

@@ -1896,6 +1896,40 @@ sleep 3; clear_overlays || true
 probe 142-paper-where-en 'Where it comes from' 30 'How it is issued|How much' || true
 log "done"
 }
+# seed_studio_pack — the studio catalog is a data pack, and on a clean install it is empty, so the edit sheet
+# would show its sections with nothing in them and the frame would read «the work is not there». The demo pack is
+# written where the app reads it — files/datapacks/profileAssets/current names the file, <name>.json holds the
+# document, both plain files — before the app starts. Nothing is published, and no app code is touched.
+# The asset names are the proof: a shot only counts when the hierarchy holds one of them, so an empty pack fails
+# the probe instead of shipping a frame of nothing.
+seed_studio_pack() {
+  local src
+  src="$(dirname "$0")/fixtures/demo-profile-assets.json"
+  if [ ! -f "$src" ]; then log "studio: no fixture at $src — the sections stay empty"; return 1; fi
+  adb push "$src" /data/local/tmp/demo-profile-assets.json >/dev/null 2>&1 || { log "studio: push failed"; return 1; }
+  adb shell run-as "$PKG" mkdir -p files/datapacks/profileAssets >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/demo-profile-assets.json files/datapacks/profileAssets/demo1.json >/dev/null 2>&1 \
+    || { log "studio: copy failed"; return 1; }
+  adb shell run-as "$PKG" sh -c 'echo -n demo1 > files/datapacks/profileAssets/current' >/dev/null 2>&1 \
+    || { log "studio: pointer failed"; return 1; }
+  log "studio: demo pack seeded ($(wc -c < "$src") bytes)"
+}
+
+studio_phase() {
+  set_lang light ar
+  seed_studio_pack || true
+  restart_home
+  navtab account
+  sleep 4; clear_overlays || true; dump; keep 160-account-studio
+  # «الملف الشخصي» opens the profile screen from the account tab; the studio sections sit under the header.
+  tap "الملف الشخصي" >/dev/null 2>&1 || tap "تعديل الملف الشخصي" >/dev/null 2>&1 || tap "تعديل البروفايل" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true
+  probe 160-profile-studio 'إطار النيل|وش ١|خلفية الليل' 24 || true
+  adb shell input swipe 585 1700 585 900 350 >/dev/null 2>&1 || true; sleep 2; dump
+  probe 161-profile-studio-mid 'إطار الصحرا|وش ٢|خلفية النهار|الإطار' 24 || true
+  log "done"
+}
+
 avatar_phase() {
   set_lang light ar
   restart_home
@@ -2066,6 +2100,7 @@ case "${PHASE:-all}" in
   proof4) proof4_phase ;;
   before1) before1_phase ;;
   avatar) avatar_phase ;;
+  studio) studio_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.

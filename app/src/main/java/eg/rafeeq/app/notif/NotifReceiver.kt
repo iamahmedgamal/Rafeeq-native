@@ -32,9 +32,12 @@ class NotifReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        // No body on purpose (Muse, 19 Dec): the prayer alert fires five times a day and the slogan added no
-        // information. The title carries the prayer name; the body stays empty.
-        const val DEFAULT_BODY = ""
+        // The slogan is gone (Muse, 19 Dec): it fired five times a day and added nothing over the title. But an
+        // empty body is not the answer either — DEFAULT_BODY is what every notification that arrives without its
+        // own words falls back to, so emptying it would have left any other kind of alert with a title and a blank
+        // line. The two prayer paths pass their own line (see PrayerScheduler and AdhanAlarmReceiver); this is the
+        // neutral body for anything that arrives without one.
+        const val DEFAULT_BODY = "إشعار من رفيق"
 
         /**
          * Posts a plain prayer notification — the one path for the notification alarm and for an adhan alarm

@@ -55,7 +55,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val id = intent.getIntExtra(EXTRA_ID, 0)
         val title = intent.getStringExtra(EXTRA_TITLE) ?: return
         val channel = intent.getStringExtra(EXTRA_CHANNEL) ?: return
-        NotifReceiver.post(ctx, id, title, channel)
+        NotifReceiver.post(ctx, id, title, channel, eg.rafeeq.app.i18n.WorshipChrome.tr("حان الآن وقت الصلاة"))
     }
 
     companion object {

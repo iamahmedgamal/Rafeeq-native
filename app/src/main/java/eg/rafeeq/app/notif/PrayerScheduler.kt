@@ -85,6 +85,7 @@ object PrayerScheduler {
 
     private fun pending(ctx: Context, id: Int, title: String, channel: String, cancel: Boolean = false): PendingIntent {
         val i = Intent(ctx, NotifReceiver::class.java).putExtra("id", id).putExtra("title", title).putExtra("channel", channel)
+            .putExtra("body", WorshipChrome.tr("حان الآن وقت الصلاة"))
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(ctx, id, i, flags)
     }
