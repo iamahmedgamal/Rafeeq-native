@@ -63,9 +63,9 @@ object DataPackUpdater {
             for (pack in DataPacks.REGISTRY.filter { it.id in DataPacks.HASH_DATA_PACK_IDS }) {
                 val hash = apiPacks.optString(pack.id, "").trim()
                 if (hash.isEmpty() || !DataPacks.isDocumentHash(hash)) continue
-                if (hash == DataPacks.installedDataHash(appContext, pack.id)) continue
+                if (hash == DataPacks.installedDataHash(context, pack.id)) continue
                 val body = http.getJson("/api/account?action=pack&name=${pack.id}&v=$hash") ?: continue
-                DataPacks.installHashData(appContext, pack.id, hash, body.toString())
+                DataPacks.installHashData(context, pack.id, hash, body.toString())
             }
             // Stamp only when nothing failed: a failed pack retries next start
             // instead of waiting out the whole check interval.
