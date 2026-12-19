@@ -525,3 +525,4 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت
 app/src/test/java/eg/rafeeq/app/transit/ui/SeatsChipLabelTest.kt  # قرار ميوز بند ٩: النص بلا كلمة «مقعد»
 app/src/test/java/eg/rafeeq/app/transit/ui/LiveSeatsCardsTest.kt  # نفس القرار
 app/src/main/res/raw/transit_data.json  # «جامعة الدول» موجودة بلا خط وبلا إحداثي + ترتيب امتداد ٢٠٢٤ على الخط الثالث
+app/src/main/res/raw/transit_data.json  # «جامعة الدول» على الخط الثالث في ترتيبه (قرار main، ٢٠ ديسمبر) بلا إحداثي
