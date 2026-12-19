@@ -193,6 +193,80 @@ app/src/main/java/eg/rafeeq/trains/TrainNotifCopy.kt  # new: the arrival/approac
 app/src/main/java/eg/rafeeq/trains/TrainTrackingService.kt  # no longer prefixes the arrival word itself
 app/src/test/java/eg/rafeeq/trains/TrainNotifCopyTest.kt  # new test guarding the copy
 app/src/test/java/eg/rafeeq/app/datapacks/DataPacksHashLaneTest.kt  # new: the data-pack hash lane invariants
-app/src/test/java/eg/rafeeq/app/worship/PrayersTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا، وفرع ميوز ماعندهوش — الملف عندنا مش ناقص عندها
-app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا، وفرع ميوز ماعندهوش
-app/src/test/java/parity/transit/BusDepartureIndexTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا، وفرع ميوز ماعندهوش
+#
+# ١٩ ديسمبر — الأساس اللي الحارس بيقارن بيه (upstream/muse = 51aceafc، ٠٢:١٠ النهاردة) مش فيه شغل ميوز
+# الصباحي: باتشاتها اللي نزلت النهاردة (شريط التقدّم شريط واحد، ٤٨dp للطيران/الدولار، ٢٢dp للأيقونات،
+# الفاصل تحت بار المصحف، زر «نزّلها» بإطار) اتنفّذت هنا كباتشات، مش كوميتات على فرعها. فكل فرق بيطلع
+# «نسختنا فيها شغلها الأحدث» مش العكس. اتأكدت من ده بطريقتين: (١) آخر كوميت لكل ملف عندنا أحدث من عندها
+# في الـ٦٦ كلهم، صفر ملف عندها أحدث؛ (٢) عيّنة diffs بتورّي تعليقاتها بتاريخ ١٩ ديسمبر جوه نسختنا وهي
+# مش موجودة عندها. السبب المكتوب جنب كل ملف هو الكوميت بتاعنا اللي غيّره.
+#
+app/src/main/java/eg/rafeeq/app/community/CommunityLogic.kt  # community: the guest hint is one sentence, and it is a sentence again
+app/src/main/java/eg/rafeeq/app/community/RankSvg.kt  # hijri months and ranks: one list each, and the ranks follow the model
+app/src/main/java/eg/rafeeq/app/community/ui/CommunityFeedScreen.kt  # community: the guest state, per the list
+app/src/main/java/eg/rafeeq/app/community/ui/CommunityGuest.kt  # build: the rafeeqCard import was wrong, not duplicated
+app/src/main/java/eg/rafeeq/app/config/RemoteConfig.kt  # config: section states come from the live-control list
+app/src/main/java/eg/rafeeq/app/core/AndroidVoiceInput.kt  # voice: on-device recognition only, so no audio leaves the phone
+app/src/main/java/eg/rafeeq/app/expenses/ExpensesLog.kt  # months: one list of twelve, and one place that translates them
+app/src/main/java/eg/rafeeq/app/expenses/ExpensesStore.kt  # months: one list of twelve, and one place that translates them
+app/src/main/java/eg/rafeeq/app/expenses/ui/BudgetScreen.kt  # months: one list of twelve, and one place that translates them
+app/src/main/java/eg/rafeeq/app/fx/FxWiring.kt  # fx: home and abroad read one cache and one endpoint
+app/src/main/java/eg/rafeeq/app/i18n/GregorianMonths.kt  # months: the comment says one dictionary, because the code uses one
+app/src/main/java/eg/rafeeq/app/i18n/HijriMonths.kt  # hijri months and ranks: one list each, and the ranks follow the model
+app/src/main/java/eg/rafeeq/app/lanes/AbroadLane.kt  # fx: home and abroad read one cache and one endpoint
+app/src/main/java/eg/rafeeq/app/mushaf/MushafReaderScreen.kt  # Mushaf: a divider under the night top bar, so it reads as a surface
+app/src/main/java/eg/rafeeq/app/notif/NotifChannels.kt  # prayers: one list of the five, instead of six copies
+app/src/main/java/eg/rafeeq/app/notif/PrayerScheduler.kt  # prayers: one list of the five, instead of six copies
+app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # manual pro: the eight things Muse called out, on the premium grid
+app/src/main/java/eg/rafeeq/app/profile/AdhanSounds.kt  # adhan: the recordings name the five from Prayers, not a seventh copy
+app/src/main/java/eg/rafeeq/app/profile/NotifPrefs.kt  # prayers: one list of the five, instead of six copies
+app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt  # prayers: one list of the five, instead of six copies
+app/src/main/java/eg/rafeeq/app/services/ServiceSourceMap.kt  # months: one list of twelve, and one place that translates them
+app/src/main/java/eg/rafeeq/app/storage/seal/SealedPrefsFiles.kt  # seal: one list, spelled like the code, checked by a gate
+app/src/main/java/eg/rafeeq/app/sync/VaultSync.kt  # vault: a restore writes a journal before it clears, and reads it back after a crash
+app/src/main/java/eg/rafeeq/app/transit/DepartAfterText.kt  # transit: the departure-filter line is written once, for the bus board and the train board
+app/src/main/java/eg/rafeeq/app/transit/MetroSolvers.kt  # transit: the four metro line ids are one list, and a test holds the maps to it
+app/src/main/java/eg/rafeeq/app/transit/TransitLogic.kt  # transit: the four metro line ids are one list, and a test holds the maps to it
+app/src/main/java/eg/rafeeq/app/transit/bus/BusDepartureIndex.kt  # Bus index: the rule moved to a file the JUnit gate can compile and run
+app/src/main/java/eg/rafeeq/app/transit/bus/BusSearchLogic.kt  # Bus index: the rule moved to a file the JUnit gate can compile and run
+app/src/main/java/eg/rafeeq/app/transit/ui/BusScreens.kt  # build: the imports the Muse patches call without, and nowMs declared before its caller
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # Transit: one from/to field and one swap button across every mode
+app/src/main/java/eg/rafeeq/app/transit/ui/RailCalcTabs.kt  # Transit: one from/to field and one swap button across every mode
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # Transit: every section chip the same weight
+app/src/main/java/eg/rafeeq/app/ui/home/AppBar.kt  # Home search: 18dp chevron, 12dp from the edge, reading as a button
+app/src/main/java/eg/rafeeq/app/ui/home/DateText.kt  # hijri months and ranks: one list each, and the ranks follow the model
+app/src/main/java/eg/rafeeq/app/ui/home/HomeCountdown.kt  # Home: one live line on the prayer card, countdown in words, date always shown
+app/src/main/java/eg/rafeeq/app/ui/home/HomeRoute.kt  # fx: home and abroad read one cache and one endpoint
+app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # Home: the tour icon is 22dp like the rest
+app/src/main/java/eg/rafeeq/app/ui/home/WeatherFxStrip.kt  # Home: the weather/dollar strip is a 48dp door, not a 34dp line
+app/src/main/java/eg/rafeeq/app/ui/kit/Kit.kt  # Prayer progress: one bar, not two pills with a hole
+app/src/main/java/eg/rafeeq/app/vault/VaultRecovery.kt  # vault: a way out of an unreadable vault, and a restore confirmation that expires
+app/src/main/java/eg/rafeeq/app/vault/VaultRestore.kt  # vault: drop the restore journal key that named a journal nobody wrote
+app/src/main/java/eg/rafeeq/app/vault/VaultStore.kt  # vault: a way out of an unreadable vault, and a restore confirmation that expires
+app/src/main/java/eg/rafeeq/app/vault/drive/VaultDrive.kt  # vault: a way out of an unreadable vault, and a restore confirmation that expires
+app/src/main/java/eg/rafeeq/app/vault/ui/VaultScreen.kt  # build: the imports the Muse patches call without, and nowMs declared before its caller
+app/src/main/java/eg/rafeeq/app/worship/HighLatitude.kt  # prayers: one list of the five, instead of six copies
+app/src/main/java/eg/rafeeq/app/worship/PrayerCalendar.kt  # prayers: one list of the five, instead of six copies
+app/src/main/java/eg/rafeeq/app/worship/Prayers.kt  # prayers: one list of the five, instead of six copies
+app/src/main/java/eg/rafeeq/app/worship/WorshipDateFormat.kt  # hijri months and ranks: one list each, and the ranks follow the model
+app/src/main/res/layout/rafeeq_widget_prayer_4x2.xml  # Widget: the countdown wraps instead of clipping, the time column fits, rows mirror
+app/src/main/res/layout/rafeeq_widget_prayer_4x3.xml  # Widget: the countdown wraps instead of clipping, the time column fits, rows mirror
+app/src/screenshotTest/kotlin/eg/rafeeq/app/CommunityGuestShotTest.kt  # community: the guest state, per the list
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ExpensesExportShotTest.kt  # expenses: a shot of the export block in its three states
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ManualProShotTest.kt  # manual pro: the eight things Muse called out, on the premium grid
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileEditStudioShotTest.kt  # profile: a shot of the edit sheet with a published studio catalog
+app/src/test/java/eg/rafeeq/app/FxWiringTest.kt  # fx: home and abroad read one cache and one endpoint
+app/src/test/java/eg/rafeeq/app/community/CommunityGateTest.kt  # tests: four guards that measured a name instead of the behaviour
+app/src/test/java/eg/rafeeq/app/config/RemoteConfigTest.kt  # config: section states come from the live-control list
+app/src/test/java/eg/rafeeq/app/i18n/GregorianMonthsTest.kt  # months: one list of twelve, and one place that translates them
+app/src/test/java/eg/rafeeq/app/i18n/HijriMonthsTest.kt  # hijri months and ranks: one list each, and the ranks follow the model
+app/src/test/java/eg/rafeeq/app/storage/seal/SealLockOutRecoveryTest.kt  # seal: a lost key no longer turns the app permanently unencrypted
+app/src/test/java/eg/rafeeq/app/sync/SealSyncPayloadsTest.kt  # seal: a test that the sync still works under the seal, and cannot upload an empty group
+app/src/test/java/eg/rafeeq/app/sync/VaultRestoreJournalTest.kt  # vault: a restore writes a journal before it clears, and reads it back after a crash
+app/src/test/java/eg/rafeeq/app/transit/DepartAfterTextTest.kt  # transit: the departure-filter line is written once, for the bus board and the train board
+app/src/test/java/eg/rafeeq/app/transit/MetroLinesTest.kt  # transit: the four metro line ids are one list, and a test holds the maps to it
+app/src/test/java/eg/rafeeq/app/vault/VaultDriveBackupTest.kt  # tests: four guards that measured a name instead of the behaviour
+app/src/test/java/eg/rafeeq/app/vault/VaultRecoveryTest.kt  # vault: a way out of an unreadable vault, and a restore confirmation that expires
+app/src/test/java/eg/rafeeq/app/worship/PrayersTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا وفرعها ماعندهوش — الملف عندنا مش ناقص عندها
+app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا وفرعها ماعندهوش
+app/src/test/java/parity/transit/BusDepartureIndexTest.kt  # اختبار من باتشات ميوز (٣١) اتنفّذ هنا وفرعها ماعندهوش
