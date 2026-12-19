@@ -115,3 +115,10 @@ app/src/main/java/eg/rafeeq/trains/TrainsAutomations.kt  # مسار كتابة �
 app/src/test/java/parity/export/ExpensesExportTest.kt  # ٦ تستات منطق التصدير (d0c49f73)
 app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # إصلاح بناء (١٩ ديسمبر): import لـProfileSaveErrors — التحويل لـtr() ساب الاستيراد ناقص
 app/src/main/java/eg/rafeeq/app/worship/ui/MushafScreen.kt  # wiring الفاتحة (١٩ ديسمبر): الاسم الاحتياطي بقى جوه WorshipChrome.tr بدل literal
+app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/profile/ProfileParts.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/share/ShareCardSpec.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/transit/ui/EnrDatedSamples.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/transit/ui/TrainsTab.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
