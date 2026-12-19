@@ -80,12 +80,10 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // verticalScroll, and a swipe on the page background moved nothing (runner, 2026-12-16: five swipes, identical
     // bounds), so anything below the fold was unreachable.
     ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = false) {
-        // All eight sections stay visible in exactly three rows. The
-        // stands/microbuses label is the only long one, so its row gives it
-        // 1.85x the width of «النقل العام» instead of squeezing it into a
-        // third of the screen and wrapping it onto two lines. Row weights
-        // mirror with layout direction, and no start/end padding is added
-        // here, so the outer margins stay symmetric in Arabic and English.
+        // All eight sections stay visible in exactly three rows, every chip the same weight (Muse, 2026-12-19:
+        // «شيل 1.85× وخليهم متساويين»). The old 1.85x on «المواقف» bought it one line at the price of two chips
+        // that were visibly narrower than their neighbours in the same grid; the long label wraps to two lines
+        // inside an equal chip instead, which is what the other long labels already do.
         val sectionGrid: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
@@ -95,12 +93,12 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                 ).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         row.forEach { (k, l) ->
-                            Box(Modifier.weight(if (k == "stands") 1.85f else 1f)) {
+                            Box(Modifier.weight(1f)) {
                                 TChip(
                                     TransitServicesChrome.tr(l),
                                     sub == k,
                                     Modifier.fillMaxWidth().height(48.dp),
-                                    maxLines = if (k == "stands") 1 else 2
+                                    maxLines = 2
                                 ) { sub = k }
                             }
                         }
