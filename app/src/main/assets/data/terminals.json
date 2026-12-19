@@ -2,21 +2,22 @@
  "meta": {
   "readAt": "2026-12-19",
   "note": "مواقف المحافظات من طبقات Transport for Cairo المنشورة (CC BY 4.0). الإحداثي هو سنترويد شكل الموقف المنشور، مش نقطة مخترعة. عدد الخطوط هو الخطوط اللي رحلاتها بتنتهي عند الوقفة المربوطة؛ join بيقول إزاي اتربطت (name / geo150 / name_union / geo_union)، وstops عدد الوقفات المجمّعة. اللي من غير ربط مالوش عدد خطوط — مش صفر.",
-  "joinRules": "الاسم يغلب المكاني (وبشرط إن الوقفة جوّه كيلومتر من الموقف — أي ربط اسم أبعد من كيلومتر بيترفض)؛ التجميع بقى لحد 150 متر بين وقفات نهاية الخط (كان 60) بقرار 19 ديسمبر؛ مفيش رجوع للمسافة لما الاسم يطابق أكتر من وقفة متباعدة؛ واللي أبعد من كيلومتر عن أي نهاية خط بيتشال. الاسم بيتقارن بالاسم الإنجليزي المنشور وبالاسم العربي المنشور في نفس الـGTFS (بعد توحيد الهمزات والياء والتاء المربوطة) — عشان كده nameLang بيقول الاسم اللي طابق فعلاً. كل صف مربوط بيقول الوقفة اللي أثبتت الربط (matchedStop) وبُعدها (matchedStopDistanceM)؛ وكل صف من غير ربط بيقول سبب الفجوة (gapReason) وبُعد أقرب نهاية خط (nearestEndM) — عشان الفجوة تفضل معروفة ومتتحولش لصفر.",
+  "joinRules": "الاسم يغلب المكاني (وبشرط إن الوقفة جوّه كيلومتر من الموقف — أي ربط اسم أبعد من كيلومتر بيترفض)؛ التجميع بقى لحد 150 متر بين وقفات نهاية الخط (كان 60) بقرار 19 ديسمبر؛ مفيش رجوع للمسافة لما الاسم يطابق أكتر من وقفة متباعدة؛ واللي أبعد من كيلومتر عن أي نهاية خط بيتشال. الاسم بيتقارن بالاسم الإنجليزي المنشور وبالاسم العربي المنشور في نفس الـGTFS (بعد توحيد الهمزات والياء والتاء المربوطة) — عشان كده nameLang بيقول الاسم اللي طابق فعلاً. كل صف مربوط بيقول الوقفة اللي أثبتت الربط (matchedStop) وبُعدها (matchedStopDistanceM)؛ وكل صف من غير ربط بيقول سبب الفجوة (gapReason) وبُعد أقرب نهاية خط (nearestEndM) — عشان الفجوة تفضل معروفة ومتتحولش لصفر. وخمسة صفوف في إسكندرية اتربطوا باعتماد أحمد: الاسم الإنجليزي المنشور + المسافة تحت 150 متر، والدليل مكتوب في joinEvidence لأن GTFS إسكندرية مابينشرش أسماء عربي.",
   "coverage": "القاهرة الكبرى (القاهرة والجيزة والقليوبية) والإسكندرية. باقي المحافظات ملهاش طبقة مواقف منشورة، فمفيش صفوف بإحداثيات ليها.",
   "fares": "مفيش أجرة في الداتا: تعريفة المحافظة في حقل tariff بحالتها وصفحتها، والأرقام مش منقولة.",
   "counts": {
    "terminals": 323,
-   "joined": 284,
-   "name": 120,
+   "joined": 289,
+   "name": 125,
    "geo150": 39,
    "name_union": 72,
    "geo_union": 53,
-   "unjoined": 39,
-   "lines": 773,
+   "unjoined": 34,
+   "lines": 777,
    "droppedBeyond1km": 15,
    "joinedByHandReview": 13,
-   "nameAr": 147
+   "nameAr": 147,
+   "joinedByTransliteration": 5
   },
   "gapReasons": {
    "near_stop_name_differs": "أقرب نهاية خط جوّه 150 متر، بس اسمها مش اسم الموقف (مثال: كوبري، ميدان تاني، وحدة محلية).",
@@ -797,7 +798,11 @@
   "NUilWKiUS6Kx6c0X5hCYF": "ألف مسكن - روكسي",
   "RpY93UNxhi5boOQu37j_C": "أحمد حلمي - مطار القاهرة",
   "CTA_982": "أحمد حلمي - الحوامدية",
-  "Nt3X7K8xH9fN8xUI0jtsl": "دار السلام - ميدان الجيزة"
+  "Nt3X7K8xH9fN8xUI0jtsl": "دار السلام - ميدان الجيزة",
+  "4xf9KaKYJRkSlWjtAzeER": "El-Awayed - Victoria station",
+  "EWmI2x176BtYHecDIWm2H": "Bahary (Ras Al-Tin) - Street 45",
+  "D7IwqxPBMcEQiGv3sjC3s": "El-Awayed - Victoria station",
+  "BKzwbCqAolUfyoXfpTwIC": "El-Sa'ah (Clock Square) - Sidi Gabir"
  },
  "terminals": [
   {
@@ -1260,10 +1265,13 @@
    "kind": "موقف",
    "lat": 31.219235,
    "lng": 29.993644,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "DaGuT_I6g5QpO40EcF4u7",
+    "tMb6GY09D_zaob3QQV8vM"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -1276,9 +1284,10 @@
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
    },
-   "nearestEndM": 98,
-   "nearestEndStop": "El Awayed",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "El Awayed",
+   "matchedStopAr": "",
+   "matchedStopDistanceM": 98,
+   "joinEvidence": "اسم الوقفة المنشور بالإنجليزي (El Awayed) هو اسم الموقف المنشور (El-Awayed) على بعد 98 متر (تحت 150 متر)، وGTFS الإسكندرية مابينشرش أسماء وقفات بالعربي أصلاً — فالدليل هو الاسم الإنجليزي المنشور + المسافة. اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_alex_32",
@@ -1687,10 +1696,14 @@
    "kind": "موقف",
    "lat": 31.202876,
    "lng": 29.875179,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "7vCDYOyx9Gj6RZuCS5Igi",
+    "EWmI2x176BtYHecDIWm2H",
+    "Jahu5bHSRsdCyh3p5H6cJ"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -1703,9 +1716,10 @@
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
    },
-   "nearestEndM": 87,
-   "nearestEndStop": "Bahary (Ras Al Tin)",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "Bahary (Ras Al Tin)",
+   "matchedStopAr": "",
+   "matchedStopDistanceM": 87,
+   "joinEvidence": "اسم الوقفة المنشور بالإنجليزي (Bahary (Ras Al Tin)) هو اسم الموقف المنشور (Bahary (Ras Al-Tin)) على بعد 87 متر (تحت 150 متر)، وGTFS الإسكندرية مابينشرش أسماء وقفات بالعربي أصلاً — فالدليل هو الاسم الإنجليزي المنشور + المسافة. اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_alex_23",
@@ -1931,10 +1945,12 @@
    "kind": "موقف",
    "lat": 31.219191,
    "lng": 29.942612,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "BKzwbCqAolUfyoXfpTwIC"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -1947,9 +1963,10 @@
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
    },
-   "nearestEndM": 79,
-   "nearestEndStop": "Sidi Gaber Station",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "Sidi Gaber Station",
+   "matchedStopAr": "",
+   "matchedStopDistanceM": 79,
+   "joinEvidence": "اسم الوقفة المنشور بالإنجليزي (Sidi Gaber Station) هو اسم الموقف المنشور (Sidi Gabir) على بعد 79 متر (تحت 150 متر)، وGTFS الإسكندرية مابينشرش أسماء وقفات بالعربي أصلاً — فالدليل هو الاسم الإنجليزي المنشور + المسافة. اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_alex_57",
@@ -2020,10 +2037,12 @@
    "kind": "موقف",
    "lat": 31.07284,
    "lng": 29.851291,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "pIaHBI4j1KA7mIDUenoKC"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -2036,9 +2055,10 @@
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
    },
-   "nearestEndM": 70,
-   "nearestEndStop": "Abdel Kader Station",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "Abdel Kader Station",
+   "matchedStopAr": "",
+   "matchedStopDistanceM": 70,
+   "joinEvidence": "اسم الوقفة المنشور بالإنجليزي (Abdel Kader Station) هو اسم الموقف المنشور (Abd El-Qader Al-Gadida) على بعد 70 متر (تحت 150 متر)، وGTFS الإسكندرية مابينشرش أسماء وقفات بالعربي أصلاً — فالدليل هو الاسم الإنجليزي المنشور + المسافة. اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_alex_56",
@@ -2302,10 +2322,13 @@
    "kind": "موقف",
    "lat": 31.24827,
    "lng": 29.979473,
-   "join": "",
-   "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "join": "name",
+   "nameLang": "en",
+   "stops": 1,
+   "lineIds": [
+    "4xf9KaKYJRkSlWjtAzeER",
+    "D7IwqxPBMcEQiGv3sjC3s"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-alexandria-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/6196bac0-a16a-4dae-8164-d420d10b3f33/resource/91fd15e7-f32a-44b9-8d97-6cc52df1d999/download/alex_bus_terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -2318,9 +2341,10 @@
     "date": "2026-03-10",
     "note": "المحافظة أعلنت اعتماد التعريفة والجداول مرفقة بالصفحة، والأرقام نفسها مش منشورة نصًا."
    },
-   "nearestEndM": 127,
-   "nearestEndStop": "Victoria Station",
-   "gapReason": "near_stop_name_differs"
+   "matchedStop": "Victoria Station",
+   "matchedStopAr": "",
+   "matchedStopDistanceM": 127,
+   "joinEvidence": "اسم الوقفة المنشور بالإنجليزي (Victoria Station) هو اسم الموقف المنشور (Victoria station) على بعد 127 متر (تحت 150 متر)، وGTFS الإسكندرية مابينشرش أسماء وقفات بالعربي أصلاً — فالدليل هو الاسم الإنجليزي المنشور + المسافة. اعتماد أحمد 19 ديسمبر."
   },
   {
    "id": "tfc_alex_2",
