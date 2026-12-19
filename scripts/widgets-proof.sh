@@ -249,6 +249,17 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
     if ! grep -q "$PKG" /tmp/ui.xml 2>/dev/null; then
       i=$((i+3)); [ "$i" -le "$wait" ] || break; sleep 3; continue
     fi
+    # A lane's intro sheet is not the screen, and its own sentence can satisfy a screen's condition: run
+    # 50555637268 passed «المصحف» on the «صلاتك» sheet's text («المواقيت والمصحف والأذكار») and filed the sheet
+    # as the mushaf page. While the sheet is up, no condition counts - it is closed first, then the loop looks
+    # again. A condition that only the sheet can satisfy therefore fails instead of passing.
+    if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null || grep -qF "GOT IT" /tmp/ui.xml 2>/dev/null; then
+      log "probe $name: الشيت التعريفي مفتوح — مش دليل، بيتقفل"
+      tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
+      sleep 2
+      i=$((i+2)); [ "$i" -le "$wait" ] || { log "PROBE FAILED $name: الشيت التعريفي مقفولش"; return 1; }
+      continue
+    fi
     if grep -qE "$want" /tmp/ui.xml && { [ -z "$tabre" ] || tabsel "$tabre" >/dev/null; }; then
       # The PNG and the tree were taken at two different moments, and on a live screen the
       # numbers move between them: 74-night-trains shipped a PNG saying 21 next to a tree
