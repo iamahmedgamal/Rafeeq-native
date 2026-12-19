@@ -142,3 +142,6 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Theme.kt  # الأفاتار المخص
 app/src/test/java/parity/profile/ProfileAssetsTest.kt  # الأفاتار المخصص: ٨ تستات قواعد الأصول
 app/src/test/java/parity/profile/ProfileUserMergeTest.kt  # الأفاتار المخصص: ٥ تستات دمج users/{uid}
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileHeaderStudioShotTest.kt  # لقطة هيدر بخلفية وأفاتار استوديو (إثبات إن الاختيار بيظهر)
+app/src/main/java/eg/rafeeq/app/support/TicketRules.kt  # import ناقص لـHomeProfileChrome (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/transit/MetroFare.kt  # import ناقص لـTransitServicesChrome (كان بيكسر الكومبايل)
+app/src/test/java/parity/worship/WorshipParityTest.kt  # توثيق التباعد المتعمد التاني (إملاء غدًا) في هيدر الحارس

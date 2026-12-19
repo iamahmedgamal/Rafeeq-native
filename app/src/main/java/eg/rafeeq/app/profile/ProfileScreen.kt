@@ -172,7 +172,7 @@ fun ProfileScreen(
         if (eg.rafeeq.app.storage.seal.SealHealth.needsAttention()) {
             Text(
                 HomeProfileChrome.tr("في داتا محلية مش قادرة تتفتح على الجهاز ده"),
-                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, bottom = RafeeqSpacing.sm),
+                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg).padding(bottom = RafeeqSpacing.sm),
                 fontSize = RafeeqType.caption,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 textAlign = TextAlign.Center,

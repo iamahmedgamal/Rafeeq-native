@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit
 
+import eg.rafeeq.app.i18n.TransitServicesChrome
+
 /**
  * Metro fare tiers (pure logic, no UI).
  *

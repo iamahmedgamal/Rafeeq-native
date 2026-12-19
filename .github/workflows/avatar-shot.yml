@@ -1,0 +1,42 @@
+name: avatar-shot
+
+# One-off, hand-dispatched: record the account-header shot with a studio background and a studio avatar, and
+# upload the two PNGs. This is not a build and not a release — nothing is published, nobody downloads the app.
+# Paparazzi's golden set stays out of CI by Ahmed's decision; this file exists because a local Gradle is the one
+# thing no machine on the team has, and the shot is the only proof that the header draws the member's choice.
+on:
+  workflow_dispatch:
+    inputs:
+      app_sha:
+        description: "App hash the shot belongs to (stamped on the artifact name)"
+        required: true
+
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      # record, not verify: a missing golden is recorded, not compared, so no earlier golden has to exist.
+      # Only this one class runs; the rest of the shot set stays out of the run.
+      - name: record the header shot
+        run: gradle :app:recordPaparazziWebsiteDebug -Ppaparazzi=true --tests '*ProfileHeaderStudioShotTest*' --stacktrace
+
+      # Paparazzi names a golden <package>_<Class>_<snapshot>.png, so the glob carries the class name.
+      - name: upload the shot
+        uses: actions/upload-artifact@v4
+        with:
+          name: avatar-header-shot-${{ inputs.app_sha }}
+          path: app/src/test/snapshots/images/*pf_header_studio_*.png
+          if-no-files-found: error
