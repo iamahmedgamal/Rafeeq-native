@@ -5,10 +5,13 @@ import eg.rafeeq.app.i18n.WorshipChrome
 /**
  * What the widget has to say, decided without Android so it can be proved in a JVM test.
  *
- * The widget shows the same single player the worship screen uses ([eg.rafeeq.app.worship.ui.ListenPlayback]):
- * the surah the person picked in «الاستماع», or the Cairo radio when that is what is running. It never
- * invents a state the player is not in — the copy below only describes [RadioWidgetState], and the
- * provider fills that from the live player, never from what the last tap hoped for.
+ * The card is the Quran radio: its first tap starts the Cairo live stream, and while a surah
+ * from «الاستماع» is playing it shows that instead and controls it. It never invents a state
+ * the player is not in — the copy below only describes [RadioWidgetState], and the provider
+ * fills that from the live player, never from what the last tap hoped for.
+ *
+ * A live stream has no position and no length, so the indicator is drawn for a recitation only
+ * (main, 19 Dec 2026: a bar under a live stream is a bar that lies).
  */
 data class RadioWidgetState(
     /** Audio is really running right now ([eg.rafeeq.app.worship.ui.ListenPlayback.playing]). */
@@ -21,8 +24,6 @@ data class RadioWidgetState(
     val loading: Boolean = false,
     /** The last attempt failed, with the line the player reported. */
     val failed: String = "",
-    /** The surah the worship screen has selected — what the play button starts. */
-    val surahName: String = "",
     val positionMs: Long = 0L,
     val durationMs: Long = 0L
 )
@@ -30,15 +31,8 @@ data class RadioWidgetState(
 /** What a tap on the round button does in this frame. */
 enum class RadioWidgetAction { PLAY, STOP, CANCEL }
 
-/** How the indicator under the text behaves. */
-enum class RadioWidgetIndicator {
-    /** Nothing playing: the bar is not drawn. */
-    NONE,
-    /** A live stream, or a start still connecting: the bar sweeps, because there is no length to fill. */
-    LIVE,
-    /** A surah with a known length: the bar fills with the position. */
-    PROGRESS
-}
+/** The bar under the text: a recitation's position, and nothing else. */
+enum class RadioWidgetIndicator { NONE, PROGRESS }
 
 data class RadioWidgetFrame(
     val title: String,
@@ -60,38 +54,38 @@ object RadioWidgetLogic {
 
     fun frame(state: RadioWidgetState): RadioWidgetFrame {
         val title = WorshipChrome.tr("إذاعة القرآن")
-        val surah = state.surahName.ifBlank { WorshipChrome.tr("افتح رفيق واختار سورة") }
+        val radioName = WorshipChrome.tr(RADIO_NAME)
         return when {
             state.live && state.radio -> RadioWidgetFrame(
                 title = title,
-                name = state.liveTitle.ifBlank { WorshipChrome.tr(RADIO_NAME) },
+                name = state.liveTitle.ifBlank { radioName },
                 sub = WorshipChrome.tr("بث مباشر · اضغط توقف"),
                 glyph = GLYPH_STOP,
                 action = RadioWidgetAction.STOP,
-                indicator = RadioWidgetIndicator.LIVE,
+                indicator = RadioWidgetIndicator.NONE,
                 progress = 0
             )
             state.live -> RadioWidgetFrame(
                 title = title,
-                name = state.liveTitle.ifBlank { surah },
+                name = state.liveTitle.ifBlank { WorshipChrome.tr("تلاوة") },
                 sub = WorshipChrome.tr("تلاوة · بيتشغّل دلوقتي"),
                 glyph = GLYPH_STOP,
                 action = RadioWidgetAction.STOP,
-                indicator = if (state.durationMs > 0L) RadioWidgetIndicator.PROGRESS else RadioWidgetIndicator.LIVE,
+                indicator = if (state.durationMs > 0L) RadioWidgetIndicator.PROGRESS else RadioWidgetIndicator.NONE,
                 progress = progressOf(state)
             )
             state.loading -> RadioWidgetFrame(
                 title = title,
-                name = surah,
+                name = radioName,
                 sub = WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء"),
                 glyph = GLYPH_CANCEL,
                 action = RadioWidgetAction.CANCEL,
-                indicator = RadioWidgetIndicator.LIVE,
+                indicator = RadioWidgetIndicator.NONE,
                 progress = 0
             )
             state.failed.isNotBlank() -> RadioWidgetFrame(
                 title = title,
-                name = surah,
+                name = radioName,
                 sub = state.failed,
                 glyph = GLYPH_PLAY,
                 action = RadioWidgetAction.PLAY,
@@ -100,8 +94,8 @@ object RadioWidgetLogic {
             )
             else -> RadioWidgetFrame(
                 title = title,
-                name = surah,
-                sub = WorshipChrome.tr("اضغط تشغّل التلاوة"),
+                name = radioName,
+                sub = WorshipChrome.tr("اضغط تشغّل البث"),
                 glyph = GLYPH_PLAY,
                 action = RadioWidgetAction.PLAY,
                 indicator = RadioWidgetIndicator.NONE,
