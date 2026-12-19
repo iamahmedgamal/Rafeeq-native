@@ -72,3 +72,15 @@ app/src/test/java/eg/rafeeq/app/FileVaultDocumentsSealTest.kt  # تشفير ال
 app/src/test/java/eg/rafeeq/app/storage/seal/LocalSealTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
 app/src/test/java/eg/rafeeq/app/storage/seal/SealSweepTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
 app/src/test/java/eg/rafeeq/app/storage/seal/SealedKeyValueStoreTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/MainActivity.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceDisk.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceSource.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceStore.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/bus/BusWiring.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/ui/TransportPricesPanel.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/trains/TrainsWiring.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/test/java/eg/rafeeq/app/transit/TransportPriceBatchTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/test/java/eg/rafeeq/app/transit/TransportPriceDiskTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/test/java/eg/rafeeq/app/transit/TransportPriceStoreTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
