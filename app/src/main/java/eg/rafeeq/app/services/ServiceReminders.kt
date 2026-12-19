@@ -64,10 +64,14 @@ object ServiceReminders {
         return slot
     }
 
-    /** Arms the daily 09:00 reminder. Title/body unchanged from before. */
+    /** Arms the daily 09:00 reminder. Copy per Muse's list (19 Dec): service_reminder.title/.body. */
     fun arm(services: AppServices, service: GovernmentService): Boolean {
         val id = allocate(services, service.id)
-        val ok = services.notifier.scheduleDaily(id, 9, 0, "تذكير رفيق", service.name)
+        val ok = services.notifier.scheduleDaily(
+            id, 9, 0,
+            "تذكير بخدمة حكومية",
+            "${service.name} — راجع الأوراق والخطوات المطلوبة.",
+        )
         if (!ok) {
             // Nothing was armed; do not leave the UI claiming it was.
             val reg = registry(services)

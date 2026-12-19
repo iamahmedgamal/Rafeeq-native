@@ -185,3 +185,10 @@ app/src/main/java/eg/rafeeq/app/pro/ui/ManualProBlock.kt  # her patch: Pro block
 app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # her patch: product image sizing
 app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt  # her patch: permission step copy
 app/src/main/res/layout/rafeeq_widget_prayer_2x2.xml  # her patch: widget 2x2 layout
+
+# 19 Dec — Muse's notification copy list, Kotlin side. These are her strings applied to our files.
+app/src/main/java/eg/rafeeq/app/notif/SmartTemplates.kt  # fasting timing, Friday salawat, sleep/services copy
+app/src/main/java/eg/rafeeq/app/services/ServiceReminders.kt  # service_reminder title and body
+app/src/main/java/eg/rafeeq/trains/TrainNotifCopy.kt  # new: the arrival/approaching/weekly copy, composed once
+app/src/main/java/eg/rafeeq/trains/TrainTrackingService.kt  # no longer prefixes the arrival word itself
+app/src/test/java/eg/rafeeq/trains/TrainNotifCopyTest.kt  # new test guarding the copy

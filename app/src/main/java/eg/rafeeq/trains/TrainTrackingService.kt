@@ -156,13 +156,13 @@ class TrainTrackingService : Service() {
         for (event in eval.events) {
             when (event) {
                 is TripUpdate.Approaching -> notifier.notifyApproaching(
-                    event.station.station?.displayAr() ?: "المحطة التالية",
+                    event.station.station?.displayAr() ?: "",
                     event.distanceMetres, event.etaMin,
                 )
                 is TripUpdate.Arrived -> {
                     notifier.notifyArrived(event.station.station?.displayAr() ?: "المحطة")
                     if (event.station.stationId == current.to.id) {
-                        notifier.notifyArrived("وصلت ${current.to.displayAr()} — انتهت الرحلة")
+                        notifier.notifyTripEnded(current.to.displayAr())
                         // Trip over, for real this time: the GPS says the rider is
                         // at the alighting station. Upsert the trip-log entry the
                         // follow already wrote (same label: route + number + date),

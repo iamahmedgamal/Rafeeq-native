@@ -296,9 +296,11 @@ object VaultChrome {
         "مستنداتك" to "Your documents",
         "حذف المستند من الجهاز؟ اضغط تاني للحذف" to "Delete this document from the device? Tap again to delete",
         "صلاحية مستندك بتخلص" to "Your document is expiring",
-        "«{title}» بيخلص النهاردة. جدّده قبل ما يقف." to "“{title}” expires today. Renew it before it stops.",
-        "«{title}» بيخلص بكرة. جدّده قبل ما يقف." to "“{title}” expires tomorrow. Renew it before it stops.",
-        "«{title}» بيخلص خلال {days} يوم. جدّده قبل ما يقف." to "“{title}” expires in {days} days. Renew it before it stops.",
+        // The title stays «صلاحية مستندك بتخلص» (Ahmed's own correction, 16 Dec). Only the body changes: a
+        // document expires, it does not "stop" like a subscription (Muse, 19 Dec).
+        "«{title}» صلاحيته النهاردة — ابدأ إجراءات التجديد." to "“{title}” expires today — start the renewal.",
+        "«{title}» صلاحيته بكرة — ابدأ إجراءات التجديد." to "“{title}” expires tomorrow — start the renewal.",
+        "«{title}» صلاحيته خلال {days} يوم — ابدأ إجراءات التجديد." to "“{title}” expires in {days} days — start the renewal.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

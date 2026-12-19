@@ -32,7 +32,9 @@ class NotifReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val DEFAULT_BODY = "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة."
+        // No body on purpose (Muse, 19 Dec): the prayer alert fires five times a day and the slogan added no
+        // information. The title carries the prayer name; the body stays empty.
+        const val DEFAULT_BODY = ""
 
         /**
          * Posts a plain prayer notification — the one path for the notification alarm and for an adhan alarm

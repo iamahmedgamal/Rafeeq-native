@@ -503,6 +503,9 @@ interface TrainsNotifier {
     fun notifyWeeklySummary(summary: WeekTripSummary)
     fun notifyApproaching(stationNameAr: String, distanceMetres: Int, etaMin: Int?)
     fun notifyArrived(stationNameAr: String)
+
+    /** The tracked trip reached its alighting station: «وصلت {destination} — انتهت الرحلة». */
+    fun notifyTripEnded(destinationAr: String)
 }
 
 /**
