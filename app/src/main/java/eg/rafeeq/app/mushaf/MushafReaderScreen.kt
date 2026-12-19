@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -219,6 +220,9 @@ fun MushafReaderScreen(
     /** Explicit retry for the ayah-coordinate DB when it is not on disk yet (offline first open). */
     onRetryAyahinfo: (() -> Unit)? = null
 ) {
+
+    // Read once for the page-turn direction: an Arabic book turns the other way from an English one.
+    val rtlLayout = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val context = LocalContext.current
     var brightness by remember(state.page) {
         mutableStateOf(settings.brightness.toFloat())
@@ -534,6 +538,28 @@ fun MushafReaderScreen(
                                         else Modifier.fillMaxSize()
                                     )
                                     .onSizeChanged { pageImageSize = it }
+                                    // Turning the page by hand (Ahmed, 19 Dec: «السحب مش شغال خالص»). The reader had
+                                    // taps and long-presses but no horizontal drag at all, so the only way to move
+                                    // was the two small buttons at the bottom. A drag of 56dp or more turns the
+                                    // page; anything shorter is a tap that was never meant as a swipe, and the
+                                    // detector leaves taps to the gesture handler below.
+                                    .pointerInput(state.page, rtlLayout) {
+                                        var dragged = 0f
+                                        val threshold = 56.dp.toPx()
+                                        detectHorizontalDragGestures(
+                                            onDragStart = { dragged = 0f },
+                                            onDragEnd = {
+                                                // In an Arabic book the next page is the one on the left, so the
+                                                // finger travels right to bring it in; English reads the other way.
+                                                val forward = if (rtlLayout) dragged >= threshold else dragged <= -threshold
+                                                val backward = if (rtlLayout) dragged <= -threshold else dragged >= threshold
+                                                if (forward) reader.nextPage() else if (backward) reader.previousPage()
+                                                dragged = 0f
+                                            },
+                                            onDragCancel = { dragged = 0f },
+                                            onHorizontalDrag = { _, amount -> dragged += amount },
+                                        )
+                                    }
                                     .pointerInput(bitmap, state.meta, state.isPlaying) {
                                         // Quran-app gestures (2026-12-10,
                                         // see the KDoc above): tap moves
