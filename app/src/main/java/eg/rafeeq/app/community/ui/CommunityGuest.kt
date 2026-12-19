@@ -33,6 +33,10 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.rafeeqCard
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.mutedText
 
 /**
  * The community's guest state (Muse, 2026-12-19): a community mark rather than an inbox, one sentence and its

@@ -111,6 +111,11 @@ import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
+import androidx.compose.foundation.layout.widthIn
+import eg.rafeeq.app.ui.ltr
+import eg.rafeeq.app.transit.bus.busDepartureHours
+import eg.rafeeq.app.transit.bus.busDepartMinutesOfDay
+import eg.rafeeq.app.transit.bus.busTimelessCount
 
 /**
  * Live intercity-bus board («سوبر جيت»), mounted at the top of the

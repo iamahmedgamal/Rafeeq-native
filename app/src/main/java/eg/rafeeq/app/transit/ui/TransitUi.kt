@@ -35,6 +35,7 @@ import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedText
+import androidx.compose.foundation.border
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 /** Route arrow follows layout direction: «from ← to» in Arabic, "from → to" in English. */

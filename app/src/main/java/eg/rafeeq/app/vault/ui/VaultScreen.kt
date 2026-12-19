@@ -157,10 +157,10 @@ fun VaultScreen(
     // screen and coming back must not leave a restore one tap away from replacing the documents.
     var driveRestoreArmedAt by remember { mutableStateOf(0L) }
     var driveWipeArmedAt by remember { mutableStateOf(0L) }
+    // nowMs is declared before its first caller: a local function in Kotlin must be in scope where it is used.
+    fun nowMs(): Long = services.clock().toEpochMilli()
     fun restoreArmed(): Boolean = driveRestoreArmedAt != 0L && nowMs() - driveRestoreArmedAt < 20000L
     val scope = rememberCoroutineScope()
-
-    fun nowMs(): Long = services.clock().toEpochMilli()
 
     fun refreshRows(): Boolean = try {
         rows = docs.list()
